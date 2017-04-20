@@ -3627,21 +3627,49 @@ namespace Gabriels.CRM.LeadManagement
                     #endregion
 
 
+                    #region Case UpdateProjectTask
+
+                    case PageAction.UpdateProjectTask:
+                        {
+                            status = ProjectTaskController.UpdateProjectTask(Parameters.GetInt("IdTask"),
+                                                                            Parameters.GetString("IdAgent"), 
+                                                                            Parameters.GetString("IdListing"),
+                                                                            Parameters.GetString("Title"),                                                                           
+                                                                            Parameters.GetString("Description"),
+                                                                            Parameters.GetInt("Status"),
+                                                                            Parameters.GetString("DueDate"),
+                                                                            this.IdAppUser, 
+                                                                            Parameters.GetIntOrNull("Assignee") > 0 ? Parameters.GetIntOrNull("Assignee") : null
+                                                                            );
+
+                            message = (!status) ? "Error Updating Project Task" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        };
+                    #endregion
 
                     #region Case AddProjectTask
 
                     case PageAction.AddProjectTask:
-                        { 
-                        status = ProjectTaskController.AddProjectTask(UserType == UserType.Agent ? IdUser : null,
+                        {
+                            /*status = ProjectTaskController.AddProjectTask(UserType == UserType.Agent ? IdUser : null,
+                                                                            Parameters.GetString("IdListing"),
+                                                                            Parameters.GetString("Title"),
+                                                                            Parameters.GetString("Description"),                                                                        
+                                                                            Parameters.GetString("DueDate"),
+                                                                            this.IdAppUser, Parameters.GetIntOrNull("Assignee") > 0 ? Parameters.GetIntOrNull("Assignee") : null                                                                        
+                                                                            );
+                                                                            */
+
+                            int IdTask = ProjectTaskController.AddProjectTask(Parameters.GetString("CreatedBy"),
                                                                         Parameters.GetString("IdListing"),
                                                                         Parameters.GetString("Title"),
-                                                                        Parameters.GetString("Description"),                                                                        
+                                                                        Parameters.GetString("Description"),
                                                                         Parameters.GetString("DueDate"),
-                                                                        this.IdAppUser, Parameters.GetIntOrNull("Assignee") > 0 ? Parameters.GetIntOrNull("Assignee") : null                                                                        
+                                                                        this.IdAppUser, Parameters.GetIntOrNull("Assignee") > 0 ? Parameters.GetIntOrNull("Assignee") : null
                                                                         );
 
-                        message = (!status) ? "Error Adding Project Task" : "";
-                            return new ProcessActionResult() { Status = status, Message = message, Data = null }; 
+                            message = (IdTask < 0) ? "Error Adding Project Task" : "";
+                            return new ProcessActionResult() { Status = (IdTask>0), Message = message, Data = new {IdTask = IdTask } }; 
                         };
                     #endregion
 
@@ -3654,6 +3682,15 @@ namespace Gabriels.CRM.LeadManagement
                                                                             Parameters.GetInt("Status"),
                                                                             this.IdAppUser);
 
+                            message = (!status) ? "Error Adding Project Submission" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        };
+                    #endregion
+                    #region Case AddProjectSubmission
+
+                    case PageAction.UpdateProjectSubmission:
+                        {
+                            status = ProjectTaskController.UpdateProjectSubmission(Parameters.GetInt("IdSubmission"), Parameters.GetString("Comments"),this.IdAppUser);
                             message = (!status) ? "Error Adding Project Submission" : "";
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
                         };

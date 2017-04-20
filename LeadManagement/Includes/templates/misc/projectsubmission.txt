@@ -2,15 +2,33 @@
 <li class="arrow-box-{{display}} gray">
     {{#AgentPhoto}}<div class="avatar"><img class="avatar-small" src="{{AgentPhoto}}" /></div>{{/AgentPhoto}}
     <div class="info">
-        <span class="name">
-            {{#AttachmentUrl}}<a href="{{{AttachmentUrl}}}" target="_blank"><button class="btn btn-xs btn-green"><i class="icon-link icon"></i></button></a>{{/AttachmentUrl}} <strong class="indent">{{CreatedByName}}</strong>
+        <span class="name"> 
+            {{#AttachmentUrl}} <i class="icon-paper-clip"></i>{{/AttachmentUrl}}
+            <strong class="indent">{{CreatedByName}}</strong> added comment
+            {{#IsEdited}}<strong class="indent" style="color:red">[Edited]</strong>{{/IsEdited}}
         </span>
         <span class="time"><i class="icon-time"></i>{{DateUpdated}}</span>
     </div>
     <div class="content">
+        <div class="col-lg-1">   
+            {{#AttachmentUrl}}
+            <a href="{{{AttachmentUrl}}}" target="_blank">
+                {{#PreviewImageUrl}}
+                <img class="thumb" src="{{{PreviewImageUrl}}}" />
+                {{/PreviewImageUrl}}
+                {{^PreviewImageUrl}}
+                <i class="icon-paper-clip"></i>
+                {{/PreviewImageUrl}}
+            </a>
+            {{/AttachmentUrl}}
+        </div>
+        <div class="col-lg-11">
         <blockquote>
             {{Comments}}
-        </blockquote>
+        </blockquote>       
+        </div>
+       
+        <button class="btn-edit-comments" style="float:right;"><i class="icon-edit " data-id="{{IdSubmission}}" ></i></button>
     </div>
 </li>
 {{/submissions}}

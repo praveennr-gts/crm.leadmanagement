@@ -23,21 +23,37 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
         events: {
             "click .btn-detail": "navigateToDetail",
-            "click #btn_addSubmission":"addSubmission"
+            "click #btn_addSubmission": "addSubmission",
+            "click #btn_editProject": "reassignProjectTask",
+            "click .btn-edit-comments":"updateComment"
         },
-
+        updateComment: function (e) {
+            var id = $(e.currentTarget).data("id");
+            var submission = api.getViewCache("projectSubmissions", function (s) { return s.IdSubmission == id; })[0];
+            var getProjectDetails = $.proxy(this.getProjectDetails, this);
+            projectManager.updateProjectSubmission(submission, function (response) {
+                getProjectDetails();
+            });
+        },
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).data("id");
             var detailpage = $(e.currentTarget).data("type")=="listing"?"ListingDetail":"ProjectDetail"
             UIManager.navigateTo(detailpage, { id: id });
         },
+        reassignProjectTask: function () {
+            var getProjectDetails = $.proxy(this.getProjectDetails, this);
+            projectManager.reassignProjectTask(api.getViewCache("projectDetail"), function (response) {
+                getProjectDetails();
+            });
+        },
         getProjectDetails: function () {
-            api.getProjectUsers(function (userlookup) {
-                
+            api.getProjectUsers(function (userlookup) {                
                 api.getProjectDetail({ IdTask: api.getViewCache("idTask") }, function (response) {
                     api.setViewCache("projectDetail", response.Data.project);
+                    api.setViewCache("projectSubmissions", response.Data.submissions);
                     if (response.Status) {
-                        var html = UIManager.getTemplate({ path: "misc/", template: "projectTask", data: response.Data.project });
+
+                        var html = UIManager.getTemplate({ path: "misc/", template: "projectTask", data: $.extend({}, response.Data.project, { "DisplayStatus": getValueByKey(api.getProjectStatus(), response.Data.project.Status) }) });
                         $("#projectData").html(html);
                         if(response.Data.submissions.length>0){
                             var display = "right";
@@ -59,7 +75,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                                 createdBy = s.CreatedBy;
                             });
                             console.log(response.Data.submissions);
-                            var submissions = $("#messageCenter .chat-box.timeline");
+                            var submissions = $("#messageCenter .chat-box.timeline");                            
                             var html = UIManager.getTemplate({ path: "misc/", template: "projectsubmission", data: { submissions: response.Data.submissions } });
                             submissions.html(html);
                         }

@@ -22,9 +22,12 @@ namespace LeadManagement.Includes.ajax
 
                     }
                 #endregion
-                #region AddTask
+                #region AddProjectTask,AddProjectSubmission,UpdateProjectTask,UpdateProjectSubmission
                 case PageAction.AddProjectTask:
                 case PageAction.AddProjectSubmission:
+                case PageAction.UpdateProjectTask:
+                case PageAction.UpdateProjectSubmission:
+
                     {
                         actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);                  
@@ -32,7 +35,7 @@ namespace LeadManagement.Includes.ajax
                     }
 
                 #endregion
-                #region
+                #region DeleteProjectTask
                 case PageAction.DeleteProjectTask:
                     {
                         bool status = curLoginUser.DeleteProjectTask(ActionParameters.GetInt("IdTask"));

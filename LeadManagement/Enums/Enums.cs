@@ -322,7 +322,9 @@
         UpdateQueueDripEmail,
         AddProjectTask,
         DeleteProjectTask,
-        AddProjectSubmission
+        AddProjectSubmission,
+        UpdateProjectTask,
+        UpdateProjectSubmission
     }
 
     public enum ListingFilterType

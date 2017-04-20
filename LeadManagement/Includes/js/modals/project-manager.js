@@ -20,7 +20,7 @@
         modal.modal("show");
         
     };
-     projectManager.addProjectTask = function (settings, callback) {
+    projectManager.addProjectTask = function (settings, callback) {
          //include current IdTask to create subtask on task detail page.
         var modalCallback = function (formData, modalComplete) {
             
@@ -44,8 +44,117 @@
             modalCallback(formData, modalComplete);
         });
 
-    };
-     function loadModal(modalDefaults, modalCallback) {
+     };    
+
+    projectManager.addProjectSubmission = function (settings, callback) {
+         var idtask = settings.IdTask;
+         var status = settings.Status;
+         var modal = UIManager.loadModal('modal-submission', {
+             title:"Add Comment",
+             projectStatus: projectStatus,
+             addmode:true
+         }, {}, function (formData, modalComplete) {
+             var params = $.extend({}, formData, { IdTask: idtask })
+             api.addProjectSubmission(params, function (response) {
+                 modalComplete(response);
+                 if (callback) { callback(response) };
+             });
+                
+         }, true);
+         modal.find("#Status").val(status);
+         modal.find(".uniform").uniform();
+         var  selectFile = modal.find(".js-select-file");
+         selectFile.on('click', function () {
+             $(this).val("");
+         });
+
+         selectFile.on('change', function () {
+             for (var i = 0; i < this.files.length; i++) {
+                 var file = this.files[i];
+
+                 //if type is image lets pass parameter to generatefilecallback to include the image...
+                 //UIManager.generateFile(this, file, generateFileCallback);
+                 UIManager.generateFile(this, file, function (filename, url, type) {
+                     modal.find("#url").val(url);
+                 });
+
+             }
+         });
+
+         modal.find(".drag-drop").on("click", ".js-remove-file", function (e) {
+             console.log(e);
+             $(e.currentTarget).closest("li.js-ae-file").remove();
+         });
+
+         modal.modal("show");
+    }
+
+    projectManager.updateProjectSubmission = function (settings, callback) {
+        var idsumission = settings.IdSubmission;
+        console.log(settings);
+        var modal = UIManager.loadModal('modal-submission', {
+            title: "Edit Comment",
+            addmode: false
+        },
+        { Comments: settings.Comments }, function (formData, modalComplete) {
+            var params = $.extend({}, formData, { IdSubmission: settings.IdSubmission })
+            api.updateProjectSubmission(params, function (response) {
+                modalComplete(response);
+                if (callback) { callback(response) };
+            });
+
+        }, true);       
+
+        modal.modal("show");
+    }
+     /*
+     projectManager.updateProjectTask = function (settings, callback) {
+         var idtask = settings.IdTask;
+         var modalCallback = function (formData, modalComplete) {
+
+             api.updateProjectTask($.extend({}, formData), function (data) {
+                 modalComplete(data);
+                 if (callback) callback(data);
+             });
+
+         };
+         var modalDefaults = {
+             Title: "",
+             Description: "",
+             IdListing: "",
+             DueDate: "",
+             mode: "update"
+         };
+
+         modalDefaults = $.extend({ title: "Edit Project" }, modalDefaults, settings);
+         loadModal(modalDefaults, function (formData, modalComplete) {
+             modalCallback(formData, modalComplete);
+         });
+     };
+     */
+    projectManager.reassignProjectTask = function (settings, callback) {
+         var task = settings;
+         api.getProjectUsers(function (data) {
+             var assignees = api.getUserType() == "Agent" ? data.filter(function (user) { return user.IdAppUser == api.getIdAppUser() }) : data;
+             var modal = UIManager.loadModal('modal-reassign-project', {
+                 title: "Reassign Project",                 
+                 assignees: data
+             }, { Assignee :settings.Assignee}, function (formData, modalComplete) {
+                 var params = $.extend({}, task, formData);
+                 console.log(params);
+                 api.updateProjectTask(params, function (response) {
+                     modalComplete(response);
+                     if (callback) { callback(response) };
+                 });
+
+             }, true);
+             modal.find("#Assignee").val(settings.Assignee);
+             modal.find(".uniform").uniform();
+             modal.modal("show")
+         });
+     };
+
+    function loadModal(modalDefaults, modalCallback) {
          api.getProjectUsers(function (data) {
              var createdBy = api.getUserType() == "Agent" ? data.filter(function (user) { return user.IdAppUser == api.getIdAppUser() }) : data;
              var modal = UIManager.loadModal('modal-project',
@@ -119,49 +228,6 @@
              modal.modal("show");
          });
      };
-
-     projectManager.addProjectSubmission = function (settings, callback) {
-         var idtask = settings.IdTask;
-         var status = settings.Status;
-         var modal = UIManager.loadModal('modal-submission',{
-             projectStatus: projectStatus
-                     
-         }, {}, function (formData, modalComplete) {
-             var params = $.extend({}, formData, { IdTask: idtask })
-             api.addProjectSubmission(params, function (response) {
-                 modalComplete(response);
-                 if (callback) { callback(response) };
-             });
-                
-         }, true);
-         modal.find("#Status").val(status);
-         modal.find(".uniform").uniform();
-         var  selectFile = modal.find(".js-select-file");
-         selectFile.on('click', function () {
-             $(this).val("");
-         });
-
-         selectFile.on('change', function () {
-             for (var i = 0; i < this.files.length; i++) {
-                 var file = this.files[i];
-
-                 //if type is image lets pass parameter to generatefilecallback to include the image...
-                 //UIManager.generateFile(this, file, generateFileCallback);
-                 UIManager.generateFile(this, file, function (filename, url, type) {
-                     modal.find("#url").val(url);
-                 });
-
-             }
-         });
-
-         modal.find(".drag-drop").on("click", ".js-remove-file", function (e) {
-             console.log(e);
-             $(e.currentTarget).closest("li.js-ae-file").remove();
-         });
-
-         modal.modal("show");
-     }
-
     return projectManager;
 });
 

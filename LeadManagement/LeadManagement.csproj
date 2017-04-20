@@ -1059,6 +1059,7 @@
     <Content Include="Includes\templates\modals\modal-project.txt" />
     <Content Include="Includes\templates\modals\modal-property-domain.txt" />
     <Content Include="Includes\templates\modals\modal-propertywebsite-settings.txt" />
+    <Content Include="Includes\templates\modals\modal-reassign-project.txt" />
     <Content Include="Includes\templates\modals\modal-remove-tag.txt" />
     <Content Include="Includes\templates\modals\modal-request-update.txt" />
     <Content Include="Includes\templates\modals\modal-route-lead.txt" />

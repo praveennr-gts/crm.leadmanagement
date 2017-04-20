@@ -38,7 +38,7 @@ namespace Gabriels.CRM.LeadManagement
         }
               
 
-        public static bool AddProjectTask(string IdAgent, 
+        public static int AddProjectTask(string IdAgent, 
                                             string IdListing, 
                                             string Title, 
                                             string Description,                                              
@@ -66,12 +66,49 @@ namespace Gabriels.CRM.LeadManagement
             {
                 
                 DataSet ds = DbHelperSQL.RunProcedure("usp_AE_ProjectManager_CreateTask", parameters.ToArray(),"ds");
-                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
+                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]));
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException("Error adding project task", ex));
             }            
+            return -1;
+        }
+        #endregion
+        #region Update Project 
+        public static bool UpdateProjectTask(int idTask, 
+                                             string IdAgent,
+                                             string IdListing,
+                                             string Title,
+                                             string Description,
+                                             int Status,
+                                             string DueDate,
+                                             int UpdatedBy,
+                                             int? Assignee = null)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                       {
+                                            new SqlParameter("@IdTask", idTask),
+                                            new SqlParameter("@IdAgent", IdAgent),
+                                            new SqlParameter("@IdListing", IdListing),
+                                            new SqlParameter("@Title", Title),
+                                            new SqlParameter("@Description", Description),
+                                            new SqlParameter("@Status", Status),
+                                            new SqlParameter("@Assignee", Assignee),
+                                            new SqlParameter("@DueDate", DueDate),
+                                            new SqlParameter("@UpdatedBy", UpdatedBy)
+                                       };
+
+            try
+            {
+
+                DataSet ds = DbHelperSQL.RunProcedure("usp_AE_ProjectManager_UpdateTask", parameters, "ds");
+                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Error updating project task {0}", idTask), ex));
+            }
             return false;
         }
         #endregion
@@ -202,7 +239,34 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;           
         }
-     
+
+        #endregion
+        #region UpdateProjectSubmission
+        public static bool UpdateProjectSubmission(int IdSubmission, string Comments, int IdAppUser)
+        {
+
+            SqlParameter[] parameters = new SqlParameter[]
+                                       {
+                                            new SqlParameter("@IdSubmission", IdSubmission),
+                                            new SqlParameter("@Comments", Comments),                                          
+                                            new SqlParameter("@UpdatedBy", IdAppUser)
+                                       };
+
+            try
+            {
+                //string strSqlProcedureLog = "usp_AE_ProjectManager_UpdateSubmission " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                //ExceptionLogger.LogException(new CRMException("--- UpdateProjectSubmission --- " + strSqlProcedureLog));
+
+                DataSet ds = DbHelperSQL.RunProcedure("usp_AE_ProjectManager_UpdateSubmission", parameters, "ds");
+                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Error adding project submission", ex));
+            }
+            return false;
+        }
+
         #endregion
     }
 }

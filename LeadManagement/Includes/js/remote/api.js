@@ -51,6 +51,14 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/projects.aspx", "AddProjectTask", params, callback);
     }
+    api.updateProjectTask = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/projects.aspx", "UpdateProjectTask", params, callback);
+    }
+    api.updateProjectSubmission = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/projects.aspx", "UpdateProjectSubmission", params, callback);
+    }
     api.getProjectStatus = function () {
        
        return [{ Key: 1, Value: "In Progress" },

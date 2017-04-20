@@ -70,16 +70,13 @@
                                 <div>Title</div>
                             </th>
                             <th>
-                                <div>Description</div>
-                            </th>
-                            <th>
                                 <div>Status</div>
                             </th>
                             <th>
                                 <div>Created</div>
                             </th>
                             <th>
-                                <div>Updated</div>
+                                <div>Created By</div>
                             </th>
                             <th>
                                 <div>Assignee</div>

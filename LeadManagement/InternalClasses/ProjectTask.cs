@@ -58,22 +58,26 @@ namespace Gabriels.CRM.LeadManagement
         #region Fields and Properties
         public int IdSubmission { get; set; }
         public string AttachmentUrl { get; set; }
+        public string PreviewImageUrl { get; set; }
         public string DateUpdated { get; set; }
         public string Comments { get; set; }
         public int CreatedBy { get; set; }
         public string CreatedByName { get; set; }
-       
+        public bool IsEdited { get; set; }
         #endregion
         #region Constructor
         public ProjectSubmission(DataRow Record)
         {
             IdSubmission = (!Record.Table.Columns.Contains("IdSubmission") || Record["IdSubmission"] is DBNull) ? 0 : Convert.ToInt32(Record["IdSubmission"]);
             AttachmentUrl = (Record.Table.Columns.Contains("AttachmentUrl")) ? Convert.ToString(Record["AttachmentUrl"]) : "";
+            PreviewImageUrl = (Record.Table.Columns.Contains("PreviewImageUrl ")) ? Convert.ToString(Record["PreviewImageUrl "]) : "";
+            //COMMENT THIS ONCE WE HAVE FIELD FROM DB - IRINA
+            //PreviewImageUrl = AttachmentUrl;
             DateUpdated = (Record.Table.Columns.Contains("DateUpdated")) ? Convert.ToString(Record["DateUpdated"]) : "";
             Comments = (Record.Table.Columns.Contains("Comments")) ? Convert.ToString(Record["Comments"]) : "";
             CreatedBy = (Record.Table.Columns.Contains("CreatedBy")) ? Convert.ToInt32(Record["CreatedBy"]) : 0;
             CreatedByName = (Record.Table.Columns.Contains("CreatedBy_FullName")) ? Convert.ToString(Record["CreatedBy_FullName"]) : "";
-           
+            IsEdited = (Record.Table.Columns.Contains("IsEdited")) ? Convert.ToString(Record["IsEdited"]) =="Y": false;
         }
         #endregion
     }

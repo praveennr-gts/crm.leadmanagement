@@ -53,5 +53,7 @@
             <div style="margin:50px" id="messageCenter">
                 <ul class="chat-box timeline"></ul>
             </div>
+        
+       
     </div>
 </div>

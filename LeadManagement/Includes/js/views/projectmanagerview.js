@@ -50,18 +50,18 @@
                     },                    
                     "columns": [
                     { "data": "Title", "width": "160px" },
-                    { "data": "Description", "width": "260px" },
-                    { "data": "Status", "width": "130px" },
-                    { "data": null },
-                    { "data": "DateUpdated" },
+                    { "data": "Status", "width": "230px" },
+                    { "data": "DateCreated" },
+                    { "data": "CreatedByName" },
                     { "data": "AssigneeName" },
                     { "data": "DueDate" },
                     { "data": null, "width": "100px" }
                     ],
                     "columnDefs": [
-                    { "orderable": false, "targets": [7] },
-                    { "className": "center", "targets": [7] }
+                    { "orderable": false, "targets": [6] },
+                    { "className": "center", "targets": [6] }
                     ],
+                    "order": [[ 2, "desc" ]],
                     "rowCallback": function (nRow, aData) {
                         loadRowData(nRow, aData);
                     },
@@ -79,21 +79,21 @@
             },
 
             loadRowData: function (nRow, aData) {
-                $('td:eq(2)', nRow).html(getValueByKey(api.getProjectStatus(), aData.Status));
-                $('td:eq(3)', nRow).html(aData.DateCreated + "  " + aData.CreatedByName);
-               
-                //last update by - should we display name?
-                var actionhtml = "<button style= 'padding:4px 7px; margin-right:2px' class='tip btn btn-blue btn-detail' title='Details' data-id='" + aData.IdTask + "'><i class='icon-book'></i></button>" + 
-                    "<button  style= 'padding:4px 7px' class='tip btn btn-red btn-delete' title='Delete' data-id='" + aData.IdTask + "'><i class='icon-trash'></i></button>";
-                $('td:eq(7)', nRow).html(actionhtml);
-               
+                $('td:eq(1)', nRow).html(getValueByKey(api.getProjectStatus(), aData.Status));               
+                var actionhtml = "<button style= 'padding:4px 7px; margin-right:2px' class='tip btn btn-blue btn-detail' title='Details' data-id='" + aData.IdTask + "'><i class='icon-book'></i></button>";
+
+                if (aData.CreatedBy == api.getIdAppUser() || (api.getUserType()=="Broker" && api.getPermissionGroup() == 1000)) {
+                    actionhtml += "<button  style= 'padding:4px 7px' class='tip btn btn-red btn-delete' title='Delete' data-id='" + aData.IdTask + "'><i class='icon-trash'></i></button>";
+                }                
+                $('td:eq(6)', nRow).html(actionhtml);               
                 $(nRow).find(".tip").tooltip("destroy").tooltip();
             },           
             addProjectTask: function () {    
                 projectManager.addProjectTask({}, function (data) {
                     if (data.Status) {
-                        var oTable = this.$("#myProjects table").DataTable();
-                        oTable.ajax.reload();
+                        //var oTable = this.$("#myProjects table").DataTable();
+                        //oTable.ajax.reload();
+                        UIManager.navigateTo("ProjectDetail", { id: data.Data.IdTask });
                     }
                 });
             },
