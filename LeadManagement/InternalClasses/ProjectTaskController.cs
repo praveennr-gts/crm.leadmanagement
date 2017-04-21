@@ -36,15 +36,16 @@ namespace Gabriels.CRM.LeadManagement
             }
             return projectTasks;
         }
-              
-
+        #endregion
+        #region AddtProjectTask
         public static int AddProjectTask(string IdAgent, 
                                             string IdListing, 
                                             string Title, 
                                             string Description,                                              
                                             string DueDate, 
                                             int CreatedBy,
-                                            int? Assignee = null)
+                                            int? Assignee = null
+                                            )
         {
             List<SqlParameter> parameters = new List<SqlParameter>
                                        {
@@ -61,7 +62,10 @@ namespace Gabriels.CRM.LeadManagement
             p.Value = 0;
             p.ParameterName = "@IsAutoCreated";
             parameters.Add(p);
-        
+
+            string strSqlProcedureLog = "usp_AE_ProjectManager_CreateTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            ExceptionLogger.LogException(new CRMException("--- AddProjectTask --- " + strSqlProcedureLog));
+
             try
             {
                 
@@ -84,6 +88,7 @@ namespace Gabriels.CRM.LeadManagement
                                              int Status,
                                              string DueDate,
                                              int UpdatedBy,
+                                             string Watchers, 
                                              int? Assignee = null)
         {
             SqlParameter[] parameters = new SqlParameter[]
@@ -96,6 +101,7 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Status", Status),
                                             new SqlParameter("@Assignee", Assignee),
                                             new SqlParameter("@DueDate", DueDate),
+                                            new SqlParameter("@Watchers", Watchers),
                                             new SqlParameter("@UpdatedBy", UpdatedBy)
                                        };
 

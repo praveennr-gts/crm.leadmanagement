@@ -49,6 +49,7 @@
                         });
                     },                    
                     "columns": [
+                    { "data": "IdTaskRef" },
                     { "data": "Title", "width": "160px" },
                     { "data": "Status", "width": "230px" },
                     { "data": "DateCreated" },
@@ -58,10 +59,10 @@
                     { "data": null, "width": "100px" }
                     ],
                     "columnDefs": [
-                    { "orderable": false, "targets": [6] },
-                    { "className": "center", "targets": [6] }
+                    { "orderable": false, "targets": [7] },
+                    { "className": "center", "targets": [7] }
                     ],
-                    "order": [[ 2, "desc" ]],
+                    "order": [[ 3, "desc" ]],
                     "rowCallback": function (nRow, aData) {
                         loadRowData(nRow, aData);
                     },
@@ -79,13 +80,13 @@
             },
 
             loadRowData: function (nRow, aData) {
-                $('td:eq(1)', nRow).html(getValueByKey(api.getProjectStatus(), aData.Status));               
+                $('td:eq(2)', nRow).html(getValueByKey(api.getProjectStatus(), aData.Status));               
                 var actionhtml = "<button style= 'padding:4px 7px; margin-right:2px' class='tip btn btn-blue btn-detail' title='Details' data-id='" + aData.IdTask + "'><i class='icon-book'></i></button>";
 
                 if (aData.CreatedBy == api.getIdAppUser() || (api.getUserType()=="Broker" && api.getPermissionGroup() == 1000)) {
                     actionhtml += "<button  style= 'padding:4px 7px' class='tip btn btn-red btn-delete' title='Delete' data-id='" + aData.IdTask + "'><i class='icon-trash'></i></button>";
                 }                
-                $('td:eq(6)', nRow).html(actionhtml);               
+                $('td:eq(7)', nRow).html(actionhtml);               
                 $(nRow).find(".tip").tooltip("destroy").tooltip();
             },           
             addProjectTask: function () {    

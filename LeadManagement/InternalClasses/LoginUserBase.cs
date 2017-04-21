@@ -3638,7 +3638,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                             Parameters.GetString("Description"),
                                                                             Parameters.GetInt("Status"),
                                                                             Parameters.GetString("DueDate"),
-                                                                            this.IdAppUser, 
+                                                                            this.IdAppUser,
+                                                                            Parameters.GetString("Watchers"),
                                                                             Parameters.GetIntOrNull("Assignee") > 0 ? Parameters.GetIntOrNull("Assignee") : null
                                                                             );
 
@@ -3660,12 +3661,12 @@ namespace Gabriels.CRM.LeadManagement
                                                                             );
                                                                             */
 
-                            int IdTask = ProjectTaskController.AddProjectTask(Parameters.GetString("CreatedBy"),
+                            int IdTask = ProjectTaskController.AddProjectTask(UserType == UserType.Agent ? IdUser : null,
                                                                         Parameters.GetString("IdListing"),
                                                                         Parameters.GetString("Title"),
                                                                         Parameters.GetString("Description"),
                                                                         Parameters.GetString("DueDate"),
-                                                                        this.IdAppUser, Parameters.GetIntOrNull("Assignee") > 0 ? Parameters.GetIntOrNull("Assignee") : null
+                                                                        Parameters.GetInt("CreatedBy"), Parameters.GetIntOrNull("Assignee") > 0 ? Parameters.GetIntOrNull("Assignee") : null
                                                                         );
 
                             message = (IdTask < 0) ? "Error Adding Project Task" : "";

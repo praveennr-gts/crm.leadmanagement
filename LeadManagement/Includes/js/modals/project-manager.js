@@ -90,8 +90,9 @@
     }
 
     projectManager.updateProjectSubmission = function (settings, callback) {
+       
         var idsumission = settings.IdSubmission;
-        console.log(settings);
+       
         var modal = UIManager.loadModal('modal-submission', {
             title: "Edit Comment",
             addmode: false

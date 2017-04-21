@@ -9,7 +9,16 @@
                 <thead>
                     <div class="arrow arrow-down"></div>
                 </thead>
-                <tbody>                    
+                <tbody> 
+                    <tr>
+                        <td class="blue"><div class="bold">IdTaskRef</div></td>
+                        <td><div>{{IdTaskRef}}</div></td>
+                        <td class="blue"><div>Watchers</div></td>
+                        
+                        <td><div>
+                            {{#WatchersDisplay}} {{FirstName}} {{LastName}} ({{Email}}) <br/>{{/WatchersDisplay}}</div></td>
+                       
+                    </tr>                       
                     <tr>
                         <td class="blue"><div>Title</div></td>
                         <td><div>{{Title}}</div></td>
@@ -35,7 +44,8 @@
                         <td><div>{{AssigneeName}}</div></td>
                         <td class="blue"><div class="bold">IdListing</div></td>
                         <td><div><a href="javascript:void(0)" target="_blank" data-type="listing" data-id="{{IdListing}}" class="btn-detail">{{IdListing}}</div></td>
-                    </tr>                    
+                    </tr>  
+                                 
                    
                 </tbody>
             </table>           

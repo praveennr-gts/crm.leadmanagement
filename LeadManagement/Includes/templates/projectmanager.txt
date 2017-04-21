@@ -67,6 +67,9 @@
                     <thead>
                         <tr>
                             <th>
+                                <div>IdTaskRef</div>
+                            </th>
+                            <th>
                                 <div>Title</div>
                             </th>
                             <th>

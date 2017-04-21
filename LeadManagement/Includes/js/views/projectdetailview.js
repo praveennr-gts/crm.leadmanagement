@@ -29,7 +29,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
         },
         updateComment: function (e) {
             var id = $(e.currentTarget).data("id");
-            var submission = api.getViewCache("projectSubmissions", function (s) { return s.IdSubmission == id; })[0];
+            console.log(id);
+            var submission = api.getViewCache("projectSubmissions").filter(function (s) { return s.IdSubmission == id; })[0];
+            console.log(submission);
             var getProjectDetails = $.proxy(this.getProjectDetails, this);
             projectManager.updateProjectSubmission(submission, function (response) {
                 getProjectDetails();
@@ -52,7 +54,17 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                     api.setViewCache("projectDetail", response.Data.project);
                     api.setViewCache("projectSubmissions", response.Data.submissions);
                     if (response.Status) {
-
+                        
+                        response.Data.project["WatchersDisplay"] = [];
+                        var watchers = response.Data.project["Watchers"].split(",");
+                            for (var i = 0; i < watchers.length; i++) {
+                                var user = userlookup.filter(function (u) { return u.IdAppUser == watchers[i]; })[0];
+                                if (user) {
+                                    response.Data.project["WatchersDisplay"].push(user);
+                                }
+                            }
+                            
+                        
                         var html = UIManager.getTemplate({ path: "misc/", template: "projectTask", data: $.extend({}, response.Data.project, { "DisplayStatus": getValueByKey(api.getProjectStatus(), response.Data.project.Status) }) });
                         $("#projectData").html(html);
                         if(response.Data.submissions.length>0){

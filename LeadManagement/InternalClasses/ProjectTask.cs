@@ -11,6 +11,8 @@ namespace Gabriels.CRM.LeadManagement
     {
         #region Fields and Properties
         public int IdTask { get; set; }
+        public string IdTaskRef { get; set; }
+        public string Watchers { get; set; }
         public int IdWebsite { get; set; }
         public int IdParentTask { get; set; }
         public string IdAgent { get; set; }
@@ -33,6 +35,8 @@ namespace Gabriels.CRM.LeadManagement
         public ProjectTask(DataRow Record)
         {
             IdTask = (!Record.Table.Columns.Contains("IdTask") || Record["IdTask"] is DBNull) ? 0: Convert.ToInt32(Record["IdTask"]);
+            IdTaskRef = (Record.Table.Columns.Contains("IdTaskRef")) ? Convert.ToString(Record["IdTaskRef"]) : "";
+            Watchers = (Record.Table.Columns.Contains("Watchers")) ? Convert.ToString(Record["Watchers"]) : "";
             IdWebsite = (Record.Table.Columns.Contains("IdWebsite")) ? Convert.ToInt32(Record["IdWebsite"]) : 0;
             IdParentTask = (!Record.Table.Columns.Contains("IdParentTask") || Record["IdParentTask"] is DBNull) ?  0 : Convert.ToInt32(Record["IdParentTask"]);
             IdAgent = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
@@ -70,9 +74,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             IdSubmission = (!Record.Table.Columns.Contains("IdSubmission") || Record["IdSubmission"] is DBNull) ? 0 : Convert.ToInt32(Record["IdSubmission"]);
             AttachmentUrl = (Record.Table.Columns.Contains("AttachmentUrl")) ? Convert.ToString(Record["AttachmentUrl"]) : "";
-            PreviewImageUrl = (Record.Table.Columns.Contains("PreviewImageUrl ")) ? Convert.ToString(Record["PreviewImageUrl "]) : "";
-            //COMMENT THIS ONCE WE HAVE FIELD FROM DB - IRINA
-            //PreviewImageUrl = AttachmentUrl;
+            PreviewImageUrl = (Record.Table.Columns.Contains("PreviewImageUrl")) ? Convert.ToString(Record["PreviewImageUrl"]) : "";
             DateUpdated = (Record.Table.Columns.Contains("DateUpdated")) ? Convert.ToString(Record["DateUpdated"]) : "";
             Comments = (Record.Table.Columns.Contains("Comments")) ? Convert.ToString(Record["Comments"]) : "";
             CreatedBy = (Record.Table.Columns.Contains("CreatedBy")) ? Convert.ToInt32(Record["CreatedBy"]) : 0;

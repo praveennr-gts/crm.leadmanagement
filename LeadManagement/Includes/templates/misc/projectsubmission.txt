@@ -14,7 +14,7 @@
             {{#AttachmentUrl}}
             <a href="{{{AttachmentUrl}}}" target="_blank">
                 {{#PreviewImageUrl}}
-                <img class="thumb" src="{{{PreviewImageUrl}}}" />
+                    <img class="thumb" src="{{{PreviewImageUrl}}}" />
                 {{/PreviewImageUrl}}
                 {{^PreviewImageUrl}}
                 <i class="icon-paper-clip"></i>
@@ -28,7 +28,7 @@
         </blockquote>       
         </div>
        
-        <button class="btn-edit-comments" style="float:right;"><i class="icon-edit " data-id="{{IdSubmission}}" ></i></button>
+        <button class="btn-edit-comments" style="float:right;" data-id="{{IdSubmission}}"><i class="icon-edit "  ></i></button>
     </div>
 </li>
 {{/submissions}}
