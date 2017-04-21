@@ -104,6 +104,11 @@ namespace Gabriels.CRM.LeadManagement
                                                    new SqlParameter("@IdAgent", IdAgent)
                                                 };
 
+
+            string strSqlProcedureLog = "usp_File_GetFiles " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            ExceptionLogger.LogException(new CRMException("--- usp_File_GetFiles --- " + strSqlProcedureLog));
+
+
             try
             {
                 DataSet publicFiles = DbHelperSQL.RunProcedure("usp_File_GetFiles", parameters, "PublicFiles");

@@ -268,10 +268,24 @@ namespace LeadManagement.Includes.ajax
                         //null - all tags
                         //"" - "default" no-tag tag for "unmarked" file
                         string tag = (ActionParameters.GetString("Tag") == null || ActionParameters.GetString("Tag") == "all") ? null : ActionParameters.GetString("Tag");
+                        
                         List<UploadedFile> result = curLoginUser.GetFiles(ActionParameters.GetInt("IdFileType"), tag);
-                        foreach(UploadedFile file in result)
+                        
+                        foreach (UploadedFile file in result)
                         {
                             file.AllowDelete = curLoginUser.UserType == UserType.Broker || file.IdAgent == curLoginUser.IdUser;
+                        }
+                        if (!String.IsNullOrEmpty(tag) && tag.ToLower() == "template_studio")
+                        {
+                            //add to result header logo
+                            UploadedFile headerDark = new UploadedFile("Company Logo - Dark", curLoginUser.HeaderLogo.Replace("/bright/", "/dark/"));
+                            headerDark.AllowDelete = false;
+                            headerDark.Tag = "template_studio";
+                            UploadedFile headerBright = new UploadedFile("Company Logo - Bright", curLoginUser.HeaderLogo);
+                            headerBright.AllowDelete = false;
+                            headerBright.Tag = "template_studio"; 
+                            result.Add(headerDark);
+                            result.Add(headerBright);
                         }
 
                         List<string> tags = curLoginUser.GetFileTag(ActionParameters.GetInt("IdFileType"));

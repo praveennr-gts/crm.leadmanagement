@@ -23,6 +23,37 @@ namespace Gabriels.CRM.LeadManagement
         public bool AllowDelete { get; set; }
         #endregion
         #region Constructor
+        public UploadedFile(string name, string url) {
+            id = IdFile = 0;
+            IdAgent = "";            
+            text = FileName = name;
+            Url = url;
+            if (String.IsNullOrEmpty(Url))
+            {
+                type = "folder";
+            }
+            else
+            {
+                string ext = FileName.Substring(FileName.LastIndexOf('.') + 1);
+                switch (ext)
+                {
+                    case "gif":
+                    case "jpg":
+                    case "jpeg":
+                    case "png":
+                    case "bmp":
+                        {
+                            type = "image";
+                            break;
+                        }
+                    default:
+                        {
+                            type = "document";
+                            break;
+                        }
+                }
+            }
+        }
         public UploadedFile(DataRow Record)
         {
             id = IdFile = (Record.Table.Columns.Contains("IdFile")) ? Convert.ToInt32(Record["IdFile"]) : 0;
@@ -59,6 +90,8 @@ namespace Gabriels.CRM.LeadManagement
 
             DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
         }
+
+
         #endregion
     }
 }
