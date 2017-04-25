@@ -105,7 +105,7 @@ namespace LeadManagement.Includes.ajax
                         String contactType = ActionParameters.GetString("contactType");
                         String idcontacts = ActionParameters.GetString("idcontacts");
                         String idstatusgroups = ActionParameters.GetString("idstatusgroups");
-                        String idtaggroups = ActionParameters.GetString("idtaggroups");
+                        String idtaggroups = !String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) ? HttpUtility.UrlEncode(ActionParameters.GetString("idtaggroups")) : "";
                         String idgroups = ActionParameters.GetString("idgroups");
                         String idleadtypegroups = ActionParameters.GetString("idleadtypegroups");
                         String idagent = ActionParameters.GetString("idagent");
@@ -137,7 +137,7 @@ namespace LeadManagement.Includes.ajax
                         String idcontacts = ActionParameters.GetString("idcontacts");
                         String idlead = ActionParameters.GetString("idlead");
                         String idstatusgroups = ActionParameters.GetString("idstatusgroups");
-                        String idtaggroups = ActionParameters.GetString("idtaggroups");
+                        String idtaggroups = !String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) ? HttpUtility.UrlEncode(ActionParameters.GetString("idtaggroups")) : "";
                         String idgroups = ActionParameters.GetString("idgroups");
                         String idleadtypegroups = ActionParameters.GetString("idleadtypegroups");
                         String idagent = ActionParameters.GetString("idagent");
