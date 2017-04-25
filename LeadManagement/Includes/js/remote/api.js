@@ -787,6 +787,10 @@ define(['config'], function (config) {
     var params = { "agentfilter": $.param(filters).replace(/&/g, ';') };
     apiRequest("/ajax/listings.aspx", "FilteredAgents", params, callback);
     };*/
+    api.submitListingDocumentForReview = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "SubmitListingDocumentForReview", params, callback);
+    };
     api.getListings = function (formData, callback) {
         var params = $.extend({}, { type: ListingTypeEnum.ACTIVE }, formData);
         if (api.getViewCache("getListingsRequest")) {

@@ -8,6 +8,13 @@
         else if (page=="xcelerate")
             $(".js-filter-group  a[data-statusdisplay='All']").parent().trigger("click.filterGroup");
     };
+    listingdetailview.requestPrintApprovalButton = function (IdAppUser, IdDocument) {
+        if (IdAppUser == api.getIdAppUser() && api.getUserType() == "Agent") {
+            return '<button class="tip btn btn-gold js-approve-print" title="Submit to marketing for approval" data-id="' + IdDocument + '"><i class="icon-print"></i></button>';
+        } else {
+            return "";
+        }
+    }
     listingdetailview.getColorArr = function () {
         return [{ Key: "Agent Marketing/Spending", Value: "#898CFF" },
                 { Key: "Broker Direct Mail", Value: "#FF89B5" },

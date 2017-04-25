@@ -383,8 +383,23 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             "click .js-order-print": "orderPrints",
             "click .js-edit-document": "generateBrochure",
             "click .js-edit-emailtemplate": "navigateToTemplateDetail",
-            "click #btn_listingSupport": "showListingSupportManager"
+            "click #btn_listingSupport": "showListingSupportManager",
+            "click .js-approve-print":"submitForPrintApproval"
 
+        },
+        submitForPrintApproval: function (e) {
+            var iddocument = $(e.currentTarget).data("id");
+            var button = $(e.currentTarget);
+            var modal = UIManager.loadModal('modal-confirm', { title: "Submit For Approval", what:"This document is about to be sent to your marketing team for print approval", additional:"Please, submit the document for review only once. " }, {}, function (formData, modalComplete) {
+                api.submitListingDocumentForReview({ iddocument: iddocument }, function (response) {
+                    modalComplete(response);
+                    if (response.Status) {
+                        //remove the button -disable the button
+                        button.hide()
+                    }
+                })
+            }, true)
+            modal.modal("show");            
         },
         showListingSupportManager: function () {
             //maybe we have full screen modal like UIManager.loadFullScreenModal or something ? 
@@ -1032,7 +1047,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                     { "data": "DocumentName" },
                     { "data": "IdDocumentType" },
                     { "data": "DateCreated"},
-                    { "data": null }
+                    { "data": null,  }
                 ],
                 "columnDefs": [
                     { "className": "actions-wrap", "orderable": false, "targets": [3] }
@@ -1043,9 +1058,13 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                     var type = '';
                     if (aData.IdDocumentType == 10) {
                         //document
+                        var enableListingDocumentPrintOrder = config.enableListingDocumentPrintOrder && api.getUserType() == "Broker";
                         html = '<button class="tip btn btn-green js-edit-document" title="Edit" data-id="' + aData.IdDocument + '"><i class="icon-edit"/></button>' +
-                               (config.enableListingDocumentPrintOrder ? '<button class="tip btn btn-blue js-order-print" title="Order prints" data-id="' + aData.IdDocument + '"><i class="icon-print"></i></button>' : '') +
+                               (enableListingDocumentPrintOrder ?
+                               '<button class="tip btn btn-blue js-order-print" title="Order prints" data-id="' + aData.IdDocument + '"><i class="icon-print"></i></button>' :
+                               api.getViewCache("addon").requestPrintApprovalButton(aData.IdAppUser, aData.IdDocument)) +
                                '<button class="tip btn btn-red js-delete-document" title="Delete" data-id="' + aData.IdDocument + '"><i class="icon-trash"></i></button>';
+                                         
                         type = 'Print';
                     } else if (aData.IdDocumentType == 20) {
                         //email template

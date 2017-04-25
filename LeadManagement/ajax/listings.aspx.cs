@@ -537,6 +537,23 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region SubmitListingDocumentForReview
+                case PageAction.SubmitListingDocumentForReview:
+                    {
+                        int id = ActionParameters.GetInt("IdDocument");
+
+                        if (id > 0)
+                        {
+                            bool status = ListingDocumentController.SubmitListingDocumentForReview(id);
+
+                            result = new ProcessActionResult { Status = status, Message = status ? "Success submitting listing document for review": "Error submitting listing document for review"  };
+                            returnValue = LeadManagementHelper.Serialize(result);
+                        }
+
+                        break;
+                    }
+                    #endregion
+                    
             }
             if (!Response.IsClientConnected) return;
             //Thread.Sleep((int)TimeSpan.FromSeconds(5).TotalMilliseconds);

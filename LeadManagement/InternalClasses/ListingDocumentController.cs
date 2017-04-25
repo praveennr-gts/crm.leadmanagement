@@ -90,6 +90,31 @@ namespace Gabriels.CRM.LeadManagement
 
         }
         #endregion
+        
+        #region Custom_Warburg SubmitListingDocumentForReview
+
+        public static bool SubmitListingDocumentForReview(int IdDocument)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdDocument", IdDocument)                                                
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_Custom_Warburg_SubmitListingDocumentForReview", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("ListingDocumentController SubmitListingDocumentForReview  Error - IdDocument [{0}]", IdDocument), ex));
+
+            }
+            return false;
+        }
+
+        #endregion
         #region GetListingDocument
         public static List<ListingDocument> GetListingDocuments(string IdListing)
         {

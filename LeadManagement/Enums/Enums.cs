@@ -324,7 +324,8 @@
         DeleteProjectTask,
         AddProjectSubmission,
         UpdateProjectTask,
-        UpdateProjectSubmission
+        UpdateProjectSubmission,
+        SubmitListingDocumentForReview
     }
 
     public enum ListingFilterType

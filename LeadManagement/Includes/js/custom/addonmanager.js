@@ -291,6 +291,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 api.setViewCache("enableListingSupport", false);
 
             },
+            requestPrintApprovalButton: function () {
+                return "";
+            },
             isBrokerListing : function (brokerlisting, agentlisting) {
                 return brokerlisting;
             },

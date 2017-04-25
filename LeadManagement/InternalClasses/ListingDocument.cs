@@ -9,6 +9,7 @@ namespace Gabriels.CRM.LeadManagement
         #region Fields and Properties
 
         public int IdDocument { get; set; }
+        public int IdAppUser { get; set; }
         public string IdListing { get; set; }
         public string IdDocumentTemplate { get; set; }
         public int IdDocumentType { get; set; }
@@ -24,6 +25,7 @@ namespace Gabriels.CRM.LeadManagement
         public ListingDocument(DataRow Record)
         {
             IdDocument = (Record.Table.Columns.Contains("IdDocument")) ? Convert.ToInt32(Record["IdDocument"]) : 0;
+            IdAppUser = (Record.Table.Columns.Contains("IdAppUser")) ? Convert.ToInt32(Record["IdAppUser"]) : 0;
             IdListing = (Record.Table.Columns.Contains("IdListing")) ? Convert.ToString(Record["IdListing"]) : "";
             IdDocumentTemplate = (Record.Table.Columns.Contains("IdDocumentTemplate")) ? Convert.ToString(Record["IdDocumentTemplate"]) : "";
             IdDocumentType = (Record.Table.Columns.Contains("IdDocumentType")) ? Convert.ToInt32(Record["IdDocumentType"]) : 0;
