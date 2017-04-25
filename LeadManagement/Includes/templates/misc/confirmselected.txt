@@ -1,6 +1,6 @@
-﻿<div class="col-sm-6">
+﻿<div class="col-sm-7">
     <h6 class="text-info">{{title}}</h6>
-    <ul>
+    <ul     style = "overflow: auto; height: 145px;">
         {{#contacts}}
         <li>{{Name}}</li>
         {{/contacts}}
@@ -26,7 +26,7 @@
     <input type="hidden" value="{{numberofrecipients}}" name="numberofrecipients" />   
 </div>
 
-<div class="col-sm-6">
+<div class="col-sm-5">
     {{#templates.0}}
     <h6 class="text-info">Template</h6>
     {{/templates.0}}
