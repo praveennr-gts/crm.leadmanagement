@@ -9,6 +9,11 @@
     var pocketlistingmanagerview = {};
     var documentmanagerview = {};
 
+   
+    listingdetailview.allowListingAgentCreatePropertyWebsite = function (adminOrListingAgent) {
+        return adminOrListingAgent;       
+       
+    };
     documentmanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
         var idwebsite = api.getIdWebsite();
         rootName = "GoldenGateSIR Documents";

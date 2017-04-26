@@ -291,6 +291,10 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 api.setViewCache("enableListingSupport", false);
 
             },
+            allowListingAgentCreatePropertyWebsite:function(){
+                return (api.getUserType() == "Broker");
+            },
+            
             requestPrintApprovalButton: function () {
                 return "";
             },

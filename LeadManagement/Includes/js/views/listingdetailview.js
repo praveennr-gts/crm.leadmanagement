@@ -226,14 +226,14 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                             
                             var enableShowings = options.enableShowings && (api.getViewCache("listingType") == ListingTypeEnum.ACTIVE || api.getViewCache("listingType") == ListingTypeEnum.EXPIRED);
                             var adminOrListingAgent = (api.getUserType() == "Broker");
-
-                           
+                                                      
                             if (listingResult.IdAgents && listingResult.IdAgents != '') {
-                                listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;
-                               
+                                listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;                               
                                 adminOrListingAgent = (api.getUserType() == "Broker" || listingAgent );
                             }
                             adminOrListingAgent = adminOrListingAgent || options.allowAgentAccessBrokerListings;
+                            //saving the value for modal-property-website - custom logic for GGSIR idwebsite = 398 (file 288.js)
+                            api.setViewCache("adminOrListingAgent", adminOrListingAgent);
                             //WARREN LEWIS QUICK FIX - IF MLS LISTING HAS IDAGENT defined consider it is broker listing
                             var brokerListing = api.getViewCache("addon").isBrokerListing(listingResult.IsBrokerListing ||
                                                                                           api.getViewCache("listingType") == ListingTypeEnum.OFFLINE ||
@@ -1647,7 +1647,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 modal = UIManager.loadModal(
                          modalName,
                          $.extend({}, {
-                             isAdmin:(api.getUserType()=="Broker"),
+                             isAdmin:api.getViewCache("addon").allowListingAgentCreatePropertyWebsite(api.getViewCache("adminOrListingAgent")),
                              themes: themes,
                              enableThemes: enableThemes,
                              title: modalTitle,
