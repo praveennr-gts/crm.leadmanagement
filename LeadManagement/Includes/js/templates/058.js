@@ -5,11 +5,11 @@ var template = {
     "agent": 0,
     "text": 0 
   },
-  "imageasbackground": true,
+  "imageasbackground": false,
   "multipleagents": true,
   "pdfsettings": {
-    "page-height" : "5.63in",
-    "page-width" : "8.63in",
+    "page-height" : "5.13in",    //668px
+    "page-width" : "8.13in",    //1059px
     "page-count" : 2
   },
   "hasLayoutsInComponentsFolder": true,
@@ -21,6 +21,7 @@ var template = {
       "header":false,
       "image": {
         "active":true,
+        "availableOnPage": 1,
         "layouts":[
           {"id":0, "active":true , "name":"1 image"},
           {"id":1, "active":false , "name":"2 images"},
@@ -30,6 +31,7 @@ var template = {
       "text":false,
       "agent": {
         "active":false,
+        "availableOnPage": 2,
         "layout":{
           "options":[
             {"id":0, "active":true , "name":"1 agent"},
@@ -63,11 +65,12 @@ var template = {
   },
   //-------------render--------------
   render : function (me) {
-    me.agentScheme = [0, 0, 0]; //default agent scheme; this means: One Agent, Complex, Listing Agent
+    me.agentScheme = [0, 0, 0]; //default agent scheme; this means: 1 Agent, Complex, Listing Agent
 
     var AD =  me.newAgentData[0],
         A1 = (me.newAgentData[1]!=undefined) ? me.newAgentData[1] : false,
-        A2 = (me.newAgentData[2]!=undefined) ? me.newAgentData[2] : false;
+        A2 = (me.newAgentData[2]!=undefined) ? me.newAgentData[2] : false,
+        A3 = (me.newAgentData[3]!=undefined) ? me.newAgentData[3] : false;
 
     //general parameters
     me.currentTemplateParams = {
@@ -77,9 +80,10 @@ var template = {
       'agentData': me.agentData,
       'DefaultAgent': AD,
       'Agent1': A1,
-      'Agent2': A2
+      'Agent2': A2,
+      'Agent3': A3
     }; 
-
+    console.log(A1,A2,A3)
     me.textEditorCollection = [{
       'id': 0,
       'text': me.listingData.AddrDisplay,
@@ -126,36 +130,33 @@ var template = {
     switch (layout) {
       case "0":
         //          H  , W   
-        var size = [578, 974, , ];
+        var size = [520, 929, , ];
         var images = me.renderImage(size);
         var options = {
           IMAGE: { height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] }
         };
-        console.log(me.cachedImages);
-        me.renderSection(section, "#imagelayout2", options, "image");
+        me.renderSection(section, "#imagelayout1", options, "image");
       break;
       case "1":
-        var size = [578, 580, 578, 389]; 
+        var size = [520, 564, 520, 350]; 
         var images = me.renderImage(size);
         var options = {
           IMAGE: {  height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
-          small: { 'images': [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '0px 0px 0 15px'}]
+          small: { 'images': [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '0px 0px 0 15px', containerwidth: size[3]+15 }]
                   }
         };
-        console.log(me.cachedImages);
-        me.renderSection(section, "#imagelayout2", options, "image");
+        me.renderSection(section, "#imagelayout1", options, "image");
       break;
       case "2":
-        var size = [578, 580, 281, 389]; 
+        var size = [520, 564, 253, 350]; 
         var images = me.renderImage(size);
         var options = {
           IMAGE: {  height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
-          small: { 'images': [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '0px 0px 8px 15px'},
-                              {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '7px 0px 0 15px'}]
+          small: { 'images': [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '0px 0px 8px 15px', containerwidth: size[3]+15 },
+                              {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '7px 0px 0 15px',containerwidth: size[3]+15}]
                   }
         };
-        console.log(me.cachedImages);
-        me.renderSection(section, "#imagelayout2", options, "image");
+        me.renderSection(section, "#imagelayout1", options, "image");
       break;
     }   
   },
@@ -240,8 +241,8 @@ var template = {
     // console.log(me.agentScheme);
   },
   agentOptions: function(me, A1, A2, A3, image){
-    var imageWidth = 120,
-        imageHeight = 130;
+    var imageWidth = 100,
+        imageHeight = 110;
 
     modifier = function(a){
       return (a == false) ? false : {
@@ -264,6 +265,11 @@ var template = {
     A3   = conditions[4] ? p.Agent3 : false;
     img  = conditions[2] ? true : false;
     name = conditions[3] ? "#agentlayout1" : conditions[4] ? "#agentlayout3" : "#agentlayout2"; //layout1 for single agent (image on the left and text on the right); layout2 - two agents (image on top and text below)
+    
+    //custom layout for 3 agents & no photo
+    if (name == "#agentlayout3" && !img) {
+      name = "#agentlayout4";
+    };
     
     options = me.template.agentOptions(me, A1, A2, A3, img);      //generated JSON for the mustache template
     

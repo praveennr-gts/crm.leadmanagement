@@ -7,8 +7,19 @@
           <tr>
             <td>
               <table style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFFFFF;" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0"  width="100%" height="1449">
+               <tr>
+                  <td style="background-color: rgb(22, 115, 120);color: #fff;font-size: 63px;-ms-transform: rotate(270deg);-webkit-transform: rotate(270deg);transform: rotate(270deg);width: 1449px;position: absolute;left: -689px;top: 688px;">
+                    <table width="100%">
+                      <tr>
+                        <td>
+                          <div style="font-size:50px;color:#fff;text-align:center">YOUR SOURCE FOR COMMERCIAL SOLUTIONS</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
                   <tr>
-                    <td valign="top" style="padding:10px 50px">
+                    <td valign="top" style="padding:10px 40px 10px 110px">
                        <table width="100%" cellspacing="0" cellpadding="0" border="0">
                           {{{content1}}}
                           <tr>
@@ -92,8 +103,7 @@
                     <tr>
                       <td valign="top"  align="right">
                         <div class="js-text-container text-container" style="font-family:Times new roman, Times;font-size:18px;height:25px;text-align:right;color:#000">
-                          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">
-                            <div style="font-family:Times new roman, Times;font-size:18px;height:25px;text-align:right;">{{text}}</div>
+                          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="font-family:Times new roman, Times;font-size:18px;height:25px;text-align:right;">{{text}}
                           </div>
                         </div>
                       </td>
@@ -103,8 +113,7 @@
                     <tr>
                       <td valign="top" align="right">
                         <div class="js-text-container text-container"  style="font-family:Times new roman, Times;font-size:16px;height:25px;text-align:right;color:#000">
-                          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">
-                            <div style="font-family:Times new roman, Times;font-size:16px;height:25px;text-align:right;">{{text}}</div>
+                          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="font-family:Times new roman, Times;font-size:16px;height:25px;text-align:right;">{{text}}
                           </div>
                         </div>
                       </td>
@@ -115,8 +124,7 @@
                     <tr>
                       <td valign="top" align="right">
                         <div class="js-text-container text-container" style="font-family:Times new roman, Times;font-size:16px;height:25px;text-align:right;color:#000">
-                          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">
-                            <div style="font-family:Times new roman, Times;font-size:16px;height:25px;text-align:right;">{{text}}</div>
+                          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="font-family:Times new roman, Times;font-size:16px;height:25px;text-align:right;">{{text}}
                           </div>
                         </div>
                       </td>
@@ -127,8 +135,7 @@
                     <tr>
                       <td valign="top" align="right">
                         <div class="js-text-container text-container" style="font-family:Times new roman, Times;font-size:16px;height:25px;text-align:right;color:#000">
-                          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">
-                            <div style="font-family:Times new roman, Times;font-size:16px;height:25px;text-align:right;">{{text}}</div>
+                          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="font-family:Times new roman, Times;font-size:16px;height:25px;text-align:right;">{{text}}
                           </div>
                         </div>
                       </td>
@@ -183,8 +190,7 @@
                           <tr>
                             <td>
                               <div class="js-text-container text-container" style="font-family:Times new roman, Times;font-size:16px;height:30px;text-align:center;padding-top: 10px;color:#000">
-                                <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">
-                                  <div style="font-family:Times new roman, Times;font-size:16px;height:30px;text-align:center;color:#000;">{{text}}</div>
+                                <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="font-family:Times new roman, Times;font-size:16px;height:30px;text-align:center;color:#000;">{{text}}
                                 </div>
                               </div>
                             </td>
@@ -198,8 +204,7 @@
                           <tr>
                             <td>
                               <div class="js-text-container text-container" style="font-family:Times new roman, Times;font-size:16px;height:30px;text-align:center;padding-top: 10px;color:#000">
-                                <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">
-                                  <div style="font-family:Times new roman, Times;font-size:16px;height:30px;text-align:center;color:#000;">{{text}}</div>
+                                <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="font-family:Times new roman, Times;font-size:16px;height:30px;text-align:center;color:#000;">{{text}}
                                 </div>
                               </div>
                             </td>
@@ -213,8 +218,7 @@
                           <tr>
                             <td>
                               <div class="js-text-container text-container" style="font-family:Times new roman, Times;font-size:16px;height:30px;text-align:center;padding-top: 10px;color:#000">
-                                <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">
-                                  <div style="font-family:Times new roman, Times;font-size:16px;height:30px;text-align:center;color:#000;">{{text}}</div>
+                                <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="font-family:Times new roman, Times;font-size:16px;height:30px;text-align:center;color:#000;">{{text}}
                                 </div>
                               </div>
                             </td>

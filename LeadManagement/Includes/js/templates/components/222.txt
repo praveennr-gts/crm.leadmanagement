@@ -32,7 +32,7 @@
               </td>
             </tr>
             <tr bgcolor="#F9F8F6">
-              <td width="100%" valign="top"  style="font-family:Georgia, serif;font-size:8px; color:#796F6E">Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description, amenities, floor plans, measurements or square footage. Equal Housing Opportunity. <span><img src="https://xcelerate-us.s3.amazonaws.com/assets/warburg/equal_housing_logo.jpg" width="8" /></span></td>
+              <td width="100%" valign="top"><span style="font-family: Georgia, serif; font-size: 8px; color: #796F6E"><div>Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description, amenities, floor plans, measurements or square footage. Equal Housing Opportunity.<span><img src="https://xcelerate-us.s3.amazonaws.com/assets/warburg/equal_housing_logo.jpg" width="8" /></span></div></span> </td>
             </tr>
           </table>
         </td> 
@@ -44,23 +44,23 @@
     <tr class="js-header" bgcolor="{{bgColor}}">
       <td valign="middle" style="padding:20px;">
         <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background:{{bgColor}};">
-           <tr style="font-size:15px;">
+           <tr>
              <td valign="top">
               <table width="100%" border="0" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td valign="middle" width="50%" align="left" style="border:none; color:{{txtColor1}}; font-size: 39px; line-height: 45px; font-family:Georgia, serif;" class="newListing">{{#title}}{{title}}{{/title}}
+                  <td valign="middle" width="50%" align="left" style="line-height: 45px; "  class="newListing"><span style="border:none; color:{{txtColor1}}; font-size: 36px; font-family:Georgia, serif;">{{#title}}{{title}}{{/title}}</span>
                   </td>
                   {{#text0}}
                     <td align="right"  width="50%">
                       <table width="100%" border="0" cellpadding="0" cellspacing="0" style="border:none;">
                         <tr>
-                          <td valign="middle" width="100%" align="left" style="font-size: 15px; line-height: 19px; color: {{txtColor2}}; font-family: Georgia, serif;">{{#neighborhood}}{{neighborhood}}{{/neighborhood}}</td>
+                          <td valign="middle" width="100%" align="left" style=" line-height: 19px;"> <span style="font-size: 16px; color: {{txtColor2}}; font-family: Georgia, serif;">{{#neighborhood}}{{neighborhood}}{{/neighborhood}}</span></td>
                         </tr>
                         <tr>
-                          <td valign="middle" width="100%" align="left" style="font-size: 18px; line-height: 21px; font-family: Georgia, serif; border:none; color:{{txtColor1}};">{{#address}}{{address}}{{/address}}</td>
+                          <td valign="middle" width="100%" align="left" style="line-height: 21px;"><span style="font-size: 18px;  font-family: Georgia, serif; border:none; color:{{txtColor1}};">{{#address}}{{address}}{{/address}}</span></td>
                        </tr>
                        <tr>
-                          <td valign="middle" width="100%" align="left" style="font-family:Georgia, serif;font-size:17px;border:none;color:{{txtColor1}};">{{#openhouse}}{{openhouse}}{{/openhouse}}</td>
+                          <td valign="middle" width="100%" align="left"> <span style="font-family:Georgia, serif;font-size:18px;border:none;color:{{txtColor1}};">{{#openhouse}}{{openhouse}}{{/openhouse}}</span></td>
                        </tr>
                       </table>
                     </td>
@@ -90,17 +90,17 @@
                           <td width="100%" valign="top">
                             <table width="100%" border="0" cellpadding="0" cellspacing="0">
                               <tr bgcolor="#796F6E">
-                                <td style="padding:5px; font-size: 14px; line-height: 18px; text-align: center; color: #fff; border-bottom: 1px solid #fff;border-right: 1px solid #fff; font-family: 'Open Sans', HelveticaNeue, Helvetica, Arial;">
-                                <div>Rooms</div></td>
-                                <td style="padding:5px; font-size: 14px; line-height: 18px; text-align: center; color: #fff; border-bottom: 1px solid #fff;border-right: 1px solid #fff; font-family: 'Open Sans', HelveticaNeue, Helvetica, Arial;"><div>{{bedroomText}}</div></td>
-                                <td style="padding:5px; font-size: 14px; line-height: 18px; text-align: center; color: #fff; border-bottom: 1px solid #fff;border-right: 1px solid #fff; font-family: 'Open Sans', HelveticaNeue, Helvetica, Arial;"><div>{{bathText}}</div></td>
-                                <td style="padding:5px; font-size: 14px; line-height: 18px; text-align: center; color: #fff; border-bottom: 1px solid #fff;border-right: 1px solid #fff; font-family: 'Open Sans', HelveticaNeue, Helvetica, Arial;"><div>Sq. Ft.</div></td>
+                                <td style="padding:5px;line-height: 18px; text-align: center; border-bottom: 1px solid #fff;border-right: 1px solid #fff;"><span style="font-size: 14px; color: #fff; font-family: 'Open Sans', HelveticaNeue, Helvetica, Arial;">
+                                <div>Rooms</div></span></td>
+                                <td style="padding:5px;line-height: 18px; text-align: center; border-bottom: 1px solid #fff;border-right: 1px solid #fff;"><span style="font-size: 14px; color: #fff; font-family: 'Open Sans', HelveticaNeue, Helvetica, Arial;"><div>{{bedroomText}}</div></span></td>
+                               <td style="padding:5px;line-height: 18px; text-align: center; border-bottom: 1px solid #fff;border-right: 1px solid #fff;"><span style="font-size: 14px; color: #fff; font-family: 'Open Sans', HelveticaNeue, Helvetica, Arial;"><div>{{bathText}}</div></span></td>
+                                <td style="padding:5px;line-height: 18px; text-align: center; border-bottom: 1px solid #fff;border-right: 1px solid #fff;"><span style="font-size: 14px; color: #fff; font-family: 'Open Sans', HelveticaNeue, Helvetica, Arial;"><div>Sq. Ft.</div></span></td>
                               </tr>
                               <tr bgcolor="#958A88" style="font-size: 30px;">
-                                <td valign="middle" style="font-size: 30px; line-height: 34px;  border-right: 1px solid #fff; font-family:Georgia, serif; color:#fff; padding: 16px 0px; text-align:center;"><div>{{totalRooms}}</div></td>
-                                <td valign="middle" style="font-size: 30px; line-height: 34px;  border-right: 1px solid #fff; font-family:Georgia, serif; color:#fff; padding: 16px 0px; text-align:center;"><div>{{bedroom}}</div></td>
-                                <td valign="middle" style="font-size: 30px; line-height: 34px;  border-right: 1px solid #fff; font-family:Georgia, serif; color:#fff; padding: 16px 0px; text-align:center;"><div>{{baths}}</div></td>
-                                <td valign="middle" style="font-size: 30px; line-height: 34px;  border-right: 1px solid #fff; font-family:Georgia, serif; color:#fff; padding: 16px 0px; text-align:center;"><div>{{surface}}</div></td>
+                                <td valign="middle" style="line-height: 34px; padding: 16px 0px;  border-right: 1px solid #fff; text-align:center;"> <span style="font-family:Georgia, serif;font-size: 30px;  color:#fff;"><div>{{totalRooms}}</div></span></td>
+                                <td valign="middle" style="font-size: 30px; line-height: 34px; padding: 16px 0px;  border-right: 1px solid #fff; text-align:center;"> <span style="font-family:Georgia, serif;font-size: 30px;  color:#fff;"><div>{{bedroom}}</div></span></td>
+                                <td valign="middle" style="font-size: 30px; line-height: 34px; padding: 16px 0px;  border-right: 1px solid #fff; text-align:center;"> <span style="font-family:Georgia, serif;font-size: 30px;  color:#fff;"><div>{{baths}}</div></span></td>
+                                <td valign="middle" style="font-size: 30px; line-height: 34px; padding: 16px 0px;  border-right: 1px solid #fff; text-align:center;"> <span style="span font-family:Georgia, serif;font-size: 30px;  color:#fff;"><div>{{surface}}</div></span></td>
                               </tr>
                             </table>
                           </td>
@@ -118,7 +118,8 @@
                           <td width="100%" valign="top" align="left"><span style="font-size: 36px; line-height: 1.1em; color: #bebcb3; font-family: Georgia, serif; text-align: left;">{{AddrDisplay}}</span></td> 
                         </tr>
                         <tr> 
-                          <td width="{{width}}" type="{{type}}" valign="top" style="padding: 5px 15px 0px 0px; text-align: justify; font-size: 13px; line-height: 19px; font-family: Georgia, serif; color: #7b716f;">{{text}}</td> 
+                          <td width="{{width}}" type="{{type}}" valign="top" style="padding: 5px 15px 0px 0px; text-align: justify;line-height: 19px;"><span style=
+                          "font-size: 14px; font-family: Georgia, serif; color: #7b716f;">{{text}}</span></td> 
                         </tr>
                       </table>
                     </td> 
@@ -138,26 +139,26 @@
                           <td width="100%" valign="top" style="font-family:Georgia, serif;font-size:12px;color: #ffffff;">
                             <table width="100%" border="0" cellpadding="10" cellspacing="0">
                               <tr style="border-bottom: thin solid #fff;font-family:Georgia, serif;font-size:14px;color:#fff;">
-                                <td style="padding: 2px 5px 3px; border-right-style: solid; border-right-width: 1px; border-right-color: #ffffff; border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: #ffffff; background-color: #7b716f; -webkit-text-size-adjust:100%; font-size:14px; line-height:18px; color: #ffffff; ">Price</td>
-                                <td style="padding: 2px 5px 3px; border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: #ffffff; background-color: #8e8684; font-size: 14px; line-height: 18px; color: #ffffff; font-family: Georgia, serif;text-align: left; color: #ffffff;">{{price}}</td>
+                                <td style="padding: 2px 5px 3px; border-right-style: solid; border-right-width: 1px; border-right-color: #ffffff; border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: #ffffff; background-color: #7b716f; -webkit-text-size-adjust:100%;line-height:18px;"><span style="font-size:14px;  color: #ffffff; ">Price</span></td>
+                                <td style="padding: 2px 5px 3px; border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: #ffffff; background-color: #8e8684;line-height: 18px;"> <span style="font-size: 14px;  color: #ffffff; font-family: Georgia, serif;text-align: left; color: #ffffff;">{{price}}</span></td>
                               </tr>
                               {{#chargesText}}
                               <tr style="border-bottom: thin solid #fff;font-family:Georgia, serif;font-size:12px;">
-                                <td style="padding: 2px 5px 3px; border-right-style: solid; border-right-width: 1px; border-right-color: #ffffff; border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: #ffffff; background-color: #7b716f; -webkit-text-size-adjust:100%; font-size:14px; line-height:18px; color: #ffffff; "><div>Maintenance</div></td>
-                                <td style="padding: 2px 5px 3px; border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: #ffffff; background-color: #8e8684; font-size: 14px; line-height: 18px; color: #ffffff; font-family: Georgia, serif;text-align: left;"><div>{{cc}}</div></td>
+                                <td style="padding: 2px 5px 3px; border-right-style: solid; border-right-width: 1px; border-right-color: #ffffff; border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: #ffffff; background-color: #7b716f; -webkit-text-size-adjust:100%;line-height:18px;"><span style="font-size:14px;  color: #ffffff; "><div>Maintenance</div></span></td>
+                                <td style="padding: 2px 5px 3px; border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: #ffffff; background-color: #8e8684;line-height: 18px;"> <span style="font-size: 14px;  color: #ffffff; font-family: Georgia, serif;text-align: left; color: #ffffff;"><div>{{cc}}</div></span></td>
                               </tr>
                               {{/chargesText}}
                                <tr style="border-bottom: thin solid #fff;font-family:Georgia, serif;font-size:12px;">
-                                <td style="padding: 2px 5px 3px; border-right-style: solid; border-right-width: 1px; border-right-color: #ffffff; border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: #ffffff; background-color: #7b716f; -webkit-text-size-adjust:100%; font-size:14px; line-height:18px; color: #ffffff; "><div>R.E. Tax</div></td>
-                                 <td style="padding: 2px 5px 3px; border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: #ffffff; background-color: #8e8684; font-size: 14px; line-height: 18px; color: #ffffff; font-family: Georgia, serif;text-align: left;"><div>{{tax}}</div></td>
+                                <td style="padding: 2px 5px 3px; border-right-style: solid; border-right-width: 1px; border-right-color: #ffffff; border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: #ffffff; background-color: #7b716f; -webkit-text-size-adjust:100%;line-height:18px;"><span style="font-size:14px;  color: #ffffff; "><div>R.E. Tax</div></span></td>
+                                 <td style="padding: 2px 5px 3px; border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: #ffffff; background-color: #8e8684; font-size: 14px;line-height: 18px;"> <span style="font-size: 14px;  color: #ffffff; font-family: Georgia, serif;text-align: left; color: #ffffff;"><div>{{tax}}</div></span></td>
                               </tr>
                               <tr style="border-bottom: thin solid #fff;font-family:Georgia, serif;font-size:12px;">
-                               <td style="padding: 2px 5px 3px; border-right-style: solid; border-right-width: 1px; border-right-color: #ffffff; border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: #ffffff; background-color: #7b716f; -webkit-text-size-adjust:100%; font-size:14px; line-height:18px; color: #ffffff; "><div>Type</div></td>
-                                 <td style="padding: 2px 5px 3px; border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: #ffffff; background-color: #8e8684; font-size: 14px; line-height: 18px; color: #ffffff; font-family: Georgia, serif;text-align: left;"><div>{{type}}</div></td>
+                               <td style="padding: 2px 5px 3px; border-right-style: solid; border-right-width: 1px; border-right-color: #ffffff; border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: #ffffff; background-color: #7b716f; -webkit-text-size-adjust:100%;line-height:18px;"><span style="font-size:14px;  color: #ffffff; "><div>Type</div></span></td>
+                                 <td style="padding: 2px 5px 3px; border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: #ffffff; background-color: #8e8684; font-size: 14px;line-height: 18px;"> <span style="font-size: 14px;  color: #ffffff; font-family: Georgia, serif;text-align: left; color: #ffffff;"><div>{{type}}</div></span></td>
                               </tr>
                               <tr style="border-bottom: thin solid #fff; font-family:Georgia, serif;font-size:12px;">
-                               <td style="padding: 2px 5px 3px; border-right-style: solid; border-right-width: 1px; border-right-color: #ffffff; border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: #ffffff; background-color: #7b716f; -webkit-text-size-adjust:100%; font-size:14px; line-height:18px; color: #ffffff; "><div>Amenities</div></td>
-                                <td style="padding: 2px 5px 3px; border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: #ffffff; background-color: #8e8684; font-size: 14px; line-height: 18px; color: #ffffff; font-family: Georgia, serif;text-align: left;"><div>{{{amenities}}}</div></td>
+                               <td style="padding: 2px 5px 3px; border-right-style: solid; border-right-width: 1px; border-right-color: #ffffff; border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: #ffffff; background-color: #7b716f; -webkit-text-size-adjust:100%; line-height:18px;"><span style="font-size:14px;  color: #ffffff; "><div>Amenities</div></span></td>
+                                <td style="padding: 2px 5px 3px; border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: #ffffff; background-color: #8e8684; font-size: 14px;line-height: 18px;"> <span style="font-size: 14px;  color: #ffffff; font-family: Georgia, serif;text-align: left; color: #ffffff;"><div>{{{amenities}}}</div></span></td>
                               </tr>
                             </table>
                           </td>
@@ -181,7 +182,7 @@
                                             <tr>
                                                <td style="padding: 5px; height: 20px; border: 1px solid #8e8684;">
                                                   <a href="{{SeoURL}}" target="_blank" style="display:block; text-decoration:none; margin:0;padding:0; border:0; line-height: 16px;">
-                                                     <div style="font-size: 13px; line-height: 16px; text-align: center;"><span style="color: #7b716f;">WEBSITE</span></div>
+                                                     <div style="line-height: 16px; text-align: center;"><span style="color: #7b716f; font-size: 14px; ">WEBSITE</span></div>
                                                   </a>
                                                </td>
                                             </tr>
@@ -232,31 +233,31 @@
                   <td valign="top" align="left" style="font-size:16px;padding-left:2px; ">
                     <table border="0" cellpadding="0" cellspacing="0">
                       <tr>
-                        <td style="font-family: Georgia, serif; line-height: 23px;">
-                          <span style="color:#DF5759; font-size: 16px; font-weight:normal;">
+                        <td style=" line-height: 23px;">
+                          <span style="color:#DF5759; font-size: 16px; font-weight:normal;font-family: Georgia, serif;">
                             {{{AgentName}}}
                           </span>
                         </td>
                       </tr>
                       {{#AgentTitle}}
                       <tr>
-                        <td style="font-family: Georgia, serif; line-height: 20px;">
-                          <span style="font-size: 13px; color:#796F6E;">
+                        <td style=" line-height: 20px;">
+                          <span style="font-size: 14px; color:#796F6E;font-family: Georgia, serif;">
                             {{{AgentTitle}}}
                           </span>
                         </td>
                       </tr>
                       {{/AgentTitle}}
                       <tr>
-                        <td style="font-family: Georgia, serif; color:#796F6E; line-height: 20px;">
-                          <span style="font-size: 13px; color:#796F6E;">
+                        <td style="color:#796F6E; line-height: 20px;">
+                          <span style="font-size: 14px; color:#796F6E;font-family: Georgia, serif;">
                             {{{AgentPhonePrimary}}}
                           </span>
                         </td>
                       </tr>
                       <tr>
-                        <td style="font-family: Georgia, serif; color:#796F6E; line-height: 20px;">
-                          <span style="font-size: 13px; color:#796F6E;">
+                        <td style="color:#796F6E; line-height: 20px;">
+                          <span style="font-size: 14px; color:#796F6E;font-family: Georgia, serif;">
                             {{{AgentEmail}}}
                           </span>
                         </td>
@@ -280,31 +281,31 @@
                   <td valign="top" align="left" style="font-size:16px;padding-left:2px; ">
                     <table border="0" cellpadding="0" cellspacing="0">
                       <tr>
-                        <td style="font-family: Georgia, serif; line-height: 23px;">
-                          <span style="color:#DF5759; font-size: 16px; font-weight:normal;">
+                        <td style="line-height: 23px;">
+                          <span style="color:#DF5759; font-size: 16px; font-weight:normal;font-family: Georgia, serif;">
                             {{{AgentName}}}
                           </span>
                         </td>
                       </tr>
                       {{#AgentTitle}}
                       <tr>
-                        <td style="font-family: Georgia, serif; line-height: 20px;">
-                          <span style="font-size: 13px; color:#796F6E;">
+                        <td style="line-height: 20px;">
+                          <span style="font-size: 14px; color:#796F6E;font-family: Georgia, serif;">
                             {{{AgentTitle}}}
                           </span>
                         </td>
                       </tr>
                       {{/AgentTitle}}
                       <tr>
-                        <td style="font-family: Georgia, serif; color:#796F6E; line-height: 20px;">
-                          <span style="font-size: 13px; color:#796F6E;">
+                        <td style=" line-height: 20px;">
+                          <span style="font-size: 14px; color:#796F6E;font-family: Georgia, serif;">
                             {{{AgentPhonePrimary}}}
                           </span>
                         </td>
                       </tr>
                       <tr>
-                        <td style="font-family: Georgia, serif; color:#796F6E; line-height: 20px;">
-                          <span style="font-size: 13px; color:#796F6E;">
+                        <td style="line-height: 20px;">
+                          <span style="font-size: 14px; color:#796F6E;font-family: Georgia, serif;">
                             {{{AgentEmail}}}
                           </span>
                         </td>
@@ -328,31 +329,31 @@
                   <td valign="top" align="left" style="font-size:16px;padding-left:2px; ">
                     <table border="0" cellpadding="0" cellspacing="0">
                       <tr>
-                        <td style="font-family: Georgia, serif; line-height: 23px;">
-                          <span style="color:#DF5759; font-size: 16px; font-weight:normal;">
+                        <td style="line-height: 23px;">
+                          <span style="color:#DF5759; font-size: 16px; font-weight:normal;font-family: Georgia, serif;">
                             {{{AgentName}}}
                           </span>
                         </td>
                       </tr>
                       {{#AgentTitle}}
                       <tr>
-                        <td style="font-family: Georgia, serif; line-height: 20px;">
-                          <span style="font-size: 13px; color:#796F6E;">
+                        <td style="line-height: 20px;">
+                          <span style="font-size: 14px; color:#796F6E;font-family: Georgia, serif;">
                             {{{AgentTitle}}}
                           </span>
                         </td>
                       </tr>
                       {{/AgentTitle}}
                       <tr>
-                        <td style="font-family: Georgia, serif; color:#796F6E; line-height: 20px;">
-                          <span style="font-size: 13px; color:#796F6E;">
+                        <td style="line-height: 20px;">
+                          <span style="font-size: 14px; color:#796F6E;font-family: Georgia, serif;">
                             {{{AgentPhonePrimary}}}
                           </span>
                         </td>
                       </tr>
                       <tr>
-                        <td style="font-family: Georgia, serif; color:#796F6E; line-height: 20px;">
-                          <span style="font-size: 13px; color:#796F6E;">
+                        <td style="line-height: 20px;">
+                          <span style="font-size: 14px; color:#796F6E;font-family: Georgia, serif;">
                             {{{AgentEmail}}}
                           </span>
                         </td>

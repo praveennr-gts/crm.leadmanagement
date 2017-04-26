@@ -33,10 +33,9 @@ var template = {
         "availableOnPage": 2,
         "layouts":[
           {"id":0, "active":true ,  "name":"10pt with 13pt leading"},
-          {"id":1, "active":false , "name":"8pt with 11pt leading (big)"},
+          {"id":1, "active":false , "name":"8pt with 11pt leading"},
           {"id":2, "active":false , "name":"2 Columns"},
-          {"id":3, "active":false , "name":"Bulleted list"},
-          {"id":4, "active":false , "name":"8pt with 11pt leading (small)"}
+          {"id":3, "active":false , "name":"Bulleted list"}
         ]
       },
       "agent": {
@@ -81,11 +80,11 @@ var template = {
       'DefaultAgent': AD,
       'Agent1': A1,
       'Agent2': A2
-    }; 
+    };
 
     me.textEditorCollection = [{
       'id': 0,
-      'text': 'www.deckerbullocksir.com',
+      'text': 'www.goldengatesir.com',
       'type': "single-row"
     },{
       'id': 1,
@@ -242,63 +241,65 @@ var template = {
   changeFooterLayout: function(layout, me, add){
     me.renderSection(add, null, { "logo": { "url": me.currentTemplateParams.LogoURL}}, "footer");
   },
+
   changeAgentLayout : function (layout, me, add, action, selectedAgentData, id, showShowingAgentText) { //selectedAgentData comes from the 'modal' used to edit agent data
     var section = me.modal.find(".js-agents:visible"), options,
-        agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData,
-        layout = parseInt(layout);
+      agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData,
+      layout = parseInt(layout);
 
-      var showingAgent = function(){
-        showShowingAgentText ? 
-            $.extend(agentData[id], {'ShowingAgent': true}) :
-            $.extend(agentData[id], {'ShowingAgent': false});
+    var showingAgent = function(){
+      showShowingAgentText ? 
+          $.extend(agentData[id], {'ShowingAgent': true}) :
+          $.extend(agentData[id], {'ShowingAgent': false});
+    };
+
+    if (action=="layout") me.selectedAgentLayout = layout; //move this inside changeAgentLayout after each template is update to v2
+    if (action=="content") me.selectedAgentContent = layout;
+
+    if (id != undefined){
+      if (selectedAgentData != undefined) {
+        $.extend(selectedAgentData, { 'AgentName': selectedAgentData.AgentNameFirst +' '+ selectedAgentData.AgentNameLast });
+        agentData[id] = selectedAgentData;
       };
+      showingAgent();
+    };
 
-      if (action=="layout") me.selectedAgentLayout = layout; //move this inside changeAgentLayout after each template is update to v2
-      if (action=="content") me.selectedAgentContent = layout;
+    var showImage = (parseInt(me.selectedAgentContent) == 0) ? true : false;
+    switch (parseInt(me.selectedAgentLayout)) {
+        case 0:
+          options = { 
+            "agent": me.template.agentOptions(me, agentData[0], showImage, 100, 120, 0, "50%") 
+          };
 
-      if (id != undefined){
-        if (selectedAgentData != undefined) {
-          $.extend(selectedAgentData, { 'AgentName': selectedAgentData.AgentNameFirst +' '+ selectedAgentData.AgentNameLast });
-          agentData[id] = selectedAgentData;
-        };
-        showingAgent();
-      };
+          me.renderSection(section, "#agentlayout1", options, "agent");
+        break;
+        case 1:
+          options = {
+              left: { 
+                "agent": me.template.agentOptions(me, agentData[0], showImage, 100, 120, 0, "50%") 
+              },
+              right: { 
+                "agent": me.template.agentOptions(me, agentData[1], showImage, 100, 120, 1, "50%") 
+              }
+          }; 
+          me.renderSection(section, "#agentlayout2", options, "agent");
+        break;
+        case 2:
+          options = {
+            sections: [{
+              "agent": me.template.agentOptions(me, agentData[0], showImage, 95, 115, 0, 355)
+            },{
+              "agent": me.template.agentOptions(me, agentData[1], showImage, 95, 115, 1, 354)
+            },{
+              "agent": me.template.agentOptions(me, agentData[2], showImage, 95, 115, 2, 355)
+            }]
+          }; 
+          me.renderSection(section, "#agentlayout3", options, "agent");
+        break;
+    }
+    me.addAgentEditButtons();
+  },
 
-      var showImage = (parseInt(me.selectedAgentContent) == 0) ? true : false;
-      switch (parseInt(me.selectedAgentLayout)) {
-          case 0:
-            options = { 
-              "agent": me.template.agentOptions(me, agentData[0], showImage, 100, 120, 0, "50%") 
-            };
-
-            me.renderSection(section, "#agentlayout1", options, "agent");
-          break;
-          case 1:
-            options = {
-                left: { 
-                  "agent": me.template.agentOptions(me, agentData[0], showImage, 100, 120, 0, "50%") 
-                },
-                right: { 
-                  "agent": me.template.agentOptions(me, agentData[1], showImage, 100, 120, 1, "50%") 
-                }
-            }; 
-            me.renderSection(section, "#agentlayout2", options, "agent");
-          break;
-          case 2:
-            options = {
-              sections: [{
-                "agent": me.template.agentOptions(me, agentData[0], showImage, 95, 115, 0, 355)
-              },{
-                "agent": me.template.agentOptions(me, agentData[1], showImage, 95, 115, 1, 354)
-              },{
-                "agent": me.template.agentOptions(me, agentData[2], showImage, 95, 115, 2, 355)
-              }]
-            }; 
-            me.renderSection(section, "#agentlayout3", options, "agent");
-          break;
-      }
-      me.addAgentEditButtons();
-    },
   pageTwoImageLayout : function (me){
     var p = me.currentTemplateParams;
 
@@ -307,6 +308,7 @@ var template = {
     };
     me.renderSection(true, null, options, "imagepagetwo");
   },
+
   changeHeaderLayout : function(me){
     var p = me.currentTemplateParams;
   
@@ -317,6 +319,7 @@ var template = {
     };
     me.renderSection(true, null, options, "header");
   },
+
   agentOptions: function(me, agent, showImage, imageWidth, imageHeight, id, containerWidth){
     // var imageWidth = 100,
     //     imageHeight = 120;
@@ -329,7 +332,7 @@ var template = {
         'phone': agent.AgentPhonePrimary.replace(/\+1/g,""), 
         'title': agent.AgentTitle, 
         'email': agent.AgentEmail, 
-        'image': agent.AgentPhoto,//(agent.AgentPhoto == undefined || agent.AgentPhoto == '' || showImage == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true,'','',true),
+        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || showImage == false) ? false : agent.AgentPhoto,
         'width': containerWidth,
         'imageWidth': imageWidth,
         'imageHeight': imageHeight

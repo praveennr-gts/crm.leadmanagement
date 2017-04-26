@@ -1,0 +1,186 @@
+<html>
+   <head>
+      <meta charset="utf-8">
+      <title>177</title>
+      <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+   </head>
+<body style="padding:0; margin:0;">
+  <div class="js-main">
+    <table width="100%" align="center" border="0" cellspacing="0" cellspacing="0">
+      <tr>
+        <td>
+          <table class="js-drop-zone" align="center" bgcolor="#ffffff" border="0" cellpadding="0" cellspacing="0" width="600">
+            <!-- logo -->
+            <tr class="js-drop-item" draggable="true">
+              <td align="center">
+                <div class="js-editable-section editable-section" type="image">
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr class="js-image-section">
+                      <td align="center" style="padding-top:30px; padding-bottom: 60px;">
+                        <img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/sircorp.png" width="150">
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+            <!-- <tr>
+              <td align="center">
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                  <tr>
+                    <td align="center" style="padding:15px 0px;">
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr> -->
+
+            <tr class="js-drop-item" draggable="true">
+              <td align="center">
+                <div class="js-editable-section editable-section" type="image">
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr class="js-image-section">
+                      <td align="center">
+                        <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/1770.jpg" width="600">
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="js-drop-item" draggable="true">
+              <td align="center">
+                <div class="js-editable-section editable-section" type="text">
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr class="js-text-section">
+                      <td align="center" style="padding: 30px 0px;">
+                        <span style="font-family:arial,helvetica neue,helvetica,sans-serif; font-size: 14px;">Watch below for an introductory video from Philip White, president and CEO of Sotheby's International Realty Affiliates LLC and Brett Hagler, CEO and Co-Founder of New Story.</span>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="js-drop-item" draggable="true">
+              <td align="center">
+                <div class="js-editable-section editable-section" type="image">
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr class="js-image-section">
+                      <td align="center" >
+                        <a href="https://www.wellcomemat.com/embed/jvmf0cc14416bb5" target="_blank">
+                          <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/1771.jpg" width="600">
+                        </a>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+            <!-- <tr>
+              <td align="center">
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                  <tr>
+                    <td align="center" style="padding:40px 0px;">
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr> -->
+
+            <tr>
+              <td style="padding-top: 90px">
+                <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                  <tr>
+                    <td align="center" style="border-top: 1px solid #ccc;">
+                      <div>&nbsp;</div>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- social media -->
+            <tr class="js-drop-item" draggable="true">
+              <td align="center" style="padding: 5px 0;">
+                <div class="js-editable-section editable-section" type="media">
+                  <table width="120" align="center" cellspacing="0" cellpadding="0" border="0">
+                    <tr>
+                      <td>
+                        <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
+                          <tr>
+                             <td style="padding: 0 2px;">
+                               <a class="js-item" style="display:inline-block;" href="https://www.facebook.com/sothebysrealty" target="_blank">
+                                 <img width="25" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/facebook-logo_18.jpg" alt="Facebook"/>
+                               </a>
+                             </td>
+                             <td style="padding: 0 2px;">
+                               <a class="js-item" style="display:inline-block;" href="https://twitter.com/sothebysrealty" target="_blank">
+                                 <img width="32" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/twitter-logo_19.jpg" alt="Twitter"/>
+                               </a>
+                             </td>
+                             <td style="padding: 0 2px;">
+                               <a class="js-item" style="display:inline-block;" href="https://www.linkedin.com/company/sothebys-international-realty" target="_blank">
+                                 <img width="31" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/linkedin-logo_20.jpg" alt="LinkedIn"/>
+                               </a>
+                             </td>
+                             <td style="padding: 0 2px;">
+                               <a class="js-item" style="display:inline-block;" href="https://www.youtube.com/user/sothebysrealty" target="_blank">
+                                 <img width="25" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/youtube-logo_21.jpg" alt="YouTube"/>
+                               </a>
+                             </td>
+                             <td style="padding: 0 2px;">
+                               <a class="js-item" style="display:inline-block;" href="https://plus.google.com/+sothebysrealty" target="_blank">
+                                 <img width="31" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/g_-logo_22.jpg" alt="Googleplus"/>
+                               </a>
+                             </td>
+                             <td style="padding: 0 2px;">
+                               <a class="js-item" style="display:inline-block;" href="https://www.instagram.com/sothebysrealty/" target="_blank">
+                                 <img width="31" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/instagram-logo_23.jpg" alt="Instagram"/>
+                               </a>
+                             </td>
+                             <td style="padding: 0 2px;">
+                               <a class="js-item" style="display:inline-block;" href="http://www.sothebysrealty.com/extraordinary-living-blog/" target="_blank">
+                                 <img width="30" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/blog-logo_24.jpg" alt="Blog"/>
+                               </a>
+                             </td>
+                            <td width="auto"></td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="js-drop-item" draggable="true">
+              <td valign="top" style="padding-top: 15px;">
+                <div class="js-editable-section editable-section" type="text">
+                  <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                    <tr class="js-text-section">
+                      <td valign="top" style="text-align:center">
+                        <span style="font-family:Times New Roman, Times, Baskerville, Georgia, serif; font-size: 20px; color:#000; text-align:center"> {{BrokerName}} </span>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+            
+            <!--agent subsection-->
+            <tr class="js-drop-item" draggable="true">
+              <td valign="top" style="padding-top:5px">
+                <div class="js-editable-section editable-section" type="agent">
+                  {{{agentDefaultSection}}}
+                </div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </div>
+</body>
+</html>

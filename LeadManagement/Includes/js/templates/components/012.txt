@@ -28,141 +28,141 @@
 
 <script type="text/mustache-template" id="imagelayout1" class="js-template-remove">
   <tr class="js-images" height="888">
-      <td valign="top">
-          {{#small}}
-          <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+    <td valign="top">
+      {{#small}}
+      <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+          <tr>
+              {{#images}}
+                {{#url}}
+                  <td class="js-small-image" width="{{containerwidth}}" style="padding: {{padding}};">
+                      <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
+                          <tr>
+                              <td class="js-drop-zone" align="center" height="100%" width="100%" bgcolor="transparent">
+                                <div class="js-dropped-image" originalImage="{{urlO}}" style="height: {{height}}px; width:{{width}}px; overflow:hidden; background-size: {{width}}px {{height}}px; background-repeat: no-repeat; background-image: url('{{url}}');"/>
+                              </td>
+                          </tr>
+                      </table>
+                  </td>
+                {{/url}}
+                {{^url}}
+                  <td class="js-small-image" width="{{containerwidth}}" style="padding: {{padding}};">
+                      <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
+                          <tr>
+                              <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
+                          </tr>
+                      </table>
+                  </td>
+                {{/url}}
+              {{/images}}
+          </tr>
+      </table>
+      {{/small}}
+
+      <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+        <tr>
+          <td width="50%" height="503" valign="top" style="padding:0 15px 15px 54px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
+            <table width="100%" border="0" cellpadding="0" cellspacing="0">
+              {{#IMAGE}}
               <tr>
-                  {{#images}}
-                    {{#url}}
-                      <td class="js-small-image" width="{{containerwidth}}" style="padding: {{padding}};">
-                          <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
-                              <tr>
-                                  <td class="js-drop-zone" align="center" height="100%" width="100%" bgcolor="transparent">
-                                    <div class="js-dropped-image" originalImage="{{urlO}}" style="height: {{height}}px; width:{{width}}px; overflow:hidden; background-size: {{width}}px {{height}}px; background-repeat: no-repeat; background-image: url('{{url}}');"/>
-                                  </td>
-                              </tr>
-                          </table>
-                      </td>
-                    {{/url}}
-                    {{^url}}
-                      <td class="js-small-image" width="{{containerwidth}}" style="padding: {{padding}};">
-                          <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
-                              <tr>
-                                  <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#999; font-size:19px;">Drop image here</td>
-                              </tr>
-                          </table>
-                      </td>
-                    {{/url}}
-                  {{/images}}
+                {{#url}}
+                <td class="js-drop-zone js-big-image" height="{{height}}" width="{{width}}" bgcolor="transparent" align="center">
+                  <div class="js-dropped-image" originalImage="{{urlO}}" style="height: {{height}}px; width:{{width}}px; overflow:hidden; background-size: {{width}}px {{height}}px; background-repeat: no-repeat; background-image: url('{{url}}');"/>
+                </td>
+                {{/url}}
+                {{^url}}
+                <td class="js-drop-zone js-big-image" height="{{height}}" width="{{width}}" bgcolor="#DDD" align="center" style="color:#999; font-size:19px;">Drop image here</td>
+                {{/url}}
               </tr>
-          </table>
-          {{/small}}
+              {{/IMAGE}}
+              <tr class="js-keep-section" data-id="0">
+                <td width="100%" height="55" valign="bottom;" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
+                  <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
+                    <tr>
+                      {{#text0}}
+                      <td valign="bottom" width="70%" style="font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
+                        <div class="js-text-container text-container">
+                          <div class="js-text-filtered" data-id="{{id}}" style="color: #002B5E; margin: 10px 0 0 0; text-align: left;">
+                            {{{text}}}
+                          </div>
+                        </div>
+                      </td>
+                      {{/text0}}
+                      {{#text1}}
+                      <td valign="bottom" width="30%" style="font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
+                        <div class="js-text-container text-container">
+                          <div class="js-text-filtered" data-id="{{id}}" style="color: #002B5E; margin: 10px 0 0 0; text-align: right;">
+                            {{{text}}}
+                          </div>
+                        </div>
+                      </td>
+                      {{/text1}}
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </td>
 
-          <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
-            <tr>
-              <td width="50%" height="503" valign="top" style="padding:0 15px 15px 54px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
-                <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                  {{#IMAGE}}
-                  <tr>
-                    {{#url}}
-                    <td class="js-drop-zone js-big-image" height="{{height}}" width="{{width}}" bgcolor="transparent" align="center">
-                      <div class="js-dropped-image" originalImage="{{urlO}}" style="height: {{height}}px; width:{{width}}px; overflow:hidden; background-size: {{width}}px {{height}}px; background-repeat: no-repeat; background-image: url('{{url}}');"/>
-                    </td>
-                    {{/url}}
-                    {{^url}}
-                    <td class="js-drop-zone js-big-image" height="{{height}}" width="{{width}}" bgcolor="#DDD" align="center" style="color:#999; font-size:19px;">Drop image here</td>
-                    {{/url}}
-                  </tr>
-                  {{/IMAGE}}
-                  <tr class="js-keep-section" data-id="0">
-                    <td width="100%" height="55" valign="bottom;" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
-                      <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
-                        <tr>
-                          {{#text0}}
-                          <td valign="bottom" width="70%" style="font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
-                            <div class="js-text-container text-container">
-                              <div class="js-text-filtered" data-id="{{id}}" style="color: #002B5E; margin: 10px 0 0 0; text-align: left;">
-                                {{{text}}}
-                              </div>
-                            </div>
-                          </td>
-                          {{/text0}}
-                          {{#text1}}
-                          <td valign="bottom" width="30%" style="font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
-                            <div class="js-text-container text-container">
-                              <div class="js-text-filtered" data-id="{{id}}" style="color: #002B5E; margin: 10px 0 0 0; text-align: right;">
-                                {{{text}}}
-                              </div>
-                            </div>
-                          </td>
-                          {{/text1}}
-                        </tr>
-                      </table>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-
-              <td width="50%" height="503" valign="top" style="padding:0 54px 15px 15px; color: #002B5F;">
-                <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%" height="100%">
-                  <tr class="js-text js-keep-section" data-id="1">
-                    <td width="100%" height="273">
-                      <table border="0" cellpadding="0" cellspacing="0" >
-                        <tr>
-                          {{#text2}}
-                          <td width="100%" valign="top" height="270" style="padding-bottom: 10px; line-height: 18pt; font-size: 14pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: rgb(0, 43, 94); text-align:left;">
-                            <div class="js-text-container text-container">
-                              <div class="js-text-filtered" data-id="{{id}}" style="height:260px;">
-                                {{{text}}}
-                              </div>
-                            </div>
-                          </td>
-                          {{/text2}}
-                        </tr>
-                      </table>
-                    </td>
-                  </tr>
-                  <tr class="js-agents js-keep-section" data-id="2">
-                    <td width="100%" height="230" valign="bottom">
-                      <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%">
-                        <tr>
-                          <td valign="bottom" height="100%">
-                            <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%"> 
-                              <tr>
-                                {{#agent}}
-                                  <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="bottom" style="padding-left:10px;">
-                                    <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                      <tr>
-                                        <td align="right" valign="bottom" width="auto" style=" font-size: 7pt;">
-                                          {{#showingAgent}}
-                                          <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
-                                          {{/showingAgent}}
-                                          <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 16pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
-                                          <div style="word-break: break-word; color:#002B5E; font-size: 12pt; line-height: 14pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
-                                          <div style="word-break: break-word; color:#002B5E; font-size: 9pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
-                                          <div style="word-break: break-word; color:#002B5E; font-size: 7.5pt; line-height: 9pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+          <td width="50%" height="503" valign="top" style="padding:0 54px 15px 15px; color: #002B5F;">
+            <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%" height="100%">
+              <tr class="js-text js-keep-section" data-id="1">
+                <td width="100%" height="273">
+                  <table border="0" cellpadding="0" cellspacing="0" >
+                    <tr>
+                      {{#text2}}
+                      <td width="100%" valign="top" height="270" style="padding-bottom: 10px; line-height: 18pt; font-size: 14pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; color: rgb(0, 43, 94); text-align:left;">
+                        <div class="js-text-container text-container">
+                          <div class="js-text-filtered" data-id="{{id}}" style="height:260px;">
+                            {{{text}}}
+                          </div>
+                        </div>
+                      </td>
+                      {{/text2}}
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr class="js-agents js-keep-section" data-id="2">
+                <td width="100%" height="230" valign="bottom">
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%">
+                    <tr>
+                      <td valign="bottom" height="100%">
+                        <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%"> 
+                          <tr>
+                            {{#agent}}
+                              <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="bottom" style="padding-left:10px;">
+                                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                  <tr>
+                                    <td align="right" valign="bottom" width="auto" style=" font-size: 7pt;">
+                                      {{#showingAgent}}
+                                      <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
+                                      {{/showingAgent}}
+                                      <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 16pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
+                                      <div style="word-break: break-word; color:#002B5E; font-size: 12pt; line-height: 14pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
+                                      <div style="word-break: break-word; color:#002B5E; font-size: 9pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
+                                      <div style="word-break: break-word; color:#002B5E; font-size: 8.5pt; line-height: 9pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                                    </td>
+                                    {{#image}}
+                                        <td align="right" class="photo" valign="bottom" width="130" style="padding-left:10px">
+                                          <img src="{{image}}" width="120" height="135">
                                         </td>
-                                        {{#image}}
-                                            <td align="right" class="photo" valign="bottom" width="135" style="padding-left:15px">
-                                              <img src="{{image}}" width="120" height="135">
-                                            </td>
-                                        {{/image}}
-                                      </tr>
-                                    </table>
-                                  </td>
-                                {{/agent}}
-                              </tr>
-                            </table>
-                          </td>
-                        </tr>
-                      </table>
-                    </td>
-                  </tr>
-                </table>
-              </td>
+                                    {{/image}}
+                                  </tr>
+                                </table>
+                              </td>
+                            {{/agent}}
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
               </tr>
-          </table>
-      </td>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
   </tr>
 </script>
 
@@ -254,7 +254,7 @@
           <td valign="middle" style="padding: 0 54px;" height="140">
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
               <tr style="font-size:16px;">
-                <td valign="middle" width="60%" align="left" style="border:none; color: #B6C0CB; font-size:8pt; line-height: 10pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">This material is based upon information which we consider reliable, but because it has been supplied by third parties, we cannot represent that it is accurate or complete, and it should not be relied upon as such. This offering is subject to errors, omissions andchanges including price or withdrawal without notice. ©MMXVI Sotheby's International Realty Affiliates LLC. All Rights Reserved.Sotheby's International Realty is a licensed trademark to Sotheby's International Realty Affiliates LLC. An Equal Opportunity Company.Equal Housing Opportunity. Each Office is Independently Owned and Operated. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully.
+                <td valign="middle" width="60%" align="left" style="border:none; color: #B6C0CB; font-size:8pt; line-height: 10pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">This material is based upon information which we consider reliable, but because it has been supplied by third parties, we cannot represent that it is accurate or complete, and it should not be relied upon as such. This offering is subject to errors, omissions andchanges including price or withdrawal without notice. ©MMXVII Sotheby's International Realty Affiliates LLC. All Rights Reserved.Sotheby's International Realty is a licensed trademark to Sotheby's International Realty Affiliates LLC. An Equal Opportunity Company.Equal Housing Opportunity. Each Office is Independently Owned and Operated. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully.
                 </td>
                 <td valign="middle" width="40%" align="right">
                   {{#logo}}
@@ -358,10 +358,10 @@
                             <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 16pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
                             <div style="word-break: break-word; color:#002B5E; font-size: 12pt; line-height: 14pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
                             <div style="word-break: break-word; color:#002B5E; font-size: 9pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
-                            <div style="word-break: break-word; color:#002B5E; font-size: 7.5pt; line-height: 9pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 8.5pt; line-height: 9pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
                           </td>
                         {{#image}}
-                            <td align="right" class="photo" valign="bottom" width="135" style="padding-left:15px">
+                            <td align="right" class="photo" valign="bottom" width="130" style="padding-left:10px">
                               <img src="{{image}}" width="120">
                             </td>
                         {{/image}}
@@ -392,7 +392,7 @@
                       <table border="0" cellpadding="0" cellspacing="0" width="100%">
                         <tr>
                           {{#image}}
-                              <td align="left" class="photo" valign="bottom" style="padding-right:15px">
+                              <td align="left" class="photo" valign="bottom" width="130" style="padding-right:10px">
                                 <img src="{{image}}" width="120">
                               </td>
                           {{/image}}
@@ -403,7 +403,7 @@
                             <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 16pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
                             <div style="word-break: break-word; color:#002B5E; font-size: 12pt; line-height: 14pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
                             <div style="word-break: break-word; color:#002B5E; font-size: 9pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
-                            <div style="word-break: break-word; color:#002B5E; font-size: 7.5pt; line-height: 9pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 8.5pt; line-height: 9pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
                           </td>
                        </tr>
                       </table>
@@ -422,10 +422,10 @@
                             <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 16pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
                             <div style="word-break: break-word; color:#002B5E; font-size: 12pt; line-height: 14pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
                             <div style="word-break: break-word; color:#002B5E; font-size: 9pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
-                            <div style="word-break: break-word; color:#002B5E; font-size: 7.5pt; line-height: 9pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 8.5pt; line-height: 9pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
                           </td>
                           {{#image}}
-                              <td align="right" valign="bottom" class="photo" style="padding-left:15px">
+                              <td align="right" valign="bottom" class="photo" width="130" style="padding-left:10px">
                                 <img src="{{image}}" width="120">
                               </td>
                           {{/image}}
@@ -457,7 +457,7 @@
                       <table border="0" cellpadding="0" cellspacing="0" width="100%">
                           {{#image}}
                           <tr>
-                            <td align="left" class="photo" valign="bottom" style="padding-right:10px">
+                            <td align="left" class="photo" valign="bottom" width="105" style="padding-right:10px">
                               <img src="{{image}}" width="95" height="115">
                             </td>
                           </tr>
@@ -470,7 +470,7 @@
                             <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 16pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
                             <div style="word-break: break-word; color:#002B5E; font-size: 12pt; line-height: 14pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
                             <div style="word-break: break-word; color:#002B5E; font-size: 9pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
-                            <div style="word-break: break-word; color:#002B5E; font-size: 7.5pt; line-height: 9pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 8.5pt; line-height: 9pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
                           </td>
                           </tr>
                        </tr>
@@ -524,10 +524,10 @@
 
 <script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
   <tr class="js-header js-theme-modifier" modifier-type="background">
-    <td valign="middle" style="padding: 0 54px;" height="150">
+    <td valign="middle" style="padding: 0 54px;" height="148">
       <table width="100%" border="0" cellpadding="0" cellspacing="0">
         <tr>
-          <td align="left" valign="middle" style="color: #FFFFFF; font-family:sans-serif;" width="900">                                                
+          <td align="left" valign="middle" style="color: #FFFFFF; font-family:sans-serif;" width="900">
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
               {{#text4}}
               <tr>

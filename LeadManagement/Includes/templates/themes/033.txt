@@ -30,14 +30,14 @@
                               </tr>
                               <tr>
                                  <td valign="top" width="100%">
-                                    <table width="100%" border="0" cellpadding="0" cellspacing="0" style="color:#796F6E; font-size:14pt; font-family:FreigTexProBook; font-weight:normal; text-align: center; word-spacing: 5px; ">
+                                    <table width="100%" border="0" cellpadding="0" cellspacing="0" style="color:#796F6E; font-size:19px; font-family:FreigTexProBook; font-weight:normal; text-align: center; word-spacing: 5px; ">
                                        <tr class="js-text-section">
                                           <td valign="top" width="100%" align="center" style="padding-top:70px;">
                                              <div class="js-editable-section editable-section" type="text" >
                                                 <table border="0" cellpadding="0" cellspacing="0" align="center">
                                                    <tr>
-                                                      <td align="center" valign="top" style="font-size:14pt; font-weight:normal; color:#796F6E; font-family:FreigTexProBook; text-align: center;">
-                                                         PLEASE JOIN ME AND YOUR FELLOW NEIGHBORS FOR A
+                                                      <td align="center" valign="top" style="text-align: center;"> <span style="font-size:19px; font-weight:normal; color:#796F6E; font-family:FreigTexProBook; ">
+                                                         PLEASE JOIN ME AND YOUR FELLOW NEIGHBORS FOR A</span>
                                                       </td>
                                                    </tr>
                                                 </table>
@@ -49,8 +49,8 @@
                                              <div class="js-editable-section editable-section" type="text" >
                                                 <table border="0" cellpadding="0" cellspacing="0" align="center">
                                                    <tr>
-                                                      <td align="center" valign="top" style="font-size:55pt; font-weight:900; color:#796F6E; font-family:FreigTexProBook; text-align: center;">
-                                                         sushi gathering
+                                                      <td align="center" valign="top" style="text-align: center;"> <span style="font-size:74px; font-weight:600; color:#796F6E; font-family:FreigTexProBook; ">
+                                                         sushi gathering</span>
                                                       </td>
                                                    </tr>
                                                 </table>
@@ -62,8 +62,8 @@
                                              <div class="js-editable-section editable-section" type="text" >
                                                 <table border="0" cellpadding="0" cellspacing="0" align="center">
                                                    <tr>
-                                                      <td align="center" valign="top" style="font-size:14pt; font-weight:normal; color:#796F6E; font-family:FreigTexProBook; text-align: center;">
-                                                         DAY, DATE FROM 5PM - 7PM | ADDRESS, APARTMENT ___
+                                                      <td align="center" valign="top" style="text-align: center;"> <span style="font-size:19px; font-weight:normal; color:#796F6E; font-family:FreigTexProBook;">
+                                                         DAY, DATE FROM 5PM - 7PM | ADDRESS, APARTMENT ___</span>
                                                       </td>
                                                    </tr>
                                                 </table>
@@ -75,8 +75,8 @@
                                              <div class="js-editable-section editable-section" type="text" >
                                                 <table border="0" cellpadding="0" cellspacing="0" align="center">
                                                    <tr>
-                                                      <td align="center" valign="top" style="font-size:14pt; font-weight:normal; color:#796F6E; font-family:FreigTexProBook; text-align: center;">
-                                                         SPONSORED BY WARBURG REALTY AND BANK OF AMERICA.<br/>PLEASE RSVP TO EVENTS@WARBURGREALTY.COM BY ____.
+                                                      <td align="center" valign="top" style="text-align: center;"> <span style="font-size:19px; font-weight:normal; color:#796F6E; font-family:FreigTexProBook;">
+                                                         SPONSORED BY WARBURG REALTY AND BANK OF AMERICA.<br/>PLEASE RSVP TO EVENTS@WARBURGREALTY.COM BY ____.</span>
                                                       </td>
                                                    </tr>
                                                 </table>
@@ -94,7 +94,7 @@
                                         {{{agentDefaultSection}}}
                                       </div>
                                   </td>
-                              <tr>
+                              </tr>
                            </table>
                         </td>
                      </tr>

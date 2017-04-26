@@ -1,0 +1,482 @@
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>179</title>
+    <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+</head>
+
+<body style="padding:0; margin:0;">
+    <div class="js-main">
+        <table style="padding:0; margin:0; min-height:100%;" align="center" bgcolor="#e3e3e3" border="0" cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+                <td align="center">
+                    <table theme="179" class="js-drop-zone" align="center" bgcolor="#ffffff" border="0" cellpadding="0" cellspacing="0" width="600">
+                        <!-- img1 -->
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <div class="js-editable-section editable-section" type="image">
+                                    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                        <tr>
+                                            <td style="padding-top: 60px; text-align:center;">
+                                                <a href="javascript:void(0);" target="_blank">
+                                                    <img border="0" width="600" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/1790.jpg"> </a>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- img2 -->
+                        <tr class="js-drop-item" draggable="true">
+                            <td style="padding-top: 10px;" width="100%">
+                                <div class="js-editable-section editable-section" type="image">
+                                    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                        <tr>
+                                            <td style="text-align:center;">
+                                                <a href="http://www.sothebysrealty.com/eng/sales/detail/180-l-1194-9zb5e9/padaro-beachfront-carpinteria-ca-93013" target="_blank">
+                                                    <img border="0" width="600" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/1791.jpg"> </a>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td width="100%">
+                                <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                                    <tr>
+                                        <td style="padding-top: 25px;" width="100%">
+                                            <span style="font-size: 14px; font-family: arial, helvetica, sans-serif;">&nbsp;</span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <tr class="js-drop-item" draggable="true">
+                            <td width="100%">
+                                <table border="0" cellspacing="0" cellpadding="0" width="600">
+                                    <tr>
+                                        <td width="100%" style="padding-right: 4px; padding-left: 4px; border-bottom: 1px solid #000000; border-color: #000000;">
+                                            <div class="js-editable-section editable-section" type="image-text" layout="horizontal">
+                                                <table width="592" cellspacing="0" cellpadding="0" border="0" align="center">
+                                                    <!-- first image -->
+                                                    <tr>
+                                                        <td align="left" width="50%" valign="top">
+                                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                                <tr class="js-image-section">
+                                                                    <td>
+                                                                        <a target="_blank" href="">
+                                                                            <img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/1792.jpg" width="296" height="193">
+                                                                        </a>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                        <td align="left" width="50%" valign="top" style="padding-right: 15px; padding-left: 15px;">
+                                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                                <!-- first article -->
+                                                                <tr class="js-text-section">
+                                                                    <td style="padding-bottom: 20px; word-break: break-word;vertical-align: top;color: rgb(0, 0, 0);font-size: 12px;font-family: Arial, &quot;Helvetica Neue&quot;, Helvetica, sans-serif;line-height: 16px;text-align: left;border-collapse: collapse !important;" align="left">
+                                                                        <div>
+                                                                            <span style="font-family: arial, helvetica, sans-serif; font-size: 18px;">
+                                                                                <strong>
+                                                                                    <span style="font-family: &quot;times new roman&quot;, times, serif;">RESIDE<sup>®</sup>&nbsp;RE-IMAGINED</span>
+                                                                                </strong><br />&nbsp;
+                                                                            </span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-family: arial, helvetica, sans-serif; font-size: 14px; color: rgb(128, 128, 128);">The&nbsp;Sotheby’s International Realty<sup>®</sup>&nbsp;brand takes great pleasure in announcing the launch of an entirely new, luxury print magazine, RESIDE, re-imagined.
+                                                                            </span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-size: 14px; font-family: arial, helvetica, sans-serif;">&nbsp;</span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="text-decoration: underline; font-family: arial, helvetica, sans-serif;"><span style="font-size: 14px;"><a href="https://urldefense.proofpoint.com/v2/url?u=http-3A__mx00.rezora.com_mpss_c_-5FQA_WxI_t.25f_YTWWiLTmRIi83gKO0ruyjg_h2_Sh4wxQUIBd41Viy4uo8ocOKTLq5mcecNA91MWdiP4yWrCpuDBIuWJd4m33ig5RTyStAULREMO3vxsUnuvEdMfI3ytzgjXTzoYrogYtAxD00EJkBxXFlV8EoXIwh5puBK&d=DwMFaQ&c=fie8CffxQEyLNW7eyn-hJg&r=3asjveGkb3ouy9oVDG5QICG9b_qvUdQmX-I1TXO02PU&m=-pXxsR9gcqPHroEoF-pfYcWr4hEVeqltct8Cy2_h_9o&s=dpJaRF8pG4oD7gEQ8PEh7l09Tu0svUtneqJ9CEPUQVI&e=" target="_blank" style="color:#5093e1;" >MORE INFORMATION&nbsp;&gt;&gt;</a></span></span>
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <table border="0" cellspacing="0" cellpadding="0" width="600">
+                                    <tr>
+                                        <td width="100%" style="padding-right: 4px; padding-left: 4px; border-bottom: 1px solid #000000; border-color: #000000; padding-top: 20px; padding-bottom: 15px;">
+                                            <div class="js-editable-section editable-section" type="image-text" layout="horizontal">
+                                                <table width="592" cellspacing="0" cellpadding="0" border="0" align="center">
+                                                    <!-- second image -->
+                                                    <tr>
+                                                        <td align="left" valign="top" width="50%">
+                                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                                <tr class="js-image-section">
+                                                                    <td>
+                                                                        <a target="_blank" href="https://access.sir.com/content/sir/en/marketing/PublicRelations/NewStoryPartnership.html">
+                                                                            <img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/1793.jpg" width="296" style="display: block;">
+                                                                        </a>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                        <td align="left" width="50%" valign="top" style="padding-right: 15px; padding-left: 15px;">
+                                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                                <!-- first article -->
+                                                                <tr class="js-text-section">
+                                                                    <td style="word-break: break-word;vertical-align: top;color: rgb(0, 0, 0);font-size: 12px;font-family: Arial, &quot;Helvetica Neue&quot;, Helvetica, sans-serif;line-height: 16px;text-align: left;border-collapse: collapse !important;" align="left">
+                                                                        <div>
+                                                                            <span style="font-family: arial, helvetica, sans-serif; font-size: 18px;">
+                                                                                <strong>
+                                                                                    <span style="font-family: &quot;times new roman&quot;, times, serif;">NON-PROFIT PARTNERSHIP WITH NEW STORY</span>
+                                                                                </strong><br>&nbsp;
+                                                                            </span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-family: arial, helvetica, sans-serif; font-size: 14px; color: rgb(128, 128, 128);">The <em>Sotheby's International Realty</em> brand is proud to announce that it has partnered with New Story, a non-profit organization that puts 100% of donations toward transforming dangerous living environments into communities of safe, sustainable homes, for $6,000 a home.
+                                                                            </span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-size: 14px; font-family: arial, helvetica, sans-serif;">&nbsp;</span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="text-decoration: underline; font-family: arial, helvetica, sans-serif;"><span style="font-size: 14px;"><a href="https://access.sir.com/content/sir/en/marketing/PublicRelations/NewStoryPartnership.html" style="color:#5093e1;" target="_blank" >PARTNERSHIP DETAILS&nbsp;&gt;&gt;</a></span></span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-size: 14px; font-family: arial, helvetica, sans-serif;">&nbsp;</span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="text-decoration: underline; font-family: arial, helvetica, sans-serif;"><span style="font-size: 14px;"><a href="http://www.sothebysrealty.com/eng/newstory" style="color:#5093e1;" target="_blank" >CAMPAIGN PAGE&nbsp;&gt;&gt;</a></span></span>
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <table border="0" cellspacing="0" cellpadding="0" width="600">
+                                    <tr>
+                                        <td width="100%" style="padding-right: 4px; padding-left: 4px; border-bottom: 1px solid #000000; border-color: #000000; padding-top: 20px; padding-bottom: 15px;">
+                                            <div class="js-editable-section editable-section" type="image-text" layout="horizontal">
+                                                <table width="592" cellspacing="0" cellpadding="0" border="0" align="center">
+                                                    <!-- third image -->
+                                                    <tr>
+                                                        <td align="left" valign="top" width="50%">
+                                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                                <tr class="js-image-section">
+                                                                    <td>
+                                                                        <a target="_blank" href="https://www.youtube.com/watch?v=cYXSTUpc76k">
+                                                                            <img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/1794.jpg" width="296" style="display: block;">
+                                                                        </a>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                        <td align="left" width="50%" valign="top" style="padding-right: 15px; padding-left: 15px;">
+                                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                                <!-- third article -->
+                                                                <tr class="js-text-section">
+                                                                    <td style="word-break: break-word;vertical-align: top;color: rgb(0, 0, 0);font-size: 12px;font-family: Arial, &quot;Helvetica Neue&quot;, Helvetica, sans-serif;line-height: 16px;text-align: left;border-collapse: collapse !important;" align="left">
+                                                                        <div>
+                                                                            <span style="font-family: arial, helvetica, sans-serif; font-size: 18px;">
+                                                                                <strong>
+                                                                                    <span style="font-family: &quot;times new roman&quot;, times, serif;">VIDEO OF THE MONTH EDITOR'S CHOICE:</span>
+                                                                                </strong><br>&nbsp;
+                                                                            </span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-family: arial, helvetica, sans-serif; font-size: 14px; color: rgb(128, 128, 128);">A curator's collection of the top filmmaking and most extraordinary property videos throughout our network; a showcase of the <em>Sotheby's International Realty</em> lifestyle at its most artful and finest.
+                                                                            </span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-size: 14px; font-family: arial, helvetica, sans-serif;">&nbsp;</span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-family: arial, helvetica, sans-serif; font-size: 14px; color: rgb(128, 128, 128);">This month is presented by Realogics Sotheby’s International Realty: Big Valley Ranch in Winthrop, Washington.
+                                                                            </span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-size: 14px; font-family: arial, helvetica, sans-serif;">&nbsp;</span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-family: arial, helvetica, sans-serif; font-size: 14px; color: rgb(128, 128, 128);">Published on December 13, 2016<br>10,005 Views
+                                                                            </span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-size: 14px; font-family: arial, helvetica, sans-serif;">&nbsp;</span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="text-decoration: underline; font-family: arial, helvetica, sans-serif;"><span style="font-size: 14px;"><a href="https://www.youtube.com/watch?v=cYXSTUpc76k" target="_blank" style="color:#5093e1;" >VIEW VIDEO&nbsp;&gt;&gt;</a></span></span>
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <table border="0" cellspacing="0" cellpadding="0" width="600">
+                                    <tr>
+                                        <td width="100%" style="padding-right: 4px; padding-left: 4px; border-bottom: 1px solid #000000; border-color: #000000; padding-top: 20px; padding-bottom: 15px;">
+                                            <div class="js-editable-section editable-section" type="image-text" layout="horizontal">
+                                                <table width="592" cellspacing="0" cellpadding="0" border="0" align="center">
+                                                    <!-- forth image -->
+                                                    <tr>
+                                                        <td align="left" valign="top" width="50%">
+                                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                                <tr class="js-image-section">
+                                                                    <td>
+                                                                        <a target="_blank" href="https://www.youtube.com/watch?v=cYXSTUpc76k">
+                                                                            <img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/1795.jpg" width="296" style="display: block;">
+                                                                        </a>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                        <td align="left" width="50%" valign="top" style="padding-right: 15px; padding-left: 15px;">
+                                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                                <!-- forth article -->
+                                                                <tr class="js-text-section">
+                                                                    <td style="word-break: break-word;vertical-align: top;color: rgb(0, 0, 0);font-size: 12px;font-family: Arial, &quot;Helvetica Neue&quot;, Helvetica, sans-serif;line-height: 16px;text-align: left;border-collapse: collapse !important;" align="left">
+                                                                        <div>
+                                                                            <span style="font-family: arial, helvetica, sans-serif; font-size: 18px;">
+                                                                                <strong>
+                                                                                    <span style="font-family: &quot;times new roman&quot;, times, serif;">POLICY AND  PROCEDURES MANUAL</span>
+                                                                                </strong><br>&nbsp;
+                                                                            </span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-family: arial, helvetica, sans-serif; font-size: 14px; color: rgb(128, 128, 128);">An updated version of our Policy and Procedures manual is now available to review and download on Access. This version of the manual is effective immediately.
+                                                                            </span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-size: 14px; font-family: arial, helvetica, sans-serif;">&nbsp;</span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="text-decoration: underline; font-family: arial, helvetica, sans-serif;"><span style="font-size: 14px;"><a href="https://access.sir.com/content/dam/SIR/documents/StandardsGuidelines/SIRPolicyandProceduresManual.pdf" target="_blank" style="color:#5093e1;" >DOWNLOAD MANUAL&nbsp;&gt;&gt;</a></span></span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-size: 14px; font-family: arial, helvetica, sans-serif;">&nbsp;</span>
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <tr class="js-drop-item" draggable="true">
+                            <td>
+                                <table border="0" cellspacing="0" cellpadding="0" width="600">
+                                    <tr>
+                                        <td width="100%" style="padding-right: 4px; padding-left: 4px; border-bottom: 1px solid #000000; border-color: #000000; padding-top: 20px; padding-bottom: 15px;">
+                                            <div class="js-editable-section editable-section" type="image-text" layout="horizontal">
+                                                <table width="592" cellspacing="0" cellpadding="0" border="0" align="center">
+                                                    <!-- third image -->
+                                                    <tr>
+                                                        <td align="left" valign="top" width="50%">
+                                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                                <tr class="js-image-section">
+                                                                    <td>
+                                                                        <a target="_blank" href="https://access.sir.com/content/sir/en/marketing/2017MarketingToolkit.html">
+                                                                            <img alt="" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/1796.jpg" width="296" style="display: block;">
+                                                                        </a>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                        <td align="left" width="50%" valign="top" style="padding-right: 15px; padding-left: 15px;">
+                                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                                <!-- third article -->
+                                                                <tr class="js-text-section">
+                                                                    <td style="word-break: break-word;vertical-align: top;color: rgb(0, 0, 0);font-size: 12px;font-family: Arial, &quot;Helvetica Neue&quot;, Helvetica, sans-serif;line-height: 16px;text-align: left;border-collapse: collapse !important;" align="left">
+                                                                        <div>
+                                                                            <span style="font-family: arial, helvetica, sans-serif; font-size: 18px;">
+                                                                                <strong>
+                                                                                    <span style="font-family: &quot;times new roman&quot;, times, serif;">NEW TEMPLATES AVAILABLE</span>
+                                                                            </strong><br>&nbsp;
+                                                                            </span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-size: 14px; font-family: arial, helvetica, sans-serif;">&nbsp;</span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-family: arial, helvetica, sans-serif; font-size: 14px; color: rgb(128, 128, 128);"><a href="https://access.sir.com/content/sir/en/marketing/MarketingBrochures.html" target="_blank" style="color:#5093e1;" >Listing Presentations&nbsp;&gt;&gt;</a>
+                                                                            </span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-size: 14px; font-family: arial, helvetica, sans-serif;">&nbsp;</span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-family: arial, helvetica, sans-serif; font-size: 14px; color: rgb(128, 128, 128);"><a href="https://access.sir.com/content/sir/en/marketing/ListingPresentation/DeliveringYourMarketingPresentation.html" target="_blank" style="color:#5093e1;" >Marketing Presentations&nbsp;&gt;&gt;</a>
+                                                                            </span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-size: 14px; font-family: arial, helvetica, sans-serif;">&nbsp;</span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-size: 14px; color: rgb(128, 128, 128); font-family: arial, helvetica, sans-serif;">Email Templates - in&nbsp;
+                                                                                <span style="text-decoration: underline;">
+                                                                                    <a href="https://access.sir.com/content/sir/en/marketing/Advertising/Rezora.html" style="color:#5093e1;">Rezora</a>
+                                                                                </span>
+                                                                            </span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="font-size: 14px; font-family: arial, helvetica, sans-serif;">&nbsp;</span>
+                                                                        </div>
+                                                                        <div style="text-align: left;">
+                                                                            <span style="text-decoration: underline; font-family: arial, helvetica, sans-serif;"><span style="font-size: 14px;"><a href="https://access.sir.com/content/sir/en/marketing/2017MarketingToolkit.html" target="_blank"  style="color:#5093e1;">VIEW TOOLKIT&nbsp;&gt;&gt;</a></span></span>
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td width="100%">
+                                <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                                    <tr>
+                                        <td style="padding-top: 15px;" width="100%">
+                                            <!-- &nbsp; -->
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <!-- social media -->
+                        <tr class="js-drop-item" draggable="true">
+                            <td width="100%" valign="top" >
+                                <div class="js-editable-section editable-section" type="media">
+                                    <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                                        <tr>
+                                            <td style="padding-left:15px;padding-right:15px;" align="left" width="100%">
+                                                <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                                                    <tr>
+                                                        <td align="left" style="padding: 5px 0;">
+                                                            <table width="120" align="left" cellspacing="0" cellpadding="0" border="0">
+                                                                <tr>
+                                                                    <td>
+                                                                        <table width="100%" cellspacing="0" cellpadding="0" border="0" align="left">
+                                                                            <tr>
+                                                                                <td style="padding: 0 2px;">
+                                                                                    <a class="js-item" style="display:inline-block;" href="https://www.facebook.com/sothebysrealty" target="_blank">
+                                                                                        <img width="25" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/facebook-logo_18.jpg" alt="Facebook" />
+                                                                                    </a>
+                                                                                </td>
+                                                                                <td style="padding: 0 2px;">
+                                                                                    <a class="js-item" style="display:inline-block;" href="https://twitter.com/sothebysrealty" target="_blank">
+                                                                                        <img width="32" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/twitter-logo_19.jpg" alt="Twitter" />
+                                                                                    </a>
+                                                                                </td>
+                                                                                <td style="padding: 0 2px;">
+                                                                                    <a class="js-item" style="display:inline-block;" href="https://www.linkedin.com/company/sothebys-international-realty" target="_blank">
+                                                                                        <img width="31" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/linkedin-logo_20.jpg" alt="LinkedIn" />
+                                                                                    </a>
+                                                                                </td>
+                                                                                <td style="padding: 0 2px;">
+                                                                                    <a class="js-item" style="display:inline-block;" href="https://www.youtube.com/user/sothebysrealty" target="_blank">
+                                                                                        <img width="25" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/youtube-logo_21.jpg" alt="YouTube" />
+                                                                                    </a>
+                                                                                </td>
+                                                                                <td style="padding: 0 2px;">
+                                                                                    <a class="js-item" style="display:inline-block;" href="https://plus.google.com/+sothebysrealty" target="_blank">
+                                                                                        <img width="31" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/g_-logo_22.jpg" alt="Googleplus" />
+                                                                                    </a>
+                                                                                </td>
+                                                                                <td style="padding: 0 2px;">
+                                                                                    <a class="js-item" style="display:inline-block;" href="https://www.instagram.com/sothebysrealty/" target="_blank">
+                                                                                        <img width="31" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/instagram-logo_23.jpg" alt="Instagram" />
+                                                                                    </a>
+                                                                                </td>
+                                                                                <td style="padding: 0 2px;">
+                                                                                    <a class="js-item" style="display:inline-block;" href="http://www.sothebysrealty.com/extraordinary-living-blog/" target="_blank">
+                                                                                        <img width="30" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/blog-logo_24.jpg" alt="Blog" />
+                                                                                    </a>
+                                                                                </td>
+                                                                                <td width="auto"></td>
+                                                                            </tr>
+                                                                        </table>
+                                                                    </td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr class="js-drop-item" draggable="true">
+                            <td valign="top" style="padding-top: 0px;">
+                                <div class="js-editable-section editable-section" type="text">
+                                    <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                        <tr class="js-text-section">
+                                            <td valign="top" style="text-align:left; padding-left:15px;padding-right:15px;">
+                                                <span style="font-family:Times New Roman, Times, Baskerville, Georgia, serif; font-size: 14px; color:#000; text-align:left"> {{BrokerName}} </span>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!--agent subsection-->
+                        <tr class="js-drop-item" draggable="true">
+                            <td valign="top" align="left">
+                                <div class="js-editable-section editable-section" type="agent">
+                                    {{{agentDefaultSection}}}
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>

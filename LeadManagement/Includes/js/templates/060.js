@@ -25,16 +25,21 @@ var template = {
       "image":false,
       "text":false,
       "agent": {
-        "active":false,
+        "active":true,
         "availableOnPage": 2,
         "layout":false,
- 
         "content":{
           "options":[
             {"id":0, "active":true , "name":"Headshot"},
             {"id":1, "active":false, "name":"Text-only"}
           ]
-        }
+        },
+      "source":{
+        "options":[
+          {"id":0, "active":true , "name":"listing agent"},
+          {"id":1, "active":false, "name":"current agent"}
+        ]
+      }
       },
       "footer":false,
       "page": false
@@ -47,6 +52,8 @@ var template = {
   },
   //-------------render--------------
   render : function (me) {
+    me.agentScheme=[0,0,0];
+
     var AD =  me.newAgentData[0],
         A1 = (me.newAgentData[1]!=undefined) ? me.newAgentData[1] : false,
         A2 = (me.newAgentData[2]!=undefined) ? me.newAgentData[2] : false;
@@ -64,13 +71,13 @@ var template = {
 
     me.textEditorCollection = [{
       'id': 0,
-       'height':'35px',
+      'height':'25px',
       'text': "SUCCESS STORY ",
       'type': "single-row",
       'mandatory': true
     },{
       'id': 1,
-      'height':'35px',
+      'height':'55px',
       'text': "No 150",
       'type': "single-row",
       'mandatory': true
@@ -99,7 +106,7 @@ var template = {
     //load each section
     me.template.changeHeaderLayout("0", me, true); 
     me.template.changeTextLayout("0", me, true); 
-    me.template.changeAgentLayout("0", me, true, "layout"); 
+    // me.template.changeAgentLayout("0", me, true, "layout"); 
     me.template.customTextLayout(me);
   },
   //-------------sections--------------
@@ -119,8 +126,9 @@ var template = {
     var section = (add == true) ? true : me.modal.find(".js-text:visible");
 
     var p = me.currentTemplateParams;
-         me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
-   var showImage = true;
+         me.agentScheme[2] == 0 ? (A1 = (p.Agent1 == false) ? p.DefaultAgent : p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
+
+        // console.log(me.agentScheme[2]+"..."+JSON.stringify(A1)+".."+p.DefaultAgent);
     var options = {
       "logo": { "url": p.LogoURLDark},
       'text2': me.textEditorCollection[2],
@@ -134,47 +142,11 @@ var template = {
   changeAgentLayout : function(layout, me, add, action) {
     var section = (add == true) ? true : me.modal.find(".js-agent:visible");
     var p = me.currentTemplateParams;
-    //var layoutoption="";
 
     switch (action){
-      //LAYOUT
-      case "layout":
-        me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
-        switch (layout) {
-          case "0":
-                var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1);
-            me.renderSection(section, "#agentlayout1", options, "agent");
-          break;
-          case "1": 
-                var options = me.template.agentOptions(me, A1, false, me.agentScheme[1]==1);
-            me.renderSection(section, "#agentlayout1", options, "agent");
-          break;
-        };
-        me.agentScheme[0] = parseInt(layout);
-        me.template.updateAgentMenu(me);
-      break;
-      //CONTENT
-      case "content":
-        me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
-        A2 = (me.agentScheme[0] == 1) ? false : A2;
-        switch (layout) {
-          case "0":
-                var options = me.template.agentOptions(me, A1, A2, true);
-                console.log(options)
-            me.renderSection(section, "#agentlayout1", options, "agent");
-          break;
-          case "1":
-                var options = me.template.agentOptions(me, A1, A2, false);
-                console.log(options)
-            me.renderSection(section, "#agentlayout1", options, "agent");
-          break;
-        };
-        me.agentScheme[1] = parseInt(layout);
-        me.template.updateAgentMenu(me);
-      break;
-      //SOURCE
+       //SOURCE
       case "source":
-        me.agentScheme[0] == 1 ? (A1 = p.Agent1, A2 = false) : (A1 = p.Agent1, A2 = p.Agent2);
+        me.agentScheme[0] == 1 ? (A1 =  (p.Agent1 == false) ? p.DefaultAgent : p.Agent1, A2 = false) : (A1 = p.Agent1, A2 = p.Agent2);
         switch (layout) {
           case "0":
                 var options = {
@@ -184,24 +156,39 @@ var template = {
                     'AgentPhoneOffice': A1.AgentPhoneOffice,
                     'AgentEmail': A1.AgentEmail,
                     'websiteURL': me.listingData.SeoURL, 
-                    'AgentPhoto': me.generateImage(80, 102, A1.AgentPhoto, true)
+                    'image':  (me.agentScheme[1]==1) ? false : me.generateImage(80, 102, A1.AgentPhoto, true)
                    },
                 };
                 me.renderSection(section, "#agentlayout1", options, "agent");
           break;
           case "1":
-                if (p.DefaultAgent.AgentTitle == void 0) { me.agentScheme[1]=1 }
-                me.agentScheme[0] = 1;
-                var options = {
-                   'Agent1': p.DefaultAgent,
-                   'Agent2': false
-                };
+                // if (p.DefaultAgent.AgentTitle == void 0) { me.agentScheme[1]=1 }
+                // me.agentScheme[2] = 1;
+                console.log(">>"+(me.agentScheme[1]));
+                var photo =  (me.agentScheme[1]==1) ? false : true;
+                var options = me.template.agentOptions(me, p.DefaultAgent, photo);
             me.renderSection(section, "#agentlayout1", options, "agent");
           break;
         };
-        console.log(me.agentData.IdWebsite, layoutoption, "content", layout);
         me.agentScheme[2] = parseInt(layout);
-        me.template.updateAgentMenu(me);
+      break;
+      //CONTENT
+      case "content":
+        me.agentScheme[2] == 0 ? (A1 =  (p.Agent1 == false) ? p.DefaultAgent : p.Agent1,  A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
+        // A2 = (me.agentScheme[0] == 1) ? false : A2;
+        switch (layout) {
+          case "0":
+                var options = me.template.agentOptions(me, A1, true);
+                // console.log(options)
+            me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+          case "1":
+                var options = me.template.agentOptions(me, A1, false);
+                // console.log(options)
+            me.renderSection(section, "#agentlayout1", options, "agent");
+          break;
+        };
+        me.agentScheme[1] = parseInt(layout);
       break;
     }
   },
@@ -251,7 +238,7 @@ var template = {
     };
     me.renderSection(true, "#customlayout1", options, "custom");
   },
-  agentOptions: function(me, agent,listingdata, image){
+  agentOptions: function(me, A1, image){
     var imageWidth = 111,
         imageHeight = 140;
         console.log(image)
@@ -264,7 +251,7 @@ var template = {
         'AgentTitle': agent.AgentTitle, 
         'AgentEmail': agent.AgentEmail, 
         'websiteURL': me.listingData.SeoURL, 
-       'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || image == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true),
+        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || image == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true),
         'imageWidth': imageWidth,
         'imageHeight': imageHeight
       }

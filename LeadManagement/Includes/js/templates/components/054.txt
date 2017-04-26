@@ -19,7 +19,7 @@
                               <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                 {{{content3}}}
                                 <tr>
-                                  <td style="font-family:sans-serif;color: #002B5E; font-size: 10px; letter-spacing: 0.9px;text-align:justify;">T© MMXI Sotheby`s International Realty Affiliates LLC. A Realogy Complany. Al Rights Reserved. Sotheby`s International Realty® is a registered trademark licensed to Sotheby`s International Realt Affiliates LLC. An Equal Opportunity Company. Equal Housing Oppotunity. If your property is listed with a real estated broker, please disregard. It is not our intention to solicit the oferings of other real estate brokers. we are happy to work with them and cooperate fully.
+                                  <td style="font-family:sans-serif;color: #002B5E; font-size: 10px; letter-spacing: 0.9px;text-align:justify;">T© MMXII Sotheby`s International Realty Affiliates LLC. A Realogy Complany. Al Rights Reserved. Sotheby`s International Realty® is a registered trademark licensed to Sotheby`s International Realt Affiliates LLC. An Equal Opportunity Company. Equal Housing Oppotunity. If your property is listed with a real estated broker, please disregard. It is not our intention to solicit the oferings of other real estate brokers. we are happy to work with them and cooperate fully.
                                   </td>
                                 </tr>
                               </table>

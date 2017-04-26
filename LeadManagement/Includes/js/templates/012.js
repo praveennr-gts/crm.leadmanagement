@@ -33,10 +33,9 @@ var template = {
         "availableOnPage": 1,
         "layouts":[
           {"id":0, "active":true ,  "name":"10pt with 13pt leading"},
-          {"id":1, "active":false , "name":"8pt with 11pt leading (big)"},
+          {"id":1, "active":false , "name":"8pt with 11pt leading"},
           {"id":2, "active":false , "name":"2 Columns"},
-          {"id":3, "active":false , "name":"Bulleted list"},
-          {"id":4, "active":false , "name":"8pt with 11pt leading (small)"}
+          {"id":3, "active":false , "name":"Bulleted list"}
         ]
       },
       "agent": {
@@ -88,7 +87,7 @@ var template = {
 
     me.textEditorCollection = [{
       'id': 0,
-      'text': 'www.deckerbullocksir.com',
+      'text': "www.goldengatesir.com",
       'type': "single-row"
     },{
       'id': 1,
@@ -241,6 +240,7 @@ var template = {
         var options = {
           "text2": me.textEditorCollection[2]
         };
+        console.log('çase4')
         me.renderSection(section, "#textlayout1", options, "text");
       break;
     }
@@ -359,7 +359,7 @@ var template = {
         'phone': agent.AgentPhonePrimary.replace(/\+1/g,""), 
         'title': agent.AgentTitle, 
         'email': agent.AgentEmail, 
-        'image': agent.AgentPhoto, //(agent.AgentPhoto == undefined || agent.AgentPhoto == '' || showImage == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true),
+        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || showImage == false) ? false : agent.AgentPhoto,
         'width': containerWidth
       }
     };

@@ -151,7 +151,8 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             template: '', //storing the current template e.g 001.js
             templateContent: '',
             textEditorCollection: [], //use textEditorCollection to store text array; structure [{id: 0, text: string, words: integer},{...}]
-            themeIdOverride: [288, 514, 525, 170, 529, 530, 533] // id websites that need theme override -- 170 included for Olive Luxury Real Estate Demo
+            themeIdOverride: [288, 514, 525, 170, 529, 530, 533], // id websites that need theme override -- 170 included for Olive Luxury Real Estate Demo
+            sirAffliates : [204,222,223,242,243,258,274,279,288,295,328,338,346,352,391,397,398,401,437,449,452,453,467,474,478,479,487,499,535,537,553,556]
         };
         $.extend(me, defaults);
     };
@@ -612,7 +613,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
                                 me.template.changeFooterLayout(layout, me);
                             break;
                             case "theme":  
-                                me.changeThemeLayout(layout);
+                                me.changeThemeLayout(layout, me);
                             break;
                             case "page":   
                                 me.removeFloorplan(layout);
@@ -636,7 +637,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
                                 me.template.changeFooterLayout != undefined ? me.template.changeFooterLayout(layout, documentType, me) : me.changeFooterLayout(layout, documentType);
                             break;
                             case "theme": 
-                                me.template.changeThemeLayout != undefined ? me.template.changeThemeLayout(layout, me) : me.changeThemeLayout(layout);
+                                me.template.changeThemeLayout != undefined ? me.template.changeThemeLayout(layout, me) : me.changeThemeLayout(layout, me);
                             break;
                             case "page": 
                                 me.removeFloorplan(layout);
@@ -781,7 +782,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             me.showRotateButton();
 
             //override default theme for certain website ids
-            if (me.overrideTheme) me.useSpecificTheme(me.agentData.IdWebsite);
+            if (me.overrideTheme) me.useSpecificTheme(me, me.agentData.IdWebsite);
             //we use this to generate item description for order print
             me.itemDescription = me.modal.find(".js-select-type[active=true]").text().replace(/\s+/g, ' ').trim();
             me.waitFontToLoad();
@@ -1770,7 +1771,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         }
     };
 
-    generateBrochure.changeThemeLayout = function (layout) {
+    generateBrochure.changeThemeLayout = function (layout, me) {
         var main = $(".js-main-table:visible");
         var backgroundModifier = main.find(".js-theme-modifier[modifier-type='background']"),
             textModifier = main.find(".js-theme-modifier[modifier-type='text']"),
@@ -1778,6 +1779,11 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             blue = '#002B5E',
             burgundy = '#791029',
             wineberry = '#4F1E42';
+
+        /* use custom color for only flyer templates in SIR*/              
+        var documentType = me.StepOne.selectedDocumentType,
+            isSIRThemeColor = ($.inArray(me.agentData.IdWebsite, me.sirAffliates) != -1); 
+        blue = (documentType == "0" && isSIRThemeColor) ? 'rgb(0, 37, 102)' : blue;   
 
         switch (layout) {
             //marine blue      
@@ -1801,7 +1807,11 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         }
     };
 
-    generateBrochure.useSpecificTheme = function (websiteId) {
+    generateBrochure.useSpecificTheme = function (me, websiteId) {
+        /* use custom color for only flyer templates in SIR*/ 
+        var documentType = me.StepOne.selectedDocumentType,
+            isSIRThemeColor = ($.inArray(me.agentData.IdWebsite, me.sirAffliates) != -1); 
+
         //this method was created with the purpose of keeping a specific color for certain id websites (agentData.IdWebsite)
         var main = $(".js-main-table:visible"), color,
             backgroundModifier = main.find(".js-theme-modifier[modifier-type='background']"),
@@ -1809,6 +1819,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             borderModifier = main.find(".js-theme-modifier[modifier-type='border']");
 
         var changeColor = function () {
+            color = (documentType == "0" && isSIRThemeColor) ? 'rgb(0, 37, 102)' : color;
             backgroundModifier.attr("bgcolor", color).css("background-color", color);
             textModifier.css("color", color);
             borderModifier.css("border-color", color);

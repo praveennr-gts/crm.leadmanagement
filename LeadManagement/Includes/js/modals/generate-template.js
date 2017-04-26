@@ -407,7 +407,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     'linkedin':  {link: ''},
                     'instagram': {link: ''},
                     'pinterest': {link: ''},
-                    'youtube':   {link: ''}
+                    'youtube':   {link: ''},
+                    'blog':      {link: ''},
+                    'googleplus':  {link: ''}
                 });
                 html = Mustache.render($(template).html(), {'mediaDefaultSection': mediaDefaultSection});
                 break;
@@ -1014,8 +1016,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
         var x = [], i = 0,
             url = 'https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/',
-            a = ["Rss", "Facebook", "Twitter", "LinkedIn", "Instagram", "Pinterest", "YouTube"],
-            b = ["icon_rss.png", "icon_facebook.png", "icon_twitter.png", "icon_linkedin.png", "icon_instagram.png", "icon_pinterest.png", "icon_youtube.png"];
+            a = ["Rss", "Facebook", "Twitter", "LinkedIn", "Instagram", "Pinterest", "YouTube","Blog","Googleplus"],
+            b = ["icon_rss.png", "icon_facebook.png", "icon_twitter.png", "icon_linkedin.png", "icon_instagram.png", "icon_pinterest.png", "icon_youtube.png","icon_blog.png","icon_google.png"];
 
         for (i = 0; i < a.length; i++) {
             x[i] = { img: url + b[i], name: a[i], link: '', checked: '' };
@@ -1708,6 +1710,12 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 break;
                 case 'YouTube':
                     available ? $.extend(options, {'youtube': {'link': link}}) : $.extend(options, {'youtube': false});
+                break;
+                case 'Blog':
+                    available ? $.extend(options, {'blog': {'link': link}}) : $.extend(options, {'blog': false});
+                break;
+                case 'Googleplus':
+                    available ? $.extend(options, {'googleplus': {'link': link}}) : $.extend(options, {'googleplus': false});
                 break;
             }
         });

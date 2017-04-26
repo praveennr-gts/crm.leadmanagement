@@ -156,11 +156,11 @@
                   <td align="left" valign="top" style="font-size: 12pt;font-family:Georgia;color:#000;width:300px;">
                     {{#AgentName}}<div style="word-break: break-word;font-size:22px;color:#A8914B;margin-bottom:10px;font-family: 'Times New Roman', Times;text-transform: uppercase;">{{AgentName}}</div>{{/AgentName}}
                      {{#AgentTitle}}<div style="word-break: break-word;">{{AgentTitle}}</div>{{/AgentTitle}}
-                     {{#AgentEmail}}<div style="word-break: break-word;text-decoration:none;color:#000;font-family:Tahoma, Geneva;">{{AgentEmail}}</div>{{/AgentEmail}}
+                     {{#AgentEmail}}<div style="word-break: break-all;text-decoration:none;color:#000;font-family:Tahoma, Geneva;">{{AgentEmail}}</div>{{/AgentEmail}}
                     {{#AgentPhonePrimary}}<div style="word-break: break-word;font-family:Tahoma, Geneva;">{{AgentPhonePrimary}}</div>{{/AgentPhonePrimary}}<br/>
                     {{#AgentAddressHTML}}<div style="word-break: break-word;font-family:Tahoma, Geneva;">{{{AgentAddressHTML}}}</div>{{/AgentAddressHTML}}
                   </td>
-                  <td valign="middle" style="padding-right:40px;">
+                  <td valign="middle" style="padding-left:10px;">
                     <img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/kuper_vert.png" width="120" />
                   </td>
             </tr>
