@@ -319,7 +319,6 @@
     <Content Include="Includes\js\custom\addons\274.js" />
     <Content Include="Includes\js\custom\addons\288.js" />
     <Content Include="Includes\js\custom\addons\328.js" />
-    <Content Include="Includes\js\custom\addons\352.js" />
     <Content Include="Includes\js\custom\addons\434.js" />
     <Content Include="Includes\js\custom\addons\452.js" />
     <Content Include="Includes\js\custom\addons\479.js" />
@@ -327,7 +326,6 @@
     <Content Include="Includes\js\custom\addons\487.js" />
     <Content Include="Includes\js\custom\addons\503.js" />
     <Content Include="Includes\js\custom\addons\513.js" />
-    <Content Include="Includes\js\custom\addons\514.js" />
     <Content Include="Includes\js\custom\addons\530.js" />
     <Content Include="Includes\js\custom\addons\533.js" />
     <Content Include="Includes\js\custom\addons\535.js" />
@@ -997,6 +995,7 @@
     <Content Include="Includes\templates\custom\master\530.txt" />
     <Content Include="Includes\templates\custom\master\533.txt" />
     <Content Include="Includes\templates\custom\master\546.txt" />
+    <Content Include="Includes\templates\custom\master\562.txt" />
     <Content Include="Includes\templates\custom\misc\admin_action\514.txt" />
     <Content Include="Includes\templates\custom\misc\advancedfilters\487.txt" />
     <Content Include="Includes\templates\custom\misc\extrainfo\513.txt" />
