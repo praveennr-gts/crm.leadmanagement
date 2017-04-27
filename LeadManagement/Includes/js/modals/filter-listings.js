@@ -146,6 +146,8 @@
                                 wizardContext[key.replace(" ", "").replace("_", "").toLowerCase()] = result.Data.filters[key];
                             }
                         }
+                        console.log(wizardContext["lotacreage"]);
+                        
                         //show customfilters if defined only on Listings view... the campaigns and all are not...
 
                         if (wizardContext["customfilters"] && title.indexOf("Listings") > -1) {
@@ -492,6 +494,8 @@
                 sqfeetmax = sqmeterLookup[sqmeterRangeArr[1]] / 0.092903;
                 sqfeetmax = sqfeetmax + "|" + formatSqMeter(sqmeterLookup[sqmeterRangeArr[1]]);
             }
+
+
 
             formData["sizemine"] = sqfeetmin;
             formData["sizemax"] = sqfeetmax;

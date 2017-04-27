@@ -149,10 +149,6 @@
                     </div>		
                     <div class="row">		
                         <div class="col-lg-6">     
-                            <!--div class="form-group">
-                                <span class="ranged-slider-label price"></span>
-                                <div name="price" class="ranged-slider-ui normal price"></div>
-                            </div--> 
                             <div class="form-group">
                                 <div class="row">
                                     <div class="col-sm-6"><label>Price Range:</label></div>
@@ -171,12 +167,22 @@
                                 <div name="sqfeet" class="ranged-slider-ui normal sqfeetinterior"></div>
                             </div>          
                         </div>
-						<!--div class="col-lg-6">     
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
                             <div class="form-group">
-                                <span class="ranged-slider-label sqmeterinterior"></span>
-								<div name="sqfeet" class="ranged-slider-ui normal sqmeterinterior"></div>
-                            </div>          
-                        </div-->
+                                <label>Lot Acreage:</label>
+                                <select class="chzn-select"  name="lotacreage" id="lifestyle" data-placeholder="Lot Acreage">
+                                    <option value="">&nbsp;</option>
+                                    {{#lotacreage}}
+                                    <option value="{{Value}}">
+                                        {{Key}}
+                                    </option>
+                                    {{/lotacreage}}
+                                    
+                                </select>
+                            </div>
+                        </div>
                         <div class="col-lg-6">
                             <div class="form-group channel">
                                 <label>Channel:</label>

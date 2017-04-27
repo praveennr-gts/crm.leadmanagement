@@ -1011,10 +1011,8 @@
     <Content Include="Includes\templates\custom\modals\modal-contact\513.txt" />
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\288.txt" />
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\328.txt" />
-    <Content Include="Includes\templates\custom\modals\modal-filter-listings\352.txt" />
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\483.txt" />
     <!--Content Include="Includes\templates\custom\pocketlistingdetail\258.txt" /-->
-    <Content Include="Includes\templates\custom\modals\modal-filter-listings\514.txt" />
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\553.txt" />
     <Content Include="Includes\templates\custom\modals\modal-help\514.txt" />
     <Content Include="Includes\templates\custom\modals\modal-save-campaign\288.txt" />

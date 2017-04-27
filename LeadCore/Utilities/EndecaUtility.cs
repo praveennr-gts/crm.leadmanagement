@@ -988,7 +988,50 @@ namespace Gabriels.CRM.LeadCore.Utilities
                         }else
                         {
                             refFilter.AddRange(from DimVal dimVal in dvl select new KeyValuePair<string, string>(dimVal.Name, Convert.ToString(dimVal.Id) + "|" + dimVal.Name));
-                       
+                            if(refinementName == "Lot_Acreage")
+                                refFilter.Sort((x, y) => 
+                                {
+                                    string tempx = x.Key.Split(' ')[0];
+
+                                    decimal sizex;
+                                    decimal valuex = -1;
+                                    if(decimal.TryParse(tempx, out sizex))
+                                    {
+                                        valuex = sizex;
+                                    }else
+                                    {
+                                        try
+                                        {
+                                            valuex = decimal.Parse(tempx.Split('/')[0]) / decimal.Parse(tempx.Split('/')[1]);
+                                        }catch
+                                        {
+                                            valuex = -1;
+                                        }
+                                        
+                                    }
+                                    string tempy = y.Key.Split(' ')[0];
+
+                                    decimal sizey;
+                                    decimal valuey = -1;
+                                    if (decimal.TryParse(tempy, out sizey))
+                                    {
+                                        valuey = sizey;
+                                    }
+                                    else
+                                    {
+                                        try
+                                        {
+                                            valuey = decimal.Parse(tempy.Split('/')[0]) / decimal.Parse(tempy.Split('/')[1]);
+                                        }
+                                        catch
+                                        {
+                                            valuey = -1;
+                                        }
+
+                                    }
+                                    return valuex.CompareTo(valuey);                                   
+                                });
+
                         }
                         filters.Add(refinementName, refFilter);
                     }                   
