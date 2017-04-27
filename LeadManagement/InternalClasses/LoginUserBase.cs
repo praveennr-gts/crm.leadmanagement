@@ -1100,6 +1100,9 @@ namespace Gabriels.CRM.LeadManagement
 
         public SsoCredentials GetSSOLoginCredentials(SSOProvider SsoProvider)
         {
+            if (SsoProvider == SSOProvider.CloudCMA)
+                return new SsoCredentials(this.Email);
+
             SqlParameter[] parameters = new SqlParameter[] { new SqlParameter("@AuthenticationToken", this.Token),
                                                             new SqlParameter("@IdSSOProvider", (int)SsoProvider)};
             try

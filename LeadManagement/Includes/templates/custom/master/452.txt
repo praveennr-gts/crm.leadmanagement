@@ -319,6 +319,13 @@
                  <span><img src="../../includes/images/dotloop_logo.png" width="82"></img></span>
              </a>
          </li>
+         <li>
+             <span class="glow"></span>
+             <a href="/CloudCMA" target="_blank">
+                 <i class="icon- icon-link icon-2x"></i>
+                 <span><img src="http://cloudcma.com/assets/logo_cloud_cma-046322c8dfd0c92d1f15c30956c84bce.svg" width="82"></img></span>
+             </a>
+         </li>        
         
         {{#AdminMode}}
         <li class="dark-nav">

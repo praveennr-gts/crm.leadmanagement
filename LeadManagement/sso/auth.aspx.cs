@@ -52,9 +52,23 @@ namespace LeadManagement
                         {
                             Response.Redirect(listHubURL);
                             Response.End();
-                            return;
-                            break;
+                            return;                           
                         } 
+                        LoginSSO.IsValid = false;
+                        break;
+                        //
+                    }
+                case "cloudcma":
+                    {
+                        ssoTypeDisplay = "CloudCMA";
+                        LoginSSO = curLoginUser.GetSSOLoginCredentials(SSOProvider.CloudCMA);
+                        string cloudCMAURL = LoginSSO.GetCloudCMARedirectURL();
+                        if (!string.IsNullOrEmpty(cloudCMAURL))
+                        {
+                            Response.Redirect(cloudCMAURL);
+                            Response.End();
+                            return;                           
+                        }
                         LoginSSO.IsValid = false;
                         break;
                         //

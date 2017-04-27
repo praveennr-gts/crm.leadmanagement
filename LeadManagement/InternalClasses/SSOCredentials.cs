@@ -34,10 +34,24 @@ namespace Gabriels.CRM.LeadManagement
         public string AgentPhoto { get; set; }
         public bool IsValid { get; set; }
 
-        private string _secretKey = "VdeWMVjARkFfmwar9KqJ3feLXrNrXPNNHXmi";
-        private string _urlFormat =
-            "https://app.listhub.com/accounts/sso.action?res&source=PRUNJ&user={0}&time={1}&hash={2}";
+        #region ListHub secret and url format
+        private string _secretKeyListHub = "VdeWMVjARkFfmwar9KqJ3feLXrNrXPNNHXmi";
+        private string _urlFormatListHub =
+           "https://app.listhub.com/accounts/sso.action?res&source=PRUNJ&user={0}&time={1}&hash={2}";
+        #endregion
 
+        #region CloudCMA secret, code and url
+        private string _secretKeyCloudCMA = "TiJCsUuRjFLS8j1t0GqKjLo3jVhcZiOQ";
+        private string _codeCloudCMA = "kuper_sir";       
+        private string _urlFormatCloudCMA =
+           "http://cloudcma.com/?mls[code]=kuper_sir&mls[sig]={0}&mls[ts]={1}&mls[user]={2}";
+        #endregion
+
+        public SsoCredentials(string UserEMail)
+        {
+            IsValid = true;
+            EmailAddress = UserEMail;
+        }
         public SsoCredentials()
         {
             IsValid = false;
@@ -126,7 +140,12 @@ namespace Gabriels.CRM.LeadManagement
                         loginData.AddRange(new List<string> { UserID, EmailAddress, FirstName, LastName });
                         break;
                     }
-                
+                case SSOProvider.CloudCMA:
+                    {
+                        loginData.AddRange(new List<string> {EmailAddress});
+                        break;
+                    }
+
             }
 
             if (loginData.Count == 0 || loginData.Where(String.IsNullOrEmpty).ToList().Any())
@@ -143,7 +162,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 //UserID = "73372";
                 string timestamp = DateTime.Now.ToString("yyyy:MM:dd:HH:mm");
-                string s = String.Format("{0}|{1}|{2}", UserID, timestamp, _secretKey);
+                string s = String.Format("{0}|{1}|{2}", UserID, timestamp, _secretKeyListHub);
                 byte[] bytes = Encoding.UTF8.GetBytes(s);
 
                 var sha1 = SHA1.Create();
@@ -154,8 +173,25 @@ namespace Gabriels.CRM.LeadManagement
                     sb.Append(b.ToString("x2"));
                 }
                 string hash = sb.ToString();
-                return String.Format(_urlFormat, UserID, timestamp, hash);
+                return String.Format(_urlFormatListHub, UserID, timestamp, hash);
 
+            }
+            catch (Exception ex)
+            {
+                IsValid = false;
+            }
+            return null;
+
+        }
+        public string GetCloudCMARedirectURL()
+        {
+            try
+            {
+             
+                string timestamp = DateTime.Now.ToUniversalTime().ToString("yyyyMMddHHmmss");
+                string s = String.Format("{0}:{1}:{2}:{3}", _codeCloudCMA, EmailAddress, timestamp, _secretKeyCloudCMA);
+                var sid = AuthenticationManager.GenerateMD5Hash(s);                
+                return String.Format(_urlFormatCloudCMA,sid, timestamp, EmailAddress);
             }
             catch (Exception ex)
             {
