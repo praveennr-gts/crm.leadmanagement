@@ -11,7 +11,7 @@
                     <div  class="row">
                         <div class="col-lg-6">
                             <label>Name</label>
-                            <div >{{Name}}</div>
+                            <div >{{AppUserName}}</div>
                         </div>
 						 <div class="col-lg-6">
                             <label>Email</label>
