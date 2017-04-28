@@ -1464,6 +1464,7 @@ define(['config'], function (config) {
     };
 
     api.getUserDetail = function (callback) {
+        console.log(userDetail);
         if (isMobile && userDetail)
             callback(userDetail);
         else {
@@ -1488,7 +1489,6 @@ define(['config'], function (config) {
 
             }
             callback(response);
-
         });
     };
     api.getCachedAgents = function () {

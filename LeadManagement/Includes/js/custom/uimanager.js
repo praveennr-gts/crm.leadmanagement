@@ -277,8 +277,9 @@
         
 
         $("#Profile").on("click", function () {
-
+            
             api.getUserDetail(function (result) {
+                console.log(result);
                 var modal = UIManager.loadModal(
                     'modal-profile',
                     $.extend(result, { isAdmin: result.UserType == "Broker" }, config, { allowGoogleSync: (config.allowGoogleSync && result.UserType != "Broker") }),
@@ -288,11 +289,19 @@
                             $("#txtPassword").validationEngine('showPrompt', '* Min 4 characters', 'load');
                             return;
                         }
+                        console.log(formData);
                         api.updateProfile(formData, function (data) {
                             modalComplete(data);
                         });
                     }, true);
-
+                var generateFileCallback = function (filename, url) {
+                    if (!url) return;
+                    var fileContainer = modal.find(".js-file-container");
+                    fileContainer.find("li").last().after('<li class="js-profile-file">' + '<div class="profile-file dotted" style="position:relative;"><a class="remove js-remove-file"></a><img src="' + url + '" class="thumbnail"/></div></li>');
+                    modal.find("[name='AppUserProfileImageUrl']").val(url);
+                    fileContainer.find("li").first().hide();
+                };
+                generateFileCallback("", result.AppUserProfileImageUrl);
                 modal.find("#email").iCheck("uncheck");
                 modal.find("#sms").iCheck("uncheck");
 
@@ -305,19 +314,13 @@
                 if ((parseInt(result.IdNotificationPreference) & 2) == 2) {
                     modal.find("#sms").iCheck("check");
                 }
-
+               
 
                 if (!modal.loaded) {
 
                     var fileDropZone = modal.find(".js-dotted"),
                         selectFile = modal.find(".js-select-file");
-                    var generateFileCallback = function (filename, url) {
-                      
-                        var fileContainer = modal.find(".js-file-container");
-                        fileContainer.find("li").last().after('<li class="js-ae-file" data-url="' + url + '">' + '<div class="ae-file dotted" style="position:relative;">' + filename + '<a class="remove js-remove-file"></a><img src="' + url + '"/></div></li>');
-                     
-                        
-                    };
+                    
                     fileDropZone.on('drop dragdrop', function () {
                         fileDropZone.removeClass("is-hovered");
                         event.preventDefault();
@@ -353,8 +356,10 @@
                     });
 
                     modal.find(".drag-drop").on("click", ".js-remove-file", function (e) {
-                        console.log(e);
-                        $(e.currentTarget).parent().remove();
+                        modal.find("li.js-profile-file").remove();
+                        var fileContainer = modal.find(".js-file-container");
+                        fileContainer.find("li").first().show();
+                        modal.find("[name='AppUserProfileImageUrl']").val("");
                     });
 
 
@@ -746,7 +751,7 @@
                         selectFile = modal.find(".js-select-file");
                         var generateFileCallback = function (filename, url, type) {
                             var fileContainer = modal.find(".js-file-container");
-                           // fileContainer.find("li").last().after('<li class="js-ae-file" data-url="' + url + '">' + '<div class="ae-file dotted" style="position:relative;">' + filename + '<a class="remove js-remove-file"></a></div></li>');
+                          
                             if (type && type.indexOf("image/") > -1) {
                                 fileContainer.find("li").last().after('<li class="js-ae-file image dotted" data-url="' + url + '"><a class="remove js-remove-file"></a><img src="' + url + '"/></li>');
                             } else {
@@ -1457,6 +1462,7 @@
         return container.html();
     }
     UIManager.generateFile = generateFile;
+
     function generateFile(e, file, callback) {
 
         api.getUtilityServiceContext({}, function (result) {

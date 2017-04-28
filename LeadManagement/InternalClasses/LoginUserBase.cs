@@ -75,6 +75,8 @@ namespace Gabriels.CRM.LeadManagement
                 return _AppUserName;
             }
         }
+        public string AppUserProfileImageUrl { get; set; }
+       
         private string _FirstName { get; set; }
         public string FirstName
         {
@@ -211,6 +213,7 @@ namespace Gabriels.CRM.LeadManagement
 
         protected LoginUserBase(int IdAppUser, 
                                 string AppUsrName, 
+                                string AppUsrProfileImageUrl,
                                 string AppUsrFirstName,
                                 string AppUsrLastName,
                                 int IdAccountGroup,
@@ -245,7 +248,7 @@ namespace Gabriels.CRM.LeadManagement
             _RestrictedViews = RestrictedViews;
             _RecordType = RecordType;
             _AppUserName = AppUsrName;
-            _FirstName = AppUsrFirstName;
+            _FirstName = AppUsrFirstName;           
             _LastName = AppUsrLastName;
             switch (RecordType)
             {
@@ -328,6 +331,7 @@ namespace Gabriels.CRM.LeadManagement
             }
 
             Email = UserEmail;
+            AppUserProfileImageUrl = AppUsrProfileImageUrl;
             FacebookUrl = UserFacebookUrl;
             TwitterUrl = UserTwitterUrl;
             LinkedInUrl = UserLinkedInUrl;
@@ -2351,7 +2355,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                               ContactEmail: Parameters.GetString("ContactEmail"),
                                                                               ContactMobile: Parameters.GetString("ContactMobile"),
                                                                               ContactWebsite: Parameters.GetString("ContactWebsite"),
-                                                                              InstagramUrl: Parameters.GetString("InstagramUrl"));
+                                                                              InstagramUrl: Parameters.GetString("InstagramUrl"),
+                                                                              ProfileImageUrl: Parameters.GetString("AppUserProfileImageUrl"));
                         if (appUser != null)
                         {
                             status = true;
@@ -2365,6 +2370,7 @@ namespace Gabriels.CRM.LeadManagement
                             ContactWebsite = Parameters.GetString("ContactWebsite");
                             InstagramUrl = Parameters.GetString("InstagramUrl");
                             LeadRoutingEnabled = Parameters.GetString("LeadRoutingEnabled");
+                            AppUserProfileImageUrl=Parameters.GetString("AppUserProfileImageUrl");
                             _renderContext = GetRenderContext();
                         }
                         message = (status) ? "" : "Error Updating Profile";

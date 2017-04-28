@@ -101,12 +101,26 @@
 					                    
                     <div class="row">
                         <div class="col-lg-6">
+                            
+                                <label>Profile Photo:</label>
+                                <ul class="drag-drop group js-file-container" style="list-style-type:none; position:relative">
+                                    <li class="dotted js-dotted">
+                                        <span class="dotted-text">Click or drag and drop to upload profile photo</span>
+                                        <div class="plus">+</div>
+                                    </li>
+                                </ul>
+                                <input class="js-select-file" name="file" type="file" accept="*" style="display:none" />
+                            <input name="AppUserProfileImageUrl" type="hidden" value="{{AppUserProfileImageUrl}}" />
+                        </div>
+                        <div class="col-lg-6">
                             <label>Notification Preference</label>
                             <div><input type="checkbox" class="icheck" id="email"> <label class="text-info">Email</label></div>
                             <div><input type="checkbox" class="icheck" id="sms"> <label class="text-info">SMS</label></div>
                             <input type="hidden" name="IdNotificationPreference" id="IdNotificationPreference" value=""/>
                         </div>
                     </div> 
+
+
                 </form>
             </div>
             <div class="modal-footer">

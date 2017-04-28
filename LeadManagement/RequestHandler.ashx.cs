@@ -122,6 +122,7 @@ namespace LeadManagement
                                     IdUser = curLoginUser.IdUser,
                                     IdAppUser = curLoginUser.IdAppUser,
                                     AppUserName = curLoginUser.AppUserName,
+                                    AppUserProfileImageUrl = curLoginUser.AppUserProfileImageUrl,
                                     UserType = Enum.GetName(typeof(UserType), curLoginUser.UserType),
                                     RecordType = Enum.GetName(typeof(RecordType), curLoginUser.RecordType),
                                     Name = curLoginUser.Name,

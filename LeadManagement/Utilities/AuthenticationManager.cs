@@ -57,7 +57,8 @@ namespace Gabriels.CRM.LeadManagement
                         string facebookUrl = Convert.ToString(record["FacebookUrl"]);
                         string twitterUrl = Convert.ToString(record["TwitterUrl"]);
                         string linkedInUrl = Convert.ToString(record["LinkedInUrl"]);
-                        string realtorProfileUrl = Convert.ToString(record["RealtorProfileUrl"]);                        
+                        string realtorProfileUrl = Convert.ToString(record["RealtorProfileUrl"]);
+                                                
 
                         string contactEmail = Convert.ToString(record["ContactEmail"]);
                         string contactMobile = Convert.ToString(record["ContactMobile"]);
@@ -78,6 +79,7 @@ namespace Gabriels.CRM.LeadManagement
                         string AppUserName = Convert.ToString(record["FirstName"]) + " " + Convert.ToString(record["LastName"]);
                         string AppUserFirstName = Convert.ToString(record["FirstName"]);
                         string AppUserLastName = Convert.ToString(record["LastName"]);
+                        string AppUserProfileImageUrl = Convert.ToString(record["ProfileImageUrl"]);
                         if (website != null)
                         {
                             RecordType recordType = (RecordType) (Convert.ToInt32(record["RecordType"]));
@@ -89,14 +91,14 @@ namespace Gabriels.CRM.LeadManagement
                                     {
                                         user =
                                             (ILoginUser)
-                                            new Broker(idAppUser, AppUserName, AppUserFirstName, AppUserLastName, idAccountGroup, idAccount, email, token, idPermissionGroup, restrictedViews, facebookUrl, twitterUrl,
+                                            new Broker(idAppUser, AppUserName, AppUserProfileImageUrl, AppUserFirstName, AppUserLastName, idAccountGroup, idAccount, email, token, idPermissionGroup, restrictedViews, facebookUrl, twitterUrl,
                                                        linkedInUrl, realtorProfileUrl, leadRoutingEnabled, website, recordType, featureConfiguration, googleSyncEnabled, templateHeaderLogo, 
                                                        idNotificationPreference, contactEmail, contactMobile, contactWebsite, instagramUrl);
                                      break; 
                                     }
                                    
                                 case RecordType.Agent:
-                                    user = (ILoginUser)new Agent(idAppUser, AppUserName, AppUserFirstName, AppUserLastName, idAccountGroup, idRecord, idAccount, token, idPermissionGroup, restrictedViews, email, 
+                                    user = (ILoginUser)new Agent(idAppUser, AppUserName, AppUserProfileImageUrl, AppUserFirstName, AppUserLastName, idAccountGroup, idRecord, idAccount, token, idPermissionGroup, restrictedViews, email, 
                                         facebookUrl, twitterUrl, linkedInUrl, realtorProfileUrl,
                                         leadRoutingEnabled, website, featureConfiguration, googleSyncEnabled, templateHeaderLogo, idNotificationPreference,
                                         contactEmail, contactMobile, contactWebsite, instagramUrl);
@@ -225,7 +227,7 @@ namespace Gabriels.CRM.LeadManagement
             
             if (GetUserCountByEmail(email))
                 return new KeyValuePair<int, string>(-1, "User has been already registered.");
-
+            
             int idAccount = 0;
             int idAccountGroup = 0;
             string idRecord = "";
@@ -286,7 +288,8 @@ namespace Gabriels.CRM.LeadManagement
             string InstagramUrl = null,
             string ContactEmail = null,
             string ContactMobile = null,
-            string ContactWebsite = null)
+            string ContactWebsite = null,
+            string ProfileImageUrl = null)
         {
 
             SqlParameter[] parameters = new SqlParameter[]
@@ -310,9 +313,14 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@ContactEmail", ContactEmail),
                                                 new SqlParameter("@ContactMobile", ContactMobile),
                                                 new SqlParameter("@ContactWebsite", ContactWebsite),
-                                                new SqlParameter("@RealtorProfileUrl", RealtorProfileUrl)
+                                                new SqlParameter("@RealtorProfileUrl", RealtorProfileUrl),
+                                                new SqlParameter("@ProfileImageUrl", ProfileImageUrl)
                                             };
-                                               
+
+
+            string strSqlProcedureLog = "usp_CRM_UpdateAppUser " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            ExceptionLogger.LogException(new CRMException("--- usp_CRM_UpdateAppUser --- " + strSqlProcedureLog));
+
             try
             {
                 DataSet appUser = DbHelperSQL.RunProcedure("usp_CRM_UpdateAppUser", parameters, "appuser");
