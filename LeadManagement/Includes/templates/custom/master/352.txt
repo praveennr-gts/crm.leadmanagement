@@ -214,7 +214,7 @@
              <ul id="Templates" class="collapse">
                  <li>
                      <a data-ref="templatemanager/general" data-id="general">
-                         General
+                         My Templates
                      </a>
                  </li>
                  <li>
