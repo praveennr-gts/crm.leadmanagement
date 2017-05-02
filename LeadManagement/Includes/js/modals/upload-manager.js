@@ -7,7 +7,7 @@
             IdFileType: null,
             fileTypes:null,
         }, defaults);
-
+       
         this.showFileUpload = function () {
             //TODO: show Media upload modal to test the code ... 
             var modal;
@@ -18,12 +18,13 @@
                 modal.find("form")[0].submit();
                 modalComplete({ Status: true }, false);
             };
-
+           
             if (fileManagerContext && modal) {
                 modal = UIManager.getModal('modal-upload',
                                                 $.extend({}, modaldefaults, fileManagerContext),
                                                 uploadCallback);
                 modal.modal("show");
+               
             } else {
                 api.getUtilityServiceContext({}, function (result) {
                     fileManagerContext = $.extend({}, fileManagerDefaults, result);
@@ -34,9 +35,26 @@
                                                 $.extend({}, IdParentFile, modaldefaults, fileManagerContext),
                                                 uploadCallback);
 
+                    modal.find(".icheck").iCheck('uncheck');
+                    modal.find(".js-icheck-document").iCheck('check');
+                    modal.off("ifChanged", ".icheck");
+                    modal.on("ifChanged", ".icheck", function (e) {
+                        if ($(e.currentTarget).hasClass("js-icheck-link")) {
+                            modal.find(".overlay").hide();
+                            modal.find(".js-overlay-document").show();
+                            modal.find(".error").html("");
+                            $("input[type = 'file']").val("");
+                            $.uniform.update();
+                            $("input[type = 'file']").attr("disabled", true);
+                        } else {
+                            modal.find(".overlay").hide();
+                            modal.find(".js-overlay-link").show();
+                            $("input[type = 'file']").attr("disabled", false);
+                        }
+                    });                    
                     modal.find(".error").hide();
-                    
                     modal.off(".publicUpload");
+
                     modal.on("change.publicUpload", "input[type='file']", function (e) {
                         //var types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png'];
                         //var typesPrompt = "* Only image/jpeg, image/jpg, image/gif, image/png";
