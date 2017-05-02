@@ -105,12 +105,13 @@
                                 <label>Profile Photo:</label>
                                 <ul class="drag-drop group js-file-container" style="list-style-type:none; position:relative">
                                     <li class="dotted js-dotted">
-                                        <span class="dotted-text">Click or drag and drop to upload profile photo</span>
+                                        <span class="dotted-text">Click or drag and drop to upload profile photo</span>                                       
                                         <div class="plus">+</div>
+                                        <span class="loader" style="display:none;"><i class="icon-spinner icon-spin"></i></span>
                                     </li>
                                 </ul>
                                 <input class="js-select-file" name="file" type="file" accept="*" style="display:none" />
-                            <input name="AppUserProfileImageUrl" type="hidden" value="{{AppUserProfileImageUrl}}" />
+                            <input name="ProfileImageUrl" type="hidden" value="{{ProfileImageUrl}}" />
                         </div>
                         <div class="col-lg-6">
                             <label>Notification Preference</label>

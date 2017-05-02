@@ -23,11 +23,18 @@
                         "TemplateHeaderLogo": options.UserDetail.TemplateHeaderLogo,
                         "SIR":(options.UserDetail.IdAccountGroup==10)
                     });
-
+                
                 if (options["PhotoUrl"] == '')
                     options["PhotoUrl"] = "/Includes/Images/default-placeholder.png";
                 else
-                    options["PhotoUrl"] = "http://imagescdn.gabriels.net/nova/imagereader.aspx?w=200&h=200&BestFit=true&imageurl=" + options["PhotoUrl"];
+                    //options["PhotoUrl"] = "http://imagescdn.gabriels.net/nova/imagereader.aspx?w=200&h=200&BestFit=true&imageurl=" + options["PhotoUrl"];
+                    options["PhotoUrl"] = "http://gimagesr.gabriels.net/RENO/ImageReader.aspx?W=140&H=140&BestFit=true&ImageURL=" + options["PhotoUrl"];
+                   
+               
+                if (options["ProfileImageUrl"] == '')
+                    options["ProfileImageUrl"] = "/Includes/Images/default-placeholder.png";
+                else
+                    options["ProfileImageUrl"] = "http://gimagesr.gabriels.net/RENO/ImageReader.aspx?W=140&H=140&BestFit=true&ImageURL=" + options["ProfileImageUrl"];
             }
             UIManager.setRestrictedViews(options.RestrictedViews);
             this.$el.html(UIManager.getTemplate({ template: template, data: options }));

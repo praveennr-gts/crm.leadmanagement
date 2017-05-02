@@ -110,7 +110,7 @@ namespace LeadManagement
 
                         config["curUser"] = curLoginUser.AppUserName;
                         config["PhotoUrl"] = curLoginUser.PhotoUrl;
-
+                        config["ProfileImageUrl"] = curLoginUser.ProfileImageUrl;
                         config["curUserTeam"] = curLoginUser.UserType == UserType.Agent ? curLoginUser.DisplayTeams : "";
                         
                         config["RestrictedViews"] = curLoginUser.RestrictedViews;
@@ -122,7 +122,7 @@ namespace LeadManagement
                                     IdUser = curLoginUser.IdUser,
                                     IdAppUser = curLoginUser.IdAppUser,
                                     AppUserName = curLoginUser.AppUserName,
-                                    AppUserProfileImageUrl = curLoginUser.AppUserProfileImageUrl,
+                                    ProfileImageUrl = curLoginUser.ProfileImageUrl,
                                     UserType = Enum.GetName(typeof(UserType), curLoginUser.UserType),
                                     RecordType = Enum.GetName(typeof(RecordType), curLoginUser.RecordType),
                                     Name = curLoginUser.Name,

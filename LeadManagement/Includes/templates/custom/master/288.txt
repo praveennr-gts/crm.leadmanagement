@@ -53,7 +53,7 @@
                 <li class="dropdown">
                     <a href="#" class="dropdown-toggle dropdown-avatar" data-toggle="dropdown">
                       <span>
-                        <img class="menu-avatar" style="height:92px; width:92px; border: 2px solid #FFF;" src="{{{PhotoUrl}}}"> 
+                        <img class="menu-avatar js-topNavPhotoUrl" style="height:92px; width:92px; border: 2px solid #FFF;" src="{{{ProfileImageUrl}}}"> 
                       </span>
                       <span style="display:inline-block; vertical-align: bottom;">
                         {{curUser}} <i class="icon-caret-down"></i>
@@ -62,7 +62,7 @@
                     <ul class="dropdown-menu">
                         <li class="with-image" >
                           <div class="avatar">
-                            <img src="{{{PhotoUrl}}}">
+                            <img src="{{{ProfileImageUrl}}}"  class="js-topNavPhotoUrl">
                           </div>
                           <span>{{curUser}}</span>
                         </li>

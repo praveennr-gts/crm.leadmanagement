@@ -75,7 +75,7 @@ namespace Gabriels.CRM.LeadManagement
                 return _AppUserName;
             }
         }
-        public string AppUserProfileImageUrl { get; set; }
+       
        
         private string _FirstName { get; set; }
         public string FirstName
@@ -162,6 +162,16 @@ namespace Gabriels.CRM.LeadManagement
                            : Convert.ToString(_EneRecord["Agent1Photo"]);
             }
         }
+        private string _ProfileImageUrl { get; set; }
+
+        public string ProfileImageUrl
+        {
+            get
+            {
+                return _ProfileImageUrl;
+            }
+            set { _ProfileImageUrl = value; }
+        }
 
         private Dictionary<string, object> _renderContext = new Dictionary<string, object>();
 
@@ -213,7 +223,6 @@ namespace Gabriels.CRM.LeadManagement
 
         protected LoginUserBase(int IdAppUser, 
                                 string AppUsrName, 
-                                string AppUsrProfileImageUrl,
                                 string AppUsrFirstName,
                                 string AppUsrLastName,
                                 int IdAccountGroup,
@@ -272,6 +281,7 @@ namespace Gabriels.CRM.LeadManagement
                                 _EneRecord.Add("AddrCountry", ds.Tables[0].Rows[0]["AddrCountry"].ToString());
                                 _EneRecord.Add("IdAccountGroup", ds.Tables[0].Rows[0]["IdAccountGroup"].ToString());
                                 _EneRecord.Add("Agent1Photo", ds.Tables[0].Rows[0]["Agent1Photo"].ToString());
+                                _ProfileImageUrl = ds.Tables[0].Rows[0]["ProfileImageUrl"].ToString();
                             }
                         }
                         catch (Exception ex)
@@ -310,6 +320,8 @@ namespace Gabriels.CRM.LeadManagement
                             _EneRecord.Add("AgentPhoneOffice", row["AgentPhoneOffice"].ToString());
                             _EneRecord.Add("AgentPhoneMobile", row["AgentPhoneMobile"].ToString());
                             _EneRecord.Add("RealtorProfileUrl", row["RealtorProfileUrl"].ToString());
+                            _ProfileImageUrl = row["ProfileImageUrl"].ToString();
+                            
                         }
 
                         break;
@@ -330,8 +342,7 @@ namespace Gabriels.CRM.LeadManagement
 
             }
 
-            Email = UserEmail;
-            AppUserProfileImageUrl = AppUsrProfileImageUrl;
+            Email = UserEmail;            
             FacebookUrl = UserFacebookUrl;
             TwitterUrl = UserTwitterUrl;
             LinkedInUrl = UserLinkedInUrl;
@@ -348,7 +359,9 @@ namespace Gabriels.CRM.LeadManagement
             _renderContext = GetRenderContext();
             _Teams = GetAgentTeams();
             _propertyWebsiteURL = GetPropertyWebsiteURL();
-            
+          
+
+
         }
 
         #endregion
@@ -2356,7 +2369,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                               ContactMobile: Parameters.GetString("ContactMobile"),
                                                                               ContactWebsite: Parameters.GetString("ContactWebsite"),
                                                                               InstagramUrl: Parameters.GetString("InstagramUrl"),
-                                                                              ProfileImageUrl: Parameters.GetString("AppUserProfileImageUrl"));
+                                                                              ProfileImageUrl: Parameters.GetString("ProfileImageUrl"));
                         if (appUser != null)
                         {
                             status = true;
@@ -2370,7 +2383,7 @@ namespace Gabriels.CRM.LeadManagement
                             ContactWebsite = Parameters.GetString("ContactWebsite");
                             InstagramUrl = Parameters.GetString("InstagramUrl");
                             LeadRoutingEnabled = Parameters.GetString("LeadRoutingEnabled");
-                            AppUserProfileImageUrl=Parameters.GetString("AppUserProfileImageUrl");
+                            _ProfileImageUrl = Convert.ToString(appUser["ProfileImageUrl"]);
                             _renderContext = GetRenderContext();
                         }
                         message = (status) ? "" : "Error Updating Profile";

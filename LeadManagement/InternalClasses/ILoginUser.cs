@@ -13,7 +13,7 @@ namespace Gabriels.CRM.LeadManagement
         string Token { get; }
         string Name { get; }
         string AppUserName { get;  }
-        string AppUserProfileImageUrl { get; }        
+        string ProfileImageUrl { get; set; }        
         string FirstName { get; }
         string LastName { get; }
         string DisplayTeams { get; }

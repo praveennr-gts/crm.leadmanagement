@@ -279,7 +279,6 @@
         $("#Profile").on("click", function () {
             
             api.getUserDetail(function (result) {
-                console.log(result);
                 var modal = UIManager.loadModal(
                     'modal-profile',
                     $.extend(result, { isAdmin: result.UserType == "Broker" }, config, { allowGoogleSync: (config.allowGoogleSync && result.UserType != "Broker") }),
@@ -289,19 +288,60 @@
                             $("#txtPassword").validationEngine('showPrompt', '* Min 4 characters', 'load');
                             return;
                         }
-                        console.log(formData);
+                        if (!formData["ProfileImageUrl"]) {
+                            {
+                                if (result.PhotoUrl == '')
+                                    url = "/Includes/Images/default-placeholder.png";
+                                else
+                                    url = result.PhotoUrl;
+                            }
+                            $.each($(".js-topNavPhotoUrl"), function (ind, ele) { ele.src = "http://gimagesr.gabriels.net/RENO/ImageReader.aspx?W=140&H=140&BestFit=true&ImageURL=" + url; });
+
+                        }
                         api.updateProfile(formData, function (data) {
                             modalComplete(data);
                         });
                     }, true);
-                var generateFileCallback = function (filename, url) {
-                    if (!url) return;
-                    var fileContainer = modal.find(".js-file-container");
-                    fileContainer.find("li").last().after('<li class="js-profile-file">' + '<div class="profile-file dotted" style="position:relative;"><a class="remove js-remove-file"></a><img src="' + url + '" class="thumbnail"/></div></li>');
-                    modal.find("[name='AppUserProfileImageUrl']").val(url);
+                var fileContainer = modal.find(".js-file-container");
+                
+                var loadhandle;
+                var completeLoad = function (e) {                   
+                    clearInterval(loadhandle);
+                    fileContainer.find("li").last().after('<li class="js-profile-file">' + '<div class="profile-file dotted" style="position:relative;"><a class="remove js-remove-file"></a><img src="' + e.path[0].src + '" class="thumbnail"/></div></li>');
+                    fileContainer.find(".loader").hide();
+                    fileContainer.find(".plus").show();
                     fileContainer.find("li").first().hide();
+                    $.each($(".js-topNavPhotoUrl"), function (ind, ele) { ele.src = e.path[0].src; });
+
+                };                
+                var tryToLoad = function (url, timeout) {
+                    loadhandle = setInterval(function () {
+                        console.log(url);
+                        var tempimg = new Image();
+                        tempimg.src = "http://gimagesr.gabriels.net/RENO/ImageReader.aspx?W=140&H=140&BestFit=true&ImageURL=" + url;
+                        tempimg.onload = completeLoad;
+                    }, timeout);
+                 };
+                var generateFileCallback = function (filename, url, filetype, timeout) {                    
+                    if (!url) return;
+                    var i = 0;
+                    timeout = timeout || 6000;
+                    //trying to load the image first time...
+                    var tempimg = new Image();
+                    tempimg.src = "http://gimagesr.gabriels.net/RENO/ImageReader.aspx?W=140&H=140&BestFit=true&ImageURL=" + url;
+
+                    tryToLoad(url, timeout);
+                   
+                    /*fileContainer.find("li").last().after('<li class="js-profile-file">' + '<div class="profile-file dotted" style="position:relative;"><a class="remove js-remove-file"></a><img src="' + tempimg.src + '" class="thumbnail"/></div></li>');*/
+                    modal.find("[name='ProfileImageUrl']").val(url);                    
+                    fileContainer.find(".loader").show();
+                    fileContainer.find(".plus").hide();
                 };
-                generateFileCallback("", result.AppUserProfileImageUrl);
+               
+                generateFileCallback("", result.ProfileImageUrl, 0, 500);
+                //question - should we store proxy url or aws url as user profile upload?
+
+                
                 modal.find("#email").iCheck("uncheck");
                 modal.find("#sms").iCheck("uncheck");
 
@@ -359,7 +399,7 @@
                         modal.find("li.js-profile-file").remove();
                         var fileContainer = modal.find(".js-file-container");
                         fileContainer.find("li").first().show();
-                        modal.find("[name='AppUserProfileImageUrl']").val("");
+                        modal.find("[name='ProfileImageUrl']").val("");
                     });
 
 
@@ -1481,8 +1521,7 @@
                         var url = message.Url;
                         var filename = message.FileName;
                         if (message.status) {
-                            if (callback) {
-                                
+                            if (callback) {                                
                                 callback(filename, url, file.type);
                             }
                             Growl.success({ title: message.title, text: message.text });
