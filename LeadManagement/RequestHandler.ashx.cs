@@ -185,6 +185,9 @@ namespace LeadManagement
                     case 533:
                         theme = "mandy"; // Warburg
                         break;
+                    case 562:
+                        theme = "frost"; // CORE NYC
+                        break;
                     default:
                         theme = "blue";
                         break;
