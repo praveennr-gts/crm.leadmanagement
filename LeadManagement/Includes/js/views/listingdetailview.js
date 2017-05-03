@@ -384,7 +384,9 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             "click .js-edit-document": "generateBrochure",
             "click .js-edit-emailtemplate": "navigateToTemplateDetail",
             "click #btn_listingSupport": "showListingSupportManager",
-            "click .js-approve-print":"submitForPrintApproval"
+            "click .js-approve-print": "submitForPrintApproval",
+            "click .js-clone-document": "cloneDocument",
+            "click .js-clone-emailtemplate": "cloneEmailTemplate"
 
         },
         submitForPrintApproval: function (e) {
@@ -1037,9 +1039,11 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 "ajax": function (data, callback) {
                     api.getListingDocuments({ idlisting: api.getViewCache("idListing") }, function (response) {
                         if (response.Status) {
+                            
                             var result = response.Data.listingDocuments;
                             api.setViewCache("listingDocuments", result);
                             callback({ "data": result });
+                            console.log(result);
                         }
                     })
                 },
@@ -1047,7 +1051,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                     { "data": "DocumentName" },
                     { "data": "IdDocumentType" },
                     { "data": "DateCreated"},
-                    { "data": null,  }
+                    { "data": null, "width":"160px" }
                 ],
                 "columnDefs": [
                     { "className": "actions-wrap", "orderable": false, "targets": [3] }
@@ -1060,6 +1064,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         //document
                         var enableListingDocumentPrintOrder = config.enableListingDocumentPrintOrder && api.getUserType() == "Broker";
                         html = '<button class="tip btn btn-green js-edit-document" title="Edit" data-id="' + aData.IdDocument + '"><i class="icon-edit"/></button>' +
+                               '<button class="tip btn btn-gold js-clone-document" title="Clone" data-id="' + aData.IdDocument + '"><i class="icon-clone"/></button>' +
                                (enableListingDocumentPrintOrder ?
                                '<button class="tip btn btn-blue js-order-print" title="Order prints" data-id="' + aData.IdDocument + '"><i class="icon-print"></i></button>' :
                                api.getViewCache("addon").requestPrintApprovalButton(aData.IdAppUser, aData.IdDocument)) +
@@ -1068,7 +1073,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                         type = 'Print';
                     } else if (aData.IdDocumentType == 20) {
                         //email template
-                        html = '<button class="tip btn btn-green js-edit-emailtemplate" title="Edit" data-id="' + aData.IdDocument + '"><i class="icon-edit"/></button>';
+                        html = '<button class="tip btn btn-green js-edit-emailtemplate" title="Edit" data-id="' + aData.IdDocument + '"><i class="icon-edit"/></button>' +
+                                '<button class="tip btn btn-gold js-clone-emailtemplate" title="Clone" data-id="' + aData.IdDocument + '"><i class="icon-clone"/></button>';
                         type = 'Email';
                     }
                    
@@ -1087,10 +1093,60 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 } else {
                     Growl.error({ title: "Error", text: data.Message });
                 };
+                //update listing documents table
+                var oTable = $(".js-listing-documents table").DataTable();
+                oTable.ajax.reload();
             });
-            //update listing documents table
-            var oTable = $(".js-listing-documents table").DataTable();
-            oTable.ajax.reload();
+            
+        },
+        cloneEmailTemplate: function (e) {
+           var id = $(e.currentTarget).data("id");            
+           api.getTemplate({ IdEmailTemplate: id }, function (response) {
+               if (response.Status) {
+                   var data = response.Data.template;                    
+                   delete data.IdEmailTemplate;
+                   delete data.DateModified;
+                   
+                   //when cloning the template by agent the template becomes private...
+                   if (api.getUserType() == "Agent") {
+                       data.IsShared = 'N';
+                   }                 
+
+                   var modal = UIManager.loadModal("modal-clone", { title: "Clone Template", label: "Template Name", name:"Name" }, { Name: data.Name + " - CLONE"},
+                       function (formData, modalComplete) {
+                           var params = $.extend({}, data, formData, { idlisting: api.getViewCache("idListing") });                           
+                           api.addTemplate(params, function (result) {
+                               modalComplete(result);
+                               if (result.Status) {
+                                   var oTable = $(".js-listing-documents table").DataTable();
+                                   oTable.ajax.reload();
+                               }
+                           });
+                       }, true);
+
+                   modal.modal("show");
+                    
+                }
+            });           
+        },
+        cloneDocument: function (e) {
+            var id = $(e.currentTarget).data("id");
+            var data = this.getDocumentData(e); 
+            delete data.IdDocument;
+            delete data.DateModified;           
+            var modal = UIManager.loadModal("modal-clone", { title: "Clone Document", label: "Document Name", name: "DocumentName" }, { DocumentName: data.DocumentName + " - CLONE" },
+                function (formData, modalComplete) {
+                    var params = $.extend({}, data, formData, { idlisting: api.getViewCache("idListing") });
+                    api.addListingDocument(params, function (result) {
+                        modalComplete(result);
+                        if (result.Status) {
+                            var oTable = $(".js-listing-documents table").DataTable();
+                            oTable.ajax.reload();
+                        }
+                    });
+                }, true);
+
+            modal.modal("show");
         },
         editEvent: function (e) {
 

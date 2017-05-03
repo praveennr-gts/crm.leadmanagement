@@ -1357,9 +1357,9 @@
                 };
             };
         }
-
+       
         if (callback) {
-
+            
             var form = modal.find("form:first");
             modal.off(".modalManager");
             modal.on("click.modalManager", "input,textarea", function () {
@@ -1367,6 +1367,7 @@
             });
 
             modal.on("click.modalManager", ".btn-submit", function () {
+                
                 if (form.validationEngine("validate")) {
                     var radios = modal.find(".radio-required");
                     

@@ -1049,6 +1049,7 @@
     <Content Include="Includes\templates\modals\modal-ae-project.txt" />
     <Content Include="Includes\templates\modals\modal-agent-blog.txt" />
     <Content Include="Includes\templates\modals\modal-chart-details.txt" />
+    <Content Include="Includes\templates\modals\modal-clone.txt" />
     <Content Include="Includes\templates\modals\modal-confirmation.txt" />
     <Content Include="Includes\templates\modals\modal-edit-drip.txt" />
     <Content Include="Includes\templates\modals\modal-listing-support.txt" />
