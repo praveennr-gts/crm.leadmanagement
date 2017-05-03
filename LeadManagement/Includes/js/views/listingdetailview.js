@@ -649,6 +649,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             return false;
         },
         appendListingPhoto: function (url) {
+            url = "http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=120&H=0&Option=P&ImageUrl=" + url;
             $(".js-sortable").append('<li class="image">' + '<a class="remove js-remove-photo" data-url="' + url + '"></a>' + '<img src="' + url + '"/>' + '</li>');
         },
         showListingPhotos: function () {
