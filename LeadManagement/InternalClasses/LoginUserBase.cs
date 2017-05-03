@@ -2986,7 +2986,7 @@ namespace Gabriels.CRM.LeadManagement
                         
                         if (Parameters.Exists("DefaultFromName"))
                         {
-                            if (!String.IsNullOrEmpty(Parameters.GetString("DefaultFromName")))
+                            if (Parameters.GetString("DefaultFromName")!=null)
                             {
                                
                                defaultFrom = Parameters.GetString("DefaultFromName"); 

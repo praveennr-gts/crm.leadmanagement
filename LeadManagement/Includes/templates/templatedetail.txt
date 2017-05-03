@@ -138,6 +138,7 @@
 							<input type="hidden" name="IdEmailTemplateGroup" />
                             <input type="hidden" name="IdEmailTemplateType" />
                             <input type="hidden" name="UseTemplateStudio" />
+                            <input type="hidden" name="DefaultFromName" />
                             {{#update}}<button type="button" class="btn btn-red btn-submit btn-delete">Delete</button>{{/update}}
                         </div>
                     </div>
