@@ -1741,7 +1741,7 @@ namespace Gabriels.CRM.LeadManagement
                     #endregion
                     #region Case UpdateServiceProvider
                     case PageAction.UpdateServiceProvider:
-                        status = ServiceProviderController.UpdateServiceProvider(Parameters.GetInt("IdServiceProvider"),Parameters.GetInt("IdServiceProviderCategory"),
+                        status = ServiceProviderController.UpdateServiceProvider(this.IdAppUser,Parameters.GetInt("IdServiceProvider"),Parameters.GetInt("IdServiceProviderCategory"),
                                                               Parameters.GetString("Name"),
                                                               Parameters.GetString("Email"),
                                                               Parameters.GetString("Phone"),

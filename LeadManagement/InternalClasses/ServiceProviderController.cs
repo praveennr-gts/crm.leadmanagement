@@ -140,7 +140,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Update ServiceProvider
-        public static bool UpdateServiceProvider(int IdServiceProvider, 
+        public static bool UpdateServiceProvider(int IdAppUser, int IdServiceProvider, 
                                         int IdServiceProviderCategory,
                                         string Name,
                                         string Email,
@@ -156,6 +156,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             SqlParameter[] parameters = new SqlParameter[]
                                             {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
                                                 new SqlParameter("@IdServiceProvider", IdServiceProvider),
                                                 new SqlParameter("@IdServiceProviderCategory", IdServiceProviderCategory),
                                                 new SqlParameter("@Email", Email),
