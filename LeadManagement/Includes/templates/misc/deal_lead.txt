@@ -27,7 +27,7 @@
                             <dt>Email:</dt>
                             <dd>{{Email}}</dd>
                             <dt>Address:</dt>
-                            <dd>{{Address}}</dd>
+                            <dd>{{ExtraInfoAddresses}}</dd>
                         </dl>                                 
                     </div>
                     {{/IdLead}}                    
@@ -88,16 +88,16 @@
                                                 <input type="text" value="" name="Address"></input>
                                             </div>
                                         </div>                         
-                                </div>
-                                
+                                </div>                                
                             </div>
                         
                     </form>         
                     {{/IdLead}}
                     </div>
             </div>
+
             <div class="box-footer padded">
-                <button class="btn btn-blue btn-save-new-lead tip" style="float:right;" disabled>Save</button>
+               {{^IdLead}} <button class="btn btn-blue btn-save-new-lead tip  disabled" style="float:right;">Save</button>{{/IdLead}}
             </div>
         </div>
         </div>

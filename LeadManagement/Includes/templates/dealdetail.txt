@@ -75,7 +75,7 @@
 </div>
 
 <div id="dataDeal" class="container"></div><!--end container-->
-
+<div id="leadinfo" class="container"></div><!--end container-->
 {{=<% %>=}}
 <script type="text/mustache-template" id="tpl_doc">
     <li class="col-md-4 {{Hide}}">

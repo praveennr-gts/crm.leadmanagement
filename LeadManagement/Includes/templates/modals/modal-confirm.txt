@@ -6,12 +6,12 @@
                 <h5 id="modal-formLabel">{{title}}</h5>
             </div>
             <div class="modal-body">
-                <div>{{what}}.</div>
+                <div>{{what}}</div>
                 {{#additional}}<div>{{{additional}}}</div>{{/additional}}
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-green" data-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-red btn-submit" data-dismiss="modal">Submit</button>
+                <button type="button" class="btn btn-red btn-submit">Submit</button>
             </div>
         </div>
     </div>

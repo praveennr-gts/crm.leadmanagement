@@ -222,6 +222,7 @@
         }
 
         modal.find("#empty-message").empty();
+
         modal.find("#empty-message-listings").empty();
         if (settings.source == "listingdetailview") {
             modal.find(".current-listing").hide();

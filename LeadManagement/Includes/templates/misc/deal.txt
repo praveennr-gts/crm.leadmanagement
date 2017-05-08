@@ -20,15 +20,8 @@
 						<div class="no-image"><i class="icon-picture icon-4x"></i></div>
                     {{/PropertyThumbnail}}	
                     </div>
-                    <div class="col-md-9">
-                        <dl class="info">
-							{{#LeadName}}
-                            <dt>Lead:</dt>
-                            <dd>
-								{{#IdLead}}<a class="btn-lead-detail" data-id="{{IdLead}}">{{LeadName}}</a>{{/IdLead}}
-								{{^IdLead}}{{LeadName}}{{/IdLead}}
-							</dd>
-							{{/LeadName}}
+                    <div class="col-md-9 ">
+                        <dl class="info">							
 							{{#DisplayAddress}}
                             <dt>Listing:</dt>
                             <dd>

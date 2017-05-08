@@ -23,8 +23,10 @@
             var data = $.extend(options, { showSendTestimonials:api.getViewCache("addon").showSendTestimonialsButton(), showEdit: api.getUserType() == "Broker" });
             this.$el.html(UIManager.getTemplate({ template: "dealdetail", data: data }));
             UIManager.formatView(this);
+
             this.getDealData();
 
+           
             //docs
             $("body").on("mouseover", ".doc", function () {
                 $(this).find(".download").show();
@@ -44,10 +46,8 @@
                 api.getViewCache("file").getFiles();
             });
 
-            //end docs
-
-            //End of Add Deal Modal UI
-
+            
+           
             return this;
         },
 
@@ -56,8 +56,89 @@
             "click #btn_editDeal": "editDeal",
             "click #btn_deleteDeal": "deleteDeal",
             "click .btn-lead-detail": "navigateToDetail",
-            "click #btn_requestestimonial": "requestTestimonial"
+            "click #btn_requestestimonial": "requestTestimonial",
+            "click .leadinfo": "resetLeadInfo",
+            "click #detailLead .btn-new": "showNewLeadForm",
+            "click .btn-save-new-lead": "saveNewLead",
+            "click #detailLead .btn-search-lead": "searchLead",
+            "click .js-deallead": "selectLead"
         },
+        selectLead: function (e) {
+            var leadselected = $(e.currentTarget)
+            var leadDetail = $("#detailLead");
+            leadDetail.find("[name='leadName']").val(leadselected.text());
+            leadDetail.find(".search-leads").find(".form-group").html("").end().hide();
+            leadDetail.find("[name='idlead']").val(leadselected.data("id"));
+            $(".btn-save-new-lead").removeClass('disabled');
+        },
+        searchLead: function (e) {
+            
+            var leadDetail = $("#detailLead");
+            leadDetail.find("#newLeadInfo").hide();
+            var term = leadDetail.find("[name=leadName]").val();
+            if (term) {
+                api.lookupLeadService({ match: term, mode: 0 }, function (returndata) {
+                    if (returndata.Status) {
+                        if (returndata.Data.leads.length == 0) {
+                            leadDetail.find(".search-leads").find(".form-group").html("<p>No matching listings found.</p>").end().show();
+                        } else {
+                            var leaddata = "";
+                            $.each(returndata.Data.leads, function (ind, lead) {
+                                leaddata += ("<li class='js-deallead' data-id='" + lead.IdLead + "'><a >" + lead.Name + "[Email: " + lead.Email + "]" + "</a></li>");
+                            });
+                            if (leaddata.length > 0) {                               
+                                leadDetail.find(".search-leads").find(".form-group").html("<ul>" + leaddata + "</ul>").end().show();
+                            }
+                        }
+                    }
+
+                });      
+                
+            }
+        },
+        showNewLeadForm: function (e) {
+            var leadDetail = $("#detailLead");
+            leadDetail.find("[name='leadName']").val("");
+            leadDetail.find("[name='idlead']").val("");
+            $(".btn-save-new-lead").addClass('disabled');
+
+            if ($("#newLeadInfo").is(':visible')) {
+                $("#newLeadInfo").hide();
+            } else {
+                $("#newLeadInfo").show();
+               
+            }            
+        },       
+        saveNewLead: function (e) {
+            var callback = $.proxy(this.getDealData, this);
+            var idlead = $("#detailLead").find("[name='idlead']").val();
+            if (idlead) {
+                api.updateDeal({ "IdDeal": api.getViewCache("idDeal"), "IdLead": idlead}, function (result) {
+                    UIManager.promptResult(result, "Save new client info", callback);
+                });
+            } else {
+                api.createLead($.extend({}, formdata, { LeadType: getValueByKey(api.getLeadType(), "Others"), LeadStatus: getValueByKey(api.getLeadStatus(), "Closed") }), function (response) {
+                    if (response.Status) {
+                        api.updateDeal({ "IdDeal": api.getViewCache("idDeal"), "IdLead": response.Data.IdLead }, function (result) {
+                            UIManager.promptResult(result, "Save new client info", callback);
+                        });
+                    }
+                });
+            } 
+        },
+        resetLeadInfo: function (e) {
+            var callback = $.proxy(this.getDealData, this);
+            var modal = UIManager.loadModal('modal-confirm',
+            { title: "Reset Lead", what: "Are you sure you want to reset lead info?", additional: "" },
+            {},
+            function (formData, modalComplete) {
+                api.updateDeal({ "IdDeal": api.getViewCache("idDeal"), "IdLead":null }, function (response) {
+                    modalComplete(response);
+                    if (callback) callback(response);
+                });
+            });
+            modal.modal("show");
+        },        
         requestTestimonial: function () {
             
             var modal = {};
@@ -183,9 +264,75 @@
                     result = $.extend({}, result, { Agents: agents, ContractPriceFormatted: formatMoney(result.ContractPrice, 0, "", ",", "$") });
                     var dealhtml = UIManager.getTemplate({ path: "misc/", template: "deal", data: result });
                     $("#dataDeal").html(dealhtml);
+
+                    var leadData = result.LeadContactData;
+                    if (leadData) {
+                        var regexPhoneUsa = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
+                        if (leadData.Phone) {
+                            if (regexPhoneUsa.test(leadData.Phone)) {
+                                leadData.PhoneDisplay = leadData.Phone.replace(regexPhoneUsa, "($1) $2-$3");
+                            } else
+                                leadData.PhoneDisplay = leadData.Phone;
+                        }
+                        var extraInfo = [];
+                        try {
+                            if (leadData.ExtraInfo)
+                                extraInfo = JSON.parse(leadData.ExtraInfo);
+                        } catch (err) {
+                            console.log(err);
+                            // potential ExtraInfo serialization bug
+                            // ignore all Extrainfo.
+                        }
+                        try {
+                            $.each(extraInfo, function (ind, control) {
+                                switch (control.control) {
+                                    
+                                    case "address":
+                                        {
+                                            //TODO: add function to render the address nicely 
+                                            //if some of the address values are missed 
+                                            leadData.ExtraInfoAddresses = $.grep(extraInfo, function (o) {
+                                                return o.control == "address";
+                                            });
+                                            $.each(leadData.ExtraInfoAddresses, function (i, ele) {
+                                                ele.displayAddress = "";
+                                                var temp = [];
+                                                temp.push(ele.address1);
+                                                temp.push(ele.address2);
+                                                temp.push(ele.city);
+                                                temp.push((ele.state + " " + ele.zip).trim());
+                                                temp.push(ele.country);
+                                                //remove empty or undefined
+                                                temp = temp.filter(function (e) {
+                                                    return e;
+                                                });
+                                                ele.displayAddress = temp.join(", ");
+                                            });
+                                            break;
+                                        }                                    
+                                    default:
+                                        {
+                                            //add here user created extra info
+                                            break;
+                                        }
+                                }
+                            });
+
+
+
+                        } catch (e) {
+                            console.log(e);
+                            console.log(extraInfo);
+                        }
+
+                    }
+                    var leadhtml = UIManager.getTemplate({ path: "misc/", template: "deal_lead", data: result.LeadContactData });
+                    $("#leadinfo").html(leadhtml);
+                    
                     var file = new protectedUpload({ IdSource: api.getViewCache("idDeal"), IdFileType: FileTypeEnum.DEAL, "displayFilesEle": $("#dataDeal").find("#Docs") });
                     api.setViewCache("file", file);
                     api.getViewCache("file").getFiles();
+                    $(".tip").tooltip();
                 }
 
             });
@@ -251,7 +398,6 @@
                             formData["CommissionList"] = formData["CommissionList"].replace(/[^0-9\.]+/g, '');
 
                             var params = $.extend({ IdDeal: dealInfo.IdDeal }, formData);
-
 
                             api.updateDeal(params, function (result) {
                                 modalComplete(result);

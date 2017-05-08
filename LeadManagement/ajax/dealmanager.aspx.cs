@@ -101,10 +101,9 @@ namespace LeadManagement.ajax
                             Lead lead = curLoginUser.GetLead(d.IdLead);
                             if(lead!=null)
                             {
-                                d.LeadName = lead.Name;
+                                d.LeadName = lead.Name;                               
                             }
-                            
-                            
+                           
 
                         }
                         actionResult = new ProcessActionResult {Status = true, Data = new {deals = deals}};
@@ -134,7 +133,8 @@ namespace LeadManagement.ajax
                         Lead lead = curLoginUser.GetLead(d.IdLead);
                         if(lead!=null)
                             d.LeadName = lead.Name;
-                    }
+                            d.LeadContactData = lead;
+                        }
 
                     actionResult = new ProcessActionResult { Status = true, Data = new { deal = d } };
                     returnValue = LeadManagementHelper.Serialize(actionResult);

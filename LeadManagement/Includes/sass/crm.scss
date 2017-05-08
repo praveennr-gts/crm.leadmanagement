@@ -753,7 +753,7 @@ $linkcolor: #C8C8C8;
     }
 } 
 
-#tagContactsSuggest , #tagSuggest, #suggestBox, #quickSearchSuggest  { 
+#tagContactsSuggest , #tagSuggest, #suggestBox, #suggestBoxLead,  #quickSearchSuggest  { 
 
     position: absolute; z-index: 10; 
     ul { 
@@ -1409,7 +1409,6 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
     }    
 } 
 
-
 /* Deals */
 #myDeals {
     .table-header {
@@ -1417,7 +1416,23 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
     }
     .commission { @include btn-padding(4px, 7px); }
 } 
-
+#detailLead  {
+    .search-leads { 
+        display: none; background-color: white; padding-top: 10px; margin-bottom: 10px; position: relative; 
+        &:before {
+            @include arrow-shape;
+            border-width: 8px; top: -8px; left: 20px; border-top-width: 0; border-bottom-color: #FFF;
+        }
+    }
+    .search-leads ul {
+        list-style-type: none;
+        li a { 
+            color: #599cc7; font-weight: 600; text-transform: capitalize;
+            &:hover { color: #78808a; }
+        }
+    }
+   
+}
 #dealDetails , #projectDetails {
     .search-listing, .add-listing { 
         display: none; background-color: white; padding-top: 10px; margin-bottom: 10px; position: relative; 
@@ -1441,7 +1456,7 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
 }
 
 /* Deal Detail */
-#detailDeal .info {
+#detailDeal, #leadinfo .info {
     dt { float: left; width: 100px; }
     dd { 
         margin-left: 100px;
