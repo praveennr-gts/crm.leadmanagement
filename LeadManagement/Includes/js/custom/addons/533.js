@@ -2,6 +2,10 @@
     //warburg
     var listingdetailview = {};
     var thememanagerview = {};
+    var dashboardview = {};
+    dashboardview.enableReplaceExclusiveWithAgentListings = function () {
+        return true;
+    };
     thememanagerview.setDefaultThemeGroup = function (page) {
         if (page == "company")
             $(".js-filter-group  a[data-statusdisplay='Culturally Inclined']").parent().trigger("click.filterGroup");
@@ -38,6 +42,7 @@
     };
     return {
         listingdetailview: listingdetailview,
-        thememanagerview:thememanagerview
+        thememanagerview: thememanagerview,
+        dashboardview:dashboardview
     };
 });

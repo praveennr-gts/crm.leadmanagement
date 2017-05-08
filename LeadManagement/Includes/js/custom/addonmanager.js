@@ -80,6 +80,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 if (callback)
                     callback();
             },
+            enableReplaceExclusiveWithAgentListings : function () {
+                return false;
+            },
             loadTab: function (tab) {
             },
             getFollowUps: function () {

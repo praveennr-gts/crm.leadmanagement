@@ -6,6 +6,7 @@ using System.Linq;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadCore.Exceptions;
 
+
 namespace Gabriels.CRM.LeadManagement
 {
     public class Listing
@@ -670,7 +671,11 @@ namespace Gabriels.CRM.LeadManagement
 
         public bool IsBrokerListing
         {
-            get { return _EneListing.ContainsKey("IdBroker") && Convert.ToString(_EneListing["IdBroker"]).StartsWith(String.Format("{0}-b",Convert.ToString(this.IdWebsite))); }
+            get {
+                
+                return _EneListing.ContainsKey("IdBroker") && (Convert.ToString(_EneListing["IdBroker"]).StartsWith(String.Format("{0}-b",Convert.ToString(this.IdWebsite))) ||
+                    Convert.ToString(_EneListing["IdBroker"]).StartsWith(String.Format("{0}-b", Convert.ToString(EndecaUtility.OverrideIdWebsite(this.IdWebsite)))));
+            }
             set { }
         }
         

@@ -44,22 +44,16 @@
         <div class="col-md-6">
             <div class="box" data-step="2" data-intro="Displays all newly added listings." data-position="right" data-hint="Displays all newly added listings." data-hintPosition="top-left" data-position="bottom-right-aligned">
                 <div class="box-header">
-                    <span class="title">New Exclusive Listings Announcement</span>
-            
+                    <span class="title" id="jsExclusiveListings"></span>            
                 </div>
                 <div class="box-content">
                     <div id="newListings">
                         <table cellpadding="0" cellspacing="0" border="0">
-                            <thead class="show-browser">
-                                <th></th>
-                                <th><div>Thumbnail</div></th>
-                                <th><div>Listing Detail</div></th>
-                                <th><div>Listing Agent</div></th>
+                            <thead class="show-browser">                                                 
                             </thead>
                             <tbody></tbody>
                         </table>
                     </div>
-            
                 </div> 
             </div>
         </div>

@@ -226,9 +226,18 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                             
                             var enableShowings = options.enableShowings && (api.getViewCache("listingType") == ListingTypeEnum.ACTIVE || api.getViewCache("listingType") == ListingTypeEnum.EXPIRED);
                             var adminOrListingAgent = (api.getUserType() == "Broker");
-                                                      
+                            
                             if (listingResult.IdAgents && listingResult.IdAgents != '') {
-                                listingAgent = listingResult.IdAgents.indexOf(api.getIdUser()) > -1;                               
+                                //this logic is added to handle the ggsir merged sites
+                                var tempIdAgents = [];
+                                var removeIdWebsiteFromIdAgent = function (idagent) {
+                                    return idagent.split("-a-")[1];
+                                }
+                                $.each(listingResult.IdAgents.split('^'), function (ind, ele) {
+                                    tempIdAgents.push(removeIdWebsiteFromIdAgent(ele));
+                                });
+                                console.log(tempIdAgents.join("^"));
+                                listingAgent = tempIdAgents.join("^").indexOf(api.getIdUser()) > -1;
                                 adminOrListingAgent = (api.getUserType() == "Broker" || listingAgent );
                             }
                             adminOrListingAgent = adminOrListingAgent || options.allowAgentAccessBrokerListings;

@@ -791,85 +791,128 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
 
         },
         getNewListings: function () {
-            var myListings = $("#newListings table").DataTable({
-                "autoWidth": false,
-                "lengthChange": false,
-                "pageLength": 5,
-                "orderable": false,
-                "language": {
-                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
-                    "emptyTable": "<span> No records found ...</span>"
-                },
-                "pagingType": "full_numbers",
-                "dom": "t<\"table-footer\"p>",
-                "ajax": function (data, callback) {
-                    var filters = { customfilters: 2 };
-                    var listingsCallback = function (response) {
-                        if (response.Status) {
-                            var result = response.Data.listings;
-                            api.setViewCache("totalListingCount", response.Data.totalListingCount);
-                            console.log("total count" + api.getViewCache("totalListingCount"));
-                            result.sort(function (a, b) {
-                                var x = a.DaysOnMarket;
-                                var y = b.DaysOnMarket;
-                                return (x <= y) ? -1 : 1;
-                            });
-                            callback({ "data": result });
-                        }
-                    };
-                    api.getCompanyListings(filters, listingsCallback);
-                },
-                "columns": [
-                { "data": null },
-                { "data": null, "width": "80px" },
-                { "data": null, "width": "254px" },
-                { "data": null, "width": "150px" }
-            ], "columnDefs": [
-                    { "orderable": false, "targets": [1, 2, 3] }
-                ],
-                "rowCallback": function (nRow, aData) {
-                    //var detailUrl = "/ListingDetail/" + aData.IdListing + "?referer=dashboard";
-
-                    if (aData.PropertyThumbnail === "") {
-                        $('td:eq(0)', nRow).html('<div class="no-image"><i class="icon-picture icon-2x"></i></div>');
-                    } else {
-                        $('td:eq(0)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank" ><img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&Option=P&ImageUrl=' + encodeURIComponent(aData.PropertyThumbnail) + '" class="thumb"></a>');
-                    }
-
-
-                    var listingDetail = [];
-                    var cityzipstate = [];
-                    cityzipstate.push(aData.AddrCity);
-                    cityzipstate.push(aData.AddrStateAbbr);
-                    cityzipstate.push(aData.AddrZip);
-                    cityzipstate = cityzipstate.filter(function (p) {
-                        return p !== null && p !== "" && typeof (p) !== "undefined";
+            var enableReplaceExclusiveWithAgentListings = api.getViewCache("addon").enableReplaceExclusiveWithAgentListings();
+            
+            console.log(enableReplaceExclusiveWithAgentListings);
+            var listingsCallback = function (response, columns, columnDefs, addActionButton) {
+                if (response.Status) {
+                    var result = response.Data.listings;
+                    api.setViewCache("totalListingCount", response.Data.totalListingCount);
+                    console.log("total count" + api.getViewCache("totalListingCount"));
+                    result.sort(function (a, b) {
+                        var x = a.DaysOnMarket;
+                        var y = b.DaysOnMarket;
+                        return (x <= y) ? -1 : 1;
                     });
-                    listingDetail.push("<strong><a target='_blank' href='/ListingDetail/"+aData.IdListing+"'>" + aData.AddressFormatted + ", " + cityzipstate.join(", ") + "</a></strong>");
-                    listingDetail.push("<p style='margin-top:10px;'><label class='label label-blue'>" + aData.DecodePropertyType + "</label> <strong>" + aData.Price + "</strong>" + (aData.Bedroom ? " / " + aData.Bedroom + " bd" : "") + (aData.BathsFull ? " / " + aData.BathsFull + " ba" : "") + "</p>");
-
-                    if (aData.OpenHouse.length > 0) {
-                        listingDetail.push("<i class='icon-home icon-xsmall' style='color:#6eb056'></i> " + aData.OpenHouse.join("<br/>"));
-                    }
-                    listingDetail = listingDetail.filter(function (d) {
-                        return d !== null && d !== "" && typeof (d) !== "undefined";
-                    });
-
-                    var listingAgent = [];
-
-                    if (aData.AgentDirectoryEmails) {
-                        for (var j = 0; j < aData.AgentDirectoryEmails.length; j++) {
-                            listingAgent.push("<a href='mailto:" + aData.AgentDirectoryEmails[j] + "' target='_blank' ><i class='icon-envelope'/> " + aData.AgentDirectoryNames[j] + "</a>");
-                        }
-                    }
-
-
-                    $('td:eq(1)', nRow).html(listingDetail.join(" "));
-                    $('td:eq(2)', nRow).html(listingAgent.join("<br/>"));
+                    initTable(result, columns, columnDefs, addActionButton);
                 }
-            });
-            myListings.column(0).visible(false); //default sorting issue
+            };           
+            var initTable = function(result, column, columnDefs, addActionButton){
+                $("#newListings table").DataTable({
+                    "autoWidth": false,
+                    "lengthChange": false,
+                    "pageLength": 5,
+                    "orderable": false,
+                    "language": {
+                        "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                        "emptyTable": "<span> No records found ...</span>"
+                    },
+                    "pagingType": "full_numbers",
+                    "dom": "t<\"table-footer\"p>",
+                    data: result,                    
+                    "columns": columns,
+                    "columnDefs": columnDefs,
+                    "rowCallback": function (nRow, aData) {
+                        //var detailUrl = "/ListingDetail/" + aData.IdListing + "?referer=dashboard";
 
+                        if (aData.PropertyThumbnail === "") {
+                            $('td:eq(0)', nRow).html('<div class="no-image"><i class="icon-picture icon-2x"></i></div>');
+                        } else {
+                            $('td:eq(0)', nRow).html('<a href="' + aData.SeoURL + '" target="_blank" ><img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&Option=P&ImageUrl=' + encodeURIComponent(aData.PropertyThumbnail) + '" class="thumb"></a>');
+                        }
+
+                        var listingDetail = [];
+                        var cityzipstate = [];
+                        cityzipstate.push(aData.AddrCity);
+                        cityzipstate.push(aData.AddrStateAbbr);
+                        cityzipstate.push(aData.AddrZip);
+                        cityzipstate = cityzipstate.filter(function (p) {
+                            return p !== null && p !== "" && typeof (p) !== "undefined";
+                        });
+                        listingDetail.push("<strong><a target='_blank' href='/ListingDetail/" + aData.IdListing + "'>" + aData.AddressFormatted + ", " + cityzipstate.join(", ") + "</a></strong>");
+                        listingDetail.push("<p style='margin-top:10px;'><label class='label label-blue'>" + aData.DecodePropertyType + "</label> <strong>" + aData.Price + "</strong>" + (aData.Bedroom ? " / " + aData.Bedroom + " bd" : "") + (aData.BathsFull ? " / " + aData.BathsFull + " ba" : "") + "</p>");
+
+                        if (aData.OpenHouse.length > 0) {
+                            listingDetail.push("<i class='icon-home icon-xsmall' style='color:#6eb056'></i> " + aData.OpenHouse.join("<br/>"));
+                        }
+                        listingDetail = listingDetail.filter(function (d) {
+                            return d !== null && d !== "" && typeof (d) !== "undefined";
+                        });
+
+                        var listingAgent = [];
+
+                        if (aData.AgentDirectoryEmails) {
+                            for (var j = 0; j < aData.AgentDirectoryEmails.length; j++) {
+                                listingAgent.push("<a href='mailto:" + aData.AgentDirectoryEmails[j] + "' target='_blank' ><i class='icon-envelope'/> " + aData.AgentDirectoryNames[j] + "</a>");
+                            }
+                        }
+                        $('td:eq(1)', nRow).html(listingDetail.join(" "));
+                        $('td:eq(2)', nRow).html(listingAgent.join("<br/>"));
+                        if (addActionButton) {                            
+                            $('td:eq(3)', nRow).html('<a style="padding:4px 7px" href="/ListingDetail/' + aData.IdListing + '?referer=dashboard" class="tip btn btn-blue btn-listing-detail" title="" data-id="' + aData.IdListing + '" data-original-title="Details"><i class="icon-book"></i></a></td>');
+                        }
+
+
+                    }
+                });
+            }
+           
+            var columns = [
+                  { "data": null },
+                  { title: "Thumbnail", "data": null, "width": "80px" },
+                  { title: "Listing Detail", "data": null, "width": "254px" },
+                  { title: "Listing Agent", "data": null, "width": "150px" }
+            ];
+            var columnDefs = [
+                                { "orderable": false, "targets": [1, 2, 3] },
+                                { "visible": false, "targets": [0] }
+            ];
+            
+            var showExclusiveListingWidget = function () {
+                $("#jsExclusiveListings").html("New Exclusive Listings Announcement");
+                var filters = { customfilters: 2 };
+                api.getCompanyListings(filters, function (response) {
+                    listingsCallback(response, columns, columnDefs, false);
+                });
+            };
+
+            if (api.getUserType() == "Agent" && enableReplaceExclusiveWithAgentListings) {
+                api.getMyListings({}, function (response) {
+                    console.log(response.Data.totalListingCount);
+                    if (response.Data.totalListingCount == 0) {
+                        showExclusiveListingWidget();
+                    } else {
+                        $("#jsExclusiveListings").html("My Listings");                        
+                        columns = [
+                              { "data": null },
+                              { title: "Thumbnail", "data": null, "width": "80px" },
+                              { title: "Listing Detail", "data": null },
+                              { title: "Listing Agent", "width": "150px", "data": null }, //ask Brian with this column the table looks better
+                              { title: "Action", "className": "center", "data": null, "width": "70px" }
+                        ];
+                        columnDefs = [
+                                 { "visible": false, "targets": [0] },
+                                { "orderable": false, "targets": [1, 2, 3] },                                
+                                { "className": "center", "targets": [4] }
+                        ];
+
+                        listingsCallback(response, columns, columnDefs,  true);
+                    }
+                });
+            } else {
+                showExclusiveListingWidget();
+            }
+            
         },
         getLeadMessage: function () {
             //this function is called on click of btnMore as well as first time from the render
