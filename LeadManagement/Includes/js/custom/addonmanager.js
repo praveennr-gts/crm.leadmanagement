@@ -233,7 +233,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             },            
             addCustomLeadData: function (leadData) {
             },
-
+            getDripWorkflowTitle: function () {
+                return null;
+            }
         },
         bhhscontactdetailview: {
             init: function () {

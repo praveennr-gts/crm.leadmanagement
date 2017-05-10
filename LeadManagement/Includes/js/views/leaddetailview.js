@@ -76,7 +76,20 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                 api.setViewCache("allowAgentDeleteLead", allowAgentDeleteLead);
                 api.setViewCache("IdWebsite", options.UserDetail.IdWebsite);
 
-                this.$el.html(UIManager.getTemplate({ template: "leaddetail", data: $.extend({}, options, {enableLeadListingAlert:enableLeadListingAlert, enableXcelerateConnect: enableXcelerateConnect, AdminMode: adminMode, allowAgentDeleteLead: allowAgentDeleteLead || adminMode }) }));
+                this.$el.html(UIManager.getTemplate({
+                    template: "leaddetail", data: $.extend({}, options, {
+                        enableLeadListingAlert: enableLeadListingAlert,
+                        enableXcelerateConnect: enableXcelerateConnect,
+                        AdminMode: adminMode,
+                        allowAgentDeleteLead: allowAgentDeleteLead || adminMode,
+                        wrapDripTitle: function () {
+                            return function (text, render) {
+                                var text = render(text);
+                                return api.getViewCache("addon").getDripWorkflowTitle()||text;
+                            };
+                        },
+                    })
+                }));
                 $("#btn_delete").hide();
 
                 $("#btn_routeLead").parent().hide();
@@ -880,7 +893,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                                             {
                                                 isRegisteredUser: isRegisteredUser,
                                                 enableGTS: config.enableGTS,
-                                                enableDripCampaign: config.enableDripCampaign,
+                                                enableDripCampaign: config.enableDripCampaign,                                               
                                                 wrapLabel: function () {
                                                     return function (text, render) {
                                                         var text = render(text);
