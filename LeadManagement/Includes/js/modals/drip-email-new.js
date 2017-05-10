@@ -48,7 +48,7 @@
         api.setViewCache("body", null);
         api.setViewCache("bodyNoContactRender", null);
         api.setViewCache("idRecords", null);
-
+        api.setViewCache("totalRecipientsCount", null);
         this.showWizard = function (options, spinnerTarget, spinnerEle) {
 
             if (wizard) {
@@ -613,6 +613,7 @@
                         api.setViewCache("bodyNoContactRender", result.Data.bodyNoContactRender);
                         api.setViewCache("body", result.Data.body);
                         api.setViewCache("idRecords", result.Data.idRecords);
+                        api.setViewCache("totalRecipientsCount", result.Data.totalRecipientsCount);
                         wizard.enableNextButton();
 
                     } else {
@@ -685,7 +686,7 @@
                 var selectedTemplate = $.grep(wizardModal.templates, function (item) { return item.id == $("select[name='idtemplate']").val(); });
 
 
-                api.getEmailRecipientsCount({ "idcontacts": selectedIds.join(","),
+                /*api.getEmailRecipientsCount({ "idcontacts": selectedIds.join(","),
                     "idstatusgroups": selectedStatusIds.join(","),
                     "idgroups": selectedGroupIds.join(","),
                     "idtaggroups": selectedTagIds.join(","),
@@ -695,7 +696,7 @@
                     "idlead": wizardDefaults.idlead
                 }, function (response) {
                     //other controls on the wizard ui
-                    if (response.Status) {
+                    if (response.Status) {*/
                         wizard.enableNextButton();
 
                         var confirmation = {
@@ -709,9 +710,9 @@
                             "title": arrTitle[recipientType],
                             "templates": selectedTemplate,
                             "type": wizardModal.Type,
-                            "numberofrecipients": response.Data.count
+                            "numberofrecipients": api.getViewCache("totalRecipientsCount")
                         };
-                        if (response.Data.count > 5) {
+                        if (api.getViewCache("totalRecipientsCount") > 5) {
                             $("#campaign .icheck").prop('checked', true);
                             $("#campaign .icheck").iCheck('update');
                             $("#campaign .icheck").trigger("ifChanged");
@@ -733,9 +734,9 @@
                             template: "confirmselected",
                             data: confirmation
                         }));
-                    }
+                    /*}
 
-                });
+                });*/
 
 
             });
