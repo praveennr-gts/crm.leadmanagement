@@ -280,11 +280,11 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 }
                 else {
-
+                    var detailUrl = "/ListingDetail/" + aData.IdListing + "?referer=" + location.pathname.replace('/', '');
                     if (aData.PropertyThumbnail === "") {
                         $('td:eq(1)', nRow).html('<div class="no-image"><i class="icon-picture icon-4x"></i></div>');
                     } else {
-                        $('td:eq(1)', nRow).html('<img src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&Option=P&ImageUrl=' + encodeURIComponent(aData.PropertyThumbnail) + '" class="thumb">');
+                        $('td:eq(1)', nRow).html("<a href='" + detailUrl + "' class='btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><img src='http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=160&H=120&Option=P&ImageUrl=" + encodeURIComponent(aData.PropertyThumbnail) + "' class='thumb'></a>");
                     }
                     //$('td:eq(2)', nRow).html('<a style="text-decoration:underline" class="text-info" href="' + aData.SeoURL + '" target="_blank">' + aData.AddressDisplay + '</a>');
                     $('td:eq(2)', nRow).html(aData.IdMLS);
@@ -295,7 +295,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                     $('td:eq(7)', nRow).html(aData.BathsFull);
                     $('td:eq(8)', nRow).html(aData.DateNewSource);
                     $('td:eq(9)', nRow).html(marketStatus[aData.CodeMarketStatus] || "");
-                    var detailUrl = "/ListingDetail/" + aData.IdListing + "?referer=" + location.pathname.replace('/', '');
+                    
                     var actionhtml = "<a href='" + detailUrl + "' class='tip btn btn-blue btn-listing-detail' title='Details' data-id='" + aData.IdListing + "'><i class='icon-book'></i></a>";
                     $('td:eq(10)', nRow).html(actionhtml);
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
