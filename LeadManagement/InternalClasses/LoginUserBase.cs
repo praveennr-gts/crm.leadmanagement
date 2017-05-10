@@ -763,6 +763,7 @@ namespace Gabriels.CRM.LeadManagement
             }
         protected List<AgentInfo> GetDBAgents(string IdAgent = null, bool SetToken = false)
         {
+            ExceptionLogger.LogException(new CRMException("start getting agents "));
             List<AgentInfo> agents = new List<AgentInfo>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -785,6 +786,7 @@ namespace Gabriels.CRM.LeadManagement
                     new CRMException(String.Format("CRM GetDBAgents  {0} Error ", IdAccount), ex));
 
             }
+            ExceptionLogger.LogException(new CRMException("end getting agents "));
             return agents;
 
         }

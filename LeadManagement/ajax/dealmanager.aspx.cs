@@ -5,6 +5,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Gabriels.CRM.LeadManagement;
+using Gabriels.CRM.LeadCore.Exceptions;
 
 namespace LeadManagement.ajax
 {
@@ -80,13 +81,17 @@ namespace LeadManagement.ajax
                     }
                 case PageAction.ViewAll:
                     {
+                        ExceptionLogger.LogException(new CRMException("start getting deals " ));
                         List<Deal> deals = curLoginUser.GetDeals();
                         //populate the names
-                        foreach(Deal d in deals)
+                        ExceptionLogger.LogException(new CRMException("end getting deals "));
+                        ExceptionLogger.LogException(new CRMException("start getting NameAgentBuy, NameAgentList and lead name for each deal"));
+                        foreach (Deal d in deals)
                         {
                             d.NameAgentBuy = "";
                             if(!String.IsNullOrEmpty(d.IdAgentBuy))
                             {
+                                
                                 AgentInfo agentInfo =
                                    LeadManagementHelper.AgentLookupById(curLoginUser.Agents, d.IdAgentBuy);
                                 d.NameAgentBuy = agentInfo.AgentName;
@@ -98,14 +103,14 @@ namespace LeadManagement.ajax
                                    LeadManagementHelper.AgentLookupById(curLoginUser.Agents, d.IdAgentList);
                                 d.NameAgentList = agentInfo.AgentName;
                             }
-                            Lead lead = curLoginUser.GetLead(d.IdLead);
-                            if(lead!=null)
-                            {
-                                d.LeadName = lead.Name;                               
-                            }
-                           
+                            //Lead lead = curLoginUser.GetLead(d.IdLead);
+                            //if(lead!=null)
+                            //{
+                            //    d.LeadName = lead.Name;                               
+                            //}                           
 
                         }
+                        ExceptionLogger.LogException(new CRMException("start getting NameAgentBuy, NameAgentList and lead name for each deal"));
                         actionResult = new ProcessActionResult {Status = true, Data = new {deals = deals}};
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -134,7 +139,6 @@ namespace LeadManagement.ajax
                             Lead lead = curLoginUser.GetLead(d.IdLead);
                             if (lead != null)
                             {
-                                d.LeadName = lead.Name;
                                 d.LeadContactData = curLoginUser.GetContact(lead.IdContact);
                             }
 
