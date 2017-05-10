@@ -20,14 +20,18 @@
                             <dd>
                                 <a class="btn-lead-detail" data-id="{{IdLead}}">{{Name}}</a>
                             </dd>
+                           
                             <dt>Phone:</dt>
                             <dd>
-                                {{PhoneDisplay}}
-                            </dd>
+                                {{#PhoneDisplay}}{{PhoneDisplay}}{{/PhoneDisplay}}{{^PhoneDisplay}}N/A{{/PhoneDisplay}}
+                            </dd>                            
+                            
                             <dt>Email:</dt>
                             <dd>{{Email}}</dd>
+                          
                             <dt>Address:</dt>
-                            <dd>{{ExtraInfoAddresses}}</dd>
+                            <dd>{{#ExtraInfoAddresses.0}}{{displayAddress}}{{/ExtraInfoAddresses.0}}{{^ExtraInfoAddresses.0}}N/A{{/ExtraInfoAddresses.0}}</dd>
+                           
                         </dl>                                 
                     </div>
                     {{/IdLead}}                    
@@ -60,34 +64,26 @@
                     <form class="fill-up" id="newLeadInfo" style="display:none;">                       
                             <div class="col-lg-12">
                                 <div class="row">                                 
-                                        <div class="col-sm-6">
+                                        <div class="col-sm-4">
                                             <label>Name:</label>
                                             <div class="form-group">
                                                 <input type="text" value="" name="Name"></input>
                                             </div>
                                         </div>
-                                        <div class="col-sm-6">
-                                            <label>Phone:</label>
-                                            <div class="form-group">
-                                                <input type="text" value="" name="Phone"></input>
-                                            </div>
+                                    <div class="col-sm-4">
+                                        <label>Email:</label>
+                                        <div class="form-group">
+                                            <input type="text" value="" name="Email"></input>
                                         </div>
-                      
-                                </div>
-                                <div class="row">
-                        
-                                        <div class="col-sm-6">
-                                            <label>Email:</label>
-                                            <div class="form-group">
-                                                <input type="text" value="" name="Email"></input>
-                                            </div>
+                                    </div>  
+                                    <div class="col-sm-4">
+                                        <label>Phone:</label>
+                                        <div class="form-group">
+                                            <input type="text" value="" name="Phone"></input>
                                         </div>
-                                        <div class="col-sm-6">
-                                            <label>Address:</label>
-                                            <div class="form-group">
-                                                <input type="text" value="" name="Address"></input>
-                                            </div>
-                                        </div>                         
+                                    </div>
+
+                                                         
                                 </div>                                
                             </div>
                         

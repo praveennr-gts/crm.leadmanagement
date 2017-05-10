@@ -100,11 +100,13 @@
             var leadDetail = $("#detailLead");
             leadDetail.find("[name='leadName']").val("");
             leadDetail.find("[name='idlead']").val("");
-            $(".btn-save-new-lead").addClass('disabled');
+           
 
             if ($("#newLeadInfo").is(':visible')) {
                 $("#newLeadInfo").hide();
+                $(".btn-save-new-lead").addClass('disabled');
             } else {
+                $(".btn-save-new-lead").removeClass('disabled');
                 $("#newLeadInfo").show();
                
             }            
@@ -117,6 +119,12 @@
                     UIManager.promptResult(result, "Save new client info", callback);
                 });
             } else {
+                //validate form if not valid
+                var formdata = $("#newLeadInfo").serializeObject();
+                if ($("#detailLead").find("[name='Email']").val()=="" || $("#detailLead").find("[name='Name']").val()=="") {
+                    $("#newLeadInfo").validationEngine('showPrompt', 'Name and Email are required', 'load');
+                    return false;
+                }                
                 api.createLead($.extend({}, formdata, { LeadType: getValueByKey(api.getLeadType(), "Others"), LeadStatus: getValueByKey(api.getLeadStatus(), "Closed") }), function (response) {
                     if (response.Status) {
                         api.updateDeal({ "IdDeal": api.getViewCache("idDeal"), "IdLead": response.Data.IdLead }, function (result) {

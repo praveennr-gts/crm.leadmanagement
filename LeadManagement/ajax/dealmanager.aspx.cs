@@ -111,35 +111,39 @@ namespace LeadManagement.ajax
                         break;
                     }
                 case PageAction.Detail:
-                {
-                    //TODO: refactor to return ProcessActionResult
-                    Deal d = curLoginUser.GetDeal(ActionParameters.GetInt("idDeal"));
-                    if(d!=null)
                     {
-                        d.NameAgentBuy = "";
-                        if (!String.IsNullOrEmpty(d.IdAgentBuy))
+                        //TODO: refactor to return ProcessActionResult
+                        Deal d = curLoginUser.GetDeal(ActionParameters.GetInt("idDeal"));
+                        if (d != null)
                         {
-                            AgentInfo agentInfo =
-                               LeadManagementHelper.AgentLookupById(curLoginUser.Agents, d.IdAgentBuy);
-                            d.NameAgentBuy = agentInfo.AgentName;
-                        }
-                        d.NameAgentList = "";
-                        if (!String.IsNullOrEmpty(d.IdAgentList))
-                        {
-                            AgentInfo agentInfo =
-                               LeadManagementHelper.AgentLookupById(curLoginUser.Agents, d.IdAgentList);
-                            d.NameAgentList = agentInfo.AgentName;
-                        }
-                        Lead lead = curLoginUser.GetLead(d.IdLead);
-                        if(lead!=null)
-                            d.LeadName = lead.Name;
-                            d.LeadContactData = lead;
-                        }
+                            d.NameAgentBuy = "";
+                            if (!String.IsNullOrEmpty(d.IdAgentBuy))
+                            {
+                                AgentInfo agentInfo =
+                                   LeadManagementHelper.AgentLookupById(curLoginUser.Agents, d.IdAgentBuy);
+                                d.NameAgentBuy = agentInfo.AgentName;
+                            }
+                            d.NameAgentList = "";
+                            if (!String.IsNullOrEmpty(d.IdAgentList))
+                            {
+                                AgentInfo agentInfo =
+                                   LeadManagementHelper.AgentLookupById(curLoginUser.Agents, d.IdAgentList);
+                                d.NameAgentList = agentInfo.AgentName;
+                            }
 
-                    actionResult = new ProcessActionResult { Status = true, Data = new { deal = d } };
-                    returnValue = LeadManagementHelper.Serialize(actionResult);
-                    break;
-                }
+                            Lead lead = curLoginUser.GetLead(d.IdLead);
+                            if (lead != null)
+                            {
+                                d.LeadName = lead.Name;
+                                d.LeadContactData = curLoginUser.GetContact(lead.IdContact);
+                            }
+
+                            actionResult = new ProcessActionResult { Status = true, Data = new { deal = d } };
+                            returnValue = LeadManagementHelper.Serialize(actionResult);
+                        }
+                        break;
+                    }
+                
                 case PageAction.AddDeal:
                 case PageAction.UpdateDeal:
                 case PageAction.DeleteDeal:
