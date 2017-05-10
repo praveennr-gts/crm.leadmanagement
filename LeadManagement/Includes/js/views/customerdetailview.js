@@ -930,10 +930,13 @@
 
             addContact: function (e) {
                 var loadLeadData = this.loadLeadData;
+
                 contactManager.showAddContactEditor({ idParentContact: $(e.currentTarget).data("id"), enableGTS: true }, loadLeadData);
             },
 
             editContact: function (e) {
+                if (contactManager.getState() != null) return;
+                contactManager.open($(e.currentTarget).find("span"), true);
                 var loadLeadData = $.proxy(this.loadLeadData, this);
                 var callback = function () {
                     $(".arrow").removeClass("arrow-up").addClass("arrow-down");
@@ -1352,7 +1355,9 @@
 
             },
 
-            editLeadContact: function () {
+            editLeadContact: function (e) {
+                if (contactManager.getState() != null) return;
+                contactManager.open($(e.currentTarget).find("span"), true);
 
                 var loadLeadData = $.proxy(this.loadLeadData, this);
                 var callback = function () {

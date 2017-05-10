@@ -349,6 +349,8 @@
             this.loadContactTags($("#myLeads .table-header").find("#contactTags > input"));
         },
         editContact: function (e) {
+            if (contactManager.getState() != null) return;
+            contactManager.open($(e.currentTarget), false);
             var nRow = $(e.currentTarget).closest("tr")[0];
             var lead = $("#myLeads table").DataTable().row(nRow).data();
             var callback = function (formData, response) {

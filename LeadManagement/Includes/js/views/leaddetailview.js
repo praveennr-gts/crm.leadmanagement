@@ -449,7 +449,10 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
 
             },
 
-            editLeadContact: function () {
+            editLeadContact: function (e) {
+                if (contactManager.getState() != null) return;
+                contactManager.open($(e.currentTarget).find("span"), true);
+                
                 var loadLeadData = $.proxy(this.loadLeadData, this);
                 var callback = function () {
                     $("#extraInfo").hide();
@@ -458,7 +461,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                 var adminMode = (api.getUserType() == "Broker");
                 api.getTags(function (tags) {
                     contactManager.showEditLeadEditor({ idlead: api.getViewCache("leadContext").IdLead, adminMode: adminMode, enableGTS: config.enableGTS }, callback);
-                })
+                });
                 
             },
 

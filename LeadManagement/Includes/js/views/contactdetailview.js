@@ -207,6 +207,8 @@
             });
         },
         editContact: function (e) {
+            if (contactManager.getState() != null) return;
+            contactManager.open($(e.currentTarget).find("span"), true);
             var callback = $.proxy(this.loadContactData, this);
             api.getTags(function (tags) {               
                 contactManager.showEditContactEditor({ enableGTS: config.enableGTS, idContact: api.getViewCache("idContact") }, callback);

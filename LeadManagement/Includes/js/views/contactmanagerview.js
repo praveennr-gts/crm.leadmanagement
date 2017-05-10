@@ -921,11 +921,13 @@
         addContact: function () {
             var callback = function () {
                 $("#myContacts table").DataTable().ajax.reload();
-            };
+            };            
             contactManager.showAddContactEditor({ idParentContact: 0, enableGTS: config.enableGTS }, callback);
 
         },
         editContact: function (e) {
+            if (contactManager.getState() != null) return;
+            contactManager.open($(e.currentTarget), true);            
             var populateTags = $.proxy(this.populateTags, this);
 
             var callback = function (formData, response) {

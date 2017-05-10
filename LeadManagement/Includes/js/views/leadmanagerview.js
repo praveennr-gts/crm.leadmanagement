@@ -1358,6 +1358,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 contactManager.showAddContactEditor({ "idParentContact": 0, "LeadMode": true, "adminMode": api.getUserType() == "Broker", "enableGTS": config.enableGTS }, callback);
             },
             editContact: function (e) {
+                if (contactManager.getState() != null) return;
+                contactManager.open($(e.currentTarget), true);
+
                 var nRow = $(e.currentTarget).closest("tr")[0];
                 var lead = $("#myLeads table").DataTable().row(nRow).data();
                 var callback = function (formData, response) {

@@ -1,10 +1,19 @@
 ﻿define(["mustache", "uimanager", "api", "config"], function (Mustache, UIManager, api, config) {
     var contactManager = {};
-    var templatesLoaded = false;
+    var templatesLoaded = false;    
    
     var enableAgentContactGroup = (api.getUserType() == "Broker" || config.enableAgentContactGroup);
+    var _modalstate = null;
+
+    contactManager.open = function (target, addSpinner) { 
+        _modalstate = target;
+        if (addSpinner)
+            target.append($("<span id='spinner'/>").append("<i class='icon-spinner icon-spin'></i>"));
+    }
+    contactManager.getState = function () { return _modalstate; }
     
-    contactManager.showAddContactEditor = function (modalOptions, callback) {
+    contactManager.showAddContactEditor = function (modalOptions, callback) {        
+       
         loadExtraInfoTemplates();
         
         var leadMode = modalOptions["LeadMode"] || false;
@@ -90,7 +99,7 @@
     };
 
 
-    contactManager.showEditLeadEditor = function (options, callback) {
+    contactManager.showEditLeadEditor = function (options, callback) {      
         var idLead = options["idlead"];
         var adminMode = options["adminMode"];
         var enableGTS = options["enableGTS"];
@@ -273,7 +282,8 @@
     }
 
     function modalLoad(modalOptions, modalCallback, extraInfo) {
-
+        
+        
         var showTags = "";
         var locationTag = "";
         var tag = modalOptions["Tag"];
@@ -511,8 +521,10 @@
             //if (modalOptions.IdEmailPreference == -1) modal.find(".unsubscribed").show();
             //else modal.find(".unsubscribed").hide();
 
-            modal.modal("show");
+            modal.modal("show");            
             modal.find(".tagsinput input").attr("disabled", true);
+            $("#spinner").remove();
+            _modalstate = null;
 
         });
 
