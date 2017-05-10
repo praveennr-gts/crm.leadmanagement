@@ -1,0 +1,92 @@
+﻿<div class="modal fade" data-title="{{title}}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h6 class="modal-title">{{title}}</h6>
+            </div>
+
+            <div class="modal-body">
+                <form id="projectDetails" class="fill-up">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Project Title:</label>
+                                <input type="text" name="Title" />
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Created By:</label>
+                                <select class="uniform" name="CreatedBy" id="CreatedBy">
+                                    {{#createdBy}}
+                                        <option value="{{IdAppUser}}">{{FirstName}} {{LastName}}</option>
+                                    {{/createdBy}}
+                                </select>     
+                            </div>
+                        </div>
+                    </div>      
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                <label >Project Description:</label>
+                                <textarea id="Description" name="Description"></textarea>
+                            </div>
+                        </div>
+                    </div>             
+                   
+                    <!--listing and new listing section-->
+                    <div class="row current-listing">
+                        <div class="col-lg-12">
+                            <label>Listing:</label>
+                            <div class="row">
+                                <div class="col-lg-9">
+                                    <div class="form-group">
+                                        <input type="hidden" name="IdListing" />
+                                        <input type="text" class="autocomplete-listing address" value="" name="address" allowdefault="false" placeholder="Type at least 3 letters to lookup address" /><span id="loader" />
+                                        <div id="suggestBox"></div>
+                                        <div id="empty-message"></div>
+                                    </div>
+                                </div>                              
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row search-listing">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                            </div>
+                        </div>
+                    </div>                     
+                    <div class="divider"><span></span></div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Assignee:</label>
+                                <select class="uniform" name="Assignee">
+                                    <option value="-10">[Auto Assign]</option>
+                                    {{#assignee}}
+                                        <option value="{{IdAppUser}}">{{FirstName}} {{LastName}}</option>
+                                    {{/assignee}}
+                                </select>                                
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Due Date:</label>
+                                <input type="text" name="DueDate" class="form_datetime"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="divider"><span></span></div>
+                    {{#IdParentTask}}     
+                        <input type="hidden" name="IdParentTask" value = "{{IdParentTask}}" />
+                    {{/IdParentTask}}              
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" data-dismiss="modal">Cancel</button>
+                <button class="btn btn-blue btn-submit">{{title}}</button>
+            </div>
+        </div>
+    </div>
+</div>
