@@ -109,7 +109,7 @@ var template = {
       'lineHeight': 18
     },{
       'id': 4,
-      'text': "www.deckerbullocksir.com",
+      'text': "www.goldengatesir.com",
        'type': "single-row"
     }, {
       'id': 5,

@@ -79,7 +79,7 @@
                       <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
                         <tr>
                           {{#text0}}
-                          <td valign="bottom" width="70%" style="font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
+                          <td valign="bottom" width="70%" style="font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; line-height: 22pt;">
                             <div class="js-text-container text-container">
                               <div class="js-text-filtered" data-id="{{id}}" style="color: #002B5E; margin: 10px 0 0 0; text-align: left;">
                                 {{{text}}}
@@ -88,7 +88,7 @@
                           </td>
                           {{/text0}}
                           {{#text1}}
-                          <td valign="bottom" width="30%" style="font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
+                          <td valign="bottom" width="30%" style="font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; line-height: 22pt;">
                             <div class="js-text-container text-container">
                               <div class="js-text-filtered" data-id="{{id}}" style="color: #002B5E; margin: 10px 0 0 0; text-align: right;">
                                 {{{text}}}
@@ -143,9 +143,9 @@
                                           <div style="word-break: break-word; color:#002B5E; font-size: 8.5pt; line-height: 9pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
                                         </td>
                                         {{#image}}
-                                            <td align="right" class="photo" valign="bottom" width="130" style="padding-left:10px">
-                                              <img src="{{image}}" width="120">
-                                            </td>
+                                        <td align="right" class="photo" valign="bottom" width="130" style="padding-left:10px">
+                                          <img src="{{image}}" width="120">
+                                        </td>
                                         {{/image}}
                                       </tr>
                                     </table>

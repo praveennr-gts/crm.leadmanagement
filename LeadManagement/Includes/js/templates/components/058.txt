@@ -26,18 +26,7 @@
                               <td width="330" valign="top">
                                 <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                   {{{content3}}}
-                                  <tr height="268">
-                                    <td valign="bottom" width="100%">
-                                      <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                        <tr>
-                                          <td valign="top" style="font-family:FreigTexProBook; font-weight:lighter; color: #796F6E; font-size: 18px; text-align:left; word-spacing: 0; font-style: italic; padding: 0px 0px 10px 0;">
-                                            Meet Your Warburg Representative:
-                                          </td>
-                                        </tr>
-                                        {{{content4}}}
-                                      </table>
-                                    </td>
-                                  </tr>
+                                  {{{content4}}}            
                                 </table>
                               </td>
                               <td width="50" valign="top" style="font-family:FreigSanMed; font-size:8px; color:#796F6E; position: relative;">
@@ -164,7 +153,7 @@
 
 <script type="text/mustache-template" id="textlayout1" class="js-template-remove">
   <tr class="js-text">
-    <td height="310" valign="top">
+    <td height="280" valign="top">
       <table width="100%" border="0" cellspacing="0" cellpadding="0">
         {{#text2}}
         <tr>
@@ -173,7 +162,7 @@
               <tr>
                 <td valign="top" width="100%" style="padding:0px 0 10px; font-family:FreigTexProBook; font-weight: lighter; color: #796F6E; font-size: 18px; text-align:left; word-spacing: 0;">
                   <div class="js-text-container text-container">
-                    <div class="js-text-filtered" data-id="{{id}}" style="height:300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" type="{{type}}">
+                    <div class="js-text-filtered" data-id="{{id}}" style="height:270px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" type="{{type}}">
                       {{{text}}}
                     </div>
                   </div>
@@ -189,87 +178,108 @@
 </script>
 
 <script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
-  <tr class="js-agent">
-    {{#Agent1}}
+  <tr class="js-agent" height="278">
     <td valign="bottom" width="100%">
-      <table border="0" cellspacing="0" cellspacing="0" width="100%" style="font-family:FreigTexProBook;">
+      <table border="0" cellpadding="0" cellpadding="0" width="100%">
         <tr>
-          {{#AgentPhoto}}
-          <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:10px;">
-            <div width="{{imageWidth}}" height="{{imageHeight}}" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+          <td valign="top" style="font-family:FreigTexProBook; font-weight:lighter; color: #796F6E; font-size: 18px; text-align:left; word-spacing: 0; font-style: italic; padding: 0px 0px 10px 0;">
+            Meet Your Warburg Representative:
           </td>
-          {{/AgentPhoto}}
-          {{^AgentPhoto}}
-          <td align="left" valign="top" height="{{imageHeight}}" style="padding-right:0px;">
-            
+        </tr>
+        <tr>
+          {{#Agent1}}
+          <td valign="top" width="100%">
+            <table border="0" cellspacing="0" cellspacing="0" width="100%" style="font-family:FreigTexProBook;">
+              <tr>
+                {{#AgentPhoto}}
+                <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:10px;">
+                  <div width="{{imageWidth}}" height="{{imageHeight}}" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+                </td>
+                {{/AgentPhoto}}
+                {{^AgentPhoto}}
+                <td align="left" valign="top" height="{{imageHeight}}" style="padding-right:0px;">                  
+                </td>
+                {{/AgentPhoto}}
+                <td align="left" valign="bottom" width="auto" style="padding-left:0px">
+                  <div style="word-break: break-word; color: #e35857; font-size: 21px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                  {{#AgentTitle}}
+                  <div style="word-break: break-word; color: #796F6E; font-size: 14px; /*line-height: 14px; */font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                  {{/AgentTitle}}
+                  <div style="word-break: break-word; color: #796F6E; font-size: 14px;/*line-height: 16px;*/font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                  <div style="word-break: break-word; color: #e35857; font-size: 14px;/*line-height: 16px;*/font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
+                </td>
+              </tr>
+            </table>
           </td>
-          {{/AgentPhoto}}
-          <td align="left" valign="bottom" width="auto" style="padding-left:0px">
-            <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 24px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
-            {{#AgentTitle}}
-            <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
-            {{/AgentTitle}}
-            <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
-            <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
-          </td>
+          {{/Agent1}} 
         </tr>
       </table>
     </td>
-    {{/Agent1}} 
   </tr>
 </script>
 
 <script type="text/mustache-template" id="agentlayout2" class="js-template-remove">
-  <tr class="js-agent">
+  <tr class="js-agent" height="278">
     <td valign="bottom" width="100%">
-      <table border="0" cellspacing="0" cellspacing="0" width="100%">
+      <table border="0" cellspacing="0" cellpadding="0" width="100%">
         <tr>
-          {{#Agent1}}
-          <td valign="top" width="50%">
-              <table border="0" cellspacing="0" cellspacing="0" width="100%">
-                  <tr>
-                      {{#AgentPhoto}}
-                      <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:15px;">
-                        <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
-                      </td>
-                      {{/AgentPhoto}}
-                  </tr>
-                  <tr>
-                    <td align="left" valign="top" width="auto" style="padding:0;">
-                      <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 24px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
-                      {{#AgentTitle}}
-                      <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 13px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
-                      {{/AgentTitle}}
-                      <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
-                      <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
-                    </td>
-                  </tr>
-              </table>
+          <td valign="top" style="font-family:FreigTexProBook; font-weight:lighter; color: #796F6E; font-size: 18px; text-align:left; word-spacing: 0; font-style: italic; padding: 0px 0px 10px 0;">
+            Meet Your Warburg Representative:
           </td>
-          {{/Agent1}} 
-          {{#Agent2}}
-          <td valign="top" width="50%">
-              <table border="0" cellspacing="0" cellspacing="0" width="100%">
-                  <tr>
-                      {{#AgentPhoto}}
-                      <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:15px;">
-                        <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
-                      </td>
-                      {{/AgentPhoto}}
-                  </tr>
-                  <tr>
-                    <td align="left" valign="top" width="auto" style="padding:0;">
-                      <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 24px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
-                      {{#AgentTitle}}
-                      <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 13px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
-                      {{/AgentTitle}}
-                      <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
-                      <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
-                    </td>
-                  </tr>
-              </table>
+        </tr>
+        <tr>
+          <td width="100%">
+            <table border="0" cellspacing="0" cellpadding="0" width="100%">
+              <tr>
+                {{#Agent1}}
+                <td valign="top" width="50%">
+                    <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                        <tr>
+                            {{#AgentPhoto}}
+                            <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:15px;">
+                              <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+                            </td>
+                            {{/AgentPhoto}}
+                        </tr>
+                        <tr>
+                          <td align="left" valign="bottom" width="auto" style="padding-left:0px">
+                            <div style="word-break: break-word; color: #e35857; font-size: 21px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                            {{#AgentTitle}}
+                            <div style="word-break: break-word; color: #796F6E; font-size: 14px; /*line-height: 14px; */font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                            {{/AgentTitle}}
+                            <div style="word-break: break-word; color: #796F6E; font-size: 14px;/*line-height: 16px;*/font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                            <div style="word-break: break-word; color: #e35857; font-size: 14px;/*line-height: 16px;*/font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
+                          </td>
+                        </tr>
+                    </table>
+                </td>
+                {{/Agent1}} 
+                {{#Agent2}}
+                <td valign="top" width="50%">
+                    <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                        <tr>
+                            {{#AgentPhoto}}
+                            <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:15px;">
+                              <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+                            </td>
+                            {{/AgentPhoto}}
+                        </tr>
+                        <tr>
+                          <td align="left" valign="bottom" width="auto" style="padding-left:0px">
+                            <div style="word-break: break-word; color: #e35857; font-size: 21px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                            {{#AgentTitle}}
+                            <div style="word-break: break-word; color: #796F6E; font-size: 14px; /*line-height: 14px; */font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                            {{/AgentTitle}}
+                            <div style="word-break: break-word; color: #796F6E; font-size: 14px;/*line-height: 16px;*/font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                            <div style="word-break: break-word; color: #e35857; font-size: 14px;/*line-height: 16px;*/font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
+                          </td>
+                        </tr>
+                    </table>
+                </td>
+                {{/Agent2}} 
+              </tr>
+            </table>
           </td>
-          {{/Agent2}} 
         </tr>
       </table>
     </td>
@@ -279,77 +289,88 @@
 <script type="text/mustache-template" id="agentlayout3" class="js-template-remove">
   <tr class="js-agent">
     <td valign="bottom" width="100%">
-      <table border="0" cellspacing="0" cellspacing="0" width="100%">
+      <table border="0" cellspacing="0" cellpadding="0" width="100%">
         <tr>
-          {{#Agent1}}
-          <td valign="top" width="33%">
-              <table border="0" cellspacing="0" cellspacing="0" width="100%">
-                  <tr>
-                      {{#AgentPhoto}}
-                      <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:10px;">
-                        <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
-                      </td>
-                      {{/AgentPhoto}}
-                  </tr>
-                  <tr>
-                      <td align="left" valign="top" width="auto" style="padding:0;">
-                        <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 21px; font-family: FreigTexProBook; height:40px;">{{{AgentName}}}</div>
-                        {{#AgentTitle}}
-                        <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 13px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
-                        {{/AgentTitle}}
-                        <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
-                        <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 13px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
-                      </td>
-                  </tr>
-              </table>
+          <td valign="top" style="font-family:FreigTexProBook; font-weight:lighter; color: #796F6E; font-size: 18px; text-align:left; word-spacing: 0; font-style: italic; padding: 0px 0px 10px 0;">
+            Meet Your Warburg Representative:
           </td>
-          {{/Agent1}} 
-          {{#Agent2}}
-          <td valign="top" width="33%">
-              <table border="0" cellspacing="0" cellspacing="0" width="100%">
-                  <tr>
-                      {{#AgentPhoto}}
-                      <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:10px;">
-                        <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
-                      </td>
-                      {{/AgentPhoto}}
-                  </tr>
-                  <tr>
-                      <td align="left" valign="top" width="auto" style="padding:0;">
-                        <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 21px; font-family: FreigTexProBook; height:40px;">{{{AgentName}}}</div>
-                      {{#AgentTitle}}
-                      <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 13px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
-                      {{/AgentTitle}}
-                      <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
-                      <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 13px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
-                      </td>
-                  </tr>
-              </table>
+        </tr>
+        <tr>
+          <td width="100%">
+            <table border="0" cellspacing="0" cellpadding="0" width="100%">
+              <tr>
+                {{#Agent1}}
+                <td valign="top" width="33%">
+                    <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                        <tr>
+                            {{#AgentPhoto}}
+                            <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:10px;">
+                              <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+                            </td>
+                            {{/AgentPhoto}}
+                        </tr>
+                        <tr>
+                            <td align="left" valign="bottom" width="auto" style="padding-left:0px;line-height:15px;">
+                              <div style="word-break: break-word; color: #e35857; font-size: 21px;font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                              {{#AgentTitle}}
+                              <div style="word-break: break-word; color: #796F6E; font-size: 14px; /*line-height: 14px; */font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;position: relative;top: 6px;">{{{AgentTitle}}}</div>
+                              {{/AgentTitle}}
+                              <div style="word-break: break-word; color: #796F6E; font-size: 14px;/*line-height: 16px;*/font-family: FreigSanMedSC, 'sans-serif';position: relative;top: 6px;">{{{AgentPhonePrimary}}}</div>
+                              <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 16px;font-family: FreigSanMedSC, 'sans-serif';position: relative;top: 6px;">{{{AgentEmail}}}</div>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                {{/Agent1}} 
+                {{#Agent2}}
+                <td valign="top" width="33%">
+                    <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                        <tr>
+                            {{#AgentPhoto}}
+                            <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:10px;">
+                              <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+                            </td>
+                            {{/AgentPhoto}}
+                        </tr>
+                        <tr>
+                            <td align="left" valign="bottom" width="auto" style="padding-left:0px;line-height:15px;">
+                              <div style="word-break: break-word; color: #e35857; font-size: 21px;font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                              {{#AgentTitle}}
+                              <div style="word-break: break-word; color: #796F6E; font-size: 14px; /*line-height: 14px; */font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;position: relative;top: 6px;">{{{AgentTitle}}}</div>
+                              {{/AgentTitle}}
+                              <div style="word-break: break-word; color: #796F6E; font-size: 14px;/*line-height: 16px;*/font-family: FreigSanMedSC, 'sans-serif';position: relative;top: 6px;">{{{AgentPhonePrimary}}}</div>
+                              <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 16px;font-family: FreigSanMedSC, 'sans-serif';position: relative;top: 6px;">{{{AgentEmail}}}</div>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                {{/Agent2}}
+                {{#Agent3}}
+                <td valign="top" width="33%">
+                    <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                        <tr>
+                            {{#AgentPhoto}}
+                            <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:10px;">
+                              <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
+                            </td>
+                            {{/AgentPhoto}}
+                        </tr>
+                        <tr>
+                             <td align="left" valign="bottom" width="auto" style="padding-left:0px;line-height:15px;">
+                              <div style="word-break: break-word; color: #e35857; font-size: 21px;font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                              {{#AgentTitle}}
+                              <div style="word-break: break-word; color: #796F6E; font-size: 14px; /*line-height: 14px; */font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;position: relative;top: 6px;">{{{AgentTitle}}}</div>
+                              {{/AgentTitle}}
+                              <div style="word-break: break-word; color: #796F6E; font-size: 14px;/*line-height: 16px;*/font-family: FreigSanMedSC, 'sans-serif';position: relative;top: 6px;">{{{AgentPhonePrimary}}}</div>
+                              <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 16px;font-family: FreigSanMedSC, 'sans-serif';position: relative;top: 6px;">{{{AgentEmail}}}</div>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                {{/Agent3}} 
+              </tr>
+            </table>
           </td>
-          {{/Agent2}}
-          {{#Agent3}}
-          <td valign="top" width="33%">
-              <table border="0" cellspacing="0" cellspacing="0" width="100%">
-                  <tr>
-                      {{#AgentPhoto}}
-                      <td align="left" valign="top" width="{{imageWidth}}" height="{{imageHeight}}" style="padding-right:10px;">
-                        <div width="{{imageWidth}}px" height="{{imageHeight}}px" style="background-image: url({{{AgentPhoto}}}); height: {{imageHeight}}px; width: {{imageWidth}}px; background-size: {{imageWidth}}px {{imageHeight}}px;"></div>
-                      </td>
-                      {{/AgentPhoto}}
-                  </tr>
-                  <tr>
-                      <td align="left" valign="top" width="auto" style="padding:0;">
-                        <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 21px; font-family: FreigTexProBook; height:40px;">{{{AgentName}}}</div>
-                      {{#AgentTitle}}
-                      <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 13px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
-                      {{/AgentTitle}}
-                      <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
-                      <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 13px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
-                        </td>
-                  </tr>
-              </table>
-          </td>
-          {{/Agent3}} 
         </tr>
       </table>
     </td>
@@ -359,58 +380,75 @@
 <script type="text/mustache-template" id="agentlayout4" class="js-template-remove">
   <tr class="js-agent">
     <td valign="bottom" width="100%">
-      <table border="0" cellspacing="0" cellspacing="0" width="100%">
-        {{#Agent1}}
+      <table border="0" cellspacing="0" cellpadding="0" width="100%">
         <tr>
-          <td valign="top" width="50%" style="padding-bottom: 10px;">
-              <table border="0" cellspacing="0" cellspacing="0" width="100%">
-                  <tr>
-                      <td align="left" valign="top" width="auto" style="padding:0px 0 0 0;">
-                        <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
-                        {{#AgentTitle}}
-                        <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
-                        {{/AgentTitle}}
-                        <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
-                        <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
-                      </td>
-                  </tr>
-              </table>
+          <td valign="top" style="font-family:FreigTexProBook; font-weight:lighter; color: #796F6E; font-size: 18px; text-align:left; word-spacing: 0; font-style: italic; padding: 0px 0px 10px 0;">
+            Meet Your Warburg Representative:
           </td>
         </tr>
-        {{/Agent1}} 
         <tr>
-          {{#Agent2}}
-          <td valign="top" width="50%">
-              <table border="0" cellspacing="0" cellspacing="0" width="100%">
-                  <tr>
-                      <td align="left" valign="top" width="auto" style="padding:0px 0 0 0;">
-                        <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
-                        {{#AgentTitle}}
-                        <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
-                        {{/AgentTitle}}
-                        <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
-                        <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
+          <td width="100%">
+            <table border="0" cellspacing="0" cellpadding="0" width="100%">
+              {{#Agent1}}
+              <tr>
+                <td valign="top" width="100%" style="padding-bottom: 10px;">
+                    <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                        <tr>
+                            <td align="left" valign="top" width="auto" style="padding:0px 0 0 0;">
+                              <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                              {{#AgentTitle}}
+                              <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                              {{/AgentTitle}}
+                              <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                              <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+              </tr>
+              {{/Agent1}} 
+              <tr>
+                <td width="100%">
+                  <table border="0" cellspacing="0" cellpadding="0" width="100%">
+                    <tr>
+                      {{#Agent2}}
+                      <td valign="top" width="50%">
+                          <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                              <tr>
+                                  <td align="left" valign="top" width="auto" style="padding:0px 0 0 0;">
+                                    <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                                    {{#AgentTitle}}
+                                    <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                                    {{/AgentTitle}}
+                                    <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                                    <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
+                                  </td>
+                              </tr>
+                          </table>
                       </td>
-                  </tr>
-              </table>
-          </td>
-          {{/Agent2}}
-          {{#Agent3}}
-          <td valign="top" width="50%">
-              <table border="0" cellspacing="0" cellspacing="0" width="100%">
-                  <tr>
-                      <td align="left" valign="top" width="auto" style="padding:0px 0 0 0;">
-                        <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
-                          {{#AgentTitle}}
-                          <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
-                          {{/AgentTitle}}
-                          <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
-                          <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
+                      {{/Agent2}}
+                      {{#Agent3}}
+                      <td valign="top" width="50%">
+                          <table border="0" cellspacing="0" cellspacing="0" width="100%">
+                              <tr>
+                                  <td align="left" valign="top" width="auto" style="padding:0px 0 0 0;">
+                                    <div style="word-break: break-word; color: #e35857; font-size: 21px; line-height: 33px; font-family: FreigTexProBook;">{{{AgentName}}}</div>
+                                      {{#AgentTitle}}
+                                      <div style="word-break: break-word; color: #796F6E; font-size: 13px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif'; text-transform: uppercase;">{{{AgentTitle}}}</div>
+                                      {{/AgentTitle}}
+                                      <div style="word-break: break-word; color: #796F6E; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentPhonePrimary}}}</div>
+                                      <div style="word-break: break-word; color: #e35857; font-size: 14px;line-height: 18px;font-family: FreigSanMedSC, 'sans-serif';">{{{AgentEmail}}}</div>
+                                  </td>
+                              </tr>
+                          </table>
                       </td>
-                  </tr>
-              </table>
+                      {{/Agent3}}
+                    </tr>
+                  </table>
+                </td> 
+              </tr>
+            </table>
           </td>
-          {{/Agent3}} 
         </tr>
       </table>
     </td>

@@ -83,7 +83,7 @@ var template = {
       'Agent2': A2,
       'Agent3': A3
     }; 
-    console.log(A1,A2,A3)
+    
     me.textEditorCollection = [{
       'id': 0,
       'text': me.listingData.AddrDisplay,
@@ -152,7 +152,7 @@ var template = {
         var images = me.renderImage(size);
         var options = {
           IMAGE: {  height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
-          small: { 'images': [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '0px 0px 8px 15px', containerwidth: size[3]+15 },
+          small: { 'images': [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '0px 0px 7px 15px', containerwidth: size[3]+15 },
                               {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '7px 0px 0 15px',containerwidth: size[3]+15}]
                   }
         };

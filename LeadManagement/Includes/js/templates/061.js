@@ -50,7 +50,8 @@ var template = {
   "config": { //each section is inserted inside the base html at a specific position
     "pageoneimageone":'content1',
     "pagetwoimageone":'content2',
-    "image":          'content2'
+    "image":          'content2',
+    "pageagentone":'content3'
   },
   //-------------render--------------
   render : function (me) {
@@ -64,6 +65,7 @@ var template = {
     me.currentTemplateParams = {
       'LogoURL': me.new_companyLogo(AD, me.template.logocolor), 
       'Listing': me.listingData,
+      'agentData': me.agentData,
       'DefaultAgent': AD,
       'Agent1': A1,
       'Agent2': A2
@@ -87,7 +89,12 @@ var template = {
         'id': 3,
         'text': me.listingData.websiteURL,
         'type': "single-row",
-        'height': 40
+        'height': 47
+      },{
+        'id': 4,
+        'text': me.agentData.AgentEmail,
+        'type': "single-row",
+        'height': 47
       }
     ];
 
@@ -221,12 +228,12 @@ var template = {
         'name' : agent.AgentName, 
         'phone': "m: "+agent.AgentPhonePrimary.replace(/\+1/g,""), 
         'phoneOffice': agent.AgentPhoneOffice.replace(/\+1/g,""), 
-        'AdvertiserName':agent.AdvertiserName,
+        'AdvertiserName':"Golden Gate Sotheby's International Realty",
         'address':agent.AgentAddressHTML.replace(/<br\s*\/?>/gi,'\n'),
         'title': agent.AgentTitle, 
         'email': "e: "+agent.AgentEmail, 
         'websiteURL': "w: "+agent.AgentUrl,
-        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || showImage == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true),
+        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || showImage == false) ? false : agent.AgentPhoto,
         'width': containerWidth
       }
     };

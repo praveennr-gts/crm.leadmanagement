@@ -73,14 +73,13 @@ var template = {
       'id': 0,
       'height':'25px',
       'text': "SUCCESS STORY ",
-      'type': "single-row",
-      'mandatory': true
+      'type': "single-row"
     },{
       'id': 1,
       'height':'55px',
-      'text': "No 150",
+      'width': 800,
+      'text' : me.listingData.Address,
       'type': "single-row",
-      'mandatory': true
     },{
       'id': 2,
       'text': me.textRemoveHTMLTags(me.listingData.CommentsLong, "property-description"),
@@ -92,16 +91,14 @@ var template = {
     },{
       'id': 4,
       'text': "After our initial marketing campaign we were able to attract multiple offers from both foreign and domestic buyers. The sellers ultimately went with a cash offer just 1% off the asking price and a 30 day closing. ",
-      'type': "property-description",
-      'mandatory': true
+      'type': "property-description"
      },{
       'id': 5,
       'height':'50px',
       'width':795,
       'text': me.buildString([me.listingData.Address]),
       'type': "single-row",
-      'color':"#A5A6A9",
-      'mandatory': true
+      'color':"#A5A6A9"
      }];
     //load each section
     me.template.changeHeaderLayout("0", me, true); 
@@ -247,7 +244,7 @@ var template = {
         'AgentName' : agent.AgentName, 
         'AgentPhonePrimary': agent.AgentPhonePrimary, 
         'AgentPhoneMobile': agent.AgentPhoneMobile, 
-        'AgentPhoneOffice': agent.AgentPhoneOffice, 
+        'AgentPhoneOffice': "212-612-9609", 
         'AgentTitle': agent.AgentTitle, 
         'AgentEmail': agent.AgentEmail, 
         'websiteURL': me.listingData.SeoURL, 

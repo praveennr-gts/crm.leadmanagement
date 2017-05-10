@@ -17,24 +17,14 @@
                   <table border="0" cellpadding="0" cellspacing="0" width="100%">
                     <tr class="js-image-section">
                       <td align="center" style="padding-top:30px; padding-bottom: 60px;">
-                        <img src="https://xcelerate-us.s3.amazonaws.com/logos/dark/sircorp.png" width="150">
+                        <img src="{{TemplateHeaderLogoDark}}" width="200">
                       </td>
                     </tr>
                   </table>
                 </div>
               </td>
             </tr>
-            <!-- <tr>
-              <td align="center">
-                <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                  <tr>
-                    <td align="center" style="padding:15px 0px;">
-                    </td>
-                  </tr>
-                </table>
-              </td>
-            </tr> -->
-
+            
             <tr class="js-drop-item" draggable="true">
               <td align="center">
                 <div class="js-editable-section editable-section" type="image">
@@ -78,17 +68,7 @@
                 </div>
               </td>
             </tr>
-            <!-- <tr>
-              <td align="center">
-                <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                  <tr>
-                    <td align="center" style="padding:40px 0px;">
-                    </td>
-                  </tr>
-                </table>
-              </td>
-            </tr> -->
-
+            
             <tr>
               <td style="padding-top: 90px">
                 <table border="0" cellspacing="0" cellspacing="0" width="100%">

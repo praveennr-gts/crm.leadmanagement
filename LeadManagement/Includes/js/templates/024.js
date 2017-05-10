@@ -22,6 +22,7 @@ var template = {
   "menu": {
       "header":{
         "active":true,
+        "availableOnPage": 3,
         "layout":{
           "options":[
             {"id":0, "active":true , "name":"gray logo"},
@@ -33,6 +34,7 @@ var template = {
       "text":false,
       "agent": {
         "active":false,
+        "availableOnPage": 2,
         "layout":{
           "options":[
             {"id":0, "active":true , "name":"1 agent"},
@@ -138,12 +140,12 @@ var template = {
       'mandatory': true
      },{
       'id': 8,
-      'width': 948,
+      'width': 865,
       'text': me.buildString([me.listingData.Neighborhood,me.listingData.AddrCity, me.listingData.AddrStateAbbr]),
       'type': "single-row"
      }, {
       'id': 9,
-      'width': 948,
+      'width': 856,
       'text': me.listingData.Address,
       'type': "single-row"
     },{
@@ -349,19 +351,20 @@ var template = {
     }
     // console.log(me.agentScheme);
   },
-  agentOptions: function(me, A1, A2, A3, image){
-    var imageWidth = 100,
-        imageHeight = 130;
+  agentOptions: function(me, A1, A2, A3, image, imageWidth, imageHeight){
+    // var imageWidth = 100,
+    //     imageHeight = 130;
 
     modifier = function(a){
       return (a == false) ? false : {
-            'AgentName': a.AgentName,
-            'AgentTitle': a.AgentTitle,
-            'AgentEmail': a.AgentEmail,
-            'AgentPhonePrimary': a.AgentPhonePrimary.replace(/\+1/g,""),
-            'AgentPhoto': image ? me.generateImage(imageWidth, imageHeight, a.AgentPhoto, true) : false,
-            'imageWidth': imageWidth,
-            'imageHeight': imageHeight
+        'AgentName': a.AgentName,
+        'AgentTitle': a.AgentTitle,
+        'AgentEmail': a.AgentEmail,
+        'AgentPhonePrimary': a.AgentPhonePrimary.replace(/\+1/g,""),        
+        'AgentPhoneMobile': a.AgentPhoneMobile.replace(/\+1/g,""),
+        'AgentPhoto': image ? me.generateImage(imageWidth, imageHeight, a.AgentPhoto, true) : false,
+        'imageWidth': imageWidth,
+        'imageHeight': imageHeight
       }
     };
     return { 'Agent1': modifier(A1), 'Agent2': modifier(A2), 'Agent3': modifier(A3)  }
@@ -374,8 +377,9 @@ var template = {
     A3   = conditions[4] ? p.Agent3 : false;
     img  = conditions[2] ? true : false;
     name = conditions[3] ? "#agentlayout1" : conditions[4] ? "#agentlayout3" : "#agentlayout2"; //layout1 for single agent (image on the left and text on the right); layout2 - two agents (image on top and text below)
-    
-    options = me.template.agentOptions(me, A1, A2, A3, img);      //generated JSON for the mustache template
+    imageWidth = conditions[3] ? 280 : conditions[4] ? 150 : 291;
+    imageHeight = conditions[3] ? 280 : conditions[4] ? 150 : 180;
+    options = me.template.agentOptions(me, A1, A2, A3, img, imageWidth, imageHeight);      //generated JSON for the mustache template
     me.renderSection(section, name, options, "agent");        //generate the HTML
     me.agentScheme[schemeNumber] = parseInt(layout);          //update scheme
     me.template.updateAgentMenu(me);                          //update UI
@@ -442,18 +446,19 @@ var template = {
           };
         });
         $(".js-edit-box").remove();
+        
         for ( i=0; i < x.length; i++) {
           color =  (i % 2 === 0)  ? '#796F6E' : '#958A88';
-          //if(y[i].toLowerCase().trim() == "amenities") 
+           //if(y[i].toLowerCase().trim() == "amenities") 
             x[i] = x[i].split(";").join(";<br>");
           
-          content += (x[i] != '' && x[i] != null) ? '<tr align="left" bgcolor="'+color+'"><td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">'+y[i]+'</td><td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;">'+ x[i] +'</td></tr>' : '';
+          content += (x[i] != '' && x[i] != null) ? '<tr align="left" bgcolor="'+color+'"><td height="20" width="130" align="left"><div style="padding:12px 15px; overflow: hidden;">'+y[i]+'</div></td><td height="20" width="130" align="left" style="border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 18px;"><div style="padding:12px 15px; overflow: hidden;">'+ x[i]+'</div></td></tr>' : '';
         };
         $(".js-property-details tbody").empty().html(content);
     });
 
     $('.js-add-info').on('click', function () {
-      if ($(".js-editing-textarea input").length < 10){
+      if ($(".js-editing-textarea input").length < 6){
         $(".js-info-overlay").show();
       }
     });

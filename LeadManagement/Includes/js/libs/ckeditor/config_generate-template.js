@@ -91,5 +91,6 @@ CKEDITOR.editorConfig = function(config) {
         'Tahoma/Tahoma, Verdana, Segoe, sans-serif;' +
         'Times New Roman/Times New Roman, Times, Baskerville, Georgia, serif;' +
         'Trebuchet MS/Trebuchet MS, Lucida Grande, Lucida Sans Unicode, Lucida Sans, Tahoma, sans-serif;' +
-        'Verdana/Verdana, Geneva, sans-serif;'+'FreigTexProBook;';
+        'Verdana/Verdana, Geneva, sans-serif;'+'FreigTexProBook;'+
+        'Open Sans/Open Sans, HelveticaNeue, Helvetica, Arial;';
 };

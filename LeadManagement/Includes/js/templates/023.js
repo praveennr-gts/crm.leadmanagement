@@ -552,6 +552,7 @@ var template = {
             'AgentTitle': a.AgentTitle,
             'AgentEmail': a.AgentEmail,
             'AgentPhonePrimary': a.AgentPhonePrimary.replace(/\+1/g,""),
+            'AgentPhoneMobile': a.AgentPhoneMobile.replace(/\+1/g,""),
             'AgentPhoto': image ? me.generateImage(imageWidth, imageHeight, a.AgentPhoto, false) : false,
             'imageWidth': imageWidth,
             'imageHeight': imageHeight

@@ -22,25 +22,41 @@
                                        <table width="100%" cellspacing="0" cellpadding="0" border="0" style="padding:20px 0 20px;">
                                           <tr>
                                              <td valign="top" width="320" style="padding-right:10px;font-family:{{{font}}};text-align:left;">
-                                                <div>
-                                                   <img border="0" width="180" height="90" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/60.jpg">
-                                                </div>
-                                                <div style="word-break: break-word; font-size:52px; padding-top:40px;padding-left:10px; color: #79706E;  font-family:{{{font}}};">
-                                                    My New Home
-                                                </div>
+                                               <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                                  <tr>
+                                                   <td valign="top"> 
+                                                      <div>
+                                                         <img border="0" width="180" height="90" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/60.jpg">
+                                                      </div>
+                                                    </td>
+                                                  </tr>
+                                                  <tr>
+                                                    <td valign="top" style="padding-top:40px;padding-left:10px;">
+                                                      <table cellpadding="0" cellspacing="0" border="0" style="width:190px">
+                                                       <tr>
+                                                         <td> 
+                                                            <div style="word-break: break-word; font-size:52px;  color: #79706E;  font-family: Georgia, serif, FreigDisProMed;">
+                                                               My New Home
+                                                            </div>
+                                                          </td>
+                                                        </tr>
+                                                        </table>
+                                                    </td>
+                                                  </tr> 
+                                                </table> 
                                              </td>
                                             {{#AgentPhoto}}
-                                             <td width="100" valign="top" align="center">
-                                               <a href="javascript:void(0);">
-                                                  <img alt="agent image" border="0" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?W=240&amp;H=0&amp;IDListing=CRM&amp;Option=N&amp;ImageUrl={{AgentPhoto}}" width="240"/>
-                                                </a>
+                                             <td width="100" valign="top" align="right">
+                                                 <a href="javascript:void(0);">
+                                                      <img alt="agent image" border="0" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?W=240&amp;H=0&amp;IDListing=CRM&amp;Option=N&amp;ImageUrl={{AgentPhoto}}" width="240"/>
+                                                  </a>
                                             </td>
                                            {{/AgentPhoto}}
                                            {{^AgentPhoto}}
                                            <td valign="top" width="240">
-                                            <table cellspacing="0" cellpadding="0" width="100%" bgcolor ="#D8D8D8" style="background-color:#D8D8D8">
+                                            <table align="right" cellspacing="0" cellpadding="0" width="100%" bgcolor ="#D8D8D8" style="background-color:#D8D8D8">
                                               <tr>
-                                                <td width="100" valign="top" bgcolor="#D8D8D8" align="center" style=" height:240px;width:240px;background-color:#D8D8D8;text-align:right;">
+                                                <td width="100" valign="top" bgcolor="#D8D8D8" align="right" style=" height:240px;width:240px;background-color:#D8D8D8;text-align:right;">
                                                 </td>
                                               </tr>
                                               </table>

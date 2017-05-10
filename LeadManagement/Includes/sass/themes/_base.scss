@@ -1,5 +1,7 @@
 ﻿@import "compass";
 
+$linkcolor: #C8C8C8;
+
 //login
 @mixin login ($color-lighter, $color-secondary, $color-lightest){
 	.login .btn-blue, 
@@ -18,9 +20,27 @@
 @mixin navbar ($color-primary, $color-secondary){
 	.navbar-inverse {
 	    @include background(linear-gradient($color-secondary 23%, $color-primary));
-	   .navbar-nav .dropdown-menu { 
-	        background: $color-primary;
-	        li.divider { background: adjust-color($color-primary, $red: +46, $green:+39, $blue: +19); }
+		.navbar-nav {
+	   		.dropdown-menu { 
+		        background: $color-primary;
+		        li.divider { background: adjust-color($color-primary, $red: +46, $green:+39, $blue: +19); }
+	            a {
+	                color: $linkcolor;
+	                &:hover {
+	                    color: #FFF;
+	                }
+	            }
+	        }
+	        > li {
+	            > a {
+	                &:hover, &:focus {
+	                    color: #fff;
+	                }
+	            }
+	        }
+	    }
+	    .navbar-brand { 
+	        color: #DEDEDE;
 	    }
 	}
 }
@@ -39,9 +59,13 @@
 	    .nav {
 	        > li {
 	            a {
+	            	color: $linkcolor;
 	                &:before,
 	                &:after {
 	                    @include sidebar-gradient($name, $color-primary);
+	                }
+	                &:hover {
+	                    color: #fff;
 	                }
 	            }
 	            &.active,
@@ -51,14 +75,30 @@
 	                    @include box-shadow(0 0 2px 1px adjust-color($color-primary, $red: +123, $green:+156, $blue: +118) inset);
 	                }
 	            }
+	            &.active {
+	                > a {
+	                    color: #FFF;
+	                }
+	            }
 	        }
 	        &:after{
 	            @include sidebar-gradient($name, $color-primary);
 	        }
 	    }
 
-	    .dark-nav > ul li a {
-	        border-top: 1px solid adjust-color($color-primary, $red: +19, $green:+23, $blue: +5);
+	    .dark-nav {
+			> ul { 
+		        @include box-shadow(0 0 4px 1px rgba(0, 0, 0, 0.1) inset);
+		        li {
+		            a {
+		            	border-top: 1px solid adjust-color($color-primary, $red: +19, $green:+23, $blue: +5);
+		                color: $linkcolor; 
+		                &:hover {
+		                    color: #fff;
+		                }
+		            }
+		        }
+		    }
 	    }
 	}
 }
@@ -174,6 +214,25 @@
 @mixin miscellaneous ($color-primary){
 	div.uploader span.action {
     	background: $color-primary;
+	}
+
+	.xcelerate-title {
+	    .first {
+	        color: #CCC;
+	    }
+	    .last {
+	        color: #FFF;
+	    }
+	}
+
+	#pageContent .nav li {
+	    a {
+	        &.active {
+	            i {
+	                color: #FFF; 
+	            }
+	        }
+	    }
 	}
 }
 

@@ -682,7 +682,7 @@
 				  				<div class="js-name"> Postcard Option B</div>
 				  				<div class="dimensions">8.5" × 5.5"</div>
 				  			</a>
-				  			<a class="flyer-type common-type js-select-type" id="059" type="0" private="493">
+				  			<a class="flyer-type common-type js-select-type" id="059" type="0" private="562">
 				  				<figure>
 				  					<span class="inside-object text" style="height: 5%; margin-top: 10%;"></span>
 				  					<span class="inside-object image" style="margin-top: 0;"></span>
@@ -696,7 +696,7 @@
 				  				<div class="js-name">CORE Listing_ShowSheet</div>
 				  				<div class="dimensions">4-PG Brochure</div>
 				  			</a>
-				  			<a class="flyer-type common-type js-select-type" id="060" type="0" private="493">
+				  			<a class="flyer-type common-type js-select-type" id="060" type="0" private="562">
 				  				<figure style="height: 120px;">
 				  					<span class="inside-object text" style="height: 75%;"></span>
 					  				<span class="inside-object text" style="height: 5%;margin-top:0;"></span>	

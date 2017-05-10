@@ -18,19 +18,17 @@ $linkcolor: #C8C8C8;
         font-size: 11px;
         display: inline-block;
         font-weight: 600;
-        color: #CCC;
     }
     .last {
         font-size: 18px;
-        color: #FFF;
     }
 }
+
 
 /* Common Style + Overwrite Default Style */
 .navbar-inverse {   
     border-bottom: medium none;
     .navbar-brand { 
-        color: #DEDEDE;
         line-height: 35px; 
         padding: 8px 15px; 
         img {
@@ -40,11 +38,7 @@ $linkcolor: #C8C8C8;
     .navbar-nav {
         > li {
             > a {
-                color: $linkcolor; 
                 padding-left: 30px;
-                &:hover, &:focus {
-                    color: #fff;
-                }
             }
             &.calendars, &.leads { float: left; }
         }
@@ -63,12 +57,10 @@ $linkcolor: #C8C8C8;
                     margin: 5px 0;
                 }
                 a {
-                    color: $linkcolor;
                     text-shadow: none;
                     @include transparent;
                     &:hover {
                         @include transparent;
-                        color: #FFF;
                     }
                 }
             }
@@ -99,30 +91,19 @@ $linkcolor: #C8C8C8;
                 padding-left: 30px;
                 &:hover {
                     @include transparent;
-                    color: #fff;
                 }
                 i + span {
                     padding-left: 5px;
-                }
-            }
-            &.active {
-                > a {
-                    color: #FFF;
                 }
             }
         }
     }
     .dark-nav > ul { 
         @include transparent; 
-        @include box-shadow(0 0 4px 1px rgba(0, 0, 0, 0.1) inset);
         li {
             a {
                 border-bottom: none; 
-                color: $linkcolor; 
                 padding: 6px 5px 6px 62px;
-                &:hover {
-                    color: #fff;
-                }
             }
         }
     }
@@ -172,7 +153,6 @@ $linkcolor: #C8C8C8;
         }
         &.active {
             i {
-                color: #FFF; 
                 cursor: pointer;
             }
         }
@@ -2550,6 +2530,110 @@ $brochure-width: 1200px;
                 &[private="288"] {
                     display:inline-block;
                 }
+            }
+        }
+        &[website-id="395"]{
+            .flyer-type {
+                display: none;
+                &[private="288"] {
+                    display:inline-block !important;
+                }
+                &[private="395"] {
+                    display:inline-block !important;
+                }
+            }
+            .newsletter-type {
+                display: none;
+                &[private="288"] {
+                    display:inline-block !important;
+                }
+                &[private="395"] {
+                    display:inline-block !important;
+                }
+            }
+        }
+        &[website-id="398"]{
+            .flyer-type {
+                display: none;
+                &[private="288"] {
+                    display:inline-block !important;
+                }
+                &[private="398"] {
+                    display:inline-block !important;
+                }
+            }
+            .newsletter-type {
+                display: none;
+                &[private="288"] {
+                    display:inline-block !important;
+                }
+                &[private="398"] {
+                    display:inline-block !important;
+                }
+            }
+        }
+        &[website-id="561"]{
+            .flyer-type {
+                display: none;
+                &[private="288"] {
+                    display:inline-block !important;
+                }
+                &[private="561"] {
+                    display:inline-block !important;
+                }
+            }
+            .newsletter-type {
+                display: none;
+                &[private="288"] {
+                    display:inline-block !important;
+                }
+                &[private="561"] {
+                    display:inline-block !important;
+                }
+            }
+        }
+        &[website-id="562"]{
+            .flyer-type {
+                display:inline-block;
+                &[id="000"] {
+                    display: none;
+                }
+                &[id="001"] {
+                    display: none;
+                }
+                &[id="002"] {
+                    display: none;
+                }
+                &[id="006"] {
+                    display: none;
+                } 
+                &[id="008"] {
+                    display: none;
+                } 
+                &[id="022"] {
+                    display: none;
+                }                
+            }
+            .newsletter-type {
+                    display:inline-block;
+                    &[id="200"] {
+                        display: none;
+                    }
+                    &[id="201"] {
+                        display: none;
+                    }
+                    &[id="202"] {
+                        display: none;
+                    }
+                     &[id="203"] {
+                        display: none;
+                    }
+                    &[id="204"] {
+                        display: none;
+                    }
+                    &[id="205"] {
+                        display: none;
+                    }
             }
         }
         &[website-id="510"]{

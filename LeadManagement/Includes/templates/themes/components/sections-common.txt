@@ -209,8 +209,15 @@
                         </div>
                     </div>
                     <div class="edit__section--error js-edit-error"></div>
+                    <!--Align-->
+                    <div class="edit__section--subsection clearfix">
+                       <div class="edit__section-subtitle"><span class="edit__section-icon align" style="background-position: -96px 0;"></span>Align</div>
+                       <span><input class="js-image-align" type="radio" name="align" value="left"> Left&nbsp;</span>
+                       <span><input class="js-image-align" type="radio" name="align" value="center"> Center&nbsp;</span>
+                       <span><input class="js-image-align" type="radio" name="align" value="right"> Right</span>
+                    </div>
                     <!--Background color-->
-                    <div class="edit__section--subsection">
+                    <div class="edit__section--subsection clearfix">
                         <div class="edit__section-subtitle"><span class="edit__section-icon background"></span>Background color</div>
                         <input type="text" class="js-color-picker color-picker" name="background" value="{{color}}"/>
                     </div>
@@ -812,7 +819,7 @@
 
                                 <img src="{{{url}}}" {{#imgHeight}}height="{{imgHeight}}"{{/imgHeight}} {{#imgWidth}}width="{{imgWidth}}"{{/imgWidth}}{{^imgWidth}}width="600"{{/imgWidth}} />
                                   
-                                <h2 style="{{#color}}color:{{color}};{{/color}} {{#fontSize}}font-size:{{fontSize}};{{/fontSize}} {{#font}}font-family: {{{font}}};{{/font}} position: absolute; {{#top}}top: {{top}};{{/top}} {{#left}}left: {{left}};{{/left}} width: 100%;">{{{text}}}</h2>
+                                <h2 style="{{#color}}color:{{color}};{{/color}} {{#textDecoration}}text-decoration:{{textDecoration}};{{/textDecoration}}  {{#letterSpacing}}letter-spacing:{{letterSpacing}};{{/letterSpacing}} {{#fontSize}}font-size:{{fontSize}};{{/fontSize}} {{#font}}font-family: {{{font}}};{{/font}} position: absolute; {{#top}}top: {{top}};{{/top}} {{#left}}left: {{left}};{{/left}} width: 100%;">{{{text}}}</h2>
 
                             </div>
                         </td>

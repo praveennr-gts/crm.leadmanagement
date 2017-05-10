@@ -5,7 +5,7 @@ var template = {
     "agent": 0,
     "text": 0 
   },
-  "imageasbackground": true,
+  "imageasbackground": false,
   "multipleagents": true,
   "pdfsettings": {
     "page-height" : "11.13in",    //1449px changed to 1336 and 120px/in resolution 
@@ -97,7 +97,7 @@ var template = {
       'text': me.buildString([me.listingData.Address]),
       'type': "single-row",
       'color':"#CECED0",
-      'mandatory': true
+      'mandatory': false
     }, {
       'id': 2,
       'height':'74px',
@@ -105,7 +105,7 @@ var template = {
       'text':  me.listingData.Neighborhood,
       'type': "single-row",
       'color':"#CECED0",
-      'mandatory': true
+      'mandatory': false
     }, {
       'id': 3, 
       'bedroom': me.listingData.Bedroom,
@@ -126,13 +126,13 @@ var template = {
       'id': 4,
       'text': me.listingData.Address + '<br />' + me.listingData.AddrCity + ', ' + me.listingData.AddrStateAbbr + ' ' + me.listingData.AddrZip,
       'type': "property-description",
-      'mandatory': true,
+      'mandatory': false,
       'width': 425
     }, {
       'id': 5,
       'text': me.listingData.Price,
       'type': 'single-row',
-      'mandatory': true
+      'mandatory': false
     }, {
       'id': 6,
       'text': me.listingData.DecodePropertyType + '<br />' + me.listingData.Bedroom + bedroomText + me.listingData.BathsFull + bathText + '<br />' + SqFeetInteriorDisplay.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + '<br/>' + tax,

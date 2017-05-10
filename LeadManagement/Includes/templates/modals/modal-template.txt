@@ -67,7 +67,7 @@
                     </div>
                 </div>
                 <div class="step-two js-step-two">
-                    <div class="themes-wrapper js-themes-wrapper">
+                    <div class="js-left-splitone split split-horizontal themes-wrapper js-themes-wrapper">
                         <div class="searchbar-wrapper">
                             <input class="js-search-themes" type="text" placeholder="Search Themes" name="Search" />
                             <span>
@@ -96,10 +96,10 @@
                             <!-- themes go here - the template can be found in templatemanager.txt-->
                         </div>
                     </div>
-                    <div class="preview-panel aside">
-                        <a class="collapse js-collapse">
+                    <div class="js-right-splitone split split-horizontal preview-panel aside">
+                        <!--<a class="collapse js-collapse">
                             <i class="icon-chevron-left"></i>
-                        </a>
+                        </a>-->
                         <div class="preview-overflow">
                             <header>Preview</header>
                             <section>
@@ -111,9 +111,8 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="step-three js-step-three">					
-                    <div class="themes-wrapper">
+                    <div class="js-left-splittwo split split-horizontal ui-layout-center themes-wrapper">
                         <div class="edit-preview-wrapper js-edit-preview-wrapper">
                             <a class="js-template-state" active="true" state="edit">Edit</a>
                             <span>|</span>
@@ -125,8 +124,7 @@
                         </div>
 						<div class="js-chart-wrapper"></div>																	
                     </div>
-					
-                    <div class="preview-panel aside">
+                    <div class="js-right-splittwo split split-horizontal ui-layout-east preview-panel aside">
                         <div class="edit-section js-section-container">
                             <div class="edit-section__main js-edit-placeholder"></div>
                             <div class="edit-section__footer">

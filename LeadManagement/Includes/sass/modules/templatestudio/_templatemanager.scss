@@ -194,15 +194,18 @@
     .step-three {
         &[preview="true"]{
             .themes-wrapper {
+                width: 100% !important;
+            }
+            /*.themes-wrapper {
                 right: 0px;
                 @include transition(all 0.2s ease-out);
-            }
+            }*/
             .preview-panel {
-                right: -420px;
+                /*right: -420px;
                 @include transition(all 0.2s ease-out);
                 .collapse {
                     display: none;
-                }
+                }*/
             }
         }
         .next {
@@ -222,12 +225,12 @@
             display: block;
         }
         .themes-wrapper {
-            position: absolute;
+            /*position: absolute;
             left: 0;
             right: 420px;
-            padding: 20px;
+            padding: 20px;*/
             height: 100%;
-            @include transition(all 200ms ease-in);
+            /*@include transition(all 200ms ease-in);*/
             background-color: transparent;
             float:left;
             @include respond-to(max-width, 1000px) {
@@ -254,13 +257,16 @@
             }
         }
         .preview-panel {
-            width: 420px;
+            /*width: 420px;
             height: 100%;
             background-color: #FFF;
             position: absolute;
-            right: 0;
-            @include box-shadow(-1px 0px 4px #999);
-            @include respond-to(max-width, 1000px) {
+            right: 0;*/
+            border-left: 1px solid #CCC;
+            position: relative;
+            overflow: hidden;
+            //@include box-shadow(-1px 0px 4px #999);
+            /*@include respond-to(max-width, 1000px) {
                 right: -420px;
                 @include transition(all 1s ease-out);
             }
@@ -269,7 +275,7 @@
                 .collapse i {
                     @include rotate(180deg);
                 }
-            }
+            }*/
         }
 
         .theme-thumbnail { 
@@ -427,7 +433,7 @@
         .modal-body {
             overflow: hidden;
             .preview-overflow {
-                overflow-y: auto;
+                //overflow-y: auto;
                 height: 100%;
                 &.smaller {
                     height: calc(100% - 44px);
@@ -439,8 +445,8 @@
                 }
             }
             .themes-wrapper {
-                overflow-y: auto;
-            }            
+                padding: 20px 0;
+            }         
         }
         .step-two {
             display:block;
@@ -455,6 +461,7 @@
         .modal-body {
             overflow: hidden;
             .preview-overflow {
+
                 overflow-y: auto;
                 height: calc(100% - 44px);
                 .disclaimer {
@@ -479,8 +486,9 @@
         }
         .themes-wrapper {
             //TODO rethink this in order to remove !important
-            overflow-y: inherit !important;
-            padding: 0px !important;
+            /*overflow-y: inherit !important;
+            padding: 0px !important;*/
+            overflow-y: hidden;
         }
         .edit-preview-wrapper {
             padding: 20px;
@@ -515,7 +523,6 @@
     .edit-section {
         @include transition (all 200ms ease-in);
         opacity: 0;
-        width: 100%;
         height: 100%;
         position: absolute;
         z-index: -1;
@@ -523,6 +530,7 @@
         &.visible {
             opacity: 1;
             z-index: 1;
+            width: 100%;
         }
     }
     .edit-section__main {

@@ -1,8 +1,11 @@
-define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors", "templateStudio"], function (UIManager, api, config, Mustache) {
+define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors", "templateStudio", "split"], function (UIManager, api, config, Mustache) {
 
     var generateTemplate = {
+        'action': undefined,
         'access': config.enableTemplateStudio,
         'themes': '',
+        'splitInstanceOne': '',
+        'splitInstanceTwo': '',
         'themeType': '',
         //charts should be moved inside template-studio.js and be used for leads details page as well
         'charts' : [{ id: 1, imgsource: "../Includes/images/charts/c1.png", title: "Market Snapshot" },
@@ -29,6 +32,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         api.setViewCache("imgfile","");
 
         me.IdWebsite = IdWebsite;
+        me.action = action;
 
        
         var callback = function (result) {
@@ -61,8 +65,16 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                             iframe.find('.js-no-content').remove();
                             api.setViewCache("iframe", iframe.find('.js-main').html());
                         };
+                        modal.on('shown.bs.modal', function () {
+                            me.splitInstanceTwo = Split(['.js-left-splittwo', '.js-right-splittwo'], {
+                                sizes: [70, 30],
+                                minSize: 400
+                            });
+                        });
                         modal.on("hidden.bs.modal", function () {
                             setIframeContent();
+                            if (me.splitInstanceOne != '') me.splitInstanceOne.destroy();
+                            if (me.splitInstanceTwo != '') me.splitInstanceTwo.destroy();
                         });
                         modal.find('.js-update-template').bind('click', function () {
                             setIframeContent();
@@ -185,6 +197,16 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     //jump to step 3
                     me.customizeTemplate(false);
                     me.bindSectionEvents();
+                    modal.one('shown.bs.modal', function () {
+                        me.splitInstanceTwo = Split(['.js-left-splittwo', '.js-right-splittwo'], {
+                            sizes: [70, 30],
+                            minSize: 400
+                        });
+                    });
+                    modal.one('hide.bs.modal', function () {
+                        if (me.splitInstanceOne != '') me.splitInstanceOne.destroy();
+                        if (me.splitInstanceTwo != '') me.splitInstanceTwo.destroy();
+                    });
                 break;
             };
 
@@ -192,6 +214,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             if (me.access) modal.find(".js-not-show").removeClass("hide");
             
             modal.modal("show");
+
             //lets hide the sections from Content right panel that are custom to the different website
             me.privateContentSections();
         };
@@ -237,6 +260,13 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             modal.find(".js-step-one").hide();
             modal.find(".js-step-two").addClass("visible");
         }, 500);
+
+        if (me.splitInstanceOne == ''){
+            me.splitInstanceOne = Split(['.js-left-splitone', '.js-right-splitone'], {
+                sizes: [70, 30],
+                minSize: 400
+            });
+        };
 
         //select theme
         modal.find(".js-select-theme").off('click').on('click', function () {
@@ -509,6 +539,16 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             //remove created template sections
             modal.find(".js-template-section").remove();
         });
+
+        //split drag
+        if (me.action!=undefined){
+            if (me.action == "create" &&  me.splitInstanceTwo == ''){
+                me.splitInstanceTwo = Split(['.js-left-splittwo', '.js-right-splittwo'], {
+                    sizes: [70, 30],
+                    minSize: 400
+                });
+            }
+        }
     };
 
     generateTemplate.previewTemplate = function (state) {
@@ -814,6 +854,11 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
         //change image width or height
         modal.find('.js-image-size').off('click').on('focus keyup blur', function (event) {
+            me.imageResizeInputEvents(event);
+        });
+
+        //change image alignemnt 
+        modal.find('.js-image-align').change(function(event) {
             me.imageResizeInputEvents(event);
         });
 

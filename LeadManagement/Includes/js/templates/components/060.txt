@@ -51,10 +51,10 @@
               {{/text0}}
               {{#text1}}
               <tr>
-               <td valign="top" style="font-family:HNBdCn; line-height:55px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#D2D3D4; font-size:75px; padding:0px 30px 20px 0px;position:absolute;font-weight:bold;">
-                  <div class="">
-                    <div data-id="{{id}}" type="{{type}}" mandatory="{{mandatory}}" style="height:{{height}};">
-                      N<sup style="font-size:41px;font-weight:bold;">O</sup> 150
+               <td valign="top" style="font-family:HNBdCn; line-height:55px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#D2D3D4; font-size:75px; padding:0px 30px 20px 0px;position:absolute;font-weight:bold;width:800px">
+                   <div class="js-text-container text-container">
+                    <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:{{height}};width:{{width}}">
+                     {{{text}}}
                     </div>
                   </div>
                 </td>
@@ -101,7 +101,7 @@
               <img width="100" src="https://xcelerate-us.s3.amazonaws.com/logos/custom/core/CORE-logo.png" alt="logo" />
             {{/logo}}
           </td>
-          <td valign="top" style="font-family: HNCn; font-size: 14px; letter-spacing: 0px; padding: 10px; text-align: left; color: #7A7A7D;">104 Fifth Ave · New York, NY 10011 · 212-609-9100 · corenyc.com
+          <td valign="top" style="font-family: HNCn; font-size: 14px; letter-spacing: 0px; padding: 10px; text-align: left; color: #7A7A7D;">104 Fifth Ave · New York, NY 10011 · 212-612-9609 · corenyc.com
           </td> 
         </tr>
       </table>

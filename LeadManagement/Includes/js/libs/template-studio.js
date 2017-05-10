@@ -59,6 +59,12 @@ var templateStudio = {
 
         switch (event.type) {
 
+            case 'change':
+                var el = iframe.find(".js-editable-section.active img").closest('td');
+                var alignVal = $('input[name=align]:checked').val();
+                el.attr({"align" :alignVal});
+            break;
+
             /*CASE 1 when this event occurs we need to store the default image size and padding 
             in order to be able to calculate aspect ratio or to restore the original values*/ 
             case 'focus':
