@@ -84,7 +84,7 @@
                         } else {
                             var leaddata = "";
                             $.each(returndata.Data.leads, function (ind, lead) {
-                                leaddata += ("<li class='js-deallead' data-id='" + lead.IdLead + "'><a >" + lead.Name + "[Email: " + lead.Email + "]" + "</a></li>");
+                                leaddata += ("<li class='js-deallead' data-id='" + lead.IdLead + "'><a >" + lead.Name + " [" + lead.Email + "]" + "</a></li>");
                             });
                             if (leaddata.length > 0) {                               
                                 leadDetail.find(".search-leads").find(".form-group").html("<ul>" + leaddata + "</ul>").end().show();
