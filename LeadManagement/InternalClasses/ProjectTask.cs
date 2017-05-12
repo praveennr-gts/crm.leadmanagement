@@ -51,7 +51,7 @@ namespace Gabriels.CRM.LeadManagement
             UpdatedBy = (Record.Table.Columns.Contains("UpdatedBy")) ? Convert.ToInt32(Record["UpdatedBy"]) : 0;
             Assignee = (Record.Table.Columns.Contains("Assignee")) ? Convert.ToInt32(Record["Assignee"]) : 0;
             AssigneeName = (Record.Table.Columns.Contains("Assignee_FullName")) ? Convert.ToString(Record["Assignee_FullName"]) : "";
-            DueDate = (Record.Table.Columns.Contains("DueDate")) ? Convert.ToString(Record["DueDate"]) : "";
+            DueDate = (!Record.Table.Columns.Contains("DueDate") || Record["DueDate"] is DBNull) ?"" : Convert.ToDateTime(Record["DueDate"]).ToShortDateString();
             IdSubmission_Final = (!Record.Table.Columns.Contains("IdSubmission_Final") || Record["IdSubmission_Final"] is DBNull) ? 0 :  Convert.ToInt32(Record["IdSubmission_Final"]) ;
             IsAutoCreated = (Record.Table.Columns.Contains("IsAutoCreated")) ? Convert.ToBoolean(Record["IsAutoCreated"]) : false;
 

@@ -61,11 +61,24 @@ define(['config'], function (config) {
     }
     api.getProjectStatus = function () {
        
-       return [{ Key: 1, Value: "In Progress" },
-               { Key: 2, Value: "Pending For Review" },
-               { Key: 3, Value: "Approved" },
-               { Key: 4, Value: "Rejected" },
-               { Key: 5, Value: "Completed" }];
+       return [{ Key: 10, Value: "In Progress" },
+               { Key: 20, Value: "Pending For Review" },
+               { Key: 30, Value: "Approved" },
+               { Key: 40, Value: "Rejected" },
+               { Key: 50, Value: "Completed" }];
+
+       /*if (api.getViewCache("projectStatus")) {
+           callback(api.getViewCache("projectStatus"));
+       }
+       else {
+           apiRequest("/ajax/projects.aspx", "GetProjectStatus", params, function (result) {
+               if (result.Status) {
+                   api.setViewCache("projectStatus", result.Data.projectStatus);
+                   callback(result.Data.projectStatus);
+               }
+           });
+       }*/
+       
     }
     api.getProjectDetail = function (formData, callback) {
         var params = $.extend({}, formData);
