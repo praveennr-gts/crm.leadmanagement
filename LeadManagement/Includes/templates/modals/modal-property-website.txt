@@ -60,9 +60,10 @@
                     </div>
                     <label>Website URL:</label>
 						<a name="WebsiteUrl" target="_blank" style="color:#3d94c0; text-decoration:underline"></a>
-                    <br/>
-                    <span id="unbranded"></span>
-                    
+                    <br/>                    
+                    <span id="unbranded"></span>                    
+                    <span id="openhouseportal"></span>
+                    <br />     
                     <span id="jsLogin">
 					<label>UserName:</label><span name="Username"></span> <br/>
                     <label>Password:</label><span name="Password"></span> <br/>   

@@ -9,6 +9,7 @@ namespace Gabriels.CRM.LeadManagement
         public int IdPropertyWebsite { get; set; }
         public int ProcessStatus { get; set; }
         public String WebsiteUrl { get; set; }
+        public String OpenHousePortalUrl { get; set; }
         public String DedicatedDomain { get; set; }
         public string Username { get; set; }
         public string Password { get; set; }
@@ -22,6 +23,7 @@ namespace Gabriels.CRM.LeadManagement
             IdPropertyWebsite = (Record.Table.Columns.Contains("IdPropertyWebsite")) ? Convert.ToInt32(Record["IdPropertyWebsite"]) : -1;
             ProcessStatus = (Record.Table.Columns.Contains("ProcessStatus")) ? Convert.ToInt32(Record["ProcessStatus"]) : -1;
             WebsiteUrl = (Record.Table.Columns.Contains("WebsiteUrl")) ? Convert.ToString(Record["WebsiteUrl"]) : "";
+            OpenHousePortalUrl = (Record.Table.Columns.Contains("WebsiteUrl")) ? Convert.ToString(Record["WebsiteUrl"]).Replace(".listings.", ".openhouse.").Replace(".properties.",".openhouse.") : "";
             DedicatedDomain = (Record.Table.Columns.Contains("DedicatedDomain")) ? Convert.ToString(Record["DedicatedDomain"]) : null;
             Username = (Record.Table.Columns.Contains("Username")) ? Convert.ToString(Record["Username"]) : "";
             Password = (Record.Table.Columns.Contains("Password")) ? Convert.ToString(Record["Password"]) : "";

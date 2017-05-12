@@ -38,6 +38,7 @@
 		'enableAgentContactGroup':false,
 		'enableRSVP':false,
         'enableProjectManager':false,
+        'enableOpenHouse':false,
 		'templates':{}
 	};
     config = $.extend({ }, config, {{{options}}});

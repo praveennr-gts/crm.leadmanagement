@@ -35,7 +35,8 @@
         'enableSendEmailUsingTemplateStudio': false,
         'enableRSVP': false,
         'enableProjectManager': false,
-        'enableAgentContactGroup':false,
+        'enableAgentContactGroup': false,
+        'enableOpenHouse':false,
         'templates' : []
     };
     return config;

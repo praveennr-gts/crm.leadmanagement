@@ -1669,9 +1669,13 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                                 websiteUrl.attr("href", "http://" + siteData.WebsiteUrl);
                                 websiteUrl.text("http://" + siteData.WebsiteUrl);
                             }
-
-
+                            if (config.enableOpenHouse) {
+                                var openhouseportal = "http://" + siteData.OpenHousePortalUrl;
+                                var html = "<label>Open House Sign-In Portal:</label> <a target='_blank' style='color:#3d94c0; text-decoration:underline' href='" + openhouseportal + "'>" + openhouseportal + "</a><br/> ";
+                                $("#openhouseportal").html(html);
+                            }
                             api.getViewCache("addon").addWebsiteUrlUnbrandedLink(siteData.WebsiteUrl);
+
                             if (api.getViewCache("addon").showUserNameAndPassword()) {
                                 modal.find("[name='Username']").text(siteData.Username);
                                 modal.find("[name='Password']").text(siteData.Password);
@@ -1716,6 +1720,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                              isAdmin:api.getViewCache("addon").allowListingAgentCreatePropertyWebsite(api.getViewCache("adminOrListingAgent")),
                              themes: themes,
                              enableThemes: enableThemes,
+                             enableOpenHouse:config.enableOpenHouse,
                              title: modalTitle,
                              IdListing: idListing,
                              DisplayAddress: dispAddress,
