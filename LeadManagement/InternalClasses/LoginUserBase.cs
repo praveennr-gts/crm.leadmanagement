@@ -3589,15 +3589,12 @@ namespace Gabriels.CRM.LeadManagement
                         
                         #endregion
 
-
-
-
                         #region Case Update Listing Document 
 
                         case PageAction.UpdateListingDocument:
                         status = ListingDocumentController.UpdateListingDocument(
                                                                 Parameters.GetInt("IdDocument"),
-                                                                this.IdAppUser,
+                                                                this.Token,
                                                                 Parameters.GetString("IdDocumentTemplate"),
                                                                 Parameters.GetIntOrNull("IdDocumentType"),
                                                                 Parameters.GetString("DocumentName"),
@@ -3642,7 +3639,7 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case Delete Listing Document
 
                         case PageAction.DeleteListingDocument:
-                        status = ListingDocumentController.DeleteListingDocument(Parameters.GetInt("IdDocument"), this.IdAppUser );
+                        status = ListingDocumentController.DeleteListingDocument(Parameters.GetInt("IdDocument"), this.Token );
                         return new ProcessActionResult
                         {
                             Status = status,

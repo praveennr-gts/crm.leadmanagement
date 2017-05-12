@@ -55,7 +55,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
         #region UpdateListingDocument
 
-        public static bool UpdateListingDocument(int IdDocument, int IdAppUser,
+        public static bool UpdateListingDocument(int IdDocument, string AuthenticationToken,
                             string IdDocumentTemplate,
                             int? IdDocumentType,
                             string DocumentName,
@@ -67,7 +67,7 @@ namespace Gabriels.CRM.LeadManagement
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdDocument", IdDocument),
-                                               new SqlParameter("@IdAppUser", IdAppUser),
+                                               new SqlParameter("@AuthenticationToken", AuthenticationToken),
                                                new SqlParameter("@IdDocumentTemplate", IdDocumentTemplate),
                                                new SqlParameter("@IdDocumentType", IdDocumentType),
                                                new SqlParameter("@DocumentName", DocumentName),
@@ -142,12 +142,12 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region DeleteListingDocument
-        public static bool DeleteListingDocument(int IdDocument, int IdAppUser)
+        public static bool DeleteListingDocument(int IdDocument, string AuthenticationToken)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdDocument", IdDocument),
-                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken)
                                             };
             try
             {

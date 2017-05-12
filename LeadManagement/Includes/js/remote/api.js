@@ -182,6 +182,25 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listingdocuments.aspx", "DeleteListingDocument", params, callback);
     };
+    //adding agent documents api support
+    api.addAgentDocument = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listingdocuments.aspx", "AddListingDocument", params, callback);
+    };
+    api.updateAgentDocument = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listingdocuments.aspx", "UpdateListingDocument", params, callback);
+    };
+
+    api.getAgentDocuments = function (formData, callback) {
+        var params = { "idlisting": "agent_document" };
+        apiRequest("/ajax/listingdocuments.aspx", "ViewAll", params, callback);
+    };
+
+    api.deleteAgentDocument = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listingdocuments.aspx", "DeleteListingDocument", params, callback);
+    };
     //---------------------------END LISTING DOCUMENTS---------------------------------------
 
 

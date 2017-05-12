@@ -25,7 +25,7 @@ namespace LeadManagement.Includes.ajax
                 #region ViewAll
                 case PageAction.ViewAll:
                     {
-                        string idlisting = ActionParameters.GetString("idlisting");
+                        string idlisting = ActionParameters.GetString("idlisting");                        
                         List<ListingDocument> listingDocuments = curLoginUser.GetListingDocuments(idlisting);
                         actionResult = new ProcessActionResult { Status = true, Data = new { listingDocuments = listingDocuments.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -41,7 +41,7 @@ namespace LeadManagement.Includes.ajax
                         actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
-                        break;
+                        
                     }
                 #endregion
              
