@@ -40,6 +40,7 @@ namespace Gabriels.CRM.LeadManagement
         #region AddtProjectTask
         public static int AddProjectTask(string IdAgent, 
                                             string IdListing, 
+                                            int IdWebsite, 
                                             string Title, 
                                             string Description,                                              
                                             string DueDate, 
@@ -51,6 +52,7 @@ namespace Gabriels.CRM.LeadManagement
                                        {
                                             new SqlParameter("@IdAgent", IdAgent),
                                             new SqlParameter("@IdListing", IdListing),
+                                            new SqlParameter("@IdWebsite", IdWebsite),
                                             new SqlParameter("@Title", Title),
                                             new SqlParameter("@Description", Description),
                                             new SqlParameter("@Assignee", Assignee),
@@ -64,7 +66,7 @@ namespace Gabriels.CRM.LeadManagement
             parameters.Add(p);
 
             string strSqlProcedureLog = "usp_AE_ProjectManager_CreateTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogException(new CRMException("--- AddProjectTask --- " + strSqlProcedureLog));
+            //ExceptionLogger.LogException(new CRMException("--- AddProjectTask --- " + strSqlProcedureLog));
 
             try
             {

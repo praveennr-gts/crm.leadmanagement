@@ -361,6 +361,7 @@ namespace LeadManagement.Includes.ajax
                         }
 
                         int processStatus = ActionParameters.GetInt("ProcessStatus");
+                       
                         bool createDedicatedDomain = ActionParameters.GetBool("createDedicatedDomain");
                         string domainName = ActionParameters.GetString("domainName");
                         int idTemplate = ActionParameters.Exists("IdTemplate")
@@ -420,9 +421,10 @@ namespace LeadManagement.Includes.ajax
                                                 string messageCreateDomain = "";
                                                 if (createPropertyWebsiteStatus && createDedicatedDomain)
                                                 {
-                                                    url = LeadManagementHelper.FileServiceUrl + "/createDomainName";
+                                                    url = LeadManagementHelper.FileServiceUrl + (processStatus == 1? "/resetDomain" : "/createDomainName");
                                                     postData = "domain=" + domainName;
                                                     postData += "&url=" + obj.WebsiteUrl;
+
                                                     postData += "&redirectRecordType=FRAME";
                                                     postData += "&idpropertywebsite=" + idPropertyWebsite;
 

@@ -71,6 +71,9 @@ namespace Gabriels.CRM.LeadManagement
                                             };
             try
             {
+                //string strSqlProcedureLog = "usp_CRM_GetEmailTemplates " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                //ExceptionLogger.LogException(new CRMException("start getting contacts " + strSqlProcedureLog));
+
                 DataSet tblTemplates = DbHelperSQL.RunProcedure("usp_CRM_GetEmailTemplates", parameters, "Templates");
                 if (tblTemplates != null)
                 {
