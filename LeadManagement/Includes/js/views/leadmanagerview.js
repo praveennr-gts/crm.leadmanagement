@@ -993,9 +993,12 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         api.convertToLead({ iduser: iduser }, function (result) {
                             if (result.Status) {
                                 var idlead = result.Data.IdLead;
-
-                                //we need to disable button,
-                                targetEle.parent().empty();
+                                //we need to add detail button 
+                                
+                                var button =$("<a/>").addClass("btn btn-blue btn-lead-detail").data("id", idlead).attr("href", "/LeadDetail/" + idlead).attr("target", api.getViewCache("addon").getLeadDetailLinkTarget()).attr("style", "padding:1px 3px;");
+                                button.html('<i class="icon-book"></i>');                                    
+                                targetEle.parent().empty().append(button);
+                                
                                 $("#id_" + iduser).addClass("btn-lead-detail").data("id", idlead).attr("href", "/LeadDetail/" + idlead).attr("target", api.getViewCache("addon").getLeadDetailLinkTarget());
                                 $("<i class='icon-star'></i>").insertAfter("#id_" + iduser).hide().fadeIn(600);
                             } else {

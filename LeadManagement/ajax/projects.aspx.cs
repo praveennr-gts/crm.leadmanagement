@@ -50,9 +50,9 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { users = users }, Status = true });
                         break;
                     }
-                  
+
                 #endregion
-                #region
+                #region  Detail
                 case PageAction.Detail:
                     {
                         List<ProjectTask> projects = ProjectTaskController.GetProjectTaskDetail(ActionParameters.GetInt("IdTask"));

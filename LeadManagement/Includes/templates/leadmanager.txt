@@ -236,7 +236,10 @@
                         <a href="#" class="tip btn_convertToLead" data-user="{{IdUser}}" title="Convert to Lead">
                             <i class="icon-star"></i>
                         </a>
-				    {{/IdLead}}				                         
+				    {{/IdLead}}	
+                    {{#IdLead}}
+                        <a class="btn btn-blue btn-lead-detail" href="/LeadDetail/{{IdLead}}" target="{{LeadDetailLinkTarget}}" style="padding:1px 3px;"><i class="icon-book"></i></a>
+                    {{/IdLead}}		                         
 			    </td>
 		    </tr>
 		    {{/User}}
