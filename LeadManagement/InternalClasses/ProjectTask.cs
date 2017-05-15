@@ -17,6 +17,7 @@ namespace Gabriels.CRM.LeadManagement
         public int IdParentTask { get; set; }
         public string IdAgent { get; set; }
         public string IdListing { get; set; }
+        public string Address { get; set; }
         public string Title { get; set; }
         public string Description { get; set; }
         public int Status { get; set; }
@@ -41,6 +42,7 @@ namespace Gabriels.CRM.LeadManagement
             IdParentTask = (!Record.Table.Columns.Contains("IdParentTask") || Record["IdParentTask"] is DBNull) ?  0 : Convert.ToInt32(Record["IdParentTask"]);
             IdAgent = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
             IdListing = (Record.Table.Columns.Contains("IdListing")) ? Convert.ToString(Record["IdListing"]) : "";
+            Address = (Record.Table.Columns.Contains("Address")) ? Convert.ToString(Record["Address"]) : "";
             Title = (Record.Table.Columns.Contains("Title")) ? Convert.ToString(Record["Title"]) : "";
             Description = (Record.Table.Columns.Contains("Description")) ? Convert.ToString(Record["Description"]) : "";
             Status = (Record.Table.Columns.Contains("Status")) ? Convert.ToInt32(Record["Status"]) : 0;

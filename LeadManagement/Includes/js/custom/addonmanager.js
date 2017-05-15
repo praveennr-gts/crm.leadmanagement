@@ -358,6 +358,16 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             getContactInfo: function (contactInfo) {
                 return {};
             }
+        },
+        projectdetailview: {
+            allowEditDeleteProject: function (createdBy) {
+                return createdBy == api.getIdAppUser() || (api.getUserType() == "Broker" && api.getPermissionGroup() == 1000);
+            }
+        },
+        projectmanagerview: {
+            allowEditDeleteProject: function (createdBy) {
+                return createdBy == api.getIdAppUser() || (api.getUserType() == "Broker" && api.getPermissionGroup() == 1000);
+            }
         }
         
     };

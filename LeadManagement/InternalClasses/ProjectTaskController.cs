@@ -45,7 +45,8 @@ namespace Gabriels.CRM.LeadManagement
                                             string Description,                                              
                                             string DueDate, 
                                             int CreatedBy,
-                                            int? Assignee = null
+                                            int? Assignee = null,
+                                            int? IdParentTask = null
                                             )
         {
             List<SqlParameter> parameters = new List<SqlParameter>
@@ -143,9 +144,9 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region GetAppUsers
-        public static List<AppUserBase> GetAppUsers(int IdAccount, int IdAccountGroup)
+        public static List<AppUserInfo> GetAppUsers(int IdAccount, int IdAccountGroup)
         {
-            List<AppUserBase> users = new List<AppUserBase>();
+            List<AppUserInfo> users = new List<AppUserInfo>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccount", IdAccount),
@@ -156,7 +157,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet dsusers = DbHelperSQL.RunProcedure("usp_AE_ProjectManager_GetUserDetails", parameters, "appusers");
                 if (dsusers != null)
                 {
-                    users.AddRange(from DataRow record in dsusers.Tables[0].Rows select new AppUserBase(record));
+                    users.AddRange(from DataRow record in dsusers.Tables[0].Rows select new AppUserInfo(record));
                 }
 
             }

@@ -83,7 +83,7 @@
                 $('td:eq(2)', nRow).html(getValueByKey(api.getProjectStatus(), aData.Status));               
                 var actionhtml = "<button style= 'padding:4px 7px; margin-right:2px' class='tip btn btn-blue btn-detail' title='Details' data-id='" + aData.IdTask + "'><i class='icon-book'></i></button>";
 
-                if (aData.CreatedBy == api.getIdAppUser() || (api.getUserType()=="Broker" && api.getPermissionGroup() == 1000)) {
+                if (api.getViewCache("addon").allowEditDeleteProject(aData.CreatedBy)) {
                     actionhtml += "<button  style= 'padding:4px 7px' class='tip btn btn-red btn-delete' title='Delete' data-id='" + aData.IdTask + "'><i class='icon-trash'></i></button>";
                 }                
                 $('td:eq(7)', nRow).html(actionhtml);               

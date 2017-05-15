@@ -40,6 +40,7 @@
     <div class="row">
         <div id="toolBar" class="col-md-12 action-nav-normal action-nav-line">
             <div class="row action-nav-row">
+              
                 <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_addSubmission">
                         <span>Add Comment</span>
@@ -54,22 +55,29 @@
                 </div>
                 <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_editProject">
+                        <span>Edit Project </span>
+                    </a>
+                    <span class="triangle-button blue"><i class="icon-pencil"></i></span>
+                </div>
+                <div class="col-sm-2 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_reassignProject">
                         <span>Reassign Project</span>
                     </a>
                     <span class="triangle-button blue"><i class="icon-edit"></i></span>
                 </div>
                 
-                <div class="col-sm-2 action-nav-button">
-                    <a href="javascript:void(0);" id="btn_deleteProject">
-                        <span>Delete Project</span>
-                    </a>
-                    <span class="triangle-button red"><i class="icon-remove"></i></span>
-                </div>               
+                             
                 <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_complete">
                         <span>Complete Project</span>
                     </a>
                     <span class="triangle-button blue"><i class="icon-ok"></i></span>
+                </div> 
+                <div class="col-sm-2 action-nav-button">
+                    <a href="javascript:void(0);" id="btn_deleteProject">
+                        <span>Delete Project</span>
+                    </a>
+                    <span class="triangle-button red"><i class="icon-remove"></i></span>
                 </div>               
             </div>
         </div>

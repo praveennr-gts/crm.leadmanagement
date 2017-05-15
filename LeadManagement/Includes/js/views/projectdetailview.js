@@ -16,6 +16,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
 
         render: function (options) {
             this.$el.html(UIManager.getTemplate({ template: "projectdetail", data: options }));
+            $("#btn_editProject").parent().hide();
+            $("#btn_deleteProject").parent().hide();
+            $("#btn_complete").parent().hide();
             UIManager.formatView(this);
             this.getProjectDetails();
             return this;
@@ -24,8 +27,29 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
         events: {
             "click .btn-detail": "navigateToDetail",
             "click #btn_addSubmission": "addSubmission",
-            "click #btn_editProject": "reassignProjectTask",
-            "click .btn-edit-comments":"updateComment"
+            "click #btn_reassignProject": "reassignProjectTask",
+            "click #btn_editProject": "editProjectTask",
+            "click .btn-edit-comments": "updateComment",
+            "click  #btn_addTask": "addProjectTask"
+        },
+        addProjectTask: function () {
+            var settings = api.getViewCache("projectDetail");
+            var getProjectDetails = $.proxy(this.getProjectDetails, this);
+            projectManager.addProjectTask({IdParentTask:settings.IdTask}, function (data) {
+                if (data.Status) {
+                    getProjectDetails();
+                }
+            });
+        },
+        editProjectTask: function () {
+            var settings = api.getViewCache("projectDetail");
+            var getProjectDetails = $.proxy(this.getProjectDetails, this);
+            projectManager.editProjectTask(settings, function (data) {
+                if (data.Status) {
+                    
+                    getProjectDetails();
+                }
+            });
         },
         updateComment: function (e) {
             var id = $(e.currentTarget).data("id");
@@ -48,13 +72,13 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                 getProjectDetails();
             });
         },
+
         getProjectDetails: function () {
+            var allowEdit = false;
+
             api.getProjectUsers(function (userlookup) {                
-                api.getProjectDetail({ IdTask: api.getViewCache("idTask") }, function (response) {
-                    api.setViewCache("projectDetail", response.Data.project);
-                    api.setViewCache("projectSubmissions", response.Data.submissions);
-                    if (response.Status) {
-                        
+                api.getProjectDetail({ IdTask: api.getViewCache("idTask") }, function (response) {                    
+                    if (response.Status) {                        
                         response.Data.project["WatchersDisplay"] = [];
                         var watchers = response.Data.project["Watchers"].split(",");
                             for (var i = 0; i < watchers.length; i++) {
@@ -63,8 +87,14 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                                     response.Data.project["WatchersDisplay"].push(user);
                                 }
                             }
-                            
-                        
+                            console.log(response.Data.project["WatchersDisplay"]);
+                        api.setViewCache("projectDetail", response.Data.project);
+                        api.setViewCache("projectSubmissions", response.Data.submissions);
+                        if (api.getViewCache("addon").allowEditDeleteProject(response.Data.project.CreatedBy)) {
+                            $("#btn_editProject").parent().show();                           
+                            $("#btn_deleteProject").parent().show();
+                            $("#btn_complete").parent().show();
+                        }
                         var html = UIManager.getTemplate({ path: "misc/", template: "projectTask", data: $.extend({}, response.Data.project, { "DisplayStatus": getValueByKey(api.getProjectStatus(), response.Data.project.Status) }) });
                         $("#projectData").html(html);
                         if(response.Data.submissions.length>0){

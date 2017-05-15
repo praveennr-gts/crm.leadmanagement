@@ -20,10 +20,44 @@
         modal.modal("show");
         
     };
+    projectManager.editProjectTask = function (settings, callback) {
+        console.log(settings);
+        var idtask = settings.IdTask;
+        var modalCallback = function (formData, modalComplete) {
+            var params = $.extend({},{idtask:idtask}, formData);
+            if (typeof (params["Watchers"]) != "string") {
+                params["Watchers"] = params["Watchers"].join(",");
+            };
+            params["UpdatedBy"] = api.getIdAppUser();           
+           
+            api.updateProjectTask(params, function (data) {
+                modalComplete(data);
+                if (callback) callback(data);
+            });
+
+        };
+        var modalDefaults = {
+            Title: "",
+            Description: "",
+            IdListing: "",
+            DueDate: "",            
+            mode: "edit",
+            CreatedByName: "",
+            AssigneeName: ""
+        };
+
+        modalDefaults = $.extend({ title: "Edit Project" }, modalDefaults, settings);
+        modalDefaults["Watchers"] = modalDefaults["Watchers"].split(",");
+        
+        loadModal(modalDefaults, function (formData, modalComplete) {
+            modalCallback(formData, modalComplete);
+        });
+
+    };
     projectManager.addProjectTask = function (settings, callback) {
          //include current IdTask to create subtask on task detail page.
         var modalCallback = function (formData, modalComplete) {
-            
+                  
             api.addProjectTask($.extend({}, formData), function (data) {
                 modalComplete(data);
                 if (callback) callback(data);
@@ -36,7 +70,8 @@
             IdListing: "",
             DueDate: "",
             Status: 1,
-            mode: "add"
+            mode: "add",
+            CreatedBy: api.getIdAppUser()
         };
 
         modalDefaults = $.extend({ title: "Add Project" }, modalDefaults, settings);
@@ -156,18 +191,36 @@
      };
 
     function loadModal(modalDefaults, modalCallback) {
-         api.getProjectUsers(function (data) {
+        console.log(modalDefaults);
+        api.getProjectUsers(function (data) {
+            console.log(data);
+            var agentgroup = data.filter(function (ele) {
+                return ele.RecordType == 2;
+            }).sort(function (a, b) {
+                return (a.FirstName <= b.FirstName) ? -1 : 1;
+            });
+            var admingroup = data.filter(function (ele) {
+                return ele.RecordType > 2;
+            }).sort(function (a, b) {
+                return (a.FirstName <= b.FirstName) ? -1 : 1;
+            });
              var createdBy = api.getUserType() == "Agent" ? data.filter(function (user) { return user.IdAppUser == api.getIdAppUser() }) : data;
+             
              var modal = UIManager.loadModal('modal-project',
                  {
                      projectStatus: projectStatus,
                      addMode: (modalDefaults.mode == "add"),
                      title: (modalDefaults.mode == "add") ? "Add Project" : "Edit Project",
-                     assignee: data,
-                     createdBy: createdBy
+                     assignee: { agents: agentgroup, admins: admingroup },
+                     watchers:data,
+                     createdBy: createdBy,
+                     CreatedByName: modalDefaults.CreatedByName||"",
+                     AssigneeName: modalDefaults.AssigneeName||"",
+                     IdParentTask:modalDefaults.IdParentTask||0
                  }, modalDefaults, modalCallback, true);
-             modal.find("#CreatedBy").val(api.getIdAppUser());
-             modal.find(".uniform").uniform();
+
+             modal.find("#CreatedBy").val(modalDefaults.CreatedBy);
+
              if (!modal.loaded) {
                  $('.form_datetime').datetimepicker('setStartDate', new Date());
              }
@@ -179,8 +232,9 @@
                                  Channel: item.Channel,
                                  ListingPrice: item.PriceUnformatted,
                                  IdMLS: item.IdMLS,
-                                 PropertyThumbnail: item.PropertyThumbnail,
-                                 IdListing: item.IdListing
+                                 Thumbnail: item.PropertyThumbnail,
+                                 IdListing: item.IdListing,
+                                 title:item.AddressDisplay
                              };
                          }));
                          response($.map(returndata.Data.listings, function (item) {
@@ -194,10 +248,7 @@
 
                  }, modal.find("#loader"), $("<span/>").append("<i class='icon-spinner icon-spin'></i>"));
              };
-
-
              modal.find(".autocomplete-listing").one("keydown", function () {
-
                  modal.find(".autocomplete-listing").autocomplete({
                      source: ajaxListingsSource,
                      minLength: 3,
@@ -206,6 +257,7 @@
                          var listing = api.getViewCache("listingLookup").filter(function (l) {
                              return l.IdListing == ui.item.id;
                          })[0];
+                         api.appendRecordLookup($.extend({}, listing));
                          modal.find("input[name=IdListing]").val("");
                          modal.find("input[name=IdListing]").val(ui.item.id);
                      },

@@ -1303,7 +1303,7 @@ namespace Gabriels.CRM.LeadManagement
             return LeadController.GetFollowUpLeads(IdAccountGroup, IdAccount,
                                                    (UserType == UserType.Agent) ? IdUser : null);
         }
-        public List<AppUserBase> GetProjectUsers()
+        public List<AppUserInfo> GetProjectUsers()
         {
             return ProjectTaskController.GetAppUsers(this.IdAccount, this.IdAccountGroup);
         }
@@ -3690,7 +3690,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                         Parameters.GetString("Title"),
                                                                         Parameters.GetString("Description"),
                                                                         Parameters.GetString("DueDate"),
-                                                                        Parameters.GetInt("CreatedBy"), Parameters.GetIntOrNull("Assignee") > 0 ? Parameters.GetIntOrNull("Assignee") : null
+                                                                        Parameters.GetInt("CreatedBy"), Parameters.GetIntOrNull("Assignee") > 0 ? Parameters.GetIntOrNull("Assignee") : null,
+                                                                        Parameters.GetIntOrNull("IdParentTask") > 0 ? Parameters.GetIntOrNull("IdParentTask") : null
                                                                         );
 
                             message = (IdTask < 0) ? "Error Adding Project Task" : "";

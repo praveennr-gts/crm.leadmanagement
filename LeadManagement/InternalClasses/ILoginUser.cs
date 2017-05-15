@@ -192,7 +192,7 @@ namespace Gabriels.CRM.LeadManagement
         List<RecommendedListing> GetRecommendedListings(string RecommendedLeadToken);
 
         List<AppUserInfo> GetAppUsers();
-        List<AppUserBase> GetProjectUsers();
+        List<AppUserInfo> GetProjectUsers();
         List< KeyValuePair<int, string>> GetPermissionGroupsLookup();
 
         string GetTempAuthenticationToken(int IdAppUser);

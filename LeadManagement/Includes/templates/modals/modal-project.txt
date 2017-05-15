@@ -18,11 +18,18 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Created By:</label>
+                                {{#addMode}}
                                 <select class="uniform" name="CreatedBy" id="CreatedBy">
                                     {{#createdBy}}
                                         <option value="{{IdAppUser}}">{{FirstName}} {{LastName}}</option>
                                     {{/createdBy}}
-                                </select>     
+                                </select>
+                                {{/addMode}}
+                                {{^addMode}}
+                                <input type="hidden" name="CreatedBy"  />
+                                <span>{{CreatedByName}}</span>
+                                {{/addMode}}
+         
                             </div>
                         </div>
                     </div>      
@@ -43,7 +50,7 @@
                                 <div class="col-lg-9">
                                     <div class="form-group">
                                         <input type="hidden" name="IdListing" />
-                                        <input type="text" class="autocomplete-listing address" value="" name="address" allowdefault="false" placeholder="Type at least 3 letters to lookup address" /><span id="loader" />
+                                        <input type="text" class="autocomplete-listing address" value="" name="Address" allowdefault="false" placeholder="Type at least 3 letters to lookup address" /><span id="loader" />
                                         <div id="suggestBox"></div>
                                         <div id="empty-message"></div>
                                     </div>
@@ -62,12 +69,28 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Assignee:</label>
+                                {{#addMode}}
                                 <select class="uniform" name="Assignee">
                                     <option value="-10">[Auto Assign]</option>
+                                     
                                     {{#assignee}}
-                                        <option value="{{IdAppUser}}">{{FirstName}} {{LastName}}</option>
-                                    {{/assignee}}
-                                </select>                                
+                                        <optgroup label="Administrators">
+                                            {{#admins}}
+                                                <option value="{{IdAppUser}}">{{FirstName}} {{LastName}}</option>
+                                            {{/admins}}
+                                        </optgroup>
+                                        <optgroup label="Agents">
+                                            {{#agents}}
+                                                <option value="{{IdAppUser}}">{{FirstName}} {{LastName}}</option>
+                                            {{/agents}}
+                                        </optgroup>                                    
+                                     {{/assignee}}
+                                </select>
+                               {{/addMode}}
+                               {{^addMode}}
+                                <input type="hidden" name="Assignee" />
+                                <span>{{AssigneeName}}</span>
+                               {{/addMode}}                     
                             </div>
                         </div>
                         <div class="col-lg-6">
@@ -80,7 +103,20 @@
                     <div class="divider"><span></span></div>
                     {{#IdParentTask}}     
                         <input type="hidden" name="IdParentTask" value = "{{IdParentTask}}" />
-                    {{/IdParentTask}}              
+                    {{/IdParentTask}}
+                    <input type="hidden" name="Status" />  
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                <label>Watchers:</label>
+                                <select class="chzn-select" multiple="multiple" name="Watchers" id="Watchers" data-placeholder="Watchers">                                    
+                                    {{#watchers}}
+                                        <option value="{{IdAppUser}}">{{FirstName}} {{LastName}}</option>
+                                    {{/watchers}}
+                                </select>
+                            </div>
+                        </div>
+                    </div>            
                 </form>
             </div>
             <div class="modal-footer">

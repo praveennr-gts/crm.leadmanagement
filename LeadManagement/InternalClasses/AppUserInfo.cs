@@ -13,27 +13,27 @@ namespace Gabriels.CRM.LeadManagement
         public string FirstName { get; set; }
         public string LastName { get; set; }
         public int IdAppUser { get; set; }
+        
         public string Email { get; set; }
         public string IdRecord { get; set; }
         public string ContactMobile { get; set; }
         public string ContactEmail { get; set; }
         public string ContactWebsite { get; set; }
         public string AgentPhoto { get; set; }
-
         public AppUserBase()
         {
         }
         public AppUserBase(DataRow Record)
         {
-            FirstName = (Record.Table.Columns.Contains("FirstName")) ? Convert.ToString(Record["FirstName"]) : "";
-            LastName = (Record.Table.Columns.Contains("LastName")) ? " " + Convert.ToString(Record["LastName"]) : "";
+            FirstName = (Record.Table.Columns.Contains("FirstName")) ? Convert.ToString(Record["FirstName"]).Trim() : "";
+            LastName = (Record.Table.Columns.Contains("LastName")) ? " " + Convert.ToString(Record["LastName"]).Trim() : "";
             IdAppUser = (Record.Table.Columns.Contains("IdAppUser")) ? Convert.ToInt32(Record["IdAppUser"]) : -1;
             Email = (Record.Table.Columns.Contains("Email")) ? Convert.ToString(Record["Email"]) : "";
             IdRecord = (Record.Table.Columns.Contains("IdRecord")) ? Convert.ToString(Record["IdRecord"]) : "";
             ContactEmail = (Record.Table.Columns.Contains("ContactEmail")) ? Convert.ToString(Record["ContactEmail"]) : "";
             ContactWebsite = (Record.Table.Columns.Contains("ContactWebsite")) ? Convert.ToString(Record["ContactWebsite"]) : "";
             ContactMobile = (Record.Table.Columns.Contains("ContactMobile")) ? Convert.ToString(Record["ContactMobile"]) : "";
-            AgentPhoto = (Record.Table.Columns.Contains("AgentPhoto")) ? Convert.ToString(Record["AgentPhoto"]) : "";
+            AgentPhoto = (Record.Table.Columns.Contains("AgentPhoto")) ? Convert.ToString(Record["AgentPhoto"]) : "";            
 
         }
     }
