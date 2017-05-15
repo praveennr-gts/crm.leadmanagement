@@ -5,6 +5,8 @@ var template = {
     "agent": 0,
     "text": 0 
   },
+  "pagesName": ["Front", "Inside - Left", "Inside - Right", "Back"],
+  "pagesOrder": [2,3,4,1], 
   "imageasbackground": false,
   "multipleagents": true,
   "pdfsettings": {

@@ -1449,7 +1449,6 @@
 	            	<div class="step-two__center brochure__step-two">
 	            		<!-- property flyer preview area -->
 	            		<div class="preview-area flyer-preview js-preview-area" type="flyer">
-	            			<a class="rotate-wrap js-rotate-image"><i class="icon-undo"></i>Rotate</a>
 	            			<div class="js-size-wrapper js-html-template keep-bounded">
 		            			<!-- content goes here -->
 	            			</div>

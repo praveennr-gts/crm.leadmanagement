@@ -129,7 +129,7 @@ var template = {
   //-------------sections--------------
   changeImageLayout: function (layout, me, add) {
     var section = (add == true) ? true : me.modal.find(".js-images:visible");
-    var agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData;
+    var agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : [me.agentData];
     var showImage = true;
 
     //the images section containes other sections as property description and agent data so
@@ -244,7 +244,7 @@ var template = {
 
   changeAgentLayout : function (layout, me, add, action, selectedAgentData, id, showShowingAgentText) { //selectedAgentData comes from the 'modal' used to edit agent data
     var section = me.modal.find(".js-agents:visible"), options,
-      agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData,
+      agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : [me.agentData],
       layout = parseInt(layout);
 
     var showingAgent = function(){

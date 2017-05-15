@@ -135,7 +135,7 @@ var template = {
   //-------------sections--------------
   changeImageLayout: function (layout, me, add) {
     var section = (add == true) ? true : me.modal.find(".js-images:visible");
-    var agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData;
+    var agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : [me.agentData];
     var showImage = true;
 
     //the images section containes other sections as property description and agent data so

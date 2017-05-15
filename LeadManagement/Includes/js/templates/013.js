@@ -109,7 +109,7 @@ var template = {
       'lineHeight': 18
     },{
       'id': 4,
-      'text': "www.goldengatesir.com",
+      'text': (me.listingData.SeoURL == "" || me.listingData.SeoURL == undefined ) ? "www.goldengatesir.com" : me.listingData.SeoURL,
        'type': "single-row"
     }, {
       'id': 5,
@@ -260,7 +260,7 @@ var template = {
   },
  changeAgentLayout : function (layout, me, add, action, selectedAgentData, id, showShowingAgentText) { //selectedAgentData comes from the 'modal' used to edit agent data
     var section = (add == true) ? true : me.modal.find(".js-agents:visible"), options,
-        agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData,
+        agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : [me.agentData],
         layout = parseInt(layout);
 
     var showingAgent = function(){

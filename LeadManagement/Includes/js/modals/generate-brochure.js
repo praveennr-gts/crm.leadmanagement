@@ -779,7 +779,6 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             me.calculateScale();
             me.wrap($(".js-main-table:visible")[0], false); //wrap template
             me.bindDropEvents();
-            me.showRotateButton();
 
             //override default theme for certain website ids
             if (me.overrideTheme) me.useSpecificTheme(me, me.agentData.IdWebsite);
@@ -916,70 +915,71 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             main = $(".js-main-table:visible"),
             multiple = main.find(".js-multiple-page"),
             target = $(".js-preview-area[active='true']"),
-            currentPage;
+            floorPlan = me.modal.find(".js-floor-plan"),
+            navigation;
 
         //number of pages
         var pageNumber = me.template.custompreview ? me.template.pageperview * 2 : multiple.length;
         if (pageNumber > 0) {
-            //current page
-            currentPage = (me.paginationCurrentPage != '') ? me.paginationCurrentPage : 1;
+            var navigationItems = [],
+                pagesOrderArray = [];
 
-            //generate html
-            var renderControls = function (currentPage) {
-                var html = '<ul class="arrow-navigation js-arrow-navigation"><li><a class="js-nav left" name="previous"></a></li>';
-                for (var i = 1; i <= pageNumber; i++) {
-                    if (i != currentPage) {
-                        html += '<li><a class="js-nav" name="select" href="#">' + i + '</a></li>';
-                    } else {
-                        html += '<li class="active">' + i + '</li>';
-                    }
-                };
-                html += '<li><a class="js-nav right" name="next"></a></li></ul>';
-                target.after(html);
-                bindEvents();
-                showCurrentSelection();
+            for (var i = 1; i <= pageNumber; i++) {
+                var state = (i==1) ? true : false;
+                navigationItems.push({
+                    'active': state,
+                    'name': (me.template.pagesName != undefined) ? me.template.pagesName[i-1] : i,
+                    'id': i,
+                    'page': (me.template.pagesOrder != undefined) ? me.template.pagesOrder[i-1] : i
+                })
+                pagesOrderArray.push(i);
             };
+
+            pagesOrderArray = (me.template.pagesOrder != undefined) ? me.template.pagesOrder : pagesOrderArray;
+            var currentPage = (me.paginationCurrentPage != '') ? me.paginationCurrentPage : pagesOrderArray[0];
+            var pageArrayIndex = 0;
+
+            target.after(Mustache.render($('.js-template-pagination').html(), {
+                'items': navigationItems,
+                'floorplan': (floorPlan.length > 0) ? true : false
+            }));
 
             //select action for each action: next previous and select
-            var bindEvents = function () {
-                var target = $(".js-arrow-navigation");
-                target.find('.js-nav').on('click', function (event) {
-                    switch (event.currentTarget.name) {
-                        case "previous":
-                            if (currentPage != 1) {
-                                currentPage = currentPage - 1;
-                                target.remove();
-                                renderControls(currentPage);
-                            }
-                            break;
-                        case "next":
-                            if (currentPage < pageNumber) {
-                                currentPage = currentPage + 1;
-                                target.remove();
-                                renderControls(currentPage);
-                            }
-                            break;
-                        case "select":
-                            currentPage = parseInt($(this).html());
-                            target.remove();
-                            renderControls(currentPage);
-                            break;
-                    };
+            navigation = me.modal.find(".js-arrow-navigation");
+            //arrow navigation
+            navigation.find('.js-nav').on('click', function (event) {
+                switch (event.currentTarget.name) {
+                    case "previous":
+                        if (pageArrayIndex != 0) {
+                            pageArrayIndex = pageArrayIndex - 1;
+                            currentPage = pagesOrderArray[pageArrayIndex]
+                        }
+                        break;
+                    case "next":
+                        if (pageArrayIndex < pageNumber - 1) {
+                            pageArrayIndex = pageArrayIndex + 1;
+                            currentPage = pagesOrderArray[pageArrayIndex]
+                        }
+                        break;
+                    case "select":
+                        currentPage = parseInt($(this).attr("page"));
+                        pageArrayIndex = parseInt($(this).data("id") - 1);
+                        break;
+                };
 
-                    me.showRotateButton();
-                    if(!me.template.custompreview){
-                        me.lastKnownHeight = multiple[currentPage - 1].getBoundingClientRect().height;
-                        //change the wrap size
-                        me.wrap(multiple[currentPage - 1], true);
-                    }
+                $(navigation.find('.js-nav[name="select"]')).attr('active', false);
+                $(navigation.find('.js-nav[name="select"]')[pageArrayIndex]).attr('active', true);
 
-                    // for further usage, when you go back from step 3 to step 2 we need to know where we left off
-                    me.paginationCurrentPage = currentPage;
-                });
-            };
+                if(!me.template.custompreview){
+                    me.lastKnownHeight = multiple[currentPage - 1].getBoundingClientRect().height;
+                    //change the wrap size
+                    me.wrap(multiple[currentPage - 1], true);
+                }
 
-            //show selected page
-            var showCurrentSelection = function () {
+                // for further usage, when you go back from step 3 to step 2 we need to know where we left off
+                me.paginationCurrentPage = currentPage;
+                
+                //show selected page
                 if (me.template.custompreview){ 
 
                     var position = function (p){
@@ -1020,9 +1020,22 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
                     multiple.attr('active', false);
                     $(multiple[currentPage - 1]).attr('active', true);
                 }
-            };
 
-            renderControls(currentPage);
+                return false;
+            });
+
+            //rotate floor plan
+            me.modal.find(".js-rotate-floorplan").off('click').on('click', function () {
+                if (floorPlan.find('img').length > 0) {
+                    me.rotation = (me.rotation == 0) ? 270 : me.rotation - 90;
+                    floorPlan.find('img').attr('style', '-webkit-transform: rotate(' + me.rotation + 'deg); -moz-transform: rotate(' + me.rotation + 'deg); -ms-transform: rotate(' + me.rotation + 'deg); -o-transform: rotate(' + me.rotation + 'deg); transform: rotate(' + me.rotation + 'deg);');
+                }
+            });
+
+            if (pageArrayIndex == 0 && me.template.pagesOrder != undefined) {
+                //set the first page when the order is custom
+                $(navigation.find('.js-nav[name="select"]')[pageArrayIndex]).trigger("click");
+            }
         }
     };
 
@@ -1045,20 +1058,6 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
 
         $(".js-draggable").on('dragstart', function (event) {
             me.drag(event)
-        });
-    };
-
-    generateBrochure.showRotateButton = function () {
-        var me = this;
-        var button = $(".js-rotate-image");
-        var fp = $(".js-multiple-page[active='true'] .js-floor-plan");
-
-        (fp.length > 0) ? button.show() : button.hide();
-        button.off('click').on('click', function () {
-            if (fp.find('img').length > 0) {
-                me.rotation = (me.rotation == 0) ? 270 : me.rotation - 90;
-                fp.find('img').attr('style', '-webkit-transform: rotate(' + me.rotation + 'deg); -moz-transform: rotate(' + me.rotation + 'deg); -ms-transform: rotate(' + me.rotation + 'deg); -o-transform: rotate(' + me.rotation + 'deg); transform: rotate(' + me.rotation + 'deg);');
-            }
         });
     };
 

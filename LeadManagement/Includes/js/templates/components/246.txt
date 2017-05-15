@@ -115,13 +115,26 @@
                       {{#text3}}
                       <tr>
                         <td align="left" style="padding-bottom: 20px; vertical-align: middle; text-align: left;">
-                          <a href="{{SeoURL}}" style="text-decoration: none; color: #FFFFFF;" target="_blank">
-                          <table cellpadding="0" cellspacing="0" border="0" width="200" align="left">
-                            <tr>
-                              <td align="left" width="100%" style="text-align: center; text-transform: uppercase; color: #FFFFFF; font-family: Arial, Helvetica, sans-serif; font-size: 16px; padding: 0px;"><img src="https://xcelerate-us.s3.amazonaws.com/assets/KuperSir/learnmore.jpg" width="200"></td>
-                            </tr>
-                          </table>
-                          </a>
+                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                              <tr>
+                                <td width="52%" align="center" style="background-color: #1C4C70;text-align: center; text-transform: uppercase; color: #FFFFFF; font-family: Arial, Helvetica, sans-serif; padding:11px;">
+                                  <a href="{{SeoURL}}" style="text-decoration: none; color: #FFFFFF;" target="_blank">
+                                    <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                      <tr>
+                                        <td align="center" width="60%">                          
+                                          <span style="font-size: 12px;">LEARN MORE</span>
+                                        </td>
+                                        <td width="20%" align="center"></td>
+                                        <td width="20%" align="center">
+                                          <span ><img src="http://xcelerate-us.s3.amazonaws.com/assets/next.png" style="height: 20px;" /></span>
+                                        </td>
+                                      </tr>
+                                    </table>
+                                  </a>
+                                </td>
+                                <td width="48%"></td>
+                              </tr>
+                            </table>
                         </td>
                       </tr>
                       {{/text3}}
@@ -242,7 +255,7 @@
             </td>
           </tr>
           <tr>
-            <td valign="top" width="100%">
+            <td valign="top" width="100%" style="padding:0px 10px;">
               <table cellspacing="0" cellpadding="0" border="0" width="100%">
                 <tr>
                   {{#text4}}

@@ -3,7 +3,17 @@
     <script type="text/mustache-template" id="agent-edit" class="js-template-section">
         <div class="text-section edit__section-container">
             <div class="edit__section--title">Agent Section</div>
+            <div class="edit__section-subtitle">Select agent:</div>
             <div class="js-agents-list" class="clearfix"><input type="hidden"/></div>
+            <div class="edit__section-subtitle">Office information:</div>
+            <div class="js-show-office">
+              <input type="radio" name="office" value="show" {{#showOfficeInformation}}checked="checked"{{/showOfficeInformation}}> Show<br>
+              <input type="radio" name="office" value="hide" {{^showOfficeInformation}}checked="checked"{{/showOfficeInformation}}> Hide<br>
+            </div>
+            <div class="edit__section-subtitle">Auto populate:</div>
+            <div>
+              <input class="js-auto-populate" type="checkbox" {{#autoPopulatedAgentInformation}}checked="checked"{{/autoPopulatedAgentInformation}}> Populate
+            </div>
         </div>
     </script>
 
@@ -16,11 +26,12 @@
                             <td style="padding-bottom: 7px;">
                                 <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                     <tr>
+                                        {{#autoPopulatedAgentInformation}}
                                         <td valign="top" align="left" width="100" style="padding-right:15px">
                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                 <tr>
                                                     <td>
-                                                        <a href=""><img alt="" border="0" src="{{AgentPhoto}}" title="agent" width="100"></a>
+                                                        <img border="0" src="&#123;&#123;AgentPhoto&#125;&#125;" onerror="this.src='../includes/images/agent-error.png'" title="agent" width="100">
                                                     </td>
                                                 </tr>
                                             </table>
@@ -30,29 +41,70 @@
                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                 <tr class="js-text-section">
                                                     <td valign="top" style="font-family: {{{font}}}; font-size: 12px; line-height: 22px;">
-                                                        <h2 class="name" style="color: #444; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family: {{{font}}}; font-size:18px; line-height:120%; font-weight:400;">{{AgentNameFirst}} {{AgentNameLast}}
-                                                        <br/>
-                                                        <span style="color: #555;">{{AgentDesignation}}</span>
-                                                        <br/>
-                                                        <span style="color: #555;">{{AgentTitle}}</span></h2>
-                                                        <span style="line-height:15pt; display:inline-block; font-size:12px;">
-                                                            <span style="color:#555;">{{{AgentAddressHTML}}}<br />
-                                                        {{AgentPhonePrimary}} | <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color:#555;">{{AgentEmail}}</a></span>
-                                                        </span>
-                                                        <br/>
-                                                        <span style="line-height:15pt; display:inline-block; font-size:12px; ">
-                                                            <span class="noLink" style="color:#555;">
-                                                                <a target="_blank" href="{{AgentUrl}}" style="text-decoration:none; color:#555;">Agent Website</a>
+                                                        <div style="padding: 0 0 5px; font-weight:400; font-family: {{{font}}};">
+                                                            <div style="color: #444; font-size:18px;">&#123;&#123;AgentNameFirst}} &#123;&#123;AgentNameLast&#125;&#125;</div>
+                                                            &#123;&#123;#AgentDesignation&#125;&#125;<div style="color: #555; font-size:15px;">&#123;&#123;AgentDesignation&#125;&#125;</div>&#123;&#123;/AgentDesignation&#125;&#125;
+                                                            &#123;&#123;#AgentTitle&#125;&#125;<div style="color: #555; font-size:15px;">&#123;&#123;AgentTitle&#125;&#125;</div>&#123;&#123;/AgentTitle&#125;&#125;
+                                                        </div>
+                                                        &#123;&#123;#AgentAddress&#125;&#125;<div style="color: #555; font-size:12px;">&#123;&#123;AgentAddress&#125;&#125;</div>&#123;&#123;/AgentAddress&#125;&#125;
+                                                        <div>
+                                                            &#123;&#123;#AgentPhonePrimary&#125;&#125;
+                                                                <span style="color:#555;">&#123;&#123;AgentPhonePrimary&#125;&#125; |</span>
+                                                            &#123;&#123;/AgentPhonePrimary&#125;&#125;
+                                                            <span>
+                                                                <a href="mailto:&#123;&#123;AgentEmail&#125;&#125;" style="text-decoration:none; color:#555;">&#123;&#123;AgentEmail&#125;&#125;</a>
                                                             </span>
-                                                        </span>
+                                                        </div>
+                                                        <div style="display:inline-block; font-size:12px;">
+                                                            <a target="_blank" href="&#123;&#123;AgentUrl&#125;&#125;" style="text-decoration:none; color:#555;">Agent Website</a>
+                                                        </div>
                                                     </td>
                                                 </tr>
                                             </table>
                                         </td>
+                                        {{/autoPopulatedAgentInformation}}
+                                        {{^autoPopulatedAgentInformation}}
+                                        <td valign="top" align="left" width="100" style="padding-right:15px">
+                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                <tr>
+                                                    <td>
+                                                        <img border="0" src="{{AgentPhoto}}" title="agent" width="100">
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+
+                                        <td valign="top" align="left" width="425">
+                                            <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                                <tr class="js-text-section">
+                                                    <td valign="top" style="font-family: {{{font}}}; font-size: 12px; line-height: 22px;">
+                                                        <div style="padding: 0 0 5px; font-weight:400; font-family: {{{font}}};">
+                                                            <div style="color: #444; font-size:18px;">{{AgentNameFirst}} {{AgentNameLast}}</div>
+                                                            {{#AgentDesignation}}<div style="color: #555; font-size:15px;">{{AgentDesignation}}</div>{{/AgentDesignation}}
+                                                            {{#AgentTitle}}<div style="color: #555; font-size:15px;">{{AgentTitle}}</div>{{/AgentTitle}}
+                                                        </div>
+                                                        {{#AgentAddress}}<div style="color: #555; font-size:12px;">{{AgentAddress}}</div>{{/AgentAddress}}
+                                                        <div>
+                                                            {{#AgentPhonePrimary}}
+                                                                <span style="color:#555;">{{AgentPhonePrimary}} |</span>
+                                                            {{/AgentPhonePrimary}}
+                                                            <span>
+                                                                <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color:#555;">{{AgentEmail}}</a>
+                                                            </span>
+                                                        </div>
+                                                        <div style="display:inline-block; font-size:12px;">
+                                                            <a target="_blank" href="{{AgentUrl}}" style="text-decoration:none; color:#555;">Agent Website</a>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                        {{/autoPopulatedAgentInformation}}
                                     </tr>
                                 </table>
                             </td>
                         </tr>
+                        {{#showOfficeInformation}}
                         <tr>
                             <td style="padding-top:5px; border-top: 1px solid #DDD;">
                                 <table width="100%" cellspacing="0" cellpadding="0" border="0">
@@ -62,12 +114,13 @@
                                     <tr>
                                         <td style="color: #00468C; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family: {{{font}}}; font-size:13px; line-height:100%; font-weight:400;">
                                             <div><span>Phone: {{BrokerPhone}}</span> | <span><a href="mailto:{{BrokerEmail}}" style="text-decoration:none; color:#00468C;">{{BrokerEmail}}</a></span> | <span><a target="_blank" href="{{BrokerOfficeName}}" style="color: #00468C; text-decoration:none;">{{BrokerOfficeName}}</a></span></div>
-                                            <div style="margin-top:5px;">Address: {{{AgentAddressHTML}}}</div>
+                                            {{#AgentAddress}}<div style="margin-top:5px;">Address: {{AgentAddress}}</div>{{/AgentAddress}}
                                         </td>
                                     </tr>
                                 </table>
                             </td>
                         </tr>
+                        {{/showOfficeInformation}}
                     </table>
                 </td>
             </tr>

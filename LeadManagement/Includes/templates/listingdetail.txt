@@ -1,4 +1,4 @@
-﻿<div class="container">
+<div class="container">
     <div class="row">
       <div class="area-top clearfix">
         <div class="pull-left header">
@@ -452,5 +452,22 @@
         </div>
     </div>
   </div>
+</script>
+<%={{ }}=%>
+
+{{=<% %>=}}
+<script type="text/mustache-template" class="js-template-pagination">
+    <div class="arrow-navigation js-arrow-navigation">
+        <a class="js-nav left" name="previous"></a>
+        {{#items}}
+        <a class="js-nav" data-id={{id}} name="select" href="#" page="{{page}}" active="{{#active}}true{{/active}}{{^active}}false{{/active}}">{{name}}</a>
+        {{/items}}
+        <a class="js-nav right" name="next"></a>
+        {{#floorplan}}
+        <a class="rotate-wrap js-rotate-floorplan">
+            <i class="icon-undo"></i>Rotate floor plan
+        </a>
+        {{/floorplan}}
+    </div>
 </script>
 <%={{ }}=%>

@@ -425,6 +425,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 break;
             case "agent-new":
                 var agent = api.getViewCache("agents")[0];
+                $.extend(agent, { 
+                    'showOfficeInformation': me.showOfficeInformation                           
+                });
+                api.setViewCache('selectedAgent', agent);
                 var agentDefaultSection = Mustache.render($("#agent-default-section").html(), agent);
                     $.extend(agent, {'agentDefaultSection': agentDefaultSection});
                 html = me.agentDataGeneration(agent, '#agent-new');
@@ -893,6 +897,11 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             e.editor.on('change', function (ev) {
                 el.html(ev.editor.getData());
             });
+        }),
+        CKEDITOR.on('instanceReady', function(){
+            //CLM-3203
+            //$("[id$='_contents']").css("height", 400);
+            $(".cke_contents").css("height", 400);
         });
 
         //set the CKE editor
@@ -1012,6 +1021,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             modal = api.getViewCache("generateTemplate"),
             iframe = modal.find(".js-edit-zone").contents();
 
+        if (add) { me.showOfficeInformation = true };
         me.editAgentCommon('#agent-default-section', false);
         me.cancelSaveEvents('agent', iframe.find(".js-editable-section.active"), null, add);
     };
@@ -1021,25 +1031,54 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             modal = api.getViewCache("generateTemplate"),
             iframe = modal.find(".js-edit-zone").contents();
 
-        modal.find(".js-edit-placeholder").append(Mustache.render($("#agent-edit").html()));
+        var options = {
+            "autoPopulatedAgentInformation": me.autoPopulatedAgentInformation,
+            "showOfficeInformation": me.showOfficeInformation
+        };
+        modal.find(".js-edit-placeholder").append(Mustache.render($("#agent-edit").html(), options));
+
+        //select agent
         modal.find(".js-agents-list > input").select2({ 
             "data": api.getViewCache("agents-data"), 
             "placeholder": me.placeholderText 
         }).on('change', function(){
             var agentId = this.value, i,
-                agents = api.getViewCache("agents");
-            var obj = agents.filter(function (obj) {
-                return obj.IdAgent == agentId;
-            });
-            var selectedAgent = obj[0];                              
+                agents = api.getViewCache("agents"),
+                obj = agents.filter(function (obj) {
+                    return obj.IdAgent == agentId;
+                }),
+                selectedAgent = obj[0];
+
             me.placeholderText = selectedAgent.AgentNameFirst + ' ' + selectedAgent.AgentNameLast;
+            api.setViewCache('selectedAgent', selectedAgent);
+            renderAgent(id);
+            if (text) mainEl.find('.js-text').parent().html(mainEl.find('.js-text')); //restore the text section
+        });
+
+        //show office
+        modal.find('.js-show-office input[type="radio"]').click(function(){
+            me.showOfficeInformation = ($(this).val() == "show") ? true : false;
+            renderAgent(id);
+        });
+
+        //auto populate
+        modal.find('.js-auto-populate').on('change', function(){
+            me.autoPopulatedAgentInformation = ($(this).is(':checked')) ? true : false;
+            renderAgent(id);
+        })
+
+        function renderAgent(id){
+            var selectedAgent = api.getViewCache('selectedAgent');
+            $.extend(selectedAgent, { 
+                'showOfficeInformation': me.showOfficeInformation,
+                'autoPopulatedAgentInformation': me.autoPopulatedAgentInformation
+            });
             var agentDefaultSection = Mustache.render($("#agent-default-section").html(), selectedAgent);
             $.extend(selectedAgent, {
                 'agentDefaultSection': agentDefaultSection
             });
             iframe.find('.js-editable-section.active > table').replaceWith(me.agentDataGeneration(selectedAgent, id));
-            if (text) mainEl.find('.js-text').parent().html(mainEl.find('.js-text')); //restore the text section
-        });
+        };
     };
 
     generateTemplate.agentDataGeneration = function (obj, template) {
@@ -1897,6 +1936,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             });
 
             var agentDefaultSection = Mustache.render($("#agent-default-section").html(), me.agentData);
+            api.setViewCache('selectedAgent', me.agentData);
             $.extend(params, { 
                 'color': color, 
                 'font': me.font,

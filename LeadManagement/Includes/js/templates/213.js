@@ -161,7 +161,8 @@ var template = {                   //Listing announcement
       el = main.find(".js-property-address1");
       el.text(listingData.Address+ ', ' +listingData.AddrCity+ ', '+ listingData.AddrStateAbbr + ' '+listingData.AddrZip);
 
-
+      el = main.find(".js-website-url");
+      (listingData.SeoURL == "" || listingData.SeoURL == undefined ) ? el.text("www.goldengatesir.com") : el.text(listingData.SeoURL);
      
       me.addCustomDetails(listingData);
       me.companyLogo(me.agentData, ".js-header-logo", "white", "224");
@@ -439,7 +440,7 @@ var template = {                   //Listing announcement
 
             '<tr>' +
               '<td style="vertical-align:top; padding:0 0px;" width="100%">' +
-                '<div data-id="3" edit-align="left" class="js-new-edit" style="color: #002B5E; font-size: 16px; font-family: Verdana, Geneva, sans-serif;">www.deckerbullocksir.com</div>' + 
+                '<div data-id="3" edit-align="left" class="js-new-edit js-website-url" style="color: #002B5E; font-size: 16px; font-family: Verdana, Geneva, sans-serif;">www.deckerbullocksir.com</div>' + 
               '</td>' +
             '</tr>' +
 

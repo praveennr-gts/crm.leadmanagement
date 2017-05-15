@@ -89,7 +89,7 @@ var template = {
         'id': 3,
         'text': me.listingData.websiteURL,
         'type': "single-row",
-        'height': 47
+        'height': 51
       },{
         'id': 4,
         'text': me.agentData.AgentEmail,
@@ -116,7 +116,7 @@ var template = {
   },
   PageTwoImageOne : function (me){
     var p = me.currentTemplateParams;
-    var agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData;
+    var agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : [me.agentData];
     var showImage = true;
     me.storeImages();
     me.storeSectionToKeep();
@@ -140,7 +140,7 @@ var template = {
   },
   changeImageLayout: function (layout, me, add) {
     var section = (add == true) ? true : me.modal.find(".js-images:visible");
-    var agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData;
+    var agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : [me.agentData];
     var showImage = true;
 
     //the images section containes other sections as property description and agent data so
@@ -178,33 +178,22 @@ var template = {
   },
   changeAgentLayout : function (layout, me, add, action, selectedAgentData, id, showShowingAgentText) { //selectedAgentData comes from the 'modal' used to edit agent data
     var section = me.modal.find(".js-agents:visible"), options,
-        agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData,
+        agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : [me.agentData],
         layout = parseInt(layout);
-
-      var showingAgent = function(){
-        showShowingAgentText ? 
-            $.extend(agentData[id], {'ShowingAgent': true}) :
-            $.extend(agentData[id], {'ShowingAgent': false});
-      };
 
       if (action=="layout") me.selectedAgentLayout = layout; //move this inside changeAgentLayout after each template is update to v2
       if (action=="content") me.selectedAgentContent = layout;
 
-      if (id != undefined){
-        if (selectedAgentData != undefined) {
-          $.extend(selectedAgentData, { 'AgentName': selectedAgentData.AgentNameFirst +' '+ selectedAgentData.AgentNameLast });
-          agentData[id] = selectedAgentData;
-        };
-        showingAgent();
-      };
-
       var showImage = (parseInt(me.selectedAgentContent) == 0) ? true : false;
       switch (parseInt(me.selectedAgentLayout)) {
           case 0:
+
             options = { 
               "agent": me.template.agentOptions(me, agentData[0], showImage, 80, 102, 0, "50%") 
             };
             me.renderSection(section, "#agentlayout1", options, "agent");
+            me.modal.find(".js-edit-text:visible").append(me.editTextButton);
+            me.bindEditButtonEvent();
           break;
           case 1:
             options = {
@@ -216,9 +205,11 @@ var template = {
                 }
             }; 
             me.renderSection(section, "#agentlayout2", options, "agent");
+            me.modal.find(".js-edit-text:visible").append(me.editTextButton);
+            me.bindEditButtonEvent();
           break;
       }
-      me.addAgentEditButtons();
+      //me.addAgentEditButtons();
   },
   agentOptions: function(me, agent, showImage, imageWidth, imageHeight, id, containerWidth){
     modifier = function(agent){
@@ -238,5 +229,99 @@ var template = {
       }
     };
     return modifier(agent);
+  },
+  textEditor: function(e, me) {
+    var el = $(e.currentTarget),
+      content = '',
+      listingData = me.listingData;
+
+      var clssName = "."+el.data("value");
+    var x = [],
+      y = ["Name" , "AdvertiserName", "Address", "Phone", "email", "websiteURL", "title"],
+      i;
+
+    // $.each($(".js-agent-details tr"), function(index, value) {
+
+    //   y[index] = $(value).find("td:first-child").find("div").first().text();
+    // });
+
+    var count = 0;
+    $.each($(clssName+" tr"), function(index, value) {
+     $(value).find("td").each(function(index1, value1) {
+        $(value1).find("div").each(function(index2, value2) {          
+          x[count] = $(value2).text();
+          //alert(count +"- "+ $(value2).text())
+          count++;
+        });
+      });
+    });
+
+    for (i = 0; i < x.length; i++) {
+      content += '<div width="100%"><input style="width:100%;" placeholder="' + y[i] + '" type="text" value="' + x[i] + '"/></div>';
+    };
+
+    var html = '' +
+      '<div class="js-edit-box edit-box small" style="min-height: 120px;">' + '<div class="js-editing-textarea textarea">' + content + '</div>' +
+      '<div class="wrap-btn">' +
+      '<button type="button" class="js-cancel-editing btn btn-default">Cancel</button>' +
+      '<button type="button" class="js-done-editing btn btn-blue">Save</button>' +
+      '</div>' 
+    '</div>';
+
+    //avoid having multiple boxes opened
+    if (typeof $(".js-edit-box") != undefined) {
+      $(".js-edit-box").remove();
+    };
+
+    //generate box content
+    $(".js-preview-area:visible").append(html);
+
+    //make it sortable
+    $(".js-editing-textarea").sortable();
+
+    //button events
+    $('.js-cancel-editing').on('click', function() {
+      $(".js-edit-box").remove();
+    });
+
+    //remove item
+    $('.js-editing-textarea').on('click', '.js-remove-item', function() {
+      $(this).parent().remove();
+    });
+
+    $('.js-done-editing').on('click', function() {
+      var content = '',
+        i = 0,
+        j = 0,
+        x = [],
+        y = [],
+        color;
+      $.each($(".js-editing-textarea > div"), function(index, value) {
+          x[index] = $(value).find('input').val();
+      });
+      $(".js-edit-box").remove();
+      
+      content = "<tr>"+
+                  "<td align=left valign=top>"+  
+                    "<div style='word-break:break-word; color:#000; font-weight: bold; font-size: 20px; line-height:21px; font-family: MinionPro;'>"+x[0]+"</div>"+
+                    "<div style='word-break:break-word; color:#333333;font-weight: normal; font-size: 19px; line-height:20px; font-family: MinionPro;'>"+x[1]+"</div>"+
+                   " <div style='word-break:break-word; color:#333333 ;font-size: 17px; line-height:19px; font-family: MinionPro;'>"+x[2]+"</div>"+
+                 " </td>"+
+                "</tr> "+
+                "<tr>"+
+                  "<td align=left valign=bottom style='padding-top:21px;'>"+
+                    "<div style='word-break:break-word; color:#333333 ; font-size:17px; line-height:19px; font-family: MinionPro;'>"+x[3]+"</div>"+
+                    "<div style='word-break:break-word; color:#333333 ; font-size:17px; line-height:19px; font-family: MinionPro; padding-top:0px;word-spacing: 5px;'>"+x[4]+"</div>"+
+                    "<div style='word-break:break-word; color:#333333 ; font-size:17px; line-height:19px; font-family: MinionPro;'>"+x[5]+"</div>"+
+                    "<div style='word-break:break-word; color:#333333 ; font-size:17px; line-height:19px; font-family: MinionPro;position:relative;top:2px;left:19px;'>"+x[6]+"</div>"+
+                  "</td>"+
+                "</tr>";
+      $(clssName+" tbody").empty().html(content);
+    });
+
+   
+    $('.js-cancel-adding').on('click', function() {
+      $(".js-info-overlay").hide();
+    });
   }
 }

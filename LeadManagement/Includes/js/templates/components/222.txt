@@ -32,7 +32,7 @@
               </td>
             </tr>
             <tr bgcolor="#F9F8F6">
-              <td width="100%" valign="top"><span style="font-family: Georgia, serif; font-size: 8px; color: #796F6E"><div>Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description, amenities, floor plans, measurements or square footage. Equal Housing Opportunity.<span><img src="https://xcelerate-us.s3.amazonaws.com/assets/warburg/equal_housing_logo.jpg" width="8" /></span></div></span> </td>
+              <td align="left" width="100%" valign="top"><span style="font-family: Georgia, serif; font-size: 8px; color: #796F6E"><div>Warburg Realty Partnership LTD, as the Exclusive Agent, represents the seller of this property. All information in this document is from sources deemed reliable but is subject to errors, omissions, or changes without prior notice. No representation is made as to the accuracy of any information, including, without limitation, any description, amenities, floor plans, measurements or square footage. Equal Housing Opportunity.<span><img src="https://xcelerate-us.s3.amazonaws.com/assets/warburg/equal_housing_logo.jpg" width="8" /></span></div></span> </td>
             </tr>
           </table>
         </td> 

@@ -54,7 +54,7 @@
                     <tr>
                       <td valign="middle" width="100%" align="left">
                         <div class="js-text-container text-container">
-                          <div class="js-text-filtered" data-id="{{id}}" style="height:30px; font-family:GillSansMT; font-size:18pt; font-weight:normal; color:#FFFFFF;text-transform: uppercase;">
+                          <div class="js-text-filtered" data-id="{{id}}" style="height:40px; font-family:GillSansMT; font-size:28px; font-weight:normal; color:#FFFFFF;text-transform: uppercase;">
                             {{{text}}}
                           </div>
                         </div>
@@ -65,7 +65,7 @@
                     <tr>
                       <td valign="middle" width="100%" align="left">
                         <div class="js-text-container text-container">
-                          <div class="js-text-filtered" data-id="{{id}}" style="height:30px; font-family: MinionPro; font-size:17pt; line-height:23pt; font-weight:normal; color: #FFFFFF;">
+                          <div class="js-text-filtered" data-id="{{id}}" style="height:40px; font-family: MinionPro; font-size:26px; font-weight:normal; color: #FFFFFF;">
                             {{{text}}}
                           </div>
                         </div>
@@ -177,9 +177,9 @@
                               <td width="100%" height="{{height}}">
                                 <table width="100%" border="0" cellpadding="0" cellspacing="0">
                                   <tr>
-                                    <td width="100%" valign="top" height="{{height}}" style="line-height: 15pt; font-size: 9pt; font-family: MinionPro; color: #333333; text-align:left;">
+                                    <td width="100%" valign="top" height="{{height}}" style="line-height: 30px; font-size: 17px; font-family: MinionPro; color: #333333; text-align:left;word-spacing: 4px;">
                                       <div class="js-text-container text-container">
-                                        <div class="js-text-filtered" data-id="{{id}}" style="height:{{height}}px; line-height: 15pt; font-size: 9pt; font-family: MinionPro; color: #333333; text-align:left;">
+                                        <div class="js-text-filtered" data-id="{{id}}" style="height:{{height}}px;font-family: MinionPro; color: #333333; text-align:left;line-height: 30px; font-size: 17px;word-spacing: 4px;">
                                           {{{text}}}
                                         </div>
                                       </div>
@@ -198,9 +198,9 @@
                                     <td width="100%" height="{{height}}">
                                       <table width="100%" border="0" cellpadding="0" cellspacing="0">
                                         <tr>
-                                          <td width="100%" valign="top" height="{{height}}" style="line-height: 16pt; font-size: 11pt; font-family: MinionPro; color: #333333; text-align:left;">
+                                          <td width="100%" valign="top" height="{{height}}" style="line-height: 21px; font-size: 15px; font-family: MinionPro; color: #333333; text-align:left;">
                                             <div class="js-text-container text-container">
-                                              <div class="js-text-filtered" data-id="{{id}}" style="height:{{height}}px; line-height: 16pt; font-size: 11pt; font-family: MinionPro; color: #333333; text-align:left;padding-top:23px">
+                                              <div class="js-text-filtered" data-id="{{id}}" style="height:{{height}}px; line-height: 21px; font-size: 20px; font-family: MinionPro; color: #333333; text-align:left;position:relative;top:27px">
                                                 {{{text}}}
                                               </div>
                                             </div>
@@ -234,29 +234,29 @@
                                   <tr>
                                     {{#agent}}
                                       <td width="50%" style="padding-right: 33px;padding-left:1px;"></td>
-                                      <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="50%" align="left" valign="middle" style="padding-left:15px; height:168px;">
+                                      <td width="50%" align="left" valign="middle" style="padding-left:15px; height:168px;">
                                         <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                           <tr>
                                             {{#image}}
-                                              <td align="left" valign="middle" width="135" style="padding-right:13px">
+                                              <td align="left" valign="top" width="135" style="padding-right:13px">
                                                 <img src="{{image}}" width="130">
                                               </td>
                                             {{/image}}
-                                            <td align="left" valign="top">
-                                              <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                                                <tr>
+                                            <td align="left" valign="top" >
+                                              <table border="0" cellpadding="0" cellspacing="0" width="100%" class="js-agent-details js-edit-text edit-text agent1details" type="custom"  data-value="agent1details">
+                                                 <tr>
                                                   <td align="left" valign="top">  
-                                                    <div style="word-break: break-word; color:#000; font-weight: bold; font-size: 12pt; line-height:14pt; font-family: MinionPro;">{{{name}}}</div>
-                                                    <div style="word-break: break-word; color:#333333;font-weight: normal; font-size: 10pt; line-height:14pt; font-family: MinionPro;">{{{AdvertiserName}}}</div>
-                                                    <div style="word-break: break-word; color:#333333 ;font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{address}}}</div>
+                                                    <div style="word-break: break-word; color:#000; font-weight: bold; font-size: 20px; line-height:21px; font-family: MinionPro;">{{{name}}}</div>
+                                                    <div style="word-break: break-word; color:#333333;font-weight: normal; font-size: 19px; line-height:20px; font-family: MinionPro;">{{{AdvertiserName}}}</div>
+                                                    <div style="word-break: break-word; color:#333333 ;font-size: 17px; line-height:19px; font-family: MinionPro;">{{{address}}}</div>
                                                   </td>
                                                 </tr> 
                                                 <tr>
-                                                  <td align="left" valign="bottom" style="padding-top:56px;">
-                                                    <div style="word-break: break-word; color:#333333 ; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{phone}}}</div>
-                                                    <div style="word-break: break-word; color:#333333 ; font-size: 8pt; line-height:10pt; font-family: MinionPro; padding-top:0px;word-spacing: 5px;">{{{email}}}</div>
-                                                    <div style="word-break: break-word; color:#333333 ; font-size: 8pt; line-height:10pt; font-family: MinionPro;word-spacing: 3px;">{{{websiteURL}}}</div>
-                                                    <div style="word-break: break-word; color:#333333 ; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{title}}}</div>
+                                                  <td align="left" valign="bottom" style="padding-top:21px;">
+                                                    <div style="word-break: break-word; color:#333333 ; font-size: 17px; line-height:19px; font-family: MinionPro;">{{{phone}}}</div>
+                                                    <div style="word-break: break-word; color:#333333 ; font-size: 17px; line-height:19px; font-family: MinionPro; padding-top:0px;word-spacing: 5px;">{{{email}}}</div>
+                                                    <div style="word-break: break-word; color:#333333 ; font-size: 17px; line-height:19px; font-family: MinionPro;">{{{websiteURL}}}</div>
+                                                    <div style="word-break: break-word; color:#333333 ; font-size: 17px; line-height:19px; font-family: MinionPro;position:relative;top:2px;left:19px">{{{title}}}</div>
                                                   </td>
                                                 </tr>
                                               </table>    
@@ -346,29 +346,29 @@
             <tr>
               {{#agent}}
                 <td width="50%" style="padding-right:33px;padding-left:1px;"></td>
-                <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="50%" align="left" valign="middle"  style="padding-left: 15px; height:168px;">
+                <td width="50%" align="left" valign="middle"  style="padding-left: 15px; height:168px;">
                   <table border="0" cellpadding="0" cellspacing="0" width="100%">
                     <tr>
                       {{#image}}
-                        <td align="left" valign="middle" width="135" style="padding-right:13px">
+                        <td align="left" valign="top" width="135" style="padding-right:13px">
                           <img src="{{image}}"  width="130">
                         </td>
                       {{/image}}
                       <td align="left" valign="top">
-                        <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                        <table border="0" cellpadding="0" cellspacing="0" width="100%" class="js-agent-details js-edit-text edit-text agent1left" type="custom"  data-value="agent1left">
                           <tr>
                             <td align="left" valign="top">  
-                              <div style="word-break: break-word; color:#000; font-weight: bold; font-size: 12pt; line-height:14pt; font-family: MinionPro;">{{{name}}}</div>
-                              <div style="word-break: break-word; color:#333333;font-weight: normal; font-size: 10pt; line-height:14pt; font-family: MinionPro;">{{{AdvertiserName}}}</div>
-                              <div style="word-break: break-word; color:#333333 ; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{address}}}</div>
+                              <div style="word-break: break-word; color:#000; font-weight: bold; font-size: 20px; line-height:21px; font-family: MinionPro;">{{{name}}}</div>
+                              <div style="word-break: break-word; color:#333333;font-weight: normal; font-size: 19px; line-height:20px; font-family: MinionPro;">{{{AdvertiserName}}}</div>
+                              <div style="word-break: break-word; color:#333333 ; font-size: 17px; line-height:19px; font-family: MinionPro;">{{{address}}}</div>
                             </td>
                           </tr> 
                           <tr>
-                            <td align="left" valign="bottom" style="padding-top:56px;">
-                              <div style="word-break: break-word; color:#333333 ; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{phone}}}</div>
-                              <div style="word-break: break-word; color:#333333 ; font-size: 8pt; line-height:10pt; font-family: MinionPro; padding-top:0px;word-spacing: 5px;">{{{email}}}</div>
-                              <div style="word-break: break-word; color:#333333 ; font-size: 8pt; line-height:10pt; font-family: MinionPro;word-spacing: 3px;">{{{websiteURL}}}</div>
-                              <div style="word-break: break-word; color:#333333 ; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{title}}}</div>
+                            <td align="left" valign="bottom" style="padding-top:21px;">
+                              <div style="word-break: break-word; color:#333333 ; font-size: 17px; line-height:19px; font-family: MinionPro;">{{{phone}}}</div>
+                              <div style="word-break: break-word; color:#333333 ; font-size: 17px; line-height:19px; font-family: MinionPro; padding-top:0px;word-spacing: 5px;">{{{email}}}</div>
+                              <div style="word-break: break-word; color:#333333 ; font-size: 17px; line-height:19px; font-family: MinionPro;">{{{websiteURL}}}</div>
+                              <div style="word-break: break-word; color:#333333 ; font-size: 17px; line-height:19px; font-family: MinionPro;position:relative;top:2px;left:19px">{{{title}}}</div>
                             </td>
                           </tr>
                         </table> 
@@ -396,31 +396,33 @@
             <tr>
               {{#left}}
               {{#agent}}
-                <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="50%" align="left" valign="middle" style="padding-right:33px;padding-left:1px; height:168px;">
+                <td width="50%" align="left" valign="middle" style="padding-right:33px;padding-left:1px; height:168px;">
                   <table border="0" cellpadding="0" cellspacing="0" width="100%">
                     <tr>
                       {{#image}}
-                        <td align="left" valign="middle" width="135" style="padding-right:13px">
+                        <td align="left" valign="top" width="135" style="padding-right:13px">
                           <img src="{{image}}" width="130">
                         </td>
                       {{/image}}
                       <td align="left" valign="top">
-                        <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                          <tr>
-                            <td align="left" valign="top">  
-                              <div style="word-break: break-word; color:#000; font-weight: bold; font-size: 12pt; line-height:14pt; font-family: MinionPro;">{{{name}}}</div>
-                              <div style="word-break: break-word; color:#333333;font-weight: normal; font-size: 10pt; line-height:14pt; font-family: MinionPro;">{{{AdvertiserName}}}</div>
-                              <div style="word-break: break-word; color:#333333 ; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{address}}}</div>
-                            </td>
-                          </tr> 
-                          <tr>
-                            <td align="left" valign="bottom" style="padding-top:56px;">
-                              <div style="word-break: break-word; color:#333333 ; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{phone}}}</div>
-                              <div style="word-break: break-word; color:#333333 ; font-size: 8pt; line-height:10pt; font-family: MinionPro; padding-top:0px;word-spacing: 5px;">{{{email}}}</div>
-                              <div style="word-break: break-word; color:#333333 ; font-size: 8pt; line-height:10pt; font-family: MinionPro;word-spacing: 3px;">{{{websiteURL}}}</div>
-                              <div style="word-break: break-word; color:#333333 ; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{title}}}</div>
-                            </td>
-                          </tr>
+                        <table border="0" cellpadding="0" cellspacing="0" width="100%" class="js-agent-details js-edit-text edit-text agent2left" type="custom"  data-value="agent2left">
+                          <tbody>
+                            <tr>
+                              <td align="left" valign="top">  
+                                <div style="word-break: break-word; color:#000; font-weight: bold; font-size: 20px; line-height:21px; font-family: MinionPro;">{{{name}}}</div>
+                                <div style="word-break: break-word; color:#333333;font-weight: normal; font-size: 19px; line-height:20px; font-family: MinionPro;">{{{AdvertiserName}}}</div>
+                                <div style="word-break: break-word; color:#333333 ;font-size: 17px; line-height:19px; font-family: MinionPro;">{{{address}}}</div>
+                              </td>
+                            </tr> 
+                            <tr>
+                              <td align="left" valign="bottom" style="padding-top:21px;">
+                                <div style="word-break: break-word; color:#333333 ; font-size: 17px; line-height:19px; font-family: MinionPro;">{{{phone}}}</div>
+                                <div style="word-break: break-word; color:#333333 ; font-size: 17px; line-height:19px; font-family: MinionPro; padding-top:0px;word-spacing: 5px;">{{{email}}}</div>
+                                <div style="word-break: break-word; color:#333333 ; font-size: 17px; line-height:19px; font-family: MinionPro;">{{{websiteURL}}}</div>
+                                <div style="word-break: break-word; color:#333333 ; font-size: 17px; line-height:19px; font-family: MinionPro;position:relative;top:2px;left:19px">{{{title}}}</div>
+                              </td>
+                            </tr>
+                          </tbody>
                         </table> 
                       </td>   
                     </tr>
@@ -430,31 +432,33 @@
               {{/left}}
               {{#right}}
               {{#agent}}
-                <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="50%" align="left" valign="middle" style="padding-left: 15px; height:168px;">
+                <td width="50%" align="left" valign="middle" style="padding-left: 15px; height:168px;">
                   <table border="0" cellpadding="0" cellspacing="0" width="100%">
                     <tr>
                       {{#image}}
-                        <td align="left" valign="middle" width="135" style="padding-right:13px">
+                        <td align="left" valign="top" width="135" style="padding-right:13px">
                           <img src="{{image}}" width="130">
                         </td>
                       {{/image}}
                       <td align="left" valign="top">
-                        <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                          <tr>
-                            <td align="left" valign="top">  
-                              <div style="word-break: break-word; color:#000; font-weight: bold; font-size: 12pt; line-height:14pt; font-family: MinionPro;">{{{name}}}</div>
-                              <div style="word-break: break-word; color:#333333;font-weight: normal; font-size: 10pt; line-height:14pt; font-family: MinionPro;">{{{AdvertiserName}}}</div>
-                              <div style="word-break: break-word; color:#333333 ; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{address}}}</div>
-                            </td>
-                          </tr> 
-                          <tr>
-                            <td align="left" valign="bottom" style="padding-top:56px;">
-                              <div style="word-break: break-word; color:#333333 ; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{phone}}}</div>
-                              <div style="word-break: break-word; color:#333333 ; font-size: 8pt; line-height:10pt; font-family: MinionPro; padding-top:0px;word-spacing: 5px;">{{{email}}}</div>
-                              <div style="word-break: break-word; color:#333333 ; font-size: 8pt; line-height:10pt; font-family: MinionPro;word-spacing: 3px;">{{{websiteURL}}}</div>
-                              <div style="word-break: break-word; color:#333333 ; font-size: 8pt; line-height:10pt; font-family: MinionPro;">{{{title}}}</div>
-                            </td>
-                          </tr>
+                        <table border="0" cellpadding="0" cellspacing="0" width="100%" class="js-agent-details js-edit-text edit-text agent2right" type="custom" data-value="agent2right">
+                          <tbody>
+                            <tr>
+                              <td align="left" valign="top">  
+                                <div style="word-break: break-word; color:#000; font-weight: bold; font-size: 20px; line-height:21px; font-family: MinionPro;">{{{name}}}</div>
+                                <div style="word-break: break-word; color:#333333;font-weight: normal; font-size: 19px; line-height:20px; font-family: MinionPro;">{{{AdvertiserName}}}</div>
+                                <div style="word-break: break-word; color:#333333 ;font-size: 17px; line-height:19px; font-family: MinionPro;">{{{address}}}</div>
+                              </td>
+                            </tr> 
+                            <tr>
+                              <td align="left" valign="bottom" style="padding-top:21px;">
+                                <div style="word-break: break-word; color:#333333 ; font-size: 17px; line-height:19px; font-family: MinionPro;">{{{phone}}}</div>
+                                <div style="word-break: break-word; color:#333333 ; font-size: 17px; line-height:19px; font-family: MinionPro; padding-top:0px;word-spacing: 5px;">{{{email}}}</div>
+                                <div style="word-break: break-word; color:#333333 ; font-size: 17px; line-height:19px; font-family: MinionPro;">{{{websiteURL}}}</div>
+                                <div style="word-break: break-word; color:#333333 ; font-size: 17px; line-height:19px; font-family: MinionPro;position:relative;top:2px;left:19px">{{{title}}}</div>
+                              </td>
+                            </tr>
+                          </tbody>
                         </table> 
                       </td>   
                     </tr>

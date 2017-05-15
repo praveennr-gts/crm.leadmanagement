@@ -21,6 +21,8 @@ var templateStudio = {
                             {width: 520, height: 303, containerWidth: 550, padding: 15}],
         'listingsNumber': 3, //3 is the number of listings shown by default
         'clientsFont': [{'id': 533, 'font':'Georgia, serif, FreigDisProMed'}],
+        'showOfficeInformation': true,
+        'autoPopulatedAgentInformation': false,
         'placeholderText': ''
     },
 
