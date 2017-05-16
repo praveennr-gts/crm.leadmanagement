@@ -631,7 +631,7 @@
                          });
                         
                         }, true);
-
+                    modal.find("[name='ShowOnListingReport']").iCheck('check');
                     //modal.find(".uniform").uniform();
                     //if (!modal.loaded) {
                     $("#IdAgent").select2("val", "");

@@ -48,8 +48,8 @@
                             <a id="Accountability" class="tip active" title="Accountability Engine"><i class="icon-tasks"></i></a>
                             <span class="badge badge-cyan"></span>
                         </li>
-
-
+                        
+                        
                     </ul>
                     {{/enableProjectManager}}
                 {{/AdminMode}}
