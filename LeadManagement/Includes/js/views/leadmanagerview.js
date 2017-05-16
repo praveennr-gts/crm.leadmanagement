@@ -319,9 +319,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 $(".dataTables_length select").uniform();
 
                 $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><input type="text" placeholder="Search Name" /></div>');
-                $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
-
-                
+                $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");                
                 $("#leadStatus").append(this.loadSelect()).find(".title").hide();
 
                 if (!hideAgentColumn) {

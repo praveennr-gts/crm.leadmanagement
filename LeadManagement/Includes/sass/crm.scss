@@ -917,6 +917,18 @@ select#IdTemplate {
 /*validation fix for uniform*/
 #frmListing div.selector { overflow: visible; }
 
+#myProjects .table-header {
+    @include table-header-div;
+    .dataTables_length { 
+        float: right; margin-right: 0;
+        label { height: 33px; line-height: 33px; margin-right: 0; }
+        @include respond-to(max-width, 991px) {
+            float: none;
+        }
+    }
+}
+#projectStatus .btn-group { display: inline-block; }
+
 /* Campaigns - Listing Search */
 #myCampaigns {
     .btn-campaign-toggle, .btn-campaign-filters, .btn-campaign-detail, .btn-campaign-reset-toggle { @include btn-padding(4px, 7px); margin-right: 5px; }

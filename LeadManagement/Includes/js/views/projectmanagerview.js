@@ -74,8 +74,46 @@
                         $("#lbl_count").html(display.length);
                     }
                 });
+                
+                $("#myProjects .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+                $("#myProjects .table-header").append('<div id="projectStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
+                $("#projectStatus").append(this.loadSelect()).find(".title").hide();
 
-                $(".dataTables_length select").uniform();                
+
+
+                $("#tableFilter").on('keyup', 'input', function () {
+                    oTable.search(this.value).draw();
+                });
+                $("#projectStatus").on('click.toggleStatus', 'li', function () {
+                    var title = $.trim($("#projectStatus").find(".title").text());
+                    console.log(title);
+                    var status = $(this).find("a").data("status");
+                    var statusdisplay = $(this).find("a").text();
+                    console.log(statusdisplay);
+                    if (status !== title) {
+                        $("#projectStatus").find(".title").text(statusdisplay).show();
+                        $("#projectStatus").find(".icon-magic").hide();
+                        $("#projectStatus").find(".icon-check").removeClass("icon-check").addClass("icon-check-empty");
+                        $(this).find("i").removeClass("icon-check-empty").addClass("icon-check");
+
+                        if (status === "") {
+                            $("#projectStatus").find(".icon-magic").show();
+                            $("#projectStatus").find(".title").hide();
+                        }
+                        oTable.column(2).search(status).draw();
+                    }
+                });
+                $(".dataTables_length select").uniform();
+            },
+            loadSelect: function () {
+                var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-magic"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
+                              
+                $.each(api.getViewCache("projectStatus"), function (ind, ele) {
+                    r += '<li><a data-status="' + ele.Key + '"><i class="icon-check-empty"></i>' + ele.Value + '</a></li>';
+                });
+                var dropDownHtml = (r + '<li class="divider"></li><li><a data-status=""><i class="icon-check"></i>All</a></li></ul></div>');
+               
+                return dropDownHtml;
             },
 
             navigateToDetail: function (e) {
@@ -84,8 +122,7 @@
             },
 
             loadRowData: function (nRow, aData) {
-                console.log(api.getViewCache("projectStatus"));
-                console.log(aData.Status);
+                
                 $('td:eq(2)', nRow).html(getValueByKey(api.getViewCache("projectStatus"), aData.Status));               
                 var actionhtml = "<button style= 'padding:4px 7px; margin-right:2px' class='tip btn btn-blue btn-detail' title='Details' data-id='" + aData.IdTask + "'><i class='icon-book'></i></button>";
 
