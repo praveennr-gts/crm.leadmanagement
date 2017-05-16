@@ -67,7 +67,7 @@ namespace Gabriels.CRM.LeadManagement
             parameters.Add(p);
 
             string strSqlProcedureLog = "usp_AE_ProjectManager_CreateTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            //ExceptionLogger.LogException(new CRMException("--- AddProjectTask --- " + strSqlProcedureLog));
+            ExceptionLogger.LogException(new CRMException("--- AddProjectTask --- " + strSqlProcedureLog));
 
             try
             {
@@ -276,6 +276,33 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
 
+        #endregion
+        #region GetProjectStatus
+        public static List<KeyValuePair<int, string>>  GetProjectStatus (int IdAccountGroup, int IdAccount)
+        {
+            List<KeyValuePair<int, string>> projectStatus = new List<KeyValuePair<int, string>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                //new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                //new SqlParameter("@IdAccount", IdAccount)
+                                            };
+            try
+            {
+                DataSet statusDS = DbHelperSQL.RunProcedure("usp_AE_ProjectManager_GetTaskStatus", parameters, "statusDS");
+                if (statusDS != null)
+                {
+                    projectStatus.AddRange(from DataRow record in statusDS.Tables[0].Rows select new KeyValuePair<int, string>(Convert.ToInt32(record["IdTaskStatus"]), Convert.ToString(record["StatusName"])));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetProjectStatus for {0}-{1} Error ", IdAccount, IdAccountGroup), ex));
+
+            }
+            return projectStatus;
+        }
         #endregion
     }
 }

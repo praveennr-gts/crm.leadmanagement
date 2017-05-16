@@ -7,13 +7,17 @@
 
                 AddonManager.getAddon(options.view, options, function (addon) {
                     api.setViewCache("addon", addon);
-                    me.render(options);
+                    api.getProjectStatus(function (status) {
+                        api.setViewCache("projectStatus", status);
+                        me.render(options);
+                    });
+                   
                 });
 
             },
             render: function (options) {
-                this.renderBrowser(options);
 
+                this.renderBrowser(options);
                 return this;
             },
 
@@ -80,7 +84,9 @@
             },
 
             loadRowData: function (nRow, aData) {
-                $('td:eq(2)', nRow).html(getValueByKey(api.getProjectStatus(), aData.Status));               
+                console.log(api.getViewCache("projectStatus"));
+                console.log(aData.Status);
+                $('td:eq(2)', nRow).html(getValueByKey(api.getViewCache("projectStatus"), aData.Status));               
                 var actionhtml = "<button style= 'padding:4px 7px; margin-right:2px' class='tip btn btn-blue btn-detail' title='Details' data-id='" + aData.IdTask + "'><i class='icon-book'></i></button>";
 
                 if (api.getViewCache("addon").allowEditDeleteProject(aData.CreatedBy)) {

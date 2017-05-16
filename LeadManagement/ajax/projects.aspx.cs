@@ -63,7 +63,16 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { project = project, subtasks = subtasks, submissions = submissions }, Status = true });
                         break;
                     }
-               #endregion
+                #endregion
+                #region GetProjectConfig
+                case PageAction.GetProjectStatus:
+                    {
+                        List<KeyValuePair<int, string>> projectStatus = ProjectTaskController.GetProjectStatus(curLoginUser.IdAccountGroup, curLoginUser.IdAccount); 
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { projectStatus = projectStatus }, Status = true });
+                        break;
+                    }
+                    #endregion
+
             }
             if (!Response.IsClientConnected) return;
             // TODO: enable for loader testing and then remove it!

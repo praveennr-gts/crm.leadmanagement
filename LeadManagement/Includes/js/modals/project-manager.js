@@ -1,12 +1,9 @@
 ﻿define(["uimanager", "api", "config"], function (UIManager, api, config) {
-    var projectManager = {};
-    var loaded = false;
-    var projectStatus = api.getProjectStatus();
-    /*var projectStatus = [{ Key: 1, Value: "In Progress" },
-            { Key: 2, Value: "Pending For Review" },
-            { Key: 3, Value: "Approved" },
-            { Key: 4, Value: "Rejected" },
-            { Key: 5, Value: "Completed" }];*/
+    var projectManager = {};   
+    var projectStatus;
+    api.getProjectStatus(function (status) {
+        projectStatus = status;
+    });
     projectManager.deleteProjectTask = function (id, callback) {
         var modal = UIManager.loadModal('modal-confirmation',
             { title: "Delete Project Task", what: "project task", additional: "Deleting the project..." },
@@ -69,7 +66,7 @@
             Description: "",
             IdListing: "",
             DueDate: "",
-            Status: 1,
+            Status: 10,
             mode: "add",
             CreatedBy: api.getIdAppUser()
         };

@@ -105,6 +105,7 @@
                         <input type="hidden" name="IdParentTask" value = "{{IdParentTask}}" />
                     {{/IdParentTask}}
                     <input type="hidden" name="Status" />  
+                    {{^addMode}}
                     <div class="row">
                         <div class="col-lg-12">
                             <div class="form-group">
@@ -116,7 +117,8 @@
                                 </select>
                             </div>
                         </div>
-                    </div>            
+                    </div>   
+                    {{/addMode}}         
                 </form>
             </div>
             <div class="modal-footer">

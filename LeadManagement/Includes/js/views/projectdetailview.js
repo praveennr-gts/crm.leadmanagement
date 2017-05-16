@@ -8,8 +8,11 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
             var me = this;
             AddonManager.getAddon(options.view, options, function (addon) {
                 api.setViewCache("addon", addon);
-                api.setViewCache("idTask", options["id"]);               
-                me.render(options);
+                api.setViewCache("idTask", options["id"]);
+                api.getProjectStatus(function (status) {
+                    api.setViewCache("projectStatus", status);
+                    me.render(options);
+                });                
             });
 
         },
@@ -95,7 +98,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                             $("#btn_deleteProject").parent().show();
                             $("#btn_complete").parent().show();
                         }
-                        var html = UIManager.getTemplate({ path: "misc/", template: "projectTask", data: $.extend({}, response.Data.project, { "DisplayStatus": getValueByKey(api.getProjectStatus(), response.Data.project.Status) }) });
+                        var html = UIManager.getTemplate({ path: "misc/", template: "projectTask", data: $.extend({}, response.Data.project, { "DisplayStatus": getValueByKey(api.getViewCache("projectStatus"), response.Data.project.Status) }) });
                         $("#projectData").html(html);
                         if(response.Data.submissions.length>0){
                             var display = "right";
