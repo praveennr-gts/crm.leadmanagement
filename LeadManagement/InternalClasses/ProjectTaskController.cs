@@ -36,6 +36,33 @@ namespace Gabriels.CRM.LeadManagement
             }
             return projectTasks;
         }
+        
+        #region  getsubtasks
+        public static List<ProjectTask> GetProjectSubTasks(int IdParentTask)
+        {
+            List<ProjectTask> projectTasks = new List<ProjectTask>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdParentTask", IdParentTask)
+                                            };
+            try
+            {
+                DataSet projects = DbHelperSQL.RunProcedure("usp_AE_ProjectManager_GetTaskDetailsByIdParentTask", parameters, "projectsubtasks");
+                if (projects != null)
+                {
+                    projectTasks.AddRange(from DataRow record in projects.Tables[0].Rows select new ProjectTask(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM Agent Retrieving subtasks for {0} Error ", IdParentTask), ex));
+
+            }
+            return projectTasks;
+        }
+        #endregion
         #endregion
         #region AddtProjectTask
         public static int AddProjectTask(string IdAgent, 
@@ -57,8 +84,9 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Title", Title),
                                             new SqlParameter("@Description", Description),
                                             new SqlParameter("@Assignee", Assignee),
-                                            new SqlParameter("@DueDate", DueDate),
-                                            new SqlParameter("@CreatedBy", CreatedBy)                                            
+                                            new SqlParameter("@DueDate", DueDate==""? null:DueDate),
+                                            new SqlParameter("@CreatedBy", CreatedBy),
+                                            new SqlParameter("@IdParentTask", IdParentTask)
                                        };
             SqlParameter p = new SqlParameter();
             p.SqlDbType = SqlDbType.Bit;
@@ -171,9 +199,9 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region Project Task Detail
-        public static List<ProjectTask> GetProjectTaskDetail(int IdTask)
+        public static ProjectTask GetProjectTaskDetail(int IdTask)
         {
-            List<ProjectTask> projectTasks = new List<ProjectTask>();
+            
             SqlParameter[] parameters = new SqlParameter[]
                              {
                                  new SqlParameter("@IdTask", IdTask),
@@ -184,7 +212,8 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet dSet = DbHelperSQL.RunProcedure("usp_AE_ProjectManager_GetTaskDetails", parameters, "projecttaskdetail");
                 if (dSet != null)
                 {
-                    projectTasks.AddRange(from DataRow record in dSet.Tables[0].Rows select new ProjectTask(record));
+                    ProjectTask project = new ProjectTask(dSet.Tables[0].Rows[0]);
+                    return project;
 
                 }
             }
@@ -194,7 +223,8 @@ namespace Gabriels.CRM.LeadManagement
                 new CRMException(String.Format("CRM GetProjectTaskDetail {0} ", IdTask), ex));
 
             }
-            return projectTasks;
+            return null;
+            
         }
         public static List<ProjectSubmission> GetProjectSubmissions(int IdTask)
         {

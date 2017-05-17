@@ -48,6 +48,11 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/projects.aspx", "ViewAll", params, callback);
     }
+    api.getProjectSubtasks = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/projects.aspx", "GetProjectSubtasks", params, callback);
+    }
+    
     api.addProjectTask = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/projects.aspx", "AddProjectTask", params, callback);

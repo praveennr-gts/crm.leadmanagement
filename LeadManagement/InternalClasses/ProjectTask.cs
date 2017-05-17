@@ -12,6 +12,7 @@ namespace Gabriels.CRM.LeadManagement
         #region Fields and Properties
         public int IdTask { get; set; }
         public string IdTaskRef { get; set; }
+        public string IdParentTaskRef { get; set; }        
         public string Watchers { get; set; }
         public int IdWebsite { get; set; }
         public int IdParentTask { get; set; }
@@ -37,6 +38,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             IdTask = (!Record.Table.Columns.Contains("IdTask") || Record["IdTask"] is DBNull) ? 0: Convert.ToInt32(Record["IdTask"]);
             IdTaskRef = (Record.Table.Columns.Contains("IdTaskRef")) ? Convert.ToString(Record["IdTaskRef"]) : "";
+            IdParentTaskRef = (Record.Table.Columns.Contains("IdParentTaskRef")) ? Convert.ToString(Record["IdParentTaskRef"]) : "";
             Watchers = (Record.Table.Columns.Contains("Watchers")) ? Convert.ToString(Record["Watchers"]) : "";
             IdWebsite = (Record.Table.Columns.Contains("IdWebsite")) ? Convert.ToInt32(Record["IdWebsite"]) : 0;
             IdParentTask = (!Record.Table.Columns.Contains("IdParentTask") || Record["IdParentTask"] is DBNull) ?  0 : Convert.ToInt32(Record["IdParentTask"]);
@@ -53,7 +55,7 @@ namespace Gabriels.CRM.LeadManagement
             UpdatedBy = (Record.Table.Columns.Contains("UpdatedBy")) ? Convert.ToInt32(Record["UpdatedBy"]) : 0;
             Assignee = (Record.Table.Columns.Contains("Assignee")) ? Convert.ToInt32(Record["Assignee"]) : 0;
             AssigneeName = (Record.Table.Columns.Contains("Assignee_FullName")) ? Convert.ToString(Record["Assignee_FullName"]) : "";
-            DueDate = (!Record.Table.Columns.Contains("DueDate") || Record["DueDate"] is DBNull) ?"" : Convert.ToDateTime(Record["DueDate"]).ToShortDateString();
+            DueDate = (!Record.Table.Columns.Contains("DueDate") || Record["DueDate"] is DBNull) ? "" : Convert.ToDateTime(Record["DueDate"]).ToShortDateString();
             IdSubmission_Final = (!Record.Table.Columns.Contains("IdSubmission_Final") || Record["IdSubmission_Final"] is DBNull) ? 0 :  Convert.ToInt32(Record["IdSubmission_Final"]) ;
             IsAutoCreated = (Record.Table.Columns.Contains("IsAutoCreated")) ? Convert.ToBoolean(Record["IsAutoCreated"]) : false;
 

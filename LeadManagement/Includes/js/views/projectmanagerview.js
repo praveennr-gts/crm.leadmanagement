@@ -29,7 +29,7 @@
 
             renderBrowser: function (options) {
                 var data = $.extend({}, options);
-                this.$el.html(UIManager.getTemplate({ template: "projectmanager", data: data }));
+                this.$el.html(UIManager.getTemplate({ template: "projectmanager", data: $.extend({}, {adminMode:(api.getUserType() == "Broker" && api.getPermissionGroup() == 1000)}, data} }));
                 UIManager.formatView(this);
 
                 var loadRowData = $.proxy(this.loadRowData, this);

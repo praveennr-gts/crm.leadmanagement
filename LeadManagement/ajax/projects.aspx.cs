@@ -13,13 +13,19 @@ namespace LeadManagement.Includes.ajax
             ProcessActionResult actionResult;
             switch (Action)
             {
-                #region ViewAll               
+                #region ViewAll, GetProjectSubtasks             
                 case PageAction.ViewAll:
                     {
                         List<ProjectTask> projects = curLoginUser.GetProjectTasks();
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { projects = projects }, Status = true });
                         break;
 
+                    }
+                case PageAction.GetProjectSubtasks:
+                    {
+                        List<ProjectTask> subtasks = ProjectTaskController.GetProjectSubTasks(ActionParameters.GetInt("IdTask"));
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { subtasks = subtasks }, Status = true });
+                        break;
                     }
                 #endregion
                 #region AddProjectTask,AddProjectSubmission,UpdateProjectTask,UpdateProjectSubmission
@@ -55,12 +61,10 @@ namespace LeadManagement.Includes.ajax
                 #region  Detail
                 case PageAction.Detail:
                     {
-                        List<ProjectTask> projects = ProjectTaskController.GetProjectTaskDetail(ActionParameters.GetInt("IdTask"));
-                        var project = projects.Where(P => P.IdParentTask == 0).FirstOrDefault();
-                        var subtasks = projects.Where(P => P.IdParentTask > 0).ToArray();
+                        ProjectTask project = ProjectTaskController.GetProjectTaskDetail(ActionParameters.GetInt("IdTask"));                       
                         List<ProjectSubmission> submissions = ProjectTaskController.GetProjectSubmissions(ActionParameters.GetInt("IdTask"));                       
 
-                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { project = project, subtasks = subtasks, submissions = submissions }, Status = true });
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { project = project, submissions = submissions }, Status = true });
                         break;
                     }
                 #endregion

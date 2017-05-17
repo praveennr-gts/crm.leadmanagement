@@ -36,7 +36,13 @@
         </div>
     </div>
 </div>
-
+{{#adminMode}}
+<div class="container">
+    <div class="row">
+        <div class="col-md-12" id="widgets"></div>
+    </div>
+</div>
+{{/adminMode}}
 <div class="container">
     <div class="row">
         <div id="toolBar" class="col-md-9 action-nav-normal action-nav-line">

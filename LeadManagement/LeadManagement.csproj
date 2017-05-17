@@ -1041,6 +1041,7 @@
     <Content Include="Includes\templates\misc\recommendedlistings.txt" />
     <Content Include="Includes\templates\misc\rss.txt" />
     <Content Include="Includes\templates\misc\serviceprovider.txt" />
+    <Content Include="Includes\templates\misc\subtasks.txt" />
     <Content Include="Includes\templates\misc\templatelisting.txt" />
     <Content Include="Includes\templates\modals\modal-activity.txt" />
     <Content Include="Includes\templates\modals\modal-add-commission.txt" />
