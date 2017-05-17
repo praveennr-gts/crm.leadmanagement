@@ -419,7 +419,7 @@ namespace LeadManagement.Includes.ajax
                                                 bool status = curLoginUser.UpdatePropertyWebsite(idPropertyWebsite, obj.Status ? 1 : -1, responseString, obj.WebsiteUrl, null, obj.Username, obj.Password);
                                                 bool createPropertyWebsiteStatus = status && obj.Status;
                                                 string messageCreateDomain = "";
-                                                if (createPropertyWebsiteStatus && createDedicatedDomain)
+                                                if (createPropertyWebsiteStatus && (createDedicatedDomain || processStatus == 1))
                                                 {
                                                     url = LeadManagementHelper.FileServiceUrl + (processStatus == 1? "/resetDomain" : "/createDomainName");
                                                     postData = "domain=" + domainName;
