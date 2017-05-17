@@ -693,6 +693,23 @@ namespace Gabriels.CRM.LeadManagement
             }
             set { }
         }
+        public string PropertyWebsiteURL
+        {
+            get
+            {
+                if (_EneListing.ContainsKey("PropertyWebsiteURL") && !String.IsNullOrEmpty(_EneListing["PropertyWebsiteURL"]))
+                {
+                    return Convert.ToString(_EneListing["PropertyWebsiteURL"]);
+                }
+                else
+                {
+                    return "";
+                }
+
+            }
+            set { }
+        }
+
 
         public string Subdivision
         {
