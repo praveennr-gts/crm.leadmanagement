@@ -17,7 +17,7 @@
                                                     <tr>
                                                         <td width="100px" valign="top" align="left">
                                                             {{#AgentPhoto}}
-                                                            <img alt="logo" border="0" src="{{AgentPhoto}}" width="105"/>
+                                                            <img alt="logo" border="0" src="{{AgentPhoto}}" onerror="this.src='../includes/images/agent-error.png'" width="105"/>
                                                             {{/AgentPhoto}}
                                                             {{^AgentPhoto}}
                                                             <div style="background-color: #D8D8D8; width:105px; height: 120px;"></div>

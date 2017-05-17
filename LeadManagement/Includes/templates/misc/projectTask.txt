@@ -50,20 +50,38 @@
                 </tbody>
             </table>           
         </div>    
-    </div>
-   
+    </div>   
 </div>
-<div class="box">
-    <div class="box-header">
-        <span class="title">Project Comments </span>
 
-    </div>    
-    <div class="box-content">
-      
-            <div style="margin:50px" id="messageCenter">
-                <ul class="chat-box timeline"></ul>
+<div class="row">
+    <div class="col-md-12" id="projectSubmission">    
+        <ul class="chat-box timeline"></ul>
+        <div class="box closable-chat-box">
+          <div class="box-content padded">
+
+            <div class="fields">
+              <div class="avatar"><img class="avatar-small" src="{{AgentPhoto}}" /></div>
+              <ul>
+                <li><b>Add a comment for project <a href="#">{{AgentName}}</a></b></li>
+                <li class="note">Click on the textarea below to expand it!</li>
+              </ul>
             </div>
-        
-       
+
+            <form class="fill-up" action="/">
+
+              <div class="chat-message-box">
+                <textarea name="ttt" id="ttt" rows="5" placeholder="add a comment (click to expand!)"></textarea>
+              </div>
+
+              <div class="clearfix actions">
+                <span class="note">An optional note can go here</span>
+                <div class="pull-right faded-toolbar">
+                  <a href="#" class="btn btn-blue btn-xs">Submit</a>
+                </div>
+              </div>
+            </form>
+
+          </div>
+        </div>
     </div>
 </div>

@@ -207,7 +207,7 @@
                     <div class="row">
                         <div class="col-lg-6">
                             <div class="form-group" style="padding-top:22px;">
-                                <div><input type="checkbox" name="ShowOnListingReport" value='N' class="icheck" /> <label class="text-info">Don't show on Listing Report</label></div>
+                                <div><input type="checkbox" name="ShowOnListingReport" value='Y' class="icheck" /> <label class="text-info">Show on Listing Report</label></div>
                             </div>
                         </div>
 

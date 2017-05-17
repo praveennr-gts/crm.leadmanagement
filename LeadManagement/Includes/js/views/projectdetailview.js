@@ -56,9 +56,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
         },
         updateComment: function (e) {
             var id = $(e.currentTarget).data("id");
-            console.log(id);
             var submission = api.getViewCache("projectSubmissions").filter(function (s) { return s.IdSubmission == id; })[0];
-            console.log(submission);
             var getProjectDetails = $.proxy(this.getProjectDetails, this);
             projectManager.updateProjectSubmission(submission, function (response) {
                 getProjectDetails();
@@ -84,13 +82,12 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                     if (response.Status) {                        
                         response.Data.project["WatchersDisplay"] = [];
                         var watchers = response.Data.project["Watchers"].split(",");
-                            for (var i = 0; i < watchers.length; i++) {
-                                var user = userlookup.filter(function (u) { return u.IdAppUser == watchers[i]; })[0];
-                                if (user) {
-                                    response.Data.project["WatchersDisplay"].push(user);
-                                }
+                        for (var i = 0; i < watchers.length; i++) {
+                            var user = userlookup.filter(function (u) { return u.IdAppUser == watchers[i]; })[0];
+                            if (user) {
+                                response.Data.project["WatchersDisplay"].push(user);
                             }
-                            console.log(response.Data.project["WatchersDisplay"]);
+                        }
                         api.setViewCache("projectDetail", response.Data.project);
                         api.setViewCache("projectSubmissions", response.Data.submissions);
                         if (api.getViewCache("addon").allowEditDeleteProject(response.Data.project.CreatedBy)) {
@@ -120,7 +117,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                                 createdBy = s.CreatedBy;
                             });
                             console.log(response.Data.submissions);
-                            var submissions = $("#messageCenter .chat-box.timeline");                            
+                            var submissions = $("#projectSubmission .chat-box.timeline");                            
                             var html = UIManager.getTemplate({ path: "misc/", template: "projectsubmission", data: { submissions: response.Data.submissions } });
                             submissions.html(html);
                         }

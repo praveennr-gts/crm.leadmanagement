@@ -737,6 +737,14 @@
 				  				<div class="js-name">4 Page Brochure</div>
 				  				<div class="dimensions">11" x 17" (double sided)</div>
 				  			</a>
+				  			<a class="flyer-type common-type js-select-type" id="064" type="0" private="258">
+				  				<figure style="height: 120px;">
+				  					<span class="inside-object text" style="height: 75%;"></span>
+					  				<span class="inside-object text" style="height: 5%;margin-top:0;"></span>	
+				  				</figure>
+				  				<div class="js-name">AFH - 4 PG Brochure</div>
+				  				<div class="dimensions">11.33" x 17.33" (double sided)</div>
+				  			</a>
 				  		</div>
 
 				  		<!-- HTML Newsletter Section-->

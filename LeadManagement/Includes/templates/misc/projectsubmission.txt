@@ -10,23 +10,19 @@
         <span class="time"><i class="icon-time"></i>{{DateUpdated}}</span>
     </div>
     <div class="content">
-        <div class="col-lg-1">   
+        <ul class="thumbnails padded">    
             {{#AttachmentUrl}}
-            <a href="{{{AttachmentUrl}}}" target="_blank">
-                {{#PreviewImageUrl}}
-                    <img class="thumb" src="{{{PreviewImageUrl}}}" />
-                {{/PreviewImageUrl}}
-                {{^PreviewImageUrl}}
-                <i class="icon-paper-clip"></i>
-                {{/PreviewImageUrl}}
-            </a>
-            {{/AttachmentUrl}}
-        </div>
-        <div class="col-lg-11">
+                <li class="col-md-3">
+                  <a href="{{{AttachmentUrl}}}" class="thumbnail">
+                    <img src="{{{#PreviewImageUrl}}}{{{PreviewImageUrl}}}{{{/PreviewImageUrl}}}{{^PreviewImageUrl}}/includes/images/no-image-preview.png{{/PreviewImageUrl}}" alt="">
+                  </a>
+                </li>
+            {{/AttachmentUrl}}                
+        </ul>
+
         <blockquote>
             {{Comments}}
         </blockquote>       
-        </div>
        
         <button class="btn-edit-comments" style="float:right;" data-id="{{IdSubmission}}"><i class="icon-edit "  ></i></button>
     </div>

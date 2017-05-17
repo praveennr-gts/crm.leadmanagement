@@ -1,0 +1,122 @@
+{{=<% %>=}}
+<script type="text/mustache-template" id="agent-default-section" class="js-template-section" override="true" priority="1">
+  <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
+      <tr>
+          <td>
+              <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td align="center" width="420">
+                    <table cellpadding="0" cellspacing="0" width="100%">
+                      <tr>
+                        <td align="center" valign="top">
+                            <table cellpadding="0" cellspacing="0" width="100%"> 
+                                <tr>
+                                    <td valign="top" style="font-size:14px;font-family:arial, helvetica, sans-serif;color:#000000;line-height:auto;text-align:center;">       
+                                        <div style="word-break: break-word;">{{AgentNameFirst}} {{AgentNameLast}}</div>
+                                    </td>
+                                </tr>
+                                {{#AgentTitle}}
+                                 <tr>
+                                     <td valign="top" style="font-size:12px;font-family:arial, helvetica, sans-serif;color:#000000;line-height:auto;text-align:center;padding-top:10px;"> {{AgentTitle}}</td>
+                                </tr>
+                                {{/AgentTitle}}
+                                {{#AgentPhonePrimary}}
+                                 <tr>
+                                     <td valign="top" style="font-size:12px;font-family:arial, helvetica, sans-serif;color:#000000;line-height:auto;text-align:center;padding-top:10px;"> 
+                                        <div style="word-break: break-word;">{{AgentPhonePrimary}}</div>
+                                    </td>
+                                </tr>
+                                {{/AgentPhonePrimary}}
+                                {{#AgentEmail}}
+                                <tr>
+                                    <td valign="top" style="font-family:arial, helvetica, sans-serif; font-size: 12px; color:#000; text-align:center; padding-bottom: 25px; line-height: auto;text-align:center;padding-top:10px;text-decoration:none;">
+                                        <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #000;">{{AgentEmail}}</a>
+                                    </td>
+                                </tr>
+                                {{/AgentEmail}}
+                            </table>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+          </td>
+      </tr>
+  </table>
+</script>
+<%={{ }}=%>
+
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="media-default-section" class="js-template-section" override="true" priority="0">
+    <table width="120" cellspacing="0" cellpadding="0" border="0" align="center">
+        <tr>
+          {{#rss}}
+            <td  width="25" style="padding: 0 2px;">
+              <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+                  <img width="25" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/rss.jpg" alt="Rss"/>
+              </a>
+            </td>
+            {{/rss}}
+          {{#facebook}}
+           <td  width="25" style="padding: 0 2px;">
+             <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+              <img width="25" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/facebook-logo_18.jpg" alt="Facebook"/>
+             </a>
+           </td>
+           {{/facebook}}
+           {{#twitter}}
+           <td width="32" style="padding: 0 2px;">
+             <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+               <img width="32" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/twitter-logo_19.jpg" alt="Twitter"/>
+             </a>
+           </td>
+           {{/twitter}}
+           {{#linkedin}}
+           <td width="31" style="padding: 0 2px;">
+             <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+               <img width="31" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/linkedin-logo_20.jpg" alt="LinkedIn"/>
+             </a>
+           </td>
+           {{/linkedin}}
+            {{#pinterest}}
+            <td  width="25" style="padding: 0 2px;">
+              <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+                  <img width="25" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/pinterest.jpg" alt="Pinterest"/>
+              </a>
+            </td>
+            {{/pinterest}}
+           {{#youtube}}
+           <td width="25" style="padding: 0 2px;">
+             <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+               <img width="25" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/youtube-logo_21.jpg" alt="YouTube"/>
+             </a>
+           </td>
+           {{/youtube}}
+           {{#googleplus}}
+           <td width="31" style="padding: 0 2px;">
+             <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+               <img width="31" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/g_-logo_22.jpg" alt="Googleplus"/>
+             </a>
+           </td>
+           {{/googleplus}}
+           {{#instagram}}
+           <td width="31" style="padding: 0 2px;">
+             <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+              <img width="31" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/instagram-logo_23.jpg" alt="Instagram"/>
+             </a>
+           </td>
+           {{/instagram}}
+           {{#blog}}
+           <td width="30" style="padding: 0 2px;">
+             <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+              <img width="30" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/blog-logo_24.jpg" alt="Blog"/>
+             </a>
+           </td>
+           {{/blog}}
+           <td width="auto"></td>
+        </tr>
+    </table> 
+</script>
+<%={{ }}=%>

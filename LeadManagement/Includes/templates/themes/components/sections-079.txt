@@ -9,7 +9,7 @@
 							<td width="70" valign="top" align="center">
                                   {{#AgentPhoto}}
                                   	<a href="javascript:void(0);">
-                                      <img alt="logo" border="0" src="{{AgentPhoto}}" width="70" />
+                                      <img alt="logo" border="0" src="{{AgentPhoto}}" onerror="this.src='../includes/images/agent-error.png'" width="70" />
                                   	</a>
                                   {{/AgentPhoto}} 
                                   {{^AgentPhoto}}

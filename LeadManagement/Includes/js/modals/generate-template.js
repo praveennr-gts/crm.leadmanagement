@@ -7,6 +7,11 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         'splitInstanceOne': '',
         'splitInstanceTwo': '',
         'themeType': '',
+        'agentSection': {
+            'currentSelection': '',
+            'withTokens': '',
+            'withoutTokens': ''
+        },
         //charts should be moved inside template-studio.js and be used for leads details page as well
         'charts' : [{ id: 1, imgsource: "../Includes/images/charts/c1.png", title: "Market Snapshot" },
                     { id: 2, imgsource: "../Includes/images/charts/c2.png", title: "Sale Price – Single Bar" },
@@ -15,7 +20,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     //{ id: 5, imgsource: "../Includes/images/charts/c5.png", title: "Number Listed Vs. Sold"},
                     { id: 6, imgsource: "../Includes/images/charts/c6.png", title: "Percent in Contract" },
                     { id: 7, imgsource: "../Includes/images/charts/c7.png", title: "Homes Sold by Area" },
-                    { id: 8, imgsource: "../Includes/images/charts/c8.png", title: "Homes Sold by Price"}]
+                    { id: 8, imgsource: "../Includes/images/charts/c8.png", title: "Homes Sold by Price"}],
+
     };
     $.extend(generateTemplate, templateStudio.config);
 
@@ -428,7 +434,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 $.extend(agent, { 
                     'showOfficeInformation': me.showOfficeInformation                           
                 });
-                api.setViewCache('selectedAgent', agent);
+                me.agentSection.currentSelection = jQuery.extend({}, agent);
+                me.agentSection.withTokens = jQuery.extend({}, agent);
                 var agentDefaultSection = Mustache.render($("#agent-default-section").html(), agent);
                     $.extend(agent, {'agentDefaultSection': agentDefaultSection});
                 html = me.agentDataGeneration(agent, '#agent-new');
@@ -1022,6 +1029,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             iframe = modal.find(".js-edit-zone").contents();
 
         if (add) { me.showOfficeInformation = true };
+
         me.editAgentCommon('#agent-default-section', false);
         me.cancelSaveEvents('agent', iframe.find(".js-editable-section.active"), null, add);
     };
@@ -1029,11 +1037,29 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     generateTemplate.editAgentCommon = function(id, text){
         var me = this,
             modal = api.getViewCache("generateTemplate"),
-            iframe = modal.find(".js-edit-zone").contents();
+            iframe = modal.find(".js-edit-zone").contents(),
+            hasOfficeLayout = false;
+        
+        var showOffice = (iframe.find(".js-editable-section.active").attr("show-office") == "true") ? true : false;
+        var autoPopulate = (iframe.find(".js-editable-section.active").attr("auto-populate") == "true") ? true : false;
+
+        me.showOfficeInformation = (iframe.find(".js-editable-section.active").attr("show-office") != undefined) ? showOffice : me.showOfficeInformation;
+        me.autoPopulatedAgentInformation = (iframe.find(".js-editable-section.active").attr("auto-populate") != undefined) ? autoPopulate : false;
+
+        if (iframe.find(".js-office-information").length > 0){
+            iframe.find(".js-editable-section.active").attr("has-office", true);
+            hasOfficeLayout = true;
+        } else {
+            hasOfficeLayout = false;
+        };
+        if (iframe.find(".js-editable-section.active").attr("has-office") != undefined){
+            hasOfficeLayout = (iframe.find(".js-editable-section.active").attr("has-office") == "true") ? true : false ;
+        };
 
         var options = {
             "autoPopulatedAgentInformation": me.autoPopulatedAgentInformation,
-            "showOfficeInformation": me.showOfficeInformation
+            "showOfficeInformation": me.showOfficeInformation,
+            "officeInformationIsAvailable": hasOfficeLayout
         };
         modal.find(".js-edit-placeholder").append(Mustache.render($("#agent-edit").html(), options));
 
@@ -1049,8 +1075,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 }),
                 selectedAgent = obj[0];
 
+            me.agentSection.currentSelection = jQuery.extend({}, selectedAgent);
+            me.agentSection.withoutTokens = jQuery.extend({}, selectedAgent);
+
             me.placeholderText = selectedAgent.AgentNameFirst + ' ' + selectedAgent.AgentNameLast;
-            api.setViewCache('selectedAgent', selectedAgent);
             renderAgent(id);
             if (text) mainEl.find('.js-text').parent().html(mainEl.find('.js-text')); //restore the text section
         });
@@ -1058,20 +1086,30 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         //show office
         modal.find('.js-show-office input[type="radio"]').click(function(){
             me.showOfficeInformation = ($(this).val() == "show") ? true : false;
+            api.getViewCache("iframe").find(".js-editable-section.active").attr("show-office", me.showOfficeInformation);
             renderAgent(id);
         });
 
         //auto populate
         modal.find('.js-auto-populate').on('change', function(){
             me.autoPopulatedAgentInformation = ($(this).is(':checked')) ? true : false;
+            api.getViewCache("iframe").find(".js-editable-section.active").attr("auto-populate", me.autoPopulatedAgentInformation);
             renderAgent(id);
-        })
+        });
 
         function renderAgent(id){
-            var selectedAgent = api.getViewCache('selectedAgent');
+            if (me.autoPopulatedAgentInformation) {
+                if (me.agentSection.withTokens == '') { 
+                    me.agentSection.withTokens = jQuery.extend({}, me.agentData);
+                };
+                me.agentSection.currentSelection = me.agentTokenize(jQuery.extend({}, me.agentSection.withTokens));
+                me.agentSection.withTokens = jQuery.extend({}, me.agentSection.currentSelection);
+            } else {
+                me.agentSection.currentSelection = jQuery.extend({}, me.agentSection.withoutTokens);
+            };
+            var selectedAgent = me.agentSection.currentSelection;
             $.extend(selectedAgent, { 
                 'showOfficeInformation': me.showOfficeInformation,
-                'autoPopulatedAgentInformation': me.autoPopulatedAgentInformation
             });
             var agentDefaultSection = Mustache.render($("#agent-default-section").html(), selectedAgent);
             $.extend(selectedAgent, {
@@ -1079,6 +1117,14 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             });
             iframe.find('.js-editable-section.active > table').replaceWith(me.agentDataGeneration(selectedAgent, id));
         };
+    };
+
+    generateTemplate.agentTokenize = function(agent){
+        for(var name in agent) {
+            var token = "{{"+name+"}}";
+            agent[name] = token;
+        }
+        return agent;
     };
 
     generateTemplate.agentDataGeneration = function (obj, template) {
@@ -1936,7 +1982,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             });
 
             var agentDefaultSection = Mustache.render($("#agent-default-section").html(), me.agentData);
-            api.setViewCache('selectedAgent', me.agentData);
+            me.agentSection.withoutTokens = jQuery.extend({}, me.agentData);
+            me.agentSection.currentSelection = jQuery.extend({}, me.agentData);
             $.extend(params, { 
                 'color': color, 
                 'font': me.font,

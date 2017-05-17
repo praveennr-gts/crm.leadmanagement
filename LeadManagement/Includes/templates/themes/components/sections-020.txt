@@ -16,7 +16,7 @@
                         <td valign="top" align="left" style="padding-right:10px;padding-left:7px">
                             {{#AgentPhoto}}
                             <a href="javascript:void(0);">
-                                <img alt="logo" border="0" src="{{AgentPhoto}}" width="105"/>
+                                <img alt="logo" border="0" src="{{AgentPhoto}}" onerror="this.src='../includes/images/agent-error.png'" width="105"/>
                             </a>
                             {{/AgentPhoto}}
                             {{^AgentPhoto}}
@@ -71,7 +71,7 @@
                                 <td valign="top" align="left" style="padding-right:10px;padding-left:7px">
                                     {{#AgentPhoto}}
                                         <a href="javascript:void(0);">
-                                            <img alt="logo" border="0" src="{{AgentPhoto}}" width="105"/>
+                                            <img alt="logo" border="0" src="{{AgentPhoto}}" onerror="this.src='../includes/images/agent-error.png'" width="105"/>
                                         </a>
                                     {{/AgentPhoto}}
                                     {{^AgentPhoto}}
