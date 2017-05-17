@@ -549,13 +549,14 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 $('.form_datetime').datetimepicker('update');
 
                 $(".drag-drop").on("click", ".js-remove-photo", function (e) {
-                    console.log($(e.currentTarget).data("url"));
+                                      
                     if ($(e.currentTarget).data("url")) {
                         var temp = $.grep(api.getViewCache("photos"), function (ele) {
                             return ele != $(e.currentTarget).data("url");
-                        });
-                        api.setViewCache("photos", temp);
+                        });                        
+                        api.setViewCache("photos", temp);                       
                     }
+
                     $(e.currentTarget).parent().remove();
                 });
 
@@ -658,8 +659,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             return false;
         },
         appendListingPhoto: function (url) {
-            url = "http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=120&H=0&Option=P&ImageUrl=" + url;
-            $(".js-sortable").append('<li class="image">' + '<a class="remove js-remove-photo" data-url="' + url + '"></a>' + '<img src="' + url + '"/>' + '</li>');
+            var src = "http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W=120&H=0&Option=P&ImageUrl=" + url;
+            $(".js-sortable").append('<li class="image">' + '<a class="remove js-remove-photo" data-url="' + url + '"></a>' + '<img src="' + src + '"/>' + '</li>');
         },
         showListingPhotos: function () {
             var appendListingPhoto = $.proxy(this.appendListingPhoto, this);

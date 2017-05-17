@@ -5,6 +5,10 @@
     var dealdetailview = {};
     var dashboardview = {};
     var documentmanagerview = {};
+    var projectmanagerview = {};
+    projectmanagerview.initWidgets = function () {
+        initWidgets($("#widgets"));
+    };
 
     documentmanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
 
@@ -96,11 +100,28 @@
         return config.enableLeadListingAlert; //CLM-2448
     };
 
+    function initWidgets(parentContainer) {
+        api.getWidgetsConfigurations({}, function (response) {
+            if (response.Status) {
+                var widgetConfigs = response.Data.widgetConfigs;
+                if (widgetConfigs.length) {
+                    $.each(widgetConfigs, function (ind, configOptions) {
+                        //doing it here will allow us to see widget even if toolbars are not available
+                        require(["modals/chartwidget-manager"], function (chartWidget) {
+                            var widget = new chartWidget($.extend({}, { "parentContainer": parentContainer }, configOptions));
+                            widget.init();
+                        });
+                    });
+                }
+            }
+        });
+    }
     return {
         listingdetailview: listingdetailview,
         leaddetailview: leaddetailview,
         dealdetailview: dealdetailview,
         dashboardview: dashboardview,
-        documentmanagerview: documentmanagerview
+        documentmanagerview: documentmanagerview,
+        projectmanagerview:projectmanagerview
     };
 });
