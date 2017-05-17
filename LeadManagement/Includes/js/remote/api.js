@@ -1613,6 +1613,9 @@ define(['config'], function (config) {
     api.getUserToken = function () {
         //TODO:WHY do we have this function?
     };
+    api.getUserIdAccountGroup = function () {
+        return (userDetail) ? userDetail.IdAccountGroup : null;
+    };
     api.getUserIdAccount = function () {
         return (userDetail) ? userDetail.IdAccount : null;
     };
