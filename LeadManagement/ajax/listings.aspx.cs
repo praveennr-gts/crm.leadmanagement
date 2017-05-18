@@ -530,7 +530,7 @@ namespace LeadManagement.Includes.ajax
                             }
                             var status = curLoginUser.EnhanceListing(idListing, Request.UserHostAddress, ActionParameters);
                             
-                            result = new ProcessActionResult { Status = status,Message = status?"Error updating listing multimedia":"Success updating listing multimedia"};
+                            result = new ProcessActionResult { Status = status,Message = (status?"Success updating listing multimedia":"Error updating listing multimedia") };
                             returnValue = LeadManagementHelper.Serialize(result);
                         }
 

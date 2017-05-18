@@ -4,6 +4,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
         el: "#mainContentView",
 
         initialize: function (options) {
+
             api.setViewCache("options", options);
             api.setViewCache("adminMode", options.AdminMode);
             var me = this;
@@ -338,7 +339,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
 
                             listingResult = $.extend({}, api.getViewCache("addon").parseRawData(), listingResult);
                         
-                            showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData));
+                            showingManager.render($("#dataListing"), $.extend({}, { Permissions: showingPermissions }, listingData), { allowEditOpenHouseShowing: api.getViewCache("addon").allowEditOpenHouseShowing() });
 
                             //same permissions as for showings
                             notesManager.render($("#dataListing"), { permissions: showingPermissions, idListing: api.getViewCache("idListing") });
@@ -1736,11 +1737,15 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                              if (enableThemes) {
                                  params = $.extend({}, params, { IdTemplate: modal.find("#IdTemplate").val() });
                              }
+                             
+
                              if (mode == "property-domain") {
                                  api.createPropertyDomain(params, function (data) {
                                      showSiteStatusSection(data.Data.propertyWebsite, data.Data.Message);
                                  });
                              } else {
+                                
+                                
                                  if (api.getViewCache("addon").enablePropertySettings() && formData.submittype == "settings") {
                                      modal.modal("hide");
                                      api.getViewCache("addon").showSiteSettingsModal(idListing);
@@ -1850,7 +1855,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
         },
        
         editShowing: function (e) {
-            var id = $(e.currentTarget).data("id");
+            var id = $(e.currentTarget).data("id");           
             showingManager.editShowing(id);
         },
         editInstruct: function () {

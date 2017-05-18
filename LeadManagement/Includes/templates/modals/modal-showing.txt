@@ -180,6 +180,7 @@
                     </div>
 
                     <div class="row">
+                        {{#showStatus}}
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Status:</label>
@@ -194,6 +195,10 @@
                                 <input type="text" name="buyer">
                             </div-->
                         </div>
+                        {{/showStatus}}
+                        {{^showStatus}}
+                        <input type="hidden" name="status" />
+                        {{/showStatus}}
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Note:</label>

@@ -30,9 +30,13 @@
                                                     { Value: 8, Key: "Follow-up - See Note" },
                                                     { Value: 9, Key: "Cancelled" }
                                                 ];
-
-    showingManager.render = function (parentNode, listingData) {
-        
+    showingManager.allowEditOpenHouseShowing = false;
+    showingManager.render = function (parentNode, listingData, options) {
+        console.log(options);
+        if (options && options.allowEditOpenHouseShowing) {
+            showingManager.allowEditOpenHouseShowing = true;
+        }
+        console.log(showingManager.allowEditOpenHouseShowing);
         showingManager.Permissions = listingData.Permissions;
         showingManager.IdListing = listingData.IdListing;
         showingManager.Thumbnail = listingData.Thumbnail;
@@ -73,10 +77,11 @@
                         console.log(err);
                     }
                 });
-
+                console.log(defaults);
                 modal = UIManager.loadModal('modal-showing',
                 { "title": defaults.title, "contacts": result.Data.contacts,
                     status: showingManager.DisplayShowingStatus,
+                    showStatus:(defaults["status"]!=0),
                     agents: agents
                 },
                 defaults,
@@ -163,7 +168,13 @@
         var data = $.grep(api.getViewCache("showingContext"), function (ele) {
             return ele.IdShowing == id;
         });
-        var defaults = { "title": "Edit Showing", "agentName": data[0].IdContactShowingAgent, Name: "", Phone: "", Email: "", Company: "", "date": getShortDateString(new Date(data[0].StartDate)), "startTime": getShortTimeString(new Date(data[0].StartDate)), "endTime": getShortTimeString(new Date(data[0].EndDate)), "status": data[0].IdShowingStatusOption, "note": data[0].Note, "buyer": data[0].Buyer };
+        
+        var defaults = {
+            "title": "Edit Showing", "agentName": data[0].IdContactShowingAgent, Name: "", Phone: "", Email: "", Company: "",
+            "date": getShortDateString(new Date(data[0].StartDate)),
+            "startTime": getShortTimeString(new Date(data[0].StartDate)),
+            "endTime": getShortTimeString(new Date(data[0].EndDate)), "status": data[0].IdShowingStatusOption, "note": data[0].Note, "buyer": data[0].Buyer
+        };
         var callback = function (formData, modalComplete) {
             if (formData.submittype == "delete") {
                 api.deleteShowing({ idShowing: id }, function (result) {
@@ -235,8 +246,7 @@
                    
                     $('td:eq(0)', nRow).html(aData.IdShowingType == ListingShowingTypeEnum.OPENHOUSE ? "<span class='label label-green'>OPEN HOUSE</span>" : "<span class='label label-blue'>SHOWING</span>");
                     var actionbutton = '<button class="btn btn-xs btn-blue btn-editShowing" data-id="' + aData.IdShowing + '">Edit</button>';
-                    if (aData.IdShowingType == ListingShowingTypeEnum.OPENHOUSE) {
-                       
+                    if (aData.IdShowingType == ListingShowingTypeEnum.OPENHOUSE && !showingManager.allowEditOpenHouseShowing) {                       
                         actionbutton = "";
                     }
                     var html = getShortDateString(new Date(aData.StartDate)) + "<br/> " + getShortTimeString(new Date(aData.StartDate)) + "-" + getShortTimeString(new Date(aData.EndDate)); 

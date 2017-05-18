@@ -7,14 +7,15 @@
                 "ToolbarConfiguration": "",
                 "toolbars": null,
                 "parentContainer": null,
-                "chartOptions": { chartArea: { "width": "250", "height": "200" }, "legend": { position: "bottom"} }
+                "chartOptions": { chartArea: { "width": "250", "height": "200" }, "is3D": true, "legend": { position: "bottom", textStyle: { color: '#666666' } } }
             }, defaults);
 
         var widgetContext = {};
         var selectedToolbarOptions = {};
         
         this.init = function () {
-            widgetConfig.widgetContainer = $("<div/>").attr("id", "widget_" + widgetConfig.IdChartWidget).addClass('col-md-4');
+            //widgetConfig.widgetContainer = $("<div/>").attr("id", "widget_" + widgetConfig.IdChartWidget).addClass('col-md-4');
+            widgetConfig.widgetContainer = $("<div/>").attr("id", "widget_" + widgetConfig.IdChartWidget)
             widgetConfig.parentContainer.append(widgetConfig.widgetContainer);
             widgetConfig.idChart = "chart_" + widgetConfig.IdChartWidget;
             if (widgetConfig.ToolbarConfiguration.length) {
@@ -50,6 +51,7 @@
             });
             var params = $.extend({}, { "IdChartWidget": widgetConfig.IdChartWidget }, selectedToolbarOptions);
             api.getWidgetData(params, function (response) {
+                var nodataoptions = {  };
                 if (response.Status) {
                     var stats = response.Data.widgetData;
                     var data = [];
@@ -62,7 +64,12 @@
                         count += ele.Value;
                         data.push(s);
                     });
-
+                    
+                    if (stats.length == 0) {                       
+                        data = [["No Data", 1]];
+                        nodataoptions = { tooltip: { trigger: 'none' }, pieSliceText: 'none', colors: ['#666666'] };
+                    }
+                    
                     widgetContext = {
                         "title": widgetConfig.Title,
                         "toolbar": widgetToolbars,
@@ -87,9 +94,10 @@
                     });
 
                     var getChart = function () {
+                        console.log(data);
                         var chartData = google.visualization.arrayToDataTable(data, true);
                         var chart = new google.visualization.PieChart(document.getElementById(widgetConfig.idChart));
-                        chart.draw(chartData, widgetConfig.chartOptions);
+                        chart.draw(chartData, $.extend({}, widgetConfig.chartOptions, nodataoptions));
                     };
                     getChart();
                 }

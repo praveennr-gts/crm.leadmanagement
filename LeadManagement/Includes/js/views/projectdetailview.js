@@ -103,15 +103,13 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                             var html = UIManager.getTemplate({ path: "misc/", template: "projectTask", data: $.extend({}, response.Data.project, { "DisplayStatus": getValueByKey(api.getViewCache("projectStatus"), response.Data.project.Status) }) });
                             $("#projectData").html(html);
                             $("#subtasks").hide();
-
                             if (!project.IdParentTask) {
                                 $("#btn_addTask").parent().show();
                                 api.getProjectSubtasks({ IdTask: api.getViewCache("idTask") }, function (response) {
                                     if (response.Status && response.Data.subtasks.length > 0) {
-                                        $("#subtasks").show();
-                                        var container = $("#subtasks").find(".box-content");
+                                        $("#subtasks").show();                                       
                                         var html = UIManager.getTemplate({ path: "misc/", template: "subtasks", data: { subtasks: response.Data.subtasks } });
-                                        $("#subtasks").find(".box-content").html(html);
+                                        $("#subtasks").html(html);
                                     }
 
                                 });

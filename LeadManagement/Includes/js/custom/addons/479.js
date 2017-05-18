@@ -14,6 +14,9 @@
     listingdetailview.enablePropertySettings = function () {
         return true;
     };
+    listingdetailview.allowEditOpenHouseShowing = function () {
+        return true;
+    };
     listingdetailview.showSiteSettingsModal = function (idlisting) {
         //query here or change loadModal on listingdetail? so here...
         var getSiteSettings = function (modal) {

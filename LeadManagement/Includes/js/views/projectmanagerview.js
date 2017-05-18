@@ -28,15 +28,18 @@
             },
 
             renderBrowser: function (options) {
-                var data = $.extend({}, options);
-                this.$el.html(UIManager.getTemplate({ template: "projectmanager", data: data  }));
-                UIManager.formatView(this);
-
+                var view = this;
+                var $el = this.$el;
                 var loadRowData = $.proxy(this.loadRowData, this);
+                var initWidgets = $.proxy(this.initWidgets, this);
+                var loadSelect = $.proxy(this.loadSelect, this);
+                require(["goog!visualization,1,packages:[corechart]"], function () {
+                   var data = $.extend({}, options);
+                   $el.html(UIManager.getTemplate({ template: "projectmanager", data: data }));
+                   UIManager.formatView(view);                                       
+                   initWidgets($("#widgets"));
 
-               
-
-                var oTable = this.$("#myProjects table").DataTable({
+                    var oTable = this.$("#myProjects table").DataTable({
                     "autoWidth": false,
                     "language": {
                         "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
@@ -75,16 +78,16 @@
                     }
                 });
                 
-                $("#myProjects .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
-                $("#myProjects .table-header").append('<div id="projectStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
-                $("#projectStatus").append(this.loadSelect()).find(".title").hide();
+                    $("#myProjects .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+                    $("#myProjects .table-header").append('<div id="projectStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
+                    $("#projectStatus").append(loadSelect()).find(".title").hide();
 
 
 
-                $("#tableFilter").on('keyup', 'input', function () {
-                    oTable.search(this.value).draw();
-                });
-                $("#projectStatus").on('click.toggleStatus', 'li', function () {
+                     $("#tableFilter").on('keyup', 'input', function () {
+                         oTable.column(1).search(this.value).draw();
+                    });
+                    $("#projectStatus").on('click.toggleStatus', 'li', function () {
                     var title = $.trim($("#projectStatus").find(".title").text());
                     console.log(title);
                     var status = $(this).find("a").data("status");
@@ -104,6 +107,25 @@
                     }
                 });
                 $(".dataTables_length select").uniform();
+                });
+            },
+
+            initWidgets:function (parentContainer) {
+                api.getWidgetsConfigurations({}, function (response) {
+                    console.log(response);
+                    if (response.Status) {
+                        var widgetConfigs = response.Data.widgetConfigs;
+                        if (widgetConfigs.length) {
+                            $.each(widgetConfigs, function (ind, configOptions) {
+                                //doing it here will allow us to see widget even if toolbars are not available
+                                require(["modals/chartwidget-manager"], function (chartWidget) {
+                                    var widget = new chartWidget($.extend({}, { "parentContainer": parentContainer }, configOptions));
+                                    widget.init();
+                                });
+                            });
+                        }
+                    }
+                });
             },
             loadSelect: function () {
                 var r = '<div class="btn-group"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><span class="title">All</span><i class="icon-magic"></i>  <span class="caret"></span></button><ul class="dropdown-menu">';
