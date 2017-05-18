@@ -1708,8 +1708,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             console.log(api.getViewCache("idListingWithType"));
             api.getPropertyWebsite({ idlisting: api.getViewCache("idListingWithType") }, function (response) {
                 //if (response.Status) {
-                var siteData = response.Data.propertyWebsite;                
-                siteData.DomainName = siteData.DedicatedDomain || domainSuggested;
+                var siteData = response.Data.propertyWebsite;
 
                 var themes = response.Data.themes;
                 var enableThemes = false;
@@ -1726,6 +1725,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                              title: modalTitle,
                              IdListing: idListing,
                              DisplayAddress: dispAddress,
+                             DomainName: siteData.DedicatedDomain || domainSuggested,
                              enableSettings:api.getViewCache("addon").enablePropertySettings()
                          }, siteData),
                          {},
