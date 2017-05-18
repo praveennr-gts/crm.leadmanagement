@@ -125,7 +125,9 @@ namespace Gabriels.CRM.LeadManagement
             
             foreach (string key in temp.Keys)
             {
-                parameters.Add(key.ToLower(), temp[key]);
+                //duplicate keys will not be added
+                if(!parameters.ContainsKey(key))
+                    parameters.Add(key.ToLower(), temp[key]);
             }
         }
         public object GetObject (string Key)
