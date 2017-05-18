@@ -9,13 +9,20 @@
                 <form class="form-horizontal fill-up separate-sections">
                     <div>
                         <label>Assignee:</label>
-                        <select class="chzn-select" name="Assignee" id="Assignee">
+                         <select class="chzn-select" name="Assignee" id="Assignee">                                    
                             {{#assignees}}
-                            <option value="{{IdAppUser}}">
-                                {{FirstName}} {{LastName}}
-                            </option>
-                            {{/assignees}}
-                        </select>
+                                <optgroup label="Administrators">
+                                    {{#admins}}
+                                        <option value="{{IdAppUser}}">{{FirstName}} {{LastName}}</option>
+                                    {{/admins}}
+                                </optgroup>
+                                <optgroup label="Agents">
+                                    {{#agents}}
+                                        <option value="{{IdAppUser}}">{{FirstName}} {{LastName}}</option>
+                                    {{/agents}}
+                                </optgroup>                                    
+                                {{/assignees}}
+                        </select>                        
                     </div>
                 </form>
             </div>

@@ -168,11 +168,21 @@
     projectManager.reassignProjectTask = function (settings, callback) {
          var task = settings;
          api.getProjectUsers(function (data) {
-             var assignees = api.getUserType() == "Agent" ? data.filter(function (user) { return user.IdAppUser == api.getIdAppUser() }) : data;
+             var agentgroup = data.filter(function (ele) {
+                 return ele.RecordType == 2;
+             }).sort(function (a, b) {
+                 return (a.FirstName <= b.FirstName) ? -1 : 1;
+             });
+             var admingroup = data.filter(function (ele) {
+                 return ele.RecordType > 2;
+             }).sort(function (a, b) {
+                 return (a.FirstName <= b.FirstName) ? -1 : 1;
+             });
+             //var assignees = api.getUserType() == "Agent" ? data.filter(function (user) { return user.IdAppUser == api.getIdAppUser() }) : data;
              var modal = UIManager.loadModal('modal-reassign-project', {
                  title: "Reassign Project",                 
-                 assignees: data
-             }, { Assignee :settings.Assignee}, function (formData, modalComplete) {
+                 assignees: { agents: agentgroup, admins: admingroup }
+             }, { Assignee : settings.Assignee }, function (formData, modalComplete) {
                  var params = $.extend({}, task, formData);
                  console.log(params);
                  api.updateProjectTask(params, function (response) {
