@@ -137,7 +137,7 @@
         resetLeadInfo: function (e) {
             var callback = $.proxy(this.getDealData, this);
             var modal = UIManager.loadModal('modal-confirm',
-            { title: "Reset Lead", what: "Are you sure you want to reset lead info?", additional: "" },
+            { title: "Reset Lead", what: "Are you sure you want to reset lead info?", additional: "", buttonOK: "Submit", buttonCancel: "Cancel", buttonColor:"red" },
             {},
             function (formData, modalComplete) {
                 api.updateDeal({ "IdDeal": api.getViewCache("idDeal"), "IdLead":null }, function (response) {

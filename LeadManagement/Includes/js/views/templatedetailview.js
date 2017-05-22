@@ -33,13 +33,27 @@
             "click .btn-preview": "previewTemplate",
             "click .btn-upload": "convertToImageAndUploadTemplate",
             "click .btn-clone": "cloneTemplate",
+            "click .js-btn-clone": "promptClone",
             "click .btn-delete": "deleteTemplate",
             "click #btn_drip": "sendemail",
             "click #btn_email_settings": "emailSettings",
             "click .js-test-email": "sendTestEmail",
             "click .js-edit-template": "editTemplate"
         },
-
+        promptClone: function () {
+            var cloneTemplate = $.proxy(this.cloneTemplate, this);           
+            var modal = UIManager.loadModal('modal-confirm',
+            {
+                title: "Edit Template",
+                what: "This is a shared email template. You don't have permission to make changes to the shared version. Do you want to clone this email template and make the edits?", additional: "",
+                buttonOK: "Clone", buttonCancel: "Cancel", buttonColor:"blue"
+            },
+            {},
+            function (formData, modalComplete) {
+                cloneTemplate();
+            });
+            modal.modal("show");
+        },
         renderBrowser: function (options) {
             api.getEmailTemplateGroups({}, function (data) {
                 if (data.Status) {
@@ -248,7 +262,7 @@
 
                 var referer = (UIManager.getReferer() !== null && idEmailTemplateType < 1000) ? UIManager.getReferer() : "templatemanager/general";
                 var cloneName = params.Name + " - CLONE";
-                params = $.extend({}, params, { Body: api.getViewCache("ckeditor").getData(), Name: cloneName });
+                params = $.extend({}, params, { Body: ($("#templateDetails").find("input[name='UseTemplateStudio']").val() == 'N') ? api.getViewCache("ckeditor").getData() : api.getViewCache("iframe"), Name: cloneName });
 
                 if (api.getUserType() == "Agent") {
                     params.IsShared = 'N';

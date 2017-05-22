@@ -50,8 +50,9 @@
                     </a>
 					<span class="triangle-button green"><i class="icon-edit"></i></span>
                 </div>{{/update}}
-                {{#studio}}<div class="col-sm-3 action-nav-button ">
-                    <a class="js-edit-template">                      
+                {{#studio}}
+                    <div class="col-sm-3 action-nav-button ">
+                    <a class="{{#update}}js-edit-template{{/update}}{{^update}}js-btn-clone{{/update}}">                      
                         <span>Edit Template</span>                     
                     </a>
                     <span class="triangle-button red"><i class="icon-edit"></i></span>

@@ -402,7 +402,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
         submitForPrintApproval: function (e) {
             var iddocument = $(e.currentTarget).data("id");
             var button = $(e.currentTarget);
-            var modal = UIManager.loadModal('modal-confirm', { title: "Submit For Approval", what:"This document is about to be sent to your marketing team for print approval", additional:"Please, submit the document for review only once. " }, {}, function (formData, modalComplete) {
+            var modal = UIManager.loadModal('modal-confirm', { title: "Submit For Approval", what: "This document is about to be sent to your marketing team for print approval", additional: "Please, submit the document for review only once. ", buttonOK: "Submit", buttonCancel: "Cancel", buttonColor:"blue" }, {}, function (formData, modalComplete) {
                 api.submitListingDocumentForReview({ iddocument: iddocument }, function (response) {
                     modalComplete(response);
                     if (response.Status) {
