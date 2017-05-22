@@ -82,7 +82,8 @@
 
                 var minparts = selectedFilters["sizemin"].split("|");
                 var maxparts = selectedFilters["sizemax"].split("|");
-
+                console.log(minparts);
+                console.log(maxparts);
                 if ($(".ranged-slider-label.sqfeetinterior").length > 0) {
                     $(".ranged-slider-label.sqfeetinterior").html(minparts[1] + "-" + maxparts[1]);
                     var smin = 0;
@@ -96,7 +97,12 @@
                         }
                     });
                     $(".ranged-slider-ui.normal.sqfeetinterior").slider('option', 'values', [smin, smax]);
-                } else if ($(".ranged-slider-label.sqmeterinterior").length > 0) {
+                    console.log("here");
+
+                    $(".sizemin").val(minparts[0] == "0" ? "" : minparts[0]);
+                    $(".sizemax").val(maxparts[0] == "999000000" ? "" : maxparts[0]);
+
+                   } else if ($(".ranged-slider-label.sqmeterinterior").length > 0) {
 
 
                     var sqmetermin = minparts[0] * 0.092903;
@@ -118,7 +124,7 @@
                         }
                     });
                     $(".ranged-slider-ui.normal.sqmeterinterior").slider('option', 'values', [mmin, mmax]);
-                }
+                } 
 
             } else {
 
@@ -359,6 +365,10 @@
             */
             var defaulSqFeetMin = parseInt(wizardDefaults["sizemin"].split("|")[0]);
             var defaulSqFeetMax = parseInt(wizardDefaults["sizemax"].split("|")[0]);
+
+            console.log(defaulSqFeetMin);
+            console.log(defaulSqFeetMax);
+
             var smin = $.inArray(defaulSqFeetMin, sqfeetLookup);
             var smax = $.inArray(defaulSqFeetMax, sqfeetLookup);
 
@@ -390,15 +400,51 @@
                 }
             });
 
+            $(".sizemin").on("keyup", function () {
+                if ($(this).val() == '') {
+                    updateSize(0, parseInt($("[name=sizemax]").val().split("|")[0]));
+                    return;
+                }
+                var val = $(this).val().replace(/\D/g, '');
+                if (Number(val) != NaN) {
+                    updateSize(parseInt(val), parseInt($("[name=sizemax]").val().split("|")[0]));
+                }
+
+            });
+            $(".sizemax").on("keyup", function () {
+                if ($(this).val() == '') {
+                    updateSize(parseInt($("[name=sizemin]").val().split("|")[0]), 999000000);
+                    return;
+                }
+                var val = $(this).val().replace(/\D/g, '');
+                if (Number(val) != NaN) {
+                    updateSize(parseInt($("[name=sizemin]").val().split("|")[0]), parseInt(val));
+                }
+            });
+
+            $(".sizemin").val(defaulSqFeetMin == "0" ? "" : defaulSqFeetMin);
+            $(".sizemax").val(defaulSqFeetMax == "999000000" ? "" : defaulSqFeetMax);
 
             // updatePriceSliderLabel(min, max);
             updatePrice(defaultPriceMin, defaultPriceMax);
-            updateSqFeetSliderLabel(smin, smax);
-            updateSqMeterSliderLabel(mmin, mmax);
+            if ($(".ranged-slider-ui.normal.sqfeetinterior").length>0) {
+                updateSqFeetSliderLabel(smin, smax);                
+            } else if ($(".ranged-slider-ui.normal.sqmeterinterior").length>0) {
+                updateSqMeterSliderLabel(smin, smax);
+            }
+            else {
+                updateSize(defaulSqFeetMin, defaulSqFeetMax);
+            }   
 
             modal.modal("show");
 
         };
+        function updateSize(min, max) {
+            var sliderLabel = $(".ranged-slider-label.sqfeetinterior");
+            sliderLabel.html(formatSqFt(min) + " - " + formatSqFt(max));
+            $("[name=sizemin]").val(min + "|" + formatSqFt(min));
+            $("[name=sizemax]").val(max + "|" + formatSqFt(max, ""));
+        }
         function updatePrice(min, max) {
             var sliderLabel = $(".ranged-slider-label.price");
             sliderLabel.html(nFormatter(min, api.getViewCache("curSymbol")) + " - " + nFormatter(max, api.getViewCache("curSymbol")));
@@ -493,17 +539,18 @@
                 sqfeetmin = sqfeetmin + "|" + formatSqMeter(sqmeterLookup[sqmeterRangeArr[0]]);
                 sqfeetmax = sqmeterLookup[sqmeterRangeArr[1]] / 0.092903;
                 sqfeetmax = sqfeetmax + "|" + formatSqMeter(sqmeterLookup[sqmeterRangeArr[1]]);
+            } else {
+                sqfeetmin = parseInt($(".sizemin").val());
+                sqfeetmax = parseInt($(".sizemax").val());
+                sqfeetmin = sqfeetmin + "|" + formatSqFt(sqfeetmin);
+                sqfeetmax = sqfeetmax + "|" + formatSqFt(sqfeetmax);                
             }
-
-
-
-            formData["sizemine"] = sqfeetmin;
+            formData["sizemin"] = sqfeetmin;
             formData["sizemax"] = sqfeetmax;
             
             if (formData["keyword"] == "") {
                 formData["si"] = "";
             }
-
 
             var sel = $.extend({}, wizardDefaults,  formData);
             console.log($.extend({}, { 'source': 'filter module - getSelectedFilters' }, sel));

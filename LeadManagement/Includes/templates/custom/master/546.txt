@@ -257,11 +257,11 @@
                     </a>
                 </li>
                 {{/enableDeal}}
-                <li>
+                <!--li>
                     <a data-ref="documentmanager">
                         <span>Documents</span>
                     </a>
-                </li>
+                </li-->
                 {{#enableReporting}}
                 <li>
                     <a data-ref="reportmanager">
