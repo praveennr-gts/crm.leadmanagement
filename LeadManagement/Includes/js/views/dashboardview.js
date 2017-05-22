@@ -39,6 +39,7 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
             var getNewListings = $.proxy(this.getNewListings, this);
             var getRsvpEvents = $.proxy(this.getRsvpEvents, this);
             var getRssFeed = $.proxy(this.getRssFeed, this);
+            var showListingAlertWidget = $.proxy(this.showListingAlertWidget, this);
             var $el = this.$el;
 
            
@@ -50,6 +51,7 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
                 //options["test"] = true;
                 console.log(options);
                 $el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
+                showListingAlertWidget();
                 getRssFeed();
                 getUpcomingEvents();
                 getLeadMessage();               
@@ -167,6 +169,86 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
             "click .hotspot-btn": "introHotspot",
             "click .introTrigger-btn": "introTrigger",            
             "click #btn_test": "testZillowConnect"//"testCustomSqlType"
+        },
+
+        showListingAlertWidget: function () {
+            var tableDefaults = {
+                "autoWidth": false,
+                "lengthChange": false,
+                "iDisplayLength": 5,
+                "language": {
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No records found ...</span>"
+                },
+                "initComplete": function (settings) {
+                    $(".iButton-icons").iButton("toggle");
+                },
+                "pagingType": "full_numbers",
+                "dom": "<\"table-header\">t<\"table-footer\"ip>"
+            };
+
+            var listTableConfig = $.extend(tableDefaults, {
+                "ajax": function (data, callback) {
+                    api.getCampaigns({ campaigntype: CampaignTypeEnum.LISTINGSEARCH }, function (response) {
+                        if (response.Status) {
+                            var result = response.Data.campaigns;
+                            callback({ "data": result });
+                        }
+                    });
+                },
+                "columns": [
+                    { "data": "Name" },
+                    { "data": "LeadName" },
+                    { "data": null, "width": "105px" },
+                    { "data": "Active", "width": "65px" }
+
+                ],
+                "columnDefs": [
+                    { "orderable": false, "targets": [2,3] }
+
+                ],
+                "rowCallback": function (nRow, aData) {
+                    //TODO: Refactor Into NavigateManager
+                    $(nRow).data("filters", JSON.parse(aData.SerializedFilters));
+                    $(nRow).data("id", aData.Id);
+                    $(nRow).data("idlead", aData.IdLead);
+                    $(nRow).data("active", aData.Active == "Y" ? true : false);
+                    $(nRow).data("dateunsubscribed", aData.DateUnsubscribed);
+
+                    $('td:eq(0)', nRow).html('<a class="btn-campaign-detail" data-type="campaign">' + aData.Name + '</a>');
+
+                    var openedratio = ((aData.EmailOpened / aData.EmailSent) * 100).toFixed();
+                    var clickedratio = ((aData.EmailClicked / aData.EmailSent) * 100).toFixed();
+                    $('td:eq(2)', nRow).html('<div class="progress tip" title="' + aData.EmailOpened + ' Opened, ' + aData.EmailClicked + ' Clicked"><div class="progress-bar progress-blue" data-percent="' + openedratio + '" style="width: ' + openedratio + '%"></div><div class="progress-bar progress-orange" data-percent="' + clickedratio + '" style="width: ' + clickedratio + '%"></div></div><div class="stats-label">' + aData.EmailSent + ' Sent</div>');
+
+
+
+                    var status = aData.Active == "Y" ? "Active" : "Inactive";
+                    $('td:eq(3)', nRow).html(status);
+                   
+                    $(nRow).find(".tip").tooltip("destroy").tooltip();
+                },
+
+                "fnFooterCallback": function (nFoot, aData, iStart, iEnd, aiDisplay) {
+                    $("#lbl_count").html(aiDisplay.length);
+                }
+            });
+
+            var listingTable = $("#myListingSearch table").DataTable(listTableConfig);
+            $("#myListingSearch .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
+            $(".campaign .table-header").append("<div id='activeStatus' class='clearfix'><label>Show Active Only:</label><input class='iButton-icons' type='checkbox' /></div>").addClass("clearfix");
+
+            UIManager.formatView(this);
+            $(".iButton-icons").iButton({
+                labelOn: "<i class='icon-ok'></i>",
+                labelOff: "<i class='icon-remove'></i>",
+                handleWidth: 30,
+                change: function ($input) {
+                    var checked = $input.is(":checked") ? "Y" : "";
+                    listingTable.columns(3).search(checked).draw();
+                }
+            });
+
         },
         introHotspot: function () {
 
