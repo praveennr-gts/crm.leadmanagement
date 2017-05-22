@@ -103,7 +103,7 @@
             });
 
             $("#myDeals .table-header").addClass("clearfix").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
-
+            oTable.order([3, 'desc']).draw();
 
 
             $("#tableFilter").on('keyup', 'input', function () {
