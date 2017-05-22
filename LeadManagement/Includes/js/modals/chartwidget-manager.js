@@ -7,7 +7,7 @@
                 "ToolbarConfiguration": "",
                 "toolbars": null,
                 "parentContainer": null,
-                "chartOptions": { chartArea: { "width": "250", "height": "200" }, "is3D": true, "legend": { position: "bottom", textStyle: { color: '#666666' } } }
+                "chartOptions": { chartArea: { "width": "250", "height": "200" }, colors: ["#5cb3db", "#6BAED6", "#5198CB", "#A1D99B", "#4da944", "#d8efd6"], "legend": { position: "bottom", textStyle: { color: '#666666' } } }
             }, defaults);
 
         var widgetContext = {};
@@ -67,7 +67,7 @@
                     
                     if (stats.length == 0) {                       
                         data = [["No Data", 1]];
-                        nodataoptions = { tooltip: { trigger: 'none' }, pieSliceText: 'none', colors: ['#666666'] };
+                        nodataoptions = { tooltip: { trigger: 'none' }, pieSliceText: 'none', colors: ['#c5cacc'] };
                     }
                     
                     widgetContext = {
