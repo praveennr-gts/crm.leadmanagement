@@ -20,7 +20,7 @@
 </script>
 
 <script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
-    <tr class="js-header js-theme-modifier" modifier-type="background">
+    <tr class="js-theme-modifier" modifier-type="background" style="background-color: rgb(0, 37, 102);">
         <td valign="middle" style="padding: 0 50px;" height="120">
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
                 <tr>
@@ -591,9 +591,9 @@
         <td valign="top" style="padding-top: 20px;">
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
                 <tr>
-                    <td style="vertical-align:top;height:55px; padding:0px 30px;" width="650">
+                    <td style="vertical-align:top;height:55px; padding:0px 30px;" width="950">
                         <div class="js-text-container text-container">
-                            <div data-id="{{id}}" edit-align="left" class="js-text-filtered"  type="single-row" style="color: #002B5E; font-size: 20pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; width: 650px;height:55px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{text}}</div>
+                            <div data-id="{{id}}" edit-align="left" class="js-text-filtered"  type="single-row" style="color: #002B5E; font-size: 20pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; width: 950px;height:55px;overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{text}}</div>
                         </div>
                     </td>
                 </tr>

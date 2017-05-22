@@ -152,7 +152,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             templateContent: '',
             textEditorCollection: [], //use textEditorCollection to store text array; structure [{id: 0, text: string, words: integer},{...}]
             themeIdOverride: [288, 514, 525, 170, 529, 530, 533], // id websites that need theme override -- 170 included for Olive Luxury Real Estate Demo
-            sirAffliates : [204,222,223,242,243,258,274,279,288,295,328,338,346,352,391,397,398,401,437,449,452,453,467,474,478,479,487,499,535,537,553,556]
+            sirAffliates : [204,222,223,242,243,258,274,279,288,295,328,338,346,352,391,397,398,401,437,449,452,453,467,474,478,479,487,499,535,537,553,556,561]
         };
         $.extend(me, defaults);
     };
@@ -250,8 +250,11 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
 
         me.modal.find(".js-next-step").on('click', function () {
             console.log("");
-            me.StepOne.enableNext == true && me.Step.currentStep == 0 && me.loadTemplate(),
-            me.StepTwo.enableNext == true && me.Step.currentStep == 1 && me.triggerMenuClick(2);
+            setTimeout(function() {
+                me.StepOne.enableNext == true && me.Step.currentStep == 0 && me.loadTemplate(),
+                me.StepTwo.enableNext == true && me.Step.currentStep == 1 && me.triggerMenuClick(2);
+            }, 10);
+           
         });
 
         //select one document

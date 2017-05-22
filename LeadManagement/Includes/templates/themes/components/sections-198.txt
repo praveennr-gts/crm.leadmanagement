@@ -69,7 +69,7 @@
            {{/instagram}}
            {{#linkedin}}
           <td style="padding: 0 15px;">
-             <a class="js-item" style="display:inline-block;" href="https://www.instagram.com/sothebysrealty/" target="_blank">
+             <a class="js-item" style="display:inline-block;" href="https://www.linkedin.com/company-beta/166057/?pathWildcard=166057" target="_blank">
                <img width="20" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/linkedin_blacknormal.jpg" alt="LinkedIn"/>
              </a>
            </td>
