@@ -77,15 +77,15 @@
                         console.log(err);
                     }
                 });
-                console.log(defaults);
+               
                 modal = UIManager.loadModal('modal-showing',
                 { "title": defaults.title, "contacts": result.Data.contacts,
                     status: showingManager.DisplayShowingStatus,
-                    showStatus:(defaults["status"]!=0),
+                    showStatus:defaults["showStatus"],
                     agents: agents
                 },
                 defaults,
-                callback);
+                callback, true);
 
                 modal.find(".new-agent").hide();
 
@@ -134,7 +134,7 @@
             "date": "",
             "startTime": "12:00 AM",
             "endTime": "12:00 AM",
-            "status": "", "note": "", "buyer":""
+            "status": "", "note": "", "buyer":"", "showStatus":true
         };
         //TODO: wanted to select listing's agent for default in-house, but what if we have more than one agent - ask Brian
         var callback = function (formData, modalComplete) {
@@ -173,7 +173,7 @@
             "title": "Edit Showing", "agentName": data[0].IdContactShowingAgent, Name: "", Phone: "", Email: "", Company: "",
             "date": getShortDateString(new Date(data[0].StartDate)),
             "startTime": getShortTimeString(new Date(data[0].StartDate)),
-            "endTime": getShortTimeString(new Date(data[0].EndDate)), "status": data[0].IdShowingStatusOption, "note": data[0].Note, "buyer": data[0].Buyer
+            "endTime": getShortTimeString(new Date(data[0].EndDate)), "status": data[0].IdShowingStatusOption, "note": data[0].Note, "buyer": data[0].Buyer, "showStatus": data[0].IdShowingStatusOption!=0
         };
         var callback = function (formData, modalComplete) {
             if (formData.submittype == "delete") {
