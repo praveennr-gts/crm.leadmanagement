@@ -245,7 +245,7 @@ $linkcolor: #C8C8C8;
 
 
 /* Dashboard */
-
+.minheight {min-height:200px}
 #rssFeed .avatar img.dark{background:#BBB};
 
 #breadcrumbs .breadcrumb-button { 
@@ -932,8 +932,8 @@ select#IdTemplate {
 }
 #projectStatus .btn-group { display: inline-block; }
 
-/* Campaigns - Listing Search */
-#myCampaigns {
+/* Campaigns - Listing Search and dashboard widget */
+#myCampaigns, #myListingSearch {
     .btn-campaign-toggle, .btn-campaign-filters, .btn-campaign-detail, .btn-campaign-reset-toggle { @include btn-padding(4px, 7px); margin-right: 5px; }
     .btn-default { 
         color: #C5C5C5; position: relative; 

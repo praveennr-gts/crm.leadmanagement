@@ -8,7 +8,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             api.setViewCache("options", options);
             api.setViewCache("adminMode", options.AdminMode);
             var me = this;
-
+           
             this.once("googleInitComplete", this.renderListingDetail);
 
             require(["goog!visualization,1.1,{packages:[bar]"], function () {
@@ -20,6 +20,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             require(["goog!visualization,1.1,{packages:[corechart]"], function () {
                 api.setViewCache("googlePieChart", google);
                 me.trigger("googleInitComplete", options);
+                
             }); 
 
             AddonManager.getAddon(options.view, options, function (addon) {
@@ -199,10 +200,12 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 api.getViewCache("modal-listing-support").find('.js-modal-title').html(data.StepTitle);
             });
 
+           
             return this;
         },
         renderListingDetail: function () {
             var options = api.getViewCache("options");
+            
             var getListingCalendarEvents = $.proxy(this.getListingCalendarEvents, this);
             var getListingImpressions = $.proxy(this.getListingImpressions, this);
             var showListingExpenses = $.proxy(this.showListingExpenses, this);
@@ -256,7 +259,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                                 $("#btn_propertyDomain").parent().show();
 
                             if (brokerListing && api.getViewCache("addon").enablePropertyMarketing(adminOrListingAgent)) {
-                                $("#btn_generateBrochure").parent().show();
+                                $("#btn_generateBrochure").parent().show();                               
                             }
 
                             if (brokerListing && adminOrListingAgent) {                            
@@ -363,7 +366,9 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                             api.setViewCache("agentContactInfoCustom", listingResult.ContactListingAgentInfo);
 
                             console.log(listingResult.ContactListingAgentInfo);
-
+                            if (options["action"] && options["action"] == "propertymarketing" && brokerListing && api.getViewCache("addon").enablePropertyMarketing(adminOrListingAgent)) {
+                                $("#btn_generateBrochure").trigger("click");
+                            }
                             getListingCalendarEvents();
                             showListingDocuments();
                     });

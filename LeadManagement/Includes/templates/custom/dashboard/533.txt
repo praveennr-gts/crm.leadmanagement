@@ -39,67 +39,94 @@
 
 <div class="container">
     <div class="row">
+        {{#enableNewListingsWidget}}
         <div class="col-md-6">
             <div class="box" data-step="2" data-intro="Displays all newly added listings." data-position="right" data-hint="Displays all newly added listings." data-hintPosition="top-left" data-position="bottom-right-aligned">
                 <div class="box-header">
-                    <span class="title">Listing Alerts</span>
+                    <span class="title" id="jsExclusiveListings"></span>
                 </div>
-                <div class="box-content">
-                    <div id="myListingSearch" class="campaign"  >
-                        <table cellpadding="0" cellspacing="0" border="0" >
+                <div class="box-content minheight">
+                    <div id="newListings">
+                        <table cellpadding="0" cellspacing="0" border="0">
                             <thead class="show-browser">
-                           
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {{/enableNewListingsWidget}}
+        <div class="col-md-6">
+            <div class="box" data-step="7" data-intro="Displays the most recent inquiries from different lead source." data-position="left" data-position="right" data-hint="Displays the most recent inquiries from different lead source." data-hintPosition="top-left" data-position="bottom-right-aligned">
+                <div class="box-header">
+                    <span class="title">Recent Inquiries</span>
+
+                    <ul class="box-toolbar">
+                        <li><span class="label label-green" id="mesNum"></span></li>
+                    </ul>
+                </div>
+
+                {{#isMobile}}
+                <div id="latestMessages" class="box-content scrollable">
+                    {{/isMobile}}
+
+                    {{^isMobile}}
+                    <div id="latestMessages" class="box-content scrollable" style="height: 300px; overflow-y: auto">
+                        {{/isMobile}}
+
+                        <div>
+                            <a href="javascript:void(0);" id="btnMore">More</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="box">
+                <div class="box-header">
+                    <span class="title">Listing Alerts</span>
+                    <ul class="box-toolbar">
+                        <li><span id="lbl_count_alert" class="label label-green"></span></li>
+                    </ul>
+                </div>
+                <div class="box-content minheight">
+                    <div id="myListingSearch" class="campaign">
+                        <table cellpadding="0" cellspacing="0" border="0">
+                            <thead class="show-browser">
+
                                 <tr>
                                     <th>
-                                        <div>Campaign Name</div>
+                                        <div>Campaign</div>
                                     </th>
                                     <th>
-                                        <div>Lead</div>
+                                        <div>Date Created</div>
                                     </th>
                                     <th>
                                         <div>Emails Sent</div>
                                     </th>
                                     <th>
-                                        <div>Status</div>
-                                    </th>                                   
-                                </tr>                            
-                            </thead>
-                            <tbody ></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="row">
-        {{#enableNewListingsWidget}}
-        <div class="col-md-6">
-            <div class="box" data-step="2" data-intro="Displays all newly added listings." data-position="right" data-hint="Displays all newly added listings." data-hintPosition="top-left" data-position="bottom-right-aligned">
-                <div class="box-header">
-                    <span class="title" id="jsExclusiveListings"></span>            
-                </div>
-                <div class="box-content">
-                    <div id="newListings">
-                        <table cellpadding="0" cellspacing="0" border="0">
-                            <thead class="show-browser">                                                 
+                                        <div>Action</div>
+                                    </th>
+                                </tr>
                             </thead>
                             <tbody></tbody>
                         </table>
                     </div>
-                </div> 
+                </div>
             </div>
         </div>
-        {{/enableNewListingsWidget}}
 		{{#enableRSVP}}
         <div class="col-md-6">
             <div class="box"  data-step="3" data-intro="Displays all workshop events." data-position="left"  data-hint="" data-hintPosition="top-left" data-position="bottom-right-aligned">
                 <div class="box-header">
-                    <span class="title">Warburg Workshops</span>  
+                    <span class="title">Upcoming Events</span>  
 					<ul class="box-toolbar">
 						<li><span id="lbl_count" class="label label-green">-</span></li>
 					</ul>      
                 </div>
-                <div class="box-content">
+                <div class="box-content minheight">
                     <div id="rsvpEvents" >
                      <table cellpadding="0" cellspacing="0" border="0" >				
                     
@@ -131,76 +158,7 @@
 	
      </div>
      
-    <div class="row ">
-        <div class="col-md-6">
-            <div class="box">
-                <div class="box-header">
-                    <ul class="nav nav-tabs nav-tabs-left">
-                        <li class="active">
-                            <a href="#upcomingEvents" data-toggle="tab" class="tab events">
-                                <div data-step="4" data-intro="Displays all upcoming Calendar events." data-position="right" data-hint="Displays all upcoming Calendar events." data-hintPosition="top-left" data-position="bottom-right-aligned">Upcoming Events </div>
-                            </a>
-                        </li>
-                        {{^isMobile}}
-                        <li>
-                            <a href="#pastdueEvents" data-toggle="tab" class="tab events" >
-                                <div  data-step="5" data-intro="Click to view the calendar" data-position="right" data-hint="Click to view the calendar" data-hintPosition="top-left" data-position="bottom-right-aligned">Past Due Events </div>
-                            </a>
-                        </li>
-                        {{/isMobile}}
-                    </ul>
-                    {{^isMobile}}
-                    <ul class="box-toolbar"  data-step="6" data-intro="Click to view the calendar" data-position="right" data-hint="Click to view the calendar" data-hintPosition="top-left" data-position="bottom-right-aligned">
-                        <li><a href="javascript:void(0);" id="btnViewCalendar" class="label label-lightgray">View Calendar</a></li>
-                    </ul>
-                    {{/isMobile}}
-                </div>
-                <div class="box-content">
-                    <div class="tab-content">
-                        {{#isMobile}}
-                        <div class="tab-pane active box-content scrollable" id="upcomingEvents">
-                            <div class="box-section news with-icons">No upcoming events.</div>   
-                        </div> 
-                        {{/isMobile}}
-                        {{^isMobile}}   
-                        <div class="tab-pane active box-content scrollable" id="upcomingEvents" style="height: 400px; overflow-y: auto">
-                            <div class="box-section news with-icons">No upcoming events.</div>   
-                        </div>
-                        <div class="tab-pane box-content scrollable " id="pastdueEvents" style="height: 400px; overflow-y: auto">
-                            <div class="box-section news with-icons">No past due events.</div>
-                        </div>
-                        {{/isMobile}}
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-6">
-            <div class="box" data-step="7" data-intro="Displays the most recent inquiries from different lead source." data-position="left" data-position="right" data-hint="Displays the most recent inquiries from different lead source." data-hintPosition="top-left" data-position="bottom-right-aligned">
-                <div class="box-header">
-                    <span class="title">Recent Inquiries</span>
-				
-                    <ul class="box-toolbar">
-                        <li><span class="label label-green" id="mesNum"></span></li>
-                    </ul>
-                </div>
-            
-                {{#isMobile}}
-                <div id="latestMessages" class="box-content scrollable">	
-                    {{/isMobile}}
-
-                    {{^isMobile}}
-                    <div id="latestMessages" class="box-content scrollable" style="height: 400px; overflow-y: auto">
-                        {{/isMobile}}
-
-                        <div>
-                            <a href="javascript:void(0);" id="btnMore" >More</a>
-                        </div>
-                    </div>				
-                </div>		
-            </div>
-
-        </div>
+   
  <div class="row">
      <div class="col-md-12">
          <div class="box">
@@ -246,21 +204,6 @@
 
      </div>
       </div>
-    {{#test}}
-    <!--div class="col-md-6">
-        <div id="toolBar" class="col-md-12 action-nav-normal action-nav-line" style="width:100%">
-            <div class="row action-nav-row">
-                               
-                <div class="col-sm-6 action-nav-button">
-                    <a href="javascript:void(0);" id="btn_test">                      
-                        <span>Test Custom Sql Type</span>
-                    </a>
-                    <span class="triangle-button orange"><i class="icon-plus"></i></span>
-                </div>
-            </div>
-        </div>
-               
-    </div-->	
-    {{/test}}
+    
     </div>
 </div>

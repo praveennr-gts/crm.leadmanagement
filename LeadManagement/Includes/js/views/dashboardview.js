@@ -168,7 +168,8 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
             "click .btn-rsvp": "acknowledgeRsvpEvent",
             "click .hotspot-btn": "introHotspot",
             "click .introTrigger-btn": "introTrigger",            
-            "click #btn_test": "testZillowConnect"//"testCustomSqlType"
+            "click #btn_test": "testZillowConnect", //"testCustomSqlType"
+            "click .btn-campaign-detail": "navigateToDetail"
         },
 
         showListingAlertWidget: function () {
@@ -180,11 +181,8 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
                     "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
                     "emptyTable": "<span> No records found ...</span>"
                 },
-                "initComplete": function (settings) {
-                    $(".iButton-icons").iButton("toggle");
-                },
                 "pagingType": "full_numbers",
-                "dom": "<\"table-header\">t<\"table-footer\"ip>"
+                "dom": "t<\"table-footer\"p>"
             };
 
             var listTableConfig = $.extend(tableDefaults, {
@@ -198,9 +196,9 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
                 },
                 "columns": [
                     { "data": "Name" },
-                    { "data": "LeadName" },
+                    { "data": "DateCreated", "width": "145px" },
                     { "data": null, "width": "105px" },
-                    { "data": "Active", "width": "65px" }
+                    { "data": null, "width": "65px" }
 
                 ],
                 "columnDefs": [
@@ -209,45 +207,26 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
                 ],
                 "rowCallback": function (nRow, aData) {
                     //TODO: Refactor Into NavigateManager
-                    $(nRow).data("filters", JSON.parse(aData.SerializedFilters));
-                    $(nRow).data("id", aData.Id);
-                    $(nRow).data("idlead", aData.IdLead);
-                    $(nRow).data("active", aData.Active == "Y" ? true : false);
-                    $(nRow).data("dateunsubscribed", aData.DateUnsubscribed);
+                  
+                    $('td:eq(0)', nRow).html('<a class="btn-campaign-detail" data-id="'+aData.Id+'">' + aData.Name + '</a><br/><a class="btn-lead-detail" data-id='+aData.IdLead+'><i class="icon-user icon-xsmall" style="color:#6db9f0"></i> ' + aData.LeadName + "</a>");
 
-                    $('td:eq(0)', nRow).html('<a class="btn-campaign-detail" data-type="campaign">' + aData.Name + '</a>');
 
                     var openedratio = ((aData.EmailOpened / aData.EmailSent) * 100).toFixed();
                     var clickedratio = ((aData.EmailClicked / aData.EmailSent) * 100).toFixed();
                     $('td:eq(2)', nRow).html('<div class="progress tip" title="' + aData.EmailOpened + ' Opened, ' + aData.EmailClicked + ' Clicked"><div class="progress-bar progress-blue" data-percent="' + openedratio + '" style="width: ' + openedratio + '%"></div><div class="progress-bar progress-orange" data-percent="' + clickedratio + '" style="width: ' + clickedratio + '%"></div></div><div class="stats-label">' + aData.EmailSent + ' Sent</div>');
-
-
-
-                    var status = aData.Active == "Y" ? "Active" : "Inactive";
-                    $('td:eq(3)', nRow).html(status);
+                                       
+                    $('td:eq(3)', nRow).html("<button class='tip btn-campaign-detail btn btn-blue' title='Details' data-id='"+aData.Id+"'><i class='icon-book'></i></button>");
                    
                     $(nRow).find(".tip").tooltip("destroy").tooltip();
                 },
 
                 "fnFooterCallback": function (nFoot, aData, iStart, iEnd, aiDisplay) {
-                    $("#lbl_count").html(aiDisplay.length);
+                    $("#lbl_count_alert").html(aiDisplay.length);
                 }
             });
 
-            var listingTable = $("#myListingSearch table").DataTable(listTableConfig);
-            $("#myListingSearch .table-header").append('<div id="tableFilter" class="clearfix"><label>Search:</label><input type="text" /></div>');
-            $(".campaign .table-header").append("<div id='activeStatus' class='clearfix'><label>Show Active Only:</label><input class='iButton-icons' type='checkbox' /></div>").addClass("clearfix");
-
-            UIManager.formatView(this);
-            $(".iButton-icons").iButton({
-                labelOn: "<i class='icon-ok'></i>",
-                labelOff: "<i class='icon-remove'></i>",
-                handleWidth: 30,
-                change: function ($input) {
-                    var checked = $input.is(":checked") ? "Y" : "";
-                    listingTable.columns(3).search(checked).draw();
-                }
-            });
+            var listingTable = $("#myListingSearch table").DataTable(listTableConfig);           
+            UIManager.formatView(this);            
 
         },
         introHotspot: function () {
@@ -941,10 +920,10 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
                         $('td:eq(1)', nRow).html(listingDetail.join(" "));
                         $('td:eq(2)', nRow).html(listingAgent.join("<br/>"));
                         if (addActionButton) {                            
-                            $('td:eq(3)', nRow).html('<a style="padding:4px 7px" href="/ListingDetail/' + aData.IdListing + '?referer=dashboard" class="tip btn btn-blue btn-listing-detail" title="" data-id="' + aData.IdListing + '" data-original-title="Details"><i class="icon-book"></i></a></td>');
+                            $('td:eq(3)', nRow).html('<a style="padding:4px 7px" href="/ListingDetail/' + aData.IdListing + '?action=propertymarketing&referer=dashboard" class="tip btn btn-default btn-listing-detail"  data-id="' + aData.IdListing + '" title="Property Marketing"><i class="icon-bullhorn"></i></a></td>');
                         }
 
-
+                        $(nRow).find(".tip").tooltip("destroy").tooltip();
                     }
                 });
             }
@@ -1043,6 +1022,9 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
                     UIManager.navigateTo("listingdetail", { id: id });
                 } else if (type.indexOf("-contact-") > 0) {
                     UIManager.navigateTo("contactdetail", { id: id });
+                }
+                else if (type.indexOf("-campaign-") > 0) {
+                    UIManager.navigateTo("campaigndetail", { id: id });
                 } else {
                     UIManager.navigateTo("leaddetail", { id: id });
                 }
