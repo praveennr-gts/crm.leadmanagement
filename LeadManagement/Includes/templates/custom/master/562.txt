@@ -173,11 +173,7 @@
                 <span>Campaigns<i class="icon-caret-down"></i></span>
             </a>
             <ul id="Campaigns" class="collapse">
-                <li>
-                    <a data-ref="campaignmanager">
-                        Listing Alert
-                    </a>
-                </li>
+               
                 <li>
                     <a data-ref="massemailmanager">
                         Mass Email
