@@ -1,6 +1,4 @@
-﻿<div class="col-md-4" id="widget_{{IdChartWidget}}">
-
-</div>
+﻿
 <div class="box">
     <div class="box-header">
         <span class="title">Project Detail </span>
@@ -48,8 +46,9 @@
                     <tr>
                         <td class="blue"><div>Assignee</div></td>
                         <td><div>{{AssigneeName}}</div></td>
-                        <td class="blue"><div class="bold">IdListing</div></td>
-                        <td><div><a href="javascript:void(0)" target="_blank" data-type="listing" data-id="{{IdListing}}" class="btn-detail">{{IdListing}}</div></td>
+                        <td class="blue"><div class="bold">Listing</div></td>
+
+                        <td><div>{{#IdListing}}<a href="/ListingDetail/{{IdListing}}" target="_blank" data-type="listing" data-id="{{IdListing}}" >{{Address}}{{/IdListing}}</div></td>
                     </tr>
 
 
@@ -66,11 +65,10 @@
         <ul class="chat-box timeline"></ul>
         <div class="box closable-chat-box">
             <div class="box-content padded">
-
                 <div class="fields">
-                    <div class="avatar"><img class="avatar-small" src="{{AgentPhoto}}" /></div>
+                    <div class="avatar"><img class="avatar-small" src="{{ProfileImageUrl}}" /></div>
                     <ul>
-                        <li><b>Add a comment for project <a href="#">{{AgentName}}</a></b></li>
+                        <li><b>Add a comment for project <a href="#">{{UserName}}</a></b></li>
                         <li class="note">Click on the textarea below to expand it!</li>
                     </ul>
                 </div>
@@ -78,13 +76,12 @@
                 <form class="fill-up" action="/">
 
                     <div class="chat-message-box">
-                        <textarea name="ttt" id="ttt" rows="5" placeholder="add a comment (click to expand!)"></textarea>
+                        <textarea name="quickComment" id="quickComment" rows="5" placeholder="add a comment (click to expand!)"></textarea>
                     </div>
-
                     <div class="clearfix actions">
                         <span class="note">An optional note can go here</span>
                         <div class="pull-right faded-toolbar">
-                            <a href="#" class="btn btn-blue btn-xs">Submit</a>
+                            <a href="#" class="btn btn-blue btn-xs btn-quick-comment">Submit</a>
                         </div>
                     </div>
                 </form>
@@ -93,3 +90,4 @@
         </div>
     </div>
 </div>
+

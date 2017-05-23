@@ -1666,6 +1666,9 @@ define(['config'], function (config) {
             return cache.PermissionGroups;
         }
     };
+    api.getProfileImageUrl = function () {
+        return (userDetail) ? userDetail.ProfileImageUrl : null;
+    }
     //--------------------------------END USER---------------------------------------------
 
     //--------------------------------NOTIFICATION-----------------------------------------

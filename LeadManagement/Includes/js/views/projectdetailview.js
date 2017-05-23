@@ -25,16 +25,21 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                 $("#btn_addTask").parent().hide();
                 UIManager.formatView(this);
                 this.getProjectDetails();
+                $("body").on('click', '.closable-chat-box textarea', function (e) {                
+                    $(this).closest(".closable-chat-box").addClass("open");
+                    
+                });
                 return this;
             },
 
             events: {
-                "click .btn-detail": "navigateToDetail",
+                "click .btn-listing-detail": "navigateToDetail",
                 "click #btn_addSubmission": "addSubmission",
                 "click #btn_reassignProject": "reassignProjectTask",
                 "click #btn_editProject": "editProjectTask",
                 "click .btn-edit-comments": "updateComment",
-                "click  #btn_addTask": "addProjectTask"
+                "click  #btn_addTask": "addProjectTask",
+                "click .btn-quick-comment": "addQuickComment"
             },
             addProjectTask: function () {
                 var settings = api.getViewCache("projectDetail");
@@ -100,7 +105,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
                                 $("#btn_deleteProject").parent().show();
                                 $("#btn_complete").parent().show();
                             }
-                            var html = UIManager.getTemplate({ path: "misc/", template: "projectTask", data: $.extend({}, response.Data.project, { "DisplayStatus": getValueByKey(api.getViewCache("projectStatus"), response.Data.project.Status) }) });
+                            //we need AgentPhoto and AgentName of current logged user...
+
+                            var html = UIManager.getTemplate({ path: "misc/", template: "projectTask", data: $.extend({}, response.Data.project, {"ProfileImageUrl": api.getProfileImageUrl(), "UserName":api.getUserName(), "DisplayStatus": getValueByKey(api.getViewCache("projectStatus"), response.Data.project.Status) }) });
                             $("#projectData").html(html);
                             $("#subtasks").hide();
                             if (!project.IdParentTask) {
@@ -148,6 +155,12 @@ define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "mod
             addSubmission: function () {
                 var getProjectDetails = $.proxy(this.getProjectDetails, this);
                 projectManager.addProjectSubmission({ IdTask: api.getViewCache("idTask"), Status: api.getViewCache("projectDetail").Status }, function (response) {
+                    getProjectDetails();
+                });
+            },
+            addQuickComment: function () {
+                var getProjectDetails = $.proxy(this.getProjectDetails, this);
+                api.addProjectSubmission({ IdTask: api.getViewCache("idTask"), Status: api.getViewCache("projectDetail").Status, Comments: $("#quickComment").val(), "AttachmentUrl":"" }, function (response) {
                     getProjectDetails();
                 });
             }

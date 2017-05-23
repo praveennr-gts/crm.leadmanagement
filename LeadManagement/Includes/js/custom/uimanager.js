@@ -66,6 +66,7 @@
         view.$("img.lazy").lazyload();
         view.$(".editable").editable();
         view.trigger("onSubviewRenderCompleted");
+        
     };
 
     UIManager.setNotification = function (notification) {

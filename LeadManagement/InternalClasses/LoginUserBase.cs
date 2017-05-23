@@ -3712,7 +3712,7 @@ namespace Gabriels.CRM.LeadManagement
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
                         };
                     #endregion
-                    #region Case AddProjectSubmission
+                    #region Case UpdateProjectSubmission
 
                     case PageAction.UpdateProjectSubmission:
                         {
