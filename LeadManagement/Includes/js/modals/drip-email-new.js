@@ -72,6 +72,11 @@
                         wizardContext.showGroups = (wizardDefaults.idlead) ? false : true;
                         wizardContext.contacts = result.Data.contacts;
                         wizardContext.groups = result.Data.groups;
+                        result.Data.groups.forEach(function (group) {
+                            if (group.Name == "Agent Private Group") {
+                                group.Name = (api.getUserType() == "Broker") ? group.Name : group.Name.replace("Agent", api.getUserName() + "'s");
+                            }                            
+                        });
                         wizardContext.statusgroups = result.Data.statusgroups;
                         wizardContext.agents = result.Data.agents;
                         wizardContext.taggroups = result.Data.taggroups;
