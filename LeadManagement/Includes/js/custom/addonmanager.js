@@ -1,7 +1,7 @@
 define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var AddonManager = {};
 
-    var shared = { 398: 288, 561: 288 };
+    var shared = { 398: 288, 561: 288, 395:288 };
 
     var defaultAddon = {
         documentmanagerview: {

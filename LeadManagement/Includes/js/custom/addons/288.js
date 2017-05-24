@@ -235,6 +235,8 @@
             defaultarea = "114869:200006006041|Marin County:200006006041";
         } else if (idwebsite == 398) {
             defaultarea = "508680:200006006127|Silicon Valley:200006006127";
+        } else if (idwebsite == 395) {
+            defaultarea = ["114849:200006006001|Alameda County:200006006001", "114855:200006006013|Contra Costa County:200006006013"]
         }
         console.log("defaultarea" + defaultarea);
         if (recentFilters == null) {
