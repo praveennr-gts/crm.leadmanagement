@@ -196,7 +196,7 @@ define(['config'], function (config) {
     };
     //adding agent documents api support
     api.addAgentDocument = function (formData, callback) {
-        var params = $.extend({}, formData);
+        var params = $.extend({IdListing:'agent_document'}, formData);
         apiRequest("/ajax/listingdocuments.aspx", "AddListingDocument", params, callback);
     };
     api.updateAgentDocument = function (formData, callback) {
