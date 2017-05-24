@@ -9,16 +9,17 @@
 
             <div class="box-content">
                 <div id="detailDeal" class="row padded">
-                    <div class="col-md-3">
+                    <div class="col-md-3">                     
+                       
+                    <ul class="drag-drop group js-file-container" style="list-style-type:none; position:relative">
+                        <li class="dotted js-dotted">
+                            <span class="dotted-text">Click to change cover image</span>
+                            <div class="plus">+</div>
+                            <span class="loader" style="display:none;"><i class="icon-spinner icon-spin"></i></span>
+                        </li>
+                    </ul>
+                    <input class="js-select-file" name="file" type="file" accept="*" style="display:none" />
                         
-                    {{#PropertyThumbnail}}
-						<div class="thumbnail">
-							<img src="{{{PropertyThumbnail}}}" />
-						</div>
-                    {{/PropertyThumbnail}}
-					{{^PropertyThumbnail}}
-						<div class="no-image"><i class="icon-picture icon-4x"></i></div>
-                    {{/PropertyThumbnail}}	
                     </div>
                     <div class="col-md-9 ">
                         <dl class="info">							

@@ -18,7 +18,7 @@
                                         <input type="text" name="address" class="address addrgroup validate[groupRequired[addrgroup]]" data-prompt-position="topLeft" />
                                         <input type="hidden" name="IdListing" />
                                         <input type="hidden" name="PropertyThumbnail" />
-                                        
+                                        <input type="hidden" name="ListingImageUrl" />                                        
                                     </div>
                                 </div>
                                 <div class="col-sm-4">

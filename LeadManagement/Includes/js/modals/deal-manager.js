@@ -107,7 +107,11 @@
                                     if (config.enableGTS) {
                                         displayDealListing = listing.Address;
                                     }
-                                    listingdata += ("<li class='listing' data-thumb='" + listing.PropertyThumbnail + "' data-idlisting='" + listing.IdListing + "' data-channel='" + listing.Channel + "'  data-mlsid='" + listing.IdMLS + "' data-listingprice='" + listing.PriceUnformatted + "'><a>" + displayDealListing + "</a></li>");
+                                    var propThumb = listing.PropertyThumbnail;
+                                    if (listing.Photos.length > 0) {
+                                        propThumb = listing.Photos[0].Value;
+                                    }
+                                    listingdata += ("<li class='listing' data-thumb='" + propThumb + "' data-idlisting='" + listing.IdListing + "' data-channel='" + listing.Channel + "'  data-mlsid='" + listing.IdMLS + "' data-listingprice='" + listing.PriceUnformatted + "'><a>" + displayDealListing + "</a></li>");
                                 });
                                 if (listingdata.length > 0) {
                                     modal.find(".add-listing").find("input").val("").end().hide();

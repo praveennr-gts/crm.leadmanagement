@@ -13,6 +13,7 @@
                 api.setViewCache("commissionRate", null);
                 api.setViewCache("sliderValue", null);
                 api.setViewCache("commissionSign", "currency");
+                api.setViewCache("recordLookup", null);
                 me.render(options);
             });
 
@@ -26,6 +27,7 @@
 
             this.getDealData();
 
+            var generateFileCallback = $.proxy(this.generateFileCallback, this);
            
             //docs
             $("body").on("mouseover", ".doc", function () {
@@ -46,6 +48,30 @@
                 api.getViewCache("file").getFiles();
             });
 
+            //we will drag and drop later...
+            $("body").on('click', ".js-dotted", function () {
+                console.log("click the plus");                
+                $(".js-select-file").trigger('click');
+                event.preventDefault();
+            });
+            $("body").on('click',".js-select-file", function () {
+                $(this).val("");
+            });
+
+            $("body").on('change', ".js-select-file", function () {
+                for (var i = 0; i < this.files.length; i++) {
+                    var file = this.files[i];
+                    UIManager.generateFile(this, file, generateFileCallback);                    
+                }
+            });
+           
+            $("body").on("click", ".js-remove-file", function (e) {                
+                $(e.currentTarget).closest("li.js-thumbnail-file").remove();
+                var fileContainer = $(".js-file-container");                            
+                fileContainer.find("li").first().show();
+                event.preventDefault();
+                //we do not remove the property thumbnail from record lookup we only update it...
+            });
             
            
             return this;
@@ -258,21 +284,64 @@
             });
 
         },
+        generateFileCallback: function (filename, url, filetype, timeout) {
+            if (!url) return;
+
+            var fileContainer = $("#dataDeal").find(".js-file-container");
+            var loadhandle;
+            var completeLoad = function (e) {
+                var fileContainer = $("#dataDeal").find(".js-file-container");
+                clearInterval(loadhandle);
+                fileContainer.find("li").last().after('<li class="js-thumbnail-file">' + '<div class="dotted" style="position:relative;"><a class="remove js-remove-file"></a><img src="' + e.path[0].src + '" class="thumbnail"/></div></li>');
+                fileContainer.find(".loader").hide();
+                fileContainer.find(".plus").show();
+                fileContainer.find("li").first().hide();
+                var recordLookup = api.getViewCache("recordLookup");
+                
+            };
+            var tryToLoad = function (url, timeout) {
+                loadhandle = setInterval(function () {
+                    console.log(url);
+                    var tempimg = new Image();
+                    tempimg.src = "http://gimagesr.gabriels.net/RENO/ImageReader.aspx?W=140&H=140&BestFit=true&ImageURL=" + url;
+                    tempimg.onload = completeLoad;
+                }, timeout);
+            };           
+            var i = 0;
+            timeout = timeout || 6000;
+            //trying to load the image first time...
+            var tempimg = new Image();
+            tempimg.src = "http://gimagesr.gabriels.net/RENO/ImageReader.aspx?W=140&H=140&BestFit=true&ImageURL=" + url;
+
+            tryToLoad(url, timeout);
+
+            //we should call api.recordlookup to store url...
+            fileContainer.find(".loader").show();
+            fileContainer.find(".plus").hide();
+            var params = $.extend({},  api.getViewCache("recordlookup"), {update:true, thumbnail:url});
+            api.appendRecordLookup(params);
+        },
         getDealData: function () {
+            var generateFileCallback = $.proxy(this.generateFileCallback, this);
             api.getDeal({ "idDeal": api.getViewCache("idDeal"), "forcerefresh": true }, function (response) {
                 var agents = [];
                 if (response.Status) {
+                    
                     var result = response.Data.deal;
                     if (result.NameAgentList !== "") agents.push(result.NameAgentList);
                     if (result.NameAgentBuy !== "") agents.push(result.NameAgentBuy);
                     result.DisplayDealStatus = getKeyByValue(api.getDealStatus(), result.IdDealStatus);
                     if (agents.length == 0) agents = "";
                     else agents = agents.join(", ");
-
+                    var url;
+                    if (result.PropertyThumbnail != '') {
+                        generateFileCallback("", result.PropertyThumbnail, 0, 500);
+                    } 
                     result = $.extend({}, result, { Agents: agents, ContractPriceFormatted: formatMoney(result.ContractPrice, 0, "", ",", "$") });
+                    api.setViewCache("idlisting", result.IdListing);
                     var dealhtml = UIManager.getTemplate({ path: "misc/", template: "deal", data: result });
                     $("#dataDeal").html(dealhtml);
-
+                    api.setViewCache("recordlookup", { idlisting: result.IdListing, channel: result.Channel, title: result.DisplayAddress, thumbnail: result.PropertyThumbnail });
                     var leadData = result.LeadContactData;
                     if (leadData) {
                         var regexPhoneUsa = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
