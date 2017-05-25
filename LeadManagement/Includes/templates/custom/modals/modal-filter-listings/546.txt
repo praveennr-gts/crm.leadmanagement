@@ -245,23 +245,24 @@
                             </div>
                         </div>
                     </div>
-                    {{#showCustomFilters}}
+                    {{#showOffice}}
                     <div class="row">
                         <div class="col-lg-12">
                             <div class="form-group channel">
-                                <label>Custom Filters:</label>
-                                <select class="chzn-select" multiple="multiple" name="customfilters" id="customfilters" data-placeholder="Custom filters">
-                                    {{#customfilters}}
+                                <label>Office:</label>
+                                <select class="chzn-select" name="office" id="office" data-placeholder="Office">
+                                    <option value=""></option>
+                                    {{#offices}}
                                     <option value="{{Value}}">
-                                        {{#wrapped}}{{Key}}{{/wrapped}}
+                                        {{Key}}
                                     </option>
-                                    {{/customfilters}}
+                                    {{/offices}}
                                 </select>
 
                             </div>
                         </div>
                     </div>
-                    {{/showCustomFilters}}
+                    {{/showOffice}}
                 </form>
             </div>
             <div class="modal-footer">

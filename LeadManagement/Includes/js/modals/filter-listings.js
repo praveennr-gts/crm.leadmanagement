@@ -159,7 +159,11 @@
                         if (wizardContext["customfilters"] && title.indexOf("Listings") > -1) {
                             wizardContext["showCustomFilters"] = true;
                         }
-
+                        if (title.indexOf("Listings") > -1) {
+                            wizardContext["showOffice"] = true;
+                        } else {
+                            wizardContext["showOffice"] = false;
+                        }
 
                         initializeModal(callback);
                     }

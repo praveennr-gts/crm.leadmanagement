@@ -823,6 +823,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                     if (ele.indexOf("CUSTOMFILTERS") == -1 &&
                         ele.indexOf("OWNER") == -1 &&
                         ele.indexOf("AGENT") == -1 &&
+                        ele.indexOf("OFFICE") == -1 &&
                         ele.indexOf("DATEAVAILABLEFROM") == -1 &&
                             ele.indexOf("DATEAVAILABLETO") == -1 &&
                         ele.indexOf("RENTALTERMS") == -1) {

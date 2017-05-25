@@ -232,6 +232,7 @@
                             </div>                 
                         </div>
                     </div>
+                    {{#showOffice}}
                     <div class="row">
                         <div class="col-lg-12">
                             <div class="form-group channel">
@@ -248,6 +249,7 @@
                             </div>
                         </div>
                     </div>
+                    {{/showOffice}}
 					{{#showCustomFilters}}
                     <div class="row" >		
                         <div class="col-lg-12">
