@@ -33,6 +33,7 @@
                 var loadRowData = $.proxy(this.loadRowData, this);
                 var initWidgets = $.proxy(this.initWidgets, this);
                 var loadSelect = $.proxy(this.loadSelect, this);
+                var loadAssigneeSelect = $.proxy(this.loadAssigneeSelect, this);
                 require(["goog!visualization,1,packages:[corechart]"], function () {
                    var data = $.extend({}, options);
                    $el.html(UIManager.getTemplate({ template: "projectmanager", data: data }));
@@ -82,11 +83,16 @@
                     $("#myProjects .table-header").append('<div id="projectStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
                     $("#projectStatus").append(loadSelect()).find(".title").hide();
 
-
+                    $("#myProjects .table-header").append('<div id="assignees" class="clearfix" style="width:200px;"><input type="hidden"/></div>');
+                    loadAssigneeSelect();
 
                      $("#tableFilter").on('keyup', 'input', function () {
                          oTable.column(1).search(this.value).draw();
-                    });
+                     });
+                     $("#assignees").on('change', 'input[type="hidden"]', function () {
+                         var agent = $("#assignees").find("input").select2("data").id;
+                         oTable.column(5).search(agent).draw();
+                     });
                     $("#projectStatus").on('click.toggleStatus', 'li', function () {
                     var title = $.trim($("#projectStatus").find(".title").text());
                     console.log(title);
@@ -137,7 +143,28 @@
                
                 return dropDownHtml;
             },
+            loadAssigneeSelect: function () {
+                var callback = function (result) {                
 
+                        
+                    var assignees = $.extend(true, [], result);                   
+                    
+
+                    var data = [];
+                    data.push({ id: "", text:"[All]" });
+                    for (var i = 0; i < assignees.length; i++) {
+                        var name = assignees[i]["FirstName"] + " " + assignees[i]["LastName"];
+
+                        data.push({ id: name, text: name });
+                    }
+                    console.log(data);
+                    $("#assignees > input").select2({ data: data, placeholder: "Select Assignee" });
+                   
+
+                };
+                api.getProjectUsers(callback)
+
+            },
             navigateToDetail: function (e) {
                 var id = $(e.currentTarget).data("id");
                 UIManager.navigateTo("ProjectDetail", { id: id });
