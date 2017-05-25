@@ -286,6 +286,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             if (!RefinementsLookup.ContainsKey(IdWebsite) || RefinementsLookup[IdWebsite] == null)
             {
                 List<KeyValuePair<string, string>> agents = new List<KeyValuePair<string, string>>();
+                List<KeyValuePair<string, string>> offices = new List<KeyValuePair<string, string>>();
                 SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAgent", null),
@@ -307,7 +308,20 @@ namespace Gabriels.CRM.LeadCore.Utilities
                             agents.Add(new KeyValuePair<string, string>(agentName, agentId + "|" + agentName));
                         }
                     }
-                    //get custom neighborhoods
+
+                    DataSet officelist = DbHelperSQL.RunProcedure("usp_CRM_GetAccounts", new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdWebsite", IdWebsite)
+                                            }, "offices");
+                    if (officelist != null)
+                    {
+                        foreach (DataRow record in officelist.Tables[0].Rows)
+                        {
+                            string officeName =String.Format( "{0} ({1})", Convert.ToString(record["AccountName"]), Convert.ToString(record["IdAccount"]));
+                            string officeId = Convert.ToString(record["IdAccount"]);
+                            offices.Add(new KeyValuePair<string, string>(officeName, officeId + "|" + officeName));
+                        }
+                    }
 
 
                 }
@@ -352,6 +366,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 if(filters!=null)
                 {
                     filters.Add("agents", agents);
+                    filters.Add("offices", offices);
                     filters.Add("neighborhood", customNeihgborhood);
                     RefinementsLookup.Add(IdWebsite, filters);                    
                 }
@@ -726,6 +741,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
         #region Filtered Listings
         public static IEnumerable<Dictionary<string, string>> GetFilteredListings(int IdWebsite, 
             IEnumerable<long> Refinements, 
+            string IdOffice,
             string Keyword, 
             string CustomNeighborhood,
             double PriceMin, 
@@ -849,6 +865,12 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 i++;
                 
             }
+            if (!string.IsNullOrEmpty(IdOffice))
+            {
+                erecSearchList.Add(i, new ERecSearch("IdAccount", IdOffice));
+                i++;
+            }
+
             if (!String.IsNullOrEmpty(CustomNeighborhood))
             {
                 

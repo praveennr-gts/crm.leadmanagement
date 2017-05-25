@@ -191,8 +191,9 @@
                 "lotacreage": "",
                 "customfilters": "",
                 "areas": "",
+                "office":"",
                 "agent": "",
-                "neighborhood":""
+                "neighborhood": ""                
             };
 
             wizardDefaults = $.extend({}, defaultFilterSettings, defaults);

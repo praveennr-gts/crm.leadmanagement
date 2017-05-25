@@ -1,4 +1,5 @@
-define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings", "modals/drip-email-new", "modals/xcelerateconnect-manager", "backbone", "ckeditor-jquery"], function (UIManager, AddonManager, Mustache, api, filter, dripEmail, xcelerateConnect) {
+define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings", "modals/drip-email-new", "modals/xcelerateconnect-manager", "backbone", "ckeditor-jquery"],
+    function (UIManager, AddonManager, Mustache, api, filter, dripEmail, xcelerateConnect) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -791,6 +792,7 @@ define(["uimanager", "addonmanager", "mustache", "api", "modals/filter-listings"
                             var filtersNoCustom = $.extend({}, filters);
                             delete filtersNoCustom["customfilters"];
                             delete filtersNoCustom["agent"];
+                            delete filtersNoCustom["office"];
                             delete filtersNoCustom["owner"];
                             delete filtersNoCustom["dateavailablefrom"];
                             delete filtersNoCustom["dateavailableto"];

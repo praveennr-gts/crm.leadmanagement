@@ -234,7 +234,22 @@
                             </div>                 
                         </div>
                     </div>
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="form-group channel">
+                                <label>Office:</label>
+                                <select class="chzn-select" name="office" id="office" data-placeholder="Office">
+                                    <option value=""></option>
+                                    {{#offices}}
+                                    <option value="{{Value}}">
+                                        {{Key}}
+                                    </option>
+                                    {{/offices}}
+                                </select>
 
+                            </div>
+                        </div>
+                    </div>
 					{{#showCustomFilters}}
                     <div class="row" >		
                         <div class="col-lg-12">

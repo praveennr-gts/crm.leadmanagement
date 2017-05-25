@@ -621,6 +621,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccountGroup, 
             Website Website, 
             ActionParams Parameters,
+            
             string IdAgent = null, 
             bool BrokerListingsOnly = false,
             bool IncludeRecentSales = false,
@@ -651,7 +652,7 @@ namespace Gabriels.CRM.LeadManagement
                 }
                 
                 List<long> refinements = new List<long>();
-                
+               
                 if (!String.IsNullOrEmpty(Parameters.GetString("openhouse")))
                 {
                     refinements.Add(Convert.ToInt64(Parameters.GetString("openhouse")));
@@ -735,8 +736,7 @@ namespace Gabriels.CRM.LeadManagement
                 if (!String.IsNullOrEmpty(Parameters.GetString("baths")) && Convert.ToInt32(Parameters.GetString("baths")) > 0)
                 {
                     baths = Convert.ToInt32(Parameters.GetString("baths"));
-                }               
-                
+                }
                 if(!String.IsNullOrEmpty(Parameters.GetString("agent")))
                 {
                     IdAgent = Parameters.GetString("agent");
@@ -746,7 +746,12 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     customNeighborhood = Parameters.GetString("neighborhood");
                 }
-                IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite , refinements, Parameters.GetString("keyword"), customNeighborhood, priceMin, priceMax, sqFeetMin, sqFeetMax, out totalRecords,  beds, baths,  new List<string>
+                string IdOffice = null;
+                if (!String.IsNullOrEmpty(Parameters.GetString("office")))
+                {
+                    IdOffice = Parameters.GetString("office");
+                }
+                IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite , refinements, IdOffice, Parameters.GetString("keyword"), customNeighborhood, priceMin, priceMax, sqFeetMin, sqFeetMax, out totalRecords,  beds, baths,  new List<string>
                                                                                                                                                                                                                                                        {
                                                                      "PropertyThumbnail",
                                                                      "Photos",
