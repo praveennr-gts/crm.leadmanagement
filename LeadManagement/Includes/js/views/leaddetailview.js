@@ -426,11 +426,44 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
             },
             addDripCampaign: function () {
                 var loadLeadData = $.proxy(this.loadLeadData, this);
+                console.log(api.getViewCache("leadContext"));
+                var bdate;
+                try{
+                    var extraInfo = JSON.parse(api.getViewCache("leadContext").ExtraInfo);
+                    var bd = extraInfo.filter(function(ele){
+                        return ele["birthday"] && ele["birthday"]!="" //and valid date
+                    });                    
+                    if (bd.length > 0) {
+                        //Given a date string of "March 7, 2014", parse() assumes a local time zone, 
+                        //but given an ISO format such as "2014-03-07" it will assume a time zone of 
+                        //UTC (ES5 and ECMAScript 2015). Therefore Date objects produced using those 
+                        //strings may represent different moments in time depending on the version of 
+                        //ECMAScript supported unless the system is set with a local time zone of UTC. 
+                        //This means that two date strings that appear equivalent may result in two 
+                        //different values depending on the format of the string that is being converted.
+
+                        var birthday = new Date(bd[0].birthday + "T00:00:00");
+                        var rightnow = new Date();
+                        if (birthday >= rightnow) {
+                            bdate = birthday;
+                        } else {
+                            
+                            var year = birthday.getFullYear();
+                            var month = birthday.getMonth();                                                       
+                            var day = birthday.getDate();                            
+                            bdate = new Date(year + 1, month, day);
+                        }
+                        
+                    }
+                } catch (ex) {
+                    console.log("parsing BD for workflow error lead detail");
+                }
+                
                 if (!this.myWofkflowManager) this.myWofkflowManager = new workflowManager({ idlead: api.getViewCache("idLead"),
                     type: 50,
                     dripCampaigns: api.getViewCache("leadContext").DripMarketingCampaigns
                 });
-                this.myWofkflowManager.addDripCampaign(loadLeadData);
+                this.myWofkflowManager.addDripCampaign(loadLeadData, { Birthday: bdate });
             },
 
             addContact: function (e) {

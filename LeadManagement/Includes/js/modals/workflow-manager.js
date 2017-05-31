@@ -63,9 +63,14 @@
 
         }
 
-        this.addDripCampaign = function (callback) {
+        this.addDripCampaign = function (callback, options) {
             //var loadLeadData = $.proxy(this.loadLeadData, this);
-            console.log(workflowDefaults.dripCampaigns);
+            console.log(options);
+            var birthday = new Date();
+            if (options && options.Birthday) {
+                birthday = options.Birthday;
+            }
+          
             api.getWorkflows({ type: workflowDefaults.type }, function (response) {
 
                 console.log(response.Data.workflows);
@@ -147,8 +152,10 @@
                     if (!modal.loaded) {
 
                         modal.on("change", "#dripMarketingWorkflow", function (e) {
+                           
                             $(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date());
                             var id = $("#dripMarketingWorkflow").val();
+                                                       
                             if (id == "") {
                                 api.setViewCache("duration", 0);
                                 $(".form_datetime[name='StartDate']").datetimepicker("setDate", new Date());
@@ -158,14 +165,22 @@
                                 modal.find("#dripMarketingConfig").show();
 
                                 var wData = workflows.filter(function (w) { return w.IdDripMarketingWorkflow == id; });
+
                                 if (wData.length > 0) {
                                     console.log(wData[0]);
+                                   
                                     if (!wData[0].FixedDate) {
                                         api.setViewCache("duration", wData[0].CalculatedDuration);
                                         setEndDate($(".form_datetime[name='StartDate']").val(), wData[0].CalculatedDuration);
+                                        console.log(wData[0].Name.toUpperCase());
+                                        if (wData[0].Name.toUpperCase().indexOf("BIRTHDAY") > -1) {
+                                            console.log("here");
+                                            $(".form_datetime[name='StartDate']").datetimepicker("setDate", birthday);
+                                        }
                                     } else {
                                         api.setViewCache("duration", null);
-                                        //We have no logic for fixedDate workflow yet. Right now the end date is not shown, and enddate is not returned                                        
+                                        
+                                        
                                     }
                                     
                                 }

@@ -59,6 +59,7 @@
                 $("#btnAddTask").parent().hide();
                 $("#btnEditWorkflow").parent().hide();
                 var callback = function (workflow) {
+                    var isBirthdayWorkflow = workflow["Name"].toUpperCase().indexOf("BIRTHDAY") > -1;
                     var allowUpdate = workflow["AllowUpdate"];
                     if (allowUpdate) {
                         $("#btnAddTask").parent().show();
@@ -76,10 +77,10 @@
                             api.getWorkflowTasks({ id: api.getViewCache("idWorkflow") }, function (result) {
                                 if (result.Status) {
                                     var tasks = result.Data.workflowTasks;
-                                    if (tasks.length > 0)
-                                        $("#btnAddRecipient").parent().show();
-                                    else
+                                    if (tasks.length <= 0 || isBirthdayWorkflow)
                                         $("#btnAddRecipient").parent().hide();
+                                    else
+                                        $("#btnAddRecipient").parent().show();
 
                                     api.setViewCache("workflowTasks", tasks);
                                     callback({ "data": tasks });
