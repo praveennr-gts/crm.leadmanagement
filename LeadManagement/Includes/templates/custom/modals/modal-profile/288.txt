@@ -69,9 +69,9 @@
                             <input type="text" placeholder="Realtor.com Profile Url" name="RealtorProfileUrl" value="{{RealtorProfileUrl}}" />
                         </div>
                         <!--div class="col-lg-6">
-            <label>Contact Email</label>
-            <input type="text" placeholder="Contact Email" name="contactemail" value="{{ContactEmail}}" />
-        </div-->
+                            <label>Contact Email</label>
+                            <input type="text" placeholder="Contact Email" name="contactemail" value="{{ContactEmail}}" />
+                        </div-->
                     </div>
 
                     <div class="row">
