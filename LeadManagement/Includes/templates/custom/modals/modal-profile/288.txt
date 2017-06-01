@@ -1,0 +1,136 @@
+﻿<div class="modal fade" data-title="Update Profile">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h6 id="modal-formLabel">Update Profile</h6>
+            </div>
+            <div class="modal-body">
+                <form class="form-horizontal fill-up separate-sections">
+
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <label>Name</label>
+                            <div>{{AppUserName}}</div>
+                        </div>
+                        <div class="col-lg-6">
+                            <label>Email</label>
+                            <div>{{Email}}</div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <label>Password</label>
+                            <input type="password" placeholder="password" name="password" id="txtPassword" />
+                        </div>
+                        <div class="col-lg-6">
+                            <label>Re-type Password</label>
+                            <input type="password" placeholder="password" name="repassword" class="validate[equals[txtPassword]]" data-prompt-position="topLeft" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <label>Facebook</label>
+                            <input type="text" placeholder="Facebook Url" value="{{FacebookUrl}}" name="facebookurl" />
+                        </div>
+                        <div class="col-lg-6">
+                            <label>Twitter</label>
+                            <input type="text" placeholder="Twitter Url" value="{{TwitterUrl}}" name="twitterurl" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <label>LinkedIn</label>
+                            <input type="text" placeholder="LinkedIn Url" value="{{LinkedInUrl}}" name="linkedinurl" />
+                        </div>
+                        <div class="col-lg-6">
+                            <label>Instagram</label>
+                            <input type="text" placeholder="Instagram Url" name="instagramurl" value="{{InstagramUrl}}" />
+                        </div>
+                    </div>
+
+                    
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <label>Contact Website</label>
+                            <input type="text" placeholder="Contact Website" name="contactwebsite" value="{{ContactWebsite}}" />
+                        </div>
+                        <div class="col-lg-6">
+                            <label>Contact Mobile</label>
+                            <input type="text" placeholder="Contact Mobile" name="contactmobile" value="{{ContactMobile}}" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <label>Realtor.com Profile</label>
+                            <input type="text" placeholder="Realtor.com Profile Url" name="RealtorProfileUrl" value="{{RealtorProfileUrl}}" />
+                        </div>
+                        <!--div class="col-lg-6">
+            <label>Contact Email</label>
+            <input type="text" placeholder="Contact Email" name="contactemail" value="{{ContactEmail}}" />
+        </div-->
+                    </div>
+
+                    <div class="row">
+                        {{^isAdmin}}
+                        <div class="col-lg-6">
+                            <label>Lead Routing Participation:</label>
+                            <select class="uniform" name="LeadRoutingEnabled">
+                                <option value="Y">Active</option>
+                                <option value="N">Inactive</option>
+                            </select>
+                        </div>
+                        {{/isAdmin}}
+                        {{#allowGoogleSync}}
+                        <div class="col-lg-6">
+                            <label>Calendar Synchronization</label>
+                            <div>
+                                {{^GoogleSyncEnabled}}
+                                <button class="btn btn-blue" id="googleSync"><i class="icon-google-plus"></i></button>
+                                {{/GoogleSyncEnabled}}
+
+                                {{#GoogleSyncEnabled}}
+                                <span class="label label-green">G+ Synced</span>
+                                {{/GoogleSyncEnabled}}
+
+                            </div>
+                        </div>
+                        {{/allowGoogleSync}}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-6">
+
+                            <label>Profile Photo:</label>
+                            <ul class="drag-drop group js-file-container" style="list-style-type:none; position:relative">
+                                <li class="dotted js-dotted">
+                                    <span class="dotted-text">Click or drag and drop to upload profile photo</span>
+                                    <div class="plus">+</div>
+                                    <span class="loader" style="display:none;"><i class="icon-spinner icon-spin"></i></span>
+                                </li>
+                            </ul>
+                            <input class="js-select-file" name="file" type="file" accept="*" style="display:none" />
+                            <input name="ProfileImageUrl" type="hidden" value="{{ProfileImageUrl}}" />
+                        </div>
+                        <div class="col-lg-6">
+                            <label>Notification Preference</label>
+                            <div><input type="checkbox" class="icheck" id="email"> <label class="text-info">Email</label></div>
+                            <div><input type="checkbox" class="icheck" id="sms"> <label class="text-info">SMS</label></div>
+                            <input type="hidden" name="IdNotificationPreference" id="IdNotificationPreference" value="" />
+                        </div>
+                    </div>
+
+
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" data-dismiss="modal">Cancel</button>
+                <button class="btn btn-blue btn-submit btn-once">Update</button>
+            </div>
+        </div>
+    </div>
+</div>
+
