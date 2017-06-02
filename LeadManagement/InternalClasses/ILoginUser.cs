@@ -49,7 +49,7 @@ namespace Gabriels.CRM.LeadManagement
 
         Website Website { get; }
         string HeaderLogo { get; }
-
+        //FormConfig GetFormConfiguration(int IdFormType);
         Dictionary<string, object> GetContactContext(string idContact);
        
         string PropertyWebsiteURL { get; }

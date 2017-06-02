@@ -46,497 +46,115 @@ define(['config'], function (config) {
     //---------------------------FORMS/Projects----------------------------------------
     api.getFormConfigData = function (formData, callback) {
         //var params = $.extend({}, formData);
-        //apiRequest("/ajax/formmanager.aspx", "Detail", params, callback);
+        //apiRequest("/ajax/marketingmanager.aspx", "Detail", params, callback);
         callback({
-            ConfigData: [{
-                "index": 1,
-                "template": "tpl_input",
+            ConfigData: [{                
+                "template": "tpl_text",
                 "required": true,
                 "name": "",
                 "description": "",
-                "label": "Ad Dimensions (Please do not just write full or half page)"                
+                "label": "Ad Dimensions (Please do not just write full or half page)",
+                "placeholder": "Ex: 8.5 inch width x 11 inch height"
             },
-            {
-                "index": 2,
-                "template": "tpl_input",
+            {               
+                "template": "tpl_yes_no",
                 "required": true,
                 "description": "HINT: Digital ads (i.e. Facebook ad, banner, logo profile) do not need bleeds. Print media usually require bleeds. If you're unsure about the ad bleeds, please contact the publication before submitting the request.",
-                "label": "Bleeds?",
-                "label_class": "",
-                "control": [{
-                    "type": "radio",
-                    "id": "",
-                    "name": "bleeds",
-                    "class": "",
-                    "value": "Y",
-                    "label": "Yes",
-                    "label_class": "",
-                    "placeholder": ""
-                },
-                {
-                    "type": "radio",
-                    "id": "",
-                    "name": "bleeds",
-                    "class": "",
-                    "value": "N",
-                    "label": "No",
-                    "label_class": "",
-                    "placeholder": ""
-                }],
-                divider: false
+                "label": "Bleeds?",               
+                "name": "bleeds"             
 
             },
             {
-                "index": 3,
-                "template": "tpl_input",
+                "template": "tpl_text",
                 "required": false,
                 "description": "",
                 "label": "If you answer Yes to bleeds, please indicate the size.",
-                "label_class": "",
-                "control": [{
-                    "type": "text",
-                    "id": "bleeds_size",
-                    "name": "bleeds_size",
-                    "value": "",
-                    "class": "",
-                    "label": "",
-                    "label_class": "",
-                    "placeholder": "Ex: 0.125 inch"
-                }],
-                divider: false
+                "name": "bleeds_size",
+                "placeholder": "Ex: 0.125 inch"                
+            },
+            {
+                "template": "tpl_custom_radio",
+                "required": true,
+                "description": "",
+                "label": "Layout ",
+                "name": "layout",
+                "values": [{ "key": "Vertical", "value": "vertical" }, { "key": "Horizontal", "value": "horizontal" }]
 
             },
             {
-                "index": 4,
-                "template": "tpl_input",
+                "template": "tpl_custom_radio",
                 "required": true,
                 "description": "",
-                "label": "Layout",
-                "label_class": "",
-                "control": [{
-                    "type": "radio",
-                    "id": "",
-                    "name": "layout",
-                    "class": "",
-                    "value": "vertical",//ask for numeric value?
-                    "label": "Vertical",
-                    "label_class": "",
-                    "placeholder": ""
-                },
-                {
-                    "type": "radio",
-                    "id": "",
-                    "name": "layout",
-                    "class": "",
-                    "value": "horizontal",
-                    "label": "Horizontal",
-                    "label_class": "",
-                    "placeholder": ""
-                }],
-                divider: false
-
+                "label": "Color or Black & White",
+                "name": "color",
+                "values": [{ "key": "Color", "value": "color" }, { "key": "Black & White", "value": "black_white" }]
             },
-             {
-                 "index": 5,
-                 "template": "tpl_input",
-                 "required": true,
-                 "description": "",
-                 "label": "Color or Black &npbs; White?",
-                 "label_class": "",
-                 "control": [{
-                     "type": "radio",
-                     "id": "",
-                     "name": "color",
-                     "class": "",
-                     "value": "color",//ask for numeric value?
-                     "label": "Color",
-                     "label_class": "",
-                     "placeholder": ""
-                 },
-                 {
-                     "type": "radio",
-                     "id": "",
-                     "name": "color",
-                     "class": "",
-                     "value": "color",
-                     "label": "Black &nbsp; White",
-                     "label_class": "",
-                     "placeholder": ""
-                 }],
-                 divider: true
-             },
+            {
+                   
+                "template": "tpl_text",
+                "required": true,
+                "description": "",
+                "label": "Publication Name/Media Outlet ",
+                "name": "publicationname",
+                "placeholder": ""                  
+            },
+               
                {
-                   "index": 6,
-                   "template": "tpl_input",
-                   "required": true,
-                   "description": "",
-                   "label": "Publication Name/Media Outlet ",
-                   "label_class": "",
-                   "control": [{
-                       "type": "text",
-                       "id": "",
-                       "name": "publicationname",
-                       "value": "",
-                       "class": "",
-                       "label": "",
-                       "label_class": "",
-                       "placeholder": ""
-                   }],
-                   divider: false
-
-               },
-               {
-                   "index": 7,
-                   "template": "tpl_input",
+                   "template": "tpl_agent",
                    "required": true,
                    "description": "",
                    "label": "Agent Name",
-                   "label_class": "",
-                   "control": [{
-                       "type": "text",
-                       "id": "",
-                       "name": "agentname",
-                       "value": "",
-                       "class": "",
-                       "label": "",
-                       "label_class": "",
-                       "placeholder": ""
-                   }],
-                   divider: false
-
+                   "name": "agent1"
                },
                {
-                   "index": 8,
-                   "template": "tpl_input",
-                   "required": true,
-                   "description": "",
-                   "label": "Email",
-                   "label_class": "",
-                   "control": [{
-                       "type": "text",
-                       "id": "",
-                       "name": "email",
-                       "value": "",
-                       "class": "",
-                       "label": "",
-                       "label_class": "",
-                       "placeholder": ""
-                   }],
-                   divider: false
-
-               },
-              {
-                  "index": 9,
-                  "template": "tpl_fieldset",
-                  "required": true,
-                  "description": "",
-                  "id": "phone",
-                  "label": "Phone",
-                  "label_class": "",
-                  "control": [{
-                      "type": "text",
-                      "id": "areacode",
-                      "name": "areacode",
-                      "class": "",
-                      "value": "",//ask for numeric value?
-                      "label": "###",
-                      "label_class": "",
-                      "placeholder": "###",
-                      "maxlength": 3
-                  },
-                  {
-                      "type": "text",
-                      "id": "prefix",
-                      "name": "prefix",
-                      "class": "",
-                      "value": "",//ask for numeric value?
-                      "label": "###",
-                      "label_class": "",
-                      "placeholder": "###",
-                      "maxlength": 3
-                  },
-                  {
-                      "type": "text",
-                      "id": "line",
-                      "name": "line",
-                      "class": "",
-                      "value": "",//ask for numeric value?
-                      "label": "###",
-                      "label_class": "",
-                      "placeholder": "###",
-                      "maxlength": 4
-                  }],
-                  divider: false
-              },
-              {
-                  "index": 10,
-                  "template": "tpl_input",
-                  "required": true,
-                  "description": "",
-                  "label": "Include a headshot?",
-                  "label_class": "",
-                  "control": [{
-                      "type": "radio",
-                      "id": "",
-                      "name": "headshot",
-                      "class": "",
-                      "value": "Y",//ask for numeric value?
-                      "label": "Yes",
-                      "label_class": "",
-                      "placeholder": ""
-                  },
-                  {
-                      "type": "radio",
-                      "id": "",
-                      "name": "headshot",
-                      "class": "",
-                      "value": "N",
-                      "label": "No",
-                      "label_class": "",
-                      "placeholder": ""
-                  }],
-                  divider: true
-              },
-              {
-                  "index": 11,
-                  "template": "tpl_input",
-                  "required": false,
-                  "description": "",
-                  "label": "2nd Agent Name",
-                  "label_class": "",
-                  "control": [{
-                      "type": "text",
-                      "id": "",
-                      "name": "2ndagentname",
-                      "value": "",
-                      "class": "",
-                      "label": "",
-                      "label_class": "",
-                      "placeholder": ""
-                  }],
-                  divider: false
-
-              },
-               {
-                   "index": 12,
-                   "template": "tpl_input",
+                   "template": "tpl_agent",
                    "required": false,
                    "description": "",
-                   "label": "Email",
-                   "label_class": "",
-                   "control": [{
-                       "type": "text",
-                       "id": "",
-                       "name": "2ndagentemail",
-                       "value": "",
-                       "class": "",
-                       "label": "",
-                       "label_class": "",
-                       "placeholder": ""
-                   }],
-                   divider: false
-
-               },
-              {
-                  "index": 13,
-                  "template": "tpl_fieldset",
-                  "id": "2ndphone",
-                  "required": false,
-                  "description": "",
-                  "label": "Phone",
-                  "label_class": "",
-                  "control": [{
-                      "type": "text",
-                      "id": "areacode",
-                      "name": "areacode",
-                      "class": "",
-                      "value": "",//ask for numeric value?
-                      "label": "###",
-                      "label_class": "",
-                      "placeholder": "###",
-                      "maxlength": 3
-                  },
-                  {
-                      "type": "text",
-                      "id": "prefix",
-                      "name": "prefix",
-                      "class": "",
-                      "value": "",//ask for numeric value?
-                      "label": "###",
-                      "label_class": "",
-                      "placeholder": "###",
-                      "maxlength": 3
-                  },
-                  {
-                      "type": "text",
-                      "id": "line",
-                      "name": "line",
-                      "class": "",
-                      "value": "",//ask for numeric value?
-                      "label": "###",
-                      "label_class": "",
-                      "placeholder": "###",
-                      "maxlength": 4
-                  }],
-                  divider: false
-              }, {
-                  "index": 14,
-                  "template": "tpl_input",
-                  "required": false,
-                  "description": "",
-                  "label": "Include a headshot?",
-                  "label_class": "",
-                  "control": [{
-                      "type": "radio",
-                      "id": "",
-                      "name": "2ndheadshot",
-                      "class": "",
-                      "value": "Y",//ask for numeric value?
-                      "label": "Yes",
-                      "label_class": "",
-                      "placeholder": ""
-                  },
-                  {
-                      "type": "radio",
-                      "id": "",
-                      "name": "2ndheadshot",
-                      "class": "",
-                      "value": "N",
-                      "label": "No",
-                      "label_class": "",
-                      "placeholder": ""
-                  }],
-                  divider: true
-              },
-              {
-                  "index": 15,
-                  "template": "tpl_input",
+                   "label": "2nd Agent Name",
+                   "name": "agent2"
+               },              
+            
+              {                 
+                  "template": "tpl_text",
                   "required": false,
                   "description": "",
                   "label": "Property Address",
-                  "label_class": "",
-                  "control": [{
-                      "type": "text",
-                      "id": "",
-                      "name": "address",
-                      "value": "",
-                      "class": "",
-                      "label": "",
-                      "label_class": "",
-                      "placeholder": ""
-                  }],
-                  divider: false
-
+                  "name": "address"
+                  
               },
                {
-                   "index": 16,
                    "template": "tpl_textarea",
                    "required": true,
                    "description": "",
                    "label": "Text you'd like to include in the ad",
-                   "label_class": "",
-                   "control": [{
-                       "id": "",
-                       "name": "ad",
-                       "value": "",
-                       "class": "",
-                       "label": "",
-                       "label_class": "",
-                       "placeholder": ""
-                   }],
-                   divider: false
-
+                   "name": "ad"
+                   
                },
                {
-                   "index": 17,
-                   "template": "tpl_fieldset",
-                   "id": "duedate",
+                   "template": "tpl_date",
+                   "name": "datetime",
                    "required": true,
                    "description": "Please allow up to 3-5 business days for project completion.",
-                   "label": "Due Date",
-                   "label_class": "",
-                   "control": [{
-                       "type": "text",
-                       "id": "month",
-                       "name": "month",
-                       "class": "",
-                       "value": "",//ask for numeric value?
-                       "label": "MM#",
-                       "label_class": "",
-                       "placeholder": "MM",
-                       "maxlength": 2
-                   },
-                   {
-                       "type": "text",
-                       "id": "day",
-                       "name": "day",
-                       "class": "",
-                       "value": "",//ask for numeric value?
-                       "label": "DD",
-                       "label_class": "",
-                       "placeholder": "DD",
-                       "maxlength": 2
-                   },
-                   {
-                       "type": "text",
-                       "id": "year",
-                       "name": "year",
-                       "class": "",
-                       "value": "",//ask for numeric value?
-                       "label": "YYYY",
-                       "label_class": "",
-                       "placeholder": "YYYY",
-                       "maxlength": 4
-                   }],
-                   divider: false
-               }, {
-                   "index": 18,
-                   "template": "tpl_input",
+                   "label": "Due Date"
+               },
+               {
+                  
+                   "template": "tpl_yes_no",
                    "required": true,
                    "description": "If yes, please send all images to MARKETINGCONCIERGE@TTRSIR.COM and include the project NAME in the subject line.",
                    "label": "Photo(s) to include ",
-                   "label_class": "",
-                   "control": [{
-                       "type": "radio",
-                       "id": "",
-                       "name": "photos",
-                       "class": "",
-                       "value": "Y",//ask for numeric value?
-                       "label": "Yes",
-                       "label_class": "",
-                       "placeholder": ""
-                   },
-                   {
-                       "type": "radio",
-                       "id": "",
-                       "name": "photos",
-                       "class": "",
-                       "value": "N",
-                       "label": "No",
-                       "label_class": "",
-                       "placeholder": ""
-                   }],
-                   divider: true
-               }, {
-                   "index": 19,
-                   "template": "tpl_input",
-                   "required": true,
-                   "description": "",
+                   "name": "photos"
+                   
+               },
+               {
+                   
+                   "template": "tpl_text",
+                   "required": true,                   
                    "label": "Main point of Contact:",
-                   "label_class": "",
-                   "control": [{
-                       "type": "text",
-                       "id": "",
-                       "name": "contact",
-                       "value": "",
-                       "class": "",
-                       "label": "",
-                       "label_class": "",
-                       "placeholder": "For marketing to best reach you for any questions, reviewing proofs, etc."
-                   }],
-                   divider: false
+                   "name": "contact",
+                   "placeholder": "For marketing to best reach you for any questions, reviewing proofs, etc."
+                  
                }
-
 
             ]
         });
@@ -823,9 +441,11 @@ define(['config'], function (config) {
     api.deleteLead = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "DeleteLead", params, callback);
+    };  
+    api.deleteLeads = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "DeleteLeads", params, callback);
     };
-
-
     api.getLeadDetail = function (idLead, callback) {
         apiRequest("/ajax/leads.aspx", "Detail", { "idlead": idLead }, callback);
     };

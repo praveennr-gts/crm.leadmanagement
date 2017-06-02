@@ -274,9 +274,10 @@
                 var task = api.getViewCache("workflowTasks").filter(function (w) {
                     return w.IdDripMarketingWorkflowTask == idTask;
                 });
+                console.log(task[0]);
                 var defaults = $.extend({}, task[0]);
                 var modal = UIManager.loadModal('modal-workflowtask',
-                    { title: "Workflow Task", updatemode: false },
+                    { title: "Workflow Task", updatemode: false, FixedDate: api.getViewCache("workflow").FixedDate },
                     defaults,
                     function () {
                         return;

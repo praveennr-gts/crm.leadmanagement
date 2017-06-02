@@ -549,6 +549,10 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Methods
+        /*public FormConfig GetFormConfiguration(int IdFormType) {
+
+            return FormController.GetFormConfiguration(IdFormType, this.IdAccount, this.IdAccountGroup, UserType == UserType.Agent ? IdUser : null);
+        }*/
         public bool DeleteRsvpEvent(int IdRsvpEvent)
         {
             return CalendarController.DeleteRsvpEvent(IdRsvpEvent);
@@ -808,6 +812,7 @@ namespace Gabriels.CRM.LeadManagement
                     List<string> columns = dt.Columns.Cast<DataColumn>()
                                   .Select(X => X.ColumnName)
                                   .ToList();
+
                     agents.AddRange(from DataRow record in dt.Rows select columns.ToDictionary(C => C, C => record[C]));
                 }
 
@@ -2530,9 +2535,28 @@ namespace Gabriels.CRM.LeadManagement
                                    };
 
 
-                        #endregion
+                    #endregion
 
-                        #region Case AddContactGroup
+                    #region Case Delete Contacts
+
+                    case PageAction.DeleteLeads:
+                        string[] leadstodelete = Parameters.GetString("idleads").Contains(",") ?
+                            Parameters.GetString("idleads").Split(new string[] { "," }, StringSplitOptions.RemoveEmptyEntries) :
+                            new string[] { Parameters.GetString("idleads") };
+                        bool statusDeleteLeads = true;
+                        foreach (string l in leadstodelete)
+                        {
+                            statusDeleteLeads = LeadController.DeleteLead(Convert.ToInt32(l), 0, false);
+                        }
+                        return new ProcessActionResult
+                        {
+                            Status = statusDeleteLeads,
+                            Message = (statusDeleteLeads) ? "Leads have been deleted" : "Error deleting some leads"
+                        };
+
+                    #endregion
+
+                    #region Case AddContactGroup
 
                     case PageAction.AddContactGroup:
                         int idContactGroup = ContactController.AddContactGroup(this.IdAccount, this.IdAccountGroup,

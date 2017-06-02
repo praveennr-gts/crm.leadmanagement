@@ -50,6 +50,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
             },
             //RENDER 
             renderBrowser: function (options) {
+                var deleteLead = $.proxy(this.deleteLead, this);
+                var clearLead = $.proxy(this.clearLead, this);
                 var showLeadRouting, showAllPortfolioUsers;
 
                 showLeadRouting = showAllPortfolioUsers = !config.enableGTS && api.getUserType() == "Broker" && api.getPermissionGroup() >=900;
@@ -160,8 +162,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     "rowCallback": function (nRow, aData) {
 
                         var checked = "";
-                        var match = $.grep(api.getViewCache("selectedLeads"), function (e) { return e == aData.IdLead; });
-
+                        var match = $.grep(api.getViewCache("selectedLeads"), function (e) { return e.id == aData.IdLead; });
+                       
                         if (match.length > 0) {
                             checked = " checked";
                         }
@@ -215,7 +217,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         temp.push(aData.Email + emailverified);
 
                         temp = temp.filter(function (ele) { return ele != "" });
-                        console.log(temp.join('<br/>'));
+                        //console.log(temp.join('<br/>'));
                         $('td:eq(2)', nRow).html(temp.join('<br/>'));
 
 
@@ -303,6 +305,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
                         });
                         $(nRow).find(".tip").tooltip("destroy").tooltip();
+
                     },
                     "footerCallback": function (thead, data, start, end, display) {
                         $("#lbl_count").html(display.length);
@@ -312,16 +315,19 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 api.getViewCache("addon").sortDefault(oTable);
                 api.getViewCache("addon").hideLeadTableColumns(hideAgentColumn, oTable);
 
-                $.each($(".show-browser th"), function (ind, oTh) {
+                 $.each($(".show-browser th"), function (ind, oTh) {
                     $(oTh).html($("<div/>").html($(oTh).html()));
                 });
 
                 $(".dataTables_length select").uniform();
 
                 $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><input type="text" placeholder="Search Name" /></div>');
-                $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");                
-                $("#leadStatus").append(this.loadSelect()).find(".title").hide();
+                $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
+                $("#myLeads .table-header").append('<div id="deleteLead" class="clearfix"><button title="Delete Leads" class="tip btn btn-red disabled" style="margin-top: 2px;padding-bottom: 5px;"><i class="icon-trash"></i></button></div>');
 
+
+                $("#leadStatus").append(this.loadSelect()).find(".title").hide();
+                $("#deleteLead").hide();
                 if (!hideAgentColumn) {
                     $("#myLeads .table-header").append('<div id="agents" class="clearfix"><input type="hidden"/></div>');
                     this.loadAgentSelect(options.UserDetail.UserType);
@@ -401,8 +407,10 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     
                 });
 
-           
 
+                $("#deleteLead").on("click.deleteLead", function () {
+                    deleteLead();
+                });
                 $("#Reset").on('click', function () {
 
                     if ($("#tableFilter").find("input").val() !== "") $("#tableFilter").find("input").val("");
@@ -508,6 +516,38 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
             },
 
             //FUNCTIONS
+         
+            deleteLead: function () {
+                var myTable = $("#myLeads table").DataTable();
+                console.log(api.getViewCache("selectedLeads"));
+                var ids = api.getViewCache("selectedLeads").map(function (item) { return item["id"]; });
+                //var names = api.getViewCache("selectedContacts").map(function (item) { return item["name"]; });
+                var params = $.extend({}, { "IdLeads": ids.join(",") });
+                console.log(params);
+                //return;
+
+               
+                var callback = $.proxy(function () {
+                    api.setViewCache("selectedLeads", []);
+                    this.updateCount();
+                }, this);
+
+                var modal = UIManager.loadModal('modal-delete', { "title": "Delete Leads", prompt: "Are you sure you want to delete " + ids.length + " user leads?" }, {},
+                    function (formData, modalComplete) {
+                        api.deleteLeads(params, function (result) {
+                            modalComplete(result);
+                            if (result.Status) {
+                                myTable.rows('.selected').remove().draw();
+                                $("#btn_checkAll").attr("checked", false).trigger("change");
+                                callback();
+
+                            }
+                        });
+                    }
+                );
+                modal.modal("show");
+
+            },
             convertContacts: function () {
                 var myTable = $("#myLeads table").DataTable();
 
@@ -1420,9 +1460,14 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                 if (api.getViewCache("selectedLeads").length > 0) {
                     $("#reassign").find(".disabled").removeClass("disabled");
                     $("#reassign").show();
+                    $("#deleteLead").find(".disabled").removeClass("disabled");
+                    $("#deleteLead").show();
+
                 } else {
                     $("#reassign").find(".btn").addClass("disabled");
                     $("#reassign").hide();
+                    $("#deleteLead").find(".btn-red").addClass("disabled");
+                    $("#deleteLead").hide();
                 }
             }
 

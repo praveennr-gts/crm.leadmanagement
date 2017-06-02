@@ -436,21 +436,28 @@ namespace LeadManagement.Includes.ajax
                 #region Reassign, Update, Delete, ConvertToCustomer,UpdateLeadStatus
                 case PageAction.ReassignLead:
                 case PageAction.Update:
-                case PageAction.DeleteLead:
+                case PageAction.DeleteLead:               
                 case PageAction.UpdateLeadStatus:
-                    {Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
-                    if (lead == null)
                     {
-                        //set error 500
-                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
+                        Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+                        if (lead == null)
+                        {
+                            //set error 500
+                            HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
+                        }
+                        else
+                        {
+                            actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                            returnValue = LeadManagementHelper.Serialize(actionResult);
+                        }
+                        break;
+
                     }
-                    else
+                case PageAction.DeleteLeads:
                     {
                         actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);
-                    }
-                    break;
-
+                        break;
                     }
                 case PageAction.XcelerateConnect:
                 {

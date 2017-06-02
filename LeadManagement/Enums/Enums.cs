@@ -327,7 +327,9 @@
         UpdateProjectSubmission,
         SubmitListingDocumentForReview,
         GetProjectStatus,
-        GetProjectSubtasks
+        GetProjectSubtasks,
+        SubmitForm,
+        DeleteLeads
     }
 
     public enum ListingFilterType
