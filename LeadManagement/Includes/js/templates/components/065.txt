@@ -1,0 +1,229 @@
+﻿{{=<% %>=}}
+<script type="text/mustache-template" id="html-base" class="js-template-remove">
+  <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+    <tr>
+      <td>
+        <table bgcolor="#FFF" class="js-main-container" width="1139" border="0" cellpadding="0" cellspacing="0">
+          <tr>
+            <td>
+              <table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="1139" height="749" border="0" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td valign="top">
+                    <table border="0" cellpadding="0" cellspacing="0" height="100%" width="100%">
+                      <tr>
+                        <td align="center" valign="top">
+                          {{{content1}}}
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="1" active="false" align="center" bgcolor="#FFF" width="1139" height="749" border="0" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td valign="top" style="font-family:GillSansMt;">
+                    <table border="0" cellpadding="0" cellspacing="0" height="749" width="1139">
+                      <tr height="200">
+                        <td align="center" valign="top" width="639">
+                          <table valign="top" border="0" cellpadding="0" cellspacing="0" style="background-color:#FFF; font-family:GillSansMt; color:#999; font-size:19px;" height="200" width="100%">
+                            <tr height="200">
+                              <td valign="middle" align="center" bgcolor="#FFF" height="200" width="211" style="background-color:#FFF;padding-right:2px">
+                                <table border="0" cellpadding="0" cellspacing="0" height="200" width="211">
+                                  <tr>
+                                    <td valign="middle" class="js-drop-zone js-small-image" align="center" bgcolor="#DDD" height="200" width="211">
+                                      <div style="vertical-align: middle;color:#999;">Drop image here</div>
+                                    </td>
+                                  </tr>
+                                </table>    
+                              </td>
+                              <td valign="middle" align="center" bgcolor="#FFF" height="200" width="211" style="background-color:#FFF;padding:0px 2px">
+                                <table border="0" cellpadding="0" cellspacing="0" height="200" width="211">
+                                  <tr>
+                                    <td valign="middle" class="js-drop-zone js-small-image" align="center" bgcolor="#DDD" height="200" width="211">
+                                      <div style="vertical-align: middle;color:#999;">Drop image here</div>
+                                    </td>
+                                  </tr>
+                                </table>    
+                              </td>
+                              <td valign="middle" align="center" bgcolor="#FFF" height="200" width="211" style="background-color:#FFF;padding-left:2px">
+                                <table border="0" cellpadding="0" cellspacing="0" height="200" width="211">
+                                  <tr>
+                                    <td valign="middle" class="js-drop-zone js-small-image" align="center" bgcolor="#DDD" height="200" width="211">
+                                      <div style="vertical-align: middle;color:#999;">Drop image here</div>
+                                    </td>
+                                  </tr>
+                                </table>    
+                              </td>
+                            </tr>
+                          </table>    
+                        </td>
+                        {{{content2}}}
+                      </tr>
+                      <tr>
+                        <td align="center" valign="top">
+                          {{{content3}}}
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</script>
+
+<!--page one: layouts-->
+<script type="text/mustache-template" id="pageoneimagelayout1" class="js-template-remove">
+  <table bgcolor="#FFFFFF" valign="top" border="0" cellpadding="0" cellspacing="0" style="background-color:#FFF;" height="100%" width="100%">
+    <tr height="100%">
+      <td valign="middle" class="js-drop-zone js-big-image" align="center" bgcolor="#DDD" height="100%" width="750" style="color:#999; font-size:19px;">
+        <div style="vertical-align: middle;">Drop image here</div>
+      </td>
+      <td valign="middle" align="center" height="100%" width="389">
+        <table border="0" cellpadding="0" cellspacing="0">
+          <tr>
+            <td valign="middle" style="border:2px solid #002B5E;padding:4px;font-family:GillSansMt;">
+                <table align="center" border="0" cellpadding="0" cellspacing="0" width="330" style="background-color:#041b3d;">
+                  <tr>
+                    <td valign="top" width="100%" height="300" style="text-align: center;  padding:15px 15px; color: #FFF;font-family:MinionProRegular;">
+                       <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+                        <tr>
+                          <td style="font-size: 60px; text-align: center; color: #FFF;font-family:MercuryDisplayRoman;line-height:58px">JUST<br/>SOLD</td>
+                        </tr>
+                        <tr>
+                          <td style="font-size: 20px; word-spacing:1px; padding:5px 0px; font-weight:bold; text-align: center; text-transform: uppercase; color: #FFF; border-bottom: 3px dotted #FFF;font-family:BentonSans-Book;">BRADFORD SMITH GROUP</td>
+                        </tr>
+                        <tr> 
+                          <td style="font-size: 25px; word-spacing:1px; padding:7px 0px 1px; font-weight:normal; text-align: center; color: #FFF;font-family:MinionProRegular;text-transform: uppercase;">{{#title}} {{text}} {{/title}}</td>
+                        </tr> 
+                        <tr>
+                          <td style="font-size: 19px; word-spacing:1px; padding:3px 0px; font-weight:normal; text-align: center; color: #FFF;font-family:MinionProRegular;">{{#address}} {{text}} {{/address}}</td>
+                        </tr> 
+                        <tr>
+                          <td style="font-size: 19px; word-spacing:1px; padding:3px 0px; font-weight:normal; text-align: center; color: #FFF;font-family:MinionProRegular;">{{#price}} {{text}} {{/price}}</td>
+                        </tr> 
+                      </table>  
+                    </td>
+                  </tr> 
+                </table>  
+            </td>
+          </tr>
+
+          <tr height="250">
+            <td valign="middle" align="center">
+              <img align="center" src="https://xcelerate-us.s3.amazonaws.com/logos/custom/AtlantaFineHomes/AtlantaFineHomes_VertT.png" width="150" style="padding-top: 80px;">
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</script>
+
+<!--page two: layouts-->
+<script type="text/mustache-template" id="pagetwoimagelayout1" class="js-template-remove">
+    <td valign="middle" align="center" width="500">
+      <table valign="middle" border="0" cellpadding="0" cellspacing="0" width="100%" height="200" style="background-color:#041b3d;">
+        <tr >
+          <td valign="middle" align="center" style="padding: 5px;">
+            <div><img src="{{{logo}}}" width="480" align="center"/></div>
+            {{#address}}
+            <div style="color:#FFF; font-size:19px;padding-top:30px;font-family:MinionProRegular;font-weight:normal;">{{text}}</div>
+            {{/address}}
+          </td>
+        </tr>
+      </table>
+    </td>      
+</script>
+
+
+<script type="text/mustache-template" id="pagetwotextlayout1" class="js-template-remove">
+  <table valign="top" border="0" cellpadding="0" cellspacing="0" width="100%" width="600">
+    <tr>
+      <td valign="middle" align="center" style="padding:20px 0 10px 15px;">
+        {{#bedbath}} 
+         <div class="js-text-container text-container">
+          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" mandatory="{{mandatory}}" type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:{{color}}; font-size:{{fontSize}}px; text-align:center; font-family:MinionProRegular;  height:{{height}};">
+            {{{text}}}
+          </div>
+         </div>
+        {{/bedbath}}
+      </td>
+    </tr>
+
+    <tr>
+      <td valign="middle" align="center" style="padding:10px 10px 10px 15px; color:#424042; font-size:22px; text-align:center; font-weight:bold; font-family:MercuryDisplayItalic;word-spacing:-1px;font-style:italic;">
+        We were able to put this One River Place residence under contract in four days.
+      </td>
+    </tr>
+
+    <tr>
+      <td valign="middle" align="center" height="100%" style="padding:10px 10px 10px 15px;">
+        {{#desc}} 
+         <div class="js-text-container text-container">
+          <div class="js-text-filtered" edit-align="left" data-id="{{id}}" mandatory="{{mandatory}}" type="{{type}}" style="width:{{width}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:{{color}}; font-size:{{fontSize}}px; font-family:MinionProRegular; text-align:center; line-height:{{lineHeight}}px; word-spacing: 2px; height:{{height}}; ">
+            {{{text}}}
+          </div>
+         </div>
+        {{/desc}}
+      </td>
+    </tr>
+
+    <tr height="240">
+      <td valign="middle" align="center" style="background-color: #f0f0f1; padding: 0px 10px 5px;">
+        <table border="0" cellpadding="0" cellspacing="0" height="100%" width="100%">
+          <tr>
+            <td width="122" valign="middle" style="padding:0px;">
+              {{#agent}}
+                {{#Agent1}}
+                  <div width="120px" height="120px" style="background-image: url({{{image}}}); height: 120px; width: 120px; background-size: 120px 120px; border-radius: 50%;"></div>
+                {{/Agent1}}
+              {{/agent}}
+            </td>
+          
+            <td valign="top">
+              <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                {{#agent}}
+                  <tr>
+                    <td valign="top">
+                      <table width="100%" cellpadding="0" cellspacing="0">         
+                        <tr>
+                          <td align="center" valign="top" style="font-family:MinionProRegular;color:#041B4A;">
+                            {{#Agent1}}{{#name}}<div><span style="font-size:20px; line-height:25px; font-family:MinionProRegular;color:#001544;text-transform: uppercase;">{{name}}</span>{{/name}}{{/Agent1}} {{#Agent2}}{{#name}}<span style="font-size:20px; line-height:25px; font-family:MinionProRegular;color:#001544;text-transform: uppercase;">&nbsp;&&nbsp;{{name}}</span>{{/name}}{{/Agent2}}</div>
+                             <div style="font-size:15px; line-height:15px; font-family:MinionProRegular;color:#001544;text-transform: uppercase;">B<span style="font-size:12px">radford</span> S<span style="font-size:12px">mith</span> G<span style="font-size:12px">roup</span></div>
+
+                             <div>{{#Agent1}}{{#phone}}<span style="font-size:15px; line-height:15px; font-family:MinionProRegular;color:#041B4A;">{{agentNameAbbr}}.&nbsp;{{phone}}</span>{{/phone}} {{/Agent1}}&nbsp; {{#Agent2}}{{#phone}}<span style="font-size:15px; line-height:15px; font-family:MinionProRegular;color:#041B4A;">{{agentNameAbbr}}.&nbsp;{{phone}}</span>{{/phone}} {{/Agent2}}&nbsp; {{#Agent1}}{{#officephone}}<span style="font-size:15px; line-height:14px; font-family:MinionProRegular;color:#041B4A;">o.&nbsp;{{officephone}}</span>{{/officephone}} {{/Agent1}}</div> 
+
+                            {{#Agent1}}{{#email}}<div style="font-size:16px; line-height:16px; font-family:MinionProRegular;color:#041B4A;">{{email}}</div>{{/email}}{{/Agent1}}
+                            {{#Agent2}}{{#email}}<div style="font-size:16px; line-height:16px; font-family:MinionProRegular;color:#041B4A;margin-top:5px;">{{email}}</div>{{/email}}{{/Agent2}}
+                         
+                          <div style="font-family:BentonSans-Book;color:#667178;font-size:12px;margin-top:10px">©MMXVII Sotheby’s International Realty Affiliates LLC. A Realogy Company. All Rights Reserved. An Equal Opportunity Company. Equal Housing Opportunity. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully.</div>
+                        </td>
+                      </tr>                          
+                      </table>
+                    </td>
+                  </tr>
+                {{/agent}}
+              </table>
+            </td>
+            <td width="122" valign="middle">
+              {{#agent}}
+                {{#Agent2}}
+                  <div width="120px" height="120px" style="background-image: url({{{image}}}); height: 120px; width: 120px; background-size: 120px 120px; border-radius: 50%;"></div>
+                {{/Agent2}}
+              {{/agent}}
+            </td>
+          </tr>
+        </table>  
+      </td>
+    </tr>
+      
+  </table>
+</script>
+
+<%={{ }}=%>

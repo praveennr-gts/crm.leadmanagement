@@ -1,5 +1,5 @@
 {{=<% %>=}}
-<script type="text/mustache-template" id="agent-default-section" class="js-template-section" override="true" priority="2">
+<script type="text/mustache-template" id="agent-default-section" class="js-template-section" override="true" priority="0">
   <table width="100%" cellspacing="0" cellpadding="0" border="0">
     <tr>
       <td valign="top" style="background-color:#001A33" width="600">

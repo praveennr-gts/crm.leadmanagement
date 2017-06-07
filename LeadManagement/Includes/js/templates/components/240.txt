@@ -63,7 +63,7 @@
                       <table align="center" cellpadding="0" cellspacing="0" width="100%">
                        <tr>
                          <td valign="top" align="center" style="font-family: Geneva, Tahoma;padding:0 80px">
-                          KUPER SOTHEBY’S INTERNATIONAL REALTY HAS OVER 300 AGENTS IN 10 OFFICE LOC ATIONS THROUGHOUT AUSTIN, SAN ANTONIO, NEW BRAUNFELS, AND THE HILL COUNTRY. 
+                          KUPER SOTHEBY’S INTERNATIONAL REALTY HAS OVER 300 AGENTS IN 10 OFFICE LOCATIONS THROUGHOUT AUSTIN, SAN ANTONIO, NEW BRAUNFELS, AND THE HILL COUNTRY. 
                         </td>
                        </tr>
                        <tr>

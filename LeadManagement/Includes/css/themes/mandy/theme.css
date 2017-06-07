@@ -297,121 +297,131 @@ div.uploader span.action {
   .navbar-static-top {
     display: none;
   }
+
+  /* line 86, ../../../sass/themes/mandy/theme.scss */
+  .flex-container {
+    display: flex;
+  }
+
+  /* line 90, ../../../sass/themes/mandy/theme.scss */
+  .flex-box {
+    height: calc(100% - 20px);
+  }
 }
-/* line 88, ../../../sass/themes/mandy/theme.scss */
+/* line 95, ../../../sass/themes/mandy/theme.scss */
 .logged-out {
   background: #e05957 !important;
   width: 100%;
   display: block !important;
 }
 
-/* line 95, ../../../sass/themes/mandy/theme.scss */
+/* line 102, ../../../sass/themes/mandy/theme.scss */
 .sidebar-background {
   background: #FAFAFA;
 }
-/* line 97, ../../../sass/themes/mandy/theme.scss */
+/* line 104, ../../../sass/themes/mandy/theme.scss */
 .sidebar-background .primary-sidebar-background {
   background: #FAFAFA;
 }
 
-/* line 102, ../../../sass/themes/mandy/theme.scss */
+/* line 109, ../../../sass/themes/mandy/theme.scss */
 .left-logo-wrapper {
   text-align: center;
   padding: 40px;
   border-right: 1px solid rgba(34, 36, 38, 0.15);
 }
 
-/* line 108, ../../../sass/themes/mandy/theme.scss */
+/* line 115, ../../../sass/themes/mandy/theme.scss */
 .user-photo {
   text-align: center;
   padding: 25px;
   border-right: 1px solid rgba(34, 36, 38, 0.15);
   border-bottom: 1px solid rgba(34, 36, 38, 0.15);
 }
-/* line 113, ../../../sass/themes/mandy/theme.scss */
+/* line 120, ../../../sass/themes/mandy/theme.scss */
 .user-photo img {
   border-radius: 500rem;
   width: 80px;
 }
 
-/* line 119, ../../../sass/themes/mandy/theme.scss */
+/* line 126, ../../../sass/themes/mandy/theme.scss */
 .xcelerate-title {
   padding-top: 20px;
 }
 
-/* line 123, ../../../sass/themes/mandy/theme.scss */
+/* line 130, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar {
   background: #FAFAFA;
 }
-/* line 125, ../../../sass/themes/mandy/theme.scss */
+/* line 132, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar .nav {
   margin-bottom: 0;
 }
-/* line 127, ../../../sass/themes/mandy/theme.scss */
+/* line 134, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar .nav > li {
   border-right: 1px solid rgba(34, 36, 38, 0.15);
 }
-/* line 129, ../../../sass/themes/mandy/theme.scss */
+/* line 136, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar .nav > li .glow {
   display: none;
 }
-/* line 133, ../../../sass/themes/mandy/theme.scss */
+/* line 140, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar .nav > li:last-child a:after {
   background: transparent;
 }
-/* line 137, ../../../sass/themes/mandy/theme.scss */
+/* line 144, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar .nav > li a {
   padding: 11px 15px;
   color: #333333;
   text-shadow: none;
 }
-/* line 141, ../../../sass/themes/mandy/theme.scss */
+/* line 148, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar .nav > li a:before, .primary-sidebar .nav > li a:after {
   background: rgba(34, 36, 38, 0.1) none repeat scroll 0 0;
 }
-/* line 145, ../../../sass/themes/mandy/theme.scss */
+/* line 152, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar .nav > li a:hover {
   color: #000000;
 }
-/* line 148, ../../../sass/themes/mandy/theme.scss */
+/* line 155, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar .nav > li a:focus {
   background: #A1A1A5;
   color: #FFF;
 }
-/* line 152, ../../../sass/themes/mandy/theme.scss */
+/* line 159, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar .nav > li a > i {
   display: none;
 }
-/* line 155, ../../../sass/themes/mandy/theme.scss */
+/* line 162, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar .nav > li a span {
   font-family: Lato,'Helvetica Neue',Arial,Helvetica,sans-serif;
   font-size: 14px;
 }
-/* line 160, ../../../sass/themes/mandy/theme.scss */
+/* line 167, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar .nav > li.active, .primary-sidebar .nav > li:hover {
   color: #000000;
 }
-/* line 165, ../../../sass/themes/mandy/theme.scss */
+/* line 172, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar .nav > li.active > a {
   color: rgba(0, 0, 0, 0.95);
   background: rgba(0, 0, 0, 0.05);
   text-shadow: none;
 }
-/* line 172, ../../../sass/themes/mandy/theme.scss */
+/* line 179, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar .nav:after {
   background: transparent;
 }
-/* line 175, ../../../sass/themes/mandy/theme.scss */
+/* line 182, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar .nav .icon-caret-down:before {
   color: rgba(0, 0, 0, 0.95);
 }
-/* line 180, ../../../sass/themes/mandy/theme.scss */
+/* line 187, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar .dark-nav > ul {
   -moz-box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.1) inset;
   -webkit-box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.1) inset;
   box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.1) inset;
 }
-/* line 183, ../../../sass/themes/mandy/theme.scss */
+/* line 190, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar .dark-nav > ul li a {
   background: none;
   padding: 11px 5px 11px 30px;
@@ -421,39 +431,39 @@ div.uploader span.action {
   color: rgba(0, 0, 0, 0.95);
   font-family: Lato,'Helvetica Neue',Arial,Helvetica,sans-serif;
 }
-/* line 191, ../../../sass/themes/mandy/theme.scss */
+/* line 198, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar .dark-nav > ul li a:hover {
   color: #4183c4;
 }
-/* line 195, ../../../sass/themes/mandy/theme.scss */
+/* line 202, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar .dark-nav > ul li.active {
   font-weight: bold;
 }
-/* line 201, ../../../sass/themes/mandy/theme.scss */
+/* line 208, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar .tools {
   margin: 10px;
 }
-/* line 202, ../../../sass/themes/mandy/theme.scss */
+/* line 209, ../../../sass/themes/mandy/theme.scss */
 .primary-sidebar .tools li {
   float: left;
   list-style: none;
 }
 
-/* line 212, ../../../sass/themes/mandy/theme.scss */
+/* line 219, ../../../sass/themes/mandy/theme.scss */
 .xcelerate-title .first {
   color: #999;
 }
-/* line 215, ../../../sass/themes/mandy/theme.scss */
+/* line 222, ../../../sass/themes/mandy/theme.scss */
 .xcelerate-title .last {
   color: #333;
 }
 
-/* line 223, ../../../sass/themes/mandy/theme.scss */
+/* line 230, ../../../sass/themes/mandy/theme.scss */
 #pageContent .nav li a.active i {
   color: #333;
 }
 
-/* line 230, ../../../sass/themes/mandy/theme.scss */
+/* line 237, ../../../sass/themes/mandy/theme.scss */
 .btn.btn-gold {
   background: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4gPHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjAuNSIgeTE9IjAuMCIgeDI9IjAuNSIgeTI9IjEuMCI+PHN0b3Agb2Zmc2V0PSIyMyUiIHN0b3AtY29sb3I9IiNlMDU5NTciLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNlMDU5NTciLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyYWQpIiAvPjwvc3ZnPiA=');
   background: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(23%, #e05957), color-stop(100%, #e05957));
@@ -465,7 +475,7 @@ div.uploader span.action {
   box-shadow: inset 0 1px 2px #e05957;
   border-color: #ef6866;
 }
-/* line 234, ../../../sass/themes/mandy/theme.scss */
+/* line 241, ../../../sass/themes/mandy/theme.scss */
 .btn.btn-gold:hover {
   background: #ef6866;
 }

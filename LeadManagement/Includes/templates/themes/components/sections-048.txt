@@ -36,8 +36,8 @@
                                 </tr>
                                 {{#AgentEmail}}
                                 <tr>
-                                    <td valign="top" style="font-family: {{{font}}}; font-size: 13px; padding-bottom:5px; line-height: 20px; color:#766C6A;">
-                                        <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #766C6A;">{{AgentEmail}}</a>
+                                    <td valign="top" style="padding-bottom:5px; line-height: 20px; color:#766C6A;text-decoration:none;">
+                                        <div style="color:#766C6A;text-decoration:none;"><a href="mailto:{{AgentEmail}}" style="text-decoration:none;"><span style=" color: #766C6A;font-family: {{{font}}}; font-size: 13px;">{{AgentEmail}}</a></div>
                                     </td>
                                 </tr>
                                 {{/AgentEmail}}

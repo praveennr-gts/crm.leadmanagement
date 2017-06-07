@@ -5,47 +5,63 @@
       <td valign="top">
         <table cellpadding="0" cellspacing="0" border="0">
           <tr>
-            <td width="105" valign="top" align="left">
-              {{#AgentPhoto}}
-                <a href="javascript:void(0);">
-                  <img alt="logo" border="0" src="{{AgentPhoto}}" onerror="this.src='../includes/images/agent-error.png'" width="100" />
-                </a>
-              {{/AgentPhoto}}
+            {{#AgentPhoto}}
+            <td width="100" valign="top" align="right" rowspan="2">
+              <a href="javascript:void(0);">
+                <img alt="logo" border="0" src="{{AgentPhoto}}" onerror="this.src='../includes/images/agent-error.png'" width="140" />
+              </a>
             </td>
-            <td valign="middle" style="padding-left:5px;">
+            {{/AgentPhoto}}
+            {{^AgentPhoto}}
+            <td valign="top" rowspan="2">
+              <table cellspacing="0" cellpadding="0" bgcolor:#D8D8D8" style="background-color:#D8D8D8">
+                <tr>
+                  <td width="155" valign="top" bgcolor="#D8D8D8" align="right" style="background-color:#D8D8D8" height="178"></td>
+                </tr>
+              </table>
+            </td>
+            {{/AgentPhoto}}
+            <td colspan="2" style="font-size:0"><img height="90" id="LRFooter_r1_c2" name="LRFooter_r1_c2" src="https://s3.amazonaws.com/gtsmedia/[28a43c1d-8813-48dd-a2fa-719a8dc84dab]LRFooter_r1_c2.jpg" style="display:block;" width="510" />
+            </td>
+          </tr>
+
+          <tr>    
+            <td valign="middle" style="padding-left:10px;">
               <table border="0" cellpadding="0" cellspacing="0" width="100%">
                 <tr>
-                  <td valign="middle" width="280">
-                    <span style="color:#FFFFFF; font-size: 16px; font-weight:bold; line-height: 18px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{AgentNameFirst}} {{AgentNameLast}}</span>
+                  <td valign="middle" width="295">
+                    <span style="font-family: &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; line-height:22px; color:#FFFFFF; font-weight:bold;">{{AgentNameFirst}} {{AgentNameLast}}</span>
                   </td>
                 </tr>
                 {{#AgentDesignation}}
                 <tr>
                   <td valign="middle">
-                    <span style="font-family: &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 12px; line-height: 18px; color:#FFFFFF;">{{AgentDesignation}}</span>
+                    <span style="font-family: &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 10pt; line-height: 15px; color:#FFFFFF;">{{AgentDesignation}}</span>
                   </td>
                 </tr>
                 {{/AgentDesignation}}
                 {{#AgentTitle}}
                 <tr>
                   <td valign="middle">
-                    <span style="font-family: &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 12px; line-height: 18px; color:#FFFFFF;">{{AgentTitle}}</span>
+                    <span style="font-family: &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 10pt; line-height: 15px; color:#FFFFFF;">{{AgentTitle}}</span>
                   </td>
                 </tr>
                 {{/AgentTitle}}
                 <tr>
                   <td valign="middle">
-                    <span style="font-family: &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 16px; line-height: 18px; color:#FFFFFF; font-weight:bold;">{{#AgentPhoneOffice}} {{AgentPhoneOffice}} {{/AgentPhoneOffice}}</span>
+                    <span style="font-family: &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 10pt; line-height: 15px; color:#FFFFFF;">{{#AgentPhoneOffice}} {{AgentPhoneOffice}} {{/AgentPhoneOffice}}</span>
                   </td>
                 </tr>
                 {{#AgentEmail}}
                 <tr>
-                  <td valign="middle"><span style="font-family: &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 10px; line-height: 15px; color:#FFFFFF;">
-                    <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #FFFFFF;">{{AgentEmail}}</a></span>
+                  <td valign="middle" style="word-break: break-word; font-size: 10pt; line-height: 15px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
+                    <a href="mailto:{{AgentEmail}}" style="text-decoration: none;"><span style="color:#FFFFFF;">{{AgentEmail}}</span></a>
                   </td>
                 </tr>
                 {{/AgentEmail}}
               </table>
+            </td>
+            <td style="font-size:0" align="right" valign="top"><img height="90" id="LRFooter_r2_c3" name="LRFooter_r2_c3" src="https://s3.amazonaws.com/gtsmedia/[9121f379-b8f9-4640-b0e4-8083eeb9036e]LRFooter_r1_c3.jpg" style="display:block" width="215" />
             </td>
           </tr>
         </table>

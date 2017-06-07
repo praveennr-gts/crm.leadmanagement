@@ -57,6 +57,42 @@
             color: #858585;
         }
     }
+    .button-section {
+        .edit__section-subtitle {
+            padding: 10px 0 5px;
+        }
+        label {
+            vertical-align: middle;
+            margin-right: 7px;
+        }
+        .calendar-form {
+            display:none;
+            padding: 10px;
+            background-color: rgba(81, 159, 199, 0.13);
+            border-radius: 5px;
+            margin-top: 6px;
+        }
+        .available-files {
+            width: calc(100% - 2px);
+            overflow: auto;
+            max-height: 200px;
+            outline: 1px solid #DDD;
+            margin-left: 1px;
+        }
+        .files {
+            display:none;
+            padding: 10px;
+            background-color: rgba(81, 159, 199, 0.13);
+            border-radius: 5px;
+            margin-top: 6px;
+        }
+        .upload-btn {
+            display:none;
+        }
+        .available-files {
+            background-color: #FFF;
+        }
+    }
 }
 
 .margin-zero {

@@ -38,10 +38,10 @@
 </div-->
 
 <div class="container">
-    <div class="row">
+    <div class="row flex-container">
         {{#enableNewListingsWidget}}
         <div class="col-md-6">
-            <div class="box" data-step="2" data-intro="Displays all newly added listings." data-position="right" data-hint="Displays all newly added listings." data-hintPosition="top-left" data-position="bottom-right-aligned">
+            <div class="box flex-box" data-step="2" data-intro="Displays all newly added listings." data-position="right" data-hint="Displays all newly added listings." data-hintPosition="top-left" data-position="bottom-right-aligned">
                 <div class="box-header">
                     <span class="title" id="jsExclusiveListings"></span>
                 </div>
@@ -58,7 +58,7 @@
         </div>
         {{/enableNewListingsWidget}}
         <div class="col-md-6">
-            <div class="box" data-step="7" data-intro="Displays the most recent inquiries from different lead source." data-position="left" data-position="right" data-hint="Displays the most recent inquiries from different lead source." data-hintPosition="top-left" data-position="bottom-right-aligned">
+            <div class="box flex-box" data-step="7" data-intro="Displays the most recent inquiries from different lead source." data-position="left" data-position="right" data-hint="Displays the most recent inquiries from different lead source." data-hintPosition="top-left" data-position="bottom-right-aligned">
                 <div class="box-header">
                     <span class="title">Recent Inquiries</span>
 
@@ -72,7 +72,7 @@
                     {{/isMobile}}
 
                     {{^isMobile}}
-                    <div id="latestMessages" class="box-content scrollable" style="height: 300px; overflow-y: auto">
+                    <div id="latestMessages" class="box-content scrollable">
                         {{/isMobile}}
 
                         <div>
@@ -82,9 +82,9 @@
                 </div>
             </div>
         </div>
-    <div class="row">
+    <div class="row flex-container">
         <div class="col-md-6">
-            <div class="box">
+            <div class="box flex-box">
                 <div class="box-header">
                     <span class="title">Listing Alerts</span>
                     <ul class="box-toolbar">
@@ -119,7 +119,7 @@
         </div>
 		{{#enableRSVP}}
         <div class="col-md-6">
-            <div class="box"  data-step="3" data-intro="Displays all workshop events." data-position="left"  data-hint="" data-hintPosition="top-left" data-position="bottom-right-aligned">
+            <div class="box flex-box"  data-step="3" data-intro="Displays all workshop events." data-position="left"  data-hint="" data-hintPosition="top-left" data-position="bottom-right-aligned">
                 <div class="box-header">
                     <span class="title">Upcoming Events</span>  
 					<ul class="box-toolbar">

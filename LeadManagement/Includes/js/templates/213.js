@@ -1,3 +1,4 @@
+
 var template = {                   //Listing announcement
   "version": 1.2,                  //version 1.2
   "documenttype":"newsletter",
@@ -81,7 +82,7 @@ var template = {                   //Listing announcement
     switch (layout) {
         case "0":
             //          H  , W   , h  , w 
-            var size = [450, 700, 200, 230]; 
+            var size = [450, 750, 200, 246]; 
             var images = me.renderImage(size);
             var options = {
               IMAGE: {  height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
@@ -93,7 +94,7 @@ var template = {                   //Listing announcement
             me.renderSection(section, "#imagelayout1", options, "image");
         break;
         case "1":
-            var size = [450, 700, 200, 348]; 
+            var size = [450, 750, 200, 373]; 
             var images = me.renderImage(size);
             var options = {
               IMAGE: {  height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
@@ -104,7 +105,7 @@ var template = {                   //Listing announcement
             me.renderSection(section, "#imagelayout1", options, "image");
         break;
         case "2":
-            var size = [654, 700, '', '']; 
+            var size = [654, 750, '', '']; 
             var images = me.renderImage(size);
             var options = {
               IMAGE: { height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
@@ -113,7 +114,7 @@ var template = {                   //Listing announcement
             me.renderSection(section, "#imagelayout1", options, "image");
         break;
         case "3":
-            var size = [654, 348, 325, 348]; 
+            var size = [654, 373, 325, 373]; 
             var images = me.renderImage(size);
             var options = {
               IMAGE: {  height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
@@ -125,7 +126,7 @@ var template = {                   //Listing announcement
         break;
         case "4":
             //          H  , W   , h  , w 
-            var size = [654, 370, 214, 326]; 
+            var size = [654, 370, 214, 373]; 
             var images = me.renderImage(size);
             var options = {
               IMAGE: {  height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
@@ -138,7 +139,7 @@ var template = {                   //Listing announcement
         break;
         case "5":
             //          H  , W   , h  , w 
-            var size = ['', '', 325, 348]; 
+            var size = ['', '', 325, 374]; 
             var images = me.renderImage(size);
             var options = {
               left:  { images: [{height: size[2], width: size[3], url: images[0], urlO: me.cachedImages[0], padding: '0   2px 2px   0'},
@@ -345,11 +346,11 @@ var template = {                   //Listing announcement
            'Agent2': modifier(A2)
        }
      },
-  "html": '<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
+  "html": '<table class="main-table js-main-table" style="background-color:#FFF;table-layout:fixed;" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
     '<tr>'+
       '<td>'+
-        '<table bgcolor="#FFF" class="js-main-container" width="700" align="center" border="0" cellpadding="0" cellspacing="0">'+
-            '<tr class="js-theme-modifier" modifier-type="background" bgcolor="#002B5E">'+
+        '<table bgcolor="#FFF" class="js-main-container" width="750" align="center" border="0" cellpadding="0" cellspacing="0" style="background-color:#FFF;table-layout:fixed">'+
+            '<tr class="js-theme-modifier" modifier-type="background">'+
                 '<td valign="middle" style="padding: 20px 30px;">'+
                     '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
                         '<tr style="font-size:14px;">'+
@@ -446,8 +447,8 @@ var template = {                   //Listing announcement
 
             '<tr class="js-agent"></tr>'+
 
-            '<tr bgcolor="#002B5E" class="js-theme-modifier" modifier-type="background" style="color:#FFFFFF;">'+
-                '<td valign="top" style="padding: 20px 25px; font-size:10px; text-align:left; font-family: Verdana, Geneva, sans-serif;">This material is based upon information which we consider reliable, but ­because it is supplied by third parties, we cannot represent that it is accurate or complete, and it should not be relied upon as such. This offering is subject to errors, omissions and changes, including price or withdrawal without notice. ©MMXVI Sotheby’s ­International Realty Affiliates LLC. An Equal Housing Opportunity Company. Each Office is Independently Owned and Operated.</td>' +
+            '<tr bgcolor="#002B5E" class="js-theme-modifier" modifier-type="background">'+
+                '<td valign="top" style="padding: 20px 25px; font-size:10px; text-align:left; font-family: Verdana, Geneva, sans-serif;color:#FFFFFF;">This material is based upon information which we consider reliable, but ­because it is supplied by third parties, we cannot represent that it is accurate or complete, and it should not be relied upon as such. This offering is subject to errors, omissions and changes, including price or withdrawal without notice. ©MMXVI Sotheby’s ­International Realty Affiliates LLC. An Equal Housing Opportunity Company. Each Office is Independently Owned and Operated.</td>' +
             '</tr>'+
           '</table>'+
       '</td>'+ 

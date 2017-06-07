@@ -2,13 +2,12 @@
   <head>
     <meta charset="utf-8">
     <meta name=”x-apple-disable-message-reformatting”>
-    <title>111
-    </title>
+    <title>111</title>
     <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
   </head>
   <body style="padding:0; margin:0;">
     <div class="js-main">
-      <table style="padding:0; margin:0; min-height:100%;" align="center" bgcolor="#e3e3e3" border="0" cellpadding="0" cellspacing="0" width="100%">
+      <table style="padding:0; margin:0; min-height:100%;" align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
         <tr>
           <td align="center">
             <table align="center" width="600" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};background-color:#FFFFFF">
@@ -76,19 +75,19 @@
                                                         All five of these East Village Asian (or Asian-inspired) restaurants are Michelin recognized, so consider this a walk-through of some of the best Japanese and fusion delicacies in the city.
                                                       </td>
                                                     </tr>
-                                                    <tr>
+                                                     <tr>
                                                       <td width="100%" align="center" valign="top">
-                                                        <table width="200" align="center" cellpadding="0" cellspacing="0" border="0">
+                                                        <table width="200" align="center" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #766C6A;">
                                                           <tr>
-                                                            <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                            <td width="100%">&nbsp;
                                                             </td>
                                                           </tr>
                                                         </table>
                                                       </td>
                                                     </tr>
                                                     <tr>
-                                                      <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                       <a href="http://www.warburgrealty.com/nabes/the-michelin-starred-asian-eateries-of-the-east-village/" target="_blank" style="text-decoration:none;color:#766C6A"> READ MORE</a>
+                                                      <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                         <a href="http://www.warburgrealty.com/nabes/the-michelin-starred-asian-eateries-of-the-east-village/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                       </td>
                                                     </tr>
                                                   </table>
@@ -157,19 +156,19 @@
                                                             <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;font-family: {{{font}}};line-height:1.2;padding-bottom:10px;">In a section of the city known for cultivating experimental art forms, it’s clear that the East Village’s musical legacy is its most well-known and influential.  
                                                             </td>
                                                           </tr>
-                                                          <tr>
+                                                           <tr>
                                                             <td width="100%" align="center" valign="top">
-                                                              <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                                              <table width="200" align="center" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #766C6A;">
                                                                 <tr>
-                                                                  <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                                  <td width="100%">&nbsp;
                                                                   </td>
                                                                 </tr>
                                                               </table>
                                                             </td>
                                                           </tr>
                                                           <tr>
-                                                            <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                               <a href="http://www.warburgrealty.com/nabes/the-best-live-music-in-the-east-village/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                                            <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                               <a href="http://www.warburgrealty.com/nabes/the-best-live-music-in-the-east-village/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                             </td>
                                                           </tr>
                                                         </table>
@@ -229,19 +228,19 @@
                                                         For a neighborhood known for its cutting-edge fashion sense and boisterously colorful street art, the East Village is home to a surprising number of home décor shops that offer muted modern wares and elegantly curated collections.
                                                       </td>
                                                     </tr>
-                                                    <tr>
+                                                     <tr>
                                                       <td width="100%" align="center" valign="top">
-                                                        <table width="200" align="center" cellpadding="0" cellspacing="0" border="0">
+                                                        <table width="200" align="center" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #766C6A;">
                                                           <tr>
-                                                            <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                            <td width="100%">&nbsp;
                                                             </td>
                                                           </tr>
                                                         </table>
                                                       </td>
                                                     </tr>
                                                     <tr>
-                                                      <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                       <a href="http://www.warburgrealty.com/nabes/east-village-home-decor/" target="_blank" style="text-decoration:none;color:#766C6A"> READ MORE</a>
+                                                      <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                         <a href="http://www.warburgrealty.com/nabes/east-village-home-decor/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                       </td>
                                                     </tr>
                                                   </table>
@@ -288,19 +287,19 @@
                                                             <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;font-family: {{{font}}};line-height:1.2;padding-bottom:10px;">Comprised of only 26 park-facing properties, the buildings in the tiny East 10th Street Historic District embody the changing residential complexion of not only the East Village, but the entire city in the 19th century
                                                             </td>
                                                           </tr>
-                                                          <tr>
+                                                           <tr>
                                                             <td width="100%" align="center" valign="top">
-                                                              <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                                              <table width="200" align="center" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #766C6A;">
                                                                 <tr>
-                                                                  <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                                  <td width="100%">&nbsp;
                                                                   </td>
                                                                 </tr>
                                                               </table>
                                                             </td>
                                                           </tr>
                                                           <tr>
-                                                            <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                               <a href="http://www.warburgrealty.com/nabes/the-east-10th-street-historic-district/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                                            <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                               <a href="http://www.warburgrealty.com/nabes/the-east-10th-street-historic-district/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                             </td>
                                                           </tr>
                                                         </table>
@@ -381,19 +380,19 @@
                                                       <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-family: {{{font}}};font-size:17px;line-height:1.2;padding-bottom:10px;">The East Village is second only to the Theater District when it comes to live performance spaces in Manhattan. With theaters that cater to comedy, drama, and everything in between, these East Village venues provide a performing arts fix without the crowds and expense of Broadway
                                                       </td>
                                                     </tr>
-                                                    <tr>
+                                                     <tr>
                                                       <td width="100%" align="center" valign="top">
-                                                        <table width="200" align="center" cellpadding="0" cellspacing="0" border="0">
+                                                        <table width="200" align="center" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #766C6A;">
                                                           <tr>
-                                                            <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                            <td width="100%">&nbsp;
                                                             </td>
                                                           </tr>
                                                         </table>
                                                       </td>
                                                     </tr>
                                                     <tr>
-                                                      <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                       <a href="http://www.warburgrealty.com/nabes/the-east-villages-exciting-theater-scene/" target="_blank" style="text-decoration:none;color:#766C6A"> READ MORE</a>
+                                                      <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                          <a href="http://www.warburgrealty.com/nabes/the-east-villages-exciting-theater-scene/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                       </td>
                                                     </tr>
                                                   </table>
@@ -462,19 +461,19 @@
                                                             <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;font-family: {{{font}}};line-height:1.2;padding-bottom:10px;">Eclectic and edgy are words repeatedly used to describe East Village style and nightlife, and those descriptors work equally well when describing the neighborhood’s latest fitness obsessions.  
                                                             </td>
                                                           </tr>
-                                                          <tr>
+                                                           <tr>
                                                             <td width="100%" align="center" valign="top">
-                                                              <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                                              <table width="200" align="center" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #766C6A;">
                                                                 <tr>
-                                                                  <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                                  <td width="100%">&nbsp;
                                                                   </td>
                                                                 </tr>
                                                               </table>
                                                             </td>
                                                           </tr>
                                                           <tr>
-                                                            <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                               <a href="http://www.warburgrealty.com/nabes/east-village-fitness-frontiers/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                                            <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                               <a href="http://www.warburgrealty.com/nabes/east-village-fitness-frontiers/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                             </td>
                                                           </tr>
                                                         </table>
@@ -535,17 +534,17 @@
                                                     </tr>
                                                     <tr>
                                                       <td width="100%" align="center" valign="top">
-                                                        <table width="200" align="center" cellpadding="0" cellspacing="0" border="0">
+                                                        <table width="200" align="center" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #766C6A;">
                                                           <tr>
-                                                            <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                            <td width="100%">&nbsp;
                                                             </td>
                                                           </tr>
                                                         </table>
                                                       </td>
                                                     </tr>
                                                     <tr>
-                                                      <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                       <a href="http://www.warburgrealty.com/nabes/the-history-of-st-marks-place/" target="_blank" style="text-decoration:none;color:#766C6A"> READ MORE</a>
+                                                      <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                         <a href="http://www.warburgrealty.com/nabes/the-history-of-st-marks-place/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                       </td>
                                                     </tr>
                                                   </table>
@@ -592,19 +591,19 @@
                                                             <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;font-family: {{{font}}};line-height:1.2;padding-bottom:10px;">Warburg’s East Village Market Snapshot offers a quick snapshot of the active listing metrics as well as a review of the performance of the market.
                                                             </td>
                                                           </tr>
-                                                          <tr>
+                                                           <tr>
                                                             <td width="100%" align="center" valign="top">
-                                                              <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                                              <table width="200" align="center" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #766C6A;">
                                                                 <tr>
-                                                                  <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                                  <td width="100%">&nbsp;
                                                                   </td>
                                                                 </tr>
                                                               </table>
                                                             </td>
                                                           </tr>
                                                           <tr>
-                                                            <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                               <a href="http://www.warburgrealty.com/nabes/monthly-market-update-east-village/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                                            <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                              <a href="http://www.warburgrealty.com/nabes/monthly-market-update-east-village/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                             </td>
                                                           </tr>
                                                         </table>

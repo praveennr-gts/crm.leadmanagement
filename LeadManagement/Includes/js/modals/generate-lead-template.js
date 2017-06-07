@@ -2,6 +2,21 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
     var generateTemplate = {
         'access': config.enableTemplateStudio,
+        'button': {
+            'default': { 
+                'type': 'web',
+                'align': "center",
+                'backgroundColor': "#002C61",
+                'color': "#FFFFFF",
+                'font': '',
+                'href': "javascript:void(0)",
+                'padding': "10",
+                'target': "_blank",
+                'text': "Button",
+                'display': "inline-block"
+            },
+            'initial': ''
+        },
         'editTemplateCKEeditor': '',
         'AgentEmail': '',
         'templatesList': '',
@@ -57,9 +72,11 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 var body = (modal.find(".js-modal-content").attr('creation-method')==2) ? me.editTemplateCKEeditor.getData() : api.getViewCache("iframe").find(".js-main").html();
                 var leadContext = api.getViewCache("leadContext");
                 var data = $.extend({ "body": body, "idcontacts": leadContext.IdContact }, formData)
+                data.body = data.body.replace('../includes/images/agent-error.png', '{{AgentPhoto}}');
                 if (modal.find(".js-subject").val()==''){
                     modal.find(".js-subject").validationEngine("showPrompt","Subject is required!","load")
                 } else {
+
                     api.emailLeads($.extend({ "body": body}, data), function (result) {
                         if (result.Status) {
                             Growl.success({ title: "Success", text: "Email message sent"});
@@ -346,6 +363,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     templateStudio.getThemeFont([getObjectById(me.clientsFont, api.getViewCache("IdWebsite")).font], me.font) :
                     templateStudio.getThemeFont([getObjectById(me.themes, id).font, getObjectById(me.clientsFont, api.getViewCache("IdWebsite")).font], me.font);
 
+                me.button.default.font = me.font;
+
                 var iframe = modal.find('.js-themes-edit iframe').contents();
                 api.setViewCache("iframe", iframe);
 
@@ -503,6 +522,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     'font': me.font 
                 });
                 break;
+            case "button-new":
+                html = Mustache.render($(template).html(), me.button.default);                
+                break;
             default:
                 html = Mustache.render($(template).html(), {
                     'font': me.font
@@ -622,6 +644,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     case "divider": 
                         me.editDivider(el, add);
                     break;
+                    case "button":
+                        me.editButton(el, add);
+                        break;
                     case "custom": 
                         me.editCustom(el, add);
                     break;
@@ -1066,6 +1091,576 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         me.cancelSaveEvents('divider', iframe.find(".js-editable-section.active"), null, add);
     };
 
+    generateTemplate.editButton = function (mainEl, add) {
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents(),
+            button = $(mainEl.find('a')[0]),
+            options;
+
+        var fontFamilies = [
+            {'name': "Arial", 'selected': false},
+            {'name': "Comic Sans", 'selected': false},
+            {'name': "Courier New", 'selected': false},
+            {'name': "Georgia", 'selected': false},
+            {'name': "Helvetica", 'selected': false},
+            {'name': "Lucida", 'selected': false},
+            {'name': "Tahoma", 'selected': false},
+            {'name': "Times New Roman", 'selected': false},
+            {'name': "Trebuchet MS", 'selected': false},
+            {'name': "Verdana", 'selected': false}
+        ];
+
+        var font = (add) ? me.button.default.font.split(',')[0] : button.css("font-family").split(',')[0];
+        for (i=0; i<fontFamilies.length; i++){
+            if (fontFamilies[i].name.split(' ')[0] == font) {
+                fontFamilies[i].selected = true;
+            }
+        };
+
+        var buttonType = button.attr("type");
+        var link = [
+            { 'type': "web",      'name': "Web Address",    'selected': buttonType == 'web' },
+            { 'type': "email",    'name': "Email Address",  'selected': buttonType == 'email'},
+            { 'type': "calendar", 'name': "Calendar Event", 'selected': buttonType == 'calendar'},
+            { 'type': "file",     'name': "File",           'selected': buttonType == 'file'}
+        ];
+
+        if (add){
+            options = {
+                'link': link,
+                'backgroundColor': me.button.default.backgroundColor,
+                'color': me.button.default.color,
+                'text': me.button.default.text,
+                'padding': me.button.default.padding,
+                'target': me.button.default.target == "_blank",
+                'alignLeft': me.button.default.align == "left",
+                'alignCenter': me.button.default.align == "center",
+                'alignRight': me.button.default.align == "right",
+                'fitWidth': me.button.default.display == "inline-block",
+                'fullWidth': me.button.default.display == "block",
+                'fontFamilies': fontFamilies
+            }
+        } else {
+            options = {
+                'link': link,
+                'backgroundColor': me.rgb2hex(button.css("background-color")),
+                'color': me.rgb2hex(button.css("color")),
+                'linkValue': button.attr("href").replace("mailto:",""),
+                'text': button.text(),
+                'padding': parseInt(button.css("padding")),
+                'target': button.attr("target") == "_blank",
+                'alignLeft': button.parent().attr("align") == "left",
+                'alignCenter': button.parent().attr("align") == "center",
+                'alignRight': button.parent().attr("align") == "right",
+                'fitWidth': button.css("display") == "inline-block",
+                'fullWidth': button.css("display") == "block",
+                'fontFamilies': fontFamilies
+            };
+            me.button.initial = options;
+        };
+
+        modal.find(".js-edit-placeholder").append(Mustache.render($('#button-edit').html(), options));
+
+        if (buttonType == 'calendar' && !add) {
+            modal.find(".js-button-linkvalue").hide();
+            modal.find(".js-open-blank").hide();
+            modal.find(".js-calendar-form").parent().show();
+        };
+
+        if (buttonType == 'file' && !add) {
+            modal.find(".js-button-linkvalue").hide();
+            modal.find(".js-open-blank").hide();
+            modal.find(".js-calendar-form").parent().hide();
+            modal.find(".js-files").show();
+            me.buttonFileUpload(button);
+        };
+
+        modal.find(".js-button-text").on('input', function () {
+            button.text($(this).val());
+            button.attr("title", $(this).val());
+        });
+
+        modal.find(".js-button-link").on('change', function () {
+            modal.find(".js-link-type").text($(this).val());
+            var type = $(this).find(":selected").attr("type");
+            switch (type){
+                case "web":
+                    modal.find(".js-open-blank").show();
+                    modal.find(".js-button-linkvalue").val("").attr("placeholder", "http://www.crm.net");
+                    modal.find(".js-button-linkvalue").show();
+                    modal.find(".js-calendar-form").parent().hide();
+                    modal.find(".js-files").hide();
+                break
+                case "email":
+                    modal.find(".js-open-blank").show();
+                    modal.find(".js-button-linkvalue").val("").attr("placeholder", "johnsmith@crm.com");
+                    modal.find(".js-button-linkvalue").show();
+                    modal.find(".js-calendar-form").parent().hide();
+                    modal.find(".js-files").hide();
+                break;
+                case "calendar":
+                    modal.find(".js-button-linkvalue").hide();
+                    modal.find(".js-open-blank").hide();
+                    modal.find(".js-calendar-form").parent().show();
+                    modal.find(".js-files").hide();
+                    /*modal.find(".js-calendar-date").datetimepicker({
+                        format: "mm/dd/yyyy",
+                    });*/
+                    //modal.find(".js-calendar-date").val('2017-05-17');
+                    //$.fullCalendar.formatDate(new Date(), "yyyy-MM-dd");
+                break;
+                case "file":
+                    modal.find(".js-button-linkvalue").hide();
+                    modal.find(".js-open-blank").hide();
+                    modal.find(".js-calendar-form").parent().hide();
+                    modal.find(".js-files").show();
+                    me.buttonFileUpload(button);
+                break;
+            };
+            button.attr("type", type);
+        });
+
+        modal.find('.js-validate-calendar').on('click', function(){
+            var form = modal.find(".js-calendar-form");
+            for (i=0; i < form.find("input[required]").length; i++){
+                if ($(form.find("input[required]")[i]).val() == ""){
+                    Growl.error({ title: "Error", text: "Saving event failed." });
+                    break;
+                }; 
+                if (i == modal.find(".js-calendar-form input[required]").length - 1){
+                    var location = form.find("input[name='location']").val();
+                    location = (location != "") ? '&location=' + encodeURI(location) : '';
+                    var url = form.find("input[name='url']").val();
+                    if (url.indexOf('http') == -1){
+                        url = 'http://' + url;
+                    };
+                    url = (url != "") ? '&url=' + encodeURI(url) : '';
+                    var link = 'https://fileservice.crm.gabriels.net/iCalendar?start=' + 
+                    $.fullCalendar.formatDate(new Date(form.find("input[name='date']").val()), "yyyy-MM-dd") +
+                    '%20' + form.find("select[name='startTime']").val() + 
+                    '&end=' + $.fullCalendar.formatDate(new Date(form.find("input[name='date']").val()), "yyyy-MM-dd") + 
+                    '%20' + form.find("select[name='endTime']").val() + 
+                    '&title=' + encodeURI( form.find("input[name='title']").val()) +
+                    '&description=' + encodeURI(form.find("input[name='description']").val()) + 
+                    location + 
+                    url;
+                    jQuery.getJSON(link, function(data) {
+                        if (data.status){
+                            console.log(data.url);
+                            button.attr({
+                                "href": data.url,
+                                "target": "_blank"
+                            });
+                            Growl.success({ title: "Success", text: "Event was saved as link." });
+                        } else {
+                            Growl.error({ title: "Error", text: "Error saving event."});
+                        }
+                    })
+                }
+            } 
+        });
+
+        modal.find(".js-button-linkvalue").on('change', function () {
+            var string = $(this).val();
+            if (modal.find(".js-button-link").find(":selected").attr("type") == 'email'){
+                string = 'mailto:' + string;
+                button.attr('href', string);
+            } else {
+                if (string.indexOf('http') == -1){
+                    string = 'http://' + string;
+                }
+            };
+            button.attr('href', string);
+        });
+
+        modal.find(".js-button-target").on('click', function () {
+            if ($(this).is(':checked')){
+                button.attr('target', "_blank");
+            } else {
+                button.attr('target', "_self");
+            }
+        });
+
+        modal.find(".js-button-align").on('click', function(){
+            button.parent().attr("align", $(this).attr("value"));
+        });
+
+        modal.find(".js-button-width").on('click', function(){
+            button.css('display', $(this).attr("value"));
+        });
+
+        modal.find(".js-color-text").minicolors({
+            control: 'hue',
+            format: 'hex'
+        }).on('change', function () {
+            button.css("color", $(this).val());
+        });
+
+        modal.find(".js-color-background").minicolors({
+            control: 'hue',
+            format: 'hex'
+        }).on('change', function () {
+            button.css("background-color", $(this).val());
+        });
+
+        modal.find(".js-button-padding").on('input', function () {
+            button.css('padding', $(this).val());
+        });
+
+        modal.find(".js-button-font").on('change', function () {
+            button.css("font-family", $(this).val());
+        });
+
+        me.cancelSaveEvents('button', iframe.find(".js-editable-section.active"), null, add);
+    };
+
+    generateTemplate.buttonFileUpload = function(button){
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents();
+
+        api.setViewCache("selectedFile",{"IdParentFile":0});
+
+        //permission level is the same as  'start folder' folders id - depending on who logged in, that user will have access to 
+        // his own folder tree that starts from 'start folder'(agents or office or broker folder), and any node in it will have 
+        // level in parents array or will be a 'start folder' (as agents, office or broker) id.
+        var isAgentAccount = (api.getUserRecordType() == "Agent");
+        var isCorporateAccount = (api.getUserRecordType() == "Virtual");
+        var isOfficeAccount = (api.getUserRecordType() == "Broker");
+
+        var level = "0";
+
+        if (isOfficeAccount) {
+            level = "20";
+        } else if (isCorporateAccount) {
+            level = "10";
+        } else if (isAgentAccount) {
+            level = "30";
+        };
+
+        api.setViewCache("level", level); //setting it for custom menu logic
+        //api.setViewCache("selectedPathId", 0); // used to upload in particular path //GaneshKumar
+        var customMenu = function (node) {
+            var Now = function () {
+                var date = new Date();
+                var hours = date.getHours();
+                var ampm = "AM";
+                if (hours >= 12) {
+                    ampm = "PM";
+                    hours = hours - 12;
+                }
+                hours = ((hours < 10) ? "0" : "") + hours;
+
+                return ((date.getDate() < 10) ? "0" : "") + date.getDate() + "/" + (((date.getMonth() + 1) < 10) ? "0" : "") + (date.getMonth() + 1) + "/" + date.getFullYear() + " " + hours + ":" + ((date.getMinutes() < 10) ? "0" : "") + date.getMinutes() + ":" + ((date.getSeconds() < 10) ? "0" : "") + date.getSeconds() + " " + ampm;
+            };
+            var items = {
+                "create": {
+                    "label": "New Folder",
+                    "action": function (data) {
+                        var inst = $.jstree.reference(data.reference), obj = inst.get_node(data.reference);
+                        if (obj.type == "folder") {
+                            var testdata = { "id": "", "type": "folder", "IdFile": "", "FileName": "New Folder", "Url": "", "DateCreated": Now(), "FileType": "folder" };
+                            inst.create_node(obj, testdata, "last", function (new_node) {
+                                setTimeout(function () { inst.edit(new_node); }, 0);
+                            });
+                        }
+                    }
+                },
+                "cut": {
+                    "label": "Cut",
+                    "action": function (data) {
+                        var inst = $.jstree.reference(data.reference), obj = inst.get_node(data.reference);
+                        inst.cut(obj);
+                    }
+                },
+                "copy": {
+                    "label": "Copy",
+                    "action": function (data) {
+
+                        var inst = $.jstree.reference(data.reference), obj = inst.get_node(data.reference);
+                        //api.pasteFile() goes here
+                        inst.copy(obj);
+                    }
+                },
+                "paste": {
+                    "label": "Paste",
+                    "action": function (data) {
+
+                        var inst = $.jstree.reference(data.reference), obj = inst.get_node(data.reference);
+                        //api.pasteFile() goes here
+                        inst.paste(obj);
+                    }
+                },
+
+                "remove": {
+                    "label": "Remove",
+                    "action": function (data) {
+                        var inst = $.jstree.reference(data.reference), obj = inst.get_node(data.reference);
+                        api.deleteFile({ IdFile: obj.original.IdFile }, function (result) {
+                            UIManager.promptResult(result, "Delete File");
+
+                            if (result.Status) inst.delete_node(obj);
+                        });
+                    }
+                },
+                "rename": {
+                    "separator_before": false,
+                    "separator_after": false,
+                    "label": "Rename",
+                    "action": function (data) {
+                        var inst = $.jstree.reference(data.reference)
+                        inst.edit(node);                      
+                    }
+                
+                }
+            };
+
+
+            if (node.children.length != 0) {
+                delete items.remove;
+            }
+            if (node.type !== "folder") {
+                delete items.create;
+                delete items.paste;
+            }
+            var level = api.getViewCache("level");
+
+            /*
+            root cannot be modified
+           
+            */
+            console.log(node.parents);
+
+            if ($.inArray(level, node.parents) == -1 && node.id != level) {
+
+                delete items.create;
+                delete items.paste;
+                delete items.cut;
+                delete items.remove;
+                delete items.rename;
+            }
+
+
+            if (node.id == level || (node.id == "15" && level == "10")) {
+                items = { "create": items.create,
+                    "paste": items.paste,
+                    "rename":items.rename
+                };
+            }
+
+            var rootfolders = ["0", "10", "20", "30"];
+
+            var index = $.inArray(level, rootfolders);
+            rootfolders.splice(index, 1);
+            console.log(rootfolders);
+            if ($.inArray(node.id, rootfolders) > -1) {
+                items = {};
+            }
+
+            return items;
+        };
+
+        modal.find('.js-available-files').jstree({
+            "core": {
+                "animation": 0,
+                "check_callback": function (operation, node, parent, position, more) {
+                   
+                    if (operation === "move_node" || operation === "copy_node") {
+
+                        if (parent.type !== "folder") {
+                            return false;
+                            // prevent moving a file into non-folder element
+                        }
+                        if (node.id == "10" ||
+                        node.id == "20" ||
+                        node.id == "30") return false;
+                    }
+                    if (operation === "move_node") {
+                        if (!(parent.id == level || $.inArray(level, parent.parents) != -1)) return false;
+                        if ($.inArray(level, node.parents) == -1) return false;
+                    }
+
+                    if (operation === "copy_node") {
+                        if (!(parent.id == level || $.inArray(level, parent.parents) != -1)) return false;
+                    }
+                    if (operation === "move_node" || operation === "copy_node") {
+                        
+                        if (!more.dnd) {
+                            var params = { IdParentFile: parent.original.IdFile, IdFile: node.id, FileName: node.text };
+                            console.log(params);
+                            api.updateFile(params, function (result) {
+                                if (result.Status) {
+                                    node.original.parent = parent.id;
+                                }
+                                return result.Status;
+                            });
+                        }
+                    }
+
+                    return true; // allow everything else
+                },
+
+                "data": function (obj, cb) {
+                    api.getPublicFiles({ IdFileType: FileTypeEnum.DOCUMENT }, function (response) {
+                        if (response.Status) {
+                            //api.setViewCache("documents", result);
+                            var result = response.Data.files;
+                            var rootName = response.Data.root;
+                            //console.log(rootName);
+
+                            result = api.getViewCache("addon").addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName);
+
+                            var managerFolder = api.getViewCache("addon").getManagerFolder();
+                            if (managerFolder != null) {
+                                result.splice(2, 0, managerFolder);
+                            }
+
+                            cb.call(this, result);
+                        }
+                    });
+                },
+                "multiple": true //enable multi select
+            },
+            "contextmenu": { "items": customMenu },
+            "types": {
+                "image": { "icon": "icon-picture" },
+                "folder": { "icon": "icon-folder-close" },
+                "document": { "icon": "icon-file-alt" }
+            },
+            //                "sort": function (a, b) {
+            //                    return (this.get_node(a).IdFile > this.get_node(b).IdFile) ? 1 : -1;
+            //                },
+            //                "plugins": ["contextmenu", "dnd", "types", "wholerow", "sort"]
+            "plugins": ["contextmenu", "dnd", "types", "wholerow", "search",]
+        });
+
+        //related UI change on #fileDetail
+        modal.find('.js-available-files').on("changed.jstree", function (e, data) {
+            console.log("here");
+            if (data.selected.length == 0 || data.selected == "fileroot") {
+                //$("#fileDetail").html("");
+            } else {
+                var ele = {};
+                var selected = data.instance.get_node(data.selected[0]).original;
+                api.setViewCache("selectedFile",{"IdParentFile":(selected.type !== "folder") ? selected.parent : selected.IdFile}); 
+                modal.find('input[name="IdParentFile"]').val(api.getViewCache("selectedFile").IdParentFile);
+                ele.FileName = selected.FileName;
+                if (ele.Url !== "") {
+                    button.attr("href", selected.Url).attr("target","_blank");
+                };
+            }
+        }).on("rename_node.jstree", function (e, data) {
+            console.log(e);
+            console.log(data);
+           
+            if (data.text == "") {
+                return;
+            }
+
+            var IdParentFile = data.instance.get_node(data.node.parents[0]).original.IdFile;
+            console.log(data.node.original.IdFile);
+            if (data.node.original.IdFile=="") {
+                
+                api.createFolder({ IdFileType: FileTypeEnum.DOCUMENT, FileName: data.text, IdParentFile: IdParentFile }, function (response) {
+                    if (response.Status) {
+                        var result = response.Data.idFile;
+                        Growl.success({
+                            title: "New Folder",
+                            text: "Success Create New Folder"
+                        });
+                        data.node.original.IdFile = result;
+                        data.node.original.FileName = data.text;
+                        data.node.original.Url = "";
+                    } else {
+                        Growl.error({
+                            title: "New Folder",
+                            text: "Create new folder failed. Please retry."
+                        });
+                    }
+                });
+            }
+            else {
+
+                var params = { IdParentFile: IdParentFile, IdFile: data.node.id, FileName: data.text };
+                console.log(params);
+                api.updateFile(params, function (result) {
+                    if (result.Status) {
+                        data.node.original.FileName = data.text;
+                        var ele = {};
+                        ele.FileName = data.node.original.FileName;
+                        if (ele.Url !== "") ele.Url = data.node.original.Url;
+                        ele.DateCreated = data.node.original.DateCreated;
+                        var html = Mustache.render($("#file_detail").text(), ele);
+                        $("#fileDetail").html(html);
+                        Growl.success({
+                            title: "Rename " + (data.node.type == "folder" ? "Folder":"File"),
+                            text: "Success Rename " + (data.node.type == "folder" ? "Folder" : "File")
+                        });
+                    } else{
+                        Growl.error({
+                            title: "Rename " + data.node.type == "folder" ? "Folder" : "File",
+                            text: ("Rename " + data.node.type == "folder" ? "Folder" : "File") + " failed.Please retry."
+                        });
+                    }
+                    
+                });
+            }
+            
+        });
+
+        var fileManagerDefaults = {
+            IdFileType: 11,
+            fileTypes: null
+        };
+
+        api.getUtilityServiceContext({}, function (result) {
+            fileManagerContext = $.extend({}, fileManagerDefaults, result);
+            modal.find(".js-upload-file").attr("action", fileManagerContext.ServiceUrl + "/uploadpublicmulti");
+            modal.find('input[name="IdParentFile"]').val(api.getViewCache("selectedFile").IdParentFile);
+            modal.find('input[name="Token"]').val(fileManagerContext.Token);
+            modal.find('input[name="IdFileType"]').val(fileManagerContext.IdFileType);
+
+            modal.on("change", "input[type='file']", function (e) {
+                var typesPrompt = "The file type is not supported."
+                var isMac = (navigator.platform.toLowerCase().indexOf('mac') != -1);
+                $.each(e.target.files, function (key, value) {
+                    console.log(value);
+                   
+                    var extension = (/[.]/.exec(value.name)) ? /[^.]+$/.exec(value.name) : undefined;
+                    console.log(extension);
+                    if (extension) {
+                        isInvalidType = ($.inArray(extension[0], ['txt', 'jpeg', 'jpg', 'gif', 'png', 'bmp', 'pdf', 'doc', 'docx', 'xlsx', 'xls', 'csv', 'eps','psd','xml', 'msg','pptx', 'ppt','indd','vcf']) == -1);
+                    }                        
+
+                    if (isInvalidType) {
+                        modal.find(".error").html(typesPrompt).css('color','red').show();
+                        $("input[type = 'file']").val("");
+                        $.uniform.update();
+                        modal.find(".js-upload-btn").hide();
+                    } else {
+                        // modal.find(".error").hide();
+                        var appendMsg = ($("input:file")[0].files.length > 1) ? " Files selected." : " File selected."
+                        modal.find(".error").html($("input:file")[0].files.length + appendMsg).css('color','#337ca1').show();
+                        modal.find(".js-upload-btn").show();
+                        modal.find(".js-upload-btn").on('click', function(){
+                            modal.find(".js-upload-file")[0].submit();
+                            $.jstree.reference('.js-available-files').refresh();
+                        })
+                    }
+                });
+            });
+        });
+    };
+
+    generateTemplate.rgb2hex = function(rgb) {
+        rgb = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+        function hex(x) {
+            return ("0" + parseInt(x).toString(16)).slice(-2);
+        }
+        return "#" + hex(rgb[1]) + hex(rgb[2]) + hex(rgb[3]);
+    };
+
     generateTemplate.editCustom = function(mainEl, add){
         var me = this,
             options = { 
@@ -1283,21 +1878,11 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     case "text": 
                         el.html(html);
                     break;
-                    case "listing":
-                        el.html(htmlCopy);
-                    break;
                     case "image-text":
                         el.html(html);
                     break;
-                    case "agent":
+                    default:
                         el.html(htmlCopy);
-                    break;
-                    case "media":
-                        el.html(htmlCopy);
-                    break;
-                    case "divider":
-                        el.html(htmlCopy);
-                    break;
                 };
             }
             defuse();

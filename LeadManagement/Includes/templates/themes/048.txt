@@ -47,7 +47,7 @@
                                       <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
                                         <tr class="js-image-section">
                                           <td align="center" valign="top" width="100%">
-                                            <a href="http://www.warburgrealty.com/nabes/harlems-best-eateries-morning-noon-and-night/" target="_blank"style="text-decoration:none">
+                                            <a href="http://www.warburgrealty.com/nabes/harlems-best-eateries-morning-noon-and-night/" target="_blank" style="text-decoration:none">
                                               <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/481.jpg" width="500" /></a>
                                           </td>
                                         </tr>
@@ -66,23 +66,23 @@
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-family: {{{font}}};font-size:17px;line-height:1.2;padding-bottom:10px;">
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-family: {{{font}}};font-size:17px;line-height:1.2;padding-bottom:30px;">
                                                   For a fresh look at the Harlem dining scene, we’ve taken a day-long tour — from morning coffee to latenight bites — providing delectable destinations and recommendations along the way. Bon appétit!
                                                 </td>
                                               </tr>
                                               <tr>
                                                 <td width="100%" align="center" valign="top">
-                                                  <table width="200" align="center" cellpadding="0" cellspacing="0" border="0">
+                                                  <table width="200" align="center" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #766C6A;">
                                                     <tr>
-                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      <td width="100%">
                                                       </td>
                                                     </tr>
                                                   </table>
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                 <a href="http://www.warburgrealty.com/nabes/harlems-best-eateries-morning-noon-and-night/" target="_blank" style="text-decoration:none;color:#766C6A"> READ MORE</a>
+                                                <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                   <a href="http://www.warburgrealty.com/nabes/harlems-best-eateries-morning-noon-and-night/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                 </td>
                                               </tr>
                                             </table>
@@ -135,51 +135,51 @@
                             <td valign="top" width="100%" style="color:#7B716F;font-size:14px; padding-top:78px; padding-bottom:20px;line-height:18px;">
                               <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
                                 <tr>
-                                <td style="color:#7B716F;font-size:14px; line-height:18px;">
-                              <div class="js-editable-section editable-section" type="text">
-                                <table align="center" width="100%" border="0" cellpadding="0" cellspacing="0">
-                                  <tr class="js-text-section">
-                                    <td width="65%" align="center">
-                                      <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
-                                        <tr>
-                                          <td style="color:#7B716F;font-size:14px; line-height:18px;">
-                                        <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
-                                        <tr>
-                                          <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;font-family: {{{font}}};line-height:1.2;">
-                                            Five Fabulous Harlem Music Hotspots
-                                          </td>
-                                        </tr>
-                                        <tr>
-                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;font-family: {{{font}}};line-height:1.2;padding-bottom:10px;">
-                                            With a rich musical history, it’s no surprise that Harlem continues to be a center for live music to this day. Here are the top Harlem music venues to check out in the new year.  
-                                          </td>
-                                        </tr>
-                                        <tr>
-                                          <td width="100%" align="center" valign="top">
-                                            <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                  <td style="color:#7B716F;font-size:14px; line-height:18px;">
+                                    <div class="js-editable-section editable-section" type="text">
+                                      <table align="center" width="100%" border="0" cellpadding="0" cellspacing="0">
+                                        <tr class="js-text-section">
+                                          <td width="65%" align="center">
+                                            <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
                                               <tr>
-                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                <td style="color:#7B716F;font-size:14px; line-height:18px;">
+                                              <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+                                              <tr>
+                                                <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;font-family: {{{font}}};line-height:1.2;">
+                                                  Five Fabulous Harlem Music Hotspots
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;font-family: {{{font}}};line-height:1.2;padding-bottom:30px;">
+                                                  With a rich musical history, it’s no surprise that Harlem continues to be a center for live music to this day. Here are the top Harlem music venues to check out in the new year.  
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td width="100%" align="center" valign="top">
+                                                  <table align="center" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
+                                                    <tr>
+                                                      <td width="100%">
+                                                      </td>
+                                                    </tr>
+                                                  </table>
+                                                </td>
+                                              </tr>
+                                              <tr>
+                                                <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                   <a href="http://www.warburgrealty.com/nabes/five-fabulous-harlem-music-hotspots/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                 </td>
                                               </tr>
                                             </table>
                                           </td>
                                         </tr>
-                                        <tr>
-                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                             <a href="http://www.warburgrealty.com/nabes/five-fabulous-harlem-music-hotspots/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                      </table>
                                           </td>
                                         </tr>
                                       </table>
-                                    </td>
-                                  </tr>
-                                </table>
-                                    </td>
-                                  </tr>
-                                </table>
-                              </div>
-                            </td>
-                          </tr>
-                        </table>
+                                    </div>
+                                  </td>
+                                </tr>
+                              </table>
                             </td>
                           </tr>
                         </table>
@@ -222,24 +222,24 @@
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:30px;">
                                                   While 125th Street has been making headlines for the proliferation of large chain retailers opening up along the boulevard, Harlem — a mecca of street style — is also home to a number of coveted fashion boutiques for both men and women.
                                                 </td>
                                               </tr>
                                               <tr>
                                                 <td width="100%" align="center" valign="top">
-                                                  <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                                  <table align="center" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                                     <tr>
-                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      <td width="100%">
                                                       </td>
                                                     </tr>
                                                   </table>
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                  <a href="http://www.warburgrealty.com/nabes/the-best-harlem-boutiques/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
-                                                </td>
+                                                 <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                 <a href="http://www.warburgrealty.com/nabes/the-best-harlem-boutiques/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
+                                              </td>
                                               </tr>
                                             </table>
                                           </td>
@@ -282,24 +282,24 @@
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:30px;">
                                             New York real estate can be a notoriously tricky endeavor, and many efforts do, in fact, fail. But perhaps none more spectacularly than a development originally dubbed the King Model Houses, now known as Striver’s Row.
                                           </td>
                                         </tr>
                                         <tr>
                                           <td width="100%" align="center" valign="top">
-                                            <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                            <table align="center" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                               <tr>
-                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                <td width="100%">
                                                 </td>
                                               </tr>
                                             </table>
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                            <a href="http://www.warburgrealty.com/nabes/strivers-row-harlems-best-development-failure/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
-                                          </td>
+                                          <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                            <a href="http://www.warburgrealty.com/nabes/strivers-row-harlems-best-development-failure/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
+                                         </td>
                                         </tr>
                                       </table>
                                     </td>
@@ -379,23 +379,23 @@
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:30px;">
                                                   The Upper West Side is known for its museums, and with chilly weather ushering us indoors and the relaxed schedules of the holiday season upon us, now is the perfect time to pay a visit to these fine cultural institutions. Here’s a look at the best exhibits and activities on tap through the holidays and into the New Year.
                                                 </td>
                                               </tr>
                                               <tr>
                                                 <td width="100%" align="center" valign="top">
-                                                  <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                                  <table align="center" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                                     <tr>
-                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      <td width="100%">
                                                       </td>
                                                     </tr>
                                                   </table>
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                  <a href="http://www.warburgrealty.com/nabes/the-harlem-art-scene/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                                <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                   <a href="http://www.warburgrealty.com/nabes/the-harlem-art-scene/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                 </td>
                                               </tr>
                                             </table>
@@ -461,24 +461,24 @@
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:30px;">
                                             Harlem provides great running destinations for New York athletes. Here we’ve highlighted some great routes for long and short runs that will get your blood pumping while you take in the sites of Upper Manhattan, and beyond.
                                           </td>
                                         </tr>
                                         <tr>
                                           <td width="100%" align="center" valign="top">
-                                            <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                            <table align="center" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                               <tr>
-                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                <td width="100%">
                                                 </td>
                                               </tr>
                                             </table>
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                            <a href="http://www.warburgrealty.com/nabes/running-through-harlem/" target="_blank" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
-                                          </td>
+                                          <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                           <a href="http://www.warburgrealty.com/nabes/running-through-harlem/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
+                                        </td>
                                         </tr>
                                       </table>
                                     </td>
@@ -531,23 +531,23 @@
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:30px;">
                                                   Beginning in the early 1900s, oppressive Jim Crow Laws in the south and growing industrial employment opportunities in the north culminated in The Great Migration—the flight of millions of black men and women from southern states to northern cities.
                                                 </td>
                                               </tr>
                                               <tr>
                                                 <td width="100%" align="center" valign="top">
-                                                  <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                                  <table align="center" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                                     <tr>
-                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      <td width="100%">
                                                       </td>
                                                     </tr>
                                                   </table>
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                  <a href="http://www.warburgrealty.com/nabes/a-brief-history-of-harlem-the-harlem-renaissance-parts-i-and-ii/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                                <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                   <a href="http://www.warburgrealty.com/nabes/a-brief-history-of-harlem-the-harlem-renaissance-parts-i-and-ii/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                 </td>
                                               </tr>
                                             </table>
@@ -596,7 +596,7 @@
                                           <td width="90%" align="center" style="color:#7B716F;font-size:14px; padding-top:20px; padding-bottom:20px;line-height:18px">
                                             <table align="center" border="0" cellpadding="0" cellspacing="0">
                                               <tr>
-                                                <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;line-height:28px;font-family: {{{font}}};padding-bottom:10px;">
+                                                <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;line-height:28px;font-family: {{{font}}};padding-bottom:30px;">
                                                  Fourth Quarter Market Report by Frederick W. Peters, CEO
                                                 </td>
                                               </tr>
@@ -607,17 +607,17 @@
                                               </tr> -->
                                               <tr>
                                                 <td width="100%" align="center" valign="top">
-                                                  <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                                  <table align="center" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                                     <tr>
-                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      <td width="100%">
                                                       </td>
                                                     </tr>
                                                   </table>
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                  <a href="http://www.warburgrealty.com/marketreport/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                                <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                   <a href="http://www.warburgrealty.com/marketreport/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                 </td>
                                               </tr>
                                             </table>
@@ -658,23 +658,23 @@
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:30px;">
                                             Warburg’s Harlem Market Snapshot offers a quick snapshot of the active listing metrics as well as a review of the performance of the market. 
                                           </td>
                                         </tr>
                                         <tr>
                                           <td width="100%" align="center" valign="top">
-                                            <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                            <table align="center" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                               <tr>
-                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                <td width="100%">
                                                 </td>
                                               </tr>
                                             </table>
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                            <a href="http://www.warburgrealty.com/nabes/monthly-market-update-harlem/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                          <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                             <a href="http://www.warburgrealty.com/nabes/monthly-market-update-harlem/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                           </td>
                                         </tr>
                                       </table>

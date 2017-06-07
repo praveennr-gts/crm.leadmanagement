@@ -4,14 +4,12 @@
     var leaddetailview = {};
     var dealdetailview = {};
     var dashboardview = {};
+    var templatedetailview = {};
     var documentmanagerview = {};
     var projectmanagerview = {};
-    projectmanagerview.initWidgets = function () {
-        initWidgets($("#widgets"));
-    };
+    var thememanagerview = {};
 
-    documentmanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
-
+    var addDefaultFolders = function(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName){
         result.splice(0, 0, {
             "id": "0",
             "parent": "#",
@@ -53,9 +51,32 @@
             });
         }
         return result;
-
-
     };
+
+    projectmanagerview.initWidgets = function () {
+        initWidgets($("#widgets"));
+    };
+
+    documentmanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
+        return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
+    };
+
+    thememanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
+        return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
+    };
+
+    templatemanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
+        return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
+    };
+
+    leaddetailview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
+        return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
+    };
+
+    templatedetailview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
+        return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
+    };
+
     dashboardview.getRssFeedUrls = function () {
         var urls = [];
         urls.push({ "iconclass":"dark", "icon": "includes/icon/inman.png", url: "http://feeds.feedburner.com/inmannews" });
@@ -120,8 +141,10 @@
         listingdetailview: listingdetailview,
         leaddetailview: leaddetailview,
         dealdetailview: dealdetailview,
+        templatedetailview: templatedetailview,
         dashboardview: dashboardview,
         documentmanagerview: documentmanagerview,
-        projectmanagerview:projectmanagerview
+        projectmanagerview:projectmanagerview,
+        thememanagerview: thememanagerview
     };
 });

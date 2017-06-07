@@ -1,122 +1,129 @@
 define(["config", "api", "uimanager"], function (config, api, UIManager) {
-    var AddonManager = {};
+    var AddonManager = {},
 
-    var shared = { 398: 288, 561: 288, 395:288 };
+        shared = { 
+            398: 288, 
+            561: 288, 
+            395: 288 
+        },
 
-    var defaultAddon = {
-        documentmanagerview: {
+        addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
+            var is_SIR_CIRE_Affiliate = (api.getUserIdAccountGroup() == 170 || api.getUserIdAccountGroup() == 10);
+            console.log(api.getUserIdAccountGroup());
+            var getAllFolders = function (result) {
+                result.splice(0, 0, {
+                    "id": "0",
+                    "parent": "#",
+                    "text": rootName,
+                    "type": "folder",
+                    "IdFile": "0",
+                    "FileName": rootName,
+                    "Url": "",
+                    "DateCreated": "",
+                    "FileType": "folder",
+                    "state": { "opened": true }
+                },
+                             { "id": "10",
+                                 "parent": "0",
+                                 "text": "Company",
+                                 "type": "folder",
+                                 "IdFile": "10",
+                                 "FileName": "Company",
+                                 "Url": "",
+                                 "DateCreated": "",
+                                 "FileType": "folder",
+                                 "state": { "opened": isCorporateAccount }
+                             },
+                             { "id": "20",
+                                 "parent": "0",
+                                 "text": "Office",
+                                 "type": "folder",
+                                 "IdFile": "20",
+                                 "FileName": "Office",
+                                 "Url": "",
+                                 "DateCreated": "",
+                                 "FileType": "folder",
+                                 "state": { "opened": isOfficeAccount || isCorporateAccount }
+                             });
+
+                if (isAgentAccount) {
+                    result.splice(3, 0, { "id": "30",
+                        "parent": "0",
+                        "text": "My Storage",
+                        "type": "folder",
+                        "IdFile": "30",
+                        "FileName": "My Storage",
+                        "Url": "",
+                        "DateCreated": "",
+                        "FileType": "folder",
+                        "state": { "opened": true }
+                    });
+               
+                }
+                return result;
+            };
+            var getFoldersNoCompany = function(result){
+                result.splice(0, 0, {
+                    "id": "0",
+                    "parent": "#",
+                    "text": rootName,
+                    "type": "folder",
+                    "IdFile": "0",
+                    "FileName": rootName,
+                    "Url": "",
+                    "DateCreated": "",
+                    "FileType": "folder",
+                    "state": { "opened": true }
+                },  {
+                    "id": "20",
+                    "parent": "0",
+                    "text": "Office",
+                    "type": "folder",
+                    "IdFile": "20",
+                    "FileName": "Office",
+                    "Url": "",
+                    "DateCreated": "",
+                    "FileType": "folder",
+                    "state": { "opened": isOfficeAccount }
+                });
+
+                if (isAgentAccount) {
+                    result.splice(2, 0, {
+                        "id": "30",
+                        "parent": "0",
+                        "text": "My Storage",
+                        "type": "folder",
+                        "IdFile": "30",
+                        "FileName": "My Storage",
+                        "Url": "",
+                        "DateCreated": "",
+                        "FileType": "folder",
+                        "state": { "opened": true }
+                    });
+                }
+                return result;
+            };
+            if (is_SIR_CIRE_Affiliate || config.enableSingleAccount ) {
+                return getFoldersNoCompany(result);    
+            } else {
+                return getAllFolders(result);
+            
+            }
+        },
+
+        defaultAddon = {
+            documentmanagerview: {
                 getManagerFolder: function () {
                     return null;
                 },
                 addDefaultFolders: function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
-                    var is_SIR_CIRE_Affiliate = (api.getUserIdAccountGroup() == 170 || api.getUserIdAccountGroup() == 10);
-                    console.log(api.getUserIdAccountGroup());
-                    var getAllFolders = function (result) {
-                        result.splice(0, 0, {
-                            "id": "0",
-                            "parent": "#",
-                            "text": rootName,
-                            "type": "folder",
-                            "IdFile": "0",
-                            "FileName": rootName,
-                            "Url": "",
-                            "DateCreated": "",
-                            "FileType": "folder",
-                            "state": { "opened": true }
-                        },
-                                     { "id": "10",
-                                         "parent": "0",
-                                         "text": "Company",
-                                         "type": "folder",
-                                         "IdFile": "10",
-                                         "FileName": "Company",
-                                         "Url": "",
-                                         "DateCreated": "",
-                                         "FileType": "folder",
-                                         "state": { "opened": isCorporateAccount }
-                                     },
-                                     { "id": "20",
-                                         "parent": "0",
-                                         "text": "Office",
-                                         "type": "folder",
-                                         "IdFile": "20",
-                                         "FileName": "Office",
-                                         "Url": "",
-                                         "DateCreated": "",
-                                         "FileType": "folder",
-                                         "state": { "opened": isOfficeAccount || isCorporateAccount }
-                                     });
-
-                        if (isAgentAccount) {
-                            result.splice(3, 0, { "id": "30",
-                                "parent": "0",
-                                "text": "My Storage",
-                                "type": "folder",
-                                "IdFile": "30",
-                                "FileName": "My Storage",
-                                "Url": "",
-                                "DateCreated": "",
-                                "FileType": "folder",
-                                "state": { "opened": true }
-                            });
-                       
-                        }
-                        return result;
-                    };
-                    var getFoldersNoCompany = function(result){
-                        result.splice(0, 0, {
-                            "id": "0",
-                            "parent": "#",
-                            "text": rootName,
-                            "type": "folder",
-                            "IdFile": "0",
-                            "FileName": rootName,
-                            "Url": "",
-                            "DateCreated": "",
-                            "FileType": "folder",
-                            "state": { "opened": true }
-                        },  {
-                            "id": "20",
-                            "parent": "0",
-                            "text": "Office",
-                            "type": "folder",
-                            "IdFile": "20",
-                            "FileName": "Office",
-                            "Url": "",
-                            "DateCreated": "",
-                            "FileType": "folder",
-                            "state": { "opened": isOfficeAccount }
-                        });
-
-                        if (isAgentAccount) {
-                            result.splice(2, 0, {
-                                "id": "30",
-                                "parent": "0",
-                                "text": "My Storage",
-                                "type": "folder",
-                                "IdFile": "30",
-                                "FileName": "My Storage",
-                                "Url": "",
-                                "DateCreated": "",
-                                "FileType": "folder",
-                                "state": { "opened": true }
-                            });
-                        }
-                        return result;
-                    };
-                    if (is_SIR_CIRE_Affiliate || config.enableSingleAccount ) {
-                        return getFoldersNoCompany(result);    
-                    } else {
-                        return getAllFolders(result);
-                    
-                    }
+                    return (addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
                 }
             },
             dealdetailview: {
                 init: function () {
                 },
                 showSendTestimonialsButton: function () { return false;}
-
             },
             dealmanagerview: {
                 init: function () {
@@ -285,6 +292,12 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 },
                 getDripWorkflowTitle: function () {
                     return null;
+                },
+                getManagerFolder: function () {
+                    return null;
+                },
+                addDefaultFolders: function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
+                    return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
                 }
             },
             bhhscontactdetailview: {
@@ -302,11 +315,31 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 },
                 showAddTemplateButton: function (isAdminMode) {
                     return true;
+                },
+                getManagerFolder: function () {
+                    return null;
+                },
+                addDefaultFolders: function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
+                    return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
+                }
+            },
+            templatedetailview: {
+                getManagerFolder: function () {
+                    return null;
+                },
+                addDefaultFolders: function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
+                    return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
                 }
             },
             thememanagerview: {
                 setDefaultThemeGroup: function () {
                     $(".js-filter-group  a[data-statusdisplay='All']").parent().trigger("click.filterGroup");
+                },
+                getManagerFolder: function () {
+                    return null;
+                },
+                addDefaultFolders: function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
+                    return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
                 }
             },
             reportmanagerview: {
@@ -422,8 +455,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                     return createdBy == api.getIdAppUser() || (api.getUserType() == "Broker" && api.getPermissionGroup() == 1000);
                 }
             }
-        }
-     
+        };
 
     AddonManager.getAddon = function (view, options, callback) {
         var addon = defaultAddon[view];

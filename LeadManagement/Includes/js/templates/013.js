@@ -109,7 +109,7 @@ var template = {
       'lineHeight': 18
     },{
       'id': 4,
-      'text': (me.listingData.SeoURL == "" || me.listingData.SeoURL == undefined ) ? "www.goldengatesir.com" : me.listingData.SeoURL,
+      'text': (me.listingData.PropertyWebsiteURL == "" || me.listingData.PropertyWebsiteURL == undefined ) ? "www.goldengatesir.com" : me.listingData.PropertyWebsiteURL,
        'type': "single-row"
     }, {
       'id': 5,
@@ -316,13 +316,14 @@ var template = {
   },
   agentOptions: function(me, agent, image, imageWidth, imageHeight, id, containerWidth){
     modifier = function(agent){
+
       return (agent == false) ? false : {
         'id': id,
         'showingAgent': (agent.ShowingAgent == undefined) ? false : agent.ShowingAgent,
         'name' : agent.AgentName, 
         'phone': agent.AgentPhonePrimary.replace(/\+1/g,""), 
         'title': agent.AgentTitle, 
-        'email': agent.AgentEmail, 
+        'email': agent.AgentEmail,
         'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || image == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true),
         'width': containerWidth,
         'imageHeight': imageHeight,

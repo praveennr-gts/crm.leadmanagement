@@ -131,7 +131,7 @@
                             <i class="icon-chevron-left"></i>
                         </a>
                         <!--edit area-->
-                        <div class="panel panel-edit js-panel-edit aside">
+                        <div class="panel panel-edit edit-section js-panel-edit aside">
                             <div class="edit-section__main js-edit-placeholder"></div>
                             <div class="edit-section__footer">
                                 <a class="cancel js-cancel-edit edit-button">Cancel</a>
@@ -311,6 +311,16 @@
                                                 </div>
                                             </div>
                                             <div class="drag-add__text">Divider</div>
+                                        </li>
+                                        <li class="js-drag-add drag-add__container" draggable="true" type="button-new">
+                                            <div class="drag-add">
+                                                <div>
+                                                    <div class="fig-col fig-col-1">
+                                                        <div class="image"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="drag-add__text">Button</div>
                                         </li>
                                     </ul>
                                 </div>

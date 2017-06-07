@@ -3,7 +3,7 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
         el: "#mainContentView",
 
         initialize: function (options) {
-            console.log(config);
+            //console.log(config);
             api.getLeadStatus();
             var me = this;
             AddonManager.getAddon(options.view, options, function (addon) {
@@ -19,8 +19,8 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
                 this.renderMobile(options);
             }
             else {
-                console.log("leadtype");
-                console.log(api.getLeadType());
+               // console.log("leadtype");
+               // console.log(api.getLeadType());
                 this.renderBrowser(options);
                 
             }
@@ -49,7 +49,7 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
                 options = $.extend({}, config, options, { AdminMode: adminMode });
                 //
                 //options["test"] = true;
-                console.log(options);
+               // console.log(options);
                 $el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
                 showListingAlertWidget();
                 getRssFeed();
@@ -64,13 +64,13 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
 
                 $el.find(".title").first().append('<span style="font-size: 16px;vertical-align: middle;margin-top: 12px; cursor: pointer;"  class="introTrigger-btn icon icon-info-sign"></span>');
                
-                if(api.loadData("introJS") !=null){
+                /*if(api.loadData("introJS") !=null){
                     if(parseInt(api.loadData("introJS").split("^")[1]) == 1) {
                         introJs().start(); 
-                        console.log("Check value: "+ api.loadData("introJS").split("^")[0] + "^2");
+                        //console.log("Check value: "+ api.loadData("introJS").split("^")[0] + "^2");
                         api.saveData("introJS" , api.loadData("introJS").split("^")[0] + "^2");
                     }
-                }
+                }*/
                 $("body").on('click', '[data-toggle=crm-buttons]', function (e) {
                     var $btn = $(e.target);
                     var $btngroup = $(e.currentTarget);
@@ -241,11 +241,11 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
             var urls = api.getViewCache("addon").getRssFeedUrls();
             var feedCount = urls.length;
             
-            console.log(feedCount);
+           // console.log(feedCount);
             if (feedCount > 0) {
                 $.each(urls, function (i, url) {
                     
-                    console.log(feedCount);
+                   // console.log(feedCount);
                     api.getRssFeed(url, function (result) {
                         
                         if (result.Status) {
@@ -383,7 +383,7 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
             var idevent = $this.closest(".news.with-icons").data("id");
             if (idevent) {
                 api.markCalendarEventAsCompleted({ "idevent": idevent }, function (result) {
-                    console.log(result);
+                   // console.log(result);
                     if (result.Status) {
                         $this.removeClass("red").addClass("gray");
 
@@ -854,18 +854,24 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
         getNewListings: function () {
             var enableReplaceExclusiveWithAgentListings = api.getViewCache("addon").enableReplaceExclusiveWithAgentListings();
             
-            console.log(enableReplaceExclusiveWithAgentListings);
+           // console.log(enableReplaceExclusiveWithAgentListings);
             var listingsCallback = function (response, columns, columnDefs, addActionButton) {
                 if (response.Status) {
                     var result = response.Data.listings;
                     api.setViewCache("totalListingCount", response.Data.totalListingCount);
-                    console.log("total count" + api.getViewCache("totalListingCount"));
+                   // console.log("total count" + api.getViewCache("totalListingCount"));
                     result.sort(function (a, b) {
                         var x = a.DaysOnMarket;
                         var y = b.DaysOnMarket;
                         return (x <= y) ? -1 : 1;
                     });
                     initTable(result, columns, columnDefs, addActionButton);
+                };
+                if (api.getViewCache("addon").sameHeightExclusiveAnnouncementAndRecentInquiries!=undefined){
+                    api.getViewCache("addon").sameHeightExclusiveAnnouncementAndRecentInquiries();
+                    $(window).resize(function(){
+                        api.getViewCache("addon").sameHeightExclusiveAnnouncementAndRecentInquiries();
+                    });
                 }
             };           
             var initTable = function(result, column, columnDefs, addActionButton){
@@ -924,8 +930,15 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
                         }
 
                         $(nRow).find(".tip").tooltip("destroy").tooltip();
-                    }
+                    },
                 });
+                $("#newListings table").on('page.dt', function () {
+                    setTimeout(function(){
+                        if (api.getViewCache("addon").sameHeightExclusiveAnnouncementAndRecentInquiries!=undefined){
+                            api.getViewCache("addon").sameHeightExclusiveAnnouncementAndRecentInquiries()
+                        }
+                    }, 100);
+                })
             }
            
             var columns = [
@@ -1014,7 +1027,7 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
         navigateToDetail: function (e) {
             var id = $(e.currentTarget).data("id");
             var type = $(e.currentTarget).attr('class');
-            console.log(type);
+           // console.log(type);
             if (type) {
                 if (type.indexOf("-lead-") > 0) {
                     UIManager.navigateTo("leaddetail", { id: id });

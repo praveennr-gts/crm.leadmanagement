@@ -4,17 +4,16 @@
     var listingdetailview = {};
     var pocketlistingdetailview = {};
     var templatemanagerview = {};
+    var templatedetailview = {};
     var dashboardview = {};
     var calendarmanagerview = {};
     var pocketlistingmanagerview = {};
     var documentmanagerview = {};
+    var thememanagerview = {};
 
-   
-    listingdetailview.allowListingAgentCreatePropertyWebsite = function (adminOrListingAgent) {
-        return adminOrListingAgent;       
-       
-    };
-    documentmanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
+    //this was moved from documentmanagerview.addDefaultFolders because we want to use it globally (e.g Template Studio) request:XTR-144
+    var addDefaultFolders = function(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName){
+        var result = result;
         var idwebsite = api.getIdWebsite();
         rootName = "GoldenGateSIR Documents";
         //CLM-3128 - customizing office folder text for 288 and 398        
@@ -92,7 +91,7 @@
                 "FileType": "folder",
                 "state": { "opened": isOfficeAccount || isCorporateAccount }
             });
-        }
+        };
 
         if (isAgentAccount) {
             result.splice(3, 0, {
@@ -107,22 +106,47 @@
                 "FileType": "folder",
                 "state": { "opened": true }
             });
-        }
+        };
         return result;
-
-
     };
+
+    listingdetailview.allowListingAgentCreatePropertyWebsite = function (adminOrListingAgent) {
+        return adminOrListingAgent;       
+    };
+
+    documentmanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
+        return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
+    };
+
+    thememanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
+        return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
+    };
+
+    templatemanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
+        return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
+    };
+
+    leaddetailview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
+        return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
+    };
+
+    templatedetailview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
+        return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
+    };
+
     pocketlistingmanagerview.enableMarketingButton = function () {
         $(".btn-listing-marketing").hide();
     };
+
     dashboardview.init = function (callback) {
         initWidgets($("#widgets"), callback);
-
     };
+
     listingdetailview.showCreatePropertyWebsitePrompt = function (ele) {
         ele.show();
         ele.html('Clicking the "Create" button will incur a <span style="font-weight:900">$25 charge</span> for the use of this website for 6 months starting today');
-    },
+    };
+
     listingdetailview.customizePropertyWebsiteModal = function (modal) {
         modal.find(".icheck").iCheck('check');
         modal.find(".icheck").iCheck('update');
@@ -415,9 +439,11 @@
         leaddetailview: leaddetailview,
         pocketlistingdetailview: pocketlistingdetailview,
         templatemanagerview: templatemanagerview,
+        templatedetailview: templatedetailview,
         dashboardview: dashboardview,
         calendarmanagerview: calendarmanagerview,
         pocketlistingmanagerview: pocketlistingmanagerview,
-        documentmanagerview: documentmanagerview
+        documentmanagerview: documentmanagerview,
+        thememanagerview: thememanagerview
     };
 });

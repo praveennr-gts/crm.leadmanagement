@@ -6,6 +6,12 @@
     dashboardview.enableReplaceExclusiveWithAgentListings = function () {
         return true;
     };
+    dashboardview.sameHeightExclusiveAnnouncementAndRecentInquiries = function () {
+        $("#latestMessages").css({
+            'height': $("#DataTables_Table_2_wrapper").height(),
+            'overflow-y': 'auto'
+        });
+    };
     thememanagerview.setDefaultThemeGroup = function (page) {
         if (page == "company")
             $(".js-filter-group  a[data-statusdisplay='Culturally Inclined']").parent().trigger("click.filterGroup");

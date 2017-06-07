@@ -922,4 +922,240 @@
             {{/element}}
         </li>
     </script>
+
+    <!--button-->
+    <script type="text/mustache-template" id="button-edit" class="js-template-section">
+        <div class="button-section edit__section-container">
+            <div class="edit__section--title">Button Section</div>
+
+            <div class="edit__section-subtitle">Text</div>
+            <input type="text" class="js-button-text" value="{{text}}"/>
+
+            <div class="edit__section-subtitle">Link:</div>
+            <select class="js-button-link">
+                {{#link}}<option type="{{type}}" {{#selected}}selected="selected"{{/selected}}>{{name}}</option>{{/link}}
+            </select>
+            <input type="text" class="js-button-linkvalue" value="{{linkValue}}" placeholder="http://www.crm.net"/>     
+
+            <div class="js-open-blank">
+                <input class="js-button-target" type="checkbox" {{#target}}checked{{/target}}><label>Open in new window</label>
+            </div>
+            <div class="calendar-form">
+                <form class="js-calendar-form">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Title:</label>
+                                <input type="text" class="validate[required]" placeholder="Title" name="title" required/>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Date:</label>
+                                <input repeat="false" type="text" class="validate[required] js-calendar-date" placeholder="mm/dd/yyyy" name="date" />
+                            </div>
+                        </div>
+                    </div> 
+                    <div class="row">
+                        <div class="col-lg-6">
+                           <div class="form-group ev-time">
+                               <label>From:</label>
+                               <select name="startTime" class="uniform time" id="Start">
+                                   <option value="00:00">12:00am</option>
+                                   <option value="00:30">12:30am</option>
+                                   <option value="01:00">1:00am</option>
+                                   <option value="01:30">1:30am</option>
+                                   <option value="02:00">2:00am</option>
+                                   <option value="02:30">2:30am</option>
+                                   <option value="03:00">3:00am</option>
+                                   <option value="03:30">3:30am</option>
+                                   <option value="04:00">4:00am</option>
+                                   <option value="04:30">4:30am</option>
+                                   <option value="05:00">5:00am</option>
+                                   <option value="05:30">5:30am</option>
+                                   <option value="06:00">6:00am</option>
+                                   <option value="06:30">6:30am</option>
+                                   <option value="07:00">7:00am</option>
+                                   <option value="07:30">7:30am</option>
+                                   <option value="08:00">8:00am</option>
+                                   <option value="08:30">8:30am</option>
+                                   <option value="09:00">9:00am</option>
+                                   <option value="09:30">9:30am</option>
+                                   <option value="10:00">10:00am</option>
+                                   <option value="10:30">10:30am</option>
+                                   <option value="11:00">11:00am</option>
+                                   <option value="11:30">11:30am</option>
+                                   <option value="12:00">12:00pm</option>
+                                   <option value="12:30">12:30pm</option>
+                                   <option value="13:00">1:00pm</option>
+                                   <option value="13:30">1:30pm</option>
+                                   <option value="14:00">2:00pm</option>
+                                   <option value="14:30">2:30pm</option>
+                                   <option value="15:00">3:00pm</option>
+                                   <option value="15:30">3:30pm</option>
+                                   <option value="16:00">4:00pm</option>
+                                   <option value="16:30">4:30pm</option>
+                                   <option value="17:00">5:00pm</option>
+                                   <option value="17:30">5:30pm</option>
+                                   <option value="18:00">6:00pm</option>
+                                   <option value="18:30">6:30pm</option>
+                                   <option value="19:00">7:00pm</option>
+                                   <option value="19:30">7:30pm</option>
+                                   <option value="20:00">8:00pm</option>
+                                   <option value="20:30">8:30pm</option>
+                                   <option value="21:00">9:00pm</option>
+                                   <option value="21:30">9:30pm</option>
+                                   <option value="22:00">10:00pm</option>
+                                   <option value="22:30">10:30pm</option>
+                                   <option value="23:00">11:00pm</option>
+                                   <option value="23:30">11:30pm</option>
+                               </select>
+                           </div>         
+                        </div>
+                        <div class="col-lg-6">
+                           <div class="form-group ev-time">
+                               <label>To:</label>
+                               <select name="endTime" class="uniform time" id="End">
+                                   <option value="00:00">12:00am</option>
+                                   <option value="00:30">12:30am</option>
+                                   <option value="01:00">1:00am</option>
+                                   <option value="01:30">1:30am</option>
+                                   <option value="02:00">2:00am</option>
+                                   <option value="02:30">2:30am</option>
+                                   <option value="03:00">3:00am</option>
+                                   <option value="03:30">3:30am</option>
+                                   <option value="04:00">4:00am</option>
+                                   <option value="04:30">4:30am</option>
+                                   <option value="05:00">5:00am</option>
+                                   <option value="05:30">5:30am</option>
+                                   <option value="06:00">6:00am</option>
+                                   <option value="06:30">6:30am</option>
+                                   <option value="07:00">7:00am</option>
+                                   <option value="07:30">7:30am</option>
+                                   <option value="08:00">8:00am</option>
+                                   <option value="08:30">8:30am</option>
+                                   <option value="09:00">9:00am</option>
+                                   <option value="09:30">9:30am</option>
+                                   <option value="10:00">10:00am</option>
+                                   <option value="10:30">10:30am</option>
+                                   <option value="11:00">11:00am</option>
+                                   <option value="11:30">11:30am</option>
+                                   <option value="12:00">12:00pm</option>
+                                   <option value="12:30">12:30pm</option>
+                                   <option value="13:00">1:00pm</option>
+                                   <option value="13:30">1:30pm</option>
+                                   <option value="14:00">2:00pm</option>
+                                   <option value="14:30">2:30pm</option>
+                                   <option value="15:00">3:00pm</option>
+                                   <option value="15:30">3:30pm</option>
+                                   <option value="16:00">4:00pm</option>
+                                   <option value="16:30">4:30pm</option>
+                                   <option value="17:00">5:00pm</option>
+                                   <option value="17:30">5:30pm</option>
+                                   <option value="18:00">6:00pm</option>
+                                   <option value="18:30">6:30pm</option>
+                                   <option value="19:00">7:00pm</option>
+                                   <option value="19:30">7:30pm</option>
+                                   <option value="20:00">8:00pm</option>
+                                   <option value="20:30">8:30pm</option>
+                                   <option value="21:00">9:00pm</option>
+                                   <option value="21:30">9:30pm</option>
+                                   <option value="22:00">10:00pm</option>
+                                   <option value="22:30">10:30pm</option>
+                                   <option value="23:00">11:00pm</option>
+                                   <option value="23:30">11:30pm</option>
+                               </select>
+                           </div>         
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Description:</label>
+                                <input type="text" placeholder="Description" name="description" required/>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Location (optional):</label>
+                                <input type="text" placeholder="Location" name="location"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label>Url (optional):</label>
+                                <input type="text" placeholder="Url" name="url"/>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <button class="btn btn-gray js-validate-calendar" type="button">Save event</button>
+            </div>
+
+            <div class="files js-files">
+                <label>Upload file:</label>
+                <iframe name="upload_target" src="about:blank" style="display:none; height:0px; width:0px; "></iframe>
+                <form class="upload-file js-upload-file form-horizontal fill-up separate-sections" method="post" target="upload_target" enctype="multipart/form-data" >
+                    <input type="file" multiple="" name="uploadedFile" class="uniform uploader" />
+                    <span class="error" style="color:red;" />
+                    <input type="hidden" name="selectedFiles" />
+                    <ul class="list-group selectedFiles"></ul>
+                    <input type="hidden" name="Token"/>
+                    <input type="hidden" name="IdFileType" />
+                    <input type="hidden" name="IdParentFile" value="0"/>   
+                    <input type="hidden" name="uploadtype" value="document"/>
+                </form>
+                <div><button class="btn btn-blue upload-btn js-upload-btn">Upload file</button></div>
+                <label>Select file:</label>
+                <div class="available-files js-available-files"></div>
+            </div>
+
+            <div class="edit__section-subtitle">Align</div>
+            <input {{#alignLeft}}checked{{/alignLeft}} type="radio" name="align" value="left" class="icheck js-button-align"/>
+            <label>Left</label>
+            <input {{#alignCenter}}checked{{/alignCenter}} type="radio" name="align" value="center" class="icheck js-button-align"/>
+            <label>Center</label>
+            <input {{#alignRight}}checked{{/alignRight}} type="radio" name="align" value="right" class="icheck js-button-align"/>
+            <label>Right</label>
+
+            <div class="edit__section-subtitle">Width</div> 
+            <input {{#fitWidth}}checked{{/fitWidth}} type="radio" name="width" value="inline-block" class="icheck js-button-width"/>
+            <label>Fit to width</label>
+            <input {{#fullWidth}}checked{{/fullWidth}} type="radio" name="width" value="block" class="icheck js-button-width"/>
+            <label>Full Width</label>
+
+            <div class="edit__section-subtitle">Text Color</div>
+            <input type="text" class="js-color-text color-picker" value="{{color}}"/>
+
+            <div class="edit__section-subtitle">Background Color</div>
+            <input type="text" class="js-color-background color-picker" value="{{backgroundColor}}"/>
+
+            <div class="edit__section-subtitle">Padding (px)</div>
+            <input type="text" class="js-button-padding" value="{{padding}}"/>
+
+            <div class="edit__section-subtitle">Font</div>
+            <select class="js-button-font">
+                {{#fontFamilies}}<option {{#selected}}selected="selected"{{/selected}} style="font-family:'{{name}}'">{{name}}</option>{{/fontFamilies}}
+            </select>
+        </div>
+    </script>
+
+    <script type="text/mustache-template" id="button-new" class="js-template-section">
+        <tr class="js-drop-item js-new-dropped" draggable="true">
+            <td style="padding: 30px;">
+                <div class="js-editable-section editable-section" type="button">
+                    <table width="540" cellspacing="0" cellpadding="0" border="0">
+                        <tr>
+                            <td align="{{align}}">
+                                <!--href="mailto:"-->
+                                <a href={{href}} title="{{text}}" target="{{target}}" type="{{type}}" style="color:{{color}}; background-color:{{backgroundColor}}; display:{{display}}; font-family:{{font}}; padding: {{padding}}px; font-size: 14px; -webkit-border-radius: 5px; -moz-border-radius: 5px; border-radius: 5px; border: 0; text-decoration: none;">{{text}}</a>
+                            </td>
+                        </tr>
+                    </table> 
+                </div>
+            </td>
+        </tr>
+    </script>
 <%={{ }}=%>

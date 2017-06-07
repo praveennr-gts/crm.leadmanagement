@@ -66,23 +66,23 @@
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-family: {{{font}}};font-size:17px;line-height:1.2;padding-bottom:10px;">
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-family: {{{font}}};font-size:17px;line-height:1.2;padding-bottom:30px;">
                                                  Whether you’re a devotee of Meatless Mondays, consider yourself an ovo-lacto vegetarian, or adhere to strict veganism, the SoHo area offers a delightful array of veggie-forward restaurants to suit your needs. Here’s a peek at what you can find on their menus right now.
                                                 </td>
                                               </tr>
                                               <tr>
                                                 <td width="100%" align="center" valign="top">
-                                                  <table align="center" width="200" border="0" cellpadding="0" cellspacing="0">
+                                                  <table align="center" width="200" border="0" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                                     <tr>
-                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      <td width="100%">
                                                       </td>
                                                     </tr>
                                                   </table>
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                 <a href="http://www.warburgrealty.com/nabes/viva-vegetarian/" target="_blank" style="text-decoration:none;color:#766C6A"> READ MORE</a>
+                                                <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                   <a href="http://www.warburgrealty.com/nabes/viva-vegetarian/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                 </td>
                                               </tr>
                                             </table>
@@ -151,23 +151,23 @@
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;font-family: {{{font}}};line-height:1.2;padding-bottom:10px;">
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;font-family: {{{font}}};line-height:1.2;padding-bottom:30px;">
                                              Live music venues both large and small dot the SoHo area, offering up a myriad of musical styles and nurturing the next generation of I-heard-them-back-when talent. If you like intimate stages in historic buildings, head directly to SoHo and soak up the scene.
                                           </td>
                                         </tr>
                                         <tr>
                                           <td width="100%" align="center" valign="top">
-                                            <table border="0" width="200" cellpadding="0" cellspacing="0">
+                                            <table border="0" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                               <tr>
-                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                <td width="100%">
                                                 </td>
                                               </tr>
                                             </table>
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                             <a href="http://www.warburgrealty.com/nabes/the-eclectic-soho-music-scene/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                          <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                             <a href="http://www.warburgrealty.com/nabes/the-eclectic-soho-music-scene/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                           </td>
                                         </tr>
                                       </table>
@@ -223,23 +223,23 @@
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:30px;">
                                                   Although the crowded Broadway retail corridor has earned SoHo a “Manhattan’s Shopping Mall” reputation, there are still myriad charming and unique boutique stores to be found in this picturesque neighborhood — some homegrown, others with a heavy international influence. Here are a few of our favorites right now.
                                                 </td>
                                               </tr>
                                               <tr>
                                                 <td width="100%" align="center" valign="top">
-                                                  <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                                  <table align="center" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                                     <tr>
-                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      <td width="100%">
                                                       </td>
                                                     </tr>
                                                   </table>
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                  <a href="http://www.warburgrealty.com/nabes/soho-shopping/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                                <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                  <a href="http://www.warburgrealty.com/nabes/soho-shopping/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                 </td>
                                               </tr>
                                             </table>
@@ -276,33 +276,33 @@
                                       <table align="center" cellpadding="0" cellspacing="0" width="100%">
                                        <tr>
                                          <td valign="top" width="100%" style="color:#7B716F;font-size:14px; line-height:18px;">
-                                      <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
-                                        <tr>
-                                          <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;line-height:27px;font-family: {{{font}}};line-height:1.2;">
-                                            SoHo’s Cast-Iron Architecture
-                                          </td>
-                                        </tr>
-                                        <tr>
-                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
-                                            The SoHo Cast-Iron Historic District and Extension are home to the largest collection of full and partial cast-iron buildings in the world. This revolutionary building method changed the face of New York City in the 1800s and created some of the most beautiful structures in Lower Manhattan.
-                                          </td>
-                                        </tr>
-                                        <tr>
-                                          <td width="100%" align="center" valign="top">
-                                            <table align="center" width="200" cellpadding="0" cellspacing="0">
-                                              <tr>
-                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
-                                                </td>
-                                              </tr>
-                                            </table>
-                                          </td>
-                                        </tr>
-                                        <tr>
-                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                            <a href="http://www.warburgrealty.com/nabes/sohos-cast-iron-architecture/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
-                                          </td>
-                                        </tr>
-                                      </table>
+                                        <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+                                          <tr>
+                                            <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;line-height:27px;font-family: {{{font}}};line-height:1.2;">
+                                              SoHo’s Cast-Iron Architecture
+                                            </td>
+                                          </tr>
+                                          <tr>
+                                            <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:30px;">
+                                              The SoHo Cast-Iron Historic District and Extension are home to the largest collection of full and partial cast-iron buildings in the world. This revolutionary building method changed the face of New York City in the 1800s and created some of the most beautiful structures in Lower Manhattan.
+                                            </td>
+                                          </tr>
+                                          <tr>
+                                            <td width="100%" align="center" valign="top">
+                                              <table align="center" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
+                                                <tr>
+                                                  <td width="100%">
+                                                  </td>
+                                                </tr>
+                                              </table>
+                                            </td>
+                                          </tr>
+                                          <tr>
+                                            <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                               <a href="http://www.warburgrealty.com/nabes/sohos-cast-iron-architecture/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
+                                            </td>
+                                          </tr>
+                                        </table>
                                     </td>
                                   </tr>
                                 </table>
@@ -380,23 +380,23 @@
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:30px;">
                                                   As a neighborhood resurrected by artists in the 1960s, SoHo maintains an array of delightful art spaces. The popular event includes approximately 20 art galleries open to the public and to ticketholders who will enjoy special perks along the way.
                                                 </td>
                                               </tr>
                                               <tr>
                                                 <td width="100%" align="center" valign="top">
-                                                  <table align="center" width="200" border="0" cellpadding="0" cellspacing="0">
+                                                  <table align="center" width="200" border="0" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                                     <tr>
-                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      <td width="100%">
                                                       </td>
                                                     </tr>
                                                   </table>
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                  <a href="http://www.warburgrealty.com/nabes/art-strut-2017/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                                <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                   <a href="http://www.warburgrealty.com/nabes/art-strut-2017/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                 </td>
                                               </tr>
                                             </table>
@@ -462,23 +462,23 @@
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:30px;">
                                              If it’s time to take your yoga practice to the next level, teacher training may be calling your name. Just what does it take to become a yoga teacher and where in the yoga-centric neighborhood of SoHo can you begin? It’s time to get schooled.
                                           </td>
                                         </tr>
                                         <tr>
                                           <td width="100%" align="center" valign="top">
-                                            <table align="center" width="200" border="0" cellpadding="0" cellspacing="0">
+                                            <table align="center" width="200" border="0" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                               <tr>
-                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                <td width="100%">
                                                 </td>
                                               </tr>
                                             </table>
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                            <a href="http://www.warburgrealty.com/nabes/from-student-to-teacher/" target="_blank" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                          <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                            <a href="http://www.warburgrealty.com/nabes/from-student-to-teacher/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                           </td>
                                         </tr>
                                       </table>
@@ -532,23 +532,23 @@
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:30px;">
                                                    The storied neighborhood now known as SoHo has had many incarnations in the last four centuries. From free Black settlement to early retail hub, from red light district to textile center, from “Hell’s Hundred Acres” to artists’ enclave — let’s take a brief look at the history of SoHo.
                                                 </td>
                                               </tr>
                                               <tr>
                                                 <td width="100%" align="center" valign="top">
-                                                  <table align="center" width="200" border="0" cellpadding="0" cellspacing="0">
+                                                  <table align="center" width="200" border="0" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                                     <tr>
-                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      <td width="100%">
                                                       </td>
                                                     </tr>
                                                   </table>
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                  <a href="http://www.warburgrealty.com/nabes/a-brief-history-of-soho/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                                <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                   <a href="http://www.warburgrealty.com/nabes/a-brief-history-of-soho/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                 </td>
                                               </tr>
                                             </table>
@@ -582,36 +582,36 @@
                                       <table align="center" cellpadding="0" cellspacing="0" width="100%">
                                        <tr>
                                          <td valign="top" width="100%" style="color:#7B716F;font-size:14px; line-height:18px;">
-                                      <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
-                                        <tr>
-                                          <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;font-family: {{{font}}};">
-                                             SoHo Market Snapshot
-                                          </td>
-                                        </tr>
-                                        <tr>
-                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
-                                            Warburg’s SoHo Market Snapshot offers a quick snapshot of the active listing metrics as well as a review of the performance of the market.
-                                          </td>
-                                        </tr>
-                                        <tr>
-                                          <td width="100%" align="center" valign="top">
-                                            <table align="center" width="200" cellpadding="0" cellspacing="0" border="0">
-                                              <tr>
-                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
-                                                </td>
-                                              </tr>
-                                            </table>
-                                          </td>
-                                        </tr>
-                                        <tr>
-                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                            <a href="http://www.warburgrealty.com/nabes/soho-market-snapshot/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
-                                          </td>
-                                        </tr>
-                                      </table>
-                                    </td>
-                                  </tr>
-                                </table>
+                                          <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                            <tr>
+                                              <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;font-family: {{{font}}};">
+                                                 SoHo Market Snapshot
+                                              </td>
+                                            </tr>
+                                            <tr>
+                                              <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:30px;">
+                                                Warburg’s SoHo Market Snapshot offers a quick snapshot of the active listing metrics as well as a review of the performance of the market.
+                                              </td>
+                                            </tr>
+                                            <tr>
+                                              <td width="100%" align="center" valign="top">
+                                                <table align="center" width="200" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #766C6A;">
+                                                  <tr>
+                                                    <td width="100%">
+                                                    </td>
+                                                  </tr>
+                                                </table>
+                                              </td>
+                                            </tr>
+                                            <tr>
+                                              <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                 <a href="http://www.warburgrealty.com/nabes/soho-market-snapshot/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
+                                              </td>
+                                            </tr>
+                                          </table>
+                                        </td>
+                                      </tr>
+                                     </table>
                                     </td>
                                   </tr>
                                 </table>

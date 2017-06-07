@@ -66,18 +66,18 @@
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td width="100%" align="center" valign="top" style="padding-top:10px;">
-                                                  <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                                <td width="100%" align="center" valign="top" style="padding-top:30px;">
+                                                  <table align="center" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                                     <tr>
-                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      <td width="100%">
                                                       </td>
                                                     </tr>
                                                   </table>
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                  READ MORE
+                                                <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                   <a href="http://www.warburgrealty.com/nabes/the-michelin-starred-restaurants-of-the-upper-east-side/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                 </td>
                                               </tr>
                                             </table>
@@ -96,6 +96,7 @@
                   </table>
                 </td>
               </tr>
+
               <tr>
                 <td colspan="2" valign="top">
                   <table cellpadding="0" cellspacing="0">
@@ -148,19 +149,19 @@
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td width="100%" align="center" valign="top" style="padding-top:10px;">
-                                            <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                          <td width="100%" align="center" valign="top" style="padding-top:30px;">
+                                            <table align="center" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                               <tr>
-                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                <td width="100%">
                                                 </td>
                                               </tr>
                                             </table>
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                            READ MORE
-                                          </td>
+                                          <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                           <a href="http://www.warburgrealty.com/nabes/upper-east-side-art-scene-fallwinter-2016/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
+                                        </td>
                                         </tr>
                                       </table>
                                     </td>
@@ -178,6 +179,7 @@
                   </table>
                 </td>
               </tr>
+
               <tr class="js-drop-item" draggable="true">
                 <td valign="top" style="padding-top:20px;">
                   <table width="600" cellpadding="0" cellspacing="0" style="margin-top:30px;">
@@ -218,18 +220,18 @@
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td width="100%" align="center" valign="top" style="padding-top:10px;">
-                                                  <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                                <td width="100%" align="center" valign="top" style="padding-top:30px;">
+                                                  <table align="center" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                                     <tr>
-                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      <td width="100%">
                                                       </td>
                                                     </tr>
                                                   </table>
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                  READ MORE
+                                                <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                  <a href="http://www.warburgrealty.com/nabes/the-history-of-the-vanderbilt-gate/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                 </td>
                                               </tr>
                                             </table>
@@ -248,6 +250,7 @@
                   </table>
                 </td>
               </tr>
+
               <tr>
                 <td valign="top">
                   <table align="center" border="0" cellpadding="0" cellspacing="0" width="600">
@@ -275,18 +278,18 @@
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td width="100%" align="center" valign="top" style="padding-top:10px;">
-                                            <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                          <td width="100%" align="center" valign="top" style="padding-top:30px;">
+                                            <table align="center" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                               <tr>
-                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                <td width="100%">
                                                 </td>
                                               </tr>
                                             </table>
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                            READ MORE
+                                          <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                             <a href="http://www.warburgrealty.com/nabes/the-best-indoor-cycling-on-the-upper-east-side/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                           </td>
                                         </tr>
                                       </table>
@@ -330,6 +333,7 @@
                   </table>
                 </td>
               </tr>
+
               <tr class="js-drop-item" draggable="true">
                 <td valign="top" style="padding-top:20px;">
                   <table width="600" cellpadding="0" cellspacing="0" style="margin-top:30px;">
@@ -370,18 +374,18 @@
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td width="100%" align="center" valign="top" style="padding-top:10px;">
-                                                  <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                                <td width="100%" align="center" valign="top" style="padding-top:30px;">
+                                                  <table align="center" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                                     <tr>
-                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      <td width="100%">
                                                       </td>
                                                     </tr>
                                                   </table>
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                  READ MORE
+                                                <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                   <a href="http://www.warburgrealty.com/nabes/the-park-avenue-co-ops-of-rosario-candela-2/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                 </td>
                                               </tr>
                                             </table>
@@ -400,6 +404,7 @@
                   </table>
                 </td>
               </tr>
+
               <tr>
                 <td colspan="2" valign="top">
                   <table cellpadding="0" cellspacing="0">
@@ -439,7 +444,7 @@
                                     <td width="65%" align="center" style="color:#7B716F;font-size:14px; padding-bottom:20px;line-height:18px">
                                       <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
                                         <tr>
-                                          <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;">
+                                          <td valign="top" style="text-align:center;color:#766C6A;">
                                       <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
                                         <tr>
                                           <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;">
@@ -452,19 +457,19 @@
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td width="100%" align="center" valign="top" style="padding-top:10px;">
-                                            <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                          <td width="100%" align="center" valign="top" style="padding-top:30px;">
+                                            <table align="center" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                               <tr>
-                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                <td width="100%">
                                                 </td>
                                               </tr>
                                             </table>
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                            READ MORE
-                                          </td>
+                                         <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                             <a href="http://www.warburgrealty.com/nabes/the-best-kids-music-classes-on-the-upper-east-side/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
+                                         </td>
                                         </tr>
                                       </table>
                                     </td>
@@ -482,6 +487,7 @@
                   </table>
                 </td>
               </tr>
+
               <tr class="js-drop-item" draggable="true">
                 <td valign="top" style="padding-top:20px;">
                   <table width="600" cellpadding="0" cellspacing="0" style="margin-top:30px;">
@@ -522,18 +528,18 @@
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td width="100%" align="center" valign="top" style="padding-top:10px;">
-                                                  <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                                <td width="100%" align="center" valign="top" style="padding-top:30px;">
+                                                  <table align="center" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                                     <tr>
-                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      <td width="100%">
                                                       </td>
                                                     </tr>
                                                   </table>
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                  READ MORE
+                                                <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                   <a href="http://www.warburgrealty.com/nabes/a-brief-history-of-the-three-bs/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                 </td>
                                               </tr>
                                             </table>
@@ -552,6 +558,7 @@
                   </table>
                 </td>
               </tr>
+
               <tr>
                 <td colspan="2" valign="top" width="600">
                   <table align="center" border="0" width="100%" cellpadding="0" cellspacing="0">
@@ -566,7 +573,7 @@
                                     <td width="90%" style="text-align:center;color:#766C6A;">
                                       <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
                                         <tr>
-                                          <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;">
+                                          <td valign="top" style="text-align:center;color:#766C6A;font-size:22px;">
                                       <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
                                         <tr>
                                           <td valign="top" style="text-align:center;color:#766C6A;font-weight:bold;font-size:22px;">
@@ -579,18 +586,18 @@
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td width="100%" align="center" valign="top" style="padding-top:10px;">
-                                            <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                          <td width="100%" align="center" valign="top" style="padding-top:30px;">
+                                            <table align="center" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                               <tr>
-                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                <td width="100%">
                                                 </td>
                                               </tr>
                                             </table>
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                            READ MORE
+                                          <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                             <a href="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/Edited-%20Monthly%20Market%20Update-%20Flatiron%20Edition.pdf" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                           </td>
                                         </tr>
                                       </table>

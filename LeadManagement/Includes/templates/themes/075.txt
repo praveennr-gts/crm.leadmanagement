@@ -66,23 +66,23 @@
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-family: {{{font}}};font-size:17px;line-height:1.2;padding-bottom:10px;">
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-family: {{{font}}};font-size:17px;line-height:1.2;padding-bottom:30px;">
                                                  Both old and new, the West Village’s eateries span time and place with a selection of international fare presented against a historical backdrop. Here are seven of our favorites.
                                                 </td>
                                               </tr>
                                               <tr>
                                                 <td width="100%" align="center" valign="top">
-                                                  <table align="center" width="200" border="0" cellpadding="0" cellspacing="0">
+                                                  <table align="center" width="200" border="0" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                                     <tr>
-                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      <td width="100%">
                                                       </td>
                                                     </tr>
                                                   </table>
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                 <a href="http://www.warburgrealty.com/nabes/the-best-of-the-west-village-dining-scene/" target="_blank" style="text-decoration:none;color:#766C6A"> READ MORE</a>
+                                                <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                   <a href="http://www.warburgrealty.com/nabes/the-best-of-the-west-village-dining-scene/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                 </td>
                                               </tr>
                                             </table>
@@ -151,23 +151,23 @@
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;font-family: {{{font}}};line-height:1.2;padding-bottom:10px;">
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;font-family: {{{font}}};line-height:1.2;padding-bottom:30px;">
                                              Venues throughout the West Village have played host to the most well-known names in jazz history, and many clubs are still entertaining New Yorkers to this day.
                                           </td>
                                         </tr>
                                         <tr>
                                           <td width="100%" align="center" valign="top">
-                                            <table border="0" width="200" cellpadding="0" cellspacing="0">
+                                            <table border="0" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                               <tr>
-                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                <td width="100%">
                                                 </td>
                                               </tr>
                                             </table>
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                             <a href="http://www.warburgrealty.com/nabes/west-village-jazz-tour/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                          <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                            <a href="http://www.warburgrealty.com/nabes/west-village-jazz-tour/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                           </td>
                                         </tr>
                                       </table>
@@ -223,23 +223,23 @@
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:30px;">
                                                 The West Village may be one of the best-smelling neighborhoods in New York, thanks in no small part to the vast number of perfumers and apothecaries. Here are a few of our favorites, just in time for Valentine’s Day.
                                                 </td>
                                               </tr>
                                               <tr>
                                                 <td width="100%" align="center" valign="top">
-                                                  <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                                  <table align="center" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                                     <tr>
-                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      <td width="100%">
                                                       </td>
                                                     </tr>
                                                   </table>
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                  <a href="http://www.warburgrealty.com/nabes/the-sweet-smells-of-the-west-village/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                                <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                   <a href="http://www.warburgrealty.com/nabes/the-sweet-smells-of-the-west-village/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                 </td>
                                               </tr>
                                             </table>
@@ -283,23 +283,23 @@
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:30px;">
                                             Covered almost entirely by historic districts, some of the city’s most beautiful old homes are located in the West Village. Here we highlight some of the best, including a few that have recently been on the market.
                                           </td>
                                         </tr>
                                         <tr>
                                           <td width="100%" align="center" valign="top">
-                                            <table align="center" width="200" cellpadding="0" cellspacing="0">
+                                            <table align="center" width="200" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                               <tr>
-                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                <td width="100%">
                                                 </td>
                                               </tr>
                                             </table>
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                            <a href="http://www.warburgrealty.com/nabes/the-historic-homes-of-the-west-village/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                          <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                            <a href="http://www.warburgrealty.com/nabes/the-historic-homes-of-the-west-village/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                           </td>
                                         </tr>
                                       </table>
@@ -380,23 +380,23 @@
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:30px;">
                                                   Returning to the Greenwich Village area after 60 years uptown, The Whitney has become the West Village’s newest and most exciting neighbor.
                                                 </td>
                                               </tr>
                                               <tr>
                                                 <td width="100%" align="center" valign="top">
-                                                  <table align="center" width="200" border="0" cellpadding="0" cellspacing="0">
+                                                  <table align="center" width="200" border="0" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                                     <tr>
-                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      <td width="100%">
                                                       </td>
                                                     </tr>
                                                   </table>
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                  <a href="http://www.warburgrealty.com/nabes/the-whitney-museum-of-art/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                                <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                   <a href="http://www.warburgrealty.com/nabes/the-whitney-museum-of-art/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                 </td>
                                               </tr>
                                             </table>
@@ -462,23 +462,23 @@
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:30px;">
                                            In addition to providing a pristine path for running or strolling, the stretch of Hudson River Park between 14th Street and Houston is filled with a number of recreational pursuits for West Villagers of all ages.
                                           </td>
                                         </tr>
                                         <tr>
                                           <td width="100%" align="center" valign="top">
-                                            <table align="center" width="200" border="0" cellpadding="0" cellspacing="0">
+                                            <table align="center" width="200" border="0" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                               <tr>
-                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                <td width="100%">
                                                 </td>
                                               </tr>
                                             </table>
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                            <a href="http://www.warburgrealty.com/nabes/healthy-on-the-hudson/" target="_blank" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                          <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                             <a href="http://www.warburgrealty.com/nabes/healthy-on-the-hudson/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                           </td>
                                         </tr>
                                       </table>
@@ -532,23 +532,23 @@
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                                <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:30px;">
                                                   Home to some of the city’s most confusing streets, the West Village escaped the 1811 Commissioners’ Plan which set into place the logical grid found throughout the bulk of Manhattan. But how?
                                                 </td>
                                               </tr>
                                               <tr>
                                                 <td width="100%" align="center" valign="top">
-                                                  <table align="center" width="200" border="0" cellpadding="0" cellspacing="0">
+                                                  <table align="center" width="200" border="0" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #766C6A;">
                                                     <tr>
-                                                      <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                      <td width="100%">
                                                       </td>
                                                     </tr>
                                                   </table>
                                                 </td>
                                               </tr>
                                               <tr>
-                                                <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                                  <a href="http://www.warburgrealty.com/nabes/6196/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                                <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                                    <a href="http://www.warburgrealty.com/nabes/6196/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                                 </td>
                                               </tr>
                                             </table>
@@ -589,23 +589,23 @@
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:10px;">
+                                          <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;font-size:17px;line-height:1.2;font-family: {{{font}}};padding-bottom:30px;">
                                             Warburg’s West Village Market Snapshot offers a quick snapshot of the active listing metrics as well as a review of the performance of the market.
                                           </td>
                                         </tr>
                                         <tr>
                                           <td width="100%" align="center" valign="top">
-                                            <table align="center" width="200" cellpadding="0" cellspacing="0" border="0">
+                                            <table align="center" width="200" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #766C6A;">
                                               <tr>
-                                                <td width="100%" style="border-bottom:1px solid #766C6A;">&#160;
+                                                <td width="100%">
                                                 </td>
                                               </tr>
                                             </table>
                                           </td>
                                         </tr>
                                         <tr>
-                                          <td align="center" valign="top" style="font-size:12px;font-weight:bold;padding-top:20px;color:#766C6A;">
-                                            <a href="http://www.warburgrealty.com/nabes/monthly-market-update-west-village/" target="_blank" style="text-decoration:none;color:#766C6A">READ MORE</a>
+                                          <td align="center" valign="top" style="padding-top:20px;color:#766C6A;text-decoration:none;">
+                                             <a href="http://www.warburgrealty.com/nabes/monthly-market-update-west-village/" target="_blank" style="text-decoration:none;"><span style="text-decoration:none;color:#766C6A;font-size:12px;font-weight:bold;">READ MORE</span></a>
                                           </td>
                                         </tr>
                                       </table>

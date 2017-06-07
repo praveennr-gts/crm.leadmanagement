@@ -1,8 +1,7 @@
 <html>
   <head>
     <meta charset="utf-8">
-    <title>090
-    </title>
+    <title>090</title>
     <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
   </head>
   <body style="padding:0; margin:0;">
@@ -11,7 +10,6 @@
         <tr>
           <td valign="top" width="650">
             <table theme="090" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};color:#7B716F;background-color:#FFFFFF">
-
               <tr class="js-drop-item" draggable="true">
                 <td align="center" valign="top">
                   <div class="js-editable-section editable-section" type="image">
@@ -25,57 +23,56 @@
                   </div>
                 </td>
               </tr>
-
               <tr>
                 <td align="center" valign="top" align="center" style="padding:15px 25px 0 25px;width:600px;">
                   <table cellpadding="0" cellspacing="0" border="0" width="100%">
                     <tr>
                       <td valign="top" width="360">
                         <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                         <tr class="js-drop-item" draggable="true">
-                          <td align="left" valign="top">
-                            <div class="js-editable-section editable-section" type="image">
-                              <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
-                                <tr class="js-image-section">
-                                  <td align="left" valign="top"> 
-                                     <a href="http://members.hicentral.com/images/Documents/msr/MSR_Jan2016.pdf" target="_blank" style="text-decoration:none"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/891.jpg" width="360" /></a>
-                                  </td>
-                                </tr>
-                              </table>
-                            </div>
-                          </td>
-                        </tr>
-                      </table>
-                    </td>
-                    <td align="center" valign="top" style="padding-left:10px;width:230">
-                      <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                         <tr class="js-drop-item" draggable="true">
-                          <td align="center" valign="top" width="230">
-                            <div class="js-editable-section editable-section" type="image">
-                              <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
-                                <tr class="js-image-section">
-                                  <td align="left" valign="top"> 
+                          <tr class="js-drop-item" draggable="true">
+                            <td align="left" valign="top">
+                              <div class="js-editable-section editable-section" type="image">
+                                <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                  <tr class="js-image-section">
+                                    <td align="left" valign="top"> 
+                                      <a href="http://members.hicentral.com/images/Documents/msr/MSR_Jan2016.pdf" target="_blank" style="text-decoration:none"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/891.jpg" width="360" /></a>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                      <td align="center" valign="top" style="padding-left:10px;width:230">
+                        <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                          <tr class="js-drop-item" draggable="true">
+                            <td align="center" valign="top" width="230">
+                              <div class="js-editable-section editable-section" type="image">
+                                <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                  <tr class="js-image-section">
+                                    <td align="left" valign="top"> 
                                       <a href="http://waieagrandpenthouse.com/" target="_blank" style="text-decoration:none"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/892.jpg" width="225"  height="460" /></a>
-                                  </td>
-                                </tr>
-                              </table>
-                            </div>
-                          </td>
-                        </tr>
-                      </table>
-                    </td>
-                  </tr>
-                </table>
-               </td>
-             </tr>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
 
-             <tr class="js-drop-item" draggable="true">
+              <tr class="js-drop-item" draggable="true">
                 <td width="600" align="center" valign="top" style="padding-top:15px;">
                   <div class="js-editable-section editable-section" type="image">
                     <table align="center" cellpadding="0" cellspacing="0" border="0" width="600">
                       <tr class="js-image-section">
                         <td align="center" valign="top"> 
-                            <a href="http://www.listsothebysrealty.com/blog/2016/10/expansion-into-southeast-asia/" target="_blank" style="text-decoration:none"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/893.jpg" width="600" /></a>
+                          <a href="http://www.listsothebysrealty.com/blog/2016/10/expansion-into-southeast-asia/" target="_blank" style="text-decoration:none"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/893.jpg" width="600" /></a>
                         </td>
                       </tr>
                     </table>
@@ -89,7 +86,7 @@
                     <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
                       <tr class="js-image-section">
                         <td align="center" valign="top"> 
-                            <a href="http://www.sothebys.com/en/news-video/blogs/all-blogs/all-that-glitters/2017/01/valentines-day-jewelry-gift-guide.html" target="_blank" style="text-decoration:none"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/894.jpg" width="600" /></a>
+                          <a href="http://www.sothebys.com/en/news-video/blogs/all-blogs/all-that-glitters/2017/01/valentines-day-jewelry-gift-guide.html" target="_blank" style="text-decoration:none"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/894.jpg" width="600" /></a>
                         </td>
                       </tr>
                     </table>
@@ -99,87 +96,44 @@
 
               <!--agent subsection-->
               <tr>
-                <td valign="top" style="background-color:#000000;width:600px;">
+                <td valign="top" style="background-color:#080808;width:650px;">
                   <table align="left" cellpadding="0" cellspacing="0" border="0" width="100%">
-                     <tr>
-                      <td colspan="2" valign="top" style="padding: 25px 0 10px 0;">
-                          <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
-                            <tr>
-                              <td style="text-align:center;">
-                                <a href="javascript:void(0);" target="_blank">
-                                  <img border="0" src="{{TemplateHeaderLogo}}" width="250" />
-                                </a>
-                              </td>
-                            </tr>
-                          </table>
+                    <tr class="js-drop-item" draggable="true">
+                      <td valign="top">
+                        <div class="js-editable-section editable-section" type="agent">
+                          {{{agentDefaultSection}}}
+                        </div>
                       </td>
                     </tr>
                     <tr>
-                      <td valign="top" width="380">
+                      <td valign="top" colspan="3" style="padding-top:45px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;background-color:#080808;">
                         <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                         <tr class="js-drop-item" draggable="true">
-                            <td valign="top" width="330" style="padding-left:30px;padding-top:8px;">
-                                <div class="js-editable-section editable-section" type="agent">
-                                    {{{agentDefaultSection}}}
-                                </div>
-                            </td>
-                          </tr>
-                       </table>
-                     </td>
-                      <td valign="middle" align="left">
-                        <table cellpadding="0" cellspacing="0" border="0">
-                          <tr class="js-drop-item" draggable="true">
-                            <td valign="middle" width="250" style="padding-top:8px;color:FFFFFF;font-size:12px;">
-                              <div class="js-editable-section editable-section" type="text">
+                          <tr>
+                            <td valign="top" align="center" style="color:#FFFFFF;font-size:9px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
                               <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                <tr class="js-text-section">
-                                 <td align="left" valign="middle" width="320" valign="top" align="left" style="color:#FFFFFF;font-size:12px;">
-                                      ARTFULLY UNITING EXTRAORDINARY<br/> HOMES WITH EXTRAORDINARY LIVES!
+                                <tr>
+                                  <td style="text-align:center;">
+                                    <a href="javascript:void(0);" target="_blank">
+                                      <img border="0" src="{{TemplateHeaderLogo}}" width="200" />
+                                    </a>
                                   </td>
                                 </tr>
                               </table>
-                            </div>
-                          </td>
-                         </tr>
-                       </table>
-                     </td>
-                   </tr>
-                   <tr>
-                    <td valign="top" colspan="2" style="padding-top:20px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;background-color:#000000;">
-                      <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                        <tr>
-                          <td valign="top" align="center" style="color:#FFFFFF;font-size:9px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
-                          <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                            <tr>
-                               <td align="center" style="color:#FFFFFF;font-size:9px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
-                                 KAHALA OFFICE: 4211 Waialae Ave Suite 100 | Honolulu. HI 96816 | T (808) 735-2411 | F808.739.4411 </td>
-                            </tr>
-                            <tr>
-                               <td align="center" style="color:#FFFFFF;font-size:9px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
-                               ALA MOANA OFFICE: 677 Ala Moana Blvd. Suite 111 | Honolulu, HI 96813 | T (808) 439-8510 | F 808.439-8539 </td>
-                            </tr>
-                            <tr>
-                               <td align="center" valign="top">
-                               <span style="color:#FFFFFF;font-size:9px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
-                               <a href="http://www.listsothebysrealty.com/eng" target="_blank" style="text-decoration:none;color:#FFFFFF;">www.listsothebysrealty.com</a></span>
-                              </td>
-                            </tr>
-                            </table>
-                          </td>
-                        </tr>
-                        <tr>
-                          <td valign="top" valign="top" align="center" style="color:#FFFFFF;font-size:9px;padding-top:10px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
-                            EACH OFFICE IS INDEPENDENTLY OWNED AND OPERATED.
-                          </td>
-                        </tr>
-                        <tr>
-                          <td valign="top" valign="top" align="center" style="color:#FFFFFF;font-size:9px;padding:10px 0 25px 0;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
-                           The above information was gathered from sources deemed reliable but is not guaranteed by LIST Sotheby's International Realty or its agents.<br/> All square footage is approximate and may not match tax office records.
-                          </td>
-                        </tr>
-                      </table>
-                    </td>
-                   </tr>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td align="center" style="padding-top:15px;color:#FFFFFF;font-size:11px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
+                        KAHALA OFFICE: 4211 Waialae Ave Suite 100 | Honolulu. HI 96816 | t 808.735.2411 | f 808.739.4411 | <a href="http://www.listsothebysrealty.com/eng" target="_blank" style="text-decoration:none;color:#FFFFFF;"> www.listsothebysrealty.com </a>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td valign="top" align="center" style="color:#FFFFFF;font-size:9px;padding:10px 50px 40px 50px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
+                        Each Office is Independently Owned and Operated. The above information was gathered from sources deemed reliable but is not guaranteed by LIST Sotheby's International Realty or its agents. All square footage is approximate and may not match tax office records.
+                      </td>
+                    </tr>
                   </table>
                 </td>
               </tr>
