@@ -17,6 +17,9 @@ namespace Gabriels.CRM.LeadManagement
         string FirstName { get; }
         string LastName { get; }
         string DisplayTeams { get; }
+
+        List<FormConfig> GetFormConfigurations();
+
         List<Team> Teams { get; }
         string IdUser { get; }
         int IdAppUser { get; }
@@ -45,7 +48,7 @@ namespace Gabriels.CRM.LeadManagement
 
         string IdNotificationPreference { get; }
 
-        bool DeleteProjectTask(int IdProjectTask);
+        string DeleteProjectTask(int IdProjectTask);
 
         Website Website { get; }
         string HeaderLogo { get; }

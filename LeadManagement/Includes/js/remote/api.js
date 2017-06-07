@@ -44,6 +44,10 @@ define(['config'], function (config) {
         }
     }
     //---------------------------FORMS/Projects----------------------------------------
+    api.getCustomForms = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/customformmanager.aspx", "ViewAll", params, callback);
+    }
     api.getFormConfigData = function (formData, callback) {
         //var params = $.extend({}, formData);
         //apiRequest("/ajax/marketingmanager.aspx", "Detail", params, callback);
@@ -209,6 +213,10 @@ define(['config'], function (config) {
     api.addProjectSubmission = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/projects.aspx", "AddProjectSubmission", params, callback);
+    }
+    api.completeProjectTask = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/projects.aspx", "CompleteProjectTask", params, callback);
     }
     //---------------------------END PROJECTS------------------------------------------
     

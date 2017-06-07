@@ -930,8 +930,57 @@ select#IdTemplate {
         }
     }
 }
-#projectStatus .btn-group { display: inline-block; }
 
+#projectStatus .btn-group { display: inline-block; }
+#js-selected-listings  {
+    
+    ul > li {
+     position:relative; width:390px;
+     list-style-type: none; padding-bottom: 7px;
+    .remove {
+        background: url("../images/clear.png") center center no-repeat;
+        display: block;
+        width: 13px;
+        height: 13px;
+        position: absolute;
+        opacity: 0.6; 
+        right: 2px;
+        top: 2px;
+        &:hover {
+            opacity: 3; 
+        }
+        }
+
+    }
+}
+#projectData {
+    .closable-chat-box {
+        .selected {background-color:#c3d5e0}
+    }  
+    #attachments {
+        padding-bottom:20px;
+        li {position:relative; width:160px}
+        
+    }
+    ul  > li {
+     list-style-type: none; padding-bottom: 7px;
+    .remove {
+        background: url("../images/clear.png") center center no-repeat;
+        display: block;
+        width: 13px;
+        height: 13px;
+        position: absolute;
+        opacity: 0.6; 
+        right: 2px;
+        top: 2px;
+        &:hover {
+            opacity: 3; 
+        }
+        }
+
+    }
+  
+}
 /* Campaigns - Listing Search and dashboard widget */
 #myCampaigns, #myListingSearch {
     .btn-campaign-toggle, .btn-campaign-filters, .btn-campaign-detail, .btn-campaign-reset-toggle { @include btn-padding(4px, 7px); margin-right: 5px; }

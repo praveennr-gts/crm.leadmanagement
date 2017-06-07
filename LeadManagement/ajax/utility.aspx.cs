@@ -513,7 +513,18 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                   
+                #region  SubmitMarketingRequest
+                case PageAction.SubmitMarketingRequest:
+                    {
+
+                        String campaignPublicAccessToken = ActionParameters.GetString("campaignPublicAccessToken");
+                        url = LeadManagementHelper.FileServiceUrl + "/submitMarketingRequest";
+                        postData = "campaignPublicAccessToken=" + campaignPublicAccessToken;
+                        returnValue = GetUtilityActionResultString(url, postData);
+                        break;
+                    }
+                    #endregion
+
             }
 
             if (!Response.IsClientConnected) return;

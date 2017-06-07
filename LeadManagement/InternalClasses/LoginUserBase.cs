@@ -553,6 +553,9 @@ namespace Gabriels.CRM.LeadManagement
 
             return FormController.GetFormConfiguration(IdFormType, this.IdAccount, this.IdAccountGroup, UserType == UserType.Agent ? IdUser : null);
         }*/
+        public List<FormConfig> GetFormConfigurations() {
+            return FormController.GetFormConfigurations(this.IdAccount, this.IdAccountGroup);
+        }
         public bool DeleteRsvpEvent(int IdRsvpEvent)
         {
             return CalendarController.DeleteRsvpEvent(IdRsvpEvent);
@@ -1315,7 +1318,7 @@ namespace Gabriels.CRM.LeadManagement
         public List<ProjectTask> GetProjectTasks() {
             return ProjectTaskController.GetProjectTasks(this.IdAppUser);
         }
-        public bool DeleteProjectTask(int IdTask)
+        public string DeleteProjectTask(int IdTask)
         {
             return ProjectTaskController.DeleteProjectTask(this.IdAppUser, IdTask);
         }
@@ -3708,7 +3711,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                             );
                                                                             */
 
-                            int IdTask = ProjectTaskController.AddProjectTask(UserType == UserType.Agent ? IdUser : null,
+                            int IdTask = ProjectTaskController.AddProjectTask(Parameters.GetString("IdAgent"),
                                                                         Parameters.GetString("IdListing"),
                                                                         this.Website.IdWebsite,
                                                                         Parameters.GetString("Title"),
@@ -3728,7 +3731,7 @@ namespace Gabriels.CRM.LeadManagement
                     case PageAction.AddProjectSubmission:
                         {
                             status = ProjectTaskController.AddProjectSubmission(Parameters.GetInt("IdTask"), Parameters.GetString("Comments"),
-                                                                            Parameters.GetString("AttachementUrl"),
+                                                                            Parameters.GetString("AttachmentUrl"),
                                                                             Parameters.GetInt("Status"),
                                                                             this.IdAppUser);
 
@@ -3744,8 +3747,16 @@ namespace Gabriels.CRM.LeadManagement
                             message = (!status) ? "Error Adding Project Submission" : "";
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
                         };
-                        #endregion
+                    #endregion
+                    #region Case CompleteProjectTask
 
+                    case PageAction.CompleteProjectTask:
+                        {
+                            status = ProjectTaskController.CompleteProjectTask(Parameters.GetInt("IdTask"), Parameters.GetIntOrNull("IdSubmission"), this.IdAppUser);
+                            message = (!status) ? "Error Completing Project Task" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        };
+                        #endregion
                 }
 
             }

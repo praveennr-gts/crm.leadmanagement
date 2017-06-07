@@ -30,8 +30,12 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(
+                if(ex.Message != "No Task found!") //raised by dbdev
+                {
+                    ExceptionLogger.LogException(
                     new CRMException(String.Format("CRM Agent Retrieving projects for {0} Error ", IdAppUser), ex));
+                }
+                
 
             }
             return projectTasks;
@@ -64,7 +68,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #endregion
-        #region AddtProjectTask
+        #region AddProjectTask
         public static int AddProjectTask(string IdAgent, 
                                             string IdListing, 
                                             int IdWebsite, 
@@ -150,25 +154,36 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region Delete Project 
-        public static bool DeleteProjectTask(int idAppUser, int idTask)
+        public static string DeleteProjectTask(int idAppUser, int idTask)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                        {
                                             new SqlParameter("@IdTask",  idTask),
                                             new SqlParameter("@DeletedBy", idAppUser)
-                                       };           
+                                       };
+            string strSqlProcedureLog = "usp_AE_ProjectManager_DeleteTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            ExceptionLogger.LogException(new CRMException("--- DeleteProjectTask --- " + strSqlProcedureLog));
+
 
             try
             {
 
                 DataSet ds = DbHelperSQL.RunProcedure("usp_AE_ProjectManager_DeleteTask", parameters, "ds");
-                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
+                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0 ? "Success" : "Error Deleting Project.");
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Error deleting project task", ex));
+                if(ex.Message == "You cannot delete this task as it has sub-tasks. Delete the sub-tasks first." ||
+                    ex.Message == "You cannot delete this task.")
+                {
+                    return ex.Message;
+                }else
+                {
+                    ExceptionLogger.LogException(new CRMException("Error deleting project task", ex));
+                }
+                
             }
-            return false;
+            return "Error Deleting Project";
         }
         #endregion
         #region GetAppUsers
@@ -302,6 +317,33 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException("Error adding project submission", ex));
+            }
+            return false;
+        }
+
+        #endregion
+        #region CompleteProjectTask
+        public static bool CompleteProjectTask(int IdTask, int? IdSubmission, int IdAppUser)
+        {
+
+            SqlParameter[] parameters = new SqlParameter[]
+                                       {
+                                            new SqlParameter("@IdTask", IdTask),
+                                            new SqlParameter("@IdSubmission", IdSubmission),
+                                            new SqlParameter("@UpdatedBy", IdAppUser)
+                                       };
+
+            try
+            {
+                //string strSqlProcedureLog = "usp_AE_ProjectManager_UpdateSubmission " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                //ExceptionLogger.LogException(new CRMException("--- UpdateProjectSubmission --- " + strSqlProcedureLog));
+
+                DataSet ds = DbHelperSQL.RunProcedure("usp_AE_ProjectManager_CompleteTask", parameters, "ds");
+                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Error completing project task", ex));
             }
             return false;
         }

@@ -3,7 +3,7 @@
     {{#AgentPhoto}}<div class="avatar"><img class="avatar-small" src="{{AgentPhoto}}" /></div>{{/AgentPhoto}}
     <div class="info">
         <span class="name"> 
-            {{#AttachmentUrl}} <i class="icon-paper-clip"></i>{{/AttachmentUrl}}
+            {{#Attachments.0}} <i class="icon-paper-clip"></i>{{/Attachments.0}}
             <strong class="indent">{{CreatedByName}}</strong> added comment
             {{#IsEdited}}<strong class="indent" style="color:red">[Edited]</strong>{{/IsEdited}}
         </span>
@@ -11,13 +11,13 @@
     </div>
     <div class="content">
         <ul class="thumbnails padded">    
-            {{#AttachmentUrl}}
+            {{#Attachments}}
                 <li class="col-md-3">
-                  <a href="{{{AttachmentUrl}}}" class="thumbnail">
-                    <img src="{{{#PreviewImageUrl}}}{{{PreviewImageUrl}}}{{{/PreviewImageUrl}}}{{^PreviewImageUrl}}/includes/images/no-image-preview.png{{/PreviewImageUrl}}" alt="">
+                  <a href="{{{Url}}}" class="thumbnail">
+                    <img src="{{{#Preview}}}{{{Preview}}}{{{/Preview}}}{{^Preview}}/includes/images/no-image-preview.png{{/Preview}}" alt="">
                   </a>
                 </li>
-            {{/AttachmentUrl}}                
+            {{/Attachments}}                
         </ul>
 
         <blockquote>

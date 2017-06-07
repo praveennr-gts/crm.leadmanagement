@@ -107,7 +107,7 @@
     <Content Include="ajax\campaigns.aspx" />
     <Content Include="ajax\contacts.aspx" />
     <Content Include="ajax\dealmanager.aspx" />
-    <Content Include="ajax\formmanager.aspx" />
+    <Content Include="ajax\customformmanager.aspx" />
     <Content Include="ajax\listingdocuments.aspx" />
     <Content Include="ajax\misc.aspx" />
     <Content Include="ajax\mobile.aspx" />
@@ -797,7 +797,7 @@
     <Content Include="Includes\js\templates\components\238.txt" />
     <Content Include="Includes\js\views\chartmanagerview.js" />
     <Content Include="Includes\js\views\folderview.js" />
-    <Content Include="Includes\js\views\formmanagerview.js" />
+    <Content Include="Includes\js\views\customformmanagerview.js" />
     <Content Include="Includes\js\views\mediamanagerview.js" />
     <Content Include="Includes\js\views\projectdetailview.js" />
     <Content Include="Includes\js\views\projectmanagerview.js" />
@@ -1020,12 +1020,13 @@
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\546.txt" />
     <Content Include="Includes\templates\custom\modals\modal-filter-listings\553.txt" />
     <Content Include="Includes\templates\custom\modals\modal-help\514.txt" />
+    <Content Include="Includes\templates\custom\modals\modal-profile\288.txt" />
     <Content Include="Includes\templates\custom\modals\modal-save-campaign\288.txt" />
     <Content Include="Includes\templates\custom\modals\modal-serviceprovider\288.txt" />
     <Content Include="Includes\templates\custom\modals\modal-showing\483.txt" />
     <Content Include="Includes\templates\expiredlistingmanager.txt" />
     <Content Include="Includes\templates\folderview.txt" />
-    <Content Include="Includes\templates\formmanager.txt" />
+    <Content Include="Includes\templates\customformmanager.txt" />
     <Content Include="Includes\templates\media.txt" />
     <Content Include="Includes\templates\mediamanager.txt" />
     <Content Include="Includes\templates\misc\admin_action.txt" />
@@ -1033,7 +1034,6 @@
     <Content Include="Includes\templates\misc\bhhscontact.txt" />
     <Content Include="Includes\templates\misc\chartwidget.txt" />
     <Content Include="Includes\templates\misc\deal_lead.txt" />
-    <Content Include="Includes\templates\misc\formcontrols.txt" />
     <Content Include="Includes\templates\misc\impressions.txt" />
     <Content Include="Includes\templates\misc\listingdocuments.txt" />
     <Content Include="Includes\templates\misc\listingevents.txt" />
@@ -1172,8 +1172,6 @@
     <Content Include="Includes\templates\misc\leadstatuscount.txt" />
     <Content Include="Includes\templates\misc\confirmselected.txt" />
     <Content Include="Includes\templates\contactmanager.txt" />
-    <Content Include="Includes\templates\renderform\1.txt" />
-    <Content Include="Includes\templates\renderform\controls.txt" />
     <Content Include="Includes\templates\renderwidget\1000.txt" />
     <Content Include="Includes\templates\renderwidget\2000.txt" />
     <Content Include="Includes\templates\reportmanager.txt" />
@@ -1407,8 +1405,8 @@
       <DependentUpon>dealmanager.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="ajax\formmanager.aspx.cs">
-      <DependentUpon>formmanager.aspx</DependentUpon>
+    <Compile Include="ajax\customformmanager.aspx.cs">
+      <DependentUpon>customformmanager.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="ajax\listingdocuments.aspx.cs">
@@ -1487,7 +1485,7 @@
     </Compile>
     <Compile Include="Billing\InternalClasses\BillingController.cs" />
     <Compile Include="InternalClasses\AEProject.cs" />
-    <Compile Include="InternalClasses\FormControllser.cs" />
+    <Compile Include="InternalClasses\FormController.cs" />
     <Compile Include="InternalClasses\ProjectTask.cs" />
     <Compile Include="InternalClasses\ProjectTaskController.cs" />
     <Compile Include="InternalClasses\SamlRequestHandler.cs" />

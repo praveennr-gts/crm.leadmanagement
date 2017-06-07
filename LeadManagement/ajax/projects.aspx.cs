@@ -33,6 +33,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.AddProjectSubmission:
                 case PageAction.UpdateProjectTask:
                 case PageAction.UpdateProjectSubmission:
+                case PageAction.CompleteProjectTask:
 
                     {
                         actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
@@ -44,8 +45,8 @@ namespace LeadManagement.Includes.ajax
                 #region DeleteProjectTask
                 case PageAction.DeleteProjectTask:
                     {
-                        bool status = curLoginUser.DeleteProjectTask(ActionParameters.GetInt("IdTask"));
-                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = status});
+                        string message = curLoginUser.DeleteProjectTask(ActionParameters.GetInt("IdTask"));
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = (message=="Success"), Message = message});
                         break;
                     }
                 #endregion
@@ -75,8 +76,8 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { projectStatus = projectStatus }, Status = true });
                         break;
                     }
-                    #endregion
-
+                #endregion
+               
             }
             if (!Response.IsClientConnected) return;
             // TODO: enable for loader testing and then remove it!

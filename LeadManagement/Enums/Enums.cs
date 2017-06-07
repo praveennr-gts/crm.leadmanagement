@@ -329,7 +329,9 @@
         GetProjectStatus,
         GetProjectSubtasks,
         SubmitForm,
-        DeleteLeads
+        DeleteLeads,
+        SubmitMarketingRequest,
+        CompleteProjectTask
     }
 
     public enum ListingFilterType

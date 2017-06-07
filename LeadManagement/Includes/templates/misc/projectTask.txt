@@ -1,8 +1,7 @@
-﻿
+﻿<div class="col-md-8">
 <div class="box">
     <div class="box-header">
-        <span class="title">Project Detail </span>
-
+        <span class="title">Details </span>
     </div>
     <div class="box-content">
         <div id="projectDetail">
@@ -14,41 +13,88 @@
                     <tr>
                         <td class="blue"><div class="bold">IdTaskRef</div></td>
                         <td><div>{{#IdParentTaskRef}}<a href="/ProjectDetail/{{IdParentTask}}">{{IdParentTaskRef}} </a> / {{/IdParentTaskRef}}{{IdTaskRef}}</div></td>
-                        <td class="blue"><div>Watchers</div></td>
-
-                        <td>
-                            <div>
-                                {{#WatchersDisplay}} {{FirstName}} {{LastName}} ({{Email}}) <br />{{/WatchersDisplay}}
-                            </div>
-                        </td>
+                        <td class="blue"><div>Description</div></td>
+                        <td><div>{{Description}}</div></td>
 
                     </tr>
                     <tr>
                         <td class="blue"><div>Title</div></td>
                         <td><div>{{Title}}</div></td>
-                        <td class="blue"><div>Description</div></td>
-                        <td><div>{{Description}}</div></td>
+                        <td class="blue"><div>Last Updated</div></td>
+                        <td><div>{{DateUpdated}}</div></td>
+                       
                     </tr>
                     <tr>
                         <td class="blue"><div>Status</div></td>
                         <td><div>{{DisplayStatus}}</div></td>
-                        <td class="blue"><div>Created By</div></td>
-                        <td><div>{{CreatedByName}}</div></td>
-                    </tr>
-                    <tr>
-                        <td class="blue"><div>Created</div></td>
-                        <td><div>{{DateCreated}}</div></td>
-                        <td class="blue"><div>Last Updated</div></td>
-                        <td><div>{{DateUpdated}}</div></td>
+                        <td class="blue"><div class="bold">Listing</div></td>
+                        <td>{{#Listings}}<div><a href="/ListingDetail/{{IdListing}}" target="_blank" data-type="listing" data-id="{{IdListing}}">{{Address}}</div>{{/Listings}}</td>                        
                     </tr>
 
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+    <div id="subtasks"></div>
+<!--div class="box">
+    <div class="box-header">
+        <span class="title">Subtasks </span>
+    </div>
+    <div class="box-content">
+        <div id="subtasks"></div>
+    </div>
+</div-->    
+</div>
+
+<div class="col-md-4">
+<div class="box">
+    <div class="box-header">
+        <span class="title">People and Dates </span>
+
+    </div>
+    <div class="box-content">
+        <div id="projectDetail">
+            <table cellpadding="0" cellspacing="0" border="0" class="dataTable">
+                <thead>
+                    <div class="arrow arrow-down"></div>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="blue"><div>Watchers</div></td>
+                        <td>
+                            <div>
+                                {{#WatchersDisplay}} {{FirstName}} {{LastName}} ({{Email}}) <br />{{/WatchersDisplay}}
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="blue"><div>Agents</div></td>
+                        <td>
+                            <div>
+                                {{#AgentDisplay}} {{.}} <br />{{/AgentDisplay}}
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>                       
+                        <td class="blue"><div>Created By</div></td>
+                        <td><div>{{CreatedByName}}</div></td>
+                    </tr> 
 
                     <tr>
                         <td class="blue"><div>Assignee</div></td>
-                        <td><div>{{AssigneeName}}</div></td>
-                        <td class="blue"><div class="bold">Listing</div></td>
+                        <td><div>{{AssigneeName}}</div></td>                       
+                    </tr>
 
-                        <td><div>{{#IdListing}}<a href="/ListingDetail/{{IdListing}}" target="_blank" data-type="listing" data-id="{{IdListing}}" >{{Address}}{{/IdListing}}</div></td>
+                    <tr>
+                        <td class="blue"><div>Created</div></td>
+                        <td><div>{{DateCreated}}</div></td>
+                        
+                    </tr>
+                    <tr>
+                        <td class="blue"><div>Last Updated</div></td>
+                        <td><div>{{DateUpdated}}</div></td>
                     </tr>
 
 
@@ -57,11 +103,11 @@
         </div>
     </div>
 </div>
+    </div>
 
-<div id="subtasks"></div>
 
 <div class="row">
-    <div class="col-md-12" id="projectSubmission">
+    <div class="col-md-8" id="projectSubmission">
         <ul class="chat-box timeline"></ul>
         <div class="box closable-chat-box">
             <div class="box-content padded">
@@ -76,14 +122,25 @@
                 <form class="fill-up" action="/">
 
                     <div class="chat-message-box">
-                        <textarea name="quickComment" id="quickComment" rows="5" placeholder="add a comment (click to expand!)"></textarea>
+                        <textarea name="quickComment" id="quickComment" rows="5" placeholder="add a comment"></textarea>
                     </div>
                     <div class="clearfix actions">
-                        <span class="note">An optional note can go here</span>
-                        <div class="pull-right faded-toolbar">
-                            <a href="#" class="btn btn-blue btn-xs btn-quick-comment">Submit</a>
+                        <ul id="attachments"></ul>
+                            <span class="note">
+                                <a href="javascript:void(0);" class="btn-attachement" title="Attachement">
+                                    <i class="icon-paper-clip"></i>
+                                    Click to add an attachement
+                                </a>
+                            </span>
+                        
+                            <div id="status" class="clearfix" style="display:inline-block; width:300px; padding-left:50px"><input type="hidden" /></div>
+                        
+                            <div class="pull-right faded-toolbar">
+                                <a href="javascript:void(0);" class="btn btn-blue  btn-quick-comment">Submit</a>
+                            </div>
                         </div>
-                    </div>
+                    <input class="js-select-file uniform uploader" name="file" type="file" accept="*" style="display:none;" /> 
+                    <input type="hidden" id="url" name="AttachmentUrl" />            
                 </form>
 
             </div>

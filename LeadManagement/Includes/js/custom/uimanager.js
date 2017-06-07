@@ -78,6 +78,7 @@
     };
 
     UIManager.setPageTitle = function (viewname, id) {
+        console.log(viewname);
         var displayViewName = "Xcelerate";
         var titleLookup = {
             "projectmanagerview": "Project Manager",
@@ -96,6 +97,7 @@
             "documentmanagerview": "Document Manager",
             "expiredlistingmanagerview": "Expired Listing Manager",
             "homeview": "Home",
+            "customformmanagerview": "Custom Forms",
             "leaddetailview": "Lead Detail",
             "leadmanagerview": "Lead Manager",
             "listingdetailview": "Listing Detail",
@@ -491,6 +493,7 @@
         });
 
         $("#ProjectTask").on('click', function () {
+            /*
             api.getProjectUsers(function (data) {
                 var createdBy = api.getUserType() == "Agent" ? data.filter(function (user) { return user.IdAppUser == api.getIdAppUser() }) : data;
                 var modal = UIManager.loadModal('modal-project', { title: "Add Project", assignee: data, createdBy : createdBy }, {}, function (formData, modalComplete) {
@@ -550,7 +553,8 @@
 
                 modal.modal("show");
             });
-
+            */
+            UIManager.navigateTo("ProjectManager", {action:"AddProjectTask"});
         });
         $("#Accountability").on('click', function () {
             var  getReviewInfo = function getReviewInfo(project) {
@@ -928,7 +932,7 @@
             api.getUtilityServiceContext({}, function (result) {
                 var context = $.extend({}, result, { title: "Message Center" });
                 api.getAgentsAllFields(function (agents) {
-
+                    console.log(agents);
                     var modal = UIManager.loadModal('modal-message-center', context, {}, function (formData, modalComplete) {
                         //do we need to do something here....
                     }, true);
@@ -1186,7 +1190,7 @@
                 qs.push("action=" + params.action);
             }
            
-            url += qs.join("&").length>0? "?" +qs.join("&") : "";
+            url += qs.join("&").length>0? "?" + qs.join("&") : "";
             window.open(url, (newWindow) ? "_blank" : "_self");
         }
     };

@@ -34,10 +34,14 @@
                 var initWidgets = $.proxy(this.initWidgets, this);
                 var loadSelect = $.proxy(this.loadSelect, this);
                 var loadAssigneeSelect = $.proxy(this.loadAssigneeSelect, this);
+                var addProjectTask = $.proxy(this.addProjectTask, this);
                 require(["goog!visualization,1,packages:[corechart]"], function () {
                    var data = $.extend({}, options);
                    $el.html(UIManager.getTemplate({ template: "projectmanager", data: data }));
-                   UIManager.formatView(view);                                       
+                   UIManager.formatView(view);
+                   if (UIManager.getAction("AddProjectTask")) {
+                       addProjectTask();
+                   }
                    initWidgets($("#widgets"));
 
                     var oTable = this.$("#myProjects table").DataTable({

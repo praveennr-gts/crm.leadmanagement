@@ -6,6 +6,17 @@ using System.Web;
 
 namespace Gabriels.CRM.LeadManagement
 {
+    public class Attachment {
+        public string Url { get; set; }
+        public string Preview { get; set; }
+        public string Name { get; set; }
+        public Attachment(string AttachmentUrl, string AttachmentName, string PreviewUrl)
+        {
+            Url = AttachmentUrl;
+            Name = AttachmentName;
+            Preview = PreviewUrl;
+        }
+    }
 
     public class ProjectTask
     {
@@ -18,7 +29,6 @@ namespace Gabriels.CRM.LeadManagement
         public int IdParentTask { get; set; }
         public string IdAgent { get; set; }
         public string IdListing { get; set; }
-        public string Address { get; set; }
         public string Title { get; set; }
         public string Description { get; set; }
         public int Status { get; set; }
@@ -44,7 +54,6 @@ namespace Gabriels.CRM.LeadManagement
             IdParentTask = (!Record.Table.Columns.Contains("IdParentTask") || Record["IdParentTask"] is DBNull) ?  0 : Convert.ToInt32(Record["IdParentTask"]);
             IdAgent = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
             IdListing = (Record.Table.Columns.Contains("IdListing")) ? Convert.ToString(Record["IdListing"]) : "";
-            Address = (Record.Table.Columns.Contains("Address")) ? Convert.ToString(Record["Address"]) : "";
             Title = (Record.Table.Columns.Contains("Title")) ? Convert.ToString(Record["Title"]) : "";
             Description = (Record.Table.Columns.Contains("Description")) ? Convert.ToString(Record["Description"]) : "";
             Status = (Record.Table.Columns.Contains("Status")) ? Convert.ToInt32(Record["Status"]) : 0;
@@ -65,20 +74,28 @@ namespace Gabriels.CRM.LeadManagement
     public class ProjectSubmission {
         #region Fields and Properties
         public int IdSubmission { get; set; }
-        public string AttachmentUrl { get; set; }
-        public string PreviewImageUrl { get; set; }
+        public List<Attachment> Attachments { get; set; }
         public string DateUpdated { get; set; }
         public string Comments { get; set; }
         public int CreatedBy { get; set; }
         public string CreatedByName { get; set; }
         public bool IsEdited { get; set; }
+
         #endregion
         #region Constructor
         public ProjectSubmission(DataRow Record)
         {
             IdSubmission = (!Record.Table.Columns.Contains("IdSubmission") || Record["IdSubmission"] is DBNull) ? 0 : Convert.ToInt32(Record["IdSubmission"]);
-            AttachmentUrl = (Record.Table.Columns.Contains("AttachmentUrl")) ? Convert.ToString(Record["AttachmentUrl"]) : "";
-            PreviewImageUrl = (Record.Table.Columns.Contains("PreviewImageUrl")) ? Convert.ToString(Record["PreviewImageUrl"]) : "";
+            Attachments = new List<Attachment>();
+
+            string[] AttachmentUrl = (Record.Table.Columns.Contains("AttachmentUrl") && !String.IsNullOrEmpty(Convert.ToString(Record["AttachmentUrl"]))) ? Convert.ToString(Record["AttachmentUrl"]).Split(',') : new string[] { };
+            string[]  PreviewImageUrl = (Record.Table.Columns.Contains("PreviewImageUrl") && !String.IsNullOrEmpty(Convert.ToString(Record["PreviewImageUrl"]))) ? Convert.ToString(Record["PreviewImageUrl"]).Split(',') : new string[] { };
+            string[]  AttachmentName = (Record.Table.Columns.Contains("AttachmentName") && !String.IsNullOrEmpty(Convert.ToString(Record["AttachmentName"]))) ? Convert.ToString(Record["AttachmentName"]).Split(',') : new string[] { };
+
+            for(int i=0; i< AttachmentUrl.Length; i++)
+            {
+                Attachments.Add(new Attachment(AttachmentUrl[i], AttachmentName[i], PreviewImageUrl[i]));
+            }
             DateUpdated = (Record.Table.Columns.Contains("DateUpdated")) ? Convert.ToString(Record["DateUpdated"]) : "";
             Comments = (Record.Table.Columns.Contains("Comments")) ? Convert.ToString(Record["Comments"]) : "";
             CreatedBy = (Record.Table.Columns.Contains("CreatedBy")) ? Convert.ToInt32(Record["CreatedBy"]) : 0;
