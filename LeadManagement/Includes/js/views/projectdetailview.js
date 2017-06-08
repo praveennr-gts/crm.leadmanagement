@@ -234,9 +234,9 @@
                                 $("#status").find("input").select2("val", api.getViewCache("projectDetail").Status);
                                 $("#status").find("input[type=hidden]").trigger("change");                                
 
-                                if (!isCompleted)
+                                if (!isCompleted && !project.IdParentTask)
                                     $("#btn_addTask").parent().show();
-
+                                
                                 if (!project.IdParentTask) {
                                     $("#subtasks").hide();
                                     api.getProjectSubtasks({ IdTask: api.getViewCache("idTask") }, function (response) {
