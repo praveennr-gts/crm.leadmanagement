@@ -18,10 +18,7 @@
                     </th>
                     <th>
                         <div>Assigned To</div>
-                    </th>
-                    <!--th>
-                        <div>Action</div>
-                    </th-->
+                    </th>               
 
                 </tr>
             </thead>

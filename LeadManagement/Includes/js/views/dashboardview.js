@@ -39,11 +39,9 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
             var getNewListings = $.proxy(this.getNewListings, this);
             var getRsvpEvents = $.proxy(this.getRsvpEvents, this);
             var getRssFeed = $.proxy(this.getRssFeed, this);
+            var getYapmoFeed = $.proxy(this.getYapmoFeed, this);
             var showListingAlertWidget = $.proxy(this.showListingAlertWidget, this);
             var $el = this.$el;
-
-           
-
             
             require(["goog!visualization,1,packages:[corechart]"], function () {
                 options = $.extend({}, config, options, { AdminMode: adminMode });
@@ -51,8 +49,8 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
                 //options["test"] = true;
                // console.log(options);
                 $el.html(UIManager.getTemplate({ template: "dashboard", data: options }));
-                showListingAlertWidget();
-                getRssFeed();
+                showListingAlertWidget();                
+                getYapmoFeed();
                 getUpcomingEvents();
                 getLeadMessage();               
                 api.getViewCache("addon").getFollowUps(); //gts users
@@ -60,6 +58,7 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
                 api.getViewCache("addon").init(loadTab);
                 getNewListings();
                 getRsvpEvents();
+                getRssFeed();
                 UIManager.formatView(view);               
 
                 $el.find(".title").first().append('<span style="font-size: 16px;vertical-align: middle;margin-top: 12px; cursor: pointer;"  class="introTrigger-btn icon icon-info-sign"></span>');
@@ -236,17 +235,72 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
         },introTrigger: function () {
                 introJs().start();
         },
+        getYapmoFeed: function () {
+            var feedData = [];
+            var feedsourcedata = api.getViewCache("addon").getYapmoFeedData();
+            var feedCount = feedsourcedata.length;
+            console.log(feedCount);
+            if (feedCount > 0) {
+                $.each(feedsourcedata, function (i, sourcedata) {
+
+                    // console.log(feedCount);
+                    api.getRssFeed(sourcedata, function (result) {
+
+                        if (result.Status) {
+                            $.each(result.Data, function (ind, feed) {
+                                feedData.push(feed);
+                            });
+                            feedCount = feedCount - 1;
+                            if (feedCount == 0) {
+
+                                feedData.sort(function (a, b) {
+                                    var x = new Date(a.publishedDate);
+                                    var y = new Date(b.publishedDate);
+                                    return (x <= y) ? 1 : -1;
+                                });
+
+                                var rssData = UIManager.getTemplate({
+                                    path: "misc/", template: "yapmofeed", data: {
+                                        yapmofeed: feedData,
+                                        wrapped: function () {
+                                            return function (text, render) {
+                                                var date = new Date(render(text));
+                                                var day = date.getDate();
+                                                var mo = date.getMonth();
+                                                var month = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+                                                var day = (day < 10) ? "0" + day : day;
+                                                month = month[mo];
+                                                return "<span>" + day + "</span>" + month;
+
+                                            };
+                                        }
+                                    }
+                                });
+                                $("#yapmoFeed").html(rssData)
+                                $("#yapmoCount").html(feedData.length);
+
+                            }
+                        }
+                    });
+
+                });
+
+
+
+            }
+        },
         getRssFeed: function () {
             var feedData = [];
-            var urls = api.getViewCache("addon").getRssFeedUrls();
-            var feedCount = urls.length;
+            var feedsourcedata = api.getViewCache("addon").getRssFeedData();            
+            
+            var feedCount = feedsourcedata.length;
             
            // console.log(feedCount);
             if (feedCount > 0) {
-                $.each(urls, function (i, url) {
+                $.each(feedsourcedata, function (i, sourcedata) {
                     
                    // console.log(feedCount);
-                    api.getRssFeed(url, function (result) {
+                    api.getRssFeed(sourcedata, function (result) {
                         
                         if (result.Status) {
                             
@@ -344,6 +398,10 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
                     }
                 } 
             };
+
+            var message = JSON.parse("{\"Source\":\"realestate.com\",\"ContactMessage\":{\"ContactInfo\":{\"PartnerAgentIdentifier\":\"\\t jon.ufland@unlimitedsir.com\",\"ZillowAgentID\":\"X1-ZUz2fdkz1zfpc9_4ixyh\",\"ClientGUID\":\"2ppo592qi7br96993\",\"ContactName\":\"Miss Carol Smith\",\"ContactPhone\":\"(812) 620-2619\",\"ContactEmail\":\"cs182229@gmail.com\",\"ContactMessage\":\"Im interested in these property, Please me know when its available for showing.\",\"ContactDateTime\":\"2017-05-17T06:20:49-0700\",\"ZillowAgentProfileURL\":\"http://www.zillow.com/profile/Jon-Ufland/\",\"ZillowAgentWebsiteURL\":\"http://www.unlimitedsir.com\",\"Brokerage\":\"\",\"CommunicationGUID\":\"2u54c62qi777d1138\",\"Update\":false},\"SearchCriteria\":{\"City\":\"Boston\",\"State\":\"MA\",\"ZIP\":null,\"MinBeds\":\"0\",\"MinBaths\":\"0\",\"MinPrice\":\"0\",\"MaxPrice\":\"0\",\"MinSqFt\":\"0\",\"MaxSqFt\":\"0\",\"MinLotSize\":\"0\",\"MaxLotSize\":\"0\",\"MinYearBuilt\":\"0\",\"MaxYearBuilt\":\"0\",\"PropertyTypes\":\"\"},\"PropertyInfo\":{\"MLSNumber\":null,\"StreetAddress\":\"200 South St\",\"City\":\"Boston\",\"State\":\"MA\",\"Zip\":null,\"Beds\":\"2\",\"Baths\":\"2\",\"ListingPrice\":525000,\"ListingStatus\":\"None\",\"PhotoURL\":\"https://photos.zillowstatic.com/s_a/ISegho3reol3l51000000000.jpg\",\"ZillowPropertyURL\":\"http://www.zillow.com/https://www.realestate.com/200-south-st-unit-3-boston-ma-02130--2138646769\"}}}");
+            
+            var contact = { "Message": message };
             
             api.apiUpload({}, contact, function (data) {
                 console.log(data);

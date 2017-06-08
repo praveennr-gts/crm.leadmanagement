@@ -151,9 +151,12 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                     //no custom filter
                     return showings;
                 },
-                getRssFeedUrls: function () {
+                getRssFeedData: function () {
                     //return empty array...
                     //or we can generate company news json..
+                    return [];
+                },
+                getYapmoFeedData: function () {
                     return [];
                 }
             },
@@ -429,7 +432,10 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 showUserNameAndPassword: function () {
                     return true;
                 },
-                enableListingReport: function () { return false; },
+                enableListingReport: function () {
+                    
+                    return false;
+                },
                 getListingReportUrl: function (id) { return "";}
             },
             pocketlistingmanagerview: {
@@ -468,9 +474,10 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             var id = shared[idWebsite] || idWebsite;
             if (id) {
                 require(["custom/addons/" + id], function (custom) {
-                    $.extend(addon, custom[view]);
+                    $.extend(addon, custom[view]);                   
                     callback(addon);
                 }, function (err) {
+                    console.log(err);
                     callback(addon);
                 });
             }

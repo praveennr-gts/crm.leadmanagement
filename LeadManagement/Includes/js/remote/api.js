@@ -2146,7 +2146,6 @@ define(['config'], function (config) {
 
     api.apiUpload = function (params, filedata, callback) {
         $.ajax({
-            //url: 'UploadHandler.ashx?' + $.param(params),
             url: 'http://localhost:9411/processZillowTechConnectNotification', //'http://localhost:5050/save'
             type: 'POST',
             data: filedata,
@@ -2158,50 +2157,31 @@ define(['config'], function (config) {
             console.log(err);
         });
     };
-    api.getRssFeed = function (data, callback) {
-        //this will be changed - for now hardcoding service url 
-        var url = data.url;
-        var icon = data.icon;
-        var iconclass = data.iconclass;
-        $.ajax({
+    api.getRssFeed = function (data,  callback) {
+       $.ajax({
             type: "GET",
-            //"https://fileservice.crm.gabriels.net/rssfeed?url=" + encodeURIComponent(url),
-            url: "https://amwtv8f76f.execute-api.us-east-1.amazonaws.com/Production/rssfeed?url=" + encodeURIComponent(url),  
+            url: "https://amwtv8f76f.execute-api.us-east-1.amazonaws.com/Production/rssfeed?type=" + data.type + "&url=" + encodeURIComponent(data.url),
             dataType: 'json',
+            cache : false,
             error: function (err) {
                 console.log('api.getRssFeed: Unable to load feed, Incorrect path or invalid feed');
                 console.log(err);
                 callback({ Status: false, Data: null });
             },
-            success: function (response) {                
-                if (response.length>0) {
-                    var values = $.map(response, function (item) {
-                        var thumbnail = {};
-                        if (item["media:content"]) {                            
-                            thumbnail["title"] = item["media:content"][0]["media:title"][0];
-                            thumbnail["url"] = item["media:thumbnail"][0]["$"]["url"];
-                        } else {
-                            thumbnail = null;
-                        }
-
-                        return {
-                            iconclass: iconclass,
-                            icon: icon,
-                            author: item["dc:creator"],
-                            description: item.description,
-                            link: item.link,
-                            publishedDate: item.pubDate,
-                            title: item.title,
-                            thumbnail: thumbnail
-                        };
-                    });
+            success: function (response) {
+                var values = [];
+                var status = false;
+                if (response.length > 0) {
+                    var cb = data.cb; //pass function to parse specific feed data
+                    values = cb(response);
+                    status = true;
                 }
-                console.log(values);
-                callback({ Status: true, Data: values });
+                callback({ Status: status, Data: values });
             }
         });
 
     };
+
 
     function apiDeserialize(result) {
         var start = new Date().getTime();

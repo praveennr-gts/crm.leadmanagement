@@ -8,6 +8,7 @@
     var documentmanagerview = {};
     var projectmanagerview = {};
     var thememanagerview = {};
+    var templatemanagerview = {};
 
     var addDefaultFolders = function(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName){
         result.splice(0, 0, {
@@ -77,11 +78,57 @@
         return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
     };
 
-    dashboardview.getRssFeedUrls = function () {
-        var urls = [];
-        urls.push({ "iconclass":"dark", "icon": "includes/icon/inman.png", url: "http://feeds.feedburner.com/inmannews" });
-        urls.push({ "iconclass": "", "icon": "includes/icon/sothebys.png", url: "http://www.sothebysrealty.com/extraordinary-living-blog/feed/" });
-        return urls;
+    dashboardview.getRssFeedData = function () {
+        var data = [];
+        data.push({ url: "http://feeds.feedburner.com/inmannews", 
+                    type:"rss", 
+                    cb:function (response)  {
+                        return $.map(response, function (item) {
+                                    var thumbnail = {};
+                                    if (item["media:content"]) {
+                                        thumbnail["title"] = item["media:content"][0]["media:title"][0];
+                                        thumbnail["url"] = item["media:thumbnail"][0]["$"]["url"];
+                                    } else {
+                                        thumbnail = null;
+                                    }
+                                    return {
+                                        iconclass: "dark",
+                                        icon: "includes/icon/inman.png",
+                                        author: item["dc:creator"],
+                                        description: item.description,
+                                        link: item.link,
+                                        publishedDate: item.pubDate,
+                                        title: item.title,
+                                        thumbnail: thumbnail
+                                    };
+                                });
+                    } 
+        });
+        data.push({ url: "http://www.sothebysrealty.com/extraordinary-living-blog/feed/", 
+            type:"rss", 
+            cb:function (response)  {
+                return $.map(response, function (item) {
+                    var thumbnail = {};
+                    if (item["media:content"]) {
+                        thumbnail["title"] = item["media:content"][0]["media:title"][0];
+                        thumbnail["url"] = item["media:thumbnail"][0]["$"]["url"];
+                    } else {
+                        thumbnail = null;
+                    }
+                    return {
+                        iconclass: "",
+                        icon: "includes/icon/sothebys.png",
+                        author: item["dc:creator"],
+                        description: item.description,
+                        link: item.link,
+                        publishedDate: item.pubDate,
+                        title: item.title,
+                        thumbnail: thumbnail
+                    };
+                });
+            } 
+        });        
+        return data;
     };
     dealdetailview.showSendTestimonialsButton = function () {
         return true;
@@ -96,6 +143,7 @@
         return "http://listingreport.kuperrealty.com/?IdListing=" + listingId;
     };
     listingdetailview.enableListingReport = function () {
+        
         return true;
     };
     leaddetailview.addCustomLeadData = function (result) {
@@ -145,6 +193,7 @@
         dashboardview: dashboardview,
         documentmanagerview: documentmanagerview,
         projectmanagerview:projectmanagerview,
-        thememanagerview: thememanagerview
+        thememanagerview: thememanagerview,
+        templatemanagerview: templatemanagerview
     };
 });

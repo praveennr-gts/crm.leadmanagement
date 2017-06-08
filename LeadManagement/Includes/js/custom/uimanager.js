@@ -1508,7 +1508,6 @@
         return container.html();
     }
     UIManager.generateFile = generateFile;
-
     function generateFile(e, file, callback) {
 
         api.getUtilityServiceContext({}, function (result) {

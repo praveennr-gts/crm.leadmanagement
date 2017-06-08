@@ -102,7 +102,7 @@
                     <span class="title">AFH Agent App - Live Feed</span>
 
                     <ul class="box-toolbar">
-                        <li><span class="label label-green" id="rssCount"></span></li>
+                        <li><span class="label label-green" id="yapmoCount"></span></li>
                     </ul>
                 </div>
 

@@ -1,0 +1,25 @@
+﻿{{#yapmofeed}}
+<div class="box-section news with-icons">
+    <div class="avatar">        
+        <a href="{{{profilelink}}}"  title="{{author}}" target="_blank"><img src="{{{avatar}}}" style="width:45px;height:45px;margin-top:36px;"></img></a>
+    </div>
+
+    <div class="news-time">
+        {{#wrapped}}{{{publishedDate}}}{{/wrapped}}
+    </div>
+
+    <div class="news-content">       
+        <div class="news-title" style="margin-bottom: 10px;">            
+            <img src="{{{icon}}}" class="avatar" style="margin-top: -7px; margin-right: 5px;"></img>
+            <a href="{{{folderlink}}}" target="_blank">{{foldername}}</a> » <a href="{{{looplink}}}" target="_blank">{{loopname}}</a>
+        </div>
+        <div class="news-title" style="font-size:small"><a href="{{link}}" target="_blank">{{title}}</a></div>
+        <div class="label" style="margin-bottom:10px"><a href="{{{profilelink}}}" target="_blank">{{author}}</a></div>
+        <br/>
+         <div class="news-text">
+           
+            {{{description}}}
+        </div>        
+    </div>
+</div>
+{{/yapmofeed}}

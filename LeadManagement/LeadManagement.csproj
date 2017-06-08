@@ -1049,6 +1049,7 @@
     <Content Include="Includes\templates\misc\serviceprovider.txt" />
     <Content Include="Includes\templates\misc\subtasks.txt" />
     <Content Include="Includes\templates\misc\templatelisting.txt" />
+    <Content Include="Includes\templates\misc\yapmofeed.txt" />
     <Content Include="Includes\templates\modals\modal-activity.txt" />
     <Content Include="Includes\templates\modals\modal-add-commission.txt" />
     <Content Include="Includes\templates\modals\modal-add-contact.txt" />
