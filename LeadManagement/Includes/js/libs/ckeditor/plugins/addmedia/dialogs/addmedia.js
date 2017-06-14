@@ -52,7 +52,7 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
 				        setup: function () {
 				            var element = this;
 				            var tagvalue = $('#' + element.domId).find(".tags").val() || "all";
-
+				            
 				            require(["api"], function (api) {
 				                api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA, tag: tagvalue }, function (response) {
 				                    if (response.Status) {
@@ -111,10 +111,13 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
 				                            $(element.getElement().$).find(".thumb").trigger("click");
 				                        }
 
-				                        if (element.getDialog().uploaded == true) {
-				                            var lastuploaded = $(element.getElement().$).find("." + element.getDialog().view + " .attachment:last");
+				                        if (element.getDialog().uploaded == true && element.getDialog().idFileLastUploaded > 0) {
+				                            console.log("here");
+				                            var idFile = element.getDialog().idFileLastUploaded;				                            
+				                            var lastuploaded = $(element.getElement().$).find("." + element.getDialog().view + " img[data-id='" + idFile + "']").closest(".attachment");
 				                            $(lastuploaded).trigger("click");
 				                            element.getDialog().uploaded = false;
+				                            element.getDialog().IdFileLastUploaded = 0;
 				                        }
 
 
@@ -136,6 +139,7 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
             dialog.uploaded = false;
             dialog.deleted = false;
             dialog.view = "thumbview";
+            dialog.idFileLastUploaded = 0;
             dialog.tagsDropDown = "";
             dialog.setupContent();
 
@@ -404,7 +408,9 @@ CKEDITOR.dialog.add('mediaDialog', function (editor) {
             require(["uimanager"], function (UIManager) {
                 UIManager.bindMessageEvents(FileTypeEnum.MEDIA, function (message) {
                     if (message.status) {
+                        console.log(message.IdFile);
                         dialog.uploaded = true;
+                        dialog.idFileLastUploaded = message.IdFile;
                         dialog.selectPage("tab-lib");
                         $dom.find(".search").val("");
                         dialog.setupContent();
