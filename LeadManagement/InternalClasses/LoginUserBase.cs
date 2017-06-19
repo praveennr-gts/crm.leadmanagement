@@ -3732,6 +3732,7 @@ namespace Gabriels.CRM.LeadManagement
                         {
                             status = ProjectTaskController.AddProjectSubmission(Parameters.GetInt("IdTask"), Parameters.GetString("Comments"),
                                                                             Parameters.GetString("AttachmentUrl"),
+                                                                            Parameters.GetString("AttachmentName"),
                                                                             Parameters.GetInt("Status"),
                                                                             this.IdAppUser);
 

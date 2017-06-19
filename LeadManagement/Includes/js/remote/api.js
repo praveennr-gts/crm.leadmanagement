@@ -44,6 +44,10 @@ define(['config'], function (config) {
         }
     }
     //---------------------------FORMS/Projects----------------------------------------
+    api.pushCustomFormSubmission = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/utility.aspx", "PushCustomFormSubmission", params, callback);
+    }
     api.getCustomForms = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/customformmanager.aspx", "ViewAll", params, callback);

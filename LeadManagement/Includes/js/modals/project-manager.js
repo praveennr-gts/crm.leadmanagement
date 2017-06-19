@@ -1,4 +1,4 @@
-﻿define(["uimanager", "api", "config"], function (UIManager, api, config) {
+﻿define(["uimanager", "api", "config", "search-listing-suggest"], function (UIManager, api, config) {
     var projectManager = {};   
     var projectStatus;
     var listings = [];
@@ -26,6 +26,7 @@
             if (settings.IdListing) {
                 settings.IdListing.split('^').forEach(function (ele) {
                     listings.push({ id: ele.split("|")[0], value: ele.split("|")[1] });
+
                 });
             }
         } catch (ex) {
@@ -265,18 +266,22 @@
 
                 modal.find("#CreatedBy").val(modalDefaults.CreatedBy);
                 modal.find("#IdAgent").val(modalDefaults.IdAgent);
-
+                
                 if (!modal.loaded) {
-                    showSelectedListings();
+                    //showSelectedListings();
+                    modal.find(".searchlistingsuggest").searchListingSuggest({ allowAddNew:true});
                     $('.form_datetime').datetimepicker('setStartDate', new Date());
-                    modal.on("click", ".js-remove", function (e) {
+                    /*modal.on("click", ".js-remove", function (e) {
                         listings = $.grep(listings, function (ele) {
                             return ele.id != $(e.currentTarget).data("listingid");
                         });
+
                         showSelectedListings();
-                    });
+                    });*/
+                    
                 }
 
+                /*
                 var ajaxListingsSource = function (request, response) {
                     api.getCompanyListings({ keyword: request.term, maxRecords: 10 }, function (returndata) {
                         if (returndata.Status) {
@@ -341,8 +346,9 @@
                     });
 
                 });
-
+                */
                 modal.modal("show");
+                modal.find(".searchlistingsuggest").data("searchListingSuggest").listings(listings);
             });
         });
      

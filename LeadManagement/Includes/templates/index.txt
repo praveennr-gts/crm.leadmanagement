@@ -54,6 +54,7 @@
         'moment': 'libs/moment',
         'minicolors': 'libs/minicolors',
         'search-listings': 'libs/search-listings',
+        'search-listing-suggest': 'libs/search-listing-suggest',
         'intro': 'libs/intro',
         'fontSpy': 'libs/FontSpy',
         'templateStudio': 'libs/template-studio'

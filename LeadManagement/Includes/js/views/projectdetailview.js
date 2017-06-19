@@ -33,8 +33,7 @@
                     api.getViewCache("attachments").forEach(function (ele) {
                         html += '<li><a class="remove js-remove-file" data-url="' + ele.url + '"></a>' + ele.name + '</li>';
                     });
-                    $("#attachments").html(html);
-                    $("#url").val(api.getViewCache("attachments").map(function(ele){return ele.url;}).join(","));
+                    $("#attachments").html(html);                   
                 }
                 $("body").on('click', '.closable-chat-box textarea', function (e) {                
                     $(this).closest(".closable-chat-box").addClass("open");
@@ -298,8 +297,7 @@
                 $("#quickComment").select();
                 $("html, body").animate({ scrollTop: $(document).height() }, 1000);               
                 
-            },
-           
+            },           
             addQuickComment: function () {
                 var getProjectDetails = $.proxy(this.getProjectDetails, this);
                 
@@ -307,7 +305,8 @@
                     IdTask: api.getViewCache("idTask"),
                     Status: $("#status>input").val(),
                     Comments: $("#quickComment").val(),
-                    AttachmentUrl: api.getViewCache("attachments").map(function (ele) { return ele.url; }).join(",")
+                    AttachmentUrl: api.getViewCache("attachments").map(function (ele) { return ele.url; }).join(","),
+                    AttachmentName: api.getViewCache("attachments").map(function (ele) { return ele.name; }).join(",")
                 }, function (response) {
                     api.setViewCache("attachments", []);
                     getProjectDetails();

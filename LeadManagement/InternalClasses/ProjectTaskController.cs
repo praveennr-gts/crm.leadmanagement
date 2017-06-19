@@ -267,7 +267,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region AddProjectSubmission
-        public static bool AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl, int Status, int IdAppUser)
+        public static bool AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl, string AttachmentName, int Status, int IdAppUser)
         {
 
             SqlParameter[] parameters = new SqlParameter[]
@@ -275,6 +275,7 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@IdTask", IdTask),
                                             new SqlParameter("@Comments", Comments),
                                             new SqlParameter("@AttachmentUrl", AttachmentUrl),
+                                            new SqlParameter("@AttachmentName", AttachmentName),
                                             new SqlParameter("@Status", Status),
                                             new SqlParameter("@CreatedBy", IdAppUser)
                                        };
