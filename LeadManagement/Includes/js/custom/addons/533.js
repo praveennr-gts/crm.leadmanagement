@@ -46,6 +46,13 @@
         api.setViewCache("curSymbol", "$");
         api.setViewCache("enableListingSupport", true);
     };
+    listingdetailview.getListingReportUrl = function (listingId) {
+        return " http://warburg-listingreport.crm.gabriels.net/?IdListing=" + listingId;
+    };
+    listingdetailview.enableListingReport = function () {
+
+        return true;
+    };
     return {
         listingdetailview: listingdetailview,
         thememanagerview: thememanagerview,
