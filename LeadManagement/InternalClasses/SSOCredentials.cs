@@ -34,6 +34,8 @@ namespace Gabriels.CRM.LeadManagement
         public string AgentPhoto { get; set; }
         public bool IsValid { get; set; }
 
+        private string _urlFormatOLR = "http://broker.olr.com/Login.aspx?token={0}";
+
         #region ListHub secret and url format
         private string _secretKeyListHub = "VdeWMVjARkFfmwar9KqJ3feLXrNrXPNNHXmi";
         private string _urlFormatListHub =
@@ -145,6 +147,12 @@ namespace Gabriels.CRM.LeadManagement
                         loginData.AddRange(new List<string> {EmailAddress});
                         break;
                     }
+                case SSOProvider.OLR:
+                    {
+                        UserID = "97266";
+                        loginData.AddRange(new List<string> { UserID });
+                        break;
+                    }
 
             }
 
@@ -175,6 +183,20 @@ namespace Gabriels.CRM.LeadManagement
                 string hash = sb.ToString();
                 return String.Format(_urlFormatListHub, UserID, timestamp, hash);
 
+            }
+            catch (Exception ex)
+            {
+                IsValid = false;
+            }
+            return null;
+
+        }
+        public string GetOLRRedirectURL()
+        {
+            try
+            {
+                string token = JsonWebToken.GenerateToken(Convert.ToInt16(UserID));
+                return String.Format(_urlFormatOLR, token);
             }
             catch (Exception ex)
             {

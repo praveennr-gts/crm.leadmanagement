@@ -36,7 +36,8 @@
         'enableRSVP': false,
         'enableProjectManager': false,
         'enableAgentContactGroup': false,
-        'enableOpenHouse':false,
+        'enableOpenHouse': false,
+        'enableCustomFormManager':false,
         'templates' : []
     };
     return config;

@@ -20,6 +20,7 @@ namespace LeadManagement.Includes.ajax
             ProcessActionResult actionResult;
             switch (Action)
             {
+                
                 #region Users
                 case PageAction.GetStaticPage:
                     {

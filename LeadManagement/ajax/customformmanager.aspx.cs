@@ -48,16 +48,16 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
 
-                    #endregion           }
+                    #endregion
+            }
 
-                    if (!Response.IsClientConnected) return;
-                    returnValue = returnValue.Trim();
+            if (!Response.IsClientConnected) return;
+            returnValue = returnValue.Trim();
 
-                    Response.Write(returnValue);
+            Response.Write(returnValue);
 
             }
         }
 
         
-    }
 }

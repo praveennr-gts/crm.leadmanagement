@@ -43,6 +43,11 @@ define(['config'], function (config) {
             });
         }
     }
+    api.getJWToken = function (callback) {
+        apiRequest("/ajax/user.aspx", "GetJWToken", {}, function (response) {
+            console.log(response.Data.token);
+        });
+    };
     //---------------------------FORMS/Projects----------------------------------------
     api.pushCustomFormSubmission = function (formData, callback) {
         var params = $.extend({}, formData);

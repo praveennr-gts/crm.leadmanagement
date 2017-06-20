@@ -523,8 +523,16 @@ namespace LeadManagement.Includes.ajax
                         returnValue = GetUtilityActionResultString(url, postData);
                         break;
                     }
-                    #endregion
+                #endregion
 
+                #region PushCustomFormSubmission
+                case PageAction.PushCustomFormSubmission:
+                    postData = "idCustomForm=" + ActionParameters.GetString("IdCustomForm");
+                    postData += "&submissionData=" + ActionParameters.GetString("SubmissionData");
+                    url = LeadManagementHelper.FileServiceUrl + "/pushCustomFormSubmission";
+                    returnValue = GetUtilityActionResultString(url, postData);
+                    break;
+                #endregion
             }
 
             if (!Response.IsClientConnected) return;

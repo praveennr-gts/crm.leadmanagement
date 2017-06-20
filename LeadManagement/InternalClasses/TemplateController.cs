@@ -247,6 +247,10 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Subject", Subject),
                                                 new SqlParameter("@Body", Body)
                                               };
+
+            string strSqlProcedureLog = "usp_CRM_UpdateEmailTemplates " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            ExceptionLogger.LogException(new CRMException("start getting contacts " + strSqlProcedureLog));
+
             try
             {
                 int rowsAffected = 0;

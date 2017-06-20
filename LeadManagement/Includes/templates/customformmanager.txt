@@ -1,4 +1,5 @@
-﻿<div class="container">
+﻿
+<div class="container">
     <div class="row">
         <div class="area-top clearfix">
             <div class="pull-left header">
@@ -7,6 +8,7 @@
         </div>
     </div>
 </div>
+
 {{^isMobile}}
 <div class="container padded">
     <div class="row">
@@ -34,53 +36,62 @@
     </div>
 </div>
 {{/isMobile}}
-
 <div class="container">
     <div class="row">
         <div class="col-md-12">
             <div class="box">
                 <div class="box-header">
-                    <span class="title">Pick a report</span>
+                    <span class="title">Pick a form</span>
                     <ul class="box-toolbar">
-                        <li class="report-name"><button class="btn btn-sm btn-red" data-value="0">Clear</button></li>
+                        <li class="report-name"><button class="btn btn-sm btn-red btn-reset" data-value="0">Clear</button></li>
                     </ul>
                 </div>
                 <div class="box-content padded">
                     <div class="row">
                         <div class="col-md-3">
-                            <div id="formList">
+                            <div id="reportList">
                                 <ul>
                                     {{#groups}}
                                         {{#groupName}}
                                             <h6>{{groupName}}</h6>
                                         {{/groupName}}
                                         {{#forms}}
-                                            <li class="form-name"><a class="label label-blue" data-value="{{IdCustomForm}}">{{Name}}</a></li>
+                                            <li class="form-name">
+                                                <a class="label label-blue" data-value="{{IdCustomForm}}">{{Name}}</a>
+                                            </li>
                                         {{/forms}}
                                     {{/groups}}
                                 </ul>
                             </div>
-                        </div>
-
-                       
+                        </div>                        
+                        <div class="col-md-9">
+                            <h4 id="frmName" style="text-align:center"></h4>
+                            <h6 id="frmDescription" ></h6>
+                            <form class="form-horizontal fill-up separate-sections" id="frmForm" onsubmit="return false;"></form>                                                      
+                        </div>                       
                     </div>
                 </div>
             </div>
         </div>
-
-        <!--<div id="toolBar" class="col-md-7 action-nav-normal action-nav-line"></div>-->
+        
     </div>
 
-    <div class="row">
-        <div class="col-md-12">
-            <form class="form-horizontal fill-up separate-sections" id="frmForm"></form>
-            <button class="btn btn-blue btn-submit">Submit</button>
-        </div>
-    </div>
+    
 </div>
 
 
+
+
+
 {{=<% %>=}}
+<script type="text/mustache-template" id="tpl_button">
+    <div class="row padded">
+        <div class="col-md-12">
+            <center><button class="btn btn-blue btn-form-submit">{{label}}</button></center>
+        </div>
+    </div>
+</script>
+
 <script type="text/mustache-template" id="tpl_agent">
     <div>
     <label>{{label}}{{#required}}<span class="required">*</span>{{/required}}</label>
@@ -114,6 +125,13 @@
             <input type="text" name="{{name}}" class="form_datetime" />
     </div>
     
+</script>
+
+<script type="text/mustache-template" id="tpl_divider">
+    <div>
+      <hr />
+    </div>
+
 </script>
 
 <script type="text/mustache-template" id="tpl_text">
@@ -154,18 +172,20 @@
         <br/>
         <input type="radio" name="{{name}}" value="Y" class="icheck"/> Yes
         <br/>
-        <input type="radio" name="{{name}}" value="Y" class="icheck" /> No
+        <input type="radio" name="{{name}}" value="N" class="icheck" /> No
       
     </div>
 </script>
+
 <script type="text/mustache-template" id="tpl_image">
     <div>
        <img src="{{{source}}}" >
     </div>
 </script>
+
 <script type="text/mustache-template" id="tpl_html">
     <div>
-        {{html}}
+        {{{html}}}
     </div>
 </script>
 

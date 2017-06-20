@@ -42,7 +42,7 @@ namespace LeadManagement
                         LoginSSO = curLoginUser.GetSSOLoginCredentials(SSOProvider.XpressDocs);
                         ssoTypeDisplay = "Xpressdocs";
                         break;
-                    }
+                    }              
                 case "listhub":
                     {
                         ssoTypeDisplay = "ListHub";
@@ -54,6 +54,21 @@ namespace LeadManagement
                             Response.End();
                             return;                           
                         } 
+                        LoginSSO.IsValid = false;
+                        break;
+                        //
+                    }
+                case "olr":
+                    {
+                        ssoTypeDisplay = "OLR";
+                        LoginSSO = curLoginUser.GetSSOLoginCredentials(SSOProvider.OLR);
+                        string olrURL = LoginSSO.GetOLRRedirectURL();
+                        if (!string.IsNullOrEmpty(olrURL))
+                        {
+                            Response.Redirect(olrURL);
+                            Response.End();
+                            return;
+                        }
                         LoginSSO.IsValid = false;
                         break;
                         //

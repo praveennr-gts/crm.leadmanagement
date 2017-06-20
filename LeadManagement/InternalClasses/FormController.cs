@@ -23,6 +23,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             IdCustomForm = (Record.Table.Columns.Contains("IdCustomForm")) ? Convert.ToInt32(Record["IdCustomForm"]) : 0;
             Name = (Record.Table.Columns.Contains("Name")) ? Convert.ToString(Record["Name"]) : "";
+            FormConfigData = (Record.Table.Columns.Contains("FormConfigData")) ? Convert.ToString(Record["FormConfigData"]) : "";
             GroupName = (Record.Table.Columns.Contains("GroupName")) ? Convert.ToString(Record["GroupName"]) : "";
             Description = (Record.Table.Columns.Contains("Description")) ? Convert.ToString(Record["Description"]) : "";
             Active = (Record.Table.Columns.Contains("Active")) ? Convert.ToString(Record["Active"]) : "";
