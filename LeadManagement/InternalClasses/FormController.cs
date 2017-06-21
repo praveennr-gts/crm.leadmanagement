@@ -104,5 +104,34 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
+        #region PushCustomFormSubmission
+        public static bool PushCustomFormSubmission(int IdCustomForm, string SubmissionData, string AuthenticationToken) {
+           
+            try
+            {
+                int rowsAffected = 0;
+
+                SqlParameter[] parameters = new SqlParameter[]
+                                               {
+                                                   new SqlParameter("@IdCustomForm", IdCustomForm),
+                                                   new SqlParameter("@SubmissionData", SubmissionData),
+                                                   new SqlParameter("@AuthenticationToken", AuthenticationToken)
+                                               };
+
+                rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_Utility_PushCustomFormSubmission", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("FormController PushCustomFormSubmission  Error FormData [\n{0}\n]", SubmissionData), ex));
+
+            }
+            return false;
+
+        }
+        #endregion
+
     }
 }

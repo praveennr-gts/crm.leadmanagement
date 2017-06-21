@@ -37,18 +37,20 @@
 </div>
 {{/isMobile}}
 <div class="container">
+    {{#form}}
     <div class="row">
         <div class="col-md-12">
             <div class="box">
                 <div class="box-header">
-                    <span class="title">Pick a form</span>
+                    <span class="title">{{Name}}</span>
                     <ul class="box-toolbar">
-                        <li class="report-name"><button class="btn btn-sm btn-red btn-reset" data-value="0">Clear</button></li>
+                        <li class="report-name"><button class="btn btn-sm btn-red btn-reset" data-value="0">Reset</button></li>
                     </ul>
                 </div>
                 <div class="box-content padded">
                     <div class="row">
-                        <div class="col-md-3">
+                        <!--
+                           <div class="col-md-3">
                             <div id="reportList">
                                 <ul>
                                     {{#groups}}
@@ -68,7 +70,13 @@
                             <h4 id="frmName" style="text-align:center"></h4>
                             <h6 id="frmDescription" ></h6>
                             <form class="form-horizontal fill-up separate-sections" id="frmForm" onsubmit="return false;"></form>                                                      
-                        </div>                       
+                        </div>
+                        -->
+                        <div class="col-md-12">
+                            <h4 id="frmName" style="text-align:center"></h4>
+                            <h6 id="frmDescription"></h6>
+                            <form class="form-horizontal fill-up separate-sections" id="frmForm" onsubmit="return false;"></form>
+                        </div>                    
                     </div>
                 </div>
             </div>
@@ -76,7 +84,7 @@
         
     </div>
 
-    
+    {{/form}}
 </div>
 
 

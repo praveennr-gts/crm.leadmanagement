@@ -149,8 +149,7 @@ namespace Gabriels.CRM.LeadManagement
                     }
                 case SSOProvider.OLR:
                     {
-                        UserID = "97266";
-                        loginData.AddRange(new List<string> { UserID });
+                        loginData.AddRange(new List<string> { UserID });                    
                         break;
                     }
 
@@ -195,7 +194,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             try
             {
-                string token = JsonWebToken.GenerateToken(Convert.ToInt16(UserID));
+                string token = JsonWebToken.GenerateToken(Convert.ToInt32(UserID));
                 return String.Format(_urlFormatOLR, token);
             }
             catch (Exception ex)

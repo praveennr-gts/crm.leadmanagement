@@ -43,8 +43,7 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
             var showListingAlertWidget = $.proxy(this.showListingAlertWidget, this);
             var $el = this.$el;
 
-            api.getJWToken();
-            
+                       
             require(["goog!visualization,1,packages:[corechart]"], function () {
                 options = $.extend({}, config, options, { AdminMode: adminMode });
                 //

@@ -3757,7 +3757,20 @@ namespace Gabriels.CRM.LeadManagement
                             message = (!status) ? "Error Completing Project Task" : "";
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
                         };
-                        #endregion
+                    #endregion
+
+
+
+                    #region Case PushCustomFormSubmission
+
+                    case PageAction.PushCustomFormSubmission:
+                    {
+                        status = FormController.PushCustomFormSubmission(Parameters.GetInt("IdCustomForm"), Parameters.GetString("SubmissionData"), this.Token);
+                        message = (!status) ? "Error Processing Custom Form " : "";
+                        return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                    };
+                        
+                    #endregion
                 }
 
             }

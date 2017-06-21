@@ -43,15 +43,12 @@ define(['config'], function (config) {
             });
         }
     }
-    api.getJWToken = function (callback) {
-        apiRequest("/ajax/user.aspx", "GetJWToken", {}, function (response) {
-            console.log(response.Data.token);
-        });
-    };
+    
     //---------------------------FORMS/Projects----------------------------------------
     api.pushCustomFormSubmission = function (formData, callback) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/utility.aspx", "PushCustomFormSubmission", params, callback);
+        //apiRequest("/ajax/utility.aspx", "PushCustomFormSubmission", params, callback);
+        apiRequest("/ajax/customformmanager.aspx", "PushCustomFormSubmission", params, callback);
     }
     api.getCustomForms = function (formData, callback) {
         var params = $.extend({}, formData);

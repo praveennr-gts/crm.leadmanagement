@@ -16,8 +16,8 @@ namespace LeadManagement.Includes.ajax
         protected void Page_Load(object sender, EventArgs e)
         {
             String returnValue = "";
-
-            ProcessActionResult result;
+            ProcessActionResult actionResult;
+            
             switch (Action)
             {
                 #region ViewAll
@@ -29,26 +29,15 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                #region Detail
-                case PageAction.Detail:
-                    {
-                        //FormConfig formData = curLoginUser.GetFormConfiguration(ActionParameters.GetInt("IdRequestType"));
-                        //result = new ProcessActionResult { Status = true, Data = new { formConfig = formData } };
-                        //returnValue = LeadManagementHelper.Serialize(result);
-                        break;
-                    }
+               
+                #region PushCustomFormSubmission
+                case PageAction.PushCustomFormSubmission:
+                    actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
+                    break;
+                    
                 #endregion
 
-                #region SubmitForm
-                case PageAction.SubmitForm:
-
-                    {
-                        ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-                    }
-
-                    #endregion
             }
 
             if (!Response.IsClientConnected) return;
