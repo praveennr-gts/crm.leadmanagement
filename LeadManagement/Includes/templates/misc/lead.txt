@@ -18,7 +18,7 @@
                     </tr>
                     <tr>
                         <td class="blue"><div>Email</div></td>
-                        <td><div>{{Email}} {{#EmailVerified}} <span class="tip contactflag" title="Email Verified"><i class="icon-ok green" /></span>{{/EmailVerified}}</div></td>
+                        <td><div><a href="mailto:{{Email}}">{{Email}}</a> {{#EmailVerified}} <span class="tip contactflag" title="Email Verified"><i class="icon-ok green" /></span>{{/EmailVerified}}</div></td>
                     </tr>
                     <tr>
                         <td class="blue"><div>Phone</div></td>
@@ -59,7 +59,7 @@
                         <td class="blue"><div>Name</div></td>
                         <td><div>{{#displayName}}{{Name}}{{/displayName}}</div></td>
                         <td class="blue"><div>Email</div></td>
-                        <td><div>{{Email}} {{#EmailVerified}} <span class="tip contactflag" title="Email Verified"><i class="icon-ok green" /></span>{{/EmailVerified}}</div></td>
+                        <td><div><a href="mailto:{{Email}}">{{Email}}</a> {{#EmailVerified}} <span class="tip contactflag" title="Email Verified"><i class="icon-ok green" /></span>{{/EmailVerified}}</div></td>
                     </tr>
                     <tr>
                         <td class="blue"><div>Phone</div></td>
