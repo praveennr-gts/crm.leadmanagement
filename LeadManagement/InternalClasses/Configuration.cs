@@ -67,8 +67,7 @@ namespace Gabriels.CRM.LeadManagement
                     enableRSVP = false,
                     enableProjectManager = false,
                     enableAgentContactGroup = false,
-                    enableOpenHouse = false,
-                    enableCustomFormManager = false
+                    enableOpenHouse = false
             };
         #endregion
 
