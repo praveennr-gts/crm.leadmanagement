@@ -59,11 +59,11 @@ var template = {
    addData : function (generateBrochure, data) {
         var me = generateBrochure;
         var listingData = generateBrochure.listingData;
-        var main = $(".js-main-table:visible");
+        var main = generateBrochure.iframe;
         var el = undefined;
         var agentData = (data != undefined) ? data : me.agentData;
 
-         main.find($(".js-property-description")).html(listingData.CommentsLong);
+        me.iframe.find(".js-property-description").html(listingData.CommentsLong);
         
         el = main.find(".js-property-description");
           if (agentData.IdWebsite == 242) {
@@ -77,7 +77,7 @@ var template = {
         //add logo
         me.companyLogo(me.agentData, ".js-header-logo", "white", "200",null);
 
-        var details = main.find(".js-property-details");
+        var details = generateBrochure.iframe.find(".js-property-details");
         el = details.find(".address");
         (listingData.AddressDisplay != '' && listingData.AddressDisplay != null) ? el.text(listingData.AddressDisplay) : el.remove();
         el = details.find(".price");
@@ -97,27 +97,27 @@ var template = {
         el = main.find(".js-more");
         (listingData.SeoURL != '' && listingData.SeoURL != null) ? el.find('a').attr("href", listingData.SeoURL) : el.remove();
         
-         el = main.find($(".js-advertiser-name"));
+        el = main.find(".js-advertiser-name");
         el.empty();
         if (listingData.AdvertiserName != '' && el != undefined && listingData.AdvertiserName != null) {
             el.append(listingData.AdvertiserName.replace(/(&nbsp;|<([^>]+)>)/ig, ""));
         };
      
         if (agentData.IdWebsite == 525) {
-           main.find($(".js-header-title")).css("color","#888");
-           main.find($(".js-theme-modifier")).css("color","#000");
-           main.find($(".js-website")).css("color","#000");
+           main.find(".js-header-title").css("color","#888");
+           main.find(".js-theme-modifier").css("color","#000");
+           main.find(".js-website").css("color","#000");
          }
          else{
-          main.find($(".js-theme-modifier")).css("color","#FFF");
+          main.find(".js-theme-modifier").css("color","#FFF");
          }
         
           //adding footer logo
         me.companyLogo(me.agentData, ".js-footer-logo", "white");
 
          if (agentData.IdWebsite == 525) {
-           main.find($(".js-header-title")).css("color","#666");
-           main.find($(".js-advertiser-name")).css("color","#666");
+           main.find(".js-header-title").css("color","#666");
+           main.find(".js-advertiser-name").css("color","#666");
          }
 
          if (agentData.IdWebsite == 552) {
@@ -197,13 +197,13 @@ var template = {
       };
 
       console.log("A1:>> "+JSON.stringify(A1));
-      var section = me.modal.find(".js-agent:visible");
+      var section = me.iframe.find(".js-agent");
       var options = me.template.agentOptions(me, A1, A2, false);
       me.renderSection(section, "#agentlayout1", options, "agent");
 
     },
      changeAgentLayout : function (layout, documentType, me, add, action) { //selectedAgentData comes from the 'modal' used to edit agent data
-      var section =  me.modal.find(".js-agent:visible");
+      var section =  me.iframe.find(".js-agent");
       var p = me.currentTemplateParams;
       switch (action){
         //LAYOUT
@@ -285,12 +285,12 @@ var template = {
     },
     //-------------helpers--------------
     updateAgentMenu: function(me){
-      modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+      modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
       switch(JSON.stringify(me.agentScheme)){
         case '[0,0,0]':
         case '[0,1,0]':
           modifier('source',  1, 'active',    false);
-          me.updateMenuSettings('agent', 0, 'source');
+          me.menuUpdateSettings('agent', 0, 'source');
         break;
         case '[1,0,0]':
           modifier('layout',  0, 'available', true ),
@@ -298,11 +298,11 @@ var template = {
           modifier('source',  1, 'available', true ),
           modifier('content', 0, 'active',    true ),
           modifier('content', 1, 'active',    false);
-          me.updateMenuSettings('agent', 0, 'content');
+          me.menuUpdateSettings('agent', 0, 'content');
         break;
         case '[1,0,1]':
           modifier('layout',  0, 'active',    false);
-          me.updateMenuSettings('agent', 1, 'layout');
+          me.menuUpdateSettings('agent', 1, 'layout');
         break;
         case '[1,1,0]':
           modifier('layout',  0, 'available', true ),
@@ -316,8 +316,8 @@ var template = {
           modifier('content', 0, 'available', false),
           modifier('content', 0, 'active',    false),
           modifier('content', 1, 'active',    true );
-          me.updateMenuSettings('agent', 1, 'layout');
-          me.updateMenuSettings('agent', 1, 'content');
+          me.menuUpdateSettings('agent', 1, 'layout');
+          me.menuUpdateSettings('agent', 1, 'content');
         break;
         console.log(me.agentScheme);
       }
@@ -344,7 +344,7 @@ var template = {
    "html": '<table class="js-main-table main-table" align="center" bgcolor="#FFFFFF" style="background-color:#FFF" border="0" cellpadding="0" cellspacing="0" width="100%">' + 
       '<tr>'+
         '<td>'+ 
-          '<table class="js-main-container js-theme-modifier" align="center" bgcolor="#FFFFFF" border="0" cellspacing="0" cellpadding="0" width="600" style="background-color:#FFFFFF">'+
+          '<table class="js-main-container main-container js-theme-modifier" align="center" bgcolor="#FFFFFF" border="0" cellspacing="0" cellpadding="0" width="600" style="background-color:#FFFFFF">'+
               '<tr >'+
                 '<td valign="top">' +
                     '<table class="js-theme-modifier" modifier-type="background" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#002349">' +
@@ -391,12 +391,12 @@ var template = {
                                   '<td style="padding-bottom:5px">'+
                                     '<table border="0" cellspacing="0" cellspacing="0" width="100%">' +
                                       '<tr>' +
-                                        '<td align="left" width="50%" valign="top">' +
+                                        '<td align="left" width="50%" valign="top" style="font-size: 12px;">' +
                                           '<div class="mls" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
                                           '<div class="bedrooms" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
                                           '<div class="baths" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
                                         '</td>' +
-                                        '<td align="right" width="50%" valign="top">' +
+                                        '<td align="right" width="50%" valign="top" style="font-size: 12px;">' +
                                           '<div class="exterior" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
                                           '<div class="interior" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
                                           '<div class="built" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></div>' +
@@ -409,13 +409,13 @@ var template = {
                             '</td>'+
                           '</tr>'+
                           '<tr>'+
-                            '<td  align="center" class="js-property-description" style="padding:10px 10px 5px; text-align: justify; color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"></td>' +
+                            '<td  align="center" class="js-property-description" style="padding:10px 10px 5px; text-align: justify; color: #000; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 12px;"></td>' +
                           '</tr>'+
                           '<tr class="js-more">'+
                             '<td align="center" style="padding:5px 0 15px">' + 
                               '<table class="js-theme-modifier" modifier-type="background" bgcolor="#002349" border="0" cellspacing="0" cellspacing="0" style="background-color: #002349">' +
                                 '<tr>'+
-                                  '<td style="padding:5px 10px 5px 10px;"><a target="_blank" style="text-decoration:none; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#FFF;">View more info</a></td>'+
+                                  '<td style="padding:5px 10px 5px 10px;"><a target="_blank" style="text-decoration:none; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#FFF; font-size: 12px;">View more info</a></td>'+
                                 '</tr>' + 
                               '</table>' +
                             '</td>'+

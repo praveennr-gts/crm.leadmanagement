@@ -34,7 +34,7 @@
 		'enableListingDocumentPrintOrder':false,
 		'enableMassEmailAudit':false,
 		'enableAdminV4SSO':false,
-		'enableSendEmailUsingTemplateStudio':false,
+		'enableSendEmailUsingTemplateStudio':true,
 		'enableAgentContactGroup':false,
 		'enableRSVP':false,
         'enableProjectManager':false,

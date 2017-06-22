@@ -63,10 +63,15 @@ var template = {
       'Agent1': A1,
       'Agent2': A2
     }; 
+    var space = '\xa0';
+    // var space2 = '\xa0';
 
-    var bedroomText =  (me.listingData.Bedroom>1) ? ' B E D R O O M S, ' : ' B E D R O O M, ',
-        bathText = (me.listingData.BathsFull>1) ? ' B A T H R O O M S' : ' B A T H R O O M';
-        bathHText = (me.listingData.BathsPartial>1) ? ' H A L F B A T H R O O M S' : ' H A L F B A T H R O O M S',
+    //  var listspace =  space+space2;
+    //  console.log(listspace);
+
+    var bedroomText =  (me.listingData.Bedroom>1) ? ' B E D R O O M S,' : ' B E D R O O M, ',
+        bathText = (me.listingData.BathsFull>1) ? ' B A T H R O O M S ' : ' B A T H R O O M ';
+        bathHText = (me.listingData.BathsPartial>1) ? ' H A L F B A T H R O O M S ' : ' H A L F B A T H R O O M S ',
         bathH = me.listingData.BathsPartial;
 
        var d =me.listingData.IdMLS;
@@ -87,9 +92,8 @@ var template = {
       'lineHeight': ''
     },{
       'id': 2,
-      'text': me.listingData.Bedroom + bedroomText + me.listingData.BathsFull + bathText + ', ' + bathH + bathHText + ', ' + 'F M L S ' + c.join(''),
-      'type': "single-row",
-      'mandatory': true,
+      'text': me.listingData.Bedroom + space + bedroomText + ' ' + space + me.listingData.BathsFull + space + bathText + ', ' + space + bathH + space + bathHText + ', ' + space + 'F M L S ' + space + c.join(''),
+      'type': "single-row"
     },{
       'id': 3,
       'text': me.listingData.Address,

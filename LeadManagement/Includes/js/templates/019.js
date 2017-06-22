@@ -38,7 +38,7 @@ var template = {                   //SIR Terrace Print Brouchure 2 Page
       "page": false
   },
   changeImageLayout : function (layout, documentType, me) {
-    var section = me.modal.find(".js-images:visible");
+    var section = me.iframe.find(".js-images");
 
     me.storeImages();
     switch (layout) {
@@ -67,7 +67,7 @@ var template = {                   //SIR Terrace Print Brouchure 2 Page
 
       var listingData = me.listingData;
       var agentData = (data != undefined) ? data : me.agentData;
-      var main = $(".js-main-table:visible");
+      var main = generateBrochure.iframe;
       var el = undefined;
 
       var tmk = listingData.RealEstateTaxMonthly;
@@ -145,7 +145,7 @@ var template = {                   //SIR Terrace Print Brouchure 2 Page
       var html = '<table class="js-property-details js-edit-text edit-text" type="custom" width="100%" border="0" cellpadding="0" cellspacing="0" style="word-break: break-all">' +
                     content + '</table>';
 
-      main.find(".js-property-details").replaceWith(html);
+      generateBrochure.iframe.find(".js-property-details").replaceWith(html);
    },
    textEditor : function (e, generateBrochure) {
         var me = generateBrochure,
@@ -154,7 +154,7 @@ var template = {                   //SIR Terrace Print Brouchure 2 Page
             listingData = me.listingData;
         var x = [], y = [], i;
 
-        $.each($(".js-property-details tr"), function(index, value ) {
+        $.each(me.iframe.find(".js-property-details tr"), function(index, value ) {
           x[index] = $(value).find("td:first-child").text();
           y[index] = $(value).find("td:last-child").text();
         });
@@ -186,7 +186,7 @@ var template = {                   //SIR Terrace Print Brouchure 2 Page
         };
 
         //generate box content
-        $(".js-preview-area:visible").append(html);
+        me.modal.find(".js-modal-content").append(html);
 
         //make it sortable
         $(".js-editing-textarea").sortable();
@@ -245,7 +245,7 @@ var template = {                   //SIR Terrace Print Brouchure 2 Page
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">'+
     '<tr>'+
         '<td>'+
-            '<table bgcolor="#FFF" class="js-main-container" align="center" width="1465" border="0" cellpadding="0" cellspacing="0">'+
+            '<table bgcolor="#FFF" class="js-main-container main-container" align="center" width="1465" border="0" cellpadding="0" cellspacing="0">'+
                 '<tr>'+
                     '<td>'+
                         //<!--1st page-->

@@ -6,44 +6,6 @@
             height: 0;
         }
     }
-    .modal-dialog {
-        width: 100%;
-        height: 100%;
-        padding: 0;
-        margin: 0;
-        .modal-content {
-            padding: 0;
-            margin: 0;
-            @include border-radius (0);
-            border: 0;
-            height: 100%;
-        }
-    }
-    .modal-header {
-        @include background-image(none);
-        color: #FFF;
-        @include border-radius(0);
-    }
-    .nav {
-        border: none;
-        background-color: transparent;
-        background-repeat: no-repeat;
-        background-image: url("../images/template-studio.png");
-        height: 30px;
-        width: 30px;
-        margin-top: -2px;
-        @include opacity(1);
-    }
-    .close {
-        background-position: -30px 0;
-    }
-    .back {
-        background-position: 0 0;
-        position: absolute;
-        left: 10px;
-        top: 14px;
-        display: none;
-    }
     h6 {
         color: #FFF;
         font-weight: normal;
@@ -184,30 +146,26 @@
     .step-two{
         .searchbar-wrapper { 
             width: 400px; 
-            margin-left: 15px;
-            padding-bottom: 20px;
+            margin: 20px 15px;
         }
         .next {
             background-position: 0 -30px;
         }
     }
     .step-three {
-        &[preview="true"]{
+        /*&[preview="true"]{
             .themes-wrapper {
-                width: 100% !important;
-            }
-            /*.themes-wrapper {
                 right: 0px;
                 @include transition(all 0.2s ease-out);
-            }*/
+            }
             .preview-panel {
-                /*right: -420px;
+                right: -420px;
                 @include transition(all 0.2s ease-out);
                 .collapse {
                     display: none;
-                }*/
+                }
             }
-        }
+        }*/
         .next {
             background-position: -30px -30px;
         }
@@ -224,20 +182,20 @@
             opacity: 1;
             display: block;
         }
-        .themes-wrapper {
-            /*position: absolute;
+        /*.themes-wrapper {
+            position: absolute;
             left: 0;
             right: 420px;
-            padding: 20px;*/
+            padding: 20px;
             height: 100%;
-            /*@include transition(all 200ms ease-in);*/
+            @include transition(all 200ms ease-in);
             background-color: transparent;
             float:left;
             @include respond-to(max-width, 1000px) {
                 right: 0px;
                 @include transition(all 1s ease-out);
             }
-        }
+        }*/
         .searchbar-wrapper {
             position: relative;
             @include respond-to(max-width, 600px) {
@@ -257,16 +215,13 @@
             }
         }
         .preview-panel {
-            /*width: 420px;
+            width: 420px;
             height: 100%;
             background-color: #FFF;
             position: absolute;
-            right: 0;*/
-            border-left: 1px solid #CCC;
-            position: relative;
-            overflow: hidden;
-            //@include box-shadow(-1px 0px 4px #999);
-            /*@include respond-to(max-width, 1000px) {
+            right: 0;
+            @include box-shadow(-1px 0px 4px #999);
+            @include respond-to(max-width, 1000px) {
                 right: -420px;
                 @include transition(all 1s ease-out);
             }
@@ -275,7 +230,7 @@
                 .collapse i {
                     @include rotate(180deg);
                 }
-            }*/
+            }
         }
 
         .theme-thumbnail { 
@@ -287,109 +242,6 @@
             }
         }
     }
-    .aside {
-        ul { margin-bottom: 0; }
-        .edit__section--error {
-            display: none;
-            margin: 5px 0;
-            padding: 5px;
-            color: #ff0000;
-            background-color: #FFF0F0;
-            border: 1px solid #FFD7D7;
-        }
-        .edit__section-container {
-          margin: 15px 0 15px 15px;
-          background-color:#F5F5F5;
-          padding:0 10px 10px;
-          border-left: 1px solid #eee;
-          border-bottom: 1px solid #eee;
-          input[type="text"]{
-            width: 100%;
-          }
-        }
-        .edit__section--title {
-            background-color: #519FC7; //rgba(203,232,228,0.3)
-            margin: 0 -10px 10px;
-            color: #FFF; //#494C47
-            font-size: 14px;
-            font-weight: 600;
-            text-align: center;
-            padding: 13px 10px;
-        }
-        .edit__section-subtitle {
-          padding: 15px 0 10px;
-          color: #707070;
-          font-size: 13px;
-          font-weight: 600;
-        }
-        .edit__section--column { 
-            width: 30%; 
-            float:left;
-            &:nth-child(2) { 
-                margin:0 5%; 
-            }
-            .icon-info-sign {
-                color: #333;
-                margin-left: 25px;
-                font-size: 15px;
-            }
-        }
-        .edit__section--gallery {
-            max-height: 240px;
-            overflow: auto;
-        }
-        .edit__section-icon {
-            background: url("../images/template-studio-edit-icons.png") no-repeat;
-            display: inline-block;
-            width: 16px;
-            height: 16px;
-            margin: 0 5px -3px 0;
-            &.gallery    { background-position: 0     0;}
-            &.link       { background-position: -16px 0;}
-            &.width      { background-position: -32px 0;}
-            &.height     { background-position: -48px 0;}
-            &.padding    { background-position: -64px 0;}
-            &.background { background-position: -80px 0;}
-        }
-        header {
-            background-color: #F6F6F6;
-            color: #002C5F;
-            margin-top: 15px;
-            padding: 10px;
-            margin-left: 15px;
-            font-size: 15px;
-            font-weight: 600;
-        }
-        section {
-            padding: 15px; overflow:hidden;
-            select {
-                @include border-radius(0);
-                font-size: 12px;
-                color: #858585;
-                padding: 0 0 0 5px;
-                border: 1px solid #d7d7d7;
-                display: inline-block;
-                background: #fdfdfd;
-                height: 26px;
-                line-height: 26px;
-            }
-        }
-        .theme-preview {
-            background-size: 100%;
-            background-repeat: no-repeat;
-            display: table;
-            background-color: #FFF;
-            border: 1px dashed #DEDEDE;
-            width: 100%;
-            height: 500px;
-            > span {
-                vertical-align: middle;
-                display: table-cell;
-                text-align: center;
-                font-size: 13px;
-            }
-        }
-    }    
    .toolbar {
         width: 100%;
         vertical-align: bottom;
@@ -433,7 +285,7 @@
         .modal-body {
             overflow: hidden;
             .preview-overflow {
-                //overflow-y: auto;
+                overflow-y: auto;
                 height: 100%;
                 &.smaller {
                     height: calc(100% - 44px);
@@ -445,8 +297,8 @@
                 }
             }
             .themes-wrapper {
-                padding: 20px 0;
-            }         
+                overflow-y: auto;
+            }            
         }
         .step-two {
             display:block;
@@ -461,7 +313,6 @@
         .modal-body {
             overflow: hidden;
             .preview-overflow {
-
                 overflow-y: auto;
                 height: calc(100% - 44px);
                 .disclaimer {
@@ -485,10 +336,8 @@
             text-align: center;
         }
         .themes-wrapper {
-            //TODO rethink this in order to remove !important
-            /*overflow-y: inherit !important;
-            padding: 0px !important;*/
             overflow-y: hidden;
+            padding: 0px;
         }
         .edit-preview-wrapper {
             padding: 20px;
@@ -523,6 +372,7 @@
     .edit-section {
         @include transition (all 200ms ease-in);
         opacity: 0;
+        width: 100%;
         height: 100%;
         position: absolute;
         z-index: -1;
@@ -530,7 +380,6 @@
         &.visible {
             opacity: 1;
             z-index: 1;
-            width: 100%;
         }
     }
     .edit-section__main {

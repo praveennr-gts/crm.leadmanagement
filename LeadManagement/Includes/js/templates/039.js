@@ -77,7 +77,7 @@ var template = {
     me.template.customTextLayout(me);
   },
   changeAgentLayout : function (layout, me, add, action) {
-    var section = (add == true) ? true : me.modal.find(".js-agent:visible"), img = true,
+    var section = (add == true) ? true : me.iframe.find(".js-agent"), img = true,
     p = me.currentTemplateParams,
     A1   = (p.Agent1 == '') ? p.DefaultAgent : p.Agent1;
     options = me.template.agentOptions(me, A1, img);      //generated JSON for the mustache template

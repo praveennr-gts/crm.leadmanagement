@@ -12,7 +12,7 @@ var template = {
     "page-width" : "8.63in",
     "page-count" : 2
   },
-  "hasLayoutsInComponentsFolder": true,
+   "hasLayoutsInComponentsFolder": true,
   "fonts": [{name: 'BentonSans-Bold', file: 'BentonSans-Bold.otf'},
             {name: 'BentonSans-Light', file: 'BentonSans-Light.otf'},
             {name: 'MercuryDisplayBold', file: 'MercuryDisplayBold.otf'},
@@ -89,6 +89,10 @@ var template = {
       'id': 6,
       'text': me.listingData.AddrCity,
       'type': "single-row"
+    },{
+      'id': 7,
+      'text': "JUST LISTED",
+      'type': "single-row"
     }];
     //load each section
     // me.template.changeImageLayout("0", me, true); 
@@ -121,6 +125,7 @@ var template = {
     var size = [584, 695, 290, 375]; 
     var images = me.renderImage(size);
     var options = {
+      'title': me.textEditorCollection[7],
       'small': { 
         images: [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[0], containerwidth: size[3]+2, padding: '0 0 2px'},
                 {height: size[2]+1, width: size[3], url: images[2], urlO: me.cachedImages[1], containerwidth: size[3]+2, padding: '2px 0 0' }

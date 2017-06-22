@@ -14,7 +14,7 @@ var template = {
   },
   "hasLayoutsInComponentsFolder": true,
   "supportForAgentCustomization": true,
-  "fonts": [{name: 'MinionPro', file: 'MinionProRegular.otf'},
+  "fonts": [{name: 'MinionPro', file: 'MinionPro-Regular.ttf'},
             {name: 'GillSansMT', file: 'GillSansLight.ttf'}],
   "menu": {
       "header":false,
@@ -121,12 +121,12 @@ var template = {
     me.storeImages();
     me.storeSectionToKeep();
     //          H  , W   , h  , w 
-    var size = [351, 635, 279, 413]; 
+    var size = [351, 635, 279, 417]; 
     var images = me.renderImage(size);
     var options = {
-      "small": { images: [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '65px 33px 33px 65px'},
-                                  {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '65px 33px 33px 0px'},
-                                  {height: size[2], width: size[3], url: images[3], urlO: me.cachedImages[3], padding: '65px 65px 33px 0px'}] 
+      "small": { images: [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '65px 0px  33px 65px'},
+                          {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '65px 34px 33px 34px'},
+                          {height: size[2], width: size[3], url: images[3], urlO: me.cachedImages[3], padding: '65px 65px 33px 0px'}] 
                       }, 
       "IMAGE": { height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
       "text2": me.textEditorCollection[2],
@@ -150,26 +150,31 @@ var template = {
     switch (layout) {
         case "0":
             //          H  , W   , h  , w 
-            var size = [279, 635, 279, 413]; 
+            var size = [351, 635, 279, 417]; 
             var images = me.renderImage(size);
             var options = {
-              "small": { images: [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '65px 33px 33px 65px'},
-                                  {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '65px 33px 33px 0px'},
+              "small": { images: [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], padding: '65px 0px  33px 65px'},
+                                  {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], padding: '65px 34px 33px 34px'},
                                   {height: size[2], width: size[3], url: images[3], urlO: me.cachedImages[3], padding: '65px 65px 33px 0px'}] 
-                      }
+                              }, 
             };
             me.renderSection(section, "#imagelayout1", options, "image");
             me.addSectionToKeep();
         break;
         case "1":
             //          H  , W   , h  , w 
-            //var size = [279, 635, 276, 643,'',627]; 
-            var size = [279, 635, 279, 413]; 
+            var size = [279, 635, '', '']; 
             var images = me.renderImage(size);
             var options = {
-              "small": { images: [{height: size[0], width: size[1], url: images[1], urlO: me.cachedImages[1], padding: '65px 33px 33px 65px'},
-                                {height: size[0], width: size[1], url: images[2], urlO: me.cachedImages[2], padding: '65px 65px 33px 0px'}] 
-                      }        
+                "small": {
+                    images: [{
+                            height: size[0], width: size[1], url: images[1], urlO: me.cachedImages[1], padding: '65px 49px 33px 65px'
+                        },
+                        {
+                            height: size[0], width: size[1], url: images[2], urlO: me.cachedImages[2], padding: '65px 65px 33px 0px'
+                        }
+                    ]
+                }
             };
             me.renderSection(section, "#imagelayout1", options, "image");
             me.addSectionToKeep();

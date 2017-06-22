@@ -1,33 +1,33 @@
 @import "compass";
 
-.fullscreen {
-  .split, .split-flex {
-    -webkit-box-sizing: border-box;
-       -moz-box-sizing: border-box;
-            box-sizing: border-box;
-
-    overflow-y: auto;
-    overflow-x: hidden;
-  }
-
-  .gutter {
-    background-color: #eee;
-
-    background-repeat: no-repeat;
-    background-position: 50%;
-  }
-
-  .gutter.gutter-horizontal {
-    background-image: url('../images/vertical.png');
-    cursor: ew-resize;
-  }
-
-  .split.split-horizontal, .gutter.gutter-horizontal {
-    height: 100%;
-    float: left;
-  }
-  
-  [overlay="true"]{
+.template-studio {
+    .split, .split-flex {
+        -webkit-box-sizing: border-box;
+        -moz-box-sizing: border-box;
+        box-sizing: border-box;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+    .gutter {
+        background-color: #eee;
+        background-repeat: no-repeat;
+        background-position: 50%;
+    }
+    .gutter.gutter-horizontal {
+        background-image: url('../images/vertical.png');
+        cursor: ew-resize;
+    }
+    .split.split-horizontal, .gutter.gutter-horizontal {
+        height: 100%;
+        float: left;
+    }
+    .ui-layout-resizer { /* all 'resizer-bars' */ 
+        background: #DDD; 
+    } 
+    .ui-layout-toggler { /* all 'toggler-buttons' */ 
+        background: #AAA; 
+    } 
+    [overlay="true"]{
         .modal-overlay {
             position: absolute;
             width: 100%;
@@ -48,14 +48,275 @@
         }
     }
     overflow-y: hidden;
-    .edit-section {
+    .not-show {
+        &.hide {
+            visibility: hidden;
+            height: 0;
+        }
+    }
+    .modal-dialog {
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        margin: 0;
+        .modal-content {
+            padding: 0;
+            margin: 0;
+            @include border-radius (0);
+            border: 0;
+            height: 100%;
+        }
+    }
+    .modal-header {
+        @include background-image(none);
+        color: #FFF;
+        @include border-radius(0);
+    }
+    .nav {
+        border: none;
+        background-color: transparent;
+        background-repeat: no-repeat;
+        background-image: url("../images/template-studio.png");
+        height: 30px;
+        width: 30px;
+        margin-top: -2px;
+        @include opacity(1);
+    }
+    .close {
+        background-position: -30px 0;
+    }
+    .back {
+        background-position: 0 0;
+        position: absolute;
+        left: 10px;
+        top: 14px;
+        display: none;
+    }
+    h6 {
+        color: #FFF;
+        font-weight: normal;
+        font-size: 1.4em;
+    }
+
+    //tabs
+    .tabs {
+        @include respond-to(max-width, 1360px){
+            border-bottom: 1px solid #CDCDCD;
+            width: 100%;
+        }
+        float: left;
+        font-weight: 600;
+        font-size: 13px;
+        span {
+            color: #002C61;
+        }
+    }
+    .tab {
+        display: block;
+        float: left;
+        padding: 15px 25px;
+        border-right: 1px solid #CDCDCD;
+        @include respond-to(max-width, 560px){
+            width: 100%;
+        }
+        i {
+            padding-right: 5px;
+        }
+    }
+    .tab-content {
+        display: none;
+        height: 100%;
+    }
+    .creation-method {
+        height: calc(100% - 48px);
+        @include respond-to(max-width, 560px){
+            height: calc(100% - 97px);
+        }
+    }
+    @for $i from 1 through 3 {
+        [active-tab="#{$i}"] [tab-number="#{$i}"]{
+            cursor: default;
+            color: #002C61;
+            background-color: #F5F5F5;
+            [tab-content="#{$i}"]{
+                display:block;
+            }
+        }
+    }
+    @for $i from 1 through 3 {
+        [active-tab="#{$i}"]{
+            [tab-content="#{$i}"]{
+                display:block;
+            }
+        }
+    }
+    .search-wrapper {
+        float: right;
+        width: 400px;
+        position: relative;
+        padding: 10px 15px;
+        @include respond-to(max-width, 1360px) {
+            width:100%; 
+        }
+        .icon-wrapper {
+            padding: 15px 23px;
+            position: absolute;
+            right: 0;
+            top: 0;
+        } 
+        .icon-search {
+            color: #78808a;
+        }
+        .search-input {
+            width: 100%;
+            border: 1px solid #DDDDDD;
+            @include border-radius (2px);
+        }
+    }
+    .aside {
         select { 
             width: 100%;
             border: 1px solid #d7d7d7;
             height: 26px;
             margin:4px 0;
             color: #858585;
+            text-transform: capitalize;
         }
+        ul { margin-bottom: 0; }
+        .edit__section--error {
+            display: none;
+            margin: 5px 0;
+            padding: 5px;
+            color: #ff0000;
+            background-color: #FFF0F0;
+            border: 1px solid #FFD7D7;
+        }
+        .edit__section-container {
+          margin: 15px 0 15px 15px;
+          background-color:#F5F5F5;
+          padding:0 10px 10px;
+          border-left: 1px solid #eee;
+          border-bottom: 1px solid #eee;
+          input[type="text"]{
+            width: 100%;
+          }
+        }
+        .edit__section--title {
+            background-color: #519FC7; //rgba(203,232,228,0.3)
+            margin: 0 -10px 10px;
+            color: #FFF; //#494C47
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            padding: 13px 10px;
+        }
+        .edit__section-subtitle {
+          padding: 15px 0 10px;
+          color: #707070;
+          font-size: 13px;
+          font-weight: 600;
+        }
+        .edit__section--column { 
+            width: 30%; 
+            float:left;
+            &:nth-child(2) { 
+                margin:0 5%; 
+            }
+            .icon-info-sign {
+                color: #333;
+                margin-left: 25px;
+                font-size: 15px;
+            }
+        }
+        .edit__section--gallery {
+            max-height: 240px;
+            overflow: auto;
+        }
+        .edit__section-icon {
+            background: url("../images/template-studio-edit-icons.png") no-repeat;
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            margin: 0 5px -3px 0;
+            &.gallery    { background-position: 0      0;}
+            &.link       { background-position: -16px  0;}
+            &.width      { background-position: -32px  0;}
+            &.height     { background-position: -48px  0;}
+            &.padding    { background-position: -64px  0;}
+            &.background { background-position: -80px  0;}
+            &.layout     { background-position: -112px 0;}
+            &.content    { background-position: -129px 0;}
+            &.source     { background-position: -145px 0;}
+        }
+        header {
+            background-color: #F6F6F6;
+            color: #002C5F;
+            margin-top: 15px;
+            padding: 10px;
+            margin-left: 15px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        section {
+            padding: 15px; overflow:hidden;
+            select {
+                @include border-radius(0);
+                font-size: 12px;
+                color: #858585;
+                padding: 0 0 0 5px;
+                border: 1px solid #d7d7d7;
+                display: inline-block;
+                background: #fdfdfd;
+                height: 26px;
+                line-height: 26px;
+            }
+        }
+        .theme-preview {
+            background-size: 100%;
+            background-repeat: no-repeat;
+            display: table;
+            background-color: #FFF;
+            border: 1px dashed #DEDEDE;
+            width: 100%;
+            height: 500px;
+            > span {
+                vertical-align: middle;
+                display: table-cell;
+                text-align: center;
+                font-size: 13px;
+            }
+        }
+    }
+    .panel-content {
+        height: calc(100% - 50px);
+        overflow-y: auto;
+    }
+    .image-gallery {
+        overflow: auto;
+        height: 135px;
+        margin: 4px 0 0;
+        li {
+            float: left;
+            padding-right: 5px;
+            padding-bottom: 5px;
+        }
+    }
+    .footer-buttons {
+        border-top: 1px solid #EEE;
+        background-color: #f7f7f7;
+        text-align: center;
+        padding: 10px;
+        i {
+            margin-left: 4px;
+        }
+    }
+    /*.content-container {
+        [available="false"]{
+            display: none;
+        }
+    }*/
+    .pagination {
+        opacity: 0;
     }
     .button-section {
         .edit__section-subtitle {

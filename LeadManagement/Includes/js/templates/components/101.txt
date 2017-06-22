@@ -1,0 +1,145 @@
+{{=<% %>=}}
+<script type="text/mustache-template" id="html-base" class="js-template-remove">
+  <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+      <tr>
+          <td>
+              <table bgcolor="#FFF" class="js-main-container main-container" align="center" width="1090" border="0" cellpadding="0" cellspacing="0" align="center">
+                  <tr>
+                      <td>
+                          <table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="1090" height="774" border="0" cellpadding="0" cellspacing="0">
+                              <tr>
+                                <td valign="top" style="padding: 60px;">
+                                  <table border="0" cellpadding="0" cellspacing="0" height="100%" width="100%">
+                                    <tr>
+                                      <td align="right" height="540" style="text-align: right;" valign="top">
+                                        {{{content1}}}
+                                      </td>
+                                    </tr>
+                                    <tr>
+                                      <td valign="top" style="padding-top:25px;">
+                                        <table border="0" cellpadding="0" cellspacing="0" height="100%" width="100%" style="font-family: 'Open Sans', Helvetica, Garamond, sans-serif; font-size: 12px; color: #D2D2D5; font-weight: bold;" >
+                                          <tr>
+                                            <td width="50%" align="left" valign="top" style="font-size: 20px; font-family: Sentinel, Georgia, Serif; letter-spacing: 1px;">
+                                              {{{content2}}}
+                                            </td>
+                                            <td width="50%" align="right" valign="bottom" style="text-align: right;" >
+                                              <img src="https://xcelerate-us.s3.amazonaws.com/logos/bright/core.png" width="110">
+                                            </td>
+                                          </tr>
+                                        </table>
+                                      </td>
+                                    </tr>
+                                  </table>
+                                </td>
+                              </tr>
+                          </table>
+
+                          <table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="1" active="false" align="center" bgcolor="#FFF" width="1090" height="774" border="0" cellpadding="0" cellspacing="0">
+                            <tr>
+                              <td valign="top" style="padding: 60px 50px;">
+                                <table border="0" cellspacing="0" cellpadding="0" height="100%" width="100%">
+                                  <tr height="71">
+                                    <td>
+                                      <table border="0" cellpadding="0" cellspacing="0" height="100%" width="100%">
+                                        <tr>
+                                          <td align="left" valign="top" width="136" valign="top">
+                                            <img src="https://xcelerate-us.s3.amazonaws.com/logos/bright/core.png" width="110">
+                                          </td>
+                                          <td align="left" style="color: #717074; font-size: 13px; padding-top: 5px; font-family: Arial, Helvetica, sans-serif;" width="900" valign="top">
+                                            104 Fifth Ave · New York, NY 10011 · 212-609-9100 · corenyc.com
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                  <tr>
+                                    <td valign="top" height="560">
+                                      <table border="0" cellpadding="0" cellspacing="0" height="560" width="100%">
+                                        <tr>
+                                          <td width="35%" valign="top" style="padding-right: 45px;">
+                                            {{{content3}}}
+                                          </td>
+                                          <td width="18%" valign="bottom" style="border-right: 2px solid #A9A9AD; border-left: 2px solid #A9A9AD;">
+                                            {{{content4}}}
+                                          </td>
+                                          <td width="47%" valign="bottom" style="padding-left:10px;">
+                                            <img width="30" src="https://xcelerate-us.s3.amazonaws.com/logos/custom/core/equal_housing_logo_JMS.png">
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </td>
+                            </tr>
+                          </table>
+                      </td>
+                  </tr>
+              </table>
+          </td>
+      </tr>
+  </table>
+</script>
+
+
+<script type="text/mustache-template" id="agentbigimagelayout1" class="js-template-remove">
+  <img class="js-agent-image js-slow-image" valign="bottom" src="{{{AgentPhoto}}}" width="{{imageWidth}}" height="{{imageHeight}}" >
+</script>
+
+<script type="text/mustache-template" id="agentfirstnamelayout1" class="js-template-remove">
+  <div class="js-first-name">
+    {{#text0}}
+    <div class="js-text-container text-container">
+      <div class="js-text-filtered" data-id="{{id}}" type="{{type}}" style="width:{{width}}px; height:{{height}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{{text}}}</div>
+    </div>
+    {{/text0}}
+    <div style="font-size: 80px; line-height: 60px; font-family: 'Open Sans', Helvetica, Garamond, sans-serif; text-transform: uppercase;">{{AgentNameFirst}}</div>
+  </div>
+</script>
+
+<script type="text/mustache-template" id="agentnamelayout1" class="js-template-remove">
+  <div class="js-agent-name">
+    <div style="font-size: 44px; font-family: 'Open Sans', Helvetica, Garamond, sans-serif; color: #D2D2D5; font-weight: bold; line-height: 50px; padding-bottom: 30px;">
+      {{#text1}}
+      <div class="js-text-container text-container">
+        <div class="js-text-filtered" data-id="{{id}}" type="{{type}}" style="width:{{width}}px; height:{{height}}px;">{{{text}}}</div>
+      </div>
+      {{/text1}}
+    </div>
+    <div style="color: #717074; font-size: 14px; font-family: 'Open Sans', Helvetica, Garamond, sans-serif; text-align: justify;">
+      {{#text2}}
+      <div class="js-text-container text-container">
+        <div class="js-text-filtered" data-id="{{id}}" type="{{type}}" style="width:{{width}}px; height:{{height}}px;">{{{text}}}</div>
+      </div>
+      {{/text2}}
+    </div>
+    <div style="color: #717074; font-size: 14px; font-family: 'Open Sans', Helvetica, Garamond, sans-serif; padding-top:20px;">
+    Best,<br>
+    {{AgentName}}
+    </div>
+  </div>
+</script>
+
+<!--page two: layouts-->
+<script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+  <div class="js-agent">
+      <table border="0" cellspacing="0" cellspacing="0" width="100%">
+          {{#agent}}
+          <tr>
+              <td valign="bottom" style="font-family: 'Open Sans', Helvetica, Garamond, sans-serif; color: #A1A1A5; padding: 15px; font-size: 13px;">
+                {{#AgentName}}<span style="color:#717074; font-weight: bold; font-size: 14px;">{{AgentName}}</span><br>{{/AgentName}}
+                {{#AgentTitle}}<span>{{AgentTitle}}</span><br>{{/AgentTitle}}
+                {{#AgentPhonePrimary}}<div>{{AgentPhonePrimary}}</span><br>{{/AgentPhonePrimary}}
+                {{#AgentEmail}}<span>{{AgentEmail}}</span>{{/AgentEmail}}
+              </td>
+          </tr>
+          {{/agent}}
+          <tr>
+            <td valign="bottom" style="padding: 5px 15px 0;">
+              <img class="js-agent-image js-slow-image" valign="bottom" src="{{{AgentPhoto}}}" width="{{imageWidth}}" height="{{imageHeight}}" >
+            </td>
+          </tr>
+      </table>
+  </div>
+</script>
+<%={{ }}=%>

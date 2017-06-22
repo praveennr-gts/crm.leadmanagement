@@ -9,7 +9,7 @@
          {{/AgentPhoto}}
           <td style="padding:1px; vertical-align: top;">
              <h2 style="margin:0 0 0px;">  
-              <span><a target="_blank" href="{{{AgentWebsite}}}" style="font-size:20px;text-decoration:none; line-height:120%; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold;">{{{AgentName}}}</a>
+              <span><a target="_blank" href="{{{AgentWebsite}}}" style="color: #5a6573; font-size:20px;text-decoration:none; line-height:120%; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:bold;">{{{AgentName}}}</a>
               </span>
              </h2>
              <span style="font-size:9.0pt; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;color: #5a6573;">

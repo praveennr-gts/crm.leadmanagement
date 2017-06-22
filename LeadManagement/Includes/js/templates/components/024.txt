@@ -7,9 +7,9 @@
           <tr>
             <td>
               <!-- 1st page -->
-              <table class="js-multiple-page multiple-page" style="background-color:#FFF" active="true" align="center" bgcolor="#FFF" width="3076" height="1336" border="0" cellpadding="0" cellspacing="0">
+              <table class="js-multiple-page multiple-page" active="true" align="center" width="3076" height="1336" border="0" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td valign="top" width="1025">
+                  <td class="js-page page" bgcolor="#FFF" valign="top" width="1025">
                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                       <tr>
                         <td valign="top" style="padding:60px;">
@@ -74,7 +74,7 @@
                       </tr>
                     </table>
                   </td>
-                  <td valign="top" width="1025">
+                  <td class="js-page page" bgcolor="#FFF" valign="top" width="1025">
                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                       <tr>
                         <td valign="top" style="padding:60px;">
@@ -154,10 +154,10 @@
                       </tr>
                     </table>
                   </td>
-                  <td valign="top" width="1025" style="position:relative;">
+                  <td class="js-page page" bgcolor="#FFF" valign="top" width="1025">
                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                       <tr>
-                        <td valign="top">
+                        <td valign="top" style="position:relative;">
                           <table border="0" cellpadding="0" cellspacing="0" width="100%">
                             {{{content1}}} {{{content4}}}
                           </table>
@@ -169,9 +169,9 @@
               </table>
 
               <!-- 2nd page -->
-              <table class="js-multiple-page multiple-page" style="background-color:#FFF" active="false" align="center" bgcolor="#FFF" width="3076" height="1336" border="0" cellpadding="0" cellspacing="0">
+              <table class="js-multiple-page multiple-page" active="false" align="center" width="3076" height="1336" border="0" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td valign="top" width="1025">
+                  <td class="js-page page" bgcolor="#FFF" valign="top" width="1025">
                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                       <tr>
                         <td valign="top" style="padding:60px;">
@@ -199,7 +199,7 @@
                       </tr>
                     </table>
                   </td>
-                  <td valign="top" width="1025">
+                  <td class="js-page page" bgcolor="#FFF" valign="top" width="1025">
                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                       <tr>
                         <td valign="top" style="padding:0px">
@@ -218,7 +218,7 @@
                       </tr>
                     </table>
                   </td>
-                  <td valign="top" width="1025">
+                  <td class="js-page page" bgcolor="#FFF" valign="top" width="1025">
                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                       <tr>
                         <td valign="top" style="padding:60px;">

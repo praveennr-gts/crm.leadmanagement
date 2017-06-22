@@ -1,0 +1,16 @@
+<html>
+    <head>
+        <link href="http://fonts.googleapis.com/css?family=Open+Sans:400italic,700italic,400,700" rel="stylesheet" type="text/css">
+        <link rel="stylesheet" type="text/css" href="../includes/js/templates/components/style.css">
+        <style type="text/css">
+            {{{font}}}
+            table {
+                font-family: "Open Sans", Helvetica, Garamond, sans-serif;
+            }
+            body {
+                margin:0px; padding: 0px; height: 100%;
+            }
+        </style>
+    </head>
+    <body>{{{body}}}</body>
+</html>

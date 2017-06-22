@@ -1,5 +1,6 @@
 var templateStudio = {
 	config: { 
+        'affiliates': [180, 288, 225, 401, 479, 286, 295, 395, 243, 453, 222, 467, 452, 397, 279, 242, 280, 469, 258, 223, 375, 499, 274, 198, 478, 328, 272, 310, 338, 391, 398, 352, 451, 436, 458, 470, 449, 487, 488, 346, 537, 556, 531, 553, 474, 204], 
         'agentData': '',
         'imageAspectRatio': '',
         'imageSection': { width: '', height: '', href: '', src: '', padding: '', color:'' },
@@ -23,7 +24,8 @@ var templateStudio = {
         'clientsFont': [{'id': 533, 'font':'Georgia, serif, FreigDisProMed'}],
         'showOfficeInformation': true,
         'autoPopulatedAgentInformation': false,
-        'placeholderText': ''
+        'placeholderText': '',
+	'strictClientIDs': [288] 
     },
 
 	getThemeFont: function(fontsArray, currentFont){
@@ -32,6 +34,23 @@ var templateStudio = {
 	    };
 	    return font;
 	},
+
+    getTemplates: function(fileName, IdWebsite, callback){
+        var templates = [],
+            strictClient = (this.config.strictClientIDs.indexOf(IdWebsite) != -1) ? true : false, //for strict clients we show only templates with privateID == IdWebsite
+            type = (this.config.affiliates.indexOf(IdWebsite) != -1) ? 'sir' : undefined; //check to see if we have a SIR affiliate 
+
+        $.getJSON("/includes/js/templates/helpers/"+ fileName +".json", function (data) { 
+            data.filter(function (object) { //filter templates based on private IDs
+                if (object.privateID == IdWebsite || (type == 'sir' && object.privateID == undefined && strictClient == false)){
+                    templates.push(object); 
+                };
+            });
+            callback(templates);
+        }).fail(function () { 
+            Growl.error({ title: 'Error', text: 'Failed to load templates' });
+        });
+    },
 
     paddingProcessor: function(padding){
         var paddingArray = (padding != undefined) ? padding.split(' ') : ["0px"];
@@ -175,5 +194,13 @@ var templateStudio = {
             }
         });
         return sections;
+    },
+
+    insertIframeContent: function(targetIframe, html){
+        var document = targetIframe.contentWindow.document;
+
+        document.open();
+        document.write(html);
+        document.close();
     }
 }

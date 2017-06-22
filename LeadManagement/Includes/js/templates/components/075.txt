@@ -64,7 +64,7 @@
               <tr>
                 <td valign="middle" width="100%" align="left">
                   <div class="js-text-container text-container">
-                    <div class="js-text-filtered" data-id="{{id}}" style="height: 25px; width:670px; color:#FFFFFF; font-size: 20px; font-family: BentonSans-Bold; text-transform: uppercase;">
+                    <div class="js-text-filtered" data-id="{{id}}" style="height: 25px; width:670px; color:#FFFFFF; font-size: 20px; font-family: BentonSans-Bold; text-transform: uppercase;font-weight:bold;">
                       {{{text}}}
                     </div>
                   </div>
@@ -103,8 +103,14 @@
           <td valign="top" width="65%" style="padding-right: 2px;">
             <table width="100%" border="0" cellpadding="0" cellspacing="0" style="position: relative;">
               <tr style="position: absolute; top: %">
-                <td valign="top" width="100%" style="padding: 40px 40px; font-family: BentonSans-Bold; font-size: 32px; color: #FFFFFF; line-height: 36px; text-transform: uppercase; text-align: left; background: rgba(0, 0, 0, 0.28); width: 695px;">
-                  JUST LISTED
+                <td valign="top" width="100%" style="padding: 40px 40px; font-family: BentonSans-Bold; font-size: 32px; color: #FFFFFF; line-height: 36px; text-transform: uppercase; text-align: left; background: rgba(0, 0, 0, 0.28); width: 695px;font-weight:bold;">
+                  {{#title}}
+                   <div class="js-text-container text-container">
+                      <div class="js-text-filtered" data-id="{{id}}" type="{{type}}" style="font-family: BentonSans-Bold; font-size: 32px; color: #FFFFFF; line-height: 36px; text-transform: uppercase; text-align: left; width: 100%; height:40px;font-weight:bold;">
+                      {{{text}}}
+                    </div>
+                  </div>
+                  {{/title}}
                 </td>
               </tr>
               {{#big}}

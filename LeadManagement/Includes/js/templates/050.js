@@ -76,7 +76,7 @@ var template = {
     me.template.changeTextLayout("0", me, true);
     me.template.changeAgentLayout("0", me, true,'layout');
   },changeTextLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.modal.find(".js-text:visible");
+    var section = (add == true) ? true : me.iframe.find(".js-text");
     var options = {
         text0: me.textEditorCollection[0],
         text1: me.textEditorCollection[1],
@@ -86,7 +86,7 @@ var template = {
     me.renderSection(section, "#propertylayout1", options, "property");
   },
   changeAgentLayout : function(layout, me, add, action) {
-    var section = (add == true) ? true : me.modal.find(".js-agent:visible"), conditions;
+    var section = (add == true) ? true : me.iframe.find(".js-agent"), conditions;
     console.log("changeAgentLayout :"+ section +" action :"+ action);
     switch (action){
       case "layout":
@@ -120,8 +120,7 @@ var template = {
   },
   //-------------helpers--------------
   updateAgentMenu: function(me){
-    modifier = function(action, layout, attribute, state){
-     me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
       switch(JSON.stringify(me.agentScheme)){
       case '[0,0,0]':
       case '[0,1,0]':

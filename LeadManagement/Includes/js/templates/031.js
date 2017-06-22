@@ -72,7 +72,7 @@ var template = {
     me.template.changeTextLayout("0", me, true);  
   },//-------------sections--------------
   changeHeaderLayout : function(layout, me, add){    
-    var section = (add == true) ? true : me.modal.find(".js-header:visible");
+    var section = (add == true) ? true : me.iframe.find(".js-header");
         p = me.currentTemplateParams;
        //for this type of layout we don't have any options available so we only need to load the default content
     var options = {
@@ -81,9 +81,9 @@ var template = {
     me.renderSection(section, "#headerlayout1", options, "header");
   }, 
   changeTextLayout : function(layout, me, add){
-    var sectionOne = (add == true) ? true : me.modal.find(".js-one:visible");
+    var sectionOne = (add == true) ? true : me.iframe.find(".js-one");
     console.log("Section: "+sectionOne);
-   // var sectionTwo = (add == true) ? true : me.modal.find(".js-two:visible");
+   // var sectionTwo = (add == true) ? true : me.iframe.find(".js-two");
     var p = me.currentTemplateParams, 
     A = (p.Agent1 != false) ? p.Agent1 : p.DefaultAgent;
     console.log(p.DefaultAgent);

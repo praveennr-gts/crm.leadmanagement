@@ -110,7 +110,7 @@ render : function (me) {
     me.template.pageOneImageTop(me);
 },
   changeHeaderLayout: function(layout, me, add) {
-    var section = (add == true) ? true : me.modal.find(".js-header:visible"),
+    var section = (add == true) ? true : me.iframe.find(".js-header"),
       p = me.currentTemplateParams,
       options = {};
 

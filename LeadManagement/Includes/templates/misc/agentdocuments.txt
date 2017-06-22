@@ -1,0 +1,25 @@
+﻿<div class="box" >
+    <div class="box-header">
+        <div class="title">Agent documents</div>
+        <ul class="box-toolbar">
+            <li><span class="js-document-count label label-green">-</span></li>
+        </ul>
+
+	</div>
+
+    <div class="box-content">
+        <div class="listing-documents">
+            <table cellpadding="0" cellspacing="0" border="0">
+                <thead>
+                    <tr>
+                        <th><div>Name</div></th>
+                        <th><div>Type</div></th>
+                        <th><div>Created</div></th>
+                        <th><div>Actions</div></th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>

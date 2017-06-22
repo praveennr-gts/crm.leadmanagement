@@ -10,7 +10,7 @@
                       </td>
                       <td valign="top" width="430" style="font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 20px;">
                           <div style="color:#444; font-size:17px;">
-                              <span>{{AgentName}}{{AgentNameFirst}}{{AgentNameLast}}<br/></span>
+                              <span>{{AgentName}}<br/></span>
                               <span style="color:#555;">{{AgentTitle}}</span>
                           </div>
                           <div style="display:inline-block">

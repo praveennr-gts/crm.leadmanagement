@@ -1,0 +1,373 @@
+[
+  {
+    "id":"000",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Property Flyer",
+    "width": "8.5",
+    "height": "11"
+  },
+  {
+    "id":"001",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Postcard",
+    "width": "8.5",
+    "height": "5.5",
+    "pages": "2"
+  },
+  {
+    "id":"002",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Fact Sheet",
+    "width": "8.5",
+    "height": "11"
+  },
+  {
+    "id":"003",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Windows Card (Legal)",
+    "width": "8.5",
+    "height": "14",
+    "pages": "1",
+    "privateID": "328"
+  },  
+  {
+    "id":"004",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Show Sheet (Letter)",
+    "pages": "2",
+    "privateID": "328"
+  },  
+  {
+    "id":"006",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Postcard - Just Listed",
+    "width": "8.5",
+    "height": "5.5",
+    "pages": "2"
+  },
+  {
+    "id":"008",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Postcard - Just Sold",
+    "width": "8.5",
+    "height": "5.5",
+    "pages": "2"
+  },
+  {
+    "id":"009",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"DE Real Estate Flyer",
+    "pages": "2",
+    "privateID": "510"
+  }, 
+  {
+    "id":"010",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Postcard",
+    "width": "8.5",
+    "height": "5.5",
+    "privateID": "288"
+  }, 
+  {
+    "id":"011",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Show sheet 2",
+    "width": "11",
+    "height": "17",
+    "privateID": "328"
+  }, 
+  {
+    "id":"012",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"4 Page Brochure",
+    "width": "17",
+    "height": "11",
+    "privateID": "288",
+    "description": "double sided"
+  }, 
+  {
+    "id":"013",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Provisional Flyer",
+    "width": "8.5",
+    "height": "11",
+    "privateID": "288"
+  }, 
+  {
+    "id":"014",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"2 Page Brochure",
+    "width": "8.5",
+    "height": "11",
+    "pages": "2",
+    "privateID": "288",
+    "description": "double sided"
+  }, 
+  {
+    "id":"016",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"DE Showsheet",
+    "pages": "2",
+    "privateID": "510",
+    "description": "letter size"
+  }, 
+  {
+    "id":"019",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"SIR Terrace Brouchure",
+    "pages": "2",
+    "privateID": "243"
+  }, 
+  {
+    "id":"020",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Warburg Listing Showsheet",
+    "pages": "2",
+    "privateID": "533",
+    "description": "letter size"
+  }, 
+  {
+    "id":"021",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Group One - Just Sold",
+    "width": "5",
+    "height": "3.5",
+    "pages": "2",
+    "privateID": "531"
+  }, 
+  {
+    "id":"022",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Bi-Folder Brochure",
+    "width": "11",
+    "height": "17",
+    "pages": "4",
+    "description": "letter size"
+  }, 
+  {
+    "id":"023",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Warburg 4-PG Brochure",
+    "pages": "4",
+    "privateID": "533",
+    "description": "letter size"
+  },
+  {
+    "id":"024",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Warburg 6-PG Brochure",
+    "pages": "6",
+    "privateID": "533",
+    "description": "For Special Use Only",
+    "adminMode": true
+  },
+  {
+    "id":"025",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Atlantic SIR - 2 Page Brochure",
+    "pages": "2",
+    "privateID": "537"
+  },
+  {
+    "id":"034",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"CLB-A Brochure (double sided)",
+    "width": "8.5",
+    "height": "11",
+    "privateID": "546"
+  },
+  {
+    "id":"028",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"CLB-B Horz Brochure (double sided)",
+    "width": "8.4",
+    "height": "14",
+    "privateID": "546"
+  },
+  {
+    "id":"032",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"CLB-B Vert Brochure (double sided)",
+    "width": "14",
+    "height": "8.5",
+    "privateID": "546"
+  },
+  {
+    "id":"027",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"CLB-C 4-PG Brochure (double sided)",
+    "width": "8.5",
+    "height": "5.5",
+    "privateID": "546"
+  },
+  {
+    "id":"026",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"CLB-E 4-PG Brochure (double sided)",
+    "width": "5.5",
+    "height": "17",
+    "privateID": "546"
+  },
+  {
+    "id":"029",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"CLB-F 6-PG Brochure (double sided)",
+    "width": "4.0",
+    "height": "16.5",
+    "privateID": "546"
+  },
+  {
+    "id":"031",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"UK SIR - 2Page Brochure",
+    "privateID": "204"
+  },
+  {
+    "id":"032",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"CLB-B 4-PG Brochure (double sided)",
+    "width": "8.5",
+    "height": "14",
+    "privateID": "546"
+  },
+  {
+    "id":"040",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"UK SIR - 4Page Brochure",
+    "privateID": "204"
+  },
+  {
+    "id":"046",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Property Flyer-2 Images",
+    "width": "8.5",
+    "height": "11",
+    "privateID": "346"
+  },
+  {
+    "id":"042",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Property Flyer-3 Images",
+    "width": "8.5",
+    "height": "11",
+    "privateID": "346"
+  },
+  {
+    "id":"043",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Kuper Property Flyer",
+    "width": "8.5",
+    "height": "11",
+    "privateID": "452"
+  },
+  {
+    "id":"044",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Property Flyer - 4 Images",
+    "width": "8.5",
+    "height": "11",
+    "privateID": "346"
+  },
+  {
+    "id":"045",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Property Flyer - 6 Images",
+    "width": "8.5",
+    "height": "11",
+    "privateID": "346"
+  },
+  {
+    "id":"047",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Postcard Option A",
+    "pages": "2",
+    "width": "8",
+    "height": "5",
+    "privateID": "533"
+  },
+  {
+    "id":"048",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Warburg Flyer #A (Letter Size)",
+    "pages": "2",
+    "privateID": "533",
+    "description": "letter size"
+  },
+  {
+    "id":"050",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Kuper SIR - Flyer",
+    "width": "8.5",
+    "height": "11",
+    "privateID": "452"
+  },
+  {
+    "id":"051",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Commercial Building",
+    "privateID": "552",
+    "description": "1 cover, 4 thumb images"
+  },
+  {
+    "id":"052",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Commercial Land",
+    "privateID": "552",
+    "description": "1 cover, 4 thumb images"
+  },
+  {
+    "id":"053",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Commercial Space",
+    "privateID": "552",
+    "description": "1 cover, 2 thumb images"
+  },
+  {
+    "id":"054",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Artisan - Postcard",
+    "width": "8.5",
+    "height": "5.5",
+    "privateID": "346"
+  },
+  {
+    "id":"055",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Property Flyer",
+    "width": "8.5",
+    "height": "11",
+    "privateID": "437"
+  },
+  {
+    "id":"056",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Fact Sheet",
+    "width": "8.5",
+    "height": "11",
+    "privateID": "437"
+  },
+  {
+    "id":"058",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Postcard Option B",
+    "pages": "2",
+    "width": "8.5",
+    "height": "5.5",
+    "privateID": "533"
+  },
+  {
+    "id":"059",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"CORE Listing_ShowSheet",
+    "privateID": "493",
+    "description": "4-PG Brochure"
+  },
+  {
+    "id":"060",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Mailer - Success Story",
+    "width": "8.5",
+    "height": "6",
+    "privateID": "493"
+  }
+]

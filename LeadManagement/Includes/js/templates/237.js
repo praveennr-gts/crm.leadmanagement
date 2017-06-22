@@ -62,6 +62,10 @@ var template = {
       'id': 5,
       'text':agentaddrhtml,
       'type': "single-row"
+    },{
+      'id': 6,
+      'text':me.listingData.AddrDisplay,
+      'type': "multiple-row"
     }];
 
     //load each section
@@ -74,7 +78,7 @@ var template = {
  
   changeFooterLayout : function(layout, me, add){
     // layout = parseInt(layout);
-    var section = (add == true) ? true : me.modal.find(".js-footer:visible"),
+    var section = (add == true) ? true : me.iframe.find(".js-footer"),
         p = me.currentTemplateParams,
         agentData = (p.Agent1 != false) ? p.Agent1 : p.DefaultAgent;
     var options = {
@@ -85,10 +89,11 @@ var template = {
     me.renderSection(section, "#footerlayout1", options, "footer");
   },
   changeTextLayout : function(layout, me, add){
-    var section = (add == true) ? true : me.modal.find(".js-text:visible");
+    var section = (add == true) ? true : me.iframe.find(".js-text");
     var p = me.currentTemplateParams;
 
     var options = {
+      "text0": me.textEditorCollection[6],
       "text1": me.textEditorCollection[0],
       "text2": me.textEditorCollection[1],
       "text3": me.textEditorCollection[2],
@@ -97,7 +102,7 @@ var template = {
     me.renderSection(section,"#footerlayout1", options, "text");
   },
   changeAgentLayout : function(layout, me, add){
-    var section = (add == true) ? true : me.modal.find(".js-agent:visible");
+    var section = (add == true) ? true : me.iframe.find(".js-agent");
     var p = me.currentTemplateParams;
 
     var options = {

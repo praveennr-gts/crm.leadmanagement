@@ -34,7 +34,7 @@ var template = {
    addData : function (generateBrochure, data) {
         var me = generateBrochure;
         var listingData = generateBrochure.listingData;
-        var main = $(".js-main-table:visible");
+        var main = generateBrochure.iframe;
         var el = undefined;
         var agentData = (data != undefined) ? data : me.agentData;
 
@@ -113,8 +113,8 @@ var template = {
                 break;
         }
    },
-   changeThemeLayout : function (layout, documentType) {
-        var main = $(".js-main-table:visible");
+   changeThemeLayout : function (layout, generateBrochure) {
+        var main = generateBrochure.iframe;
         var backgroundModifier = main.find(".js-theme-modifier[modifier-type='background']"),
             textModifier = main.find(".js-theme-modifier[modifier-type='text']"),
             borderModifier = main.find(".js-theme-modifier[modifier-type='border']"),
@@ -166,13 +166,13 @@ var template = {
       };
 
       console.log("A1:>> "+JSON.stringify(A1));
-      var section = me.modal.find(".js-agent:visible");
+      var section = me.iframe.find(".js-agent");
       var options = me.template.agentOptions(me, A1, A2, false);
       me.renderSection(section, "#agentlayout1", options, "agent");
 
     },
   changeAgentLayout : function (layout, documentType, me, add, action) { //selectedAgentData comes from the 'modal' used to edit agent data
-      var section =  me.modal.find(".js-agent:visible");
+      var section =  me.iframe.find(".js-agent");
       var p = me.currentTemplateParams;
       switch (action){
         //LAYOUT
@@ -254,12 +254,12 @@ var template = {
     },
     //-------------helpers--------------
    updateAgentMenu: function(me){
-      modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+      modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
       switch(JSON.stringify(me.agentScheme)){
         case '[0,0,0]':
         case '[0,1,0]':
           modifier('source',  1, 'active',    false);
-          me.updateMenuSettings('agent', 0, 'source');
+          me.menuUpdateSettings('agent', 0, 'source');
         break;
         case '[1,0,0]':
           modifier('layout',  0, 'available', true ),
@@ -267,11 +267,11 @@ var template = {
           modifier('source',  1, 'available', true ),
           modifier('content', 0, 'active',    true ),
           modifier('content', 1, 'active',    false);
-          me.updateMenuSettings('agent', 0, 'content');
+          me.menuUpdateSettings('agent', 0, 'content');
         break;
         case '[1,0,1]':
           modifier('layout',  0, 'active',    false);
-          me.updateMenuSettings('agent', 1, 'layout');
+          me.menuUpdateSettings('agent', 1, 'layout');
         break;
         case '[1,1,0]':
           modifier('layout',  0, 'available', true ),
@@ -285,8 +285,8 @@ var template = {
           modifier('content', 0, 'available', false),
           modifier('content', 0, 'active',    false),
           modifier('content', 1, 'active',    true );
-          me.updateMenuSettings('agent', 1, 'layout');
-          me.updateMenuSettings('agent', 1, 'content');
+          me.menuUpdateSettings('agent', 1, 'layout');
+          me.menuUpdateSettings('agent', 1, 'content');
         break;
         console.log(me.agentScheme);
       }

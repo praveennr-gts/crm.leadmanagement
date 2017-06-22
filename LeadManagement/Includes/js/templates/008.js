@@ -46,7 +46,7 @@ var template = {
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
         var agentData = (data != undefined) ? data : generateBrochure.agentData;
-        var main = $(".js-main-table:visible");
+        var main = generateBrochure.iframe;
         var el = undefined;
         var me = generateBrochure;
 
@@ -59,12 +59,12 @@ var template = {
         var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
             me.flyerContent.propertyDetail = data;
 
-        if (me.StepOne.currentDocument == 0 && me.template.wordsnumber != undefined) {
-            main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' + 
+        if (me.documentType == 0 && me.template.wordsnumber != undefined) {
+            me.iframe.find(".js-property-description").html('<div class="js-edit-text edit-text" data-type="text">' + 
                                                                 me.limitWords(data, me.template.wordsnumber) + 
                                                           '</div>');
         } else {
-            main.find($(".js-property-description")).html(data);
+            me.iframe.find(".js-property-description").html(data);
         };
 
          el = main.find(".js-header-title");
@@ -140,7 +140,7 @@ var template = {
         };
 
         //generate box content
-        $(".js-preview-area:visible").append(html);
+        me.modal.find(".js-modal-content").append(html);
 
         //button events
         $('.js-cancel-editing').on('click', function () {
@@ -182,7 +182,7 @@ var template = {
       }
     };
 
-    var section = me.modal.find(".js-agent:visible");
+    var section = me.iframe.find(".js-agent");
     // var options = me.template.agentOptions(me, me.currentTemplateParams.Agent1, false, false); 
     var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1);
     var layoutoption = (me.agentData.IdWebsite == 437)? "#agentlayout2" : "#agentlayout1";
@@ -190,7 +190,7 @@ var template = {
 
   },
    changeAgentLayout : function (layout, documentType, me, add, action) { //selectedAgentData comes from the 'modal' used to edit agent data
-    var section =  me.modal.find(".js-agent:visible");
+    var section =  me.iframe.find(".js-agent");
     var p = me.currentTemplateParams;
     var layoutoption = "";
     switch (action){
@@ -279,12 +279,12 @@ var template = {
   },
   //-------------helpers--------------
   updateAgentMenu: function(me){
-    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
     switch(JSON.stringify(me.agentScheme)){
       case '[0,0,0]':
       case '[0,1,0]':
         modifier('source',  1, 'active',    false);
-        me.updateMenuSettings('agent', 0, 'source');
+        me.menuUpdateSettings('agent', 0, 'source');
       break;
       case '[1,0,0]':
         modifier('layout',  0, 'available', true ),
@@ -292,11 +292,11 @@ var template = {
         modifier('source',  1, 'available', true ),
         modifier('content', 0, 'active',    true ),
         modifier('content', 1, 'active',    false);
-        me.updateMenuSettings('agent', 0, 'content');
+        me.menuUpdateSettings('agent', 0, 'content');
       break;
       case '[1,0,1]':
         modifier('layout',  0, 'active',    false);
-        me.updateMenuSettings('agent', 1, 'layout');
+        me.menuUpdateSettings('agent', 1, 'layout');
       break;
       case '[1,1,0]':
         modifier('layout',  0, 'available', true ),
@@ -310,8 +310,8 @@ var template = {
         modifier('content', 0, 'available', false),
         modifier('content', 0, 'active',    false),
         modifier('content', 1, 'active',    true );
-        me.updateMenuSettings('agent', 1, 'layout');
-        me.updateMenuSettings('agent', 1, 'content');
+        me.menuUpdateSettings('agent', 1, 'layout');
+        me.menuUpdateSettings('agent', 1, 'content');
       break;
       console.log(me.agentScheme);
     }
@@ -337,7 +337,7 @@ var template = {
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
    '<tr>' +
     '<td>' +
-    '<table bgcolor="#FFF" class="js-main-container" align="center" width="1124" border="0" cellpadding="0" cellspacing="0">'+
+    '<table bgcolor="#FFF" class="js-main-container main-container" align="center" width="1124" border="0" cellpadding="0" cellspacing="0">'+
       '<tr>'+
         '<td>' +
             ' <table  class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="0" active="true" width="1124" height="733" align="center" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;color:#57585A">'+
@@ -351,7 +351,7 @@ var template = {
                         ' <td  modifier-type="background" valign="bottom" class="js-theme-modifier js-header-logo" style="background-color:#002349;padding-bottom:28px;">'+
                         ' </td>'+
                         ' <td valign="bottom" width="600" style="font-size: 42px;color: #002349;padding-left: 10px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
-                         ' <p><b>JUST Sold!</b></p><i><p class="js-edit-text edit-text" position="custom" type="custom" style="font-size: 19px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Sold first day on the market for above the asking price!</p></i>'+
+                         '<p><b>JUST Sold!</b></p><p class="js-edit-text edit-text" position="custom" type="custom" style="font-size: 19px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Sold first day on the market for above the asking price!</p>'+
                         ' </td>'+
                         ' <td valign="bottom" align="right" width="433" style="color:#57585A;padding-right:22px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
                            '<p style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;"> <b> <span style="font-size: 32px;" class="js-property-addresscity"> </b> </span> <br /> <span style="font-size: 23px;" class="js-header-address">  </span> <br />  <span  style="font-size: 18px; class="js-listingid"></span> <br />  <span style="font-size: 18px; class="js-mlsid"></span> </p>'+
@@ -461,7 +461,7 @@ var template = {
                     '</tr>'+
                     '<tr>'+
                       '<td align="left" width="100%" style="font-size:17px;color:#57585A;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">'+
-                        '<p style="text-align: center;"> <b> <i>There are many buyers looking for a home in your community. <br /> Please contact me for a free market analysis and consultation. </i> </b> </p><br />'+
+                        '<p style="text-align: center;"> <b>There are many buyers looking for a home in your community. <br /> Please contact me for a free market analysis and consultation.</b> </p><br />'+
                       '</td>'+
                     '</tr>'+
                   ' </table>'+

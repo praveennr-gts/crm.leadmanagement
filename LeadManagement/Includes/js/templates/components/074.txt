@@ -121,8 +121,14 @@
           <td valign="top" width="35%" style="padding-left: 2px;">
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
               <tr>
-                <td valign="middle" height="100" style="color: #002B5E; font-size: 32px; font-family: BentonSans-Bold; text-transform: uppercase; text-align: center;">JUST LISTED
-                  <!-- <table width="100%" border="0" cellpadding="0" cellspacing="0"></table> -->
+                <td valign="middle" width="377"  height="100" style="color: #002B5E; font-size: 32px; font-family: BentonSans-Bold; text-transform: uppercase; text-align: center;font-weight:bold;">
+                   {{#title}}
+                   <div class="js-text-container text-container">
+                      <div class="js-text-filtered" data-id="{{id}}" type="{{type}}" style="height:40px; color: #002B5E; font-size: 32px; font-family: BentonSans-Bold; text-transform: uppercase; text-align: center;width:100%; font-weight:bold;">
+                      {{{text}}}
+                    </div>
+                  </div>
+                  {{/title}}
                 </td>
               </tr>
               {{#small}}

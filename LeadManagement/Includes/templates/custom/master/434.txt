@@ -168,6 +168,15 @@
               
             </ul>
         </li>
+        {{#enableAgentBranding}}
+        <li>
+            <span class="glow"></span>
+            <a data-ref="agentbranding">
+                <i class="icon-print icon-2x"></i>
+                <span>Agent Branding</span>
+            </a>
+        </li>
+        {{/enableAgentBranding}}
          <li class="dark-nav">
              <span class="glow"></span>
              <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Templates">

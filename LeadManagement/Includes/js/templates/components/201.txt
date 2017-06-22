@@ -37,4 +37,84 @@
 {{/Agent1}}
 
 </script>
+<script type="text/mustache-template" id="agentlayout2" class="js-template-remove">
+    <tr class="js-agent">
+      {{#Agent1}}
+      <td align="left" valign="top" width="50%">
+          <table border="0" cellspacing="0" cellspacing="0" width="100%" style="background-color:#ffffff;">
+                <tr>
+             {{#AgentPhoto}}
+              <td width="100" height="100" valign="top" style="padding-right:10px;">
+                 <img width="80" height="120" src="{{{AgentPhoto}}}">
+               </td>
+             {{/AgentPhoto}}
+              <td style="padding:1px; vertical-align: top">
+                 <h2 style="margin:0 0 0px;">  
+                  <span><a target="_blank" href="{{{AgentWebsite}}}" style="font-size:20px;text-decoration:none; line-height:120%; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:normal;color:#666666;">{{{AgentName}}}</a>
+                  </span>
+                 </h2>
+                 <span style="font-size:9.0pt; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">
+                    <span> 
+                      {{#AgentTitle}}
+                        <div style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">{{{AgentTitle}}}</div>  
+                      {{/AgentTitle}}
+                      {{#AgentPhoneMobile}}
+                       <div style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">M:{{{AgentPhoneMobile}}}</div>
+                       {{/AgentPhoneMobile}}
+                       {{#AgentPhoneOffice}}
+                       <div class="js-agent-phoneO" style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">O:{{{AgentPhoneOffice}}}</div>
+                       {{/AgentPhoneOffice}}
+                      <div><a href="mailto:{{AgentEmail}}" style="text-decoration:none;color:#000; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;word-break:break-all;">{{{AgentEmail}}}</a></div>
+                     
+                    </span> 
+                 </span>  
+                 <div style="font-size:9.0pt; margin-top:5px; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">
+                   <a href="{{{AgentWebsite}}}" style="text-decoration:none;color:#000;word-break:break-all">{{{AgentWebsite}}}
+                   </a>
+                 </div>
+                 <br>
+              </td>
+          </table>
+      </td>
+      {{/Agent1}}
+  {{#Agent2}}
+      <td align="left" valign="top" width="50%">
+          <table border="0" cellspacing="0" cellspacing="0" width="100%" style="background-color:#ffffff;">
+                <tr>
+              <td style="padding:1px; vertical-align: top">
+                 <h2 style="margin:0 0 0px;">  
+                  <span><a target="_blank" href="{{{AgentWebsite}}}" style="font-size:20px;text-decoration:none; line-height:120%; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-weight:normal;color:#666666;">{{{AgentName}}}</a>
+                  </span>
+                 </h2>
+                 <span style="font-size:9.0pt; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">
+                    <span> 
+                      {{#AgentTitle}}
+                        <div style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">{{{AgentTitle}}}</div>  
+                      {{/AgentTitle}}
+                      {{#AgentPhoneMobile}}
+                       <div style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">M:{{{AgentPhoneMobile}}}</div>
+                       {{/AgentPhoneMobile}}
+                       {{#AgentPhoneOffice}}
+                       <div class="js-agent-phoneO" style="font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">O:{{{AgentPhoneOffice}}}</div>
+                       {{/AgentPhoneOffice}}
+                      <div><a href="mailto:{{AgentEmail}}" style="text-decoration:none;color:#000; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;word-break:break-all">{{{AgentEmail}}}</a></div>
+                     
+                    </span> 
+                 </span>  
+                 <div style="font-size:9.0pt; margin-top:5px; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">
+                   <a href="{{{AgentWebsite}}}" style="text-decoration:none;color:#000;word-break:break-all">{{{AgentWebsite}}}
+                   </a>
+                 </div>
+                 <br>
+              </td>
+             {{#AgentPhoto}}
+              <td width="100" height="100" valign="top" style="padding-right:10px;">
+                 <img width="80" height="120" src="{{{AgentPhoto}}}">
+               </td>
+             {{/AgentPhoto}}
+          </table>
+      </td>
+  {{/Agent2}}
+    </tr>
+</script>
 <%={{ }}=%>

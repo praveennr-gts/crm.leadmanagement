@@ -32,16 +32,7 @@
                     <a href="" target="_blank" class="quicksearchnavigate" style="display:none;" />
                 </div>
             </form>
-            {{#enableProjectManager}}
-                <ul class="nav navbar-nav navbar-left">
-                    <li class="projects">
-                        <a id="ProjectTask" class="tip active" title="Create Project"><i class="icon-tasks"></i></a>
-                        <span class="badge badge-cyan"></span>
-                    </li>
-                </ul>
-            {{/enableProjectManager}}
                 {{#AdminMode}}
-                    {{^enableProjectManager}}
                     <ul class="nav navbar-nav navbar-left">
 
                         <li class="messages">
@@ -51,7 +42,6 @@
                         
                         
                     </ul>
-                    {{/enableProjectManager}}
                 {{/AdminMode}}
 
                 <ul class="nav navbar-nav navbar-left tools">
@@ -198,7 +188,15 @@
             </ul>
         </li>
        
-       
+        {{#enableAgentBranding}}
+        <li>
+            <span class="glow"></span>
+            <a data-ref="agentbranding">
+                <i class="icon-print icon-2x"></i>
+                <span>Agent Branding</span>
+            </a>
+        </li>
+        {{/enableAgentBranding}}
          <li class="dark-nav">
              <span class="glow"></span>
              <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Templates">
@@ -365,6 +363,8 @@
              </a>
          </li>
          {{/AdminMode}}
+         
+         {{#AdminMode}}
          {{#enableProjectManager}}
          <li>
              <span class="glow"></span>
@@ -374,6 +374,7 @@
              </a>
          </li>
          {{/enableProjectManager}}
+         {{/AdminMode}}
     </ul>
 	<div class="xcelerate-title">
         <div class="first">powered by</div>

@@ -1,0 +1,99 @@
+{{=<% %>=}}
+<script type="text/mustache-template" id="html-base" class="js-template-remove">
+  <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+      <tr>
+          <td>
+              <table bgcolor="#FFF" class="js-main-container main-container" align="center" width="474" border="0" cellpadding="0" cellspacing="0" align="center">
+                  <tr>
+                      <td>
+                          <table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="474" height="278" border="0" cellpadding="0" cellspacing="0">
+                              <tr>
+                                <td valign="top" style="padding: 40px 30px 20px;">
+                                  <table border="0" cellpadding="0" cellspacing="0" height="100%" width="100%">
+                                    <tr>
+                                      <td height="130" style="font-family: 'Open Sans', Helvetica, Garamond, sans-serif; font-size: 12px; color: #58585A; text-align: right;" valign="top">
+                                        <div>
+                                          575 Madison Ave<br>
+                                          New York, NY 10022<br>
+                                          212.891.7000
+                                        </div>
+                                      </td>
+                                    </tr>
+                                    <tr>
+                                      <td align="right" style="text-align: right;" valign="top">
+                                        <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/elliman/logo/svg/ask_elliman.svg" width="82%">
+                                      </td>
+                                    </tr>
+                                  </table>
+                                </td>
+                              </tr>
+                          </table>
+
+                          <table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="1" active="false" align="center" bgcolor="#FFF" width="474" height="278" border="0" cellpadding="0" cellspacing="0">
+                            <tr>
+                              <td valign="top" style="padding: 30px 40px;">
+                                <table border="0" cellspacing="0" cellpadding="0" height="100%" width="100%">
+                                  <tr height="71">
+                                    <td align="center" valign="top">
+                                      <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/elliman/logo/svg/established_logo.svg" width="100%">
+                                    <td>
+                                  </tr>
+                                  <tr>
+                                    <td height="137" valign="top" style="padding-left: 20%; padding-top: 5px;">
+                                      {{{content1}}}
+                                    </td>
+                                  </tr>
+                                </table>
+                              </td>
+                            </tr>
+                          </table>
+                      </td>
+                  </tr>
+              </table>
+          </td>
+      </tr>
+  </table>
+</script>
+
+<!--page two: layouts-->
+<script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
+  <div class="js-agent">
+      <table border="0" cellspacing="0" cellspacing="0" width="100%">
+          <tr>
+              <td align="left" valign="top" height="120" width="auto" style="font-family: 'Open Sans', Helvetica, Garamond, sans-serif;">
+                <table border="0" cellspacing="0" cellspacing="0" height="45" width="100%" valign="top">
+                  {{#text0}}
+                  <tr>
+                    <td valign="top" style="word-break: break-word; color: #007F9E; line-height: 15px; font-size: 15px; text-transform: uppercase; font-weight: bold;">{{{text}}}</td>
+                  </tr>
+                  {{/text0}}
+                  {{#text1}}
+                  <tr>
+                    <td valign="top" style="word-break: break-word; color: #58585A; line-height: 15px; font-size: 15px;">
+                      <div class="js-text-container text-container">
+                        <div class="js-text-filtered" data-id="{{id}}" type="single-row" mandatory="{{mandatory}}" style="width:{{width}}px; height:{{height}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{{text}}}</div>
+                      </div>
+                    </td>
+                  </tr>
+                  {{/text1}}
+                </table>
+                <table border="0" cellspacing="0" cellspacing="0" width="100%" height="80" valign="bottom">
+                  {{#text2}}
+                  <tr>
+                    <td style="word-break: break-word; color: #58585A; line-height: 15px; font-size: 13px;" valign="bottom">
+                      <div class="js-text-container text-container">
+                        <div class="js-text-filtered" data-id="{{id}}" type="{{type}}" style="width:{{width}}px;">{{{text}}}</div>
+                      </div>
+                    </td>
+                  </tr>
+                  {{/text2}}
+                </table>
+              </td>
+              <td align="right" valign="top" width="{{imageWidth}}" height="{{imageHeight}}">
+                <img src="{{{AgentPhoto}}}" width="{{imageWidth}}" height="{{imageHeight}}" >
+              </td>
+          </tr>
+      </table>
+  </div>
+</script>
+<%={{ }}=%>

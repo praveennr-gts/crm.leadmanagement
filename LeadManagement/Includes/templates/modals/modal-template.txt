@@ -304,10 +304,7 @@
                             <a class="next btn-submit js-update-template" data-dismiss="modal" title="Save"></a>
                         </div>
                     </div>
-                
 				</div>
-				
-				
             </div>
         </div>
     </div>

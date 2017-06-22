@@ -16,7 +16,7 @@
                   <td valign="middle" style="padding-left:5px;">
                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                         <tr>
-                            <td valign="middle" style="word-wrap:break-word"><span style="color:#FFFFFF; font-size: 16px; font-weight:bold; line-height: 18px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{AgentNameFirst}} {{AgentNameLast}}</span>
+                            <td valign="middle" style="word-wrap:break-word"><span style="color:#FFFFFF; font-size: 16px; font-weight:bold; line-height: 18px;font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{AgentName}}</span>
                             </td>
                         </tr>
                          {{#AgentDesignation}}

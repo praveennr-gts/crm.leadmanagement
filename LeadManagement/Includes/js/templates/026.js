@@ -81,7 +81,7 @@ var template = {
   //-------------sections--------------
   changeHeaderLayout : function(layout, me, add){
     // layout = parseInt(layout);
-    var section = (add == true) ? true : me.modal.find(".js-header:visible"),
+    var section = (add == true) ? true : me.iframe.find(".js-header"),
         p = me.currentTemplateParams;
     var options = {
       text0: me.textEditorCollection[0],
@@ -92,7 +92,7 @@ var template = {
   },
   changeTextLayout : function(layout, me, add){
     // layout = parseInt(layout);
-    var section = (add == true) ? true : me.modal.find(".js-text:visible"),
+    var section = (add == true) ? true : me.iframe.find(".js-text"),
         p = me.currentTemplateParams;
     var options = {
       text0: me.textEditorCollection[0],
@@ -104,7 +104,7 @@ var template = {
   },
   changeAgentLayout : function(layout, me, add){
     // layout = parseInt(layout);
-      var section = (add == true) ? true : me.modal.find(".js-agent:visible"),
+      var section = (add == true) ? true : me.iframe.find(".js-agent"),
         p = me.currentTemplateParams,
         WebsiteURL = p.DefaultAgent.WebsiteURL;
     switch (layout){

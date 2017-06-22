@@ -7,10 +7,15 @@
     var templatedetailview = {};
     var documentmanagerview = {};
     var projectmanagerview = {};
+    var templatemanagerview = {};
     var thememanagerview = {};
     var templatemanagerview = {};
 
-    var addDefaultFolders = function(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName){
+    projectmanagerview.initWidgets = function () {
+        initWidgets($("#widgets"));
+    };
+
+    documentmanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
         result.splice(0, 0, {
             "id": "0",
             "parent": "#",
@@ -23,19 +28,18 @@
             "FileType": "folder",
             "state": { "opened": true }
         },
-
-                        {
-                            "id": "20",
-                            "parent": "0",
-                            "text": "Company",
-                            "type": "folder",
-                            "IdFile": "20",
-                            "FileName": "Office",
-                            "Url": "",
-                            "DateCreated": "",
-                            "FileType": "folder",
-                            "state": { "opened": isOfficeAccount || isCorporateAccount }
-                        });
+        {
+            "id": "20",
+            "parent": "0",
+            "text": "Company",
+            "type": "folder",
+            "IdFile": "20",
+            "FileName": "Office",
+            "Url": "",
+            "DateCreated": "",
+            "FileType": "folder",
+            "state": { "opened": isOfficeAccount || isCorporateAccount }
+        });
 
         if (isAgentAccount) {
             result.splice(3, 0, {
@@ -52,30 +56,6 @@
             });
         }
         return result;
-    };
-
-    projectmanagerview.initWidgets = function () {
-        initWidgets($("#widgets"));
-    };
-
-    documentmanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
-        return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
-    };
-
-    thememanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
-        return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
-    };
-
-    templatemanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
-        return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
-    };
-
-    leaddetailview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
-        return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
-    };
-
-    templatedetailview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
-        return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
     };
 
     dashboardview.getRssFeedData = function () {
@@ -192,7 +172,8 @@
         templatedetailview: templatedetailview,
         dashboardview: dashboardview,
         documentmanagerview: documentmanagerview,
-        projectmanagerview:projectmanagerview,
+        projectmanagerview: projectmanagerview,
+        templatemanagerview: templatemanagerview,
         thememanagerview: thememanagerview,
         templatemanagerview: templatemanagerview
     };

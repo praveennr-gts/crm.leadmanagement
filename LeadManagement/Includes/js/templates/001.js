@@ -60,7 +60,7 @@ var template = {
   addData : function (generateBrochure, data) {
     var listingData = generateBrochure.listingData;
     var agentData = (data != undefined) ? data : generateBrochure.agentData;
-    var main = $(".js-main-table:visible");
+    var main = generateBrochure.iframe;
     var el = undefined;
     var me = generateBrochure;
 
@@ -72,12 +72,12 @@ var template = {
     var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
         me.flyerContent.propertyDetail = data;
 
-    if (me.StepOne.currentDocument == 0 && me.template.wordsnumber != undefined) {
-        main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' + 
+    if (me.documentType == 0 && me.template.wordsnumber != undefined) {
+        me.iframe.find(".js-property-description").html('<div class="js-edit-text edit-text" data-type="text">' + 
                                                             me.limitWords(data, me.template.wordsnumber) + 
                                                       '</div>');
     } else {
-        main.find($(".js-property-description")).html(data);
+        me.iframe.find(".js-property-description").html(data);
     };
 
     me.companyLogo(me.agentData, ".js-header-logo", "white",'',90);
@@ -109,7 +109,7 @@ var template = {
       'Agent2': (me.newAgentData[2]!=undefined) ? me.newAgentData[2] : false
     }; 
 
-    var section = me.modal.find(".js-agent:visible");
+    var section = me.iframe.find(".js-agent");
     var agent = (me.currentTemplateParams.Agent1 == undefined) ? me.currentTemplateParams.DefaultAgent : me.currentTemplateParams.Agent1;
     var options = me.template.agentOptions(me, agent, false); 
   var agentLayoutOption = (me.agentData.IdWebsite == 437)? "#agentlayout2" : "#agentlayout1";
@@ -117,7 +117,7 @@ var template = {
 
   },
   changeAgentLayout : function (layout, documentType, me, add, action) { //selectedAgentData comes from the 'modal' used to edit agent data
-    var section = (add == true) ? true : me.modal.find(".js-agent:visible");
+    var section = (add == true) ? true : me.iframe.find(".js-agent");
     var p = me.currentTemplateParams, agent, title;
     var agentLayoutOption="";
 
@@ -180,13 +180,13 @@ var template = {
   },
   //-------------helpers--------------
   updateAgentMenu: function(me){
-    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
     switch(JSON.stringify(me.agentScheme)){
       case '[1,2]':
         modifier('content', 0, 'available', false ),
         modifier('content', 0, 'active',    false ),
         modifier('content', 1, 'active',    true );
-        me.updateMenuSettings('agent', 1, 'content');
+        me.menuUpdateSettings('agent', 1, 'content');
       break;
       case '[0,1]':
       case '[0,2]':
@@ -216,7 +216,7 @@ var template = {
   "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
    '<tr>' +
     '<td>' +
-    '<table bgcolor="#FFF" class="js-main-container" width="1124" border="0" cellpadding="0" cellspacing="0">'+
+    '<table bgcolor="#FFF" class="js-main-container main-container" align="center" width="1124" border="0" cellpadding="0" cellspacing="0">'+
       '<tr>'+
         '<td>' +
         '<table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="1124" height="733" border="0" cellpadding="0" cellspacing="0">' + 

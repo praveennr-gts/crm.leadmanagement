@@ -134,7 +134,7 @@ var template = {
     }
   },
   changeAgentLayout : function (layout, me, add, action) {
-    var section = (add == true) ? true : me.modal.find(".js-agent:visible"), conditions; 
+    var section = (add == true) ? true : me.iframe.find(".js-agent"), conditions; 
 
     switch (action){
       case "layout":
@@ -152,7 +152,7 @@ var template = {
     }
   },
   changeTextLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.modal.find(".js-text:visible");
+    var section = (add == true) ? true : me.iframe.find(".js-text");
     var l = me.currentTemplateParams.Listing, words = 250;
 
     var options = {
@@ -165,7 +165,7 @@ var template = {
   },
   //-------------helpers--------------
   updateAgentMenu: function(me){
-    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
     switch(JSON.stringify(me.agentScheme)){
       case '[0,0,0]':
       case '[0,1,0]':
@@ -183,14 +183,14 @@ var template = {
         modifier('layout',  2, 'active',    false ),
         modifier('layout',  2, 'available', false ),
         modifier('layout',  0, 'active',    true);
-        me.updateMenuSettings('agent', 0, 'layout');
+        me.menuUpdateSettings('agent', 0, 'layout');
       break;
       case '[1,0,0]':
         modifier('layout',  1, 'available', true ),
         modifier('layout',  1, 'active',    true ),
         modifier('layout',  2, 'available', true ),
         modifier('layout',  0, 'active',    false );
-        me.updateMenuSettings('agent', 1, 'layout');
+        me.menuUpdateSettings('agent', 1, 'layout');
       break;
       case '[2,0,0]':
       case '[2,1,0]':
@@ -198,7 +198,7 @@ var template = {
         modifier('layout',  2, 'active',    true ),
         modifier('layout',  2, 'available', true ),
         modifier('layout',  0, 'active',    false );
-        me.updateMenuSettings('agent', 2, 'layout');
+        me.menuUpdateSettings('agent', 2, 'layout');
       break;
       case '[1,1,0]':
         modifier('layout',  1, 'available', true ),
@@ -206,7 +206,7 @@ var template = {
         modifier('layout',  2, 'available', true ),
         modifier('layout',  0, 'available', true );
         modifier('layout',  0, 'active',    false );
-        me.updateMenuSettings('agent', 1, 'layout');
+        me.menuUpdateSettings('agent', 1, 'layout');
       break;
     }
   },
@@ -247,7 +247,7 @@ var template = {
         listingData = me.listingData;
     var x = [], y = [], i;
 
-    $.each($(".js-property-details tr"), function(index, value ) {
+    $.each(me.iframe.find(".js-property-details tr"), function(index, value ) {
       x[index] = $(value).find("td:first-child").text();
       y[index] = $(value).find("td:last-child").text();
     });
@@ -279,7 +279,7 @@ var template = {
     };
 
     //generate box content
-    $(".js-preview-area:visible").append(html);
+    me.modal.find(".js-modal-content").append(html);
 
     //make it sortable
     $(".js-editing-textarea").sortable();

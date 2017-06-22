@@ -193,7 +193,7 @@
                     <td width="100%" valign="top" style="padding:10px 0px; line-height: 19px; font-size: 14px; font-family: Verdana, Geneva, sans-serif; color: rgb(0, 43, 94); text-align:left;"> 
                         <div data-id="{{id}}" type="property-description" words="{{words}}" wpl="{{wordsPerLine}}" class="js-new-edit">
                             <div class="js-edit-text edit-text" data-type="text">{{text}}
-                                <div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>
+                                <div class="js-text-overlay text-overlay"><span class="text-button"><i class="icon-pencil"></i></span></div>
                             </div>
                         </div>
                     </td>
@@ -215,7 +215,7 @@
                 <td width="60%" valign="top" style="padding:10px 0px; line-height: 19px; font-size: 14px; font-family: Verdana, Geneva, sans-serif; color: rgb(0, 43, 94); text-align:left;"> 
                   <div data-id="{{id}}" type="property-description" words="{{words}}" wpl="{{wordsPerLine}}" class="js-new-edit">
                     <div class="js-edit-text edit-text" data-type="text">{{text}}
-                        <div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>
+                        <div class="js-text-overlay text-overlay"><span class="text-button"><i class="icon-pencil"></i></span></div>
                     </div>
                   </div>
                 </td>
@@ -228,9 +228,9 @@
                         {{text}}
                     {{/text}}
                     {{^text}}
-                        <span class="js-text-placeholder">• World Class Views of the Bay<br>• Classic European style doors and leaded glass windows<br>• Hardwood Floors & Fireplace<br>• Deck, Balcony & European Gardens<br>• One Bedroom & Reading Room<br>• Hardwood Floors & Fireplace<br></span>
+                        • World Class Views of the Bay<br>• Classic European style doors and leaded glass windows<br>• Hardwood Floors & Fireplace<br>• Deck, Balcony & European Gardens<br>• One Bedroom & Reading Room<br>• Hardwood Floors & Fireplace<br>
                     {{/text}}
-                        <div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>
+                        <div class="js-text-overlay text-overlay"><span class="text-button"><i class="icon-pencil"></i></span></div>
                     </div>
                   </div>
                 </td>
@@ -256,9 +256,9 @@
                         {{text}}
                     {{/text}}
                     {{^text}}
-                        <span class="js-text-placeholder">• Gia es di dolupta ssumet dolecab ipsam et quia etus eum, nonesenimilia vollaborro quaepro ratiassit qui<br>• Entisquam as quature rerrotem quodi voluptae venisquatis ium aria volorporiamres.<br>• Olento quatia cullore non corehendes Ceperum rectis eumet faccum ut labore nonsenimusci berio dolori. <br>• Nias ipsapis alibust, ipsum apienda doloreium quassitibus. <br>• Equibus ratis sit hit laboria eptatius ut labore nonsenimusci berio dolori nias ipsapis alibust. <br>• Ipsum et quis nobita parchil ipsande nestem et omnihil moditest quis dunt.<br>• Nam et, temolorepe intiori orioratus quibus est audamusam, vero quis dolum adis et laturis maximin.</span>
+                        • Gia es di dolupta ssumet dolecab ipsam et quia etus eum, nonesenimilia vollaborro quaepro ratiassit qui<br>• Entisquam as quature rerrotem quodi voluptae venisquatis ium aria volorporiamres.<br>• Olento quatia cullore non corehendes Ceperum rectis eumet faccum ut labore nonsenimusci berio dolori. <br>• Nias ipsapis alibust, ipsum apienda doloreium quassitibus. <br>• Equibus ratis sit hit laboria eptatius ut labore nonsenimusci berio dolori nias ipsapis alibust. <br>• Ipsum et quis nobita parchil ipsande nestem et omnihil moditest quis dunt.<br>• Nam et, temolorepe intiori orioratus quibus est audamusam, vero quis dolum adis et laturis maximin.
                     {{/text}}
-                        <div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>
+                        <div class="js-text-overlay text-overlay"><span class="text-button"><i class="icon-pencil"></i></span></div>
                     </div>
                   </div>
                 </td>

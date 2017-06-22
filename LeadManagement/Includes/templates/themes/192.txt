@@ -67,7 +67,7 @@
                      <table cellpadding="0" cellspacing="0" border="0" width="100%">
                        <!-- social media -->
                        <tr class="js-drop-item" draggable="true">
-                         <td style="padding:14px 80px 0px 80px"">
+                         <td style="padding:14px 80px 0px 80px">
                            <div class="js-editable-section editable-section" type="media">
                              <table width="120" cellspacing="0" cellpadding="0" border="0">
                                <tr>
@@ -122,7 +122,7 @@
                   </td>
               </tr>
               <tr>
-                  <td valign="top" style="padding:30px 80px 0px 80px"">
+                  <td valign="top" style="padding:30px 80px 0px 80px">
                       <table cellpadding="0" cellspacing="0" border="0" width="100%">                     
                           <tr class="js-drop-item" draggable="true">
                             <td valign="top">

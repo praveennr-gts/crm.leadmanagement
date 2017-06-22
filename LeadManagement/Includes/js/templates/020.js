@@ -123,7 +123,7 @@ var template = {
   },
   //-------------sections--------------
   changeHeaderLayout : function(layout, me, add){
-    var section = (add == true) ? true : me.modal.find(".js-header:visible");
+    var section = (add == true) ? true : me.iframe.find(".js-header");
         p = me.currentTemplateParams;
          me.storeImages();
     //for this type of layout we don't have any options available so we only need to load the default content
@@ -157,7 +157,7 @@ var template = {
     }
   },
   changeAgentLayout : function (layout, me, add, action) {
-    var section = (add == true) ? true : me.modal.find(".js-agent:visible"), conditions; 
+    var section = (add == true) ? true : me.iframe.find(".js-agent"), conditions; 
 
     switch (action){
       case "layout":
@@ -175,7 +175,7 @@ var template = {
     }
   },
   changeTextLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.modal.find(".js-text:visible");
+    var section = (add == true) ? true : me.iframe.find(".js-text");
     var l = me.currentTemplateParams.Listing, words = 250;
 
     var options = {
@@ -187,7 +187,7 @@ var template = {
   },
   //-------------helpers--------------
   updateAgentMenu: function(me){
-    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
     switch(JSON.stringify(me.agentScheme)){
       case '[0,0,0]':
       case '[0,1,0]':
@@ -205,14 +205,14 @@ var template = {
         modifier('layout',  2, 'active',    false ),
         modifier('layout',  2, 'available', false ),
         modifier('layout',  0, 'active',    true);
-        me.updateMenuSettings('agent', 0, 'layout');
+        me.menuUpdateSettings('agent', 0, 'layout');
       break;
       case '[1,0,0]':
         modifier('layout',  1, 'available', true ),
         modifier('layout',  1, 'active',    true ),
         modifier('layout',  2, 'available', true ),
         modifier('layout',  0, 'active',    false );
-        me.updateMenuSettings('agent', 1, 'layout');
+        me.menuUpdateSettings('agent', 1, 'layout');
       break;
       case '[2,0,0]':
       case '[2,1,0]':
@@ -220,7 +220,7 @@ var template = {
         modifier('layout',  2, 'active',    true ),
         modifier('layout',  2, 'available', true ),
         modifier('layout',  0, 'active',    false );
-        me.updateMenuSettings('agent', 2, 'layout');
+        me.menuUpdateSettings('agent', 2, 'layout');
       break;
       case '[1,1,0]':
         modifier('layout',  1, 'available', true ),
@@ -228,7 +228,7 @@ var template = {
         modifier('layout',  2, 'available', true ),
         modifier('layout',  0, 'available', true );
         modifier('layout',  0, 'active',    false );
-        me.updateMenuSettings('agent', 1, 'layout');
+        me.menuUpdateSettings('agent', 1, 'layout');
       break;
     }
   },
@@ -270,7 +270,7 @@ var template = {
         listingData = me.listingData;
     var x = [], y = [], i;
 
-    $.each($(".js-property-details tr"), function(index, value ) {
+    $.each(me.iframe.find(".js-property-details tr"), function(index, value ) {
       x[index] = $(value).find("td:first-child").text();
       y[index] = $(value).find("td:last-child").text();
     });
@@ -302,7 +302,7 @@ var template = {
     };
 
     //generate box content
-    $(".js-preview-area:visible").append(html);
+    me.modal.find(".js-modal-content").append(html);
 
     //make it sortable
     $(".js-editing-textarea").sortable();
@@ -333,7 +333,7 @@ var template = {
           
           content += (x[i] != '' && x[i] != null) ? '<tr align="left" bgcolor="'+color+'"><td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">'+y[i]+'</td><td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">'+ x[i] +'</td></tr>' : '';
         };
-        $(".js-property-details tbody").empty().html(content);
+        me.iframe.find(".js-property-details tbody").empty().html(content);
     });
 
     $('.js-add-info').on('click', function () {

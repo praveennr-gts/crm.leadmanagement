@@ -1,0 +1,108 @@
+﻿<div class="container">
+    <div class="row">
+        <div class="area-top clearfix">
+            <div class="pull-left header">
+                <h3 class="title"><i class="icon-print"></i>Agent Branding</h3> 
+            </div>
+        </div>
+    </div>
+</div>
+
+{{^isMobile}}
+<div class="container padded">
+    <div class="row">
+
+        <!-- Breadcrumb line -->
+        <div id="breadcrumbs">
+            <div class="breadcrumb-button blue">
+                <a class="nav-link" data-ref="dashboard">
+                    <span class="breadcrumb-label">
+                        <i class="icon-inbox"></i> Home
+                    </span>
+                </a>
+                <span class="breadcrumb-arrow">
+                    <span></span>
+                </span>
+            </div>
+
+            <div class="breadcrumb-button">
+                <span class="breadcrumb-label">
+                    <i class="icon-print"></i> Agent Branding
+                </span>
+                <span class="breadcrumb-arrow">
+                    <span></span>
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+{{/isMobile}}
+
+<div class="container">
+    <div class="row">
+        <div id="toolBar" class="col-md-9 action-nav-normal action-nav-line">
+            <div class="row action-nav-row">
+                <div class="col-sm-3 action-nav-button">
+                    <a href="javascript:void(0);" class="js-agent-print">                      
+                        <span>Agent Print</span>
+                    </a>
+                    <span class="triangle-button orange"><i class="icon-plus"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="js-agent-documents"></div>
+        </div>
+    </div>
+</div>
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="new-text-editing-box">
+  <div class="js-editing-overlay editing-overlay">
+    <div class="edit-box" style="left:calc(50% - {{left}}px); width: {{width}}px;">
+        <div class="header">Edit text</div>
+        {{#type}}
+        <input class="js-editing-textarea input" value="{{content}}"/>
+        <div class="note">Note: only one row is supported.</div>
+        {{/type}}
+        {{^type}}
+        <textarea class="js-editing-textarea textarea">{{content}}</textarea>
+        {{/type}}
+        <div class="wrap-btn">
+            <button type="button" class="js-cancel-editing btn btn-default">Cancel</button>
+            <button type="button" class="js-done-editing btn btn-blue" data-id="{{id}}">Save</button>
+        </div>
+    </div>
+  </div>
+</script>
+<%={{ }}=%>
+
+{{=<% %>=}}
+<script type="text/mustache-template" class="js-template-thumbnail">
+    {{#templates}}
+        <div class="theme-thumbnail js-theme col-lg-4 col-md-6 col-sm-6" data-id="{{id}}">
+            <div class="row wrap-theme">
+                <div class="col-lg-6">
+                    <div class="theme-placeholder js-theme-image" style="background-image: url({{img}});"></div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="description-wrapper">
+                        <h5 class="js-theme-title theme-title" data-id="{{id}}">{{title}}</h5>
+                        {{#width}}<div class="description"><b>Width: </b>{{width}}"</div>{{/width}}
+                        {{#height}}<div class="description"><b>Height: </b>{{height}}"</div>{{/height}}
+                        {{#pages}}<div class="description"><b>Pages: </b>{{pages}}</div>{{/pages}}
+                        {{#description}}<div class="description"><b>Description: </b>{{description}}</div>{{/description}}
+                    </div>
+                    <button type="button" class="btn btn-green js-preview" preview-image="{{img}}">Preview</button>
+                    <button type="button" class="btn btn-blue js-select" data-id="{{id}}" subject="{{title}}">Select</button>
+                </div>
+            </div>
+        </div>
+    {{/templates}}
+</script>
+<%={{ }}=%>

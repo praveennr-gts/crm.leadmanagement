@@ -1893,7 +1893,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
         generateBrochure: function (e) {
             this.appendRecordLookup();
             var documentData = $.proxy(this.getDocumentData, this);
-            var title = "Property Marketing";
+            var title = "Marketing";
             
             generateBrochure.render(
                 title,

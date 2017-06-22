@@ -45,16 +45,16 @@
         {{/IMAGE}}
 
         <tr class="js-theme-modifier" modifier-type="background" bgcolor="#002B5E" height="167">
-          <td valign="top" style="padding: 0 65px;" style="background-color:#002B5E;">
+          <td valign="top" style="padding: 35px 65px;" style="background-color:#002B5E;">
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
               <tr>
-                <td align="left" valign="middle" style="color: #FFFFFF; font-family:GillSansMT;position:relative;top:45px;" width="781">                                                
+                <td align="left" valign="top" style="color: #FFFFFF; font-family:GillSansMT; position:relative;" width="781">                                                
                   <table width="100%" border="0" cellpadding="0" cellspacing="0">
                     {{#Text0}}
                     <tr>
-                      <td valign="middle" width="100%" align="left">
+                      <td valign="top" width="100%" align="left">
                         <div class="js-text-container text-container">
-                          <div class="js-text-filtered" data-id="{{id}}" style="height:40px; font-family:GillSansMT; font-size:28px; font-weight:normal; color:#FFFFFF;text-transform: uppercase;">
+                          <div class="js-text-filtered" data-id="{{id}}" style="height:40px; font-family:GillSansMT; font-size:30px; color:#FFFFFF; text-transform: uppercase;">
                             {{{text}}}
                           </div>
                         </div>
@@ -63,9 +63,9 @@
                     {{/Text0}}
                     {{#Text1}}
                     <tr>
-                      <td valign="middle" width="100%" align="left">
+                      <td valign="top" width="100%" align="left">
                         <div class="js-text-container text-container">
-                          <div class="js-text-filtered" data-id="{{id}}" style="height:40px; font-family: MinionPro; font-size:26px; font-weight:normal; color: #FFFFFF;">
+                          <div class="js-text-filtered" data-id="{{id}}" style="height:40px; font-family: MinionPro; font-size:28px; color: #FFFFFF;">
                             {{{text}}}
                           </div>
                         </div>
@@ -74,9 +74,9 @@
                     {{/Text1}}
                   </table>
                 </td>
-                <td align="right" valign="middle" style="border:0px solid #000;position:relative;top:48px;">
+                <td align="right" valign="top" style="border:0px solid #000; position:relative;">
                   {{#Logo}}
-                  <img width="{{width}}" height="{{height}}" src="{{url}}"/>
+                  <img width="{{width}}" height="{{height}}" src="{{url}}" style="position: absolute; top: 5px; right: 0;"/>
                   {{/Logo}}
                 </td> 
               </tr>
@@ -107,7 +107,7 @@
                               <tr>
                                 {{#images}}
                                   {{#url}}
-                                    <td class="js-small-image" height="{{height}}" width="{{width}}" style="padding: {{padding}};">
+                                    <td class="js-small-image" height="{{height}}" width="483" style="padding: {{padding}};">
                                         <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="100%">
                                             <tr>
                                                 <td class="js-drop-zone" align="center" height="100%" width="100%" bgcolor="transparent">
@@ -118,7 +118,7 @@
                                     </td>
                                   {{/url}}
                                   {{^url}}
-                                    <td class="js-small-image" height="{{height}}" width="{{width}}" style="padding: {{padding}};">
+                                    <td class="js-small-image" height="{{height}}" width="483" style="padding: {{padding}};">
                                         <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}"  width="{{width}}">
                                             <tr>
                                                 <td class="js-drop-zone" align="center" bgcolor="#DDD" height="{{height}}" width="{{width}}" style="color:#999; font-size:19px;">Drop image here</td>
@@ -141,7 +141,7 @@
                   <td valign="top">
                     <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
                       <tr>
-                        <td width="50%" height="290" valign="top" style="padding:0 33px 17px 65px; font-family:GillSansMT;">
+                        <td width="50%" height="290" valign="top" style="padding:0 49px 17px 65px; font-family:GillSansMT;">
                           <table width="100%" border="0" cellpadding="0" cellspacing="0">
                             {{#IMAGE}}
                             <tr>
@@ -170,16 +170,16 @@
                           </table>
                         </td>
 
-                        <td width="50%" height="{{height}}" valign="top" style="padding:0 65px 10px 10px; color: #002B5F;">
+                        <td width="50%" height="{{height}}" valign="top" style="padding:0 65px 10px 0px; color: #002B5F;">
                           <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%" height="100%">
                            {{#text2}}
                             <tr>
                               <td width="100%" height="{{height}}">
                                 <table width="100%" border="0" cellpadding="0" cellspacing="0">
                                   <tr>
-                                    <td width="100%" valign="top" height="{{height}}" style="line-height: 30px; font-size: 17px; font-family: MinionPro; color: #333333; text-align:left;word-spacing: 4px;">
+                                    <td width="100%" valign="top" height="{{height}}" style="line-height: 27px; font-size: 16px; font-family: MinionPro; color: #58585A; text-align:left; text-align: justify;">
                                       <div class="js-text-container text-container">
-                                        <div class="js-text-filtered" data-id="{{id}}" style="height:{{height}}px;font-family: MinionPro; color: #333333; text-align:left;line-height: 30px; font-size: 17px;word-spacing: 4px;">
+                                        <div class="js-text-filtered" data-id="{{id}}" style="height:{{height}}px;">
                                           {{{text}}}
                                         </div>
                                       </div>
@@ -233,8 +233,8 @@
                                 <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%"> 
                                   <tr>
                                     {{#agent}}
-                                      <td width="50%" style="padding-right: 33px;padding-left:1px;"></td>
-                                      <td width="50%" align="left" valign="middle" style="padding-left:15px; height:168px;">
+                                      <td width="684"></td>
+                                      <td width="635" align="left" valign="middle" style="height:168px;">
                                         <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                           <tr>
                                             {{#image}}
@@ -282,14 +282,14 @@
           </tr>   
 
           <tr class="js-theme-modifier" modifier-type="background" bgcolor="#002B5E" height="167">
-            <td valign="middle" style="padding: 0 65px;">
+            <td valign="top" style="padding: 35px 65px 35px;">
               <table width="100%" border="0" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td valign="middle" width="781" align="left" style="width:781px; border:none; color: #B6C0CB; font-size:8pt; line-height: 10pt; font-family: GillSansMT;">This material is based upon information which we consider reliable, but because it has been supplied by third parties, we cannot represent that it is accurate or complete, and it should not be relied upon as such. This offering is subject to errors, omissions andchanges including price or withdrawal without notice. ©MMXVI Sotheby's International Realty Affiliates LLC. All Rights Reserved.Sotheby's International Realty is a licensed trademark to Sotheby's International Realty Affiliates LLC. An Equal Opportunity Company.Equal Housing Opportunity. Each Office is Independently Owned and Operated. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully.
+                  <td valign="top" width="781" align="left" style="width:781px; border:none; color: #B6C0CB; font-size:8pt; line-height: 10pt; font-family: GillSansMT;">This material is based upon information which we consider reliable, but because it has been supplied by third parties, we cannot represent that it is accurate or complete, and it should not be relied upon as such. This offering is subject to errors, omissions andchanges including price or withdrawal without notice. ©MMXVI Sotheby's International Realty Affiliates LLC. All Rights Reserved.Sotheby's International Realty is a licensed trademark to Sotheby's International Realty Affiliates LLC. An Equal Opportunity Company.Equal Housing Opportunity. Each Office is Independently Owned and Operated. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully.
                   </td>
-                  <td valign="middle" align="right">
+                  <td valign="top" align="right" style="position: relative;">
                     {{#logo}}
-                    <img height="{{height}}" width="{{width}}" src="{{url}}"/>
+                    <img height="{{height}}" width="{{width}}" src="{{url}}" style="position: absolute; top: 5px; right:0;"/>
                     {{/logo}}
                   </td>
                 </tr>
@@ -309,7 +309,7 @@
         <tr>
           {{#images}}
             {{#url}}
-              <td class="js-small-image" width="{{width}}" style="padding: {{padding}};">
+              <td class="js-small-image" style="padding: {{padding}};" width="50%">
                   <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="{{width}}">
                       <tr>
                           <td class="js-drop-zone" align="center" height="{{height}}" width="{{width}}" bgcolor="transparent">
@@ -320,7 +320,7 @@
               </td>
             {{/url}}
             {{^url}}
-              <td class="js-small-image" width="{{width}}" style="padding: {{padding}};">
+              <td class="js-small-image" style="padding: {{padding}};" width="50%">
                   <table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="{{height}}" width="{{width}}">
                       <tr>
                           <td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#999; font-size:19px;">Drop image here</td>

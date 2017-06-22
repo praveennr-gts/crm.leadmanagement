@@ -111,7 +111,7 @@
               <tr>
                <td align="left" valign="top">
             {{#logo}}
-            <img height="56" width="283" src="{{url}}"/>
+            <img width="260" src="{{url}}"/>
             {{/logo}}
           </td>      
         </tr>
@@ -126,7 +126,7 @@
       <table border="0" cellpadding="0" cellspacing="0" width="100%">
        <tr>
           {{#text0}}
-          <td width="1010" valign="top" style="padding:21px 51px; line-height: 14pt; font-size: 11pt; font-family: BentonSans-Medium; color: #666666; text-align:center;">
+          <td width="1010" valign="top" style="padding:21px 51px; line-height: 14pt; font-size: 19px; font-family: BentonSans-Medium; color: #666666; text-align:center;">
             <div class="js-text-container text-container">
               <div class="js-text-filtered" data-id="{{id}}">
                 {{{text}}}
@@ -153,7 +153,7 @@
 
 <script type="text/mustache-template" id="imagelayout1" class="js-template-remove">
   <tr class="js-image">
-      <td align="center" style="padding:28px 51px 28px 51px;">
+      <td align="center" style="padding:28px 51px 18px 51px;">
           <table border="0" cellpadding="0" cellspacing="0" width="100%">        
             <tr>
               {{#Big}}
@@ -224,7 +224,7 @@
        <table cellpadding="0" cellspacing="0" border="0" width="100%">
         <tr>
           {{#text2}}
-          <td width="100%" align="center" valign="top" style="padding-bottom: 11px; line-height: 14pt; font-size: 11pt; font-family: BentonSans-Medium; color: #666666; text-align:center;">
+          <td width="100%" align="center" valign="top" style="padding-bottom: 11px; line-height: 19px; font-size: 17px; font-family: BentonSans-Medium; color: #666666; text-align:center;">
             <div class="js-text-container text-container" style="width:1010px">
               <div class="js-text-filtered" data-id="{{id}}">
                 {{{text}}}
@@ -235,7 +235,7 @@
         </tr>
          <tr>
           {{#text3}}
-          <td width="100%" valign="top" style="padding-bottom: 28px; line-height: 15pt; font-size: 10pt; font-family:BentonSans-Book; color: #5A5A5A; text-align:center;">
+          <td width="100%" valign="top" style="padding-bottom: 28px; line-height: 15pt; font-size: 13px; font-family:BentonSans-Book; color: #5A5A5A; text-align:center;">
             <div class="js-text-container text-container" style="width:1010px">
               <div class="js-text-filtered" data-id="{{id}}">
                 {{{text}}}
@@ -246,7 +246,7 @@
         </tr>
         <tr>
           {{#text4}}
-          <td valign="top" style="padding-bottom: 42px; line-height: {{lineHeight}}pt; font-size: 5.5pt; font-family:BentonSans-Book; color: #5A5A5A; text-align:justify;">
+          <td valign="top" style="padding-bottom: 42px; line-height: {{lineHeight}}pt; font-size: 9px; font-family:BentonSans-Book; color: #5A5A5A; text-align:justify;">
             <div style="width:1010px">
               <div data-id="{{id}}">
                 {{{text}}}

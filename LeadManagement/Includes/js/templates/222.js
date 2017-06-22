@@ -131,7 +131,7 @@ var template = {                   //Warburg Listing Announcement
 
   },
   changeHeaderLayout : function(layout, me, add, action) {    
-    var section = (add == true) ? true : me.modal.find(".js-header:visible");
+    var section = (add == true) ? true : me.iframe.find(".js-header:visible");
 
      switch (action){
       //LAYOUT
@@ -180,7 +180,7 @@ var template = {                   //Warburg Listing Announcement
     me.renderSection(section, "#headerlayout1", options, "header");
   },
   changeTextLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.modal.find(".js-text:visible");
+    var section = (add == true) ? true : me.iframe.find(".js-text:visible");
     var options = {
        text2: me.textEditorCollection[2],
        text3: me.textEditorCollection[3]
@@ -195,7 +195,7 @@ var template = {                   //Warburg Listing Announcement
     me.renderSection(section, "#footerlayout1", options, "footer");
   },
   changeAgentLayout : function (layout, me, add, action, selectedAgentData, id, showShowingAgentText) { //selectedAgentData comes from the 'modal' used to edit agent data
-    var section = (add == true) ? true : me.modal.find(".js-agent:visible"), options,
+    var section = (add == true) ? true : me.iframe.find(".js-agent:visible"), options,
         agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData,
         layout = parseInt(layout);
 

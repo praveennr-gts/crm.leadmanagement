@@ -76,7 +76,7 @@ var template = {
   },
   //-------------sections--------------
   changeImageLayout: function (layout, me, add) {
-    var section = (add == true) ? true : me.modal.find(".js-images:visible");
+    var section = (add == true) ? true : me.iframe.find(".js-images");
   
     var showImage = true;
 
@@ -104,7 +104,7 @@ var template = {
        
   },
   changeTextLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.modal.find(".js-text:visible");
+    var section = (add == true) ? true : me.iframe.find(".js-text");
 
     switch (layout) {
       case "0":
@@ -145,7 +145,7 @@ var template = {
   },
 changeFooterLayout : function(layout, me, add){
     // layout = parseInt(layout);
-    var section = (add == true) ? true : me.modal.find(".js-footer:visible"),
+    var section = (add == true) ? true : me.iframe.find(".js-footer"),
         p = me.currentTemplateParams,
         agentData = (p.Agent1 != false) ? p.Agent1 : p.DefaultAgent;
         WebsiteURL = p.DefaultAgent.WebsiteURL;

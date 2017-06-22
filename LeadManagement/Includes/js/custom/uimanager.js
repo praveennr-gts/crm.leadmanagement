@@ -106,6 +106,7 @@
             "massemailmanagerview": "Mass Email Manager",
             "mediaview": "Media Manager",
             "mediamanagerview": "Media Manager",
+            "agentbrandingview": "Agent Branding",
             "offlinelistingmanagerview": "Listing Manager",
             "pocketlistingdetailview": "Listing Detail",
             "pocketlistingmanagerview": "Listing Manager",

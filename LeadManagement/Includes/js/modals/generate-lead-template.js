@@ -139,7 +139,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                                 api.setViewCache("currentMessage", quickMessages[i]);
                                 var renderedMessage = Mustache.render(api.getViewCache("currentMessage").description, api.getViewCache("leadContext"));
                                 var html = me.getQuickMessageHtml("000", renderedMessage);
-                                me.insertIframeContent(modal.find(".js-html-previev")[0], html);
+                                templateStudio.insertIframeContent(modal.find(".js-html-previev")[0], html);
                                 me.showPreloader(false);
                             }
                         }
@@ -147,7 +147,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     case 2:
                         api.getTemplate({ IdEmailTemplate: id }, function(result){
                             var html = result.Data.template.Body;
-                            me.insertIframeContent(modal.find(".js-html-previev")[0], html);
+                            templateStudio.insertIframeContent(modal.find(".js-html-previev")[0], html);
                             me.showPreloader(false);
                         });
                     break;
@@ -287,10 +287,10 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     modal.find(".js-preview-big iframe").empty();
                     if (creationMethod == 2){
                         //from existing templates
-                        me.insertIframeContent(modal.find(".js-preview-big iframe")[0], me.editTemplateCKEeditor.getData());
+                        templateStudio.insertIframeContent(modal.find(".js-preview-big iframe")[0], me.editTemplateCKEeditor.getData());
                     } else {
                         //quick message and theme library
-                        me.insertIframeContent(modal.find(".js-preview-big iframe")[0], currentIframe.contents().find("html").html());
+                        templateStudio.insertIframeContent(modal.find(".js-preview-big iframe")[0], currentIframe.contents().find("html").html());
                     };
                 };
             };
@@ -311,7 +311,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             backButton = modal.find(".js-back");
 
         var insertIframeHtml = function(el, html){
-            me.insertIframeContent(el[0], html);
+            templateStudio.insertIframeContent(el[0], html);
 
             //we store iframe content for future use 
             api.setViewCache("iframe", el.contents());
@@ -1122,8 +1122,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         var link = [
             { 'type': "web",      'name': "Web Address",    'selected': buttonType == 'web' },
             { 'type': "email",    'name': "Email Address",  'selected': buttonType == 'email'},
-            { 'type': "calendar", 'name': "Calendar Event", 'selected': buttonType == 'calendar'},
-            { 'type': "file",     'name': "File",           'selected': buttonType == 'file'}
+            { 'type': "calendar", 'name': "Calendar Event", 'selected': buttonType == 'calendar'}/*,
+            { 'type': "file",     'name': "File",           'selected': buttonType == 'file'}*/
         ];
 
         if (add){
@@ -1168,13 +1168,13 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             modal.find(".js-calendar-form").parent().show();
         };
 
-        if (buttonType == 'file' && !add) {
+        /*if (buttonType == 'file' && !add) {
             modal.find(".js-button-linkvalue").hide();
             modal.find(".js-open-blank").hide();
             modal.find(".js-calendar-form").parent().hide();
             modal.find(".js-files").show();
             me.buttonFileUpload(button);
-        };
+        };*/
 
         modal.find(".js-button-text").on('input', function () {
             button.text($(this).val());
@@ -1190,33 +1190,33 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     modal.find(".js-button-linkvalue").val("").attr("placeholder", "http://www.crm.net");
                     modal.find(".js-button-linkvalue").show();
                     modal.find(".js-calendar-form").parent().hide();
-                    modal.find(".js-files").hide();
+                    //modal.find(".js-files").hide();
                 break
                 case "email":
                     modal.find(".js-open-blank").show();
                     modal.find(".js-button-linkvalue").val("").attr("placeholder", "johnsmith@crm.com");
                     modal.find(".js-button-linkvalue").show();
                     modal.find(".js-calendar-form").parent().hide();
-                    modal.find(".js-files").hide();
+                    //modal.find(".js-files").hide();
                 break;
                 case "calendar":
                     modal.find(".js-button-linkvalue").hide();
                     modal.find(".js-open-blank").hide();
                     modal.find(".js-calendar-form").parent().show();
-                    modal.find(".js-files").hide();
+                    //modal.find(".js-files").hide();
                     /*modal.find(".js-calendar-date").datetimepicker({
                         format: "mm/dd/yyyy",
                     });*/
                     //modal.find(".js-calendar-date").val('2017-05-17');
                     //$.fullCalendar.formatDate(new Date(), "yyyy-MM-dd");
                 break;
-                case "file":
+                /*case "file":
                     modal.find(".js-button-linkvalue").hide();
                     modal.find(".js-open-blank").hide();
                     modal.find(".js-calendar-form").parent().hide();
                     modal.find(".js-files").show();
                     me.buttonFileUpload(button);
-                break;
+                break;*/
             };
             button.attr("type", type);
         });
@@ -1313,344 +1313,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         });
 
         me.cancelSaveEvents('button', iframe.find(".js-editable-section.active"), null, add);
-    };
-
-    generateTemplate.buttonFileUpload = function(button){
-        var me = this,
-            modal = api.getViewCache("generateTemplate"),
-            iframe = modal.find(".js-edit-zone").contents();
-
-        api.setViewCache("selectedFile",{"IdParentFile":0});
-
-        //permission level is the same as  'start folder' folders id - depending on who logged in, that user will have access to 
-        // his own folder tree that starts from 'start folder'(agents or office or broker folder), and any node in it will have 
-        // level in parents array or will be a 'start folder' (as agents, office or broker) id.
-        var isAgentAccount = (api.getUserRecordType() == "Agent");
-        var isCorporateAccount = (api.getUserRecordType() == "Virtual");
-        var isOfficeAccount = (api.getUserRecordType() == "Broker");
-
-        var level = "0";
-
-        if (isOfficeAccount) {
-            level = "20";
-        } else if (isCorporateAccount) {
-            level = "10";
-        } else if (isAgentAccount) {
-            level = "30";
-        };
-
-        api.setViewCache("level", level); //setting it for custom menu logic
-        //api.setViewCache("selectedPathId", 0); // used to upload in particular path //GaneshKumar
-        var customMenu = function (node) {
-            var Now = function () {
-                var date = new Date();
-                var hours = date.getHours();
-                var ampm = "AM";
-                if (hours >= 12) {
-                    ampm = "PM";
-                    hours = hours - 12;
-                }
-                hours = ((hours < 10) ? "0" : "") + hours;
-
-                return ((date.getDate() < 10) ? "0" : "") + date.getDate() + "/" + (((date.getMonth() + 1) < 10) ? "0" : "") + (date.getMonth() + 1) + "/" + date.getFullYear() + " " + hours + ":" + ((date.getMinutes() < 10) ? "0" : "") + date.getMinutes() + ":" + ((date.getSeconds() < 10) ? "0" : "") + date.getSeconds() + " " + ampm;
-            };
-            var items = {
-                "create": {
-                    "label": "New Folder",
-                    "action": function (data) {
-                        var inst = $.jstree.reference(data.reference), obj = inst.get_node(data.reference);
-                        if (obj.type == "folder") {
-                            var testdata = { "id": "", "type": "folder", "IdFile": "", "FileName": "New Folder", "Url": "", "DateCreated": Now(), "FileType": "folder" };
-                            inst.create_node(obj, testdata, "last", function (new_node) {
-                                setTimeout(function () { inst.edit(new_node); }, 0);
-                            });
-                        }
-                    }
-                },
-                "cut": {
-                    "label": "Cut",
-                    "action": function (data) {
-                        var inst = $.jstree.reference(data.reference), obj = inst.get_node(data.reference);
-                        inst.cut(obj);
-                    }
-                },
-                "copy": {
-                    "label": "Copy",
-                    "action": function (data) {
-
-                        var inst = $.jstree.reference(data.reference), obj = inst.get_node(data.reference);
-                        //api.pasteFile() goes here
-                        inst.copy(obj);
-                    }
-                },
-                "paste": {
-                    "label": "Paste",
-                    "action": function (data) {
-
-                        var inst = $.jstree.reference(data.reference), obj = inst.get_node(data.reference);
-                        //api.pasteFile() goes here
-                        inst.paste(obj);
-                    }
-                },
-
-                "remove": {
-                    "label": "Remove",
-                    "action": function (data) {
-                        var inst = $.jstree.reference(data.reference), obj = inst.get_node(data.reference);
-                        api.deleteFile({ IdFile: obj.original.IdFile }, function (result) {
-                            UIManager.promptResult(result, "Delete File");
-
-                            if (result.Status) inst.delete_node(obj);
-                        });
-                    }
-                },
-                "rename": {
-                    "separator_before": false,
-                    "separator_after": false,
-                    "label": "Rename",
-                    "action": function (data) {
-                        var inst = $.jstree.reference(data.reference)
-                        inst.edit(node);                      
-                    }
-                
-                }
-            };
-
-
-            if (node.children.length != 0) {
-                delete items.remove;
-            }
-            if (node.type !== "folder") {
-                delete items.create;
-                delete items.paste;
-            }
-            var level = api.getViewCache("level");
-
-            /*
-            root cannot be modified
-           
-            */
-            console.log(node.parents);
-
-            if ($.inArray(level, node.parents) == -1 && node.id != level) {
-
-                delete items.create;
-                delete items.paste;
-                delete items.cut;
-                delete items.remove;
-                delete items.rename;
-            }
-
-
-            if (node.id == level || (node.id == "15" && level == "10")) {
-                items = { "create": items.create,
-                    "paste": items.paste,
-                    "rename":items.rename
-                };
-            }
-
-            var rootfolders = ["0", "10", "20", "30"];
-
-            var index = $.inArray(level, rootfolders);
-            rootfolders.splice(index, 1);
-            console.log(rootfolders);
-            if ($.inArray(node.id, rootfolders) > -1) {
-                items = {};
-            }
-
-            return items;
-        };
-
-        modal.find('.js-available-files').jstree({
-            "core": {
-                "animation": 0,
-                "check_callback": function (operation, node, parent, position, more) {
-                   
-                    if (operation === "move_node" || operation === "copy_node") {
-
-                        if (parent.type !== "folder") {
-                            return false;
-                            // prevent moving a file into non-folder element
-                        }
-                        if (node.id == "10" ||
-                        node.id == "20" ||
-                        node.id == "30") return false;
-                    }
-                    if (operation === "move_node") {
-                        if (!(parent.id == level || $.inArray(level, parent.parents) != -1)) return false;
-                        if ($.inArray(level, node.parents) == -1) return false;
-                    }
-
-                    if (operation === "copy_node") {
-                        if (!(parent.id == level || $.inArray(level, parent.parents) != -1)) return false;
-                    }
-                    if (operation === "move_node" || operation === "copy_node") {
-                        
-                        if (!more.dnd) {
-                            var params = { IdParentFile: parent.original.IdFile, IdFile: node.id, FileName: node.text };
-                            console.log(params);
-                            api.updateFile(params, function (result) {
-                                if (result.Status) {
-                                    node.original.parent = parent.id;
-                                }
-                                return result.Status;
-                            });
-                        }
-                    }
-
-                    return true; // allow everything else
-                },
-
-                "data": function (obj, cb) {
-                    api.getPublicFiles({ IdFileType: FileTypeEnum.DOCUMENT }, function (response) {
-                        if (response.Status) {
-                            //api.setViewCache("documents", result);
-                            var result = response.Data.files;
-                            var rootName = response.Data.root;
-                            //console.log(rootName);
-
-                            result = api.getViewCache("addon").addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName);
-
-                            var managerFolder = api.getViewCache("addon").getManagerFolder();
-                            if (managerFolder != null) {
-                                result.splice(2, 0, managerFolder);
-                            }
-
-                            cb.call(this, result);
-                        }
-                    });
-                },
-                "multiple": true //enable multi select
-            },
-            "contextmenu": { "items": customMenu },
-            "types": {
-                "image": { "icon": "icon-picture" },
-                "folder": { "icon": "icon-folder-close" },
-                "document": { "icon": "icon-file-alt" }
-            },
-            //                "sort": function (a, b) {
-            //                    return (this.get_node(a).IdFile > this.get_node(b).IdFile) ? 1 : -1;
-            //                },
-            //                "plugins": ["contextmenu", "dnd", "types", "wholerow", "sort"]
-            "plugins": ["contextmenu", "dnd", "types", "wholerow", "search",]
-        });
-
-        //related UI change on #fileDetail
-        modal.find('.js-available-files').on("changed.jstree", function (e, data) {
-            console.log("here");
-            if (data.selected.length == 0 || data.selected == "fileroot") {
-                //$("#fileDetail").html("");
-            } else {
-                var ele = {};
-                var selected = data.instance.get_node(data.selected[0]).original;
-                api.setViewCache("selectedFile",{"IdParentFile":(selected.type !== "folder") ? selected.parent : selected.IdFile}); 
-                modal.find('input[name="IdParentFile"]').val(api.getViewCache("selectedFile").IdParentFile);
-                ele.FileName = selected.FileName;
-                if (ele.Url !== "") {
-                    button.attr("href", selected.Url).attr("target","_blank");
-                };
-            }
-        }).on("rename_node.jstree", function (e, data) {
-            console.log(e);
-            console.log(data);
-           
-            if (data.text == "") {
-                return;
-            }
-
-            var IdParentFile = data.instance.get_node(data.node.parents[0]).original.IdFile;
-            console.log(data.node.original.IdFile);
-            if (data.node.original.IdFile=="") {
-                
-                api.createFolder({ IdFileType: FileTypeEnum.DOCUMENT, FileName: data.text, IdParentFile: IdParentFile }, function (response) {
-                    if (response.Status) {
-                        var result = response.Data.idFile;
-                        Growl.success({
-                            title: "New Folder",
-                            text: "Success Create New Folder"
-                        });
-                        data.node.original.IdFile = result;
-                        data.node.original.FileName = data.text;
-                        data.node.original.Url = "";
-                    } else {
-                        Growl.error({
-                            title: "New Folder",
-                            text: "Create new folder failed. Please retry."
-                        });
-                    }
-                });
-            }
-            else {
-
-                var params = { IdParentFile: IdParentFile, IdFile: data.node.id, FileName: data.text };
-                console.log(params);
-                api.updateFile(params, function (result) {
-                    if (result.Status) {
-                        data.node.original.FileName = data.text;
-                        var ele = {};
-                        ele.FileName = data.node.original.FileName;
-                        if (ele.Url !== "") ele.Url = data.node.original.Url;
-                        ele.DateCreated = data.node.original.DateCreated;
-                        var html = Mustache.render($("#file_detail").text(), ele);
-                        $("#fileDetail").html(html);
-                        Growl.success({
-                            title: "Rename " + (data.node.type == "folder" ? "Folder":"File"),
-                            text: "Success Rename " + (data.node.type == "folder" ? "Folder" : "File")
-                        });
-                    } else{
-                        Growl.error({
-                            title: "Rename " + data.node.type == "folder" ? "Folder" : "File",
-                            text: ("Rename " + data.node.type == "folder" ? "Folder" : "File") + " failed.Please retry."
-                        });
-                    }
-                    
-                });
-            }
-            
-        });
-
-        var fileManagerDefaults = {
-            IdFileType: 11,
-            fileTypes: null
-        };
-
-        api.getUtilityServiceContext({}, function (result) {
-            fileManagerContext = $.extend({}, fileManagerDefaults, result);
-            modal.find(".js-upload-file").attr("action", fileManagerContext.ServiceUrl + "/uploadpublicmulti");
-            modal.find('input[name="IdParentFile"]').val(api.getViewCache("selectedFile").IdParentFile);
-            modal.find('input[name="Token"]').val(fileManagerContext.Token);
-            modal.find('input[name="IdFileType"]').val(fileManagerContext.IdFileType);
-
-            modal.on("change", "input[type='file']", function (e) {
-                var typesPrompt = "The file type is not supported."
-                var isMac = (navigator.platform.toLowerCase().indexOf('mac') != -1);
-                $.each(e.target.files, function (key, value) {
-                    console.log(value);
-                   
-                    var extension = (/[.]/.exec(value.name)) ? /[^.]+$/.exec(value.name) : undefined;
-                    console.log(extension);
-                    if (extension) {
-                        isInvalidType = ($.inArray(extension[0], ['txt', 'jpeg', 'jpg', 'gif', 'png', 'bmp', 'pdf', 'doc', 'docx', 'xlsx', 'xls', 'csv', 'eps','psd','xml', 'msg','pptx', 'ppt','indd','vcf']) == -1);
-                    }                        
-
-                    if (isInvalidType) {
-                        modal.find(".error").html(typesPrompt).css('color','red').show();
-                        $("input[type = 'file']").val("");
-                        $.uniform.update();
-                        modal.find(".js-upload-btn").hide();
-                    } else {
-                        // modal.find(".error").hide();
-                        var appendMsg = ($("input:file")[0].files.length > 1) ? " Files selected." : " File selected."
-                        modal.find(".error").html($("input:file")[0].files.length + appendMsg).css('color','#337ca1').show();
-                        modal.find(".js-upload-btn").show();
-                        modal.find(".js-upload-btn").on('click', function(){
-                            modal.find(".js-upload-file")[0].submit();
-                            $.jstree.reference('.js-available-files').refresh();
-                        })
-                    }
-                });
-            });
-        });
     };
 
     generateTemplate.rgb2hex = function(rgb) {

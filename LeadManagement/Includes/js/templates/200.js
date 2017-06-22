@@ -61,7 +61,7 @@ var template = {
   addData: function(generateBrochure, data) {
         var listingData = generateBrochure.listingData;
         var agentData = (data != undefined) ? data : generateBrochure.agentData;
-        var main = $(".js-main-table:visible");
+        var main = generateBrochure.iframe;
         var el = undefined;
         var me = generateBrochure;
 
@@ -98,7 +98,7 @@ var template = {
         main.find($(".js-address-price")).html(text);
 
         //add property description
-         main.find($(".js-property-description")).html(listingData.CommentsLong);
+         me.iframe.find(".js-property-description").html(listingData.CommentsLong);
         
         el = main.find(".js-property-description");
           if (agentData.IdWebsite == 242) {
@@ -123,7 +123,7 @@ var template = {
 
         $(".js-agent-content").on('click', function () {
             var layout = $(this).attr("layout");
-            var main = $(".js-main-table:visible");
+            var main = generateBrochure.iframe;
             var name = $(".js-agent-name");
             var photo = main.find(".js-agent-photo");
             var title = main.find(".js-agent-title");
@@ -134,7 +134,7 @@ var template = {
 
             switch (layout) {
                 case "0":
-               if (me.currentTemplateId == "200"){ 
+               if (me.templateId == "200"){ 
                     name.show().css('font-weight','bold');
                     name.show().css('color','#666');
                     photo.show().removeClass("js-hidden-empty");
@@ -142,7 +142,7 @@ var template = {
                 }
                     break;
                 case "1":
-                 if (me.currentTemplateId== "200"){ 
+                 if (me.templateId== "200"){ 
                     name.show().css('font-weight','bold');
                     name.show().css('color','#4AB4C4');
                     photo.hide().addClass("js-hidden-empty");

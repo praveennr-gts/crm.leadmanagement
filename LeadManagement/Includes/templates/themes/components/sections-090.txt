@@ -8,7 +8,7 @@
             {{#AgentPhoto}}
             <td width="100" valign="top" align="right" rowspan="2">
               <a href="javascript:void(0);">
-                <img alt="logo" border="0" src="{{AgentPhoto}}" onerror="this.src='../includes/images/agent-error.png'" width="140" />
+                <img alt="logo" border="0" src="{{AgentPhoto}}" onerror="this.src='../includes/images/agent-error.png'" width="140" height="180" />
               </a>
             </td>
             {{/AgentPhoto}}
@@ -16,7 +16,7 @@
             <td valign="top" rowspan="2">
               <table cellspacing="0" cellpadding="0" bgcolor:#D8D8D8" style="background-color:#D8D8D8">
                 <tr>
-                  <td width="155" valign="top" bgcolor="#D8D8D8" align="right" style="background-color:#D8D8D8" height="178"></td>
+                  <td width="155" valign="top" bgcolor="#D8D8D8" align="right" style="background-color:#D8D8D8" height="180"></td>
                 </tr>
               </table>
             </td>
@@ -30,7 +30,7 @@
               <table border="0" cellpadding="0" cellspacing="0" width="100%">
                 <tr>
                   <td valign="middle" width="295">
-                    <span style="font-family: &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; line-height:22px; color:#FFFFFF; font-weight:bold;">{{AgentNameFirst}} {{AgentNameLast}}</span>
+                    <span style="font-family: &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; line-height:22px; color:#FFFFFF; font-weight:bold;">{{AgentName}}</span>
                   </td>
                 </tr>
                 {{#AgentDesignation}}

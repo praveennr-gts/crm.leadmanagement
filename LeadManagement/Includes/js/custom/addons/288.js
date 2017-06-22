@@ -10,9 +10,13 @@
     var pocketlistingmanagerview = {};
     var documentmanagerview = {};
     var thememanagerview = {};
+    var leaddetailview = {};
 
-    //this was moved from documentmanagerview.addDefaultFolders because we want to use it globally (e.g Template Studio) request:XTR-144
-    var addDefaultFolders = function(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName){
+    listingdetailview.allowListingAgentCreatePropertyWebsite = function (adminOrListingAgent) {
+        return adminOrListingAgent;       
+    };
+
+    documentmanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
         var result = result;
         var idwebsite = api.getIdWebsite();
         rootName = "GoldenGateSIR Documents";
@@ -108,30 +112,6 @@
             });
         };
         return result;
-    };
-
-    listingdetailview.allowListingAgentCreatePropertyWebsite = function (adminOrListingAgent) {
-        return adminOrListingAgent;       
-    };
-
-    documentmanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
-        return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
-    };
-
-    thememanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
-        return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
-    };
-
-    templatemanagerview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
-        return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
-    };
-
-    leaddetailview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
-        return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
-    };
-
-    templatedetailview.addDefaultFolders = function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
-        return(addDefaultFolders(result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName));
     };
 
     pocketlistingmanagerview.enableMarketingButton = function () {
@@ -381,7 +361,6 @@
         }
     };
 
-    var leaddetailview = {};
     leaddetailview.init = function () {
         initListingFilter();
     };
@@ -404,7 +383,6 @@
         $("#DisplayFlag").append(" <label class='label label-red'>" + referralPercentage + "% </label>");
 
     };
-
 
     function initListingFilter() {
         api.setViewCache("filterDefaults", {

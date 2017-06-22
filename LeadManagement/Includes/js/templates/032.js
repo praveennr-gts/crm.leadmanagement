@@ -101,7 +101,7 @@ var template = {
   },
   changeFooterLayout : function(layout, me, add){
     // layout = parseInt(layout);
-    var section = (add == true) ? true : me.modal.find(".js-footer:visible"),
+    var section = (add == true) ? true : me.iframe.find(".js-footer"),
         p = me.currentTemplateParams,
         agentData = (p.Agent1 != false) ? p.Agent1 : p.DefaultAgent;
         console.log(me.agentData)
@@ -130,7 +130,7 @@ var template = {
     me.renderSection(true, null, options, "header");
   },
   changeImageLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.modal.find(".js-images:visible"),
+    var section = (add == true) ? true : me.iframe.find(".js-images"),
         p = me.currentTemplateParams;
 
         me.storeImages();

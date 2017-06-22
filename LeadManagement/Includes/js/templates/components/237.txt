@@ -3,7 +3,7 @@
   <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
     <tr>
       <td>
-         <table bgcolor="#FFF" class="js-main-container" width="650" align="center" border="0" cellpadding="0" cellspacing="0"  style="background-color:#FFF">
+         <table bgcolor="#FFF" class="js-main-container main-container" align="center" width="650" align="center" border="0" cellpadding="0" cellspacing="0"  style="background-color:#FFF">
           <tr>
             <td>
               
@@ -119,11 +119,15 @@
           <tr>
              <td width="55%" align="left">
                 <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                   {{#text0}}
                    <tr>
                       <td>
-                         <div style="font-family:serif;font-size:21pt">BY INTERSECTION OF MULHOLLAND & WOODROW WILSON</div>
+                        <div class="js-text-container text-container">
+                         <div class="js-text-filtered" data-id="{{id}}" type="{{type}}" style="height:100px; font-family:serif;font-size:21pt">{{text}}</div>
+                        </div> 
                       </td>
                    </tr>
+                   {{/text0}}
                    {{#text1}}
                    <tr>
                       <td style="padding-top:10px">

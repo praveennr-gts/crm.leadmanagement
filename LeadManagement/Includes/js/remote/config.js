@@ -22,6 +22,7 @@
         'enableLocalCurrency': false,
         'enableListingWorkflow': false,
         'enableListingExpense':false,
+        'enableAgentBranding': false,
         'enableTemplateStudio': false,
         'enableMessageCenter': false,
         'enableNewListingsWidget': false,
