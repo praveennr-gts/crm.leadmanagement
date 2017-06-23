@@ -12,9 +12,9 @@
                             <table cellpadding="0" cellspacing="0" border="0" class="dataTable" id="listingExpenseData">
                                 <thead>
                                   <tr>
-                                        <th style="width: 16%;">Date</th>
-                                        <th style="width: 21%;">Category</th>
-                                        <th style="width: 11%;">Amount</th>
+                                      <th style="width: 16%;">Date</th>
+                                      <th style="width: 21%;">Category</th>
+                                       <th style="width: 11%;">Amount</th>
                                       <th style="width: 25%;">Comments</th>
                                       <th style="width: 20%;">Attachments</th>
                                       <th style="width: 6%;">Action</th>
@@ -51,6 +51,7 @@
                                                 </select>
                                       </td>
                                       <td>
+                                          <span id="lblAmount" />
                                           <input type="text" name="amount" id="amount">
                                       </td>
                                       <td>

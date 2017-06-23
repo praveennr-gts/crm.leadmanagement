@@ -768,7 +768,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 selectAttachment.trigger('click');               
                
 
-            });
+            }); 
             modal.on("click", ".js-remove-attachment", function (e) {
                 $(this).parent().remove();
             })
@@ -828,8 +828,11 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 
             });
 
-
+            modal.on("focus", "#amount", function (e) {
+                modal.find("#lblAmount").validationEngine('hide');
+            });
             modal.on("click", ".btn-add", function () {
+
                 var form = modal.find("form:first");
                 var attachments = [];
                 console.log(attachmentContainer.find("a.js-attachment"));
@@ -840,7 +843,10 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                     attachments.push(ele.href + "|" + ele.title);
                 });                
                 var formdata = $.extend({}, { idlisting: api.getViewCache("idListing"), attachments: attachments.join(",") }, form.serializeObject());
-                
+                if ($("#amount").val().length > 0 && isNaN($("#amount").val())) {
+                    $("#lblAmount").validationEngine('showPrompt', '* Please enter only numeric characters for the amount', 'load');
+                    return;
+                }
                 api.addListingExpense(formdata, function (response) {
                     var callback = (response.Status) ? showListingExpenses : null;
                     UIManager.promptResult(response, "Add Listing Expense", callback);

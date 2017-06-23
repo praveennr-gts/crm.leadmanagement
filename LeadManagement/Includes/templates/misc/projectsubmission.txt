@@ -13,9 +13,10 @@
         <ul class="thumbnails padded">    
             {{#Attachments}}
                 <li class="col-md-3">
-                  <a href="{{{Url}}}" class="thumbnail">
-                    <img src="{{{#Preview}}}{{{Preview}}}{{{/Preview}}}{{^Preview}}/includes/images/no-image-preview.png{{/Preview}}" alt="">
+                  <a href="{{{Url}}}" class="thumbnail" target="_blank">
+                    <img src="{{{#Preview}}}{{{Preview}}}{{{/Preview}}}{{^Preview}}/includes/images/no-image-preview.png{{/Preview}}" alt="{{Name}}" >
                   </a>
+                    {{Name}}
                 </li>
             {{/Attachments}}                
         </ul>
