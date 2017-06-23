@@ -6,10 +6,13 @@
     dashboardview.getYapmoFeedData = function () {
         var data = [];
         data.push({
-            url: "https://atlantafinehomes2.yapmo.com/loops/1535/posts.json?v=1",
+            url: "https://atlantafinehomes2.yapmo.com/posts.json?v=1",
             type: "yapmo",
             cb: function (response) {
-                
+
+                console.log(response);
+                //return;
+
                 return $.map(response, function (item) {
                     var description = "";
                     try{
