@@ -1,7 +1,7 @@
 ﻿define(["mustache", "uimanager", "api", "star-rating"], function (Mustache, UIManager, api) {
     var serviceManager = {};
     var templatesLoaded = false;
-    var predifinedGeoLocationTagLookup = { "northbay": "North Bay", "siliconvalley": "Silicon Valley" };
+    var predifinedGeoLocationTagLookup = { "northbay": "North Bay", "siliconvalley": "Silicon Valley", "eastbay":"East Bay" };
 
     serviceManager.showAddServiceProviderEditor = function (modalOptions, callback) {
         loadExtraInfoTemplates();
@@ -157,7 +157,7 @@
             "IdServiceProviderCategory": 0,
             "Company": "",
             "title": "Add Service Provider",
-            "PredefinedTagValues": ["North Bay", "Silicon Valley"],
+            "PredefinedTagValues": ["North Bay", "Silicon Valley", "East Bay"],
             "Tag":""
         }, modalOptions);
         console.log(modalOptions);

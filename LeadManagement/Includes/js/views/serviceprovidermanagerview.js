@@ -135,7 +135,7 @@
 
             addServiceProvider: function () {
                 var callback = function () {
-                    
+                    $("#myContacts table").DataTable().ajax.reload();
                 };
                
                 serviceProviderManager.showAddServiceProviderEditor({}, callback);

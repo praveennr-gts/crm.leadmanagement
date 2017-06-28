@@ -316,6 +316,11 @@
                  <a data-ref="serviceprovidermanager/siliconvalley"  data-id="siliconvalley">
                      Silicon Valley
                  </a>
+             </li>   
+             <li>
+                 <a data-ref="serviceprovidermanager/eastbay" data-id="eastbay">
+                     East Bay
+                 </a>
              </li>             
          </ul>
      </li>
