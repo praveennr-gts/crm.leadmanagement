@@ -10945,7 +10945,7 @@ form.fill-up .cke_toolbar * {
   float: left;
 }
 
-/* line 4879, ../sass/crm.scss */
+/* line 4880, ../sass/crm.scss */
 .searchlistingsuggest .add-listing {
   display: none;
   background-color: white;
@@ -10953,7 +10953,7 @@ form.fill-up .cke_toolbar * {
   margin-bottom: 10px;
   position: relative;
 }
-/* line 4881, ../sass/crm.scss */
+/* line 4882, ../sass/crm.scss */
 .searchlistingsuggest .add-listing:before {
   position: absolute;
   display: block;
@@ -10968,12 +10968,12 @@ form.fill-up .cke_toolbar * {
   border-top-width: 0;
   border-bottom-color: #FFF;
 }
-/* line 4886, ../sass/crm.scss */
+/* line 4887, ../sass/crm.scss */
 .searchlistingsuggest .suggestBox {
   position: absolute;
   z-index: 10;
 }
-/* line 4889, ../sass/crm.scss */
+/* line 4890, ../sass/crm.scss */
 .searchlistingsuggest .suggestBox ul {
   border: 1px solid #68a6ce;
   background-color: #fff;
@@ -10982,32 +10982,32 @@ form.fill-up .cke_toolbar * {
   overflow-y: auto;
   left: 0px !important;
 }
-/* line 4891, ../sass/crm.scss */
+/* line 4892, ../sass/crm.scss */
 .searchlistingsuggest .suggestBox ul li {
   border-bottom: solid 1px #d7d7d7;
   font-size: 11px;
   padding: 3px 6px;
 }
-/* line 4894, ../sass/crm.scss */
+/* line 4895, ../sass/crm.scss */
 .searchlistingsuggest .suggestBox ul li a {
   color: #333333;
 }
-/* line 4895, ../sass/crm.scss */
+/* line 4896, ../sass/crm.scss */
 .searchlistingsuggest .suggestBox ul li:hover {
   background-color: #2997C2;
 }
-/* line 4897, ../sass/crm.scss */
+/* line 4898, ../sass/crm.scss */
 .searchlistingsuggest .suggestBox ul li:hover a {
   color: #fff;
 }
-/* line 4908, ../sass/crm.scss */
+/* line 4909, ../sass/crm.scss */
 .searchlistingsuggest .selected-listings ul > li {
   position: relative;
   width: 390px;
   list-style-type: none;
   padding-bottom: 7px;
 }
-/* line 4911, ../sass/crm.scss */
+/* line 4912, ../sass/crm.scss */
 .searchlistingsuggest .selected-listings ul > li .remove {
   background: url("../images/clear.png") center center no-repeat;
   display: block;
@@ -11018,7 +11018,32 @@ form.fill-up .cke_toolbar * {
   right: 2px;
   top: 2px;
 }
-/* line 4920, ../sass/crm.scss */
+/* line 4921, ../sass/crm.scss */
 .searchlistingsuggest .selected-listings ul > li .remove:hover {
   opacity: 3;
+}
+
+/* line 4931, ../sass/crm.scss */
+.package {
+  padding: 10px;
+  cursor: pointer;
+}
+/* line 4934, ../sass/crm.scss */
+.package ul {
+  list-style-position: inside;
+  list-style-type: disc;
+}
+/* line 4939, ../sass/crm.scss */
+.package .addons {
+  display: none;
+}
+
+/* line 4941, ../sass/crm.scss */
+.package.active {
+  background-color: #eee;
+  border: 2px solid #336699;
+}
+/* line 4944, ../sass/crm.scss */
+.package.active .addons {
+  display: block;
 }

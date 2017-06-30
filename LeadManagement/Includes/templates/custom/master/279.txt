@@ -1,0 +1,350 @@
+﻿<nav class="navbar navbar-default navbar-inverse navbar-static-top {{^curUser}}logged-out{{/curUser}}" role="navigation">
+    <div class="clearfix">
+        <!-- Brand and toggle get grouped for better mobile display -->
+        {{#curUser}}
+        <div class="navbar-header" >
+            <a class="navbar-brand" href="#" >
+                {{#TemplateHeaderLogo}}                
+                <img height="80" src="https://s3.amazonaws.com/xcelerate-us/logos/custom/ttrsir/ttr-bloom.jpg">               
+                {{/TemplateHeaderLogo}}
+                {{^TemplateHeaderLogo}}<img height="35" src="/includes/images/xcellerate.png">{{/TemplateHeaderLogo}}
+            </a>
+
+            <a class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse-primary">
+                <span class="sr-only">Toggle Side Navigation</span>
+                <i class="icon-th-list"></i>
+            </a>
+
+            <a class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse-top">
+                <span class="sr-only">Toggle Top Navigation</span>
+                <i class="icon-align-justify"></i>
+            </a>
+        </div>
+
+        <!-- Collect the nav links, forms, and other content for toggling -->
+        <div class="collapse navbar-collapse navbar-collapse-top" style="background-color:#ffffff">
+            <div class="navbar-right" style="margin-top: 23px;">
+                <ul class="nav navbar-nav navbar-left tools">
+                    {{#enableMessageCenter}}
+                    <li class="messages">
+                        <a id="Messages" class="tip active" title="Message Center" style="color:#002C61;"><i class="icon-comments-alt" style="color: #002C61;"></i></a>
+                        <span class="badge badge-cyan"></span>
+                    </li>
+                    {{/enableMessageCenter}}
+                    <li class="calendars">
+                        <a id="Calendars" class="tip active" title="Calendar" data-ref="calendarmanager"><i class="icon-calendar" style="color: #002C61"></i></a>
+                        <span class="badge badge-cyan"></span>
+                    </li>
+                    <!--li class="leads">
+                        <a id="Leads"><i class="icon-bell-alt"></i></a>
+                        <span class="badge badge-dark-red"></span>
+                    </li-->
+                    <li class="help">
+                        <a id="Help" class="tip active" title="Help" ><i class="icon-question-sign" style="color: #002C61"></i></a>
+                    </li>
+
+                </ul>
+                {{#enableAdminV4SSO}}
+                <ul class="nav navbar-nav navbar-left">
+                    <li class="dropdown">
+                        <a href="#" class="dropdown-toggle tip active" title="Admin Tool" data-toggle="dropdown">
+                            <span>
+                                <span><i class="icon-cogs"></i></span>
+                            </span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li data-section="realestate.listings"><a href="javascript:void(0);" class="admin4sso">Listing Management</a></li>
+                            {{^AdminMode}}
+                            <li class="divider"></li>
+                            <li data-section="paw.templates"><a href="javascript:void(0);" class="admin4sso">Website Management</a></li>
+                            {{/AdminMode}}
+                        </ul>
+                    </li>
+
+                </ul>
+                {{/enableAdminV4SSO}}
+                <ul class="nav navbar-nav navbar-left" style="color: #002C61;">
+                    <li class="dropdown">
+                        <a href="#" class="dropdown-toggle dropdown-avatar" data-toggle="dropdown" >
+                            <span style="color:#002C61;">
+                                <img class="menu-avatar js-topNavPhotoUrl" src="{{{ProfileImageUrl}}}"> <span>{{curUser}} <i class="icon-caret-down"></i></span>
+                            </span>
+                        </a>
+                        <ul class="dropdown-menu" style="background-color: #fff;">
+                            <li class="with-image">
+                                <div class="avatar">
+                                    <img src="{{{ProfileImageUrl}}}" class="js-topNavPhotoUrl">
+                                </div>
+                                <span style="color: #002C61">{{curUser}}</span>
+                            </li>
+                            <li class="divider" style="background-color:#002C61;"></li>
+                            <li><a href="javascript:void(0);" id="Profile"><i class="icon-user" style="color:#002C61;"></i> <span style="color:#002C61;">My Profile</span></a></li>
+                            <li><a href="javascript:void(0);" id="Support"><i class="icon-wrench" style="color:#002C61;"></i> <span style="color:#002C61;">Support</span></a></li>
+                            <li class="divider" style="background-color:#002C61;"></li>
+                            <li><a href="javascript:void(0);" id="Logout"><i class="icon-off" style="color:#002C61;"></i> <span style="color:#002C61;">Logout</span></a></li>
+                        </ul>
+                    </li>
+
+                </ul>
+
+            </div>
+        </div><!-- /.navbar-collapse -->
+        {{/curUser}}
+
+        {{^curUser}}
+        <div class="navbar-header">
+            <span class="navbar-brand" href="#">Lead Management</span>
+        </div>
+        {{/curUser}}
+    </div>
+</nav>
+
+{{#curUser}}
+<div class="sidebar-background">
+    <div class="primary-sidebar-background"></div>
+</div>
+
+<div class="primary-sidebar">
+
+    <!-- Main nav -->
+    <ul class="nav navbar-collapse navbar-collapse-primary collapse">
+        <li>
+            <span class="glow"></span>
+            <a data-ref="dashboard">
+                <i class="icon-dashboard icon-2x"></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+        {{^enableBHS}}
+        <li>
+            <span class="glow"></span>
+            <a data-ref="leadmanager">
+                <i class="icon-user icon-2x"></i>
+                <span>Leads</span>
+            </a>
+        </li>
+        {{/enableBHS}}
+        {{#enableBHS}}
+        <li>
+            <span class="glow"></span>
+            <a data-ref="realplusleadmanager">
+                <i class="icon-user icon-2x"></i>
+                <span>Leads</span>
+            </a>
+        </li>
+        {{/enableBHS}}
+
+
+        <li class="dark-nav">
+            <span class="glow"></span>
+            <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Listings">
+                <i class="icon-home icon-2x"></i>
+                <span>Listings<i class="icon-caret-down"></i></span>
+            </a>
+            <ul id="Listings" class="collapse">
+                <li>
+                    <a data-ref="mylistingmanager" data-id="AgentListings">
+                        My Listings
+                    </a>
+                </li>
+                <li>
+                    <a data-ref="listingmanager">
+                        MLS Listings
+                    </a>
+                </li>
+                <li>
+                    <a data-ref="expiredlistingmanager">
+                        Expired Listings
+                    </a>
+                </li>
+                {{#enablePocketListing}}
+                <li>
+                    <a data-ref="pocketlistingmanager">
+                        Pocket Listings
+                    </a>
+                </li>
+                {{/enablePocketListing}}
+            </ul>
+        </li>
+
+
+        <li class="dark-nav">
+            <span class="glow"></span>
+            <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Campaigns">
+                <i class="icon-bullhorn icon-2x"></i>
+                <span>Campaigns<i class="icon-caret-down"></i></span>
+            </a>
+            <ul id="Campaigns" class="collapse">
+                <li>
+                    <a data-ref="campaignmanager">
+                        Listing Alert
+                    </a>
+                </li>
+                <li>
+                    <a data-ref="massemailmanager">
+                        Mass Email
+                    </a>
+                </li>
+
+                {{#enableDripMarketing}}
+                <li>
+                    <a data-ref="workflowmanager">
+                        Workflow
+                    </a>
+                </li>
+                <!--li>
+                    <a data-ref="workflowmanager">
+                        Workflows
+                    </a>
+                </li-->
+                {{/enableDripMarketing}}
+
+            </ul>
+        </li>
+
+        {{#enableAgentBranding}}
+        <li>
+            <span class="glow"></span>
+            <a data-ref="agentbranding">
+                <i class="icon-print icon-2x"></i>
+                <span>Agent Branding</span>
+            </a>
+        </li>
+        {{/enableAgentBranding}}
+
+        <li class="dark-nav">
+            <span class="glow"></span>
+            <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Templates">
+                <i class="icon-file-alt icon-2x"></i>
+                <span>Templates<i class="icon-caret-down"></i></span>
+            </a>
+            <ul id="Templates" class="collapse">
+                <li>
+                    <a data-ref="templatemanager/general" data-id="general">
+                        My Templates
+                    </a>
+                </li>
+                <li>
+                    <a data-ref="thememanager/company_themes" data-id="company_themes">
+                        Company
+                    </a>
+                </li>
+                <li>
+                    <a data-ref="templatemanager/listing_marketing" data-id="listing_marketing">
+                        Listing Marketing
+                    </a>
+                </li>
+                <li>
+                    <a data-ref="thememanager/xcelerate_library" data-id="xcelerate_library">
+                        Xcelerate Library
+                    </a>
+                </li>
+                {{#SIR}}
+                <li>
+                    <a data-ref="templatemanager/sir_branding" data-id="sir_branding">
+                        SIR Branding
+                    </a>
+                </li>
+                {{/SIR}}
+
+            </ul>
+        </li>
+
+        {{#enableContactManager}}
+        <li>
+            <span class="glow"></span>
+            <a data-ref="contactmanager">
+                <i class="icon-phone icon-2x"></i>
+                <span>Contacts</span>
+            </a>
+        </li>
+        {{/enableContactManager}}
+        <li class="dark-nav">
+            <span class="glow"></span>
+            <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Business">
+                <i class="icon-briefcase icon-2x"></i>
+                <span>Business<i class="icon-caret-down"></i></span>
+            </a>
+            <ul id="Business" class="collapse">
+                {{#enableDeal}}
+                <li>
+                    <a data-ref="dealmanager">
+                        <span>Deals</span>
+                    </a>
+                </li>
+                {{/enableDeal}}
+                <li>
+                    <a data-ref="documentmanager">
+                        <span>Documents</span>
+                    </a>
+                </li>
+                {{#enableReporting}}
+                <li>
+                    <a data-ref="reportmanager">
+                        <span>Reports</span>
+                    </a>
+                </li>
+                {{/enableReporting}}
+                {{#enableServiceProvider}}
+                <li>
+                    <a data-ref="serviceprovidermanager">
+                        <span>Service Providers</span>
+                    </a>
+                </li>
+                {{/enableServiceProvider}}
+            </ul>
+        </li>
+        {{#AdminMode}}
+        <li class="dark-nav">
+            <span class="glow"></span>
+            <a class="accordion-toggle collapsed" data-toggle="collapse" href="#Settings">
+                <i class="icon-cogs icon-2x"></i>
+                <span>Settings<i class="icon-caret-down"></i></span>
+            </a>
+            <ul id="Settings" class="collapse">
+                <li>
+                    <a data-ref="teammanager">
+                        Teams
+                    </a>
+                </li>
+                <li>
+                    <a data-ref="usermanager">
+                        Users
+                    </a>
+                </li>
+                {{#enableRSVP}}
+                <li>
+                    <a data-ref="rsvpmanager">
+                        RSVP
+                    </a>
+                </li>
+                {{/enableRSVP}}
+            </ul>
+        </li>
+        {{/AdminMode}}
+        {{#enableProjectManager}}
+        <li>
+            <span class="glow"></span>
+            <a data-ref="projectmanager">
+                <i class="icon-tasks icon-2x"></i>
+                <span>Projects</span>
+            </a>
+        </li>
+        {{/enableProjectManager}}
+    </ul>
+    <div class="xcelerate-title">
+        <div class="first">powered by</div>
+        <div class="last">Xcelerate</div>
+    </div>
+</div>
+
+<div class="main-content" id="mainContentView">
+
+</div>
+{{/curUser}}
+
+{{^curUser}}
+<div class="container" id="mainContentView">
+
+</div>
+{{/curUser}}

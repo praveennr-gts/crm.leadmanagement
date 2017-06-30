@@ -4925,4 +4925,21 @@ form.fill-up .cke_toolbar * {
 
         }
     }
+    
 }
+
+.package {
+        padding:10px; cursor:pointer;
+
+        ul{
+            list-style-position:inside;
+            list-style-type:disc
+
+        }
+        .addons {display:none;}
+    }
+    .package.active {
+        background-color:#eee;
+        border: 2px solid #336699;
+        .addons {display:block;}
+    }
