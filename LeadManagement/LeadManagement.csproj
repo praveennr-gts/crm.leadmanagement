@@ -1073,6 +1073,7 @@
     <Content Include="Includes\templates\modals\modal-listing-support.txt" />
     <Content Include="Includes\templates\modals\modal-mpsemail.txt" />
     <Content Include="Includes\templates\modals\modal-confirm.txt" />
+    <Content Include="Includes\templates\modals\modal-package.txt" />
     <Content Include="Includes\templates\modals\modal-project.txt" />
     <Content Include="Includes\templates\modals\modal-property-domain.txt" />
     <Content Include="Includes\templates\modals\modal-propertywebsite-settings.txt" />
