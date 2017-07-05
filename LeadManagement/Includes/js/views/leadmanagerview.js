@@ -323,7 +323,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
 
                 $("#myLeads .table-header").append('<div id="tableFilter" class="clearfix"><input type="text" placeholder="Search Name" /></div>');
                 $("#myLeads .table-header").append('<div id="leadStatus" class="clearfix"><label>Status:</label></div>').addClass("clearfix");
-                $("#myLeads .table-header").append('<div id="deleteLead" class="clearfix"><button title="Delete Leads" class="tip btn btn-red disabled" style="margin-top: 2px;padding-bottom: 5px;"><i class="icon-trash"></i></button></div>');
+                allowAgentDeleteLead = options.allowAgentDeleteLead || (api.getUserType() == "Broker");
+                if (allowAgentDeleteLead)
+                 $("#myLeads .table-header").append('<div id="deleteLead" class="clearfix"><button title="Delete Leads" class="tip btn btn-red disabled" style="margin-top: 2px;padding-bottom: 5px;"><i class="icon-trash"></i></button></div>');
 
 
                 $("#leadStatus").append(this.loadSelect()).find(".title").hide();
