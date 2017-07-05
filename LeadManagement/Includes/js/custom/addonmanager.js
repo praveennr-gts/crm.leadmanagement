@@ -140,6 +140,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                     if (callback)
                         callback();
                 },
+                sameHeightExclusiveAnnouncementAndRecentInquiries: function () {
+                    return null;
+                },
                 enableReplaceExclusiveWithAgentListings : function () {
                     return false;
                 },

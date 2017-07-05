@@ -15,6 +15,7 @@ namespace Gabriels.CRM.LeadManagement
         
         private Dictionary<string, string> _EneListing = new Dictionary<string, string>();
         private Dictionary<string, string> _Source = new Dictionary<string, string>();
+        private Dictionary<string, string> _ExtraInfo = new Dictionary<string, string>();
         private bool _UsePriceLocal = false;
        
         
@@ -835,6 +836,13 @@ namespace Gabriels.CRM.LeadManagement
         {
             return this._Source;
         }
+        public Dictionary<string, string> ListingExtraInfo
+        {
+            get
+            {
+                return this._ExtraInfo;
+            }
+        }
         /// <summary>
         /// calls Endeca and checks if Agent exists in Endeca
         /// </summary>
@@ -854,6 +862,8 @@ namespace Gabriels.CRM.LeadManagement
         {
             this._EneListing = EneListingRecord;
             this._Source = EneListingRecord;
+            this._ExtraInfo = ListingController.GetListingExtraInfo(this.IdAccountGroup, this.IdAccount, this.IdListing);
+
             this.WebsiteUrl  = Website != null ? Website.WebsiteUrl : "";
             this.IdWebsite = Website != null ? Website.IdWebsite : -1;
             this._UsePriceLocal = UsePriceLocal;
@@ -869,6 +879,7 @@ namespace Gabriels.CRM.LeadManagement
                 this._Multimedia = ListingController.GetListingMultimedia(id, this.IdWebsite);
                 this._ListingInfo = ListingController.GetListingInfo(id, this.IdWebsite);
                 //here we will also get openhouse and comments...
+
             }
             
 

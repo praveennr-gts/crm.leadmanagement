@@ -42,7 +42,7 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
             var getYapmoFeed = $.proxy(this.getYapmoFeed, this);
             var showListingAlertWidget = $.proxy(this.showListingAlertWidget, this);
             var $el = this.$el;
-
+                       
                        
             require(["goog!visualization,1,packages:[corechart]"], function () {
                 options = $.extend({}, config, options, { AdminMode: adminMode });
@@ -350,7 +350,33 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
         testZillowConnect: function () {
 
             
+            api.getUtilityServiceContext({}, function (result) {
+                $.ajax({
+                    url: result.ServiceUrl + '/animate',
+                    type: 'POST',
+                    data: {
+                        uploadMessage: {
+                            width: 660,                            height: 426,                            images: [                            'http%3A%2F%2Fm.sothebysrealty.com%2F1103i215%2Fdjz3yff10tq249tdxbc509ery4i215',                            'http%3A%2F%2Fm.sothebysrealty.com%2F1103i215%2Fb7zqc547khx3mv2hbarsqwkqs7i215',                            'http%3A%2F%2Fm.sothebysrealty.com%2F1103i215%2F9wyjcyqjeek3m5ys0jhp7gkva1i215'
+                            ],
+                            title: "use_id_listing_or_any_text",
+                            interval: 3000
+                        }
+                    },
+                    dataType: 'json',
+                    success: function (response) {
+                        console.log(response);
+                        if (response.status) {
+                            console.log(response.url); //url will return aws url of the uploaded animated gif
+                        } else {
+                            console.log(response.error);
+                        }
+                    }
+                }).error(function (err, ajaxOptions, thrownError) {
+                    console.log(err);
+                });
+            });
 
+         
             var contact = { "Message":
                 { "Source": "zillow",
                     "ContactMessage":
@@ -926,7 +952,7 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
                     });
                     initTable(result, columns, columnDefs, addActionButton);
                 };
-                if (api.getViewCache("addon").sameHeightExclusiveAnnouncementAndRecentInquiries!=undefined){
+                if (api.getViewCache("addon").sameHeightExclusiveAnnouncementAndRecentInquiries!=null){
                     api.getViewCache("addon").sameHeightExclusiveAnnouncementAndRecentInquiries();
                     $(window).resize(function(){
                         api.getViewCache("addon").sameHeightExclusiveAnnouncementAndRecentInquiries();
@@ -993,7 +1019,7 @@ define(["uimanager", "api", "config", "addonmanager","intro", "backbone" ], func
                 });
                 $("#newListings table").on('page.dt', function () {
                     setTimeout(function(){
-                        if (api.getViewCache("addon").sameHeightExclusiveAnnouncementAndRecentInquiries!=undefined){
+                        if (api.getViewCache("addon").sameHeightExclusiveAnnouncementAndRecentInquiries!=null){
                             api.getViewCache("addon").sameHeightExclusiveAnnouncementAndRecentInquiries()
                         }
                     }, 100);
