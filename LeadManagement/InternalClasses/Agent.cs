@@ -12,7 +12,8 @@ namespace Gabriels.CRM.LeadManagement
         {
             get { return UserType.Agent; }
         }
-      
+        
+
         #endregion
 
         #region Constructor

@@ -140,7 +140,8 @@ namespace LeadManagement
                                     ContactWebsite = curLoginUser.ContactWebsite,
                                     IdPermissionGroup = curLoginUser.IdPermissionGroup,
                                     TemplateHeaderLogo = curLoginUser.HeaderLogo,
-                                    IdNotificationPreference = curLoginUser.IdNotificationPreference
+                                    IdNotificationPreference = curLoginUser.IdNotificationPreference,
+                                    AgentDecodeSpokenLanguages = curLoginUser.AgentDecodeSpokenLanguages
 
                                 };
 

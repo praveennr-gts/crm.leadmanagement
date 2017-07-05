@@ -17,7 +17,7 @@ namespace Gabriels.CRM.LeadManagement
         string FirstName { get; }
         string LastName { get; }
         string DisplayTeams { get; }
-
+        string AgentDecodeSpokenLanguages { get; }
         List<FormConfig> GetFormConfigurations();
 
         List<Team> Teams { get; }

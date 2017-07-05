@@ -162,6 +162,17 @@ namespace Gabriels.CRM.LeadManagement
                            : Convert.ToString(_EneRecord["Agent1Photo"]);
             }
         }
+
+        
+        public string AgentDecodeSpokenLanguages
+        {
+            get
+            {
+                return !_EneRecord.ContainsKey("AgentDecodeSpokenLanguages")
+                           ? ""
+                           : Convert.ToString(_EneRecord["AgentDecodeSpokenLanguages"]);
+            }
+        }
         private string _ProfileImageUrl { get; set; }
 
         public string ProfileImageUrl
@@ -217,6 +228,7 @@ namespace Gabriels.CRM.LeadManagement
         public string HeaderLogo { get; set; }
         public string IdNotificationPreference { get; set; }
 
+        
         #endregion
 
         #region Constructor
@@ -259,6 +271,7 @@ namespace Gabriels.CRM.LeadManagement
             _AppUserName = AppUsrName;
             _FirstName = AppUsrFirstName;           
             _LastName = AppUsrLastName;
+            
             switch (RecordType)
             {
                 case RecordType.Virtual:
@@ -280,7 +293,7 @@ namespace Gabriels.CRM.LeadManagement
                                 _EneRecord.Add("BrokerPhonePrimary", ds.Tables[0].Rows[0]["BrokerPhonePrimary"].ToString());
                                 _EneRecord.Add("AddrCountry", ds.Tables[0].Rows[0]["AddrCountry"].ToString());
                                 _EneRecord.Add("IdAccountGroup", ds.Tables[0].Rows[0]["IdAccountGroup"].ToString());
-                                _EneRecord.Add("Agent1Photo", ds.Tables[0].Rows[0]["Agent1Photo"].ToString());
+                                _EneRecord.Add("Agent1Photo", ds.Tables[0].Rows[0]["Agent1Photo"].ToString());                               
                                 _ProfileImageUrl = ds.Tables[0].Rows[0]["ProfileImageUrl"].ToString();
                             }
                         }
@@ -320,6 +333,7 @@ namespace Gabriels.CRM.LeadManagement
                             _EneRecord.Add("AgentPhoneOffice", row["AgentPhoneOffice"].ToString());
                             _EneRecord.Add("AgentPhoneMobile", row["AgentPhoneMobile"].ToString());
                             _EneRecord.Add("RealtorProfileUrl", row["RealtorProfileUrl"].ToString());
+                            _EneRecord.Add("AgentDecodeSpokenLanguages", (row.Table.Columns.Contains("AgentDecodeSpokenLanguages")? row["AgentDecodeSpokenLanguages"].ToString():""));
                             _ProfileImageUrl = row["ProfileImageUrl"].ToString();
                             
                         }
@@ -336,9 +350,9 @@ namespace Gabriels.CRM.LeadManagement
 
             }else
             {
-                //the issue with endeca...
+                //the issue with usp_Utility_GetAgentByAuthenticationToken or usp_CRM_GetVirtualAccount ...
                 ExceptionLogger.LogException(
-                   new CRMException(String.Format("LoginUserBase:Endeca.GetRecord no record returned for LoginUserEndecaId[{0}], WebsiteId [{1}], CRM UserId [{2}], Token [{3}] ", LoginUserEndecaId, this.Website.IdWebsite, IdUser, this.Token)));
+                   new CRMException(String.Format("LoginUserBase initialization no record returned for LoginUserEndecaId[{0}], WebsiteId [{1}], CRM UserId [{2}], Token [{3}] ", LoginUserEndecaId, this.Website.IdWebsite, IdUser, this.Token)));
 
             }
 

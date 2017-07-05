@@ -18,6 +18,7 @@ namespace Gabriels.CRM.LeadManagement
         public int IdTeam { get; set; }
         public string TeamName { get; set; }
         public bool IsTeamLeader { get; set; }
+        public string AgentDecodeSpokenLanguages { get; set; }
         public AgentInfo()
         {
         }
@@ -37,7 +38,9 @@ namespace Gabriels.CRM.LeadManagement
                     Token = (Record.Table.Columns.Contains("AuthenticationToken")) ? Convert.ToString(Record["AuthenticationToken"]) : "";
                 }
                 IsTeamLeader = (Record.Table.Columns.Contains("IsTeamLeader")) && Convert.ToString(Record["IsTeamLeader"]) =="Y";
-            
+                AgentDecodeSpokenLanguages  = (Record.Table.Columns.Contains("AgentDecodeSpokenLanguages")) ? Convert.ToString(Record["AgentDecodeSpokenLanguages"]) : "";
+
+
         }
     }
 

@@ -188,7 +188,8 @@ namespace LeadManagement.Includes.ajax
                                 LeadRoutingEnabled = curLoginUser.LeadRoutingEnabled,
                                 IdWebsite = curLoginUser.Website.IdWebsite,
                                 TemplateHeaderLogo = curLoginUser.HeaderLogo,
-                                IdNotificationPreference = curLoginUser.IdNotificationPreference
+                                IdNotificationPreference = curLoginUser.IdNotificationPreference,
+                                AgentDecodeSpokenLanguages = curLoginUser.AgentDecodeSpokenLanguages
                             };
                         actionResult = new ProcessActionResult { Status = true, Data = new { user = currUserDetailDataObject } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
