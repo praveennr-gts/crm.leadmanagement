@@ -19,8 +19,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             /*sellers Report donut chart for print Window*/
             require(["goog!visualization,1.1,{packages:[corechart]"], function () {
                 api.setViewCache("googlePieChart", google);
-                me.trigger("googleInitComplete", options);
-                
+                me.trigger("googleInitComplete", options);                
             }); 
 
             AddonManager.getAddon(options.view, options, function (addon) {
@@ -199,13 +198,38 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             $("body").on("listingsupport.navigate", function (e, data) {
                 api.getViewCache("modal-listing-support").find('.js-modal-title').html(data.StepTitle);
             });
-
+            //we should check if user has permissions to purchase the package
+            
            
             return this;
         },
+        showRequestPackage: function () {
+            //api.getListingPackage()...
+            
+            var modal = UIManager.loadModal('modal-package', {}, {}, function (formData, modalComplete) {
+
+            }, true);
+            modal.on('ifChecked', '.icheck', function (e) {
+                console.log("checked");
+            });
+            modal.on('ifUnchecked', '.icheck', function (e) {
+                console.log("unchecked");
+            });
+            modal.on("click", ".package", function (e) {
+                modal.find(".package").removeClass("active");
+                modal.find(".addons").removeClass("active");
+                modal.find(".icheck").iCheck('uncheck');
+                modal.find(".icheck").iCheck('update');
+                $(this).addClass("active");
+                var addons = "." + $(this).data("addons");
+                modal.find(addons).addClass("active");
+            });
+            modal.find(".package:first").trigger("click");
+            modal.modal("show");
+        },
         renderListingDetail: function () {
             var options = api.getViewCache("options");
-            
+            var showRequestPackage = $.proxy(this.showRequestPackage, this);
             var getListingCalendarEvents = $.proxy(this.getListingCalendarEvents, this);
             var getListingImpressions = $.proxy(this.getListingImpressions, this);
             var showListingExpenses = $.proxy(this.showListingExpenses, this);
@@ -371,6 +395,9 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                             }
                             getListingCalendarEvents();
                             showListingDocuments();
+                            if (UIManager.getAction("requestpackage") && adminOrListingAgent) {
+                                showRequestPackage();
+                            }
                     });
                 }
             });
@@ -404,6 +431,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             "click .js-clone-emailtemplate": "cloneEmailTemplate"
 
         },
+       
         submitForPrintApproval: function (e) {
             var iddocument = $(e.currentTarget).data("id");
             var button = $(e.currentTarget);

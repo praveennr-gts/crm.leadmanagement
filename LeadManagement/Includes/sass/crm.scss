@@ -2172,7 +2172,11 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
 }
 
 /* End of Wizard Modal Overwrite */
-
+.modal[data-title="Request Marketing Package"] .modal-dialog {
+    @include respond-to(min-width, 768px) {
+        width: 1070px; 
+    }
+}
 .modal[data-title="Edit Pending Campaign"] .modal-dialog {
     @include respond-to(min-width, 768px) {
         width: 970px; 
@@ -4930,16 +4934,20 @@ form.fill-up .cke_toolbar * {
 
 .package {
         padding:10px; cursor:pointer;
-
+        height:400px;
         ul{
             list-style-position:inside;
             list-style-type:disc
 
         }
-        .addons {display:none;}
     }
+   .addons {
+                 display:none;
+                 
+        }
+   .addons.active {display:block;}
     .package.active {
         background-color:#eee;
         border: 2px solid #336699;
-        .addons {display:block;}
+       
     }
