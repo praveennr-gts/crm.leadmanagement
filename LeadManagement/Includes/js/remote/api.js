@@ -43,6 +43,7 @@ define(['config'], function (config) {
             });
         }
     }
+   
     
     //---------------------------FORMS/Projects----------------------------------------
     api.pushCustomFormSubmission = function (formData, callback) {
@@ -54,122 +55,7 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/customformmanager.aspx", "ViewAll", params, callback);
     }
-    api.getFormConfigData = function (formData, callback) {
-        //var params = $.extend({}, formData);
-        //apiRequest("/ajax/marketingmanager.aspx", "Detail", params, callback);
-        callback({
-            ConfigData: [{                
-                "template": "tpl_text",
-                "required": true,
-                "name": "",
-                "description": "",
-                "label": "Ad Dimensions (Please do not just write full or half page)",
-                "placeholder": "Ex: 8.5 inch width x 11 inch height"
-            },
-            {               
-                "template": "tpl_yes_no",
-                "required": true,
-                "description": "HINT: Digital ads (i.e. Facebook ad, banner, logo profile) do not need bleeds. Print media usually require bleeds. If you're unsure about the ad bleeds, please contact the publication before submitting the request.",
-                "label": "Bleeds?",               
-                "name": "bleeds"             
-
-            },
-            {
-                "template": "tpl_text",
-                "required": false,
-                "description": "",
-                "label": "If you answer Yes to bleeds, please indicate the size.",
-                "name": "bleeds_size",
-                "placeholder": "Ex: 0.125 inch"                
-            },
-            {
-                "template": "tpl_custom_radio",
-                "required": true,
-                "description": "",
-                "label": "Layout ",
-                "name": "layout",
-                "values": [{ "key": "Vertical", "value": "vertical" }, { "key": "Horizontal", "value": "horizontal" }]
-
-            },
-            {
-                "template": "tpl_custom_radio",
-                "required": true,
-                "description": "",
-                "label": "Color or Black & White",
-                "name": "color",
-                "values": [{ "key": "Color", "value": "color" }, { "key": "Black & White", "value": "black_white" }]
-            },
-            {
-                   
-                "template": "tpl_text",
-                "required": true,
-                "description": "",
-                "label": "Publication Name/Media Outlet ",
-                "name": "publicationname",
-                "placeholder": ""                  
-            },
-               
-               {
-                   "template": "tpl_agent",
-                   "required": true,
-                   "description": "",
-                   "label": "Agent Name",
-                   "name": "agent1"
-               },
-               {
-                   "template": "tpl_agent",
-                   "required": false,
-                   "description": "",
-                   "label": "2nd Agent Name",
-                   "name": "agent2"
-               },              
-            
-              {                 
-                  "template": "tpl_text",
-                  "required": false,
-                  "description": "",
-                  "label": "Property Address",
-                  "name": "address"
-                  
-              },
-               {
-                   "template": "tpl_textarea",
-                   "required": true,
-                   "description": "",
-                   "label": "Text you'd like to include in the ad",
-                   "name": "ad"
-                   
-               },
-               {
-                   "template": "tpl_date",
-                   "name": "datetime",
-                   "required": true,
-                   "description": "Please allow up to 3-5 business days for project completion.",
-                   "label": "Due Date"
-               },
-               {
-                  
-                   "template": "tpl_yes_no",
-                   "required": true,
-                   "description": "If yes, please send all images to MARKETINGCONCIERGE@TTRSIR.COM and include the project NAME in the subject line.",
-                   "label": "Photo(s) to include ",
-                   "name": "photos"
-                   
-               },
-               {
-                   
-                   "template": "tpl_text",
-                   "required": true,                   
-                   "label": "Main point of Contact:",
-                   "name": "contact",
-                   "placeholder": "For marketing to best reach you for any questions, reviewing proofs, etc."
-                  
-               }
-
-            ]
-        });
-     
-    }
+    
     //---------------------------END FORMS/Projects------------------------------------
     //---------------------------PROJECTS----------------------------------------------
     api.getProjects = function (formData, callback) {
@@ -839,7 +725,12 @@ define(['config'], function (config) {
 
 
 
-
+    //---------------------------PACKAGE-----------------------------------------------
+    api.requestMarketPackage = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "RequestMarketPackage", params, callback);
+    };
+    //---------------------------END PACKAGE-------------------------------------------
     //------------------------------LISTINGS details showings and instructions-------------------
     api.getListingNotes = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -1197,6 +1088,18 @@ define(['config'], function (config) {
             });
         } else {
             callback(cache.TemplateListingSections);
+        }
+    };
+    api.getOffices = function (callback) {
+        if (!cache.ClientOffices) {
+            apiRequest("/ajax/user.aspx", "GetOffices", {}, function (result) {
+                if (result.Status) {
+                    cache.ClientOffices = result.Data.offices;
+                    callback(result.Data.offices);
+                }
+            });
+        } else {
+            callback(cache.ClientOffices);
         }
     };
     api.getAgentsAllFields = function (callback) {

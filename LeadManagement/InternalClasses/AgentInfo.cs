@@ -9,6 +9,19 @@ using Gabriels.CRM.LeadCore.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
+    public class OfficeInfo {
+        public string OfficeName { get; set; }
+        public int IdAccount { get; set; }
+        public int IdAccountGroup { get; set; }
+        public OfficeInfo(){
+
+        }
+        public OfficeInfo(DataRow Record){
+            OfficeName = (Record.Table.Columns.Contains("AccountName")) ? Convert.ToString(Record["AccountName"]) : "";
+            IdAccountGroup = (Record.Table.Columns.Contains("IdAccountGroup")) ? Convert.ToInt16(Record["IdAccountGroup"]) : 0;
+            IdAccount = (Record.Table.Columns.Contains("IdAccount")) ? Convert.ToInt16(Record["IdAccount"]) : 0;
+        }
+    }
     public class AgentInfo
     {
         public string AgentName { get; set; }

@@ -91,6 +91,15 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region Offices
+                case PageAction.GetOffices:
+                    {
+                       
+                        actionResult = new ProcessActionResult { Status = true, Data = new { offices = curLoginUser.Offices.ToArray() } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
                 #region Agents
                 case PageAction.GetAgentContactInfo:
                     {

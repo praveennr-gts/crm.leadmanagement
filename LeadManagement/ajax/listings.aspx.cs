@@ -552,8 +552,18 @@ namespace LeadManagement.Includes.ajax
 
                         break;
                     }
+                #endregion
+                #region RequestMarketPackage
+                case PageAction.RequestMarketPackage:
+                    {
+                        
+                        //add logic
+                        break;
+                    }
                     #endregion
                     
+
+
             }
             if (!Response.IsClientConnected) return;
             //Thread.Sleep((int)TimeSpan.FromSeconds(5).TotalMilliseconds);

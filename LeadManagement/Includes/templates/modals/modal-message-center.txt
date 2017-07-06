@@ -11,23 +11,41 @@
                 <div class="row">
                     
                     <div class="col-md-4">
-                        <div class="box closable-chat-box" >
+                        <div class="box closable-chat-box" >    
+                            <!--                        
                             <div class="input-group addon-left">
-                                <a class="input-group-addon">
-                                    <i class="icon-search"></i>
-                                </a>
-                                <input type="text" placeholder="Send a message to"  class="autocomplete-agent" />
-                                <div id="agentSuggest"></div>
-                                <div id="empty-message"></div>
+                                
+                                    <a class="input-group-addon">
+                                        <i class="icon-search"></i>
+                                    </a>
+                                    <input type="text" placeholder="Send a message to"  class="autocomplete-agent" />
+                                    <div id="agentSuggest"></div>
+                                    <div id="empty-message"></div>
+                                
+                       
                             </div>
+                            -->
                             <div class="box-content padded message">
                                 <form class="form-horizontal fill-up separate-sections" method="post" action="{{ServiceUrl}}/attachToMessage" target="upload_target" enctype="multipart/form-data" >
+                                    <!--
+                                        
                                     <div class="fields">
                                         <div class="avatar"><img class="avatar-small agent" src="../Includes/Images/default-placeholder.png" /></div>
-                                        <ul style="padding-bottom:10px;">
-                                            <li class="note note-to">Send message to <b> [All Agents] </b>or search for an agent above</li>
+                                        <ul>
+                                            <li class="note note-to">Send message to <b> [All Agents] </b>or search for an agent or office above</li>
                                             <li id="selected_agent" style="font-weight:bold;"></li>
                                         </ul>
+                                    </div>
+                                    -->
+                                    <div>
+                                    <label class="note" style="padding-top:20px;">Send message to all agents, staff, or office agents </label>
+                                    <select class="uniform" name="IdAgents">
+                                        <option value="ALL">All Agents</option>
+                                        <option value="STAFF">ALL STAFF</option>
+                                        {{#offices}}
+                                        <option value="{{IdAccountGroup}}-{{IdAccount}}-office">{{OfficeName}}</option>
+                                        {{/offices}}
+                                    </select>
                                     </div>
                                     <div class="chat-message-box">
                                         <textarea name="MessageBody" id="MessageBody" rows="14" placeholder="add a message"></textarea>

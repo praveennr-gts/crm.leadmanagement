@@ -204,28 +204,65 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             return this;
         },
         showRequestPackage: function () {
-            //api.getListingPackage()...
-            
-            var modal = UIManager.loadModal('modal-package', {}, {}, function (formData, modalComplete) {
 
-            }, true);
-            modal.on('ifChecked', '.icheck', function (e) {
-                console.log("checked");
+            //api.getListingPackage()...
+
+            var clearSel = function clearSelection() {
+                if (document.selection && document.selection.empty) {
+                    document.selection.empty();
+                } else if (window.getSelection) {
+                    var sel = window.getSelection();
+                    sel.removeAllRanges();
+                }
+            };
+            api.getProjectUsers(function (data) {
+                console.log(data);
+                var agentgroup = data.filter(function (ele) {
+                    return ele.RecordType == 2;
+                }).sort(function (a, b) {
+                    return (a.FirstName <= b.FirstName) ? -1 : 1;
+                });
+                var admingroup = data.filter(function (ele) {
+                    return ele.RecordType > 2;
+                }).sort(function (a, b) {
+                    return (a.FirstName <= b.FirstName) ? -1 : 1;
+                });
+
+                var modal = UIManager.loadModal('modal-package', { assignee: { agents: agentgroup, admins: admingroup } }, {}, function (formData, modalComplete) {
+                    console.log(modal.find(".package.active").data("addons"));
+                    console.log(formData);
+                    api.requestMarketPackage(formData, function (response) {
+
+                        //should we reload the page without the action?
+
+                        modalComplete(response);
+                    });
+
+                }, true);
+                modal.on('ifChecked', '.icheck', function (e) {
+                    console.log("checked");
+                });
+                modal.on('ifUnchecked', '.icheck', function (e) {
+                    console.log("unchecked");
+                });
+                
+                modal.on("dblclick", ".package", function (e) {
+                    clearSel();
+                    modal.find(".package").removeClass("active");
+                    modal.find(".addons").removeClass("active");
+                    modal.find(".icheck").iCheck('uncheck');
+                    modal.find(".icheck").iCheck('update');
+                    $(this).addClass("active");
+                    var addons = ".js-" + $(this).data("addons");
+                    modal.find(addons).addClass("active");
+                    modal.find("[name='Package']").val($(this).data("addons"))
+                });
+                modal.find(".package:first").trigger("dblclick");
+                
+                modal.modal("show");
+
             });
-            modal.on('ifUnchecked', '.icheck', function (e) {
-                console.log("unchecked");
-            });
-            modal.on("click", ".package", function (e) {
-                modal.find(".package").removeClass("active");
-                modal.find(".addons").removeClass("active");
-                modal.find(".icheck").iCheck('uncheck');
-                modal.find(".icheck").iCheck('update');
-                $(this).addClass("active");
-                var addons = "." + $(this).data("addons");
-                modal.find(addons).addClass("active");
-            });
-            modal.find(".package:first").trigger("click");
-            modal.modal("show");
+            
         },
         renderListingDetail: function () {
             var options = api.getViewCache("options");
@@ -395,7 +432,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                             }
                             getListingCalendarEvents();
                             showListingDocuments();
-                            if (UIManager.getAction("requestpackage") && adminOrListingAgent) {
+                            if (UIManager.getAction("requestpackage") && adminOrListingAgent && listingResult.IsBrokerListing) {
                                 showRequestPackage();
                             }
                     });

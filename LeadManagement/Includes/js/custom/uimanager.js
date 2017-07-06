@@ -40,6 +40,7 @@
             return false;
         }
     };
+   
     UIManager.formatNavbar = function () {
         var navbaractivelink = $(".primary-sidebar li.active").last();
         if (navbaractivelink.length > 0) {
@@ -930,164 +931,170 @@
 
         $("#Messages").on('click', function () {
 
-            api.getUtilityServiceContext({}, function (result) {
-                var context = $.extend({}, result, { title: "Message Center" });
-                api.getAgentsAllFields(function (agents) {
-                    console.log(agents);
-                    var modal = UIManager.loadModal('modal-message-center', context, {}, function (formData, modalComplete) {
-                        //do we need to do something here....
-                    }, true);
+            api.getUtilityServiceContext({}, function (result) {               
 
-                    //attachment functionality
-                    var attachMessageCallback = function (message) {
-                        if (message.status) {
-                            Growl.success({ title: message.title, text: message.text });
-                            $("#MessageBody").val($("#MessageBody").val() + message.shorturl);
-                            modal.find(".btn.btn-blue.btn-xl.sms").removeClass("disabled");
-                            modal.find(".btn.btn-blue.btn-xl.email").removeClass("disabled");
-                            modal.find(".btn.btn-blue.btn-xl.both").removeClass("disabled");
-                            modal.find("input[type = 'file']").val("");
-                            var row = $('<tr></tr>');
-                            var th = $("<th/>").text(message.filename);
-                            row.append(th);
-                            th = $("<th/>").text(message.shorturl);
-                            row.append(th);
-                            modal.find(".attached").append(row);
-                            $.uniform.update();
-                            $("#MessageBody").focus();
-                        } else {
-                            Growl.error({ title: message.title, text: message.text });
-                        }
-                    };
-                    modal.off(".attach");
-                    modal.on("change.attach", "input[type='file']", function (e) {
-                        var types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/bmp', 'application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/msword', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel'];
-                        var typesPrompt = "* Only image/jpeg, image/jpg, image/gif, image/bmp, application/pdf, application/msword and application/excel files are allowed";
-                        $.each(e.target.files, function (key, value) {
-                            if ($.inArray(value.type, types) == -1) {
-                                modal.find(".error").html(typesPrompt).show();
+                //api.getAgentsAllFields(function (agents) {
+                    api.getOffices(function (offices) {
+                        var context = $.extend({}, result, { title: "Message Center", offices:offices });
+                        console.log(context);
+                        var modal = UIManager.loadModal('modal-message-center', context, {}, function (formData, modalComplete) {
+                            //do we need to do something here....
+                        }, true);
+
+                        //attachment functionality
+                        var attachMessageCallback = function (message) {
+                            if (message.status) {
+                                Growl.success({ title: message.title, text: message.text });
+                                $("#MessageBody").val($("#MessageBody").val() + message.shorturl);
+                                modal.find(".btn.btn-blue.btn-xl.sms").removeClass("disabled");
+                                modal.find(".btn.btn-blue.btn-xl.email").removeClass("disabled");
+                                modal.find(".btn.btn-blue.btn-xl.both").removeClass("disabled");
                                 modal.find("input[type = 'file']").val("");
+                                var row = $('<tr></tr>');
+                                var th = $("<th/>").text(message.filename);
+                                row.append(th);
+                                th = $("<th/>").text(message.shorturl);
+                                row.append(th);
+                                modal.find(".attached").append(row);
                                 $.uniform.update();
+                                $("#MessageBody").focus();
                             } else {
-                                modal.find(".error").hide();
-                                modal.find("form")[0].submit();
+                                Growl.error({ title: message.title, text: message.text });
                             }
-                        });
-                    });
-                    UIManager.bindMessageEvents(FileTypeEnum.ATTACHMENT, attachMessageCallback);
-                    //end attachment 
-
-                    modal.find(".closable-chat-box").addClass("open");
-                    api.setViewCache("IdAgents", null);
-                    $('.autocomplete-agent').val(null);
-
-                    var source = agents.map(function (a) {
-                        return { label: a.AgentNameFirst + " " + a.AgentNameLast, value: a.AgentPhoto, id: a.IdAgent, lastname: a.AgentNameLast };
-                    });
-
-                    source.unshift({ label: "ALL STAFF", value: "../Includes/Images/default-placeholder.png", id: "STAFF", lastname: "Staff" });
-                    source.unshift({ label: "ALL AGENTS", value: "../Includes/Images/default-placeholder.png", id: "ALL", lastname: "Agents" });
-                    $(".autocomplete-agent").val("ALL AGENTS");
-                    api.setViewCache("IdAgents", "ALL");
-
-                    $(".autocomplete-agent").one("keydown", function () {
-                        $(".autocomplete-agent").autocomplete({
-                            source: function (request, response) {
-                                var data = source.filter(function (ele) {
-
-                                    if (ele.label.toLowerCase().startsWith(request.term.toLowerCase()) || ele.lastname.toLowerCase().startsWith(request.term.toLowerCase())) {
-                                        return ele;
-                                    } else {
-                                        return null;
-                                    }
-                                });
-                                        response(data);
-                            },
-                            minLength: 1,
-                            select: function (e, ui) {
-                                $(this).val(ui.item.label);
-                                api.setViewCache("IdAgents", ui.item.id);
-                                modal.find("#selected_agent").html(ui.item.label);
-                                modal.find(".note-to").html("Sending a message to ");
-                                modal.find(".avatar-small.agent").attr("src", ui.item.value);
-                                if (modal.find("#MessageBody").val().trim().length > 0) {
-                                    modal.find(".btn.btn-blue.btn-xl.sms").removeClass("disabled");
-                                    modal.find(".btn.btn-blue.btn-xl.email").removeClass("disabled");
-                                    modal.find(".btn.btn-blue.btn-xl.both").removeClass("disabled");
-                                }
-                                return false;
-                            },
-                            appendTo: "#agentSuggest",
-                            response: function (event, ui) {
-                                // ui.content is the array that's about to be sent to the response callback.
-                                if (ui.content.length === 0) {
-                                    $("#empty-message").text("No agent found");
-                                    api.setViewCache("IdAgents", null);
+                        };
+                        modal.off(".attach");
+                        modal.on("change.attach", "input[type='file']", function (e) {
+                            var types = ['image/jpeg', 'image/jpg', 'image/gif', 'image/png', 'image/bmp', 'application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/msword', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel'];
+                            var typesPrompt = "* Only image/jpeg, image/jpg, image/gif, image/bmp, application/pdf, application/msword and application/excel files are allowed";
+                            $.each(e.target.files, function (key, value) {
+                                if ($.inArray(value.type, types) == -1) {
+                                    modal.find(".error").html(typesPrompt).show();
+                                    modal.find("input[type = 'file']").val("");
+                                    $.uniform.update();
                                 } else {
-                                    $("#empty-message").empty();
+                                    modal.find(".error").hide();
+                                    modal.find("form")[0].submit();
                                 }
-                            }
+                            });
                         });
-                    });
-                    $(".autocomplete-agent").trigger("click");
+                        UIManager.bindMessageEvents(FileTypeEnum.ATTACHMENT, attachMessageCallback);
+                        //end attachment 
 
-                    modal.find("#MessageBody").on("keyup", function (e) {
-                        var message = $('#MessageBody').val();
-                        if (message.trim() != "" && api.getViewCache("IdAgents") != null) {
-                            modal.find(".btn.btn-blue.btn-xl.sms").removeClass("disabled");
-                            modal.find(".btn.btn-blue.btn-xl.email").removeClass("disabled");
-                            modal.find(".btn.btn-blue.btn-xl.both").removeClass("disabled");
-                        } else {
-                            modal.find(".btn.btn-blue.btn-xl.sms").addClass("disabled");
-                            modal.find(".btn.btn-blue.btn-xl.email").addClass("disabled");
-                            modal.find(".btn.btn-blue.btn-xl.both").addClass("disabled");
-                        }
-                    });
+                        modal.find(".closable-chat-box").addClass("open");
+                        /*
+                        api.setViewCache("IdAgents", null); 
+                        $('.autocomplete-agent').val(null);
 
-                    modal.find(".btn.btn-blue.btn-xl.action").on("click", function (e) {
-                        var messageVia = $(e.currentTarget).hasClass("sms") ? 20 :
-                            ($(e.currentTarget).hasClass("email") ? 10 : 30);
-                        var params = { "IdAgents": api.getViewCache("IdAgents"), "Body": modal.find("textarea").val(), "MessageVia": messageVia };
-                        console.log(params);
-                        api.pushMessage(params, function (response) {
-                            if (response.Status) {
-                                modal.find("textarea").val("");
-                                modal.find(".attached").html("");
+                        var source = agents.map(function (a) {
+                            return { label: a.AgentNameFirst + " " + a.AgentNameLast, value: a.AgentPhoto, id: a.IdAgent, lastname: a.AgentNameLast };
+                        });
+
+                        source.unshift({ label: "ALL STAFF", value: "../Includes/Images/default-placeholder.png", id: "STAFF", lastname: "Staff" });
+                        source.unshift({ label: "ALL AGENTS", value: "../Includes/Images/default-placeholder.png", id: "ALL", lastname: "Agents" });
+                        $(".autocomplete-agent").val("ALL AGENTS");
+                        api.setViewCache("IdAgents", "ALL");
+                       
+                        $(".autocomplete-agent").one("keydown", function () {
+                            $(".autocomplete-agent").autocomplete({
+                                source: function (request, response) {
+                                    var data = source.filter(function (ele) {
+
+                                        if (ele.label.toLowerCase().startsWith(request.term.toLowerCase()) || ele.lastname.toLowerCase().startsWith(request.term.toLowerCase())) {
+                                            return ele;
+                                        } else {
+                                            return null;
+                                        }
+                                    });
+                                            response(data);
+                                },
+                                minLength: 1,
+                                select: function (e, ui) {
+                                    $(this).val(ui.item.label);
+                                    api.setViewCache("IdAgents", ui.item.id);
+                                    modal.find("#selected_agent").html(ui.item.label);
+                                    modal.find(".note-to").html("Sending a message to ");
+                                    modal.find(".avatar-small.agent").attr("src", ui.item.value);
+                                    if (modal.find("#MessageBody").val().trim().length > 0) {
+                                        modal.find(".btn.btn-blue.btn-xl.sms").removeClass("disabled");
+                                        modal.find(".btn.btn-blue.btn-xl.email").removeClass("disabled");
+                                        modal.find(".btn.btn-blue.btn-xl.both").removeClass("disabled");
+                                    }
+                                    return false;
+                                },
+                                appendTo: "#agentSuggest",
+                                response: function (event, ui) {
+                                    // ui.content is the array that's about to be sent to the response callback.
+                                    if (ui.content.length === 0) {
+                                        $("#empty-message").text("No agent found");
+                                        api.setViewCache("IdAgents", null);
+                                    } else {
+                                        $("#empty-message").empty();
+                                    }
+                                }
+                            });
+                        });
+                        $(".autocomplete-agent").trigger("click");
+                        */
+                        modal.find("#MessageBody").on("keyup", function (e) {
+                            var message = $('#MessageBody').val();
+                            //if (message.trim() != "" && api.getViewCache("IdAgents") != null) {
+                            if (message.trim() != "") {
+                                modal.find(".btn.btn-blue.btn-xl.sms").removeClass("disabled");
+                                modal.find(".btn.btn-blue.btn-xl.email").removeClass("disabled");
+                                modal.find(".btn.btn-blue.btn-xl.both").removeClass("disabled");
+                            } else {
                                 modal.find(".btn.btn-blue.btn-xl.sms").addClass("disabled");
                                 modal.find(".btn.btn-blue.btn-xl.email").addClass("disabled");
                                 modal.find(".btn.btn-blue.btn-xl.both").addClass("disabled");
-                                Growl.success({ title: "Success", text: "Message Sent!" });
-                            } else {
-                                Growl.error({ title: "Error", text: "Error Sending Message!" });
                             }
                         });
-                    });
 
-                    //Disable auto - refresh; add a button to call refresh on demand...
-                    //modal.on('hidden.bs.modal', function () {
-                    //clearInterval(api.getViewCache("messageRefreshId"));
-                    //});
+                        modal.find(".btn.btn-blue.btn-xl.action").on("click", function (e) {
+                            var messageVia = $(e.currentTarget).hasClass("sms") ? 20 :
+                                ($(e.currentTarget).hasClass("email") ? 10 : 30);
+                            var params = { "IdAgents": modal.find("[name='IdAgents']").val(), "Body": modal.find("textarea").val(), "MessageVia": messageVia };
+                            //console.log(params);
+                            //return;
+                            api.pushMessage(params, function (response) {
+                                if (response.Status) {
+                                    modal.find("textarea").val("");
+                                    modal.find(".attached").html("");
+                                    modal.find(".btn.btn-blue.btn-xl.sms").addClass("disabled");
+                                    modal.find(".btn.btn-blue.btn-xl.email").addClass("disabled");
+                                    modal.find(".btn.btn-blue.btn-xl.both").addClass("disabled");
+                                    Growl.success({ title: "Success", text: "Message Sent!" });
+                                } else {
+                                    Growl.error({ title: "Error", text: "Error Sending Message!" });
+                                }
+                            });
+                        });
 
-                    modal.modal("show");
+                        //Disable auto - refresh; add a button to call refresh on demand...
+                        //modal.on('hidden.bs.modal', function () {
+                        //clearInterval(api.getViewCache("messageRefreshId"));
+                        //});
 
-                    $('#messageCenter').stop().animate({
-                        scrollTop: 1000000
-                    }, 1000);
+                        modal.modal("show");
 
-                    api.setViewCache("refreshMessagesCallback", UIManager.refreshMessages);
-                    api.getAllMessages();
+                        $('#messageCenter').stop().animate({
+                            scrollTop: 1000000
+                        }, 1000);
 
-                    modal.find(".btn.btn-blue.btn-xl.refresh").on("click", function (e) {
+                        api.setViewCache("refreshMessagesCallback", UIManager.refreshMessages);
                         api.getAllMessages();
-                    });
-                    modal.find("#btnLoadAll").on("click", function (e) {
-                        api.getAllMessages(true);
-                    });
+
+                        modal.find(".btn.btn-blue.btn-xl.refresh").on("click", function (e) {
+                            api.getAllMessages();
+                        });
+                        modal.find("#btnLoadAll").on("click", function (e) {
+                            api.getAllMessages(true);
+                        });
 
                     ////Disable auto - refresh; add a button to call refresh on demand...
                     //api.setViewCache("messageRefreshId", setInterval(api.getAllMessages, 5000));
+                    });
                 });
-            });
+            //}); end api.getAgentsAllFields
 
         });
 

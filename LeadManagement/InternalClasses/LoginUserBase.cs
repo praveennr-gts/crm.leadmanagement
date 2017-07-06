@@ -27,6 +27,8 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         private List<AgentInfo> _Agents { get; set; }
+        private List<OfficeInfo> _Offices { get; set; }
+        
         private List<AgentInfo> _BrokerAgents { get; set; }
 
         private List<Team> _Teams { get; set; }
@@ -57,6 +59,10 @@ namespace Gabriels.CRM.LeadManagement
             get { return _Agents ?? (_Agents = GetAgents()); }
         }
 
+        public List<OfficeInfo> Offices
+        {
+            get { return _Offices ?? (_Offices = GetOffices()); }
+        }
         public List<AgentInfo> BrokerAgents
         {
             get { return _BrokerAgents ?? (_BrokerAgents = GetBrokerAgents()); }
@@ -782,6 +788,35 @@ namespace Gabriels.CRM.LeadManagement
             }
             return null;
             }
+        protected List<OfficeInfo> GetOffices()
+        {
+            
+            List<OfficeInfo> offices = new List<OfficeInfo>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAgent", this.UserType==UserType.Broker ? null : this.IdUser),
+                                                new SqlParameter("@IdAccountGroup", this.IdAccountGroup),
+                                                new SqlParameter("@IdAccount", this.IdAccount)
+                                            };
+            try
+            {
+                DataSet officeslist = DbHelperSQL.RunProcedure("usp_CRM_GetClientOffice", parameters, "offices");
+                if (officeslist != null)
+                {
+                    offices.AddRange(from DataRow record in officeslist.Tables[0].Rows select new OfficeInfo(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetOffices  {0} Error ", IdAccount), ex));
+
+            }
+            
+            return offices;
+
+        }
         protected List<AgentInfo> GetDBAgents(string IdAgent = null, bool SetToken = false)
         {
             ExceptionLogger.LogException(new CRMException("start getting agents "));
@@ -846,6 +881,8 @@ namespace Gabriels.CRM.LeadManagement
 
         public bool PushMessage(string IdAgents, string Body, int MessageVia)
         {
+            //should we check the office and insert IdAgents coma- separated ? or should we add logic in utility?
+
             if (MessageVia == 30)
             {
                 bool status = MessageCenterController.PushMessageQueue(this.Token, IdAgents, Body, 10);

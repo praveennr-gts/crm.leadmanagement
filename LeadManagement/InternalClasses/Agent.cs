@@ -73,6 +73,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ContactController.RemoveContactsTag(this.IdUser, IdAccount, IdAccountGroup, Tag);
         }
+     
         protected override List<AgentInfo> GetAgents()
         {
             //List<AgentInfo> _agents = new List<AgentInfo>();

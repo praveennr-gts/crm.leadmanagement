@@ -65,6 +65,9 @@ namespace Gabriels.CRM.LeadManagement
 
         Dictionary<string, object> RenderContext { get; }
         
+        List<OfficeInfo> Offices { get; }
+        //we can return BrokerOffices for Agent login - 
+
         List<AgentInfo> Agents { get; }
         List<AgentInfo> BrokerAgents { get; }
         List<ListingAgent> GetContactListingAgentInfo(string ListingIdAgents, int IdAccountListing=0);
