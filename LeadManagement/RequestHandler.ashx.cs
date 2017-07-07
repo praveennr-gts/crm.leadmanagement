@@ -175,10 +175,13 @@ namespace LeadManagement
 
             // default theme is blue, add support for BHHS serials
             string theme = "blue";
-
+            string title = "Xcelerate"; // partial title - we will prepend the page view to it on UIManager
             if (curLoginUser!=null)
                 switch (curLoginUser.Website.IdWebsite)
                 {
+                    case 279:
+                        title = "Bloom — TTR Sotheby’s International Realty";
+                        break;
                     case 514:
                     case 530:
                         theme = "cabernet"; // BHHS
@@ -194,6 +197,10 @@ namespace LeadManagement
                         break;
                 }
 
+           
+
+
+
             System.Web.Caching.Cache cacheObject = System.Web.HttpContext.Current.Cache;
             string version = LeadManagementHelper.GetRefreshVersion(cacheObject);
             //queston to ask - fallback - should we use the key to turn off the caching? and then use baseconfig
@@ -203,6 +210,7 @@ namespace LeadManagement
                                                                              {"options", configuration},
                                                                              {"version", version},
                                                                              {"theme", theme},
+                                                                             {"title", title},
                                                                              {"favicon", favicon}
                                                                          }, context));
 

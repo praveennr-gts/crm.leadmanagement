@@ -78,9 +78,9 @@
         } else { $("#Leads").removeClass("new-alert"); }
     };
 
-    UIManager.setPageTitle = function (viewname, id) {
+    UIManager.setPageTitle = function (title, viewname, id) {
         console.log(viewname);
-        var displayViewName = "Xcelerate";
+        var displayViewName = title;
         var titleLookup = {
             "projectmanagerview": "Project Manager",
             "projectdetailview": "Project Detail",
@@ -130,12 +130,12 @@
         };
 
         if (viewname.toLowerCase().indexOf("customer") > -1 && id && id.toLowerCase().indexOf("vendor") > -1) {
-            displayViewName = titleLookup[viewname.toLowerCase()].replace("Customer", "Vendor") + " - Xcelerate";
+            displayViewName = titleLookup[viewname.toLowerCase()].replace("Customer", "Vendor") + " - " + title;
         } else if (viewname.toLowerCase().indexOf("lead") > -1 && id && id.toLowerCase().indexOf("transaction") > -1) {
-            displayViewName = titleLookup[viewname.toLowerCase()].replace("Lead", "Transaction") + " - Xcelerate";
+            displayViewName = titleLookup[viewname.toLowerCase()].replace("Lead", "Transaction") + " - " + title;
         }
         else {
-            displayViewName = titleLookup[viewname.toLowerCase()] + " - Xcelerate";
+            displayViewName = titleLookup[viewname.toLowerCase()] + " - " + title;
         }
 
         return displayViewName;
