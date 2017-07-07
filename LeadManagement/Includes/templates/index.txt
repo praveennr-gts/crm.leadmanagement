@@ -82,8 +82,7 @@
                 require(["views/masterview", "config", "api", "uimanager"], function (View, config, api,UIManager) {
                     var options = $.extend({}, {{{options}}}, config);
                     api.setUserDetail(options.UserDetail);             
-                    var view = new View(options);
-                    console.log('{{{title}}}');
+                    var view = new View(options);                    
     		    document.title = UIManager.setPageTitle('{{{title}}}', options.view, options["id"]);
                  });
             }
