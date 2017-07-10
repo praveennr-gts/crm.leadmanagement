@@ -38,12 +38,12 @@
                                     </div>
                                     -->
                                     <div>
-                                    <label class="note" style="padding-top:20px;">Send message to all agents, staff, or office agents </label>
+                                    <label class="note" style="padding-top:20px;">Send message to all agents, staff, or agents from the selected office </label>
                                     <select class="uniform" name="IdAgents">
                                         <option value="ALL">All Agents</option>
-                                        <option value="STAFF">ALL STAFF</option>
+                                        <option value="STAFF">All Staff</option>
                                         {{#offices}}
-                                        <option value="{{IdAccountGroup}}-{{IdAccount}}-office">{{OfficeName}}</option>
+                                        <option value="{{IdAccountGroup}}-{{IdAccount}}-office">{{OfficeName}} Office</option>
                                         {{/offices}}
                                     </select>
                                     </div>

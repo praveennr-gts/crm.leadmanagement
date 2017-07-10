@@ -13,7 +13,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         //nuget package 
         //examples are found on https://github.com/jwt-dotnet/jwt
-        public static string GenerateToken(int userId)
+        public static string GenerateToken(string userId)
         {
             var utc0 = new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc);
             var issueTime = DateTime.Now.ToUniversalTime();           
@@ -23,7 +23,7 @@ namespace Gabriels.CRM.LeadManagement
             var payload = new Dictionary<string, object>
             {
                 { "provider", "Town" },
-                { "agentId", 97266 },
+                { "agentId", userId },
                 { "expiration", exp }
             };
             var secret = "akpQ8KwB4NSymGuZ2kLqevrkM7AVXsmn";

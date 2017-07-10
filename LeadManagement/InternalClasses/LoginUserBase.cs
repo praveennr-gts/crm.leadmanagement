@@ -1187,7 +1187,7 @@ namespace Gabriels.CRM.LeadManagement
                                                             new SqlParameter("@IdSSOProvider", (int)SsoProvider)};
             try
             {
-                DataSet loginData = DbHelperSQL.RunProcedure("usp_Utility_GetSSOMetaDataByAuthenticationToken", parameters, "toolkitcmacredentials");
+                DataSet loginData = DbHelperSQL.RunProcedure("usp_Utility_GetSSOMetaDataByAuthenticationToken", parameters, "ssologincredentials");
                 if (loginData != null && loginData.Tables.Count > 0 && loginData.Tables[0].Rows.Count > 0)
                 {
                     return new SsoCredentials(loginData.Tables[0].Rows[0], SsoProvider);

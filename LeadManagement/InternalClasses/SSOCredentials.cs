@@ -13,7 +13,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public string UserID { get; set; } //unique agent identifier for toolkitcma
         public string UId { get; set; } //unique agent identifier for xpressdocs
-
+        public string OLRAgentId { get; set; }
         public string UserType { get; set; } //xpressdocs "Agent", "Office" or "Company"
         public string FirstName { get; set; }
         public string LastName { get; set; }
@@ -95,6 +95,8 @@ namespace Gabriels.CRM.LeadManagement
             CellPhoneMobile = (Record.Table.Columns.Contains("CellPhoneMobile"))
                                   ? Convert.ToString(Record["CellPhoneMobile"])
                                   : "";
+
+            OLRAgentId = (Record.Table.Columns.Contains("OLRAgentId")) ? Convert.ToString(Record["OLRAgentId"]) : null;
             if (!string.IsNullOrEmpty(CellPhoneMobile) && CellPhoneMobile.Contains("Cell:"))
             {
                 CellPhoneMobile = CellPhoneMobile.Split(':')[1].Trim();
@@ -149,7 +151,8 @@ namespace Gabriels.CRM.LeadManagement
                     }
                 case SSOProvider.OLR:
                     {
-                        loginData.AddRange(new List<string> { UserID });                    
+                        //if null the credentials are invalid
+                        loginData.AddRange(new List<string> { OLRAgentId });                    
                         break;
                     }
 
@@ -194,8 +197,11 @@ namespace Gabriels.CRM.LeadManagement
         {
             try
             {
-                string token = JsonWebToken.GenerateToken(Convert.ToInt32(UserID));
-                return String.Format(_urlFormatOLR, token);
+               
+                    string token = JsonWebToken.GenerateToken(OLRAgentId);
+                    return String.Format(_urlFormatOLR, token);
+                
+                
             }
             catch (Exception ex)
             {
