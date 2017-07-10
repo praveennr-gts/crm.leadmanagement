@@ -332,10 +332,7 @@
         </li>
         {{/enableProjectManager}}
     </ul>
-    <div class="xcelerate-title">
-        <div class="first">powered by</div>
-        <div class="last">Xcelerate</div>
-    </div>
+   
 </div>
 
 <div class="main-content" id="mainContentView">
