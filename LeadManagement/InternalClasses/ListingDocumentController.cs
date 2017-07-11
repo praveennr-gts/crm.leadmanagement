@@ -102,7 +102,7 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_Custom_Warburg_SubmitListingDocumentForReview", parameters, out rowsAffected);
+                DbHelperSQL.RunProcedure("usp_CRM_SubmitListingDocumentForReview", parameters, out rowsAffected);
                 return (rowsAffected > 0);
 
             }

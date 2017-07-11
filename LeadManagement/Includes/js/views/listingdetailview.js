@@ -1149,8 +1149,10 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                     var html = "";
                     var type = '';
                     if (aData.IdDocumentType == 10) {
-                        //document
+                        //document - 
+                        
                         var enableListingDocumentPrintOrder = config.enableListingDocumentPrintOrder && api.getUserType() == "Broker";
+                        console.log(enableListingDocumentPrintOrder);
                         html = '<button class="tip btn btn-green js-edit-document" title="Edit" data-id="' + aData.IdDocument + '"><i class="icon-edit"/></button>' +
                                '<button class="tip btn btn-gold js-clone-document" title="Clone" data-id="' + aData.IdDocument + '"><i class="icon-clone"/></button>' +
                                (enableListingDocumentPrintOrder ?
