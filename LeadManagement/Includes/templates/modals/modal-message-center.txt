@@ -43,7 +43,7 @@
                                         <option value="ALL">All Agents</option>
                                         <option value="STAFF">All Staff</option>
                                         {{#offices}}
-                                        <option value="{{IdAccountGroup}}-{{IdAccount}}-office">{{OfficeName}} Office</option>
+                                        <option value="{{IdAccountGroup}}-{{IdAccount}}-office">{{OfficeName}}</option>
                                         {{/offices}}
                                     </select>
                                     </div>
