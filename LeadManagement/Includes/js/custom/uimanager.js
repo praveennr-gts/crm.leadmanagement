@@ -933,7 +933,8 @@
 
             api.getUtilityServiceContext({}, function (result) {               
 
-                //api.getAgentsAllFields(function (agents) {
+                api.getAgentsAllFields(function (agents) {
+                    api.setViewCache("BrokerAgentsAllFields", agents);
                     api.getOffices(function (offices) {
                         var context = $.extend({}, result, { title: "Message Center", offices:offices });
                         console.log(context);
@@ -1094,7 +1095,7 @@
                     //api.setViewCache("messageRefreshId", setInterval(api.getAllMessages, 5000));
                     });
                 });
-            //}); end api.getAgentsAllFields
+            }); //end api.getAgentsAllFields
 
         });
 
