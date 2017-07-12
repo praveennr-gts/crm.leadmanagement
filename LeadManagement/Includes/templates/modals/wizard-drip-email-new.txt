@@ -28,7 +28,9 @@
                         <input type="text" id="filter" />
                         <button type="button" class="btn btn-default" id="search">Search</button>
                         <button type="button" class="btn btn-default" id="reset">Reset</button>
-
+                        {{^adminMode}}
+                        <button type="button" class="btn btn-default" id="selectAll">Select All</button>
+                        {{/adminMode}}
                         <div class="source tagsinput" id="idcontacts">
                             {{#initcontacts}}
                             <span data-id='{{IdContact}}' class="tag contact">
@@ -64,7 +66,7 @@
                         <div class="box-header">
                             <ul class="nav nav-tabs nav-tabs-left">
                                 <li class="active"><a href="#idstatusgroups" data-toggle="tab">Status</a></li>
-                                <li><a href="#idgroups" data-toggle="tab">Contact</a></li>
+                                <li><a href="#idgroups" data-toggle="tab" class="contact">Contact</a></li> <!--add class for selectAll-->
                                 <li><a href="#idtaggroups" data-toggle="tab">Tag</a></li>
 								<li><a href="#idleadtypegroups" data-toggle="tab">Lead Type</a></li>
                             </ul> 
@@ -86,9 +88,9 @@
                                 <div class="tab-pane" id="idgroups">
                                     <div class="groupsource tagsinput">
                                         {{#groups}}
-                                        <span data-id='{{IdGroup}}' class="tag idgroup">
+                                        <span data-id='{{IdGroup}}'  class="tag idgroup">
                                             <span>{{Name}}</span>
-                                            <a class='add' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>
+                                            <a class='add {{^IsShared}}allowautoselect{{/IsShared}}' title='Adding tag'><i class='icon-circle-arrow-right'></i></a>
                                         </span>
                                         {{/groups}}
                                     </div>

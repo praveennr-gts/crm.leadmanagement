@@ -167,8 +167,8 @@ namespace LeadManagement.Includes.ajax
 
                             var contacts = mycontacts.Select(C => new { Name = String.Format("{0} [{1}]", C.Name, C.Email), IdContact = C.IdContact, IdLead = C.IdLead }).ToArray();
                             List<ContactGroup> groups = curLoginUser.GetContactGroups();
-                            var gr = groups.Select(G => new {IdGroup=G.IdContactGroup, Name=G.Name}).ToArray();
-
+                            var gr = groups.Select(G => new {IdGroup=G.IdContactGroup, Name=G.Name, IsShared = G.IsShared}).ToArray();
+                            
                             List<KeyValuePair<string, int>> leadStatus = curLoginUser.GetLeadStatus();
                             var statusgroup = leadStatus.Select(S => new {Name = S.Key, IdStatusGroup = S.Value}).ToArray();                          
                             

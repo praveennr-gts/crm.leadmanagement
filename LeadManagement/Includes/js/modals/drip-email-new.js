@@ -39,7 +39,8 @@
                 type: 0,
                 childContactsOnly: false,
                 enableGTS: config.enableGTS,
-                listingtype: ListingTypeEnum.ACTIVE
+                listingtype: ListingTypeEnum.ACTIVE,
+                adminMode: (api.getUserType() == "Broker")
             }, defaults);
         var templateType = wizardDefaults.type;
         console.log(wizardDefaults);
@@ -74,9 +75,10 @@
                         wizardContext.groups = result.Data.groups;
                         result.Data.groups.forEach(function (group) {
                             if (group.Name == "Agent Private Group") {
-                                group.Name = (api.getUserType() == "Broker") ? group.Name : group.Name.replace("Agent", api.getUserName() + "'s");
+                                group.Name = wizardDefaults.adminMode ? group.Name : group.Name.replace("Agent", api.getUserName() + "'s");
                             }                            
                         });
+                        console.log(result.Data.groups);
                         wizardContext.statusgroups = result.Data.statusgroups;
                         wizardContext.agents = result.Data.agents;
                         wizardContext.taggroups = result.Data.taggroups;
@@ -361,6 +363,18 @@
                         e.preventDefault();
                         card.el.find("#search").click();
                     }
+                });
+                card.el.find("#selectAll").click(function () {
+                    console.log(wizardContext.adminMode);
+                    if (wizardContext.adminMode) { return; }
+                       
+                    card.el.find(".reci-type .icheck[value='group']").trigger("ifClicked");
+                    card.el.find("#group .contact").trigger("click");
+                    
+                    $.each(card.el.find("#idgroups .allowautoselect"),function (ind, group) {
+                        $(group).trigger("click");
+                    });
+                    
                 });
                 card.el.find("#search").click(function () {
                     if (txtFilter.val() == "") { card.el.find("#reset").trigger("click"); }
