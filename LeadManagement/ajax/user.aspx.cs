@@ -351,19 +351,36 @@ namespace LeadManagement.Includes.ajax
                                 renderData.Add("UserProvidedEmail", ActionParameters.GetString("email"));                                
                             
                             
-                                 //0 For Reassign, 1/2 for Sign Up/Register, 3 for Support
+                                //3 for Support
                                 Template dbtemplate = TemplateController.GetNotificationTemplate(3);
                                 string message =
                                 Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
 
                                     SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
+                                //TEMPORARY Fix to add CC to support ticket for Warburg REalty so their helpdesk also recieves a copy of the issue - CLM-2615
+                                string cc = "";
+                                if (!LeadManagementHelper.IsDebugEnabled)
+                                {
+                                    switch (curLoginUser.Website.IdWebsite)
+                                    {
+                                        case 533:
+                                            cc = "helpdesk@warburgrealty.com";
+                                            break;
+                                        case 258:
+                                            cc = "ashleym@atlantafinehomes.com";
+                                            break;
+                                        default:
+                                            break;
+                                    }
+                                }
+                                
                                     MailMessage mailMessage = MailUtility.GetMailMessage(BaseConfiguration.GTSSupportEmail,
                                                                                      dbtemplate.Subject, message,
                                                                                      ReplyTo:(!String.IsNullOrEmpty(ActionParameters.GetString("email"))? ActionParameters.GetString("email"): ""),
                                                                                      EmailAddressFrom:ActionParameters.GetString("email"),
                                                                                      EmailAddressFromDisplayName:ActionParameters.GetString("name"),
-                                                                                     EmailAddressCC:( curLoginUser.Website.IdWebsite==533 && !LeadManagementHelper.IsDebugEnabled ? "helpdesk@warburgrealty.com" : ""));
-                                                                                    //TEMPORARY Fix to add CC to support ticket for Warburg REalty so their helpdesk also recieves a copy of the issue - CLM-2615
+                                                                                     EmailAddressCC:cc);
+                                                                                    
                                 smtpClient.Send(mailMessage);
                                 returnValue =
                                     LeadManagementHelper.Serialize(new ProcessActionResult()
