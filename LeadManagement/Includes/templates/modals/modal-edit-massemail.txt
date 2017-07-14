@@ -1,0 +1,49 @@
+﻿<div class="modal fade" data-title="Add Workflow">
+    <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            <h6 class="modal-title">Add Workflow</h6>
+          </div>
+
+            <div class="modal-body">
+                <form id="dripMarketing" class="fill-up">
+                    
+					{{#workflows.0}}
+					<div class="row">
+						<div class="col-lg-12">
+						    <div class="form-group">
+						        <label>Workflows:</label>
+						        <select class="uniform" id="dripMarketingWorkflow" name="dripMarketingWorkflow">
+						            <option value="">--Select Workflow--</option>
+						            {{#workflows}}
+										<option value="{{IdDripMarketingWorkflow}}" >{{Name}} [Total Emails: {{CountEmail}}, Total Calendar Events: {{CountCalendarEvent}}, Duration: {{Duration}}]</option>
+						            {{/workflows}}
+						        </select>
+						    </div>
+						</div>
+					</div>
+					<div class="row" id="dripMarketingConfig">
+					    <div class="col-lg-6">
+					        <label>Start Date</label>
+					        <input type="text" class="form_datetime validate[required]"  name="StartDate">
+					    </div>
+					    <div class="col-lg-6" style="display:none;">
+					        <label>End Date</label>
+					        <input type="text" class="form_datetime validate[required]" name="EndDate">
+					    </div>
+					</div>
+                    {{/workflows.0}}
+                    {{^workflows.0}}
+					 No workflow available to start.
+					{{/workflows.0}}
+                </form>
+            </div>
+          
+            <div class="modal-footer">
+                {{#workflows.0}}<button type="button" class="btn btn-submit btn-green btn-dripmarketing" >Start Workflow</button>{{/workflows.0}}
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>

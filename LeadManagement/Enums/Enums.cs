@@ -325,7 +325,7 @@
         AddProjectSubmission,
         UpdateProjectTask,
         UpdateProjectSubmission,
-        RequestMarketPackage,
+        RequestMarketingPackage,
         GetProjectStatus,
         GetProjectSubtasks,
         SubmitForm,
@@ -335,7 +335,10 @@
         PushCustomFormSubmission,
         GetJWToken,
         SubmitListingDocumentForReview,
-        GetOffices
+        GetOffices,
+        GetListingMarketingRequest,
+        GetSmsTemplates,
+        PushLeadSMSMessage
     }
 
     public enum ListingFilterType

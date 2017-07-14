@@ -3,7 +3,9 @@
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                <h6 id="modal-formLabel">Request Marketing Package</h6>
+                <h6 id="modal-formLabel">
+                    {{^packageExists}}  Request Marketing Package {{/packageExists}}
+                    {{#packageExists}}  Package Requested {{/packageExists}}</h6>
             </div>
             <div class="modal-body">
                 <form class="form-horizontal fill-up separate-sections">
@@ -58,54 +60,54 @@
                         <div class="col-lg-6">
                             <h4>Package Add-Ons</h4> 
                                                        
-                            <div  class="addons js-essential js-enhanced"> <input type="checkbox" class="icheck" value="Y" name="addon_4_page_design_gallery_brochure"> Four-Page Design Gallery Brochure  - <span>$15</span></div>     
+                            <div  class="addons js-essential js-enhanced"> <input type="checkbox" class="icheck" value="Y" id="addon_4_page_design_gallery_brochure" {{#packageExists}} disabled {{/packageExists}}> Four-Page Design Gallery Brochure  - <span>$15</span></div>     
                             
-                            <div class="addons js-estate"><input type="checkbox" class="icheck" value="Y" name="addon_custom_8_page_brochure"> Custom Eight-Page Brochure - <span>$60</span></div>       
-                            <div class="addons js-estate"><input type="checkbox" class="icheck" value="Y" name="addon_custom_12_page_brochure"> Custom 12-Page Brochure  - <span>$90</span></div> 
-                            <div class="addons js-estate"><input type="checkbox" class="icheck" value="Y" name="addon_custom_16_page_brochure"> Custom 16-Page Brochure  - <span>$120</span></div> 
-                            <div class="addons js-estate"><input type="checkbox" class="icheck" value="Y" name="addon_custom_20_page_brochure"> Custom 20-Page Brochure  - <span>$150</span></div>
+                            <div class="addons js-estate"><input type="checkbox" class="icheck" value="Y" id="addon_custom_8_page_brochure"> Custom Eight-Page Brochure - <span>$60</span></div>       
+                            <div class="addons js-estate"><input type="checkbox" class="icheck" value="Y" id="addon_custom_12_page_brochure"> Custom 12-Page Brochure  - <span>$90</span></div> 
+                            <div class="addons js-estate"><input type="checkbox" class="icheck" value="Y" id="addon_custom_16_page_brochure"> Custom 16-Page Brochure  - <span>$120</span></div> 
+                            <div class="addons js-estate"><input type="checkbox" class="icheck" value="Y" id="addon_custom_20_page_brochure"> Custom 20-Page Brochure  - <span>$150</span></div>
                                    
-                            <div class="addons js-essential js-enhanced"><input type="checkbox" class="icheck" value="Y" name="addon_custom_under_contract_or_just_sold_postcard"> Custom Under Contract or Just Sold Postcard  - <span>$30</span></div>     
-                            <div class="addons js-essential js-enhanced"><input type="checkbox" class="icheck" value="Y" name="addon_design_gallery_under_contract_or_just_sold_postcard"> Design Gallery Under Contract or Just Sold Postcard  - <span>$15</span></div>     
+                            <div class="addons js-essential js-enhanced"><input type="checkbox" class="icheck" value="Y" id="addon_custom_under_contract_or_just_sold_postcard"> Custom Under Contract or Just Sold Postcard  - <span>$30</span></div>     
+                            <div class="addons js-essential js-enhanced"><input type="checkbox" class="icheck" value="Y" id="addon_design_gallery_under_contract_or_just_sold_postcard"> Design Gallery Under Contract or Just Sold Postcard  - <span>$15</span></div>     
                                               
-                            <div class="addons js-essential js-enhanced"><input type="checkbox" class="icheck" value="Y" name="addon_design_gallery_additional_eblast">Design Gallery Additional E-Blast (Same Style)  - <span>$15</span></div>
+                            <div class="addons js-essential js-enhanced"><input type="checkbox" class="icheck" value="Y" id="addon_design_gallery_additional_eblast">Design Gallery Additional E-Blast (Same Style)  - <span>$15</span></div>
                 
                         </div> 
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label>Designer:</label>
 
-                                <select class="uniform" name="Designer">
+                                <select class="uniform" name="Designer" {{#packageExists}} disabled {{/packageExists}}>
                                     <option value="-10">[Auto Assign]</option>
                                     {{#assignee}}
                                     <optgroup label="Administrators">
                                         {{#admins}}
                                         <option value="{{IdAppUser}}">{{FirstName}} {{LastName}}</option>
                                         {{/admins}}
-                                    </optgroup>
-                                    <optgroup label="Agents">
-                                        {{#agents}}
-                                        <option value="{{IdAppUser}}">{{FirstName}} {{LastName}}</option>
-                                        {{/agents}}
-                                    </optgroup>
+                                    </optgroup>                                    
                                     {{/assignee}}
                                 </select>
 
                             </div>
                             <div class="form-group">
                                 <label>Comments:</label>
-                                <textarea name="Comments">&nbsp;</textarea>
+                                <textarea name="Comments" {{#packageExists}} disabled {{/packageExists}}>&nbsp;</textarea>
                             </div>
                         </div>   
                     </div>
-                  <input type="hidden" name="Package" />
+                  
                 </form>
             </div>
             <div class="modal-footer">
+                {{^packageExists}}
                 <button class="btn btn-default" data-dismiss="modal">Cancel</button>
                 <button class="btn btn-danger btn-submit">
                     Submit
                 </button>
+                {{/packageExists}}
+                {{#packageExists}}
+                Notes here?
+                {{/packageExists}}
             </div>
         </div>
     </div>

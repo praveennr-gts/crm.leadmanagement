@@ -415,7 +415,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                #region UpdateInstructions,UpdateShowing,AddShowing,DeleteShowing,AddPocketListing,DeletePocketListing,UpdatePocketListing,AppendRecordLookup
+                #region UpdateInstructions,UpdateShowing,AddShowing,DeleteShowing,AddPocketListing,DeletePocketListing,UpdatePocketListing,AppendRecordLookup,RequestMarketPackage
                 case PageAction.UpdateInstructions:
                 case PageAction.UpdateShowing:
                 case PageAction.AddShowing:
@@ -424,9 +424,23 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.DeletePocketListing:
                 case PageAction.UpdatePocketListing:
                 case PageAction.AppendRecordLookup:
+                case PageAction.RequestMarketingPackage:
                     {
                         result = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
+                #endregion
+                #region GetListingMarketingRequest
+                case PageAction.GetListingMarketingRequest:
+                    {
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("IdListing")))
+                        {
+                            MarketingRequest marketingrequest = curLoginUser.GetListingMarketingRequest(ActionParameters.GetString("IdListing"));
+                            result = new ProcessActionResult { Status = (marketingrequest != null), Data = new { marketingRequest = marketingrequest } };
+                            returnValue = LeadManagementHelper.Serialize(result);
+                        }
+
                         break;
                     }
                 #endregion
@@ -553,14 +567,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                #region RequestMarketPackage
-                case PageAction.RequestMarketPackage:
-                    {
-                        
-                        //add logic
-                        break;
-                    }
-                    #endregion
+                
                     
 
 

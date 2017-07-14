@@ -43,8 +43,34 @@ define(['config'], function (config) {
             });
         }
     }
-   
-    
+    api.sendSMSToLead = function (formData, callback) {
+        var params = $.extend({}, formData);       
+        apiRequest("/ajax/user.aspx", "PushLeadSMSMessage", params, callback);        
+    }
+    api.getSmsTemplates = function (formData, callback) {
+
+        var temp = [];
+        temp.push({ IdSmsTemplate: 1, SmsTemplateName: "Greeting", SmsTemplateBody: "Hello there how are you" });
+        temp.push({ IdSmsTemplate: 2, SmsTemplateName: "New Listing", SmsTemplateBody: "New Listing just for you" });
+        temp.push({ IdSmsTemplate: 3, SmsTemplateName: "Invitation", SmsTemplateBody: "I am inviting you somewhere" });
+        temp.push({ IdSmsTemplate: 4, SmsTemplateName: "Some Message Name", SmsTemplateBody: "This is message to send" });
+        temp.push({ IdSmsTemplate: 5, SmsTemplateName: "Another Message Name", SmsTemplateBody: "This is another message to send" });
+        callback(temp);
+        return;
+        if (api.getViewCache("SmsTemplates")) {
+            callback(api.getViewCache("SmsTemplates"));
+        }
+        else {
+            apiRequest("/ajax/leads.aspx", "GetSmsTemplates", params, function (result) {
+                if (result.Status) {
+                    api.setViewCache("SmsTemplates", result.Data.smsTemplates);
+                    callback(result.Data.smsTemplates);
+                }
+
+            });
+        }
+       
+    }
     //---------------------------FORMS/Projects----------------------------------------
     api.pushCustomFormSubmission = function (formData, callback) {
         var params = $.extend({}, formData);
@@ -726,10 +752,14 @@ define(['config'], function (config) {
 
 
     //---------------------------PACKAGE-----------------------------------------------
-    api.requestMarketPackage = function (formData, callback) {
+    api.requestMarketingPackage = function (formData, callback) {
         var params = $.extend({}, formData);
-        apiRequest("/ajax/listings.aspx", "RequestMarketPackage", params, callback);
+        apiRequest("/ajax/listings.aspx", "RequestMarketingPackage", params, callback);
     };
+    api.getListingMarketingRequest = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/listings.aspx", "GetListingMarketingRequest", params, callback);
+    }
     //---------------------------END PACKAGE-------------------------------------------
     //------------------------------LISTINGS details showings and instructions-------------------
     api.getListingNotes = function (formData, callback) {

@@ -573,6 +573,14 @@ namespace Gabriels.CRM.LeadManagement
 
             return FormController.GetFormConfiguration(IdFormType, this.IdAccount, this.IdAccountGroup, UserType == UserType.Agent ? IdUser : null);
         }*/
+        public List<SmsTemplate> GetSmsTemplates() {
+            //add later procedure call pass idaccount... 
+            return new List<SmsTemplate>();
+        }
+        public MarketingRequest GetListingMarketingRequest(string IdListing)
+        {
+            return ListingController.GetListingMarketingRequest(IdListing);
+        }
         public List<FormConfig> GetFormConfigurations() {
             return FormController.GetFormConfigurations(this.IdAccount, this.IdAccountGroup);
         }
@@ -794,9 +802,7 @@ namespace Gabriels.CRM.LeadManagement
             List<OfficeInfo> offices = new List<OfficeInfo>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdAgent", this.UserType==UserType.Broker ? null : this.IdUser),
-                                                new SqlParameter("@IdAccountGroup", this.IdAccountGroup),
-                                                new SqlParameter("@IdAccount", this.IdAccount)
+                                                new SqlParameter("@IdWebsite", this.Website.IdWebsite)
                                             };
             try
             {
@@ -810,7 +816,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM GetOffices  {0} Error ", IdAccount), ex));
+                    new CRMException(String.Format("CRM GetOffices  {0} Error ", this.Website.IdWebsite), ex));
 
             }
             
@@ -878,7 +884,13 @@ namespace Gabriels.CRM.LeadManagement
             return agents;
 
         }
+        public bool PushLeadSMSMessage(int IdLead, string Body, string ToPhoneNumber)
+        {
+            //should we check the office and insert IdAgents coma- separated ? or should we add logic in utility?
+            bool status = MessageCenterController.PushLeadSMSMessageQueue(this.IdAccountGroup, this.IdAccount, ToPhoneNumber, Body, IdLead, this.IdAppUser);
+            return status;
 
+        }
         public bool PushMessage(string IdAgents, string Body, int MessageVia)
         {
             //should we check the office and insert IdAgents coma- separated ? or should we add logic in utility?
@@ -3276,12 +3288,27 @@ namespace Gabriels.CRM.LeadManagement
                                 Status = status,
                                 Message = (status) ? "Success" : "Error"
                             };
-                        
-                        #endregion  
 
-                        #region AddShowing
+                    #endregion
+                    #region RequestMarketPackage
+                    case PageAction.RequestMarketingPackage:                       
 
-                        case PageAction.AddShowing:
+                        status = ListingController.CreateListingMarketingRequest(Parameters.GetString("IdListing"),                                                                                     
+                                                                                     Parameters.GetString("MarketingRequestData"),
+                                                                                     this.IdAppUser,
+                                                                                     Parameters.GetInt("Designer"),
+                                                                                     Parameters.GetString("Comments"));
+                        return new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = (status) ? "Success" : "Error"
+                        };
+
+                    #endregion
+
+                    #region AddShowing
+
+                    case PageAction.AddShowing:
                         int idContact = Parameters.GetInt("agentName");
                         if (idContact == -1)
                         {

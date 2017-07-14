@@ -40,7 +40,14 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
-                
+
+                case PageAction.PushLeadSMSMessage:
+                    {
+                        bool status = curLoginUser.PushLeadSMSMessage(ActionParameters.GetInt("IdLead"), ActionParameters.GetString("SmsMessageBody"), ActionParameters.GetString("ToPhoneNumber"));
+                        actionResult = new ProcessActionResult { Status = status, Message = status?"":"Error sending SML" };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
                 case PageAction.PushMessage:
                     {
                         bool status = curLoginUser.PushMessage(ActionParameters.GetString("IdAgents"), ActionParameters.GetString("Body"), ActionParameters.GetInt("MessageVia"));

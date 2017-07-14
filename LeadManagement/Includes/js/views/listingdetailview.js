@@ -205,49 +205,56 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
         },
         showRequestPackage: function () {
 
-            //api.getListingPackage()...
-
-            var clearSel = function clearSelection() {
-                if (document.selection && document.selection.empty) {
-                    document.selection.empty();
-                } else if (window.getSelection) {
-                    var sel = window.getSelection();
-                    sel.removeAllRanges();
+            api.getListingMarketingRequest({ "IdListing": api.getViewCache("idListing") }, function (response) {
+                var marketingRequest = {};
+                var marketingRequestData = {};
+                var packageExists = false;
+                if (response.Status) {
+                    packageExists = true;
+                    marketingRequest = response.Data.marketingRequest;
+                    try {
+                        marketingRequestData = JSON.parse(marketingRequest.MarketingRequestData);
+                    }
+                    catch (ex) {
+                        console.log(ex);
+                    }
                 }
-            };
+                //later we can show request or update existing package ?...
+
+            
+            
             api.getProjectUsers(function (data) {
-                console.log(data);
-                var agentgroup = data.filter(function (ele) {
-                    return ele.RecordType == 2;
-                }).sort(function (a, b) {
-                    return (a.FirstName <= b.FirstName) ? -1 : 1;
-                });
+                console.log(data);                
                 var admingroup = data.filter(function (ele) {
                     return ele.RecordType > 2;
                 }).sort(function (a, b) {
                     return (a.FirstName <= b.FirstName) ? -1 : 1;
                 });
 
-                var modal = UIManager.loadModal('modal-package', { assignee: { agents: agentgroup, admins: admingroup } }, {}, function (formData, modalComplete) {
+                var modal = UIManager.loadModal('modal-package', { assignee: { admins: admingroup }, packageExists: packageExists }, marketingRequest, function (formData, modalComplete) {
                     console.log(modal.find(".package.active").data("addons"));
                     console.log(formData);
-                    api.requestMarketPackage(formData, function (response) {
+                    var addons = modal.find(".icheck");
+                    var temp = [];
+                    for (var i = 0; i < addons.length; i++) {
+                        if ($(addons[i]).prop('checked'))
+                            temp.push(addons[i].id);
+                    }
+                    var requestdata = { "addons": temp, "package": api.getViewCache("package") };
+                   
+                    var params = $.extend({}, formData, { MarketingRequestData: JSON.stringify(requestdata), IdListing: api.getViewCache("idListing") });
+
+                    console.log(params);
+                    api.requestMarketingPackage(params, function (response) {
 
                         //should we reload the page without the action?
-
                         modalComplete(response);
                     });
 
                 }, true);
-                modal.on('ifChecked', '.icheck', function (e) {
-                    console.log("checked");
-                });
-                modal.on('ifUnchecked', '.icheck', function (e) {
-                    console.log("unchecked");
-                });
-                
-                modal.on("dblclick", ".package", function (e) {
-                    clearSel();
+
+                var selectPackageHandler = function (e) {
+                    
                     modal.find(".package").removeClass("active");
                     modal.find(".addons").removeClass("active");
                     modal.find(".icheck").iCheck('uncheck');
@@ -255,13 +262,40 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                     $(this).addClass("active");
                     var addons = ".js-" + $(this).data("addons");
                     modal.find(addons).addClass("active");
-                    modal.find("[name='Package']").val($(this).data("addons"))
+                    api.setViewCache("package", $(this).data("addons"));
+                };
+
+                modal.on('ifChecked', '.icheck', function (e) {
+                    
                 });
-                modal.find(".package:first").trigger("dblclick");
+                modal.on('ifUnchecked', '.icheck', function (e) {
+                    
+                });
+
+                if (packageExists) {
+                    modal.one("click", ".package", selectPackageHandler);
+                } else {
+                    modal.on("click", ".package", selectPackageHandler);
+                }
                 
+
+                var packageSelector = ".package:first";
+                if (marketingRequestData["package"]) {
+                    packageSelector = ".package[data-addons=" + marketingRequestData["package"] + "]"
+                }
+                modal.find(packageSelector).trigger("click");
+
+                if (marketingRequestData["addons"]) {
+                    for (var i = 0; i < marketingRequestData["addons"].length; i++) {
+                        modal.find('.icheck[id=' + marketingRequestData["addons"][i] + ']').prop('checked', true);
+                    }
+                    modal.find('.icheck').iCheck('update');
+                }               
+
                 modal.modal("show");
 
             });
+          });
             
         },
         renderListingDetail: function () {

@@ -39,6 +39,7 @@
 		'enableRSVP':false,
         'enableProjectManager':false,
         'enableOpenHouse':false,
+        'enableSendSMSToLead':false,
 		'templates':{}
 	};
     config = $.extend({ }, config, {{{options}}});

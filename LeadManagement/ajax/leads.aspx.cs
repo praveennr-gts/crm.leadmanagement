@@ -50,6 +50,7 @@ namespace LeadManagement.Includes.ajax
                     }
                     
                 #endregion
+
                 #region ViewAll, ToCSV
                 case PageAction.LeadLookup:
                     {
@@ -492,8 +493,16 @@ namespace LeadManagement.Includes.ajax
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 }
-                
 
+
+                #endregion
+                #region GetSmsTemplates
+                case PageAction.GetSmsTemplates:
+                    {
+                        //
+                        List<SmsTemplate> smsTemplates = curLoginUser.GetSmsTemplates();
+                        break;
+                    }
                 #endregion
                 #region ViewAllPortfolioUsers
                 case PageAction.ViewAllPortfolioUsers:
@@ -670,6 +679,7 @@ namespace LeadManagement.Includes.ajax
                     returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(Action, ActionParameters));
                     break;
                 #endregion
+
         
             }
 

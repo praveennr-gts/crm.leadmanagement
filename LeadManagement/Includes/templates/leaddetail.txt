@@ -163,7 +163,14 @@
                     <span class="triangle-button blue btn_xcelerate-connect"><i class="icon-thumbs-up"></i></span>
                 </div>
                 {{/enableXcelerateConnect}}
-                
+                {{#enableSendSMSToLead}}
+                <div class="col-sm-2 action-nav-button ">
+                    <a href="javascript:void(0);" id="btn_SMS">
+                        <span>Send SMS</span>
+                    </a>
+                    <span class="triangle-button green"><i class="icon-mobile-phone"></i></span>
+                </div>
+                {{/enableSendSMSToLead}}
                 <div class="col-sm-2 action-nav-button">
                         <div class="dropdown-toggle" data-toggle="dropdown">
                             <a href="javascript:void(0);">

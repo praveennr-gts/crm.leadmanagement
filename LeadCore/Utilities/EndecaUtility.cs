@@ -309,7 +309,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
                         }
                     }
 
-                    DataSet officelist = DbHelperSQL.RunProcedure("usp_CRM_GetAccounts", new SqlParameter[]
+                    DataSet officelist = DbHelperSQL.RunProcedure("usp_CRM_GetClientOffice", new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdWebsite", IdWebsite)
                                             }, "offices");

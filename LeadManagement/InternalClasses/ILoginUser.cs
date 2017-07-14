@@ -60,11 +60,13 @@ namespace Gabriels.CRM.LeadManagement
         bool Exists();
         Configuration Configuration { get; }
         bool GoogleSyncEnabled { get; set; }
+
+        bool PushLeadSMSMessage(int IdLead, string Body, string ToPhoneNumber);
         List<AgentInfo> GetTeamAgentsByTeamId(int IdTeam);
         QueueDripEmailPending GetQueueDripEmailPending(int id);
-
+        MarketingRequest GetListingMarketingRequest(string IdListing);
         Dictionary<string, object> RenderContext { get; }
-        
+        List<SmsTemplate> GetSmsTemplates();
         List<OfficeInfo> Offices { get; }
         //we can return BrokerOffices for Agent login - 
 

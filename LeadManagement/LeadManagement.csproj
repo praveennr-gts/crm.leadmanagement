@@ -1082,6 +1082,7 @@
     <Content Include="Includes\templates\modals\modal-remove-tag.txt" />
     <Content Include="Includes\templates\modals\modal-request-update.txt" />
     <Content Include="Includes\templates\modals\modal-route-lead.txt" />
+    <Content Include="Includes\templates\modals\modal-sms.txt" />
     <Content Include="Includes\templates\modals\modal-submission.txt" />
     <Content Include="Includes\templates\modals\modal-tag-contacts.txt" />
     <Content Include="Includes\templates\modals\modal-template-lead.txt" />
@@ -1497,9 +1498,11 @@
     <Compile Include="InternalClasses\AEProject.cs" />
     <Compile Include="InternalClasses\FormController.cs" />
     <Compile Include="InternalClasses\JsonWebToken.cs" />
+    <Compile Include="InternalClasses\MarketingRequest.cs" />
     <Compile Include="InternalClasses\ProjectTask.cs" />
     <Compile Include="InternalClasses\ProjectTaskController.cs" />
     <Compile Include="InternalClasses\SamlRequestHandler.cs" />
+    <Compile Include="InternalClasses\SmsTemplate.cs" />
     <Compile Include="InternalClasses\TestimonialController.cs" />
     <Compile Include="Impersonate.aspx.cs">
       <DependentUpon>Impersonate.aspx</DependentUpon>

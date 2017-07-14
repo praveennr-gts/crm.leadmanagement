@@ -38,7 +38,8 @@
         'enableProjectManager': false,
         'enableAgentContactGroup': false,
         'enableOpenHouse': false,
-        'enableCustomFormManager':false,
+        'enableCustomFormManager': false,
+        'enableSendSMSToLead':false,
         'templates' : []
     };
     return config;

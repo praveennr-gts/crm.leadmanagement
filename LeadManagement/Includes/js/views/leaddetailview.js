@@ -125,6 +125,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
 
 
             events: {
+                "click #toolBar #btn_SMS":"sendSMSToLead",
                 "click #toolBar #btn_edit": "editLeadContact",
                 "click #toolBar .activity": "processActivity",
                 "click .navLink": "onNavLink",
@@ -150,6 +151,33 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                 "click #btn_routeLead": "routeLead",
                 "click #btn_requestLeadUpdate": "requestLeadUpdate",
                 "change #js-filter-activity": "filterActivityType"
+            },
+            sendSMSToLead: function () {
+                api.getSmsTemplates({}, function (templates) {
+
+                    //what should we do if there is no phone on the lead?
+                    //what should we do if the phone is of a bad format?
+                    
+                    var modal = UIManager.loadModal("modal-sms", { smstemplates: templates }, {}, function (formData, modalComplete) {
+
+                        var params = $.extend({}, formData, { IdLead: api.getViewCache("idLead"), ToPhoneNumber: api.getViewCache("leadContext").Phone });                       
+                        api.sendSMSToLead(params, function (response) {
+                            modalComplete(response);
+                        });
+                    });
+
+                    modal.modal("show");
+                    if (!modal.loaded) {
+                        modal.on("change", "#SmsTemplate", function (e) {
+                            var selvalue = $(this).val();
+                            var temp = templates.filter(function (t) {
+                                return t.IdSmsTemplate == selvalue;
+                            });
+                            modal.find("#SmsMessageBody").val(temp[0].SmsTemplateBody);
+                        });
+                    }
+                });
+                
             },
             requestLeadUpdate: function () {
                 var modal = UIManager.loadModal("modal-request-update", {}, { "Comments": "" }, function (formData, modalComplete) {

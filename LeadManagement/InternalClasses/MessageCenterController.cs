@@ -11,6 +11,41 @@ namespace Gabriels.CRM.LeadManagement
     public static class MessageCenterController
     {
         #region Push Messages 
+      
+        public static bool PushLeadSMSMessageQueue(int IdAccountGroup,
+                                        int IdAccount, 
+                                        string ToPhoneNumber, 
+                                        string Body, 
+                                        int IdLead, 
+                                        int IdAppUser)
+        {
+            string parametersValues = "";
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                                new SqlParameter("@IdAccount", IdAccount ),
+                                                new SqlParameter("@ToPhoneNumber", ToPhoneNumber ),
+                                                new SqlParameter("@Body", Body),
+                                                new SqlParameter("@IdLead", IdLead),
+                                                new SqlParameter("@IdAppUser", IdAppUser)
+
+                                            };
+            try
+            {
+                parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}' ", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+           
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_Utility_PushSMSQueue", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                   new CRMException(String.Format("CRM PushLeadSMSMessageQueue [{0}] Error ", parametersValues), ex));
+            }
+            return false;
+
+        }
         public static bool PushMessageQueue(string AuthenticationToken,
                                         string IdAgents,
                                         string Body,

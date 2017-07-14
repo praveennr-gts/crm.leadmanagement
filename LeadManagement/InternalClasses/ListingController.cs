@@ -1681,6 +1681,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
+
         public static List<ListingNote> GetListingNotes (string IdListing)
         {
             List<ListingNote> result = new List<ListingNote>();
@@ -1728,6 +1729,61 @@ namespace Gabriels.CRM.LeadManagement
                     new CRMException(String.Format("ListingController AddListingNote {0}", IdListing), ex));
             }
             return false;
+        }
+
+        public static MarketingRequest GetListingMarketingRequest(string IdListing)
+        {
+            List<ListingNote> result = new List<ListingNote>();
+            try
+            {
+                SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdListing", IdListing )
+                                            };
+
+                DataSet marketingrequest = DbHelperSQL.RunProcedure("usp_Listing_GetListingMarketingRequest", parameters, "listingmarketingrequest");
+
+                if (marketingrequest != null && marketingrequest.Tables.Count > 0 && marketingrequest.Tables[0].Rows.Count > 0)
+                {
+                    return new MarketingRequest(marketingrequest.Tables[0].Rows[0]);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("ListingController GetListingMarketRequest {0}", IdListing), ex));
+                return null;
+            }
+            return null;
+        }
+        public static bool CreateListingMarketingRequest(string IdListing, string MarketingRequestData, int CreatedBy, int PreferredDesigner, string Comments)
+        {
+            string parametersValues = "";
+            try
+            {
+                SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdListing", IdListing ),
+                                                new SqlParameter("@MarketingRequestData", MarketingRequestData),
+                                                new SqlParameter("@CreatedBy", CreatedBy ),
+                                                new SqlParameter("@PreferredDesigner", PreferredDesigner ),
+                                                new SqlParameter("@Comments", Comments  )
+                                            };
+                parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : null)).ToArray());
+
+                int RowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_Listing_CreateListingMarketingRequest", parameters, out RowsAffected);
+                return (RowsAffected > 0);
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("ListingController usp_Listing_CreateListingMarketingRequest {0}", parametersValues), ex));
+            }
+            return false;
+            
         }
     }
 
