@@ -22,7 +22,7 @@
                     }
                     return {
                         icon: "https://atlantafinehomes2.yapmo.com/" + item["loop_icon"],
-                        avatar:"https://atlantafinehomes2.yapmo.com/" + item["user_avatar_src"],
+                        avatar:item["user_avatar_src"]? "https://atlantafinehomes2.yapmo.com/" + item["user_avatar_src"]:"",
                         author: item["display_user_name"],
                         profilelink:"https://atlantafinehomes2.yapmo.com/members/"+item["user_id"]+"/profiles",
                         description: description,
