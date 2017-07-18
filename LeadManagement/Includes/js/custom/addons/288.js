@@ -410,7 +410,53 @@
             "neighborhood": ""
         });
     };
+    var masterview = {};
+
+    masterview.formatNavbar = function () {
+        
+        var idwebsite = api.getIdWebsite();
+        //bay sir - 395
+        var links = [];
+        if (idwebsite == 398) {
+
+            //silicon valley overrides
+            links.push({ href: "https://solo.realogyfg.com/SSO/SIR/Account/LogOn/Access", target: "_blank", text: "Access/DASH" });
+            links.push({ href: "http://pro.mlslistings.com/Account/Login.aspx", target: "_blank", text: "MLS Listings" });
+            links.push({ href: "https://pr.transactiondesk.com/", target: "_blank", text: "SVAR - PRDS Forms" });
+            links.push({ href: "https://www.zipformplus.com/", target: "_blank", text: "CAR - Zipforms" });
+            links.push({ href: "https://www.docusign.com/", target: "_blank", text: "Docusign" });
+            links.push({ href: "http://www.trpoint.com/App2/Login.aspx", target: "_blank", text: "Transaction Point" });
+
+            links.push({ href: "https://docs.google.com/forms/d/e/1FAIpQLScBQ0VxfAUN6rXvdUOyrUP4D0K_Fcu5uEhNO4oKKy0yQDpzrw/viewform", target: "_blank", text: "Commission Demand Generator" });
+            links.push({ href: "https://www.realscout.com/agents/sign_in", target: "_blank", text: "RealScout", style: "background:linear-gradient(to left,#134366 0, #134366 10%, white 10%, white 80%, #134366 10%,#134366 )no-repeat;background-size:100% 1px ;" });
+
+            links.push({ href: "http://www.sfgate.com/openhomes/", target: "_blank", text: " Open House-SF Chron" });
+            links.push({ href: "https://login.microsoftonline.com/", target: "_blank", text: "Office 365 Webmail", style: "background:linear-gradient(to left,#134366 0, #134366 10%, white 10%, white 80%, #134366 10%, #134366 )no-repeat; background-size:100% 1px ;" });
+            links.push({ href: "/SSO?ConsumerServiceUrl=http://resources.ggsir.com/&RelayState=Dashboard&Issuer=http://resources.ggsir.com/wp-content/plugins/miniorange-saml-20-single-sign-on/", target: "_blank", text: "GGSIR Resources", style: "background:linear-gradient(to left,#134366 0, #134366 10%, white 10%, white 80%, #134366 10%,#134366 )no-repeat;background-size:100% 1px ;" });
+
+
+        } else {
+
+            links.push({ href: "https://solo.realogyfg.com/SSO/SIR/Account/LogOn/Access", target: "_blank", text: "Access/DASH" });
+            links.push({ href: "http://norcalmls.rapmls.com/", target: "_blank", text: "BARIES MLS" });
+            links.push({ href: "https://www.zipformplus.com/", target: "_blank", text: "CAR - Zipforms" });
+            links.push({ href: "https://www.docusign.com/", target: "_blank", text: "Docusign" });
+            links.push({ href: "https://www.dotloop.com/", target: "_blank", text: "Dotloop" });
+            links.push({ href: "https://www.realscout.com/agents/sign_in", target: "_blank", text: "RealScout" });
+            links.push({ href: "http://www.marinij.com/open-homes", target: "_blank", text: "Open House-Marin IJ", style: "background:linear-gradient(to left,#134366 0, #134366 10%, white 10%, white 80%, #134366 10%,#134366 )no-repeat;background-size:100% 1px ;" });
+            links.push({ href: "http://www.sfgate.com/openhomes/", target: "_blank", text: " Open House-SF Chron" });
+            links.push({ href: "https://login.microsoftonline.com/", target: "_blank", text: "Office 365 Webmail", style: "background:linear-gradient(to left,#134366 0, #134366 10%, white 10%, white 80%, #134366 10%, #134366 )no-repeat; background-size:100% 1px ;" });
+            links.push({ href: "/SSO?ConsumerServiceUrl=http://resources.ggsir.com/&RelayState=Dashboard&Issuer=http://resources.ggsir.com/wp-content/plugins/miniorange-saml-20-single-sign-on/", target: "_blank", text: "GGSIR Resources", style: "background:linear-gradient(to left,#134366 0, #134366 10%, white 10%, white 80%, #134366 10%,#134366 )no-repeat;background-size:100% 1px ;" });
+
+        }  
+        var linksHtml = UIManager.getTemplate({ path: "misc/", template: "customNavBar", data: { links: links } });
+        //console.log("formatNavbar.." + linksHtml);
+        $("#Links").html(linksHtml);        
+
+    };
+
     return {
+        masterview: masterview,
         offlinelistingmanagerview: offlinelistingmanagerview,
         listingdetailview: listingdetailview,
         listingmanagerview: listingmanagerview,
@@ -422,6 +468,6 @@
         calendarmanagerview: calendarmanagerview,
         pocketlistingmanagerview: pocketlistingmanagerview,
         documentmanagerview: documentmanagerview,
-        thememanagerview: thememanagerview
+        thememanagerview: thememanagerview       
     };
 });

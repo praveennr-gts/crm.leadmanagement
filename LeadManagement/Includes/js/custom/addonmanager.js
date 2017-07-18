@@ -1,13 +1,19 @@
 define(["config", "api", "uimanager"], function (config, api, UIManager) {
     var AddonManager = {},
-
+        //561 - GGSIR global?
         shared = { 
-            398: 288, 
-            561: 288, 
-            395: 288 
+            398: 288, //silicon valley
+            561: 288, //marin - 288
+            395: 288 //bay sir
         },
-
+       
         defaultAddon = {
+            masterview: {
+                formatNavbar: function () {
+                    console.log("formatNavbar in addonmanager.js");
+                    return;
+                }
+            },
             documentmanagerview: {
                 getManagerFolder: function () {
                     return null;
@@ -441,27 +447,32 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                     return createdBy == api.getIdAppUser() || (api.getUserType() == "Broker" && api.getPermissionGroup() == 1000);
                 }
             }
+
         };
 
     AddonManager.getAddon = function (view, options, callback) {
+        
         var addon = defaultAddon[view];
-
-        if (options.isMobile) {
-            callback(addon);
-        } else {
-            var viewName = view.substr(0, view.indexOf("view"));
-            var idWebsite = options.UserDetail.IdWebsite;
-            var id = shared[idWebsite] || idWebsite;
-            if (id) {
-                require(["custom/addons/" + id], function (custom) {
-                    $.extend(addon, custom[view]);                   
-                    callback(addon);
-                }, function (err) {
-                    console.log(err);
-                    callback(addon);
-                });
-            }
-        }
+            if (options.isMobile) {
+                callback(addon);
+            } else {
+                var viewName = view.substr(0, view.indexOf("view"));
+                var idWebsite = options.UserDetail.IdWebsite;
+                var id = shared[idWebsite] || idWebsite;
+                if (id) {
+                    console.log(id);
+                    require(["custom/addons/" + id], function (custom) {                       
+                        $.extend(addon, custom[view]);
+                        callback(addon);                        
+                    }, function (err) {
+                        console.log(err);                    
+                        callback(addon);
+                    });
+                }
+            }        
+        
+        
+        
     };
 
     return AddonManager;

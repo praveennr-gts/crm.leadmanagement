@@ -1047,6 +1047,7 @@
     <Content Include="Includes\templates\misc\listingevents.txt" />
     <Content Include="Includes\templates\misc\listingsupport.txt" />
     <Content Include="Includes\templates\misc\messagequeueitem.txt" />
+    <Content Include="Includes\templates\misc\customNavBar.txt" />
     <Content Include="Includes\templates\misc\notes.txt" />
     <Content Include="Includes\templates\misc\printimpressions.txt" />
     <Content Include="Includes\templates\misc\printshowings.txt" />
