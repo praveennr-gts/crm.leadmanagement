@@ -21,12 +21,25 @@ var template = {
             {name: 'MercuryDisplayItalic', file: 'MercuryDisplayItalic.ttf'}],
   "menu": {
       "cover":false,
+      "header":{
+        "active":true,
+        "availableOnPage": 1,
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"Just Listed"},
+            {"id":1, "active":false, "name":"Just Sold"},
+            {"id":2, "active":false, "name":"Under Contract"}
+          ]
+        }
+      },
       "text":false,
       "agent": false
   },
   "config": { //each section is inserted inside the base html at a specific position, in this case 'content'
-    "pageoneimage" :   'content1',
-    "pagetwoimage" :   'content2'
+    "header"        : 'content1',
+    "pageoneimage"  : 'content2',
+    "pageonelogo"   : 'content3',
+    "pagetwoimage"  : 'content4'
   },
   //-------------render--------------
   render : function (me) {
@@ -103,16 +116,83 @@ var template = {
       'mandatory': false
     },{
       'id': 9,
-      'text': "UNDER CONTRACT IN THREE Days!",
+      'text': "JUST LISTED IN THREE Days!",
       'type': "single-row",
+      'mandatory': false
+    },  {
+      'id': 10,
+      'text': me.listingData.AddrCity +','+' '+ me.listingData.AddrState +' '+me.listingData.AddrZip,
+      'type': "single-row",
+      'mandatory': false
+    }, {
+      'id': 11,
+      'text': me.listingData.Address +' '+ me.listingData.AddrCity +','+' '+ me.listingData.AddrState +' '+me.listingData.AddrZip,
+      'type': "single-row",
+      'mandatory': false
+    }, {
+      'id': 12,
+      'text': "Just<br/>Listed",
+      'type': "single-row",
+      "lineheight":105,
+      "left":75,
+      "indent":40,
+      'mandatory': false
+    },
+    {
+      'id': 13,
+      'text': "Just<br/>Sold",
+      'type': "single-row",
+      "lineheight":105,
+      "left":75,
+      "indent":40,
+      'mandatory': false
+    },
+    {
+      'id': 14,
+      "text" : "Under<br/>Contract",
+      "lineheight":105,
+      "left":50,
+      "indent":50,
       'mandatory': false
     }];
     //load each section
+    me.template.changeHeaderLayout("0", me, true);
     me.template.pageOneImage(me); 
+    me.template.pageOneLogo(me); 
     me.template.pageTwoImage(me); 
   },
   //-------------sections--------------
-
+  changeHeaderLayout : function(layout, me, add){
+    var section = (add == true) ? true : me.modal.find(".js-header:visible");
+        p = me.currentTemplateParams;
+    
+    switch (layout) {
+      case "0":
+        var options = {
+            "text12" : me.textEditorCollection[12]  
+        };
+        me.textEditorCollection[9].text = "Just Listed in three days!";
+        $(".js-text-filtered[data-id='9']").text("Just Listed in three days!");
+        me.renderSection(section, "#headerlayout1", options, "header");
+        break;
+      case "1":  
+        var options = {
+            "text12" : me.textEditorCollection[13]  
+        };
+        me.textEditorCollection[9].text = "Just Sold in three days!";
+        $(".js-text-filtered[data-id='9']").text("Just Sold in three days!");
+        me.renderSection(section, "#headerlayout1", options, "header"); 
+      break;
+      case "2":  
+        var options = {
+            "text12" : me.textEditorCollection[14]  
+        };
+        me.textEditorCollection[9].text = "Under Contract in three days!";
+        $(".js-text-filtered[data-id='9']").text("Under Contract in three days!");
+        me.renderSection(section, "#headerlayout1", options, "header");  
+      break;
+      }
+  },
   pageOneImage : function(me){
     var options = {
       "logo": me.currentTemplateParams.LogoURLdark,
@@ -121,11 +201,18 @@ var template = {
       "price": me.textEditorCollection[5],
       "AddrCity": me.textEditorCollection[6],
       "AddrState": me.textEditorCollection[7],
-      "AddrZip": me.textEditorCollection[8]
+      "AddrZip": me.textEditorCollection[8],
+      "text10" : me.textEditorCollection[10]
     };
+
     me.renderSection(true, null, options, "pageoneimage");
   },
-
+  pageOneLogo : function(me){
+    var options = {
+      "logo": me.currentTemplateParams.LogoURLlight
+    };
+    me.renderSection(true, null, options, "pageonelogo");
+  },
   pageTwoImage : function(me){
     var agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData;
     var p = me.currentTemplateParams;
@@ -139,14 +226,16 @@ var template = {
       "desc": me.textEditorCollection[3],
       "customTxt": me.textEditorCollection[9],
       "bedbath": me.textEditorCollection[2],
+      "text11" : me.textEditorCollection[11],
       "agent": me.template.agentOptions(me, A1, A2, me.currentTemplateParams.LogoURL)
     };
+
     me.renderSection(true, null, options, "pagetwoimage");
   },
 
   agentOptions: function(me, agent,listingdata, image, imageWidth, imageHeight, id, containerWidth){
-      var imageWidth = 300,
-        imageHeight = 375;
+      var imageWidth = 50,
+        imageHeight = 52;
        
 
     modifier = function(agent){
@@ -166,7 +255,7 @@ var template = {
         'email': agent.AgentEmail,
         'AgentAddressHTML': agent.AgentAddressHTML, 
         'url': agent.AgentUrl, 
-        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || image == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true),
+        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || image == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, false),
         'width': containerWidth,
         'imageHeight': imageHeight,
         'imageWidth': imageWidth

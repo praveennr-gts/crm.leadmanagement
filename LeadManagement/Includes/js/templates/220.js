@@ -10,6 +10,7 @@ var template = {
   "hasLayoutsInComponentsFolder": true,
   "supportForAgentCustomization": false,
   "wordsnumber": 200,
+  "compatibleWithPM2": true, 
   "menu": {
       "header":{
         "active":true,
@@ -34,11 +35,11 @@ var template = {
               "options": [{
                   "id": 0,
                   "active": true,
-                  "name": "2 agents"
+                  "name": "two agents"
               }, {
                   "id": 1,
                   "active": false,
-                  "name": "1 agent"
+                  "name": "one agent"
               }]
           },
           "content": {
@@ -68,10 +69,10 @@ var template = {
       "theme": false,
       "page": false
   },
-  changeHeaderLayout: function(layout, documentType) {
+  changeHeaderLayout: function(layout, documentType, selector) {
       var title = $(".js-header-title:visible"),
         logo = $(".js-header-logonew:visible");
-        var main = generateBrochure.iframe;
+        var main = selector;
 
     switch (layout) {
         case "0":
@@ -88,12 +89,12 @@ var template = {
             break;
       }
   },
-  addData: function(generateBrochure, data) {
+  addData: function(generateBrochure, data, selector) {
       var me = generateBrochure;
 
       var listingData = me.listingData;
       var agentData = (data != undefined) ? data : me.agentData;
-      var main = generateBrochure.iframe;
+      var main = selector;
       var el = undefined;
 
       //add logo
@@ -167,14 +168,14 @@ var template = {
           main.find($(".js-property-description")).html('<div>' + me.limitWords(data, me.template.wordsnumber) + '</div>');
       };
 
-      me.template.addAgentData(me, 0);
+      me.template.addAgentData(me, 0, selector);
   },
-  addAgentData: function(me) {
+  addAgentData: function(me, undefined, selector) {
       me.agentScheme = [0,0,0]; //as default we suppose we do not have any information available for any option
 
       var AD = me.newAgentData[0],
-          A1 = (me.newAgentData[1] != undefined) ? me.newAgentData[1] : false,
-          A2 = (me.newAgentData[2] != undefined) ? me.newAgentData[2] : false;
+          A1 = (typeof me.newAgentData[1] != "undefined") ? me.newAgentData[1] : false,
+          A2 = (typeof me.newAgentData[2] != "undefined") ? me.newAgentData[2] : false;
 
       //general parameters
       me.currentTemplateParams = {
@@ -183,18 +184,18 @@ var template = {
           'Agent2': A2
       };
 
-      var section = me.iframe.find(".js-agent");
+      var section = selector.find(".js-agent:visible");
       // var options = me.template.agentOptions(me, me.currentTemplateParams.Agent1, false, false); 
       var options = me.template.agentOptions(me, A1, A2, true);
 
       me.renderSection(section, "#agentlayout2", options, "agent");
 
-      me.template.headerImageLayout("0",me.template.documentType,me);
+      me.template.headerImageLayout("0",me.template.documentType, me, selector);
 
-      me.template.changeImageLayout("0",me.template.documentType,me);
+      me.template.changeImageLayout("0",me.template.documentType, me, selector);
   },
-   headerImageLayout : function (layout, documentType, me) {
-    var section = me.iframe.find(".js-headerimage");
+   headerImageLayout : function (layout, documentType, me, selector) {
+    var section = selector.find(".js-headerimage:visible");
 
     me.storeImages();
     me.storeSectionToKeep();
@@ -212,8 +213,8 @@ var template = {
         break;
     }
   },
-  changeImageLayout : function (layout, documentType, me) {
-    var section = me.iframe.find(".js-images");
+  changeImageLayout : function (layout, documentType, me, selector) {
+    var section = selector.find(".js-images:visible");
 
     me.storeImages();
     me.storeSectionToKeep();
@@ -250,8 +251,8 @@ var template = {
         break;
     }
   },
-  changeAgentLayout: function(layout, documentType, me, add, action) { //selectedAgentData comes from the 'modal' used to edit agent data
-      var section = (add == true) ? true : me.iframe.find(".js-agent");
+  changeAgentLayout: function(layout, documentType, me, add, action, selector) { //selectedAgentData comes from the 'modal' used to edit agent data
+      var section = (add == true) ? true : selector.find(".js-agent:visible");
       var p = me.currentTemplateParams,name;
       
       switch (action) {
@@ -346,14 +347,15 @@ var template = {
   },
   //-------------helpers--------------
   updateAgentMenu: function(me) {
-      modifier = function(action, layout, attribute, state) {
-          me.modal.find('.js-activate-suboption[action="' + action + '"][layout="' + layout + '"]').attr(attribute, state)
+      modifier = function(action, layout, attribute, state){ 
+        var selector = (me.template.compatibleWithPM2) ? me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]') : me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]');
+        selector.attr(attribute, state)
       };
       switch (JSON.stringify(me.agentScheme)) {
           case '[0,0,0]':
           case '[0,1,0]':
               modifier('source', 1, 'active', false);
-              me.menuUpdateSettings('agent', 0, 'source');
+              me.updateMenuSettings('agent', 0, 'source');
               break;
           case '[1,0,0]':
               modifier('layout', 0, 'available', true),
@@ -361,12 +363,12 @@ var template = {
                   modifier('source', 1, 'available', true),
                   modifier('content', 0, 'active', true),
                   modifier('content', 1, 'active', false);
-              me.menuUpdateSettings('agent', 0, 'content');
+              me.updateMenuSettings('agent', 0, 'content');
               break;
           case '[1,0,1]':
               modifier('layout', 0, 'active', false);
               modifier('content', 0, 'available', true),
-              me.menuUpdateSettings('agent', 1, 'layout');
+              me.updateMenuSettings('agent', 1, 'layout');
               break;
           case '[1,1,0]':
               modifier('layout', 0, 'available', true),
@@ -379,8 +381,8 @@ var template = {
                   modifier('layout', 1, 'active', true),
                   modifier('content', 0, 'available', true),
                   modifier('content', 1, 'active', true),
-              me.menuUpdateSettings('agent', 1, 'layout');
-              me.menuUpdateSettings('agent', 1, 'content');
+              me.updateMenuSettings('agent', 1, 'layout');
+              me.updateMenuSettings('agent', 1, 'content');
               break;
       }
   },

@@ -594,53 +594,54 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
                     };
                     
                     //each section can use custom layouts defined in each template
+                    var selector = $(".js-main-table:visible");
                     var documentType = me.StepOne.selectedDocumentType;
                     if (Math.floor(me.template.version) == 2) { 
                         switch (element) {
                             case "cover": 
-                                me.template.changeCoverLayout(layout, me, false);
+                                me.template.changeCoverLayout(layout, me, false, selector);
                             break;
                             case "header": 
-                                me.template.changeHeaderLayout(layout, me, false, action);
+                                me.template.changeHeaderLayout(layout, me, false, action, selector);
                             break;
                             case "image":  
-                                me.template.changeImageLayout(layout, me);
+                                me.template.changeImageLayout(layout, me, false, selector);
                             break;
                             case "text":   
-                                me.template.changeTextLayout(layout, me);
+                                me.template.changeTextLayout(layout, me, false, selector);
                             break;
                             case "agent":  
-                                me.template.changeAgentLayout(layout, me, false, action);
+                                me.template.changeAgentLayout(layout, me, false, action, selector);
                             break;
                             case "footer": 
-                                me.template.changeFooterLayout(layout, me);
+                                me.template.changeFooterLayout(layout, me, false, selector);
                             break;
-                            case "theme":  
-                                me.changeThemeLayout(layout, me);
+                            case "theme":
+                                me.template.changeThemeLayout != undefined ? me.template.changeThemeLayout(layout, me) : me.changeThemeLayout(layout);
                             break;
                             case "page":   
-                                me.removeFloorplan(layout);
+                                me.removeFloorplan(layout, me, false, selector);
                             break;
                         } 
                     } else { //TODO:rdumitrescu remove after all templates are updated to v2.0
                         switch (element) {
                             case "header": 
-                                me.template.changeHeaderLayout != undefined ? me.template.changeHeaderLayout(layout, documentType, me) : me.changeHeaderLayout(layout, documentType);
+                                me.template.changeHeaderLayout != undefined ? me.template.changeHeaderLayout(layout, documentType, me, selector) : me.changeHeaderLayout(layout, documentType, selector);
                             break;
                             case "image": 
-                                me.template.changeImageLayout != undefined ? me.template.changeImageLayout(layout, documentType, me) : me.changeImageLayout(layout, documentType);
+                                me.template.changeImageLayout != undefined ? me.template.changeImageLayout(layout, documentType, me, selector) : me.changeImageLayout(layout, documentType, selector);
                             break;
                             case "text": 
-                                me.template.changeTextLayout != undefined ? me.template.changeTextLayout(layout, documentType, me) : me.changeTextLayout(layout, documentType);
+                                me.template.changeTextLayout != undefined ? me.template.changeTextLayout(layout, documentType, me, selector) : me.changeTextLayout(layout, documentType, selector);
                             break;
                             case "agent": 
-                                me.template.changeAgentLayout != undefined ? me.template.changeAgentLayout(layout, documentType, me, false, action) : me.changeAgentLayout(layout, documentType);
+                                me.template.changeAgentLayout != undefined ? me.template.changeAgentLayout(layout, documentType, me, false, action, selector) : me.changeAgentLayout(layout, documentType, selector);
                             break;
                             case "footer": 
-                                me.template.changeFooterLayout != undefined ? me.template.changeFooterLayout(layout, documentType, me) : me.changeFooterLayout(layout, documentType);
+                                me.template.changeFooterLayout != undefined ? me.template.changeFooterLayout(layout, documentType, me, selector) : me.changeFooterLayout(layout, documentType, selector);
                             break;
                             case "theme": 
-                                me.template.changeThemeLayout != undefined ? me.template.changeThemeLayout(layout, me) : me.changeThemeLayout(layout, me);
+                                me.template.changeThemeLayout != undefined ? me.template.changeThemeLayout(layout, me, selector) : me.changeThemeLayout(layout, me, selector);
                             break;
                             case "page": 
                                 me.removeFloorplan(layout);
@@ -759,7 +760,10 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
                 //if the data needs to be handled in a different way call the addData method from the current template file
                 var data = (me.agentDataCustom != '') ? me.agentDataCustom[0] : me.agentData;
                 //add data for old type of templates
-                if(!me.edit && Math.floor(me.template.version) != 2){ me.template.addData != undefined ? me.template.addData(me, data) : me.addData()};
+                if(!me.edit && Math.floor(me.template.version) != 2){ 
+                    var selector = $(".js-main-table:visible");
+                    me.template.addData != undefined ? me.template.addData(me, data, selector) : me.addData()
+                };
                 //we need to store each editable text and limit it before we start editing 
                 if (Math.floor(me.template.version) == 2 || me.template.version == 1.2) {
                     me.newTextEditor(me.modal.find(".js-main-table:visible .js-new-edit"));
@@ -778,8 +782,8 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
                 me.editAgentEditor();
             };
             me.addEditingAreas();
-            me.documentPagination();
             me.calculateScale();
+            me.documentPagination();
             me.wrap($(".js-main-table:visible")[0], false); //wrap template
             me.bindDropEvents();
 
@@ -883,7 +887,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         //add editing event
         me.modal.find(".js-edit-text").on('click', function (event) {
             var id = $(this).parent().data('id');
-            $(this).attr("type") == "custom" ? me.template.textEditor(event, me) : me.textEditor(event, null, id);
+            $(this).attr("type") == "custom" ? me.template.textEditor(event, me, $(".js-main-table:visible")) : me.textEditor(event, null, id);
         });
 
         //new editing event
@@ -1116,7 +1120,8 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             main.find($(".js-property-description")).html(data);
         };
         if (me.template.addAgentData != undefined && me.agentDataCustom[0] != '') {
-            me.template.addAgentData(me, 0);
+            var selector = $(".js-main-table:visible");
+            me.template.addAgentData(me, 0, selector);
         } else {
             me.addAgentData(agentData);
         };
@@ -1127,6 +1132,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         var me = this, html = "", innerHtml = "";
 
         if (me.template.render != undefined) {
+            var selector = $(".js-main-table:visible");
             me.getLayouts(me.currentTemplateId); //get layouts of the current template
             me.template.render(me);
 
@@ -1138,9 +1144,9 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
     generateBrochure.new_companyLogo = function(data, color, vertical) {
         var me = this;
         //we use png files for flyers if svg files are not available
-        var url = "black" == color && "" != data.TemplateHeaderLogoDark ? data.TemplateHeaderLogoDark : data.TemplateHeaderLogo,
-            url = vertical === true ? url.replace(/logos/g, "logos/vert") : url,
-            svgUrl = (url == null || url == "")? "" : url.substr(0, url.lastIndexOf(".")) + ".svg";
+        var url = ($.type(data) == "string") ? data : ("black" == color && "" != data.TemplateHeaderLogoDark ? data.TemplateHeaderLogoDark : data.TemplateHeaderLogo),
+            url = (vertical === true && url != null && url != "") ? url.replace(/logos/g, "logos/vert") : url,
+            svgUrl = (me.StepOne.currentDocument == 0)  ? ((url == null || url == "")? "" : url.substr(0, url.lastIndexOf(".")) + ".svg") : url;
         $('<img src="' + svgUrl + '"/>').on("load", function() {
             var pngImg = me.modal.find("img[src$='"+url+"']");
             pngImg.attr('src', svgUrl);

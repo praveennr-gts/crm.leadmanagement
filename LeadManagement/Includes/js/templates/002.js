@@ -12,6 +12,7 @@ var template = {
     "page-width": "8.63in", //1124px
     "page-count": 1
   },
+  "compatibleWithPM2": true, 
   "hasLayoutsInComponentsFolder": true,
   "logocolor": 'white',
   "menu": {
@@ -105,12 +106,12 @@ var template = {
   },
   "config": { //each section is inserted inside the base html at a specific position, in this case 'content'
     "header": 'content1',
-    "text": 'content2',
+    "text":   'content2',
     "footer": 'content3',
-    "agent": 'content4'
+    "agent":  'content4'
   },
   //-------------render--------------
-  render: function(me) {
+  render: function(me, selector) {
     //Layout option 'Two Agents' is available only with Source set to 'Listing Agent'
 
     //[layout,content,source] Example: [-1, 0, 1], we do not have any layouts available, content is set to 'Standard A' and 'Current Agent' is selected as source
@@ -147,18 +148,18 @@ var template = {
     };
 
     //load each section
-    me.template.changeHeaderLayout("0", me, true);
-    me.template.changeAgentLayout("0", me, true, 'layout');
-    me.template.changeTextLayout("0", me, true); //agent is added within changeTextLayout
-    me.template.changeFooterLayout("0", me, true);
+    me.template.changeHeaderLayout("0", me, true, selector);
+    me.template.changeAgentLayout("0", me, true, 'layout', selector);
+    me.template.changeTextLayout("0", me, true, selector); //agent is added within changeTextLayout
+    me.template.changeFooterLayout("0", me, true, selector);
 
 
     // keep track of the changes done to the agent menu
     //me.template.updateAgentMenu(me);
 
   },
-  changeHeaderLayout: function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-header"),
+  changeHeaderLayout: function(layout, me, add, selector) {
+    var section = (add == true) ? true : selector.find(".js-header:visible"),
       p = me.currentTemplateParams,
       width = 400,
       height = 100,
@@ -187,8 +188,8 @@ var template = {
         break;
     }
   },
-  changeTextLayout: function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-text");
+  changeTextLayout: function(layout, me, add, selector) {
+    var section = (add == true) ? true : selector.find(".js-text:visible");
     var p = me.currentTemplateParams;
 
     //add property details
@@ -251,8 +252,8 @@ var template = {
         break;
     }
   },
-  changeFooterLayout: function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-footer");
+  changeFooterLayout: function(layout, me, add, selector) {
+    var section = (add == true) ? true : selector.find(".js-footer:visible");
     var p = me.currentTemplateParams;
     var options = {};
     var color = "#FFF";
@@ -296,8 +297,8 @@ var template = {
         break;
     }
   },
-  changeAgentLayout: function(layout, me, add, action) {
-    var section = (add == true) ? true : me.iframe.find(".js-agent");
+  changeAgentLayout: function(layout, me, add, action, selector) {
+    var section = (add == true) ? true : selector.find(".js-agent:visible");
     var p = me.currentTemplateParams;
     var layoutoption = "";
 
@@ -383,14 +384,15 @@ var template = {
   },
   //-------------helpers--------------
   updateAgentMenu: function(me) {
-    modifier = function(action, layout, attribute, state) {
-      me.modal.find('.js-activate-suboption option[action="' + action + '"][layout="' + layout + '"]').attr(attribute, state)
+    modifier = function(action, layout, attribute, state){ 
+      var selector = (me.template.compatibleWithPM2) ? me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]') : me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]');
+      selector.attr(attribute, state)
     };
     switch (JSON.stringify(me.agentScheme)) {
       case '[0,0,0]':
       case '[0,1,0]':
         modifier('source', 1, 'active', false);
-        me.menuUpdateSettings('agent', 0, 'source');
+        me.updateMenuSettings('agent', 0, 'source');
         break;
       case '[1,0,0]':
         modifier('layout', 0, 'available', true),
@@ -398,11 +400,11 @@ var template = {
           modifier('source', 1, 'available', true),
           modifier('content', 0, 'active', true),
           modifier('content', 1, 'active', false);
-        me.menuUpdateSettings('agent', 0, 'content');
+        me.updateMenuSettings('agent', 0, 'content');
         break;
       case '[1,0,1]':
         modifier('layout', 0, 'active', false);
-        me.menuUpdateSettings('agent', 1, 'layout');
+        me.updateMenuSettings('agent', 1, 'layout');
         break;
       case '[1,1,0]':
         modifier('layout', 0, 'available', true),
@@ -416,8 +418,8 @@ var template = {
           modifier('content', 0, 'available', false),
           modifier('content', 0, 'active', false),
           modifier('content', 1, 'active', true);
-        me.menuUpdateSettings('agent', 1, 'layout');
-        me.menuUpdateSettings('content', 1, 'content');
+        me.updateMenuSettings('agent', 1, 'layout');
+        me.updateMenuSettings('content', 1, 'content');
         break;
     }
   },
@@ -441,7 +443,7 @@ var template = {
       'Agent2': modifier(A2)
     }
   },
-  textEditor: function(e, me) {
+  textEditor: function(e, me, selector) {
     var el = $(e.currentTarget),
       content = '',
       listingData = me.listingData;
@@ -449,7 +451,7 @@ var template = {
       y = [],
       i;
 
-    $.each($(".js-property-details tr"), function(index, value) {
+    $.each(selector.find(".js-property-details tr"), function(index, value) {
       x[index] = $(value).find("td:first-child").text();
       y[index] = $(value).find("td:last-child").text();
     });
@@ -481,7 +483,7 @@ var template = {
     };
 
     //generate box content
-    $(".js-preview-area:visible").append(html);
+    me.modal.find(".js-modal-content").append(html);
 
     //make it sortable
     $(".js-editing-textarea").sortable();
@@ -526,7 +528,7 @@ var template = {
 
         content += (x[i] != '' && x[i] != null) ? '<tr><td width="50%" style="text-align:right; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 18px; color: #000;">' + y[i] + '</td><td style="text-align:left; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20px; color: #000; padding-left:2%;word-break: break-word;" width="48%">' + x[i] + ' ' + units + '</td></tr>' : '';
       };
-      $(".js-property-details tbody").empty().html(content);
+      selector.find(".js-property-details tbody").empty().html(content);
     });
 
     $('.js-add-info').on('click', function() {

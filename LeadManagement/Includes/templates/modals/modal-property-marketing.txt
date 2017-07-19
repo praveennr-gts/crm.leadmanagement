@@ -1,0 +1,150 @@
+<div class="modal fade fullscreen template-studio" data-title="{{title}}" page="listingdetail">
+    <div class="modal-dialog">
+        <div class="modal-content js-modal-content" step="{{step}}" creation-method="1">
+            <div class="js-error-overlay error-overlay">
+    			<div class="text">
+    				The selected template was upgraded to a newer version. <br>Please select one of the actions below.
+    			</div>
+    			<div class="buttons">
+    				<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+		            <button type="button" class="btn btn-blue js-preview-print">View Proof</button>
+	        		<button type="button" class="btn btn-primary js-download-pdf">Download PDF<span/></button>
+    			</div>
+    		</div>
+
+			<div class="brochure-dialog__preloader js-preloader">
+        		<i class="icon-spinner icon-spin"></i>
+        	</div>
+
+			<div class="modal-header">
+				<button type="button" class="close nav" data-dismiss="modal" aria-hidden="true"></button>
+				<h6 class="modal-title js-modal-title">{{title}}</h6>
+
+				{{^edit}}<button type="button" class="back nav js-back" aria-hidden="true"></button>{{/edit}}
+			</div>
+
+			<div class="modal-body js-modal-body" overlay="false">
+			    <div class="modal-overlay js-modal-overlay">
+			        <i class="icon-spinner icon-spin"></i>
+			    </div>
+
+			    <!--STEP 1-->
+			    <div class="step step-one js-step-one clearfix" active-tab="1">
+			        <!--LEFT-->
+			        <div class="left-container">
+			            <!--Tabs and Search-->
+			            <div class="search-bar clearfix">
+			                <div class="tabs">
+			                    <!--<a class="js-tab tab" tab-number="1"><i class="icon-print"></i>Agent Print</a>-->
+			                    <a class="js-tab tab" tab-number="1"><i class="icon-print"></i>Property Print</a>
+			                    <a class="js-tab tab" tab-number="2"><i class="icon-envelope-alt"></i>Property Email</a>
+			                </div>
+			                <div class="search-wrapper">
+			                    <input class="js-search search-input" type="text" placeholder="Search Name" name="Search"/>
+			                    <span class="icon-wrapper">
+			                        <i class="icon-search"></i>
+			                    </span>
+			                </div>
+			            </div>
+			            <!--<div class="tab-content thumbnails-wrapper js-tab-container js-agentprint-wrapper" tab-content="1">-->
+			            	<!--agent print templates-->
+			            <!--</div>-->
+			            <div class="tab-content thumbnails-wrapper js-tab-container js-propertyprint-wrapper" tab-content="1">
+			            	<!--property print templates-->
+			            </div>
+			            <div class="tab-content thumbnails-wrapper js-tab-container js-propertyemail-wrapper" tab-content="2">
+			            	<!--property email templates-->
+			            </div>
+			        </div>
+
+			        <!--RIGHT-->
+			        <div class="right-container">
+			            <a class="collapse js-collapse">
+			                <i class="icon-chevron-left"></i>
+			            </a>
+			            <!--preview area-->
+			            <div class="panel aside">
+			                <div class="preview-overflow">
+			                    <header>Preview</header>
+			                    <div class="preview-container">
+			                        <div class="js-placeholder placeholder">
+			                            <span class="message">Please click 'Preview'</span>
+			                        </div>
+			                        <img class="js-image-preview image-preview preview-area"></img>
+			                        <iframe frameborder="0" class="js-html-previev html-preview preview-area" style="height: 100%; width: 100%;"></iframe>
+			                    </div>
+			                </div>
+			            </div>
+			        </div>
+			    </div>
+
+			    <!--STEP 2-->
+			    <div class="step step-two js-step-two clearfix" active-tab="1">
+			        <!--LEFT-->
+			        <div class="left-container">
+			            <!--Tabs-->
+			            <div class="search-bar clearfix">
+			                <div class="tabs">
+			                    <a class="js-tab tab" tab-number="1">Edit</a>
+			                    <a class="js-tab tab" tab-number="2">Preview</a>
+			                </div>
+			            </div>
+			            <div class="tab-content js-tab-container" tab-content="1">
+			                <iframe class="js-edit-iframe" frameborder="0" style="overflow-x:hidden;"></iframe>
+			            </div>
+			            <div class="tab-content preview-big js-tab-container" tab-content="2">
+			                <iframe class="js-preview-big" frameborder="0"></iframe>
+			            </div>
+			          	<div class="pagination js-pagination"></div>
+			        </div>
+
+			        <!--RIGHT-->
+			        <div class="right-container">
+			            <a class="collapse js-collapse">
+			                <i class="icon-chevron-left"></i>
+			            </a>
+			            <!--edit area-->
+			            <div class="panel panel-edit js-panel-edit aside">
+			                <div class="edit-section__main js-edit-placeholder"></div>
+			                <div class="edit-section__footer">
+			                    <a class="cancel js-cancel-edit edit-button">Cancel</a>
+			                    <a class="save js-save-edit edit-button">Save</a>
+			                </div>
+			            </div>
+			            <!--settings and content area-->
+			            <div class="panel panel-settings js-panel-settings aside">
+			            	<div class="panel-content">
+				                <div class="preview-overflow">
+				                    <header>Document Details</header>
+				                    <div class="settings-container">
+				                        <form id="templateDetails" class="fill-up">
+				                            <!--<input name="idcontacts" type="hidden" value="{{idContact}}">-->
+					                        <div class="col-lg-12">
+					                            <div class="form-group">
+					                                <label>Document Name:</label>
+					                                <input type="text" placeholder="Template Name" name="Name" class="validate[required]" data-prompt-position="topLeft" data-errormessage-value-missing="Name is required!" value="John"/>
+					                            </div>
+					                        </div>
+				                            <input type="hidden" name="Subject"/>
+				                        </form>
+				                    </div>
+				                </div>
+				                <div class="js-menu"></div>
+				            </div>
+	                    	<div class="footer-buttons flyer-options">
+	                    		<button type="button" class="btn btn-default js-view-pdf" disabled>View PDF<span/></button>
+								<button type="button" class="btn btn-default js-preview-print">View Proof</button>
+	                    		<button type="button" class="btn btn-primary js-download-pdf">Download PDF<span/></button>
+	                    		<button type="button" class="btn btn-warning js-save-document">{{#edit}}Update Document{{/edit}}{{^edit}}Save Document{{/edit}}<span/></button>
+	                    	</div>
+	                    	<div class="footer-buttons newsletter-options">
+	                    		<button type="button" class="btn btn-primary btn-submit" data-submittype="sendemail">Send Email</button>
+	                    		<button type="button" class="btn btn-warning btn-submit" >{{#edit}}Update Document{{/edit}}{{^edit}}Save Document{{/edit}}<span/></button>
+			                </div>
+			            </div>
+			        </div>
+			    </div>
+			</div>
+		</div>
+    </div>
+</div>

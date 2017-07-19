@@ -60,7 +60,7 @@
 
       <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
         <tr>
-          <td width="50%" height="503" valign="top" style="padding:0 15px 15px 54px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
+          <td width="50%" height="503" valign="top" style="padding:0 15px 0px 54px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
               {{#IMAGE}}
               <tr>
@@ -75,22 +75,22 @@
               </tr>
               {{/IMAGE}}
               <tr class="js-keep-section" data-id="0">
-                <td width="100%" height="55" valign="bottom;" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
+                <td width="100%" height="75" valign="middle" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
                   <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
                     <tr>
                       {{#text0}}
-                      <td valign="bottom" width="70%" style="font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; line-height: 22pt;">
+                      <td valign="middle" width="70%" style="font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
                         <div class="js-text-container text-container">
-                          <div class="js-text-filtered" data-id="{{id}}" style="color: #002B5E; margin: 10px 0 0 0; text-align: left;">
+                          <div class="js-text-filtered" data-id="{{id}}" style="color: #002B5E; text-align: left;">
                             {{{text}}}
                           </div>
                         </div>
                       </td>
                       {{/text0}}
                       {{#text1}}
-                      <td valign="bottom" width="30%" style="font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; line-height: 22pt;">
+                      <td valign="middle" width="30%" style="font-size: 19pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
                         <div class="js-text-container text-container">
-                          <div class="js-text-filtered" data-id="{{id}}" style="color: #002B5E; margin: 10px 0 0 0; text-align: right;">
+                          <div class="js-text-filtered" data-id="{{id}}" style="color: #002B5E; text-align: right;">
                             {{{text}}}
                           </div>
                         </div>
@@ -126,7 +126,7 @@
                 <td width="100%" height="230" valign="bottom">
                   <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%">
                     <tr>
-                      <td valign="bottom" height="100%">
+                      <td valign="bottom" height="100%" style="padding-bottom: 13px;">
                         <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%"> 
                           <tr>
                             {{#agent}}
@@ -174,7 +174,7 @@
             <td valign="top" width="50%">
                 <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
                     <tr>
-                        <td width="100%" valign="top" style="padding:50px 15px 15px 54px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
+                        <td width="100%" valign="top" style="padding:50px 15px 0px 54px; font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;;">
                             <table width="100%" border="0" cellpadding="0" cellspacing="0">
                             {{#IMAGE}}
                                 <tr>
@@ -344,7 +344,7 @@
     <td width="100%" height="230" valign="bottom">
       <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%">
         <tr>
-          <td valign="bottom" height="100%">
+          <td valign="bottom" height="100%" style="padding-bottom: 13px;">
             <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%">  
               <tr>
                 {{#agent}}
@@ -383,7 +383,7 @@
     <td width="100%" height="230" valign="bottom">
       <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%">
         <tr>
-          <td valign="bottom" height="100%">
+          <td valign="bottom" height="100%" style="padding-bottom: 13px;">
             <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%"> 
               <tr>
                 {{#left}}
@@ -448,7 +448,7 @@
     <td width="100%" height="230" valign="bottom">
       <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%">
         <tr>
-          <td valign="bottom" height="100%">
+          <td valign="bottom" height="100%" style="padding-bottom: 13px;">
             <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%">  
               <tr>
                 {{#sections}}

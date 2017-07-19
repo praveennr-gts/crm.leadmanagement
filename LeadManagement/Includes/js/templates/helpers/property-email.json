@@ -1,0 +1,335 @@
+[
+  {
+    "id":"200",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"New Listing (2 images)",
+    "description": "1 cover, 1 thumb images",
+    "notavailable": [479]
+  },
+  {
+    "id":"201",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"New Listing (1 image)",
+    "description": "Spacious layout",
+    "notavailable": [479]
+  },
+  {
+    "id":"202",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"New Listing (3 images)",
+    "description": "1 cover, 2 thumb images",
+    "notavailable": [479]
+  },
+  {
+    "id":"203",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Price Reduced (1 image)",
+    "description": "Dual agent layout",
+    "notavailable": [479]
+  },
+  {
+    "id":"204",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Price Reduced (7 images)",
+    "description": "1 cover, 6 thumb images",
+    "notavailable": [479]
+  },
+  {
+    "id":"205",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Listing Info (4 images)",
+    "description": "1 cover, 3 thumb images",
+    "notavailable": [479]
+  },
+  {
+    "id":"218",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"BHHS - Listing Info",
+    "description": "1 cover, 3 thumb images",
+    "privateID": [530]
+  },
+  {
+    "id":"212",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"BHHS - New Listing",
+    "description": "1 cover, 3 thumb images",
+    "privateID": [530]
+  },
+  {
+    "id":"211",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"BHHS - Just Listed #A",
+    "description": "1 cover, 4 thumb images",
+    "privateID": [530]
+  },
+  {
+    "id":"215",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"BHHS - Just Listed #B",
+    "description": "1 cover, 4 thumb images",
+    "privateID": [530]
+  },
+  {
+    "id":"217",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"BHHS - Just Listed #C",
+    "description": "1 cover, 3 thumb images",
+    "privateID": [530]
+  },
+  {
+    "id":"208",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"BHHS - Open House #A",
+    "description": "1 cover image",
+    "privateID": [530]
+  },
+  {
+    "id":"214",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"BHHS - OpenHouse #B",
+    "description": "1 cover image",
+    "privateID": [530]
+  },
+  {
+    "id":"210",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Lux Listing - Just Listed #A",
+    "description": "1 cover, 4 thumb images",
+    "privateID": [530]
+  },
+  {
+    "id":"216",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Lux Listing - Just Listed #B",
+    "description": "1 cover, 4 thumb images",
+    "privateID": [530]
+  },
+  {
+    "id":"213",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Listing announcement",
+    "description": "700px x based on content",
+    "privateID": [288]
+  },
+  {
+    "id":"219",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"DE - Newsletter",
+    "description": "Newsletter",
+    "privateID": [510]
+  },
+  {
+    "id":"220",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Listing Info - List SIR",
+    "description": "1 cover, 2 thumb images",
+    "privateID": [479]
+  },
+  {
+    "id":"222",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Warburg Listing Announcement",
+    "description": "letter",
+    "privateID": [533]
+  },
+  {
+    "id":"221",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"HGC New Price/Sold It",
+    "description": "1 cover image, 3 thumb images",
+    "privateID": [529]
+  },
+  {
+    "id":"223",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"HGC New To The Market",
+    "description": "1 cover image, 3 thumb images",
+    "privateID": [529]
+  },
+  {
+    "id":"224",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"HGC Customized For Vacant Land",
+    "description": "1 cover image, 3 thumb images",
+    "privateID": [529]
+  },
+  {
+    "id":"225",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"BHHS - For Rent",
+    "description": "2 thumb images",
+    "privateID": [530]
+  },
+  {
+    "id":"226",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"BHHS - For Sale",
+    "description": "1 cover, 3 thumb images",
+    "privateID": [514]
+  },
+  {
+    "id":"228",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"BHHS - Just Listed",
+    "description": "1 cover, 2 thumb images",
+    "privateID": [514]
+  },
+  {
+    "id":"229",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"BHHS - Price Reduced",
+    "description": "1 cover, 2 thumb images",
+    "privateID": [514]
+  },
+  {
+    "id":"227",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"BHHS - Open House",
+    "description": "1 cover image",
+    "privateID": [514]
+  },
+  {
+    "id":"230",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"BHHS - Just Sold",
+    "description": "5 thumb images",
+    "privateID": [514]
+  },
+  {
+    "id":"231",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"BHHS LUX - For Sale",
+    "description": "1 cover, 3 thumb images",
+    "privateID": [514]
+  },
+  {
+    "id":"232",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"BHHS LUX- Recently Sold",
+    "privateID": [514]
+  },
+  {
+    "id":"233",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"BHHS LUX - Open House",
+    "privateID": [514]
+  },
+  {
+    "id":"234",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"BHHS LUX- Price Reduction",
+    "privateID": [514]
+  },
+  {
+    "id":"235",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"BHHS LUX - Just Listed",
+    "description": "1 cover, 2 thumb images",
+    "privateID": [514]
+  },
+  {
+    "id":"236",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"BHHS Lux - NewToMarket",
+    "description": "2 thumb images",
+    "privateID": [514]
+  },
+  {
+    "id":"237",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Property Marketing",
+    "description": "3 images",
+    "privateID": [546]
+  },
+  {
+    "id":"243",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"BHHS LUX - Just Listed",
+    "description": "1 image",
+    "privateID": [452]
+  },
+  {
+    "id":"242",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"New Listing Without Video",
+    "description": "One Page",
+    "privateID": [452]
+  },
+  {
+    "id":"240",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Price Reduction_With Video",
+    "description": "One Page",
+    "privateID": [452]
+  },
+  {
+    "id":"238",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Kuper SIR Listing eBlast",
+    "description": "1 image",
+    "privateID": [452]
+  },
+  {
+    "id":"239",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Single Property Open House",
+    "description": "One Page",
+    "privateID": [524]
+  },
+  {
+    "id":"241",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Open House_With Video",
+    "description": "One Page",
+    "privateID": [452]
+  },
+  {
+    "id":"244",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Open House_Without Video",
+    "description": "One Page",
+    "privateID": [452]
+  },
+  {
+    "id":"245",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Just Listed Single Listing",
+    "description": "SIR Affiliates - Five Images",
+    "privateID": [204,222,223,242,243,258,274,279,295,328,338,346,352,391,397,398,401,437,449,452,453,467,474,478,479,487,499,535,537,553,556,561]
+  },
+  {
+    "id":"246",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"SIR Corp - Open House",
+    "description": "One Image",
+    "privateID": [258]
+  },
+  {
+    "id":"247",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"New Listing (1 image)",
+    "description": "spacious layout",
+    "privateID": [346]
+  },
+  {
+    "id":"248",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Price Reduced (1 image)",
+    "description": "dual agent layout",
+    "privateID": [346]
+  },
+  {
+    "id":"249",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"Listing Info (4 images)",
+    "description": "1 cover, 3 thumb images",
+    "privateID": [346]
+  },
+  {
+    "id":"250",
+    "img":"../includes/images/templatescreen-sample.png",
+    "title":"AFH - eBlast Template",
+    "description": "1 cover, 3 thumb images",
+    "privateID": [258]
+  }
+]

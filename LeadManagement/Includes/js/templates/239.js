@@ -156,7 +156,7 @@ var template = {
   },
 
   changeHeaderLayout: function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-header");
+    var section = (add == true) ? true : me.modal.find(".js-header:visible");
     // var p = me.currentTemplateParams;
 
     var options = {
@@ -168,7 +168,7 @@ var template = {
   },
 
   changeTextLayout: function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-text");
+    var section = (add == true) ? true : me.modal.find(".js-text:visible");
     var p = me.currentTemplateParams;
 
     var options = {
@@ -190,7 +190,7 @@ var template = {
   },
 
   changeAgentLayout: function(layout, me, add, action) {
-    var section = (add == true) ? true : me.iframe.find(".js-agent"),
+    var section = (add == true) ? true : me.modal.find(".js-agent:visible"),
       conditions, conditions1;
 
     switch (action) {
@@ -210,7 +210,7 @@ var template = {
   },
 
   changeImageLayout: function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-images"),
+    var section = (add == true) ? true : me.modal.find(".js-images:visible"),
       p = me.currentTemplateParams;
     me.storeImages();
     switch (layout) {
@@ -267,7 +267,9 @@ var template = {
 
   //-------------helpers--------------
   updateAgentMenu: function(me) {
-    modifier = function(action, layout, attribute, state) { me.modal.find('.js-activate-suboption option[action="' + action + '"][layout="' + layout + '"]').attr(attribute, state)};
+    modifier = function(action, layout, attribute, state) {
+      me.modal.find('.js-activate-suboption[action="' + action + '"][layout="' + layout + '"]').attr(attribute, state)
+    };
     switch (JSON.stringify(me.agentScheme)) {
       case '[0,0,0]':
       case '[0,1,0]':

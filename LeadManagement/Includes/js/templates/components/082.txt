@@ -309,18 +309,21 @@
       <table width="100%" border="0" cellpadding="0" cellspacing="0">
         {{#agent}}
         <tr>
-          <td align="left" valign="middle" style="color: #FFFFFF; font-family:sans-serif;" width="600">
+          <td align="left" valign="middle" style="color: #FFFFFF; font-family:sans-serif;" width="600" class="js-edit-text edit-text agentVal1" type="custom" data-value="agentVal1">
             <div style="word-break: break-word; color:#FFFFFF; font-size: 25px; line-height: 24px; font-family: MercuryDisplay-Roman; text-transform: uppercase; letter-spacing: 1.5px;margin-bottom:10px;">{{name}}</div>
 
-             <div>{{#phone}}<span style="font-size:20px;font-family:BentonSans-Book;color:#FFFFFF;line-height: 24px;">{{agentNameAbbr}}.&nbsp;{{phone}}</span>{{/phone}}&nbsp; {{#officephone}}<span style="font-size:20px;font-family:BentonSans-Book;color:#FFFFFF;line-height: 24px;">o.&nbsp;{{officephone}}</span>{{/officephone}}</div> 
+            <div>{{#phone}}<span style="font-size:20px; font-family:BentonSans-Book; color:#FFFFFF; line-height: 24px;">c.&nbsp;{{phone}}</span>{{/phone}}&nbsp; {{#officephone}}<span style="font-size:20px;font-family:BentonSans-Book;color:#FFFFFF;line-height: 24px;">o.&nbsp;{{officephone}}</span>{{/officephone}}</div> 
 
             <div style="word-break: break-word; color:#FFFFFF; font-size: 20px; line-height: 24px; font-family: BentonSans-Book;">{{email}}</div>
+            
+            <div style="word-break: break-word; color:#FFFFFF; font-size: 20px; line-height: 24px; font-family: BentonSans-Book;">atlantafinehomes.com | sir.com</div>
 
             <div style="word-break: break-word; color:#FFFFFF; font-size: 16px; line-height: 18px; padding-top: 20px; font-family: BentonSans-Book;">{{address}}</div>
+
           </td>
           <td align="right" valign="middle">
             {{#logo}}
-            <img height="70" src="{{url}}"/>
+              <img height="70" src="{{url}}"/>
             {{/logo}}
           </td> 
         </tr>
@@ -336,14 +339,17 @@
       <table width="100%" border="0" cellpadding="0" cellspacing="0">
         {{#agent}}
         <tr>
-          <td align="left" valign="middle" style="color: #FFFFFF; font-family:sans-serif;" width="600">
+          <td align="left" valign="middle" style="color: #FFFFFF; font-family:sans-serif;" width="600" class="js-edit-text edit-text agentVal2" type="custom" data-value="agentVal2">
             <div style="word-break: break-word; color:#FFFFFF; font-size: 25px; line-height: 24px; font-family: MercuryDisplay-Roman; text-transform: uppercase; letter-spacing: 1.5px;margin-bottom:10px;">{{name}}</div>
             
              <div>{{#phone}}<span style="font-size:20px;font-family:BentonSans-Book;color:#FFFFFF;line-height: 24px;">{{agentNameAbbr}}{{phone}}</span>{{/phone}}&nbsp; {{#officephone}}<span style="font-size:20px;font-family:BentonSans-Book;color:#FFFFFF;line-height: 24px;">o.&nbsp;{{officephone}}</span>{{/officephone}}</div>
                             
             <div style="word-break: break-word; color:#FFFFFF; font-size: 20px; line-height: 24px; font-family: BentonSans-Book;">{{{email}}}</div>
 
+            <div style="word-break: break-word; color:#FFFFFF; font-size: 20px; line-height: 24px; font-family: BentonSans-Book;">atlantafinehomes.com | sir.com</div>
+
             <div style="word-break: break-word; color:#FFFFFF; font-size: 16px; line-height: 18px; padding-top: 20px; font-family: BentonSans-Book;">{{address}}</div>
+
           </td>
           <td align="right" valign="middle">
             {{#logo}}

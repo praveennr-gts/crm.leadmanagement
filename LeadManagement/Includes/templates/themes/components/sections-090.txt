@@ -8,7 +8,7 @@
             {{#AgentPhoto}}
             <td width="100" valign="top" align="right" rowspan="2">
               <a href="javascript:void(0);">
-                <img alt="logo" border="0" src="{{AgentPhoto}}" onerror="this.src='../includes/images/agent-error.png'" width="140" height="180" />
+                <img border="0" src="{{AgentPhoto}}" alt="Agent Photo" style="background-color: #CCC;" style="background-color: #CCC;" width="140" height="180"/>
               </a>
             </td>
             {{/AgentPhoto}}

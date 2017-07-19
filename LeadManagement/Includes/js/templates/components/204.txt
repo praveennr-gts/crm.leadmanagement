@@ -19,7 +19,7 @@
                   {{/AgentTitle}}
                    <div style="color:#FFF; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">{{{AgentPhonePrimary}}}</div>
                    <div style="color:#FFF; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">{{{AgentPhoneOffice}}}</div>
-                  <div><a href="{{{AgentWebsite}}}" style="text-decoration:none; color:#FFF; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;">{{{AgentEmail}}}</a></div>
+                  <div><a href="mailto:{{AgentEmail}}" style="text-decoration:none; color:#FFF; font-family:&#39;Arial&#39;,&#39;sans-serif&#39;;"><span style="color:#FFF">{{{AgentEmail}}}</span></a></div>
                  
                 </span> 
              </span>  

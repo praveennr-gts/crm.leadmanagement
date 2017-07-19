@@ -1,5 +1,5 @@
-define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/calendar-manager", "modals/workflow-manager", "modals/showing-manager", "modals/generate-brochure", "modals/order-prints", "modals/upload-protected-manager", "modals/deal-manager", "modals/listing-notes", "modals/listing-support", "backbone", "sapling", "zabuto-calendar"],
-function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManager, workflowManager, showingManager, generateBrochure, orderPrints, protectedUpload, dealManager, notesManager, listingSupport) {
+define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/calendar-manager", "modals/workflow-manager", "modals/showing-manager", "modals/generate-brochure", "modals/property-marketing", "modals/order-prints", "modals/upload-protected-manager", "modals/deal-manager", "modals/listing-notes", "modals/listing-support", "backbone", "sapling", "zabuto-calendar"],
+function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManager, workflowManager, showingManager, generateBrochure, propertyMarketing, orderPrints, protectedUpload, dealManager, notesManager, listingSupport) {
     return Backbone.View.extend({
         el: "#mainContentView",
 
@@ -498,6 +498,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             "click #btn_printImpressions": "printImpressions",
             "click #btn_sellersReport": "sellersReport",
             "click #btn_generateBrochure": "generateBrochure",
+            "click #btn_propertyMarketing": "propertyMarketing",
             "click #btn_propertyWebsite": "getPropertyWebsite",
             "click #btn_propertyDomain": "getPropertyDomain",
             "click #btn_printSellerReport": "printSellerReport",
@@ -2077,7 +2078,20 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                 api.getViewCache("agentContactInfoCustom"), 
                 documentData(e));
             return false;
-        },        
+        },
+        propertyMarketing: function (e) {
+            this.appendRecordLookup();
+            var documentData = $.proxy(this.getDocumentData, this);
+            var title = "Property Marketing";
+            
+            propertyMarketing.render(
+                title,
+                api.getViewCache("listingData"),
+                api.getViewCache("agentContactInfo"), 
+                api.getViewCache("agentContactInfoCustom"), 
+                documentData(e));
+            return false;
+        },         
         orderPrints: function (e) {
             this.appendRecordLookup();
             var documentData = $.proxy(this.getDocumentData, this);

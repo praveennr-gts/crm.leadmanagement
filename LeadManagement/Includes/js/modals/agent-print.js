@@ -54,6 +54,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis", "templa
             contentBuildLast: '',
             currentTemplateParams : '',
             currentSelectedAgent: '',
+            currentSelectedAgent2: '',
             //editTextButton: '<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>',
             agentEditButton: '<div class="js-agent-editingarea brochure__editagentcover"><a class="brochure__editagentbutton"><i class="icon-user"></i></a></div>',
             editData: '',
@@ -125,11 +126,13 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis", "templa
 
         if (api.getViewCache("adminMode")){
             me.currentSelectedAgent = me.agentData = api.getViewCache("agentsDataArray")[0];
+            //me.currentSelectedAgent2 = api.getViewCache("agentsDataArray")[1];
         } else {
             me.currentSelectedAgent = me.agentData = api.getViewCache("currentAgentData");
+            //me.currentSelectedAgent2 = me.currentSelectedAgent;
         };
 
-        console.log(me.currentSelectedAgent);
+         me.currentSelectedAgent2 = me.currentSelectedAgent;
 
         /*console.log(api.getViewCache("currentAgentData"));
         console.log(api.getViewCache("agentsNameArray"));
@@ -138,7 +141,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis", "templa
         if (me.edit) {
             me.initializeStepTwo();
         } else {
-            templateStudio.getTemplates("agent-print", api.getViewCache("idWebsite"), function(templates){
+            templateStudio.getTemplates("agent-print", api.getViewCache("idWebsite"), api.getViewCache("adminMode"), function(templates){
                 html = Mustache.render($('.js-template-thumbnail').html(), { "templates": templates });
                 me.modal.find(".js-agentprint-wrapper").append(html);
                 me.modal.find(".js-select").off('click').on('click', function(){
@@ -217,16 +220,32 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis", "templa
 
         me.loadTemplate();
 
-        me.modal.find(".js-agents-list > input").select2({ data: api.getViewCache("agentsNameArray"), placeholder: "Current Agent" }).on('change', function () {
-            var id = this.value, i,
-                agents = api.getViewCache("agentsDataArray");
-                obj = agents.filter(function (obj) {
-                    return obj.IdAgent == id;
-                }),
-                me.currentSelectedAgent = obj[0];
-                me.template.changeAgentLayout(undefined, me, false, "source");
-                me.imageReloader();
-        });
+        setTimeout(function() {
+            me.modal.find(".js-agents-list.Agent1 > input").select2({ data: api.getViewCache("agentsNameArray"), placeholder: "Current Agent" }).on('change', function () {
+                var id = this.value, i,
+                    agents = api.getViewCache("agentsDataArray");
+                    obj = agents.filter(function (obj) {
+                        return obj.IdAgent == id;
+                    }),
+                    me.currentSelectedAgent = obj[0];
+                    me.template.changeAgentLayout(undefined, me, false, "source");
+                    me.imageReloader();
+            });
+            console.log(me.template.multipleagents);    
+            if(me.template.multipleagents) {  
+                me.modal.find(".agent2Header").show();      
+                me.modal.find(".js-agents-list.Agent2 > input").select2({ data: api.getViewCache("agentsNameArray"), placeholder: "Current Agent" }).on('change', function () {
+                    var id = this.value, i,
+                        agents = api.getViewCache("agentsDataArray");
+                        obj = agents.filter(function (obj) {
+                            return obj.IdAgent == id;
+                        }),
+                        me.currentSelectedAgent2 = (obj.length > 1) ? obj[1] : obj[0];
+                        me.template.changeAgentLayout(undefined, me, false, "source");
+                        me.imageReloader();
+                });
+            }
+        }, 100);
     };
 
     agentPrint.loadTemplate = function(){
@@ -244,7 +263,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis", "templa
         };
 
         $.getScript('/includes/js/templates/' + me.templateId + '.js').done(function (data, textStatus, jqxhr) {
-            me.template = template;
+            me.template = template;   
             if (!me.edit) { 
                 insertIframeContent(me.wrapHtmlBody(me.new_addData())); 
             } else {
@@ -1520,7 +1539,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis", "templa
                 }, options.reloadTime);
               } else if (!$self.is(":visible")) {
                 showImage();
-                $self.attr("alt", "Image not found :(");
+                $self.attr("alt", "Image not found.");
               }
             });
 
@@ -1717,13 +1736,14 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis", "templa
                 };
 
                 me.modal.find('.icheck').iCheck('update');
-                me.modal.find(".js-agents-list > input").select2({ data: api.getViewCache("agents-data"), placeholder: "Current Agent" }).on('change', function () {
+                me.modal.find(".js-agents-list.Agent1 > input").select2({ data: api.getViewCache("agents-data"), placeholder: "Current Agent" }).on('change', function () {
                     var id = this.value, i,
                         agents = api.getViewCache("agents");
                         obj = agents.filter(function (obj) {
                             return obj.IdAgent == id;
                         }),
                         selectedAgentData = obj[0];
+                        console.log("selectedAgentData"+selectedAgentData);
                 });
 
                 me.modal.find('.js-cancel-editing').on('click', function () {

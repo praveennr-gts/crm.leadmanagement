@@ -15,21 +15,16 @@ var template = {
   },
   "logocolor": 'black',
   "logocolor1": 'white',
-  "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.ttf'},
-            {name: 'BentonSans-Bold', file: 'BentonSans-Bold.ttf'},
-            {name: 'BentonSans-Medium', file: 'BentonSans-Light.ttf'},
-            {name: 'MercuryDisplayBoldItalic',   file: 'Mercury_Display_Bold_Italic.ttf'},
-            {name: 'MinionProRegular', file: 'MinionPro-Regular.ttf'},
-            {name: 'MercuryDisplayRoman', file: 'MercuryDisplayRoman.ttf'},
-            {name: 'MercuryDisplayItalic', file: 'MercuryDisplayItalic.ttf'}], 
+   "fonts": [ {name: 'BentonSansBook', file: 'BentonSans-Book.ttf'},
+              {name: 'MinionProRegular', file: 'MinionPro-Regular.ttf'}],         
   "menu": {
     "header":false,
     "image": false,
     "text": {
         "active":false,
         "layouts":[
-          {"id":0, "active":true , "name":"Style A"},
-          {"id":1, "active":false, "name":"Style B"}
+          {"id":0, "active":true , "name":"6 photos"},
+          {"id":1, "active":false, "name":"12 photos"}
         ]
       },
     "agent": false,

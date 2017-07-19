@@ -346,109 +346,115 @@ var template = {                   //Listing announcement
            'Agent2': modifier(A2)
        }
      },
-  "html": '<table class="main-table js-main-table" style="background-color:#FFF;table-layout:fixed;" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
+  "html": '<table class="main-table js-main-table" style="background-color:#FFF;" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
     '<tr>'+
       '<td>'+
         '<table bgcolor="#FFF" class="js-main-container" width="750" align="center" border="0" cellpadding="0" cellspacing="0" style="background-color:#FFF;table-layout:fixed">'+
-            '<tr class="js-theme-modifier" modifier-type="background">'+
-                '<td valign="middle" style="padding: 20px 30px;">'+
-                    '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
-                        '<tr style="font-size:14px;">'+
-                          '<td align="left" width="65%">'+
-                            '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="border:none;">'+
-                              '<tr>'+
-                                '<td valign="middle" width="100%" align="left" style="font-size: 18px; font-family: Verdana, Geneva, sans-serif; border:none;color:#FFFFFF;">'+
-                                  '<div edit-align="left" data-id="6" words="14" wpl="7" type="other" class="js-property-address1 js-new-edit"></div>'+
-                                '</td>' +
-                              '</tr>'+
-                             '</table>'+
-                          '</td>'+
-                          '<td class="js-header-logo" valign="middle" width="35%" align="right" style="border:none;color:#FFFFFF;">'+
-                          '</td>'+
-                        '</tr>'+
-                    '</table>'+
-                '</td>'+
-            '</tr>'+
-
-            '<tr class="js-images">'+
-                '<td valign="top">'+
-                    '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
-                        '<tr>'+
-                            '<td class="js-drop-zone js-big-image" height="450" bgcolor="#DDD" align="center" style="color:#FFFFFF; font-size:12px;">'+
-                                'Drop image here'+
-                            '</td>'+
-                        '</tr>'+
-                        '<tr>'+
-                            '<td valign="top">'+
-                                '<table width="100%" border="0" cellspacing="0" cellpadding="0">'+
+            '<tr>'+
+              '<td>'+  
+                '<table border="0" cellpadding="0" cellspacing="0" width="100%">'+
+                  '<tr class="js-theme-modifier" modifier-type="background">'+
+                      '<td valign="middle" style="padding: 20px 30px;">'+
+                          '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
+                              '<tr style="font-size:14px;">'+
+                                '<td align="left" width="440">'+
+                                  '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="border:none;">'+
                                     '<tr>'+
-                                        '<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 0;">'+
-                                            '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="200" width="100%">'+
-                                                '<tr>'+
-                                                    '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                                                '</tr>'+
-                                            '</table>'+
-                                        '</td>'+
-                                        '<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 2px;">'+
-                                            '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="200" width="100%">'+
-                                                '<tr>'+
-                                                    '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                                                '</tr>'+
-                                            '</table>'+
-                                        '</td>'+
-                                        '<td class="js-small-image" width="33.3%" style="padding: 4px 0 0 2px;">'+
-                                            '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="200" width="100%">'+
-                                                '<tr>'+
-                                                    '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
-                                                '</tr>'+
-                                            '</table>'+
-                                        '</td>'+
+                                      '<td valign="middle" width="100%" align="left" style="font-size: 18px; font-family: Verdana, Geneva, sans-serif; border:none;color:#FFFFFF;">'+
+                                        '<div edit-align="left" data-id="6" words="14" wpl="7" type="other" class="js-property-address1 js-new-edit"></div>'+
+                                      '</td>' +
                                     '</tr>'+
-                                '</table>'+
-                            '</td>'+
-                        '</tr>'+
-                    '</table>'+
-                '</td>'+
-            '</tr>'+
-
-            '<tr>'+ 
-                '<td width="100%" style="vertical-align:top; padding:0 0px;">'+
-                  '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
-                    '<tr>'+ 
-                      '<td valign="top" width="60%" style="color: #002B5E; font-weight:500; font-size: 18px; font-family: Verdana, Geneva, sans-serif; padding: 10px 0 0 0;" valign="right">'+ 
-                        '<div data-id="0" edit-align="left" class="js-property-address1 js-new-edit"></div>' +
-
-                      '</td>'+ 
-                      '<td valign="top" width="40%" style="color: #002B5E; font-weight:500; font-size: 18px; font-family: Verdana, Geneva, sans-serif; padding: 10px 0 0 0;" valign="right" align="right">' + 
-                        '<div data-id="1" edit-align="right" class="js-property-price js-new-edit"></div>' +
+                                   '</table>'+
+                                '</td>'+
+                                '<td class="js-header-logo" valign="middle" width="250" align="right" style="border:none;color:#FFFFFF;">'+
+                                '</td>'+
+                              '</tr>'+
+                          '</table>'+
                       '</td>'+
-                    '</tr>'+
-                  '</table>' +
-                '</td>'+ 
-            '</tr>'+
+                  '</tr>'+
 
-            '<tr class="js-text">'+
-              '<td width="100%">'+
-                '<table border="0" cellpadding="0" cellspacing="0">'+
+                  '<tr class="js-images">'+
+                      '<td valign="top">'+
+                          '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
+                              '<tr>'+
+                                  '<td class="js-drop-zone js-big-image" height="450" bgcolor="#DDD" style="color:#FFFFFF; font-size:12px;">'+
+                                      '<div style="color:#FFFFFF; font-size:12px;ext-align:center">Drop image here</div>'+
+                                  '</td>'+
+                              '</tr>'+
+                              '<tr>'+
+                                  '<td valign="top">'+
+                                      '<table width="100%" border="0" cellspacing="0" cellpadding="0">'+
+                                          '<tr>'+
+                                              '<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 0;">'+
+                                                  '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="200" width="100%">'+
+                                                      '<tr>'+
+                                                          '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
+                                                      '</tr>'+
+                                                  '</table>'+
+                                              '</td>'+
+                                              '<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 2px;">'+
+                                                  '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="200" width="100%">'+
+                                                      '<tr>'+
+                                                          '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
+                                                      '</tr>'+
+                                                  '</table>'+
+                                              '</td>'+
+                                              '<td class="js-small-image" width="33.3%" style="padding: 4px 0 0 2px;">'+
+                                                  '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="200" width="100%">'+
+                                                      '<tr>'+
+                                                          '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
+                                                      '</tr>'+
+                                                  '</table>'+
+                                              '</td>'+
+                                          '</tr>'+
+                                      '</table>'+
+                                  '</td>'+
+                              '</tr>'+
+                          '</table>'+
+                      '</td>'+
+                  '</tr>'+
+
                   '<tr>'+ 
-                    '<td width="100%" valign="top" style=" padding:15px 0px; line-height: 16px; font-size: 14px; font-family: Verdana, Geneva, sans-serif; color: rgb(0, 43, 94); text-align:justify;">' + 
-                      '<div data-id="2" type="property-description" words="1000" wpl="20" class="js-new-edit"></div>' + 
-                    '</td>'+
-                  '</tr>' + 
-                '</table>' +
-              '</td>' +
-            '</tr>' +
+                      '<td width="100%" style="vertical-align:top; padding:0 0px;">'+
+                        '<table width="100%" border="0" cellspacing="0" cellpadding="0" >' +  
+                          '<tr>'+ 
+                            '<td valign="top" width="500" style="color: #002B5E; font-weight:500; font-size: 18px; font-family: Verdana, Geneva, sans-serif; padding: 10px 0 0 0;" valign="right">'+ 
+                              '<div data-id="0" edit-align="left" class="js-property-address1 js-new-edit"></div>' +
 
-            '<tr>' +
-              '<td style="vertical-align:top; padding:0 0px;" width="100%">' +
-                '<div data-id="3" edit-align="left" class="js-new-edit js-website-url" style="color: #002B5E; font-size: 16px; font-family: Verdana, Geneva, sans-serif;">www.deckerbullocksir.com</div>' + 
-              '</td>' +
-            '</tr>' +
+                            '</td>'+ 
+                            '<td valign="top" width="250" style="color: #002B5E; font-weight:500; font-size: 18px; font-family: Verdana, Geneva, sans-serif; padding: 10px 0 0 0;" valign="right" align="right">' + 
+                              '<div data-id="1" edit-align="right" class="js-property-price js-new-edit"></div>' +
+                            '</td>'+
+                          '</tr>'+
+                        '</table>' +
+                      '</td>'+ 
+                  '</tr>'+
 
-            '<tr class="js-agent"></tr>'+
+                  '<tr class="js-text">'+
+                    '<td>'+
+                      '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
+                        '<tr>'+ 
+                          '<td width="100%" valign="top" style=" padding:15px 0px; line-height: 16px; font-size: 14px; font-family: Verdana, Geneva, sans-serif; color: rgb(0, 43, 94); text-align:justify;">' + 
+                            '<div data-id="2" type="property-description" words="1000" wpl="20" class="js-new-edit"></div>' + 
+                          '</td>'+
+                        '</tr>' + 
+                      '</table>' +
+                    '</td>' +
+                  '</tr>' +
 
-            '<tr bgcolor="#002B5E" class="js-theme-modifier" modifier-type="background">'+
-                '<td valign="top" style="padding: 20px 25px; font-size:10px; text-align:left; font-family: Verdana, Geneva, sans-serif;color:#FFFFFF;">This material is based upon information which we consider reliable, but ­because it is supplied by third parties, we cannot represent that it is accurate or complete, and it should not be relied upon as such. This offering is subject to errors, omissions and changes, including price or withdrawal without notice. ©MMXVI Sotheby’s ­International Realty Affiliates LLC. An Equal Housing Opportunity Company. Each Office is Independently Owned and Operated.</td>' +
+                  '<tr>' +
+                    '<td style="vertical-align:top; padding:0 0px;" width="100%">' +
+                      '<div data-id="3" edit-align="left" class="js-new-edit js-website-url" style="color: #002B5E; font-size: 16px; font-family: Verdana, Geneva, sans-serif;">www.deckerbullocksir.com</div>' + 
+                    '</td>' +
+                  '</tr>' +
+
+                  '<tr class="js-agent"></tr>'+
+
+                  '<tr bgcolor="#002B5E" class="js-theme-modifier" modifier-type="background">'+
+                      '<td valign="top" style="padding: 20px 25px; font-size:10px; text-align:left; font-family: Verdana, Geneva, sans-serif;color:#FFFFFF;">This material is based upon information which we consider reliable, but ­because it is supplied by third parties, we cannot represent that it is accurate or complete, and it should not be relied upon as such. This offering is subject to errors, omissions and changes, including price or withdrawal without notice. ©MMXVI Sotheby’s ­International Realty Affiliates LLC. An Equal Housing Opportunity Company. Each Office is Independently Owned and Operated.</td>' +
+                  '</tr>'+
+                '</table>'+
+              '</td>'+ 
             '</tr>'+
           '</table>'+
       '</td>'+ 

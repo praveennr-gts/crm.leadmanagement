@@ -13,6 +13,7 @@ var template = {
     "page-width" : "8.63in",
     "page-count" : 2
   },
+  "compatibleWithPM2": true, 
   "hasLayoutsInComponentsFolder": true,
   "menu": {
       "header":false,
@@ -50,26 +51,32 @@ var template = {
       },
       "page": false
   },
-  addData : function (generateBrochure, data) {
+  addData : function (generateBrochure, data, selector) {
     var listingData = generateBrochure.listingData;
     var agentData = (data != undefined) ? data : generateBrochure.agentData;
-    var main = generateBrochure.iframe;
+    var main = selector;
     var el = undefined;
     var me = generateBrochure;
 
     // me.addAgentData(agentData);
     me.addCustomDetails(listingData);
 
-    main.find(".js-property-details").text("Visit " + listingData.SeoURL);
+    main.find($(".js-property-details")).text("Visit " + listingData.SeoURL);
 
     //add property description
     var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
         me.flyerContent.propertyDetail = data;
 
-    if (me.documentType == 0 && me.template.wordsnumber != undefined) {
-        me.iframe.find(".js-property-description").html('<div class="js-edit-text edit-text" data-type="text">' + me.limitWords(data, me.template.wordsnumber) +'</div>');
+    var propertyDescription = main.find(".js-property-description"),
+        propertyDescriptionHTML = '<div class="js-edit-text edit-text" data-type="text">' + me.limitWords(data, me.template.wordsnumber) + '</div>';
+    if (me.StepOne == undefined){
+        propertyDescription.html(propertyDescriptionHTML);
     } else {
-        me.iframe.find(".js-property-description").html(data);
+      if (me.template.wordsnumber != undefined && me.StepOne.currentDocument == 0) {
+        propertyDescription.html(propertyDescriptionHTML);
+      } else {
+        propertyDescription.html(data);
+      }
     };
 
     el = main.find(".js-AgentAddressHTML");
@@ -109,11 +116,11 @@ var template = {
 
     me.companyLogo(me.agentData, ".js-header-logo", "white","180");
     me.companyLogo(me.agentData, ".js-second-logo", "black","200");
-    main.find('.js-agent-photo img').css('height','102px');
-    main.find('.js-header-logo img').css('margin','0 10px');
-    me.template.addAgentData(me);
+    main.find($('.js-agent-photo img').css('height','102px'));
+    main.find($('.js-header-logo img').css('margin','0 10px'));
+    me.template.addAgentData(me, undefined, selector);
   },
-  textEditor : function (e, generateBrochure) {
+  textEditor : function (e, generateBrochure, selector) {
         var me = generateBrochure,
             el = $(e.currentTarget),
             content = '';
@@ -147,7 +154,7 @@ var template = {
           $(".js-edit-box").remove();
         });
   }, 
-  addAgentData : function (me) {
+  addAgentData : function (me, undefined, selector) {
     me.agentScheme = [-1,-1,-1]; //as default we suppose we do not have any information available for any option
 
     var AD =  me.newAgentData[0],
@@ -176,14 +183,14 @@ var template = {
       }
     };
 
-   var section = me.iframe.find(".js-agent");
+    var section = selector.find(".js-agent:visible");
     // var options = me.template.agentOptions(me, me.currentTemplateParams.Agent1, false, false); 
     var options = me.template.agentOptions(me, A1, A2, me.agentScheme[1]==1);    
     var agentLayoutOption = (me.agentData.IdWebsite == 437)? "#agentlayout2" : "#agentlayout1";
     me.renderSection(section, agentLayoutOption, options, "agent");
   },
-  changeThemeLayout : function (layout, generateBrochure) {
-        var main = generateBrochure.iframe;
+  changeThemeLayout : function (layout, selector) {
+        var main = salector;
         var backgroundModifier = main.find(".js-theme-modifier[modifier-type='background']"),
             textModifier = main.find(".js-theme-modifier[modifier-type='text']"),
             borderModifier = main.find(".js-theme-modifier[modifier-type='border']"),
@@ -212,8 +219,8 @@ var template = {
                 break;
         }
     },
-  changeAgentLayout : function (layout, documentType, me, add, action) { //selectedAgentData comes from the 'modal' used to edit agent data
-    var section = (add == true) ? true : me.iframe.find(".js-agent");
+  changeAgentLayout : function (layout, documentType, me, add, action, selector) { //selectedAgentData comes from the 'modal' used to edit agent data
+    var section = (add == true) ? true : selector.find(".js-agent:visible");
     var p = me.currentTemplateParams;
     var agentLayoutOption = "";
 
@@ -299,12 +306,15 @@ var template = {
   },
   //-------------helpers--------------
   updateAgentMenu: function(me){
-    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+    modifier = function(action, layout, attribute, state){ 
+      var selector = (me.template.compatibleWithPM2) ? me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]') : me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]');
+      selector.attr(attribute, state)
+    };
     switch(JSON.stringify(me.agentScheme)){
       case '[0,0,0]':
       case '[0,1,0]':
         modifier('source',  1, 'active',    false);
-        me.menuUpdateSettings('agent', 0, 'source');
+        me.updateMenuSettings('agent', 0, 'source');
       break;
       case '[1,0,0]':
         modifier('layout',  0, 'available', true ),
@@ -312,11 +322,11 @@ var template = {
         modifier('source',  1, 'available', true ),
         modifier('content', 0, 'active',    true ),
         modifier('content', 1, 'active',    false);
-        me.menuUpdateSettings('agent', 0, 'content');
+        me.updateMenuSettings('agent', 0, 'content');
       break;
       case '[1,0,1]':
         modifier('layout',  0, 'active',    false);
-        me.menuUpdateSettings('agent', 1, 'layout');
+        me.updateMenuSettings('agent', 1, 'layout');
       break;
       case '[1,1,0]':
         modifier('layout',  0, 'available', true ),
@@ -330,8 +340,8 @@ var template = {
         modifier('content', 0, 'available', false),
         modifier('content', 0, 'active',    false),
         modifier('content', 1, 'active',    true );
-        me.menuUpdateSettings('agent', 1, 'layout');
-        me.menuUpdateSettings('agent', 1, 'content');
+        me.updateMenuSettings('agent', 1, 'layout');
+        me.updateMenuSettings('agent', 1, 'content');
       break;
     }
   },
@@ -354,7 +364,7 @@ var template = {
   "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
    '<tr>' +
     '<td>' +
-    '<table bgcolor="#FFF" class="js-main-container main-container" align="center" width="1124" border="0" cellpadding="0" cellspacing="0">'+
+    '<table bgcolor="#FFF" class="js-main-container" align="center" width="1124" border="0" cellpadding="0" cellspacing="0">'+
       '<tr>'+
         '<td>' +
 

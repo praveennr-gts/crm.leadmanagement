@@ -231,7 +231,7 @@
 </script>
 
 <script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
-  <tr class="js-header" style="background-color: #43464d; position: absolute; bottom: 6%; opacity: 0.94;">
+  <tr class="js-header" style="background-color: #002349; position: absolute; bottom: 6%; opacity: 0.80;">
     <td valign="middle" style="padding: 15px 64px; border-top: 4px solid #7c6d4d; border-bottom: 4px solid #7c6d4d;" width="1335">
       <table width="1207" border="0" cellpadding="0" cellspacing="0">
         <tr>

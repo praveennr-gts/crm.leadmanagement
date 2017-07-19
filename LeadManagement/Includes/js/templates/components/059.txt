@@ -7,9 +7,9 @@
           <tr>
             <td>
               <!-- 1st page -->
-              <table class="js-multiple-page multiple-page" style="font-family:HNCn;" active="true" align="center" width="2056" height="1336" border="0" cellpadding="0" cellspacing="0">
+              <table class="js-multiple-page multiple-page" style="font-family:HNCn; background-color:#FFF" active="true" align="center" bgcolor="#FFF" width="2056" height="1336" border="0" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td class="js-page page" bgcolor="#FFF" valign="top" width="1028">
+                  <td valign="top" width="1028">
                     <table border="0" cellpadding="0" cellspacing="0" width="100%">  
                       <tr>
                         <td valign="top" style="padding:60px;"> 
@@ -83,7 +83,7 @@
                       </tr>
                     </table>
                   </td>
-                  <td class="js-page page" bgcolor="#FFF" valign="top" width="1028">
+                  <td valign="top" width="1028">
                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                       <tr>
                         <td valign="top" style="padding:60px;">
@@ -98,9 +98,9 @@
               </table>
 
               <!-- 2nd page -->
-              <table class="js-multiple-page multiple-page" style="font-family:HNCn;"  active="false" align="center" width="2056" height="1336" border="0" cellpadding="0" cellspacing="0">
+              <table class="js-multiple-page multiple-page" style="font-family:HNCn; background-color:#FFF"  active="false" align="center" bgcolor="#FFF" width="2056" height="1336" border="0" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td class="js-page page" bgcolor="#FFF" valign="top" width="1028">
+                  <td valign="top" width="1028">
                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                       <tr>
                         <td valign="top" style="padding:40px; border: 0px solid #E42D1D;">
@@ -125,7 +125,7 @@
                       </tr>
                     </table>
                   </td>
-                  <td class="js-page page" bgcolor="#FFF" valign="top" width="1028">
+                  <td valign="top" width="1028">
                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                       <tr>
                         <td valign="top" style="padding:40px; border: 0px solid #E42D1D;">

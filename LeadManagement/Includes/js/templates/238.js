@@ -91,7 +91,7 @@ var template = {
  
   // changeFooterLayout : function(layout, me, add){
   //   // layout = parseInt(layout);
-  //   var section = (add == true) ? true : me.iframe.find(".js-footer"),
+  //   var section = (add == true) ? true : me.modal.find(".js-footer:visible"),
   //       p = me.currentTemplateParams,
   //       agentData = (p.Agent1 != false) ? p.Agent1 : p.DefaultAgent;
   //       console.log(p.Agent1)
@@ -103,7 +103,7 @@ var template = {
   //   me.renderSection(section, "#footerlayout1", options, "footer");
   // },
   changeTextLayout : function(layout, me, add){
-    var section = (add == true) ? true : me.iframe.find(".js-text");
+    var section = (add == true) ? true : me.modal.find(".js-text:visible");
     var p = me.currentTemplateParams;
     me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
     var options = {
@@ -121,7 +121,7 @@ var template = {
     me.renderSection(section,"#textlayout1", options, "text");
   },
   changeAgentLayout : function(layout, me, add, action) {
-    var section = (add == true) ? true : me.iframe.find(".js-agent"), conditions; 
+    var section = (add == true) ? true : me.modal.find(".js-agent:visible"), conditions; 
     
     switch (action){
       case "layout":
@@ -141,7 +141,7 @@ var template = {
 
   //-------------helpers--------------
   updateAgentMenu: function(me){
-    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
     switch(JSON.stringify(me.agentScheme)){
       case '[0,0,0]':
       case '[0,1,0]':

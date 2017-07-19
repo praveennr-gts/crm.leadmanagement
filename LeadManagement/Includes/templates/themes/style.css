@@ -46,6 +46,10 @@
     background-position: -24px 0;
 }
 
+div[type="slide"] .edit {
+    display:none;
+}
+
 .delete {
     background-position: -48px 0;
 }

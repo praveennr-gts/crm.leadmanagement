@@ -1,0 +1,471 @@
+{{=<% %>=}}
+  <script type="text/mustache-template" id="html-base" class="js-template-remove">
+    <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
+     <tr>
+        <td>
+           <table bgcolor="#FFF" class="js-main-container" width="600" align="center" border="0" cellpadding="0" cellspacing="0"  style="background-color:#FFF; text-align: center; border-collapse: collapse; mso-table-lspace:0pt; mso-table-rspace:0pt;">
+			{{{content1}}}	
+			</table>
+        </td>
+     </tr>
+    </table>
+  </script>
+			<script type="text/mustache-template" id="pageoneimageonelayout1" class="js-template-remove">
+				<tr>
+					<td style="font-size:0px; line-height:0px;" height="30">
+						<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+					</td>
+				</tr>
+				<tr>
+					<td>
+						<table width="100%" cellpadding="0" cellspacing="0">
+							<tr>
+								<td width="100%" valign="top" style="padding-left:30px;padding-right:30px;">
+									<table  width="100%" cellpadding="0" cellspacing="0">
+									  <tr>
+										<td valign="top" width="100%">
+											<table style="max-width:50%" cellpadding="0" cellspacing="0" border="0" align="left" bgcolor="#FFFFFF">
+												<tr>
+													<td width="100%" valign="top" style="font-size: 0px; line-height: 0px; ">
+														{{#logo}}<img src="{{{url}}}" border="0" style="display:block;" width="270">{{/logo}}
+													</td>
+												</tr>
+											</table>
+											<table style="max-width:50%" cellpadding="0" cellspacing="0" border="0" align="right" bgcolor="#FFFFFF">
+												<tr>
+													<td width="100%" valign="top" style="font-size:12px;font-family:Trebuchet MS,Lucida Grande,Lucida Sans Unicode,Lucida Sans,Tahoma,sans-serif;color:#555555;line-height:auto;" align="right">
+														{{#text0}}<div><span>{{{text}}}</span></div>{{/text0}}
+														{{#text1}}<div><span>{{{text}}}</span></div>{{/text1}}
+													</td>
+												</tr>
+											</table>
+										</td>	
+									  </tr>
+									  <tr>
+										<td>
+											<table width="100%" cellpadding="0" cellspacing="0">
+												<tr>
+													<td style="font-size:0px; line-height:0px;" height="30">
+														<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+													</td>
+												</tr>
+												<tr>
+													<td valign="top" style="font-size: 0px; line-height: 0px;">
+														<img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/divider.jpg" width="540" border="0" style="display:block;">
+													</td>
+												</tr>
+												<tr>
+													<td style="font-size:0px; line-height:0px;" height="30">
+														<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+													</td>
+												</tr>
+											</table>
+										</td>
+									  </tr>
+									  <tr>
+										<td valign="top">
+										  {{#text5}}<a href="{{{text}}}" target="_blank">{{/text5}}
+										  <table width="100%" border="0" cellpadding="0" cellspacing="0">
+											<tr>
+												<td class="js-drop-zone js-big-image" height="320" width="100%" bgcolor="#DDD" align="center" style="color:#999; font-size:12px;display: block;">
+												  Drop image here
+												 </td>
+											</tr>
+										  </table>
+										  </a>
+										</td>
+									  </tr>
+									  <tr>
+										<td>
+											<table width="100%" cellpadding="0" cellspacing="0">
+												<tr>
+													<td style="font-size:0px; line-height:0px;" height="15">
+														<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+													</td>
+												</tr>
+												<tr>
+													<td valign="top" style="font-size:18px;font-family:Trebuchet MS,Lucida Grande,Lucida Sans Unicode,Lucida Sans,Tahoma,sans-serif;color:#002349;line-height:auto;" align="left">
+														{{#text9}}<div class="js-text-container text-container"><div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}"><strong><span>{{{text}}}</span></strong></div></div>{{/text9}}
+													</td>
+												</tr>
+												<tr>
+													<td style="font-size:0px; line-height:0px;" height="15">
+														<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+													</td>
+												</tr>
+											</table>
+										</td>
+									  </tr>
+									  <tr>
+										<td>
+											<table width="100%" cellpadding="0" cellspacing="0">
+												<tr>
+													<td style="font-size:0px; line-height:0px;" height="15">
+														<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+													</td>
+												</tr>
+												<tr>
+													<td valign="top" style="font-size:12px;font-family:Trebuchet MS,Lucida Grande,Lucida Sans Unicode,Lucida Sans,Tahoma,sans-serif;color:#555555;line-height:auto;" align="left">
+														{{#text2}}<div class="js-text-container text-container"><div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}">{{{text}}}</div><br></div>{{/text2}}
+													</td>
+												</tr>
+												<tr>
+													<td style="font-size:0px; line-height:0px;" height="15">
+														<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+													</td>
+												</tr>
+											</table>
+										</td>
+									  </tr>
+									  <tr>
+										<td>
+											<table width="100%" cellpadding="0" cellspacing="0">
+												<tr>
+													<td style="font-size:0px; line-height:0px;" height="10">
+														<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+													</td>
+												</tr>
+												<tr>
+													<td valign="top" style="font-size:14px;font-family:Trebuchet MS,Lucida Grande,Lucida Sans Unicode,Lucida Sans,Tahoma,sans-serif;color:#002349;line-height:auto;" align="left">
+														{{#text6}}<div><strong><span>{{{text}}}</span></strong><br></div>{{/text6}}
+													</td>
+												</tr>
+												<tr>
+													<td style="font-size:0px; line-height:0px;" height="10">
+														<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+													</td>
+												</tr>
+											</table>
+										</td>
+									  </tr>
+									  <tr>
+										<td>
+											<table width="100%" cellpadding="0" cellspacing="0">
+												<tr>
+													<td style="font-size:0px; line-height:0px;" height="15">
+														<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+													</td>
+												</tr>
+												<tr>
+													<td valign="top" style="font-size:12px;font-family:Trebuchet MS,Lucida Grande,Lucida Sans Unicode,Lucida Sans,Tahoma,sans-serif;color:#555555;line-height:auto;" align="left">
+														<div>Bedrooms: {{#text3}}<span>{{{text}}}</span>{{/text3}} | Full Bathrooms: {{#text7}}<span>{{{text}}}</span>{{/text7}} | Half Bathroom: {{#text8}}<span>{{{text}}}</span>{{/text8}}</div>
+														<div>Square Footage: {{#text4}}<span>{{{text}}}</span>{{/text4}}</div>
+													</td>
+												</tr>
+												<tr>
+													<td style="font-size:0px; line-height:0px;" height="20">
+														<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+													</td>
+												</tr>
+											</table>
+										</td>
+									  </tr>
+									  <tr>
+										<td>
+											<table width="100%" cellpadding="0" cellspacing="0">
+												<tr>
+													<td valign="top" style="font-size: 0px; line-height: 0px;">
+														{{#text5}}<a href="{{{text}}}" title="Virtual Tour" target="_blank"><img align="left" src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/button_vtour.jpg" width="135" border="0" style="display:block;"></a>{{/text5}}
+													</td>
+												</tr>
+												<tr>
+													<td style="font-size:0px; line-height:0px;" height="25">
+														<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+													</td>
+												</tr>
+											</table>
+										</td>
+									  </tr>
+									  <tr style="border:0;background-color:#FFF">
+										<td style="border:0;margin: 0 0 5px;">
+											<table border="0" cellpadding="0" cellspacing="0"  width="100%" bgcolor="#FFF" style="background-color:#FFF">
+												<tr>
+													<td class="js-small-image" width="50%" style="padding:0 11px 0 0;">
+														{{#text5}}<a href="{{{text}}}" target="_blank">{{/text5}}
+														<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="150" width="100%">
+															<tr>
+																<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here
+																</td>
+															</tr>
+														</table>
+														</a>
+													</td>
+													<td class="js-small-image" width="50%" style="border:0;padding:0 0 0 11px;">
+														{{#text5}}<a href="{{{text}}}" target="_blank">{{/text5}}
+														<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="150" width="100%">
+															<tr>
+																<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here
+																</td>
+															</tr>
+														</table>
+														</a>
+													</td>
+												</tr>
+											</table>
+										</td>
+									 </tr>
+									 <tr>
+										<td style="font-size:0px; line-height:0px;" height="20">
+											<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+										</td>
+									 </tr>
+									 <tr style="border:0;background-color:#FFF">
+										<td style="border:0;margin: 0 0 5px;">
+											<table border="0" cellpadding="0" cellspacing="0"  width="100%" bgcolor="#FFF" style="background-color:#FFF">
+												<tr>
+													<td class="js-small-image" width="50%" style="padding: 0 11px 0 0;">
+														{{#text5}}<a href="{{{text}}}" target="_blank">{{/text5}}
+														<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="150" width="100%">
+															<tr>
+																
+																<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here
+																</td>
+																
+															</tr>
+														</table>
+														</a>
+													</td>
+													<td class="js-small-image" width="50%" style="border:0;padding: 0 0 0 11px;">
+														{{#text5}}<a href="{{{text}}}" target="_blank">{{/text5}}
+														<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="150" width="100%">
+															<tr>
+																
+																<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here
+																</td>
+																
+															</tr>
+														</table>
+														</a>
+													</td>
+												</tr>
+											</table>
+										</td>
+									 </tr>
+									 <tr>
+										<td style="font-size:0px; line-height:0px;" height="20">
+											<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+										</td>
+									 </tr>
+									 <tr style="border:0;background-color:#FFF">
+										<td style="border:0;margin: 0 0 5px;">
+											<table border="0" cellpadding="0" cellspacing="0"  width="100%" bgcolor="#FFF" style="background-color:#FFF">
+												<tr>
+													<td class="js-small-image" width="50%" style="padding: 0 11px 0 0;">
+														{{#text5}}<a href="{{{text}}}" target="_blank">{{/text5}}
+														<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="150" width="100%">
+															<tr>
+																
+																<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here
+																</td>
+																
+															</tr>
+														</table>
+														</a>
+													</td>
+													<td class="js-small-image" width="50%" style="border:0;padding: 0 0 0 11px;">
+														{{#text5}}<a href="{{{text}}}" target="_blank">{{/text5}}
+														<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="150" width="100%">
+															<tr>
+																
+																<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here
+																</td>
+																
+															</tr>
+														</table>
+														</a>
+													</td>
+												</tr>
+											</table>
+										</td>
+									 </tr>
+									 <tr>
+										<td style="font-size:0px; line-height:0px;" height="30">
+											<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+										</td>
+									 </tr>
+								 </table>
+							</td>
+					 </tr>
+					 <tr>
+						<td>
+							<table width="100%" cellpadding="0" cellspacing="0">
+								<tr>
+									<td width="130">
+										<table width="100%" cellpadding="0" cellspacing="0" border="0" align="left" bgcolor="#FFFFFF">
+											<tr>
+												<td style="font-size:0px; line-height:0px;" height="15">
+													<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+												</td>
+											</tr>
+											{{#agent}}
+											<tr>
+												<td valign="top" style="padding-left: 15px; padding-right: 15px; font-size: 0px; line-height: 0px; ">
+													<img src="{{image}}" width="100" border="0" style="display:block;">
+												</td>
+											</tr>
+											{{/agent}}
+											<tr>
+												<td style="font-size:0px; line-height:0px;" height="15">
+													<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+												</td>
+											</tr>
+										</table>
+									</td>
+									<td valign="top" width="438">
+										<table width="100%" cellpadding="0" cellspacing="0" border="0" align="center" bgcolor="#FFFFFF">
+											<tr>
+													<td style="font-size:0px; line-height:0px;" height="15">
+														<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+													</td>
+											</tr>
+											 {{#agent}}
+											<tr>
+												<td valign="top" style="padding-left:30px;padding-right:15px;font-size:12px;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;color:#000000;line-height:auto;" align="left">
+													<div>&nbsp;<strong><span style="font-size: 18px;">{{name}}</span></strong></div>
+													<div><span style="color: #808080;">{{AdvertiserName}}</span></div>
+													<div><span style="color: #808080;"><a href="mailto:{{email}}" target="_blank" style="text-decoration:none;color: #808080;">{{email}}</a></span></div>
+												</td>
+											</tr>
+											 {{/agent}}
+											<tr>
+													<td style="font-size:0px; line-height:0px;" height="15">
+														<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+													</td>
+											</tr>
+										</table>
+									</td>
+								</tr>
+							</table>
+						</td>
+					 </tr>
+					 <tr>
+						<td valign="top" style="padding-left:30px;padding-right:30px;">
+							<table width="100%" cellpadding="0" cellspacing="0">
+								<tr>
+									<td valign="top" style="font-size: 0px; line-height: 0px;">
+										<img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/divider.jpg" width="540" border="0" style="display:block;">
+									</td>
+								</tr>
+								<tr>
+									<td style="font-size:0px; line-height:0px;" height="30">
+										<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+									</td>
+								</tr>
+								<tr>
+									<td valign="top" style="font-size: 0px; line-height: 0px;">
+										<a href="http://app.rezora.com/redirect_linktrack.php?newsletter_id=4162070&amp;tid=&amp;rz_post_id=&amp;contact_id=&amp;r=http%3A%2F%2Fwww.sothebys.com%2Fpdf%2F2017%2FArt_Home_2017_TTR_Spring_Summer%2Findex.html" target="_blank">
+										<img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/iflyer01.jpg" width="540" border="0" style="display:block;">
+										</a>
+									</td>
+								</tr>
+								<tr>
+									<td style="font-size:0px; line-height:0px;" height="30">
+										<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+									</td>
+								</tr>
+							</table>
+						</td>
+					 </tr>
+					 <tr>
+						<td valign="top" bgcolor="#F3F3F3">
+							<table width="100%" cellpadding="0" cellspacing="0">
+								<tr>
+									<td style="font-size:0px; line-height:0px;" height="30">
+										<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+									</td>
+								</tr>
+								<tr>
+									<td valign="top" style="padding-left:30px;padding-right:30px;">
+										<table width="100%" cellpadding="0" cellspacing="0">
+											<tr>
+												<td>
+													<table width="100%" cellpadding="0" cellspacing="0" border="0" align="center" bgcolor="#F3F3F3">
+														<tr>
+															<td valign="top" align="left" style="font-size:12px;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;color:#252525;line-height:auto;">
+																<div><strong>TTR Sotheby's International Realty</strong><br></div>
+															</td>
+														</tr>
+													</table>
+												</td>
+												<!-- <td>
+													<table width="280" cellpadding="0" cellspacing="0" border="0" align="left" bgcolor="#F3F3F3">
+														<tr>
+															<td valign="top" align="left" style="font-size:12px;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;color:#252525;line-height:auto;">
+																<div>We respect your privacy. If you do not wish to receive further communication from Agent Name, please <a href="http://app.rezora.com/redirect_linktrack.php?newsletter_id=4162070&amp;tid=&amp;rz_post_id=&amp;contact_id=&amp;r=http%3A%2F%2Fttrsir.rezora.com%2Funsubscribe_company.php%3Funsubscribe%3D%25%25UNSUBSCRIBEID%25%25">unsubscribe here</a>.</div>
+															</td>
+														</tr>
+													</table>
+												</td> -->
+											</tr>
+										</table>
+									</td>
+								</tr>
+								<tr>
+									<td style="font-size:0px; line-height:0px;" height="20">
+										<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+									</td>
+								</tr>
+								<tr>
+									<td>
+										<table width="100%" cellpadding="0" cellspacing="0">
+											<tr>
+												<td style="font-size:0px; line-height:0px;" height="10">
+													<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+												</td>
+											</tr>
+											<tr>
+												<td valign="top" style="padding-left:30px;padding-right:30px;">
+													<table width="540" cellpadding="0" cellspacing="0" border="0" align="center" bgcolor="#F3F3F3">
+														<tr>
+															<td valign="top" style=" font-size:0px; line-height:0px;" bgcolor="#CCCCCC">
+																<div style="font-size:0px; line-height:0px;"><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg" border="0" style="display:block;" height="1" width="1"></div>
+															</td>
+														</tr>
+													</table>
+												</td>
+											</tr>
+											<tr>
+												<td style="font-size:0px; line-height:0px;" height="10">
+													<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+												</td>
+											</tr>
+											<tr>
+												<td style="font-size:0px; line-height:0px;" height="25">
+													<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+												</td>
+											</tr>
+											<tr>
+												<td valign="top" style="padding-left:30px;padding-right:30px;font-size:12px;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;color:#555555;line-height:auto;" align="left"><div>Connect with us:&nbsp;<br></div>
+												</td>
+											</tr>
+											<tr>
+												<td style="font-size:0px; line-height:0px;" height="15">
+													<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+												</td>
+											</tr>
+											<tr>
+												<td style="font-size:0px; line-height:0px;" height="15">
+													<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+												</td>
+											</tr>
+											<tr>
+												<td align="left" valign="top" style="padding-left:30px;padding-right:30px;font-size:12px;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;color:#555555;line-height:auto;"><div>© 2017&nbsp;<strong>TTR Sotheby's International Realty</strong>. Sotheby's International Realty and the Sotheby's International Realty logo are registered (or unregistered) service marks used with permission. Each Office Is Independently Owned And Operated. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully.</div>
+												</td>
+											</tr>
+											<tr>
+												<td style="font-size:0px; line-height:0px;" height="30">
+													<div><img src="https://xcelerate-us.s3.amazonaws.com/assets/TTRSir/spacer.jpg"></div>
+												</td>
+											</tr>
+										</table>
+									</td>
+								</tr>
+							</table>
+						</td>
+					 </tr>
+					</table>
+				  </td>
+				</tr>
+			</script>	
+  <%={{ }}=%>
+  

@@ -1,0 +1,123 @@
+{{=<% %>=}}
+
+<script type="text/mustache-template" id="agent-default-section" class="js-template-section" override="true" priority="0">
+    <table width="100%" cellspacing="0" cellpadding="0" border="0">
+        <tr>
+            <td align="left">
+              <table cellpadding="0" cellspacing="0" border="0" width="200">
+                <tr>
+                 <td width="180" valign="top" style="padding-right:15px" align="center">
+                      {{#AgentPhoto}}
+                      <a href="javascript:void(0);">
+                          <img alt="logo" border="0" src="http://gimagesr.gabriels.net/nova/imageReader.aspx?IDListing=CRM&W=135&H=172&ImageUrl={{AgentPhoto}}&BestFit=true" height="150"/>
+                      </a>
+                      {{/AgentPhoto}}
+                      {{^AgentPhoto}}
+                        <div style="background-color: #D8D8D8; width:135px; height: 150px;"></div>
+                      {{/AgentPhoto}}
+                  </td>
+                </tr>
+                <tr>
+                  <td valign="top" align="center" style="padding-top:20px;width:200px;">
+                    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                        <tr>
+                            <td valign="top" align = "center" width="200"><span style="color:#000000; font-size: 14px; line-height: 23px;font-family:Georgia;">{{AgentNameFirst}} {{AgentNameLast}}</span>
+                            </td>
+                        </tr>
+                        {{#AgentTitle}}
+                        <tr>
+                            <td valign="top" align = "center"><span style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 20px; color:#000000;">{{AgentTitle}}</span>
+                            </td>
+                        </tr>
+                        {{/AgentTitle}}
+                        <tr>
+                            <td valign="top" align = "center" ><span style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 20px; color:#000000;">{{#AgentPhoneOffice}} {{AgentPhoneOffice}} {{/AgentPhoneOffice}}</span>
+                            </td>
+                        </tr>
+                        {{#AgentEmail}}
+                        <tr>
+                            <td valign="top" align = "center"><span style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 20px; color:#000000;">
+                                <a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #000000;">{{AgentEmail}}</a></span>
+                            </td>
+                        </tr>
+                        {{/AgentEmail}}
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+        </tr>
+    </table>
+</script>
+
+<script type="text/mustache-template" id="media-default-section" class="js-template-section" override="true" priority="0">
+    <table width="120" cellspacing="0" cellpadding="0" border="0" align="center">
+        <tr>
+          {{#rss}}
+            <td  width="25" style="padding: 0 2px;">
+              <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+                  <img width="25" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/rss.jpg" alt="Rss"/>
+              </a>
+            </td>
+            {{/rss}}
+          {{#facebook}}
+           <td  width="25" style="padding: 0 2px;">
+             <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+              <img width="25" height="24" border="0" src="http://kupersir.rezora.com/themes/default/images/icon_facebook_3.png" alt="Facebook"/>
+             </a>
+           </td>
+           {{/facebook}}
+           {{#twitter}}
+           <td width="32" style="padding: 0 2px;">
+             <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+               <img width="25" height="24" border="0" src="http://kupersir.rezora.com/themes/default/images/icon_twitter_3.png" alt="Twitter"/>
+             </a>
+           </td>
+           {{/twitter}}
+           {{#linkedin}}
+           <td width="31" style="padding: 0 2px;">
+             <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+               <img width="25" height="24" border="0" src="http://kupersir.rezora.com/themes/default/images/icon_linkedin_3.png" alt="LinkedIn"/>
+             </a>
+           </td>
+           {{/linkedin}}
+            {{#pinterest}}
+            <td  width="25" style="padding: 0 2px;">
+              <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+                  <img width="25" height="24" border="0" src="http://kupersir.rezora.com/themes/default/images/icon_pinterest_3.png" alt="Pinterest"/>
+              </a>
+            </td>
+            {{/pinterest}}
+           {{#youtube}}
+           <td width="25" style="padding: 0 2px;">
+             <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+               <img width="25" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/youtube-logo_21.jpg" alt="YouTube"/>
+             </a>
+           </td>
+           {{/youtube}}
+           {{#googleplus}}
+           <td width="31" style="padding: 0 2px;">
+             <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+               <img width="25" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/g_-logo_22.jpg" alt="Googleplus"/>
+             </a>
+           </td>
+           {{/googleplus}}
+           {{#instagram}}
+           <td width="31" style="padding: 0 2px;">
+             <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+              <img width="25" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/instagram-logo_23.jpg" alt="Instagram"/>
+             </a>
+           </td>
+           {{/instagram}}
+           {{#blog}}
+           <td width="30" style="padding: 0 2px;">
+             <a class="js-item" style="display:inline-block;" href="{{link}}" target="_blank">
+              <img width="25" height="24" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/blog-logo_24.jpg" alt="Blog"/>
+             </a>
+           </td>
+           {{/blog}}
+           <td width="auto"></td>
+        </tr>
+    </table> 
+</script>
+<%={{ }}=%>

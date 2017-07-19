@@ -40,7 +40,7 @@ var template = {
   },
    addData : function (generateBrochure, data) {
         var listingData = generateBrochure.listingData;
-        var main = generateBrochure.iframe;
+        var main = $(".js-main-table:visible");
         var el = undefined;
         var me = generateBrochure;
         var agentData = (data != undefined) ? data : generateBrochure.agentData;
@@ -49,8 +49,8 @@ var template = {
         if (listingData.CommentsLong != '' && listingData.CommentsLong != null) {
             var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, ""); // used to remove all html tags
            // me.flyerContent.propertyDetail = data;
-            //me.iframe.find(".js-property-description").html('<div class="js-edit-text edit-text" data-type="text">' + me.limitWords(data, me.template.wordsnumber) + '</div>');
-           me.iframe.find(".js-property-description").html(me.limitWords(data, 80));
+            //main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">' + me.limitWords(data, me.template.wordsnumber) + '</div>');
+           main.find($(".js-property-description")).html(me.limitWords(data, 80));
         };
 
         el = main.find(".js-property-addrdisp");
@@ -155,13 +155,13 @@ var template = {
        };
 
        console.log("A1:>> "+JSON.stringify(A1));
-       var section = me.iframe.find(".js-agent");
+       var section = me.modal.find(".js-agent:visible");
        var options = me.template.agentOptions(me, A1, A2, false);
        me.renderSection(section, "#agentlayout1", options, "agent");
 
      },
       changeAgentLayout : function (layout, documentType, me, add, action) { //selectedAgentData comes from the 'modal' used to edit agent data
-       var section =  me.iframe.find(".js-agent");
+       var section =  me.modal.find(".js-agent:visible");
        var p = me.currentTemplateParams;
        switch (action){
          //LAYOUT
@@ -245,12 +245,12 @@ var template = {
      },
      //-------------helpers--------------
      updateAgentMenu: function(me){
-       modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+       modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
        switch(JSON.stringify(me.agentScheme)){
          case '[0,0,0]':
          case '[0,1,0]':
            modifier('source',  1, 'active',    false);
-           me.menuUpdateSettings('agent', 0, 'source');
+           me.updateMenuSettings('agent', 0, 'source');
          break;
          case '[1,0,0]':
            modifier('layout',  0, 'available', true ),
@@ -258,11 +258,11 @@ var template = {
            modifier('source',  1, 'available', true ),
            modifier('content', 0, 'active',    true ),
            modifier('content', 1, 'active',    false);
-           me.menuUpdateSettings('agent', 0, 'content');
+           me.updateMenuSettings('agent', 0, 'content');
          break;
          case '[1,0,1]':
            modifier('layout',  0, 'active',    false);
-           me.menuUpdateSettings('agent', 1, 'layout');
+           me.updateMenuSettings('agent', 1, 'layout');
          break;
          case '[1,1,0]':
            modifier('layout',  0, 'available', true ),
@@ -276,8 +276,8 @@ var template = {
            modifier('content', 0, 'available', false),
            modifier('content', 0, 'active',    false),
            modifier('content', 1, 'active',    true );
-           me.menuUpdateSettings('agent', 1, 'layout');
-           me.menuUpdateSettings('agent', 1, 'content');
+           me.updateMenuSettings('agent', 1, 'layout');
+           me.updateMenuSettings('agent', 1, 'content');
          break;
          console.log(me.agentScheme);
        }
@@ -306,7 +306,7 @@ var template = {
     '<tbody>'+
         '<tr>'+
             '<td>'+
-                '<table class="js-main-container main-container" align="center" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" style="background:#FFFFFF;" width="600">'+
+                '<table class="js-main-container" align="center" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" style="background:#FFFFFF;" width="600">'+
                     '<tbody>'+
                         '<tr>'+
                             '<td>'+

@@ -122,10 +122,11 @@ render : function (me) {
 },
   pageOne : function(me) {
     var p = me.currentTemplateParams;
-    var agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData;
+    var agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : [me.agentData];
+    console.log(me.agentData);
 
     var options = {
-      "agent": me.template.agentOptions(me, agentData[0], true, 130, 145, 0, "100%"),
+      "agent": me.template.agentOptions(me, agentData[0], true, 441, 200, 0, "100%"),
       "desc": me.textEditorCollection[0],
       "price": me.textEditorCollection[1],
       "addr": me.textEditorCollection[2],
@@ -151,7 +152,7 @@ render : function (me) {
         'title': agent.AgentTitle, 
         'email': agent.AgentEmail, 
         'websiteURL': agent.AgentUrl,
-        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || showImage == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true),
+        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || showImage == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, false, true),
         'width': containerWidth
       }
     };

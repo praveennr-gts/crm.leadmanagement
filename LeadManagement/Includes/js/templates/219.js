@@ -49,7 +49,7 @@ var template = {
     "page":false
   },
   changeImageLayout : function (layout, documentType, me) {
-    var section = me.iframe.find(".js-images");
+    var section = me.modal.find(".js-images:visible");
 
     me.storeImages();
     switch (layout) {
@@ -109,7 +109,7 @@ var template = {
             listingData = me.listingData;
         var x = [], y = [], i;
 
-        $.each(me.iframe.find(".js-property-details tr"), function(index, value ) {
+        $.each($(".js-property-details tr"), function(index, value ) {
           x[index] = $(value).find("td:first-child").text();
           y[index] = $(value).find("td:last-child").text();
         });
@@ -141,7 +141,7 @@ var template = {
         };
 
         //generate box content
-        me.modal.find(".js-modal-content").append(html);
+        $(".js-preview-area:visible").append(html);
 
         //make it sortable
         $(".js-editing-textarea").sortable();
@@ -200,7 +200,7 @@ var template = {
   addData : function(me, data){
       var listingData = me.listingData;
       var agentData = (data != undefined) ? data : me.agentData;
-      var main = generateBrochure.iframe;
+      var main = $(".js-main-table:visible");
 
       me.addCustomDetails(listingData);
 
@@ -212,7 +212,7 @@ var template = {
       for ( i=0; i < x.length; i++) {
          content += (y[i] != '' && y[i] != null) ? '<tr><td style="text-align:left; color:#555555; font-family: Arial, Geneva, sans-serif; font-size: 12px; padding:3px 10px 7px; font-weight:bold;" width="50%">'+ x[i] +'</td><td style="text-align:left; font-family: Arial, Geneva, sans-serif; font-size: 12px; word-break: break-word; padding:3px 10px 7px; color:#555555;font-weight:bold;" width="48%">'+ y[i] +'</td></tr>' : '';   
       };
-      me.iframe.find(".js-property-details").html(content);
+      main.find(".js-property-details").html(content);
       me.template.addAgentData(me);
      // me.template.changeImageLayout("2", me.template.documentType, me);
   },
@@ -243,7 +243,7 @@ var template = {
         img.attr("src", src);        
     },
     addAgentData : function (me) {
-	    var section = me.iframe.find(".js-agents");
+	    var section = me.modal.find(".js-agents:visible");
 	    //use as default the listing agent data (if that is available)
 	    //we should add options to let the user choose which agent info to select
 	    var d = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? me.agentDataCustom : [me.agentData];
@@ -262,7 +262,7 @@ var template = {
 	    me.renderSection(section, "#agentlayout1", options, "agent");
     },
     changeAgentLayout : function (layout, documentType, me) {
-	    var section = me.iframe.find(".js-agents");
+	    var section = me.modal.find(".js-agents:visible");
 	    var d = (me.agentDataCustom != undefined && me.agentDataCustom!= '') ? me.agentDataCustom : me.agentData;
 	    var w = 65, h = 73;
 	    switch (layout) {

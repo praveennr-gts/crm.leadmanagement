@@ -105,9 +105,9 @@ var template = {
       'charges': me.listingData.RealEstateTaxMonthly,
       'type':    me.listingData.DecodePropertyType,
       'surface': me.listingData.SqFeetInteriorDisplay,
-      'amenities': me.listingData.Inclusions.split(",").join(";<br>") ,
+      'amenities': me.listingData.Inclusions.split(",").join("<br>") ,
       'mls':     me.listingData.IdMLS,
-      'chargesText': ((me.listingData.DecodePropertyType == "Condominium" || me.listingData.DecodePropertyType == "Condo") ? 'Common Charge' : ((me.listingData.DecodePropertyType == "Coop" || me.listingData.DecodePropertyType == "Cooperative" || me.listingData.DecodePropertyType == "Co-op") ? 'Maintenance' : false)),
+      'chargesText': ((me.listingData.DecodePropertyType == "Condominium" || me.listingData.DecodePropertyType == "Condo") ? 'COMMON CHARGE' : ((me.listingData.DecodePropertyType == "Coop" || me.listingData.DecodePropertyType == "Cooperative" || me.listingData.DecodePropertyType == "Co-op") ? 'Maintenance' : false)),
       'bedroomText': ((me.listingData.Bedroom)>1) ? 'BEDROOMS' : 'BEDROOM',
       'bathText': ((me.listingData.BathsFull)>1) ? 'BATHS' : 'BATH'
     }, {
@@ -123,7 +123,7 @@ var template = {
   },
   //-------------sections--------------
   changeHeaderLayout : function(layout, me, add){
-    var section = (add == true) ? true : me.iframe.find(".js-header");
+    var section = (add == true) ? true : me.modal.find(".js-header:visible");
         p = me.currentTemplateParams;
          me.storeImages();
     //for this type of layout we don't have any options available so we only need to load the default content
@@ -157,7 +157,7 @@ var template = {
     }
   },
   changeAgentLayout : function (layout, me, add, action) {
-    var section = (add == true) ? true : me.iframe.find(".js-agent"), conditions; 
+    var section = (add == true) ? true : me.modal.find(".js-agent:visible"), conditions; 
 
     switch (action){
       case "layout":
@@ -175,7 +175,7 @@ var template = {
     }
   },
   changeTextLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-text");
+    var section = (add == true) ? true : me.modal.find(".js-text:visible");
     var l = me.currentTemplateParams.Listing, words = 250;
 
     var options = {
@@ -187,7 +187,7 @@ var template = {
   },
   //-------------helpers--------------
   updateAgentMenu: function(me){
-    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
     switch(JSON.stringify(me.agentScheme)){
       case '[0,0,0]':
       case '[0,1,0]':
@@ -205,14 +205,14 @@ var template = {
         modifier('layout',  2, 'active',    false ),
         modifier('layout',  2, 'available', false ),
         modifier('layout',  0, 'active',    true);
-        me.menuUpdateSettings('agent', 0, 'layout');
+        me.updateMenuSettings('agent', 0, 'layout');
       break;
       case '[1,0,0]':
         modifier('layout',  1, 'available', true ),
         modifier('layout',  1, 'active',    true ),
         modifier('layout',  2, 'available', true ),
         modifier('layout',  0, 'active',    false );
-        me.menuUpdateSettings('agent', 1, 'layout');
+        me.updateMenuSettings('agent', 1, 'layout');
       break;
       case '[2,0,0]':
       case '[2,1,0]':
@@ -220,7 +220,7 @@ var template = {
         modifier('layout',  2, 'active',    true ),
         modifier('layout',  2, 'available', true ),
         modifier('layout',  0, 'active',    false );
-        me.menuUpdateSettings('agent', 2, 'layout');
+        me.updateMenuSettings('agent', 2, 'layout');
       break;
       case '[1,1,0]':
         modifier('layout',  1, 'available', true ),
@@ -228,7 +228,7 @@ var template = {
         modifier('layout',  2, 'available', true ),
         modifier('layout',  0, 'available', true );
         modifier('layout',  0, 'active',    false );
-        me.menuUpdateSettings('agent', 1, 'layout');
+        me.updateMenuSettings('agent', 1, 'layout');
       break;
     }
   },
@@ -269,14 +269,14 @@ var template = {
         content = '',
         listingData = me.listingData;
     var x = [], y = [], i;
-
-    $.each(me.iframe.find(".js-property-details tr"), function(index, value ) {
+    $.each($(".js-property-details tr"), function(index, value ) {
       x[index] = $(value).find("td:first-child").text();
-      y[index] = $(value).find("td:last-child").text();
+      y[index] = $(value).find("td:last-child").html();
     });
 
     for ( i=0; i < x.length; i++) {
-      content += '<div><i class="icon-move"></i><label>'+ x[i] +'</label><input type="text" value="'+ y[i] + '"/><i class="js-remove-item icon-minus-sign"></i></div>';
+      content += 
+      '<div><i class="icon-move"></i><label>'+ x[i] +'</label><input type="text" value="'+ y[i].split('<br>').join(';') + '"/><i class="js-remove-item icon-minus-sign"></i></div>';0
     };
 
     var html = '' +
@@ -302,7 +302,7 @@ var template = {
     };
 
     //generate box content
-    me.modal.find(".js-modal-content").append(html);
+    $(".js-preview-area:visible").append(html);
 
     //make it sortable
     $(".js-editing-textarea").sortable();
@@ -325,15 +325,16 @@ var template = {
             y[index] = $(value).find('label').text().toUpperCase();
           };
         });
+
         $(".js-edit-box").remove();
         for ( i=0; i < x.length; i++) {
           color =  (i % 2 === 0)  ? '#796F6E' : '#958A88';
           //if(y[i].toLowerCase().trim() == "amenities") 
-            x[i] = x[i].split(";").join(";<br>");
+            x[i] = x[i].split(';').join('<br>');
           
           content += (x[i] != '' && x[i] != null) ? '<tr align="left" bgcolor="'+color+'"><td height="20" width="173" align="left" style="padding:12px 15px; letter-spacing: 1pt;">'+y[i]+'</td><td height="20" width="175" align="left" style="padding:12px 15px; border-left:2px solid #FFF; font-family:FreigTexProBook; font-size: 21px;">'+ x[i] +'</td></tr>' : '';
         };
-        me.iframe.find(".js-property-details tbody").empty().html(content);
+        $(".js-property-details tbody").empty().html(content);
     });
 
     $('.js-add-info').on('click', function () {

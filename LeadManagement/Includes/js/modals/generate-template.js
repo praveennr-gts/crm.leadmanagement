@@ -29,7 +29,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         },
         //charts should be moved inside template-studio.js and be used for leads details page as well
         'charts' : [{ id: 1, imgsource: "../Includes/images/charts/c1.png", title: "Market Snapshot" },
-                    { id: 2, imgsource: "../Includes/images/charts/c2.png", title: "Sale Price – Single Bar" },
+                    { id: 2, imgsource: "../Includes/images/charts/c2.png", title: "Sale Price â€“ Single Bar" },
                     //{ id: 3, imgsource: "../Includes/images/charts/c3.png", title: "List Price vs. Sale Price" },
                     { id: 4, imgsource: "../Includes/images/charts/c4.png", title: "Number of Homes Sold" },
                     //{ id: 5, imgsource: "../Includes/images/charts/c5.png", title: "Number Listed Vs. Sold"},
@@ -46,6 +46,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         setVariables = function () {
             api.setViewCache("generateTemplate", modal);
             api.setViewCache("tag", "template_studio");
+            api.setViewCache("tagSlide", "template_studio_slide");
             api.setViewCache("edit", (action == "edit"));
         };
 
@@ -129,7 +130,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                                 "Body": iframe.find('.js-main').html(), 
                                 'useTemplateStudio': 'Y' 
                             }); //this is for template studio templates
-                            params.Body = params.Body.replace('../includes/images/agent-error.png', '{{AgentPhoto}}');
                             api.addTemplate(params, function (result) {
                                 modalComplete(result);
                                 if (result.Status) {
@@ -202,7 +202,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                                 "Subject": me.settings.name,
                                 "Name": me.settings.name
                             };
-                            params.Body = params.Body.replace('../includes/images/agent-error.png', '{{AgentPhoto}}');
                             api.addTemplate(params, function (result) {
                                 modalComplete(result);
                                 if (result.Status) {
@@ -435,6 +434,15 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     'font': me.font
                 });
                 break;
+            case "multiple-imagetext-new":
+                html = Mustache.render($(template).html(), {
+                    // we add three images as default
+                    'imagetext': [{imageURL:me.generateImageURL("https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg", w, h), container: c, width: w, height: h, number: 1 },
+                               {imageURL:me.generateImageURL("https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg", w, h), container: c, width: w, height: h, number: 2 },
+                               {imageURL:me.generateImageURL("https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg", w, h), container: c, width: w, height: h, number: 3 }],
+                    'font': me.font
+                });
+                break;  
             case "reposition":
                 html = (movedEl !== undefined) ? movedEl : html;
                 break;
@@ -465,7 +473,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     'pinterest': {link: ''},
                     'youtube':   {link: ''},
                     'blog':      {link: ''},
-                    'googleplus':  {link: ''}
+                    'googleplus':  {link: ''},
+                    'vimeo':  {link: ''}
                 });
                 html = Mustache.render($(template).html(), {'mediaDefaultSection': mediaDefaultSection});
                 break;
@@ -477,6 +486,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 break;
             case "button-new":
                 html = Mustache.render($(template).html(), me.button.default);                
+                break;
+            case "slide-new":
+                html = Mustache.render($(template).html(), { width: 600 });                
                 break;
             default:
                 html = Mustache.render($(template).html(), {
@@ -638,12 +650,18 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     case "image":
                     case "chart":
                         me.editImage(el, add);
-                        break;                   
+                        break;   
+                    case "slide":
+                        me.editSlide(el, add);
+                        break;               
                     case "text":
                         me.editText(el, add);
                         break;
                     case "image-text":
                         me.editImageText(el, add);
+                     break;
+                  case "multiple-imagetext":
+                        me.editmultipleimagetext(el, add);
                         break;
                     case "listing":
                         me.editListing(el, add);
@@ -724,7 +742,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
     generateTemplate.showChartUpload = function (id, title) {
         var me = this;
         var modal = api.getViewCache("generateTemplate");
-        var createEle = $.proxy(this.createEle, this);
+        var createImageThumbnail = $.proxy(this.createImageThumbnail, this);
         var backToTemplate = $.proxy(this.backToTemplate, this);
         var iframe = $("<iframe src='' width='100%' height='900px;' class='js-generate-chart'>");
 
@@ -739,7 +757,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 if (message.status) {
                     Growl.success({ title: message.title, text: message.text });
                                       
-                    var eleImg = me.createEle(message, true);
+                    var eleImg = me.createImageThumbnail(message, true);
                     var imageContainer = $(".js-image-container");
                     imageContainer.find("li").last().after(eleImg);
 
@@ -761,7 +779,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         modal.find(".js-edit-preview-wrapper").hide();      
     };
        
-    generateTemplate.editImage = function (el, add, avoid) {
+    generateTemplate.editImage = function (el, add, avoid, sec) {
         var me = this,
             modal = api.getViewCache("generateTemplate"),
             iframe = modal.find(".js-edit-zone").contents();
@@ -798,18 +816,18 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             el.find("td")[0].style.backgroundColor = $(this).val();
         });
 
-        var createEle = $.proxy(this.createEle, this);
+        var createImageThumbnail = $.proxy(this.createImageThumbnail, this);
         api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA, tag: tag }, function (response) {
             if (response.Status) {
                 var result = response.Data.files;
                 var imgArr = '';
                 result.forEach(function (ele, ind) {
-                    imgArr += createEle(ele);
+                    imgArr += createImageThumbnail(ele);
                 });
                 $($.parseHTML(imgArr)).insertAfter(modal.find(".js-dotted"));
 
                 //bind events after elements have been created
-                me.editImageEvents();
+                (sec) ? me.editImageEvents(el): me.editImageEvents(undefined);
             }
         });
 
@@ -855,7 +873,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         if (!avoid) me.cancelSaveEvents(type, iframe.find(".js-editable-section.active"), null, add);
     };
 
-    generateTemplate.editImageEvents = function () {
+    generateTemplate.editImageEvents = function (imgtd) {
+        console.log("editImageEvents.."+imgtd);
         var me = this,
             modal = api.getViewCache("generateTemplate"),
             iframe = modal.find(".js-edit-zone").contents();
@@ -865,7 +884,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 el = iframe.find(".js-editable-section.active"),
                 newImg = $(this).closest('li').find('img'),
                 table = el.find('img').closest('table'),
-                oldImg = table.find("img"),
+                oldImg = (imgtd != undefined) ? imgtd.find("img") : table.find("img"),
                 imageWidth = templateStudio.imageGetNaturalWidth(newImg);
 
             //reset image aspect ratio
@@ -875,7 +894,13 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             var actualAvailableWidth = table.width() - templateStudio.paddingProcessor(templateStudio.config.currentImage.currentPadding);
             var actualAvailableHeight = table.height() - templateStudio.paddingProcessor(templateStudio.config.currentImage.currentPadding);
             var width = (imageWidth < actualAvailableHeight) ? imageWidth : actualAvailableWidth;
-            oldImg.attr({ 'src': newImg.attr("src"), 'name': newImg.attr("name"), 'width': width, 'height': '' });
+           
+            //Adding this for Multiple Image Text Optiion 
+            if((imgtd != undefined) && (imgtd.find("img").css("max-width") && imgtd.find("img").css("max-height"))){
+                oldImg.attr({ 'src': me.generateImageURL(newImg.attr("src"), parseInt(imgtd.find("img").css("max-width")), parseInt(imgtd.find("img").css("max-height"))), 'name': newImg.attr("name")});
+            }else{
+                oldImg.attr({ 'src': newImg.attr("src"), 'name': newImg.attr("name"), 'width': width, 'height': '' });
+            }
 
             //update width and height size on the right panel
             var padding = (templateStudio.config.currentImage.currentPadding != undefined) ? templateStudio.config.currentImage.currentPadding : "0px"
@@ -913,6 +938,137 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             //me.showUploadChartStepFour($(this).data("id"), $(this).data("title"));
 
         });
+    };
+
+    generateTemplate.editSlide = function (el, add, avoid) {
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents();
+
+        var img = el.find("img");
+        var type = el.attr("type");
+        var generateButton = modal.find(".js-slide-generate");
+
+        var defaultValues = {
+            width: 600,
+            height: 400,
+            interval: 3000, //seconds
+            title: 'Slide-' + getTodayDate()
+        };
+
+        modal.find(".js-edit-placeholder").append(Mustache.render($("#slide-edit").html(), defaultValues));       
+        modal.find(".js-slide-inputs input").on('input', function(){
+            if ($(this).val() == '' || $(this).val() == 0){
+                generateButton.attr('disabled', true);
+            } else {
+                generateButton.removeAttr('disabled');
+            }
+        });
+
+        modal.find(".js-slide-generate").on('click', function(){
+            $(this).find("span").append("<i class='icon-spinner icon-spin js-icon-spinner'></i>");
+            var imgArray = [],
+                imageNumber = 3;
+            modal.find(".js-image-container img").each(function(){
+                if (imageNumber > 0){
+                    imgArray.push(encodeURIComponent($(this).attr("src")));
+                }
+                imageNumber--;
+            });
+            api.getUtilityServiceContext({}, function (result) {
+                $.ajax({
+                    url: result.ServiceUrl + '/animate',
+                    type: 'POST',
+                    data: {
+                        uploadMessage: {
+                            width: modal.find(".js-slide-size[name='width']").val(),
+                            height: modal.find(".js-slide-size[name='height']").val(),
+                            images: imgArray,
+                            title: modal.find(".js-slide-title").val(),
+                            interval: parseInt(modal.find(".js-slide-interval").val())
+                        }
+                    },
+                    dataType: 'json',
+                    success: function (response) {
+                        if (response.status) {
+                            console.log(response.url); //url will return aws url of the uploaded animated gif
+                            $(".js-edit-zone").contents().find(".js-editable-section.active img").attr({
+                                src: response.url,
+                                width: modal.find(".js-slide-size[name='width']").val(),
+                                height: modal.find(".js-slide-size[name='height']").val()
+                            });
+                        } else {
+                            console.log(response.error);
+                            Growl.error({ title: "Error", text: "Failed to generate gif." });
+                        }
+                        $(".js-icon-spinner").remove();
+                    }
+                }).error(function (err, ajaxOptions, thrownError) {
+                    console.log(err);
+                    Growl.error({ title: "Error", text: "Failed to generate gif." });
+                    $(".js-icon-spinner").remove();
+                });
+            });
+        })
+
+        var createImageThumbnail = $.proxy(this.createImageThumbnail, this);
+        api.getPublicFiles({ IdFileType: FileTypeEnum.MEDIA, tag: api.getViewCache("tagSlide") }, function (response) {
+            if (response.Status) {
+                var result = response.Data.files;
+                var imgArr = '';
+                result.forEach(function (ele, ind) {
+                    imgArr += createImageThumbnail(ele, false, true);
+                });
+                $($.parseHTML(imgArr)).insertAfter(modal.find(".js-dotted"));
+
+                //bind events after elements have been created
+                me.editImageEvents();
+
+                //sort images
+                $('.js-image-container').sortable({ items: ".image-container" })
+            }
+        });
+
+        //drag and drop 
+        var imageDropZone = modal.find(".js-dotted"),
+            selectImage = modal.find(".js-select-image");
+
+        imageDropZone.on('drop dragdrop', function () {
+            imageDropZone.removeClass("is-hovered");
+            event.preventDefault();
+            var file = event.dataTransfer.files[0];
+            me.generateImage(event, file, true);
+        });
+
+        imageDropZone.on('dragleave', function () {
+            imageDropZone.removeClass("is-hovered");
+        });
+
+        imageDropZone.on('dragover', function (event) {
+            imageDropZone.addClass("is-hovered");
+            event.preventDefault();
+        });
+
+        imageDropZone.on('ondragend', function (event) {
+            event.preventDefault();
+        });
+
+        imageDropZone.on('click', function (event) {
+            event.preventDefault();
+            selectImage.trigger('click');
+        });
+
+        selectImage.on('click', function () {
+            $(this).val("");
+        });
+
+        selectImage.on('change', function () {
+            var file = this.files[0];
+            me.generateImage(this, file, true);
+        });
+
+        //type is image or chart
+        if (!avoid) me.cancelSaveEvents(type, iframe.find(".js-editable-section.active"), null, add);
     };
 
     generateTemplate.editText = function (mainEl, add, avoid) {
@@ -1003,7 +1159,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
         //add coresponding setting for each section on the right panel
         me.imageTextLayoutOptions();
-        me.editImage(img, null, true);
+        me.editImage(img, null, true, false);
         me.editText(text, null, true);
 
         me.cancelSaveEvents('image-text', mainEl, originalHtml, add);
@@ -1036,6 +1192,119 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             });
         });
     };
+     generateTemplate.handleMultipleImageTextLayouts = function (mainEl) {
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents(),
+            layouts = mainEl.find(".js-multipleimagetext"),
+            currentSelection,
+            editZone = iframe.find(".js-editable-section.active");
+
+        me.lt = layouts.length; //layouts number
+        me.lastLayout = mainEl.find(".js-multipleimagetext:last-child");
+
+        // if the desired number of listings is smaller than the available hidden and visible listings we should add a new template (see #listing-new)
+        modal.find(".js-multipleimagetext-layout").on('click', function () {
+            var n = parseInt($(this).attr("number")); //x is the number of desired listings
+            if (n > me.lt) {
+                var addMultipleLayout = function (i, w, h, p) {
+                    var html = '';
+                    for (j = 1; j <= i; j++) {
+                        html += Mustache.render($("#multiple-imagetext-new").html(), {
+                            imagetext: { width: w, height: h, number: me.lt + j, container: w + p * 2, padding: p }
+                        });
+                    }
+                    me.lt += i;
+                    me.lastLayout.after(html);
+                }
+
+                //e.g when the user selects the layout with 3 layouts and we have only 2 available on the template, we need do add 1 more
+                var i = n - me.lt;
+                switch (n) {
+                    case 2:
+                        addMultipleLayout(i, me.listingSettings[1].containerWidth, me.listingSettings[1].padding);
+                        break;
+                    case 3:
+                        addMultipleLayout(i, me.listingSettings[0].containerWidth, me.listingSettings[0].padding);
+                        break;
+                };
+            };
+            me.active(this, '.js-multipleimagetext-layout');
+
+            var changeLayoutSize = function (s) {
+                var el = api.getViewCache("generateTemplate").find(".js-edit-zone").contents().find('.js-editable-section.active');
+                el.find(".js-multipleimagetext-size").attr("width", s.containerWidth);
+                el.find(".js-multipleimagetext img").attr("style", 'max-width:' + s.containerWidth + 'px;max-height:' + s.height + 'px;');
+                el.find(".js-multipleimagetext").css({
+                    "padding-left": s.padding,
+                    "padding-right": s.padding
+                });
+                el.find('img').each(function () {
+                    var str = $(this).attr('src'),
+                        url = (str.split('ImageUrl=')[1] != undefined) ? str.split('ImageUrl=')[1] : (str != undefined && str != null) ? str : 'https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg';
+                    $(this).attr('src', me.generateImageURL(url, s.containerWidth, s.height));
+                });
+            }
+
+            switch (n) {    
+                case 1:
+                    me.selectiveDeletion('hideShow', '.js-multipleimagetext-number', [true, false, false], false); //hide $('.js-listing-number')[1] and [2]
+                    me.selectiveDeletion('hideShow', '.js-editable-section.active .js-multipleimagetext', [true, false, false], true);
+                    changeLayoutSize(me.listingSettings[2]);
+                    break;
+                case 2:
+                    me.selectiveDeletion('hideShow', '.js-multipleimagetext-number', [true, true, false], false);
+                    me.selectiveDeletion('hideShow', '.js-editable-section.active .js-multipleimagetext', [true, true, false], true);
+                    changeLayoutSize(me.listingSettings[1]);
+                    break;
+                case 3:
+                    me.selectiveDeletion('hideShow', '.js-multipleimagetext-number', [true, true, true], false);
+                    me.selectiveDeletion('hideShow', '.js-editable-section.active .js-multipleimagetext', [true, true, true], true);
+                    changeLayoutSize(me.listingSettings[0]);
+                    break;
+            };
+            modal.find('.js-multipleimagetext-number[number="1"]').trigger("click");
+        });
+
+        modal.find(".js-multipleimagetext-number").on('click', function () {
+            me.active(this, '.js-multipleimagetext-number');
+            currentSelection = parseInt(this.getAttribute("number")),
+            img = $(editZone.find('.js-multipleimagetext')[currentSelection - 1]).find(".js-image-section[number='"+currentSelection+"']");
+            text = $(editZone.find('.js-multipleimagetext')[currentSelection - 1]).find(".js-text-section[number='"+currentSelection+"']");
+
+            modal.find(".text-section").remove();
+            modal.find(".image-section").remove();
+
+            me.editImage(img, null, true, true);
+            me.editText(text, null, true);
+        });
+
+        var layoutSelector = (mainEl.find('.js-multipleimagetext[number="2"]').css("display") == "none") ? "1" : (mainEl.find('.js-multipleimagetext[number="3"]').css("display") == "none") ? "2" : "3";
+        //based on the listings number returned activate the coresponding layout number
+        modal.find('.js-multipleimagetext-layout[number=' + layoutSelector + ']').trigger("click");
+    };
+
+    generateTemplate.editmultipleimagetext = function (mainEl, add) {
+        //add/edit listing section
+        var me = this,
+            el = mainEl.find('td'),
+            modal = api.getViewCache("generateTemplate"),
+            originalHtml = mainEl.html(),
+            iframe = modal.find(".js-edit-zone").contents(),
+            img = mainEl.find(".js-image-section"),
+            text = mainEl.find(".js-text-section");
+
+        var template = "#multipleimagetext-edit";
+       
+        modal.find(".js-edit-placeholder").append(Mustache.render($(template).html(), {}));
+
+        // me.editImage(img, null, true);
+        // me.editText(text, null, true);
+
+        me.handleMultipleImageTextLayouts(mainEl);
+
+        me.cancelSaveEvents('multiple-imagetext', iframe.find(".js-editable-section.active"), null, add);
+    };  
 
     generateTemplate.editListing = function (mainEl, add) {
         //add/edit listing section
@@ -1174,8 +1443,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
 
         var x = [], i = 0,
             url = 'https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/icons/socialmedia/',
-            a = ["Rss", "Facebook", "Twitter", "LinkedIn", "Instagram", "Pinterest", "YouTube","Blog","Googleplus"],
-            b = ["icon_rss.png", "icon_facebook.png", "icon_twitter.png", "icon_linkedin.png", "icon_instagram.png", "icon_pinterest.png", "icon_youtube.png","icon_blog.png","icon_google.png"];
+            a = ["Rss", "Facebook", "Twitter", "LinkedIn", "Instagram", "Pinterest", "YouTube","Blog","Googleplus","Vimeo"],
+            b = ["icon_rss.png", "icon_facebook.png", "icon_twitter.png", "icon_linkedin.png", "icon_instagram.png", "icon_pinterest.png", "icon_youtube.png","icon_blog.png","icon_google.png","icon_vimeo.png"];
 
         for (i = 0; i < a.length; i++) {
             x[i] = { img: url + b[i], name: a[i], link: '', checked: '' };
@@ -1270,7 +1539,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         });
 
         var img = mainEl.find(".js-image-section");
-        me.editImage(img, null, true);
+        me.editImage(img, null, true, false);
          
         //enable this to show image edit options in bgtext widget
 
@@ -1814,6 +2083,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     case "image":
                     case "chart":
                     case "image-text":
+            case "multiple-imagetext":
                         table.find('a').attr("href", $(".js-href-image").val());
                     break;
                     case "listing":
@@ -1861,20 +2131,24 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             iframe = modal.find(".js-edit-zone").contents(),
             imageDataOriginalSrc = el.find('img').data('original'),
             textVal = modal.find(".js-bgtext-text").val(),
-            fontColor = el.find('h2').css('color'),
-            fontSize = el.find('h2').css('font-size'),
-            font = el.find('h2').css('font-family'),
-            fontCustom = el.find('h2').data('fontCustom'),
             imgCurrentSrc = el.find('img').attr('src'),
             imgWidth = isNaN(parseInt(el.find('img').attr("width"))) ? 0 : parseInt(el.find('img').attr("width")),
             imgHeight = isNaN(parseInt(el.find('img').attr("height"))) ? 0 : parseInt(el.find('img').attr("height")),
+            fontCustom = el.find('h2').data('fontCustom'),
+            h2Style = el.find('h2').attr('style'),
+            tdStyle = el.find('td').attr('style'),
+            fontStyle = false;
+            /*fontColor = el.find('h2').css('color'),
+            fontSize = el.find('h2').css('font-size'),
+            font = el.find('h2').css('font-family'),
             topVal = el.find('h2').css('top'),
             leftVal = el.find('h2').css('left'),
             textDecoration = el.find('h2').css('text-decoration'),
             letterSpacing = el.find('h2').css('letter-spacing'),
-            fontStyle = false;
+            textAlign = el.find('h2').css('text-align'),*/
+            
 
-            textDecoration = (textDecoration.indexOf("underline")> -1) ? "underline" : textDecoration;
+            //textDecoration = (textDecoration.indexOf("underline")> -1) ? "underline" : textDecoration;
 
             if (fontCustom != undefined && isNaN(fontCustom)) {
                 fontStyle = '';
@@ -1896,26 +2170,32 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 url: imageDataOriginalSrc,
                 imgWidth : imgWidth,
                 imgHeight: imgHeight,
-                color: fontColor,
+                text: textVal,
+                tdStyle: tdStyle,
+                h2Style: h2Style
+                /*color: fontColor,
                 fontSize:fontSize,
                 fontStyle:fontStyle,
                 textDecoration:textDecoration,
                 letterSpacing:letterSpacing,
+                textAlign:textAlign,
                 font:font,
-                text: textVal,
                 top: topVal,
-                left: leftVal
+                left: leftVal*/
             });
 
-            //console.log("generate-template:1512 >> "+html);
+            console.log("bgtext:1512 >> "+html);
 
             var post = $.post('https://fileservice.crm.gabriels.net/htmlToImage', { width: imgWidth, data: html });
             post.done(function (data) {
                 el.find('h2').data("text", textVal);
-                el.find('h2').css("top", topVal);
+                /*el.find('h2').css("top", topVal);
                 el.find('h2').css("left", leftVal);
                 el.find('h2').css("letter-spacing", letterSpacing);
-                el.find('h2').css("text-decoration", textDecoration);
+                el.find('h2').css("text-align", textAlign);
+                el.find('h2').css("text-decoration", textDecoration);*/
+                el.find('h2').attr("style",h2Style);
+                el.find('td').attr("style",tdStyle);
                 el.find('h2').empty();
                 el.find('h2').css("display", 'none');
                 el.find('img').attr('src', JSON.parse(data).Data);
@@ -2097,6 +2377,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 case 'Googleplus':
                     available ? $.extend(options, {'googleplus': {'link': link}}) : $.extend(options, {'googleplus': false});
                 break;
+                case 'Vimeo':
+                    available ? $.extend(options, {'vimeo': {'link': link}}) : $.extend(options, {'vimeo': false});
+                break;
             }
         });
 
@@ -2115,7 +2398,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         return url;
     };
 
-    generateTemplate.generateImage = function (e, file) {
+    generateTemplate.generateImage = function (e, file, isSlideshowSection) {
         var me = this;
         var modal = api.getViewCache("generateTemplate");
 
@@ -2135,7 +2418,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                         console.log(message);
                         if (message.status) {
                             api.setViewCache("imgfile",message.Url);
-                            var eleImg = me.createEle(message, true);
+                            var eleImg = me.createImageThumbnail(message, true, isSlideshowSection);
                             imageContainer.find("li").last().after(eleImg);
                             imageContainer.find("li img").last().on("load", function () {
                                 imageContainer.find(".js-loader").remove();
@@ -2158,16 +2441,23 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             formData.append("uploadedFile", file);
             formData.append("Token", token);
             formData.append("IdFileType", type);
-            formData.append("Tag", api.getViewCache("tag"));
+            if (isSlideshowSection) {
+                formData.append("Tag", api.getViewCache("tagSlide"));
+            } else {
+                formData.append("Tag", api.getViewCache("tag"));
+            };
             formData.append("postMessageToParent", false);
             xmlHttpRequest.send(formData);
         });
     };
 
-    generateTemplate.createEle = function (ele, preload) {
-        
-        var imgEle = Mustache.render($(".js-image-template").html(), { 'preloader': preload, 'element': ele });
-        return imgEle;
+    generateTemplate.createImageThumbnail = function(ele, preload, slide){
+        var selector = slide ? $(".js-slide-thumbnail") : $(".js-image-template"),
+            thumbnail = Mustache.render(selector.html(), { 
+            'preloader': preload, 
+            'element': ele 
+        });
+        return thumbnail;
     };
 
     generateTemplate.deleteImage = function (event) {

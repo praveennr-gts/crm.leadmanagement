@@ -4,6 +4,7 @@
 @import 'utility/_mixins';
 
 @import 'modules/templatestudio/_common';
+@import 'modules/templatestudio/_listingdetail';
 @import 'modules/templatestudio/_leaddetail';
 @import 'modules/templatestudio/_templatemanager';
 @import 'modules/templatestudio/_agentbranding';
@@ -2668,7 +2669,7 @@ $brochure-width: 1200px;
         }
         &[website-id="562"]{
             .flyer-type {
-                display:inline-block;
+                display: none;
                 &[id="000"] {
                     display: none;
                 }
@@ -2826,6 +2827,9 @@ $brochure-width: 1200px;
                 &[id="203"] {
                     display: none;
                 } 
+                &[id="204"] {
+                    display: none;
+                }
                 &[id="205"] {
                     display: none;
                 }                
@@ -2873,14 +2877,6 @@ $brochure-width: 1200px;
                 }                                      
             }
         } 
-        &[website-id="479"]{
-            .newsletter-type {
-                display:inline-block;
-                &[id="204"] {
-                    display: none;
-                }
-            }
-        } 
          &[website-id="437"]{
             .flyer-type {
                 display:inline-block;
@@ -2891,7 +2887,27 @@ $brochure-width: 1200px;
                     display: none;
                 }                
             }
-        }       
+        }  
+        &[website-id="258"]{
+            .flyer-type {
+                display: inline-block;
+                &[id="000"] {
+                    display: none;
+                }
+                &[id="001"] {
+                    display: none;
+                }
+                &[id="002"] {
+                    display: none;
+                }
+                &[id="006"] {
+                    display: none;
+                }  
+                &[id="022"] {
+                    display: none;
+                }                
+            }   
+        }     
     }
 
 

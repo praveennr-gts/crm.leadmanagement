@@ -12,6 +12,7 @@ var template = {
     "page-width" : "11in",
     "page-count" : 2
   },
+  "compatibleWithPM2": true, 
   "hasLayoutsInComponentsFolder": true,
   "supportForAgentCustomization": true,
   "menu": false,
@@ -21,7 +22,7 @@ var template = {
     "custom": 'content4'
   },
   //-------------render--------------
-  render : function (me) {
+  render : function (me, selector) {
     me.agentScheme = [-1,-1,-1]; //as default we suppose we do not have any information available for any option
 
     var AD =  me.newAgentData[0],
@@ -91,15 +92,14 @@ var template = {
       'type': "multiple-row"
     }];
     //load each section
-    me.template.changeTextLayout("0", me, true); //tetx layout has the logo and listing details
-    me.template.changeAgentLayout("0", me, true, "layout"); //agent layout has the description text
+    me.template.changeTextLayout("0", me, true, selector); //tetx layout has the logo and listing details
+    me.template.changeAgentLayout("0", me, true, "layout", selector); //agent layout has the description text
     me.template.customTextLayout(me);
   },
 
-  //-------------sections--------------
-  
-  changeTextLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.modal.find(".js-text:visible");
+  //-------------sections-------------
+  changeTextLayout : function(layout, me, add, selector) {
+    var section = (add == true) ? true : selector.find(".js-text:visible");
     var p = me.currentTemplateParams;
     
     var options = {
@@ -116,8 +116,8 @@ var template = {
     me.renderSection(section, "#textlayout1", options, "text");
   },
 
-  changeAgentLayout : function (layout, me, add, action) {
-    var section = (add == true) ? true : me.modal.find(".js-agents:visible"),
+  changeAgentLayout : function (layout, me, add, action, selector) {
+    var section = (add == true) ? true : selector.find(".js-agents:visible"),
         options, agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : [me.agentData],
         layout = parseInt(layout), showTitle;
 

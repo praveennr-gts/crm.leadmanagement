@@ -9,7 +9,9 @@
                     </tr>
                     {{#AgentPhoto}}
                     <tr>
-                        <td align="center" style="padding-bottom:10px;"><img alt="" border="0" src="{{AgentPhoto}}" onerror="this.src='../includes/images/agent-error.png'" title="agent" width="120"></td>
+                        <td align="center" style="padding-bottom:10px;">
+                            <img border="0" src="{{AgentPhoto}}" alt="Agent Photo" style="background-color: #CCC;" width="120">
+                        </td>
                     </tr>
                     {{/AgentPhoto}}
                     {{#AgentPhoneOffice}}

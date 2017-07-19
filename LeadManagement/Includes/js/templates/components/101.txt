@@ -46,7 +46,7 @@
                                             <img src="https://xcelerate-us.s3.amazonaws.com/logos/bright/core.png" width="110">
                                           </td>
                                           <td align="left" style="color: #717074; font-size: 13px; padding-top: 5px; font-family: Arial, Helvetica, sans-serif;" width="900" valign="top">
-                                            104 Fifth Ave · New York, NY 10011 · 212-609-9100 · corenyc.com
+                                            104 Fifth Ave · New York, NY 10011 · 212-612-9609 · corenyc.com
                                           </td>
                                         </tr>
                                       </table>
@@ -93,7 +93,7 @@
       <div class="js-text-filtered" data-id="{{id}}" type="{{type}}" style="width:{{width}}px; height:{{height}}px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{{text}}}</div>
     </div>
     {{/text0}}
-    <div style="font-size: 80px; line-height: 60px; font-family: 'Open Sans', Helvetica, Garamond, sans-serif; text-transform: uppercase;">{{AgentNameFirst}}</div>
+    <div style="font-size: 80px; line-height: 60px; font-family: 'Open Sans', Helvetica, Garamond, sans-serif; text-transform: uppercase; text-align:left; top: 7px; left: -2px; position: relative;">{{AgentNameFirst}}</div>
   </div>
 </script>
 
@@ -127,7 +127,7 @@
           {{#agent}}
           <tr>
               <td valign="bottom" style="font-family: 'Open Sans', Helvetica, Garamond, sans-serif; color: #A1A1A5; padding: 15px; font-size: 13px;">
-                {{#AgentName}}<span style="color:#717074; font-weight: bold; font-size: 14px;">{{AgentName}}</span><br>{{/AgentName}}
+                {{#AgentName}}<span style="color:#717074; font-weight: bold; font-size: 14px; text-transform:uppercase">{{AgentName}}</span><br>{{/AgentName}}
                 {{#AgentTitle}}<span>{{AgentTitle}}</span><br>{{/AgentTitle}}
                 {{#AgentPhonePrimary}}<div>{{AgentPhonePrimary}}</span><br>{{/AgentPhonePrimary}}
                 {{#AgentEmail}}<span>{{AgentEmail}}</span>{{/AgentEmail}}

@@ -9,18 +9,13 @@ var template = {
   "multipleagents": true,       //for layouts with multiple agents(value: true or false)
   "logocolor": 'black',        
   "hasLayoutsInComponentsFolder": true,
+  "compatibleWithPM2": true, 
   "menu": {
     "header": false,
     "image": false,
     "text":false,
     "agent": {
       "active":true,
-      "content":{
-        "options":[
-          {"id":0, "active":true , "name":"Headshot"},
-          {"id":1, "active":false, "name":"Text-Only"}
-        ]
-      },
       "source":{
         "options":[
           {"id":0, "active":true , "name":"listing agent"},
@@ -43,7 +38,7 @@ var template = {
 
   },
   //-------------render--------------
-  render : function (me) {
+  render : function (me, selector) {
     me.agentScheme = [0, 0, 0]; //default agent scheme; this means: One Agent, Complex, Listing Agent
 
     var AD =  me.newAgentData[0],
@@ -124,8 +119,8 @@ var template = {
     me.template.textOnePageOne(me);
   },
 
-  changeHeaderLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-header");
+  changeHeaderLayout : function(layout, me, add, selector) {
+    var section = (add == true) ? true : selector.find(".js-header:visible");
     var p = me.currentTemplateParams;
 
     var options = {  
@@ -138,8 +133,8 @@ var template = {
     me.renderSection(section, "#headerlayout1", options, "header");
   },
 
-  changeTextLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-text");
+  changeTextLayout : function(layout, me, add, selector) {
+    var section = (add == true) ? true : selector.find(".js-text:visible");
     var p = me.currentTemplateParams;
 
     var options = {  
@@ -159,8 +154,8 @@ var template = {
     me.renderSection(true, null, options, "textonepageone");
   },
 
-  changeAgentLayout : function (layout, me, add, action) {
-    var section = (add == true) ? true : me.iframe.find(".js-agent"), conditions,conditions1; 
+  changeAgentLayout : function (layout, me, add, action, selector) {
+    var section = (add == true) ? true : selector.find(".js-agent:visible"), conditions,conditions1; 
 
     switch (action){
       case "layout":
@@ -178,16 +173,16 @@ var template = {
     }
   },
 
-  changeFooterLayout: function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-footer");
+  changeFooterLayout: function(layout, me, add, selector) {
+    var section = (add == true) ? true : selector.find(".js-footer:visible");
     var options = {
       "text4": me.textEditorCollection[4]
     };
     me.renderSection(section, "#footerlayout1", options, "footer");
   },
 
-  changeImageLayout: function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-image");
+  changeImageLayout: function(layout, me, add, selector) {
+    var section = (add == true) ? true : selector.find(".js-image:visible");
         p = me.currentTemplateParams;
     var options = {
       IMAGE: { 'height': 200, 'width': 200, 'SeoURL': me.listingData.SeoURL}
@@ -197,7 +192,10 @@ var template = {
 
   //-------------helpers--------------
   updateAgentMenu: function(me){
-    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+    modifier = function(action, layout, attribute, state){ 
+      var selector = (me.template.compatibleWithPM2) ? me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]') : me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]');
+      selector.attr(attribute, state)
+    };
     switch(JSON.stringify(me.agentScheme)){
       case '[0,0,0]':
       case '[0,1,0]':
@@ -252,7 +250,7 @@ var template = {
             'AgentUrl': a.AgentUrl,
             'AgentId': a.AgentId,
             'AgentPhonePrimary': a.AgentPhonePrimary,
-            'AgentPhoneOffice': a.AgentPhoneOffice.replace(/\+1/g,""),
+            'AgentPhoneOffice': a.AgentPhoneOffice,
             'AgentAddressHTML': a.AgentAddressHTML,
             'AgentPhoto': image ? me.generateImage(imageWidth, imageHeight, a.AgentPhoto, true) : false,
             'imageWidth': imageWidth,

@@ -72,7 +72,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 var body = (modal.find(".js-modal-content").attr('creation-method')==2) ? me.editTemplateCKEeditor.getData() : api.getViewCache("iframe").find(".js-main").html();
                 var leadContext = api.getViewCache("leadContext");
                 var data = $.extend({ "body": body, "idcontacts": leadContext.IdContact }, formData)
-                data.body = data.body.replace('../includes/images/agent-error.png', '{{AgentPhoto}}');
                 if (modal.find(".js-subject").val()==''){
                     modal.find(".js-subject").validationEngine("showPrompt","Subject is required!","load")
                 } else {

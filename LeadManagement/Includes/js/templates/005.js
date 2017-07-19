@@ -56,7 +56,7 @@ var template = {
 
         var listingData = me.listingData;
         var agentData = (data != undefined) ? data : me.agentData;
-        var main = generateBrochure.iframe;
+        var main = $(".js-main-table:visible");
         var el = undefined;
 
         //add logo
@@ -96,7 +96,7 @@ var template = {
 
    addAgentData : function (generateBrochure, layout) {
       var me = generateBrochure;
-      var main = generateBrochure.iframe;
+      var main = $(".js-main-table:visible");
 
       //TODO: rdumitrescu review and refactor
       if (me.agentDataCustom.length > 1 && layout == 0){
@@ -123,7 +123,7 @@ var template = {
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
    '<tr>' +
     '<td>' +
-    '<table bgcolor="#FFF" class="js-main-container main-container" align="center" width="1335" border="0" cellpadding="0" cellspacing="0">'+
+    '<table bgcolor="#FFF" class="js-main-container" align="center" width="1335" border="0" cellpadding="0" cellspacing="0">'+
       '<tr>'+
         '<td valign="top">' +
           '<table class="js-multiple-page multiple-page" style="font-family:&#39;Segoe UI&#39;,&#39;sans-serif&#39;; background-color:#FFF" active="true" align="center" bgcolor="#FFF" width="1335" border="0" cellpadding="0" cellspacing="0">' + 

@@ -3,7 +3,7 @@
   <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
       <tr>
           <td>
-              <table bgcolor="#FFF" class="js-main-container main-container" align="center" width="1124" border="0" cellpadding="0" cellspacing="0" align="center">
+              <table bgcolor="#FFF" class="js-main-container" width="1124" border="0" cellpadding="0" cellspacing="0">
                   <tr>
                       <td>
                           <table class="js-multiple-page multiple-page" style="background-color:#FFF" page-number="0" active="true" align="center" bgcolor="#FFF" width="1121" height="1446" border="0" cellpadding="0" cellspacing="0">

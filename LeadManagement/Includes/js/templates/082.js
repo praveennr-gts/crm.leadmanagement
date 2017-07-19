@@ -5,17 +5,19 @@ var template = {
     "agent": 0,                    //this property is used to store selected agent layout (value: 0 or 1; mostly used for flyer document type)
     "text": 0                      //this property is used to store selected text layout (value: 0 or 1; mostly used for flyer document type)
   },
+  "pagesName": ["One", "Two", "Three", "Four"],
+  "pagesOrder": [2,3,4,1],
   "imageasbackground": true,
   "multipleagents": true,          //for layouts with multiple agents (value: true or false)
   "pdfsettings": {
-    "page-height" : "17.13in",     //height per page 1031px - 4 pages //after refactoring 1)1027px, 2)1028px 3)1027px 4)1028px
+    "page-height" : "17.13in",     
     "page-width" : "11.13in",
     "page-count" : 2
   },
   "hasLayoutsInComponentsFolder": true,
   "fonts": [{name: 'MercuryDisplay-Roman', file: 'Mercury_Display_Roman_SC.ttf'},
             {name: 'BentonSans-Book', file: 'BentonSans-Book.ttf'},
-            {name: 'MinionProRegular', file: 'MinionProRegular.otf'},
+            {name: 'MinionProRegular', file: 'MinionPro-Regular.ttf'},
             {name: 'ITCEDSCR', file: 'ITCEDSCR.TTF'}],
   "supportForAgentCustomization": true,
   "menu": {
@@ -154,6 +156,8 @@ var template = {
           'logo': { 'url': p.LogoURL}
         };
         me.renderSection(section, "#agentlayout1", options, "agent");
+        me.modal.find(".js-edit-text:visible").append(me.editTextButton);
+        me.bindEditButtonEvent();
         break;
       case 1:
         var imageWidth = 80, imageHeight = 110;
@@ -162,7 +166,7 @@ var template = {
           "agent": {
             'name' : agentData[0].AgentName + ' & ' + agentData[1].AgentName,  
             'email': agentData[0].AgentEmail + '<br>'  + agentData[1].AgentEmail,
-            'phone': agentAbbr(agentData[0].AgentName)+'.'+ agentData[0].AgentPhonePrimary.replace(/\+1/g,"") + '' + agentAbbr(agentData[1].AgentName)+'.'+ agentData[1].AgentPhonePrimary.replace(/\+1/g,"") + '   o. ' + agentData[0].AgentPhoneOffice.replace(/\+1/g,""),
+            'phone': agentAbbr(agentData[0].AgentName)+'.'+ agentData[0].AgentPhonePrimary.replace(/\+1/g,"") + ' ' + agentAbbr(agentData[1].AgentName)+'.'+ agentData[1].AgentPhonePrimary.replace(/\+1/g,"") + '   o. ' + agentData[0].AgentPhoneOffice.replace(/\+1/g,""),
             'width': '100%',
             'imageWidth': imageWidth,
             'imageHeight': imageHeight,
@@ -172,6 +176,8 @@ var template = {
           }
         };
         me.renderSection(section, "#agentlayout2", options, "agent");
+        me.modal.find(".js-edit-text:visible").append(me.editTextButton);
+        me.bindEditButtonEvent();
         break;
     }
   },
@@ -239,5 +245,82 @@ var template = {
       }
     };
     return modifier(agent);
+  },
+  textEditor: function(e, me) {
+    var el = $(e.currentTarget),
+      content = '',
+      listingData = me.listingData;
+
+    var clssName = "."+el.data("value"),
+    x = [],
+    y = ["Name", "Phone", "email", "websiteURL", "Address"],
+    i;
+
+    // $.each($(".js-agent-details"), function(index, value) {
+    //   y[index] = $(value).find("td:first-child").find("div").first().text();
+    // });
+    // +  " tr"
+
+    $.each($(clssName + " div"), function(index, value) {    
+      x[index] = $(value).text();
+    });
+
+    for (i = 0; i < y.length; i++) {
+      content += '<div width="100%"><input style="width:100%;" placeholder="' + y[i] + '" type="text" value="' + x[i] + '"/></div>';
+    };
+
+    var html = '' +
+      '<div class="js-edit-box edit-box small" style="min-height: 120px;">' + '<div class="js-editing-textarea textarea">' + content + '</div>' +
+      '<div class="wrap-btn">' +
+      '<button type="button" class="js-cancel-editing btn btn-default">Cancel</button>' +
+      '<button type="button" class="js-done-editing btn btn-blue">Save</button>' +
+      '</div>' 
+    '</div>';
+
+    //avoid having multiple boxes opened
+    if (typeof $(".js-edit-box") != undefined) {
+      $(".js-edit-box").remove();
+    };
+
+    //generate box content
+    $(".js-preview-area:visible").append(html);
+
+    //make it sortable
+    $(".js-editing-textarea").sortable();
+
+    //button events
+    $('.js-cancel-editing').on('click', function() {
+      $(".js-edit-box").remove();
+    });
+
+    //remove item
+    $('.js-editing-textarea').on('click', '.js-remove-item', function() {
+      $(this).parent().remove();
+    });
+
+    $('.js-done-editing').on('click', function() {
+      var content = '',
+        i = 0,
+        j = 0,
+        x = [],
+        y = [],
+        color;
+      $.each($(".js-editing-textarea > div"), function(index, value) {
+        x[index] = $(value).find('input').val();
+      });
+      $(".js-edit-box").remove();
+      
+     content =  "<div style='word-break: break-word; color:#FFFFFF; font-size: 25px; line-height: 24px; font-family: MercuryDisplay-Roman; text-transform: uppercase; letter-spacing: 1.5px;margin-bottom:10px;'>"+x[0]+"</div>"+
+                "<div style='font-size:20px; font-family:BentonSans-Book; color:#FFFFFF; line-height: 24px;'>"+x[1]+"</div>"+
+                "<div style='word-break: break-word; color:#FFFFFF; font-size: 20px; line-height: 24px; font-family: BentonSans-Book;'>"+x[2]+"</div>"+
+                "<div style='word-break: break-word; color:#FFFFFF; font-size: 20px; line-height: 24px; font-family: BentonSans-Book;'>"+x[3]+"</div>"+
+                "<div style='word-break: break-word; color:#FFFFFF; font-size: 16px; line-height: 18px; padding-top: 20px; font-family: BentonSans-Book;'>"+x[4]+"</div>";
+      $(clssName).empty().html(content);
+    });
+
+   
+    $('.js-cancel-adding').on('click', function() {
+      $(".js-info-overlay").hide();
+    });
   }
 }

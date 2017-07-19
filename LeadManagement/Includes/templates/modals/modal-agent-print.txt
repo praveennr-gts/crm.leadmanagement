@@ -120,16 +120,27 @@
 				                            <input type="hidden" name="Subject"/>
 				                        </form>
 				                    </div>
-				                    <header>Select Agent</header>
+				                    <header>Select Agent 1</header>
 				                    <div class="settings-container">
 				                        <div class="col-lg-12">
 				                            <div class="form-group">
-				                            	<div class="js-agents-list">
+				                            	<div class="js-agents-list Agent1">
 										          <input type="hidden"/>
 										        </div>
 				                            </div>
 				                        </div>
 			                        </div>
+			                        <header class="agent2Header" style="display: none;">Select Agent 2</header>	
+			                        <div class="settings-container">
+				                        <div class="col-lg-12">
+				                            <div class="form-group">
+				                            	<div class="js-agents-list Agent2">
+										          <input type="hidden"/>
+										        </div>
+				                            </div>
+				                        </div>
+			                        </div>
+
 				                </div>
 				                <div class="js-menu"></div>
 				            </div>

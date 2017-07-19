@@ -75,7 +75,7 @@ var template = {
 
   },//-------------sections--------------
   changeHeaderLayout : function(layout, me, add){    
-    var section = (add == true) ? true : me.iframe.find(".js-header");       
+    var section = (add == true) ? true : me.modal.find(".js-header:visible");       
     var options = {
       "text0": me.textEditorCollection[0]
     };
@@ -98,7 +98,7 @@ var template = {
   },
 
   changeTextLayout : function(layout, me, add){
-    var section = (add == true) ? true : me.iframe.find(".js-text");
+    var section = (add == true) ? true : me.modal.find(".js-text:visible");
     var p = me.currentTemplateParams;
 
       var options = {

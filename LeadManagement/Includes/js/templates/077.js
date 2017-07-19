@@ -23,17 +23,48 @@ var template = {
             {name: 'MercuryDisplayRoman', file: 'MercuryDisplayRoman.ttf'},
             {name: 'MercuryDisplayItalic', file: 'MercuryDisplayItalic.ttf'}], 
   "menu": {
-    "header":false,
+    "header":{
+        "active":true,
+        "availableOnPage": 1,
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"White logo"},
+            {"id":1, "active":false, "name":"Blue logo"}
+          ]
+        }
+      },
+      "image": false,
+      "text": false,
+      "agent": {
+        "active": true,
+        "availableOnPage": 2,
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"1 agent"},
+            {"id":1, "active":false, "name":"2 agents"}
+          ]
+        }
+      },
     "image": false,
     "text": false,
-    "agent": false,
+    "agent": {
+      "active":true,
+      "availableOnPage": 1,
+      "layout":{
+        "options":[
+          {"id":0, "active":true , "name":"1 agent"},
+          {"id":1, "active":false, "name":"2 agents"}
+        ]
+      }
+    },
     "footer": false,
     "theme": false,
     "page": false
   },
   "config": { //each section is inserted inside the base html at a specific position
     "pageoneimageone":'content1',
-    "pagetwoimageone":'content2'
+    "pagetwoimageone":'content2',
+    "header":'content3'
   },
   //-------------render--------------
   render : function (me) {
@@ -92,9 +123,30 @@ var template = {
 
     //load each section
     me.template.PageOneImageOne(me);
+    me.template.changeHeaderLayout("0", me, true, "layout"); 
     me.template.changeAgentLayout("0", me, true, "layout");
   },
   //-------------sections--------------
+
+  changeHeaderLayout : function(layout, me,  add, action) {
+    var section = (add == true) ? true : me.modal.find(".js-header:visible");
+        p = me.currentTemplateParams; 
+
+        switch (layout) {
+          case "0":
+            var options = {
+                'logo':  { 'url': p.LogoURL1}
+            };
+            me.renderSection(section, "#headerlayout1", options, "header");
+            break;
+          case "1":  
+            var options = {
+                'logo': { 'url': "https://xcelerate-us.s3.amazonaws.com/logos/custom/AtlantaFineHomes/atlantasir.png"} 
+            };
+            me.renderSection(section, "#headerlayout1", options, "header");        
+          break;
+        }    
+  },
   PageOneImageOne : function (me){
     var p = me.currentTemplateParams;
 
@@ -108,11 +160,17 @@ var template = {
   changeAgentLayout : function(layout, me, add, action){
     // layout = parseInt(layout);
     var section = (add == true) ? true : me.modal.find(".js-one:visible"),
+    agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : [me.agentData],
         p = me.currentTemplateParams;
 
         me.storeImages();
-
-        switch (action){
+        agentAbbr = function(agentabbr) {
+      var str     = agentabbr;
+      var matches = str.match(/\b(\w)/g);           
+      var acronym = matches.join('');  
+      return acronym.toLowerCase();          
+    };
+    switch (action){
       //LAYOUT
       case "layout":
         me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
@@ -120,7 +178,7 @@ var template = {
         switch (layout) {
           case "0":
                  var options = {
-                          "agent": me.template.agentOptions(me, A1, A2, me.currentTemplateParams.LogoURL),
+                          "agent": me.template.agentOptions(me, A1, false, me.currentTemplateParams.LogoURL),
                           "text2": me.textEditorCollection[2],
                           "text3": me.textEditorCollection[3],
                           "text4": me.textEditorCollection[4],
@@ -128,61 +186,31 @@ var template = {
                           "text6": me.textEditorCollection[6],
                           "Logo": { "url": p.LogoURL, "width": 359, "height" : 70 }
                         };
-                console.log(".."+JSON.stringify(options));
                 me.renderSection(section, "#pagetwoimageonelayout1", options, "pagetwoimageone");
           break;
           case "1": 
                  var options = {
-                          "agent": me.template.agentOptions(me, A1, false, me.currentTemplateParams.LogoURL),
+                          "agent": { "Agent1" : {
+                            'name' : agentData[0].AgentName + ' & <br /> ' + agentData[1].AgentName, 
+                            'phone': agentAbbr(agentData[0].AgentName) + '. ' + agentData[0].AgentPhonePrimary.replace(/\+1/g,"") + '  ' + agentAbbr(agentData[1].AgentName) + '. ' + agentData[1].AgentPhonePrimary.replace(/\+1/g,"") + '    <br />o. ' + agentData[0].AgentPhoneOffice.replace(/\+1/g,""), 
+                            'email': agentData[0].AgentEmail + ' <br /> ' + agentData[1].AgentEmail,
+                            'width': '100%',
+                            'AgentAddressHTML': agentData[0].AgentAddressHTML.replace(/ <br\s*\/?>/gi,', '),
+                            'AgentPadding': '20px 20px 0',
+                            'logoPadding': '25px 40px 0'
+                          } },
                           "text2": me.textEditorCollection[2],
                           "text3": me.textEditorCollection[3],
                           "text4": me.textEditorCollection[4],
                           "text5": me.textEditorCollection[5],
+                          "text6": me.textEditorCollection[6],
                           "Logo": { "url": p.LogoURL, "width": 359, "height" : 70 }
                         };
-                        console.log(options);
                 me.renderSection(section, "#pagetwoimageonelayout1", options, "pagetwoimageone");
           break;
         };
         me.agentScheme[0] = parseInt(layout);
-        me.template.updateAgentMenu(me);
-      break;
-    }
-  },
- updateAgentMenu: function(me){
-    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
-    switch(JSON.stringify(me.agentScheme)){
-      case '[0,0,0]':
-      case '[0,1,0]':
-        modifier('source',  1, 'active',    false);
-        me.updateMenuSettings('agent', 0, 'source');
-      break;
-      case '[1,0,0]':
-        modifier('layout',  0, 'available', true ),
-        modifier('content', 0, 'available', true ),
-        modifier('source',  1, 'available', true ),
-        modifier('content', 0, 'active',    true ),
-        modifier('content', 1, 'active',    false);
-        me.updateMenuSettings('agent', 0, 'content');
-      break;
-      case '[1,0,1]':
-        modifier('layout',  0, 'active',    false);
-        me.updateMenuSettings('agent', 1, 'layout');
-      break;
-      case '[1,1,0]':
-        modifier('layout',  0, 'available', true ),
-        modifier('content', 0, 'available', true ),
-        modifier('source',  1, 'available', true );
-      break;
-      case '[1,1,1]':
-        modifier('layout',  0, 'available', false),
-        modifier('layout',  0, 'active',    false),
-        modifier('layout',  1, 'active',    true ),
-        modifier('content', 0, 'available', false),
-        modifier('content', 0, 'active',    false),
-        modifier('content', 1, 'active',    true );
-        me.updateMenuSettings('agent', 1, 'layout');
-        me.updateMenuSettings('agent', 1, 'content');
+        // me.template.updateAgentMenu(me);
       break;
     }
   },
@@ -199,7 +227,7 @@ var template = {
       return (agent == false) ? false : {
         'id': id,
         'name' : agent.AgentName,
-        'phone': agent.AgentPhonePrimary,
+        'phone': "c. " + agent.AgentPhonePrimary.replace(/\+1/g,"") + " o. " + agent.AgentPhoneOffice.replace(/\+1/g,""), 
         'officephone': agent.AgentPhoneOffice, 
         'title': agent.AgentTitle, 
         'email': agent.AgentEmail,
@@ -208,7 +236,10 @@ var template = {
         'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || image == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true),
         'width': containerWidth,
         'imageHeight': imageHeight,
-        'imageWidth': imageWidth
+        'imageWidth': imageWidth,
+        'agentProfile': 'Bradford Smith Group&nbsp;&nbsp;|&nbsp;&nbsp;#1 Small Team - Intown',
+        'AgentPadding': '20px',
+        'logoPadding': '35px 40px 25px 40px'
       }
     }
     return {

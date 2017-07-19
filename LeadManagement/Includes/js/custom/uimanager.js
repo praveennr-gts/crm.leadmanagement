@@ -47,7 +47,6 @@
             $(".datacontent.title").text(navbaractivelink.text());
             $("#mainContentView .header h3.title").text(navbaractivelink.text());
             $("#breadcrumbs .breadcrumb-button").last().find(".breadcrumb-label").text(navbaractivelink.text());
-
         }
         var referer = UIManager.getReferer();       
         if (referer !== null) {

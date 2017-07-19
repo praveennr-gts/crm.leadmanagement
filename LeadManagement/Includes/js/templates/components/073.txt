@@ -46,13 +46,13 @@
           <td valign="top" style="padding: 0 80px;">
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
               <tr>
-                <td align="center" style="color: #FFFFFF; font-family:BentonSans-Book;position:relative;top:32px;" width="781">                                                
+                <td align="center" style="color: #FFFFFF; font-family:BentonSansBook;position:relative;top:32px;" width="530">                                                
                   <table width="100%" border="0" cellpadding="0" cellspacing="0">
                     {{#text0}}
                     <tr>
                       <td width="100%" align="center">
-                        <div class="js-text-container text-container" style="height:35px; font-family:MercuryDisplayRoman; font-size:25px; font-weight:bold; color:#fff;text-transform: uppercase;text-overflow: ellipsis;">
-                          <div class="js-text-filtered" data-id="{{id}}" style="height:35px; font-family:MercuryDisplayRoman; font-size:25px; font-weight:bold; color:#fff;text-transform: uppercase;text-overflow: ellipsis;">
+                        <div class="js-text-container text-container" >
+                          <div class="js-text-filtered" data-id="{{id}}" style="height:35px; font-family:MinionProRegular; font-size:25px; color:#fff;text-transform: uppercase;text-overflow: ellipsis;">
                             {{{text}}}
                           </div>
                         </div>
@@ -62,8 +62,8 @@
                     {{#text1}}
                     <tr>
                       <td valign="middle" width="100%" align="center">
-                        <div class="js-text-container text-container" style="height:35px; font-family:MercuryDisplayRoman; font-size:19px; font-weight:normal; color: #fff;text-transform: uppercase;text-overflow: ellipsis;">
-                          <div class="js-text-filtered" data-id="{{id}}" style="height:35px; font-family:MercuryDisplayRoman; font-size:19px; font-weight:normal; color: #fff;text-transform: uppercase;text-overflow: ellipsis;">
+                        <div class="js-text-container text-container">
+                          <div class="js-text-filtered" data-id="{{id}}" style="height:35px; font-family:MinionProRegular; font-size:22px;  color: #fff;text-transform: uppercase;text-overflow: ellipsis;">
                             {{{text}}}
                           </div>
                         </div>
@@ -113,13 +113,13 @@
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
               <tr>
                 <td align="center
-                " style="color: #FFFFFF; font-family:BentonSans-Book;position:relative;top:32px;" width="781">                                                
+                " style="color: #FFFFFF; font-family:BentonSansBook;position:relative;top:32px;" width="781">                                                
                   <table width="100%" border="0" cellpadding="0" cellspacing="0">
                     {{#text0}}
                     <tr>
                       <td width="100%" align="center">
-                        <div class="js-text-container text-container" style="height:35px; font-family:MercuryDisplayRoman; font-size:25px; font-weight:bold; color:#001447;text-transform: uppercase;text-overflow: ellipsis;">
-                          <div class="js-text-filtered" data-id="{{id}}" style="height:35px; font-family:MercuryDisplayRoman; font-size:25px; font-weight:bold; color:#001447;text-transform: uppercase;text-overflow: ellipsis;">
+                        <div class="js-text-container text-container" >
+                          <div class="js-text-filtered" data-id="{{id}}" style="height:35px; font-family:MinionProRegular; font-size:25px; font-weight:bold; color:#001447;text-transform: uppercase;text-overflow: ellipsis;">
                             {{{text}}}
                           </div>
                         </div>
@@ -129,8 +129,8 @@
                     {{#text1}}
                     <tr>
                       <td valign="middle" width="100%" align="center">
-                        <div class="js-text-container text-container" style="height:35px; font-family:MercuryDisplayRoman; font-size:23px; font-weight:normal; color: #001447;text-transform: uppercase;text-overflow: ellipsis;">
-                          <div class="js-text-filtered" data-id="{{id}}" style="height:35px; font-family:MercuryDisplayRoman; font-size:23px; font-weight:normal; color: #001447;text-transform: uppercase;text-overflow: ellipsis;">
+                        <div class="js-text-container text-container" >
+                          <div class="js-text-filtered" data-id="{{id}}" style="height:35px; font-family:MinionProRegular; font-size:23px; font-weight:normal; color: #001447;text-transform: uppercase;text-overflow: ellipsis;">
                             {{{text}}}
                           </div>
                         </div>
@@ -223,7 +223,7 @@
             <table width="100%" cellpadding="0" cellspacing="0">
               <tr>
                 <td align="left">
-                  <div style="font-size: 30px;color:#00285D;font-family:MercuryDisplayRoman">DRUID HILLS</div>
+                  <div style="font-size: 30px;color:#00285D;font-family:MinionProRegular">DRUID HILLS</div>
                 </td>
               </tr>
               <tr>
@@ -235,26 +235,26 @@
                           {{#text2}}
                             <tr>
                               <td>      
-                                <div class="js-text-container text-container" style="font-family:MercuryDisplayRoman;font-size:14px;height:200px;color:#758088;text-align:justify;text-overflow: ellipsis;line-height:26px;font-weight:normal">
-                                <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:200px;font-family:MercuryDisplayRoman;font-size:14px;color:#758088;text-align:justify;text-overflow: ellipsis;line-height:26px;font-weight:normal;">{{{text}}}</div>
+                                <div class="js-text-container text-container" >
+                                <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:200px;font-family:MinionProRegular;font-size:14px;color:#70726F;text-align:justify;text-overflow: ellipsis;line-height:26px;font-weight:normal;">{{{text}}}</div>
                                 </div>
                               </td>
                             </tr>
                           {{/text2}}
                             <tr>
                             <td valign="top" style="padding-top:15px">
-                              <table  width="100%" cellspacing="0" cellpadding="0" style="font-family:BentonSans-Medium">
+                              <table width="100%" cellspacing="0" cellpadding="0">
                                 <tr>
-                                 <td align="left" style="color:#060F49;font-size:17px;font-family:MinionProRegular;"> {{#text3}}{{text}} Bedrooms
-                                  {{/text3}} {{#text4}}, &nbsp;{{text}} Bathroom {{/text4}} {{#text5}}, &nbsp;FMLS {{text}}
-                                  {{/text5}} </td>
+                                  <td align="left" style="color:#060F49;font-size:19px;font-family:MinionProRegular;">
+                                    {{#text3}}{{text}} Bedrooms,{{/text3}}{{#text4}} &nbsp;{{text}} Bathrooms,{{/text4}}{{#text5}} &nbsp;FMLS {{text}}{{/text5}}
+                                  </td>
                                 </tr>
                               </table>
                             </td>
                           </tr>
                         </table>
                       </td>
-                      <td width="37%" style="padding-top:27px">
+                      <td width="37%" style="padding:27px 70px 0px 0px">
                         <table width="100%" cellpadding="0" cellspacing="0">
                           {{#agent}}
                             <tr>
@@ -265,18 +265,18 @@
                                     <td style="padding-left:70px">
                                       <table  width="100%" cellpadding="0" cellspacing="0">                                    
                                         <tr style="background-color:#001447">
-                                          <td align="right" style="padding:20px 70px 20px 20px">
-                                            {{#name}}<span style="font-size:29px;font-family:MercuryDisplayRoman;color:#FFF;text-transform: uppercase;">{{name}}</span>{{/name}}
-                                             <div style="padding-top:5px">{{#phone}}<span style="font-size:17px;font-family:BentonSans-Book;color:#FFF;line-height: 26px;">c.&nbsp;{{phone}}</span>{{/phone}} &nbsp; &nbsp; {{#officephone}}<span style="font-size:16px;font-family:BentonSans-Book;color:#FFF;line-height: 24px;">o.&nbsp;{{officephone}}</span>{{/officephone}} &nbsp;</div> 
-                                            {{#email}}<div style="font-size:17px;font-family:BentonSans-Book;color:#FFF;line-height: 24px;">{{email}}</div>{{/email}}
+                                          <td align="right" style="padding:20px 10px 20px 20px">
+                                            {{#name}}<span style="font-size:29px;font-family:MinionProRegular;color:#FFF;text-transform: uppercase;">{{name}}</span>{{/name}}
+                                             <div style="padding-top:5px">{{#phone}}<span style="font-size:17px;font-family:BentonSansBook;color:#FFF;line-height: 26px;">c.&nbsp;{{phone}}</span>{{/phone}} &nbsp; &nbsp; {{#officephone}}<span style="font-size:16px;font-family:BentonSansBook;color:#FFF;line-height: 24px;">o.&nbsp;{{officephone}}</span>{{/officephone}} &nbsp;</div> 
+                                            {{#email}}<div style="font-size:17px;font-family:BentonSansBook;color:#FFF;line-height: 24px;">{{email}}</div>{{/email}}
                                           </td>
                                         </tr>
                                       </table>
                                     </td>
                                   </tr>
                                   <tr height="96">
-                                    <td valign="bottom" align="right" style="padding-right:70px">                                              
-                                      {{#AgentAddressHTML}}<div style="font-size:13px;font-weight:bold;font-family:BentonSans-Book;color:#182443;line-height: 24px;">{{{AgentAddressHTML}}}
+                                    <td valign="bottom" align="right">                                              
+                                      {{#AgentAddressHTML}}<div style="font-size:16px;font-weight:bold;font-family:BentonSansBook;color:#060F49;line-height: 24px;">{{{AgentAddressHTML}}}
                                       </div>
                                       {{/AgentAddressHTML}}
                                     </td>
@@ -297,7 +297,7 @@
                   <table  width="100%" cellpadding="0" cellspacing="0">
                     <tr>
                       <td valign="middle" width="63%">
-                        <div style="font-size:9px;padding-top:55px;color:#9FA1A1;font-family:BentonSans-Book;word-break: break-word;">
+                        <div style="font-size:9px;padding-top:55px;color:#9FA1A1;font-family:BentonSansBook;word-break: break-word;">
                           ©MMXVI Sotheby’s International Realty Affiliates LLC. A Realogy Company. All Rights Reserved. Sotheby’s International Realty® is a registered trademark licensed to Sotheby’s International Realty Affiliates LLC. An Equal Opportunity Company. Equal Housing Opportunity. 
                         </div>
                       </td>
@@ -412,7 +412,7 @@
             <table width="100%" cellpadding="0" cellspacing="0">
               <tr>
                 <td align="left">
-                  <div style="font-size: 30px;color:#B39A57;font-family:MercuryDisplayRoman">RENOVATED ARUNDEL HOME</div>
+                  <div style="font-size: 30px;color:#B39A57;font-family:MinionProRegular">RENOVATED ARUNDEL HOME</div>
                 </td>
               </tr>
               <tr>
@@ -424,8 +424,8 @@
                           {{#text2}}
                             <tr>
                               <td>      
-                                <div class="js-text-container text-container" style="font-family:MercuryDisplayItalic;font-size:16px;height:200px;color:#414042;text-align:justify;text-overflow: ellipsis;line-height:24px">
-                                <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:200px;font-family:MercuryDisplayItalic;font-size:16px;color:#414042;text-align:justify;text-overflow: ellipsis;line-height:24px">{{{text}}}</div>
+                                <div class="js-text-container text-container">
+                                <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="height:200px;font-family:MinionProRegular;font-style:italic;font-size:16px;font-weight:normal; color:#414042;text-align:justify;text-overflow: ellipsis;line-height:24px">{{{text}}}</div>
                                 </div>
                               </td>
                             </tr>
@@ -440,15 +440,15 @@
                                 {{#Agent1}}
                                 <table width="100%" cellpadding="0" cellspacing="0" >
                                   <tr>
-                                    <td style="padding-left:35px">
+                                    <td style="padding:0px 70px 0px 35px">
                                       <table  width="100%" cellpadding="0" cellspacing="0">                                    
                                         <tr height="200" style="background-color:#001447">
-                                          <td align="right" style="padding-right:70px">
-                                            {{#name}}<span style="font-size:24px;font-family:BentonSans-Bold;color:#FFF;text-transform: uppercase;">{{name}}</span>{{/name}}
-                                             <div style="padding-top:5px">{{#phone}}<span style="font-size:13px;font-family:BentonSans-Book;color:#FFF;line-height: 24px;">c.&nbsp;{{phone}}</span>{{/phone}} &nbsp; &nbsp; {{#officephone}}<span style="font-size:13px;font-family:BentonSans-Book;color:#FFF;line-height: 24px;">o.&nbsp;{{officephone}}</span>{{/officephone}} &nbsp;</div> 
-                                            {{#email}}<div style="font-size:13px;font-family:BentonSans-Book;color:#FFF;line-height: 24px;">{{email}}</div>{{/email}}<br>{{#AgentAddressHTML}}<div style="font-size:13px;font-family:BentonSans-Book;color:#FFF;line-height: 24px;">{{{AgentAddressHTML}}}</div>
+                                          <td align="right" style="padding-right:10px">
+                                            {{#name}}<span style="font-size:24px;font-family:BentonSansBook;font-weight:bold;color:#FFF;text-transform: uppercase;">{{name}}</span>{{/name}}
+                                             <div style="padding-top:5px">{{#phone}}<span style="font-size:13px;font-family:BentonSansBook;color:#FFF;line-height: 24px;">c.&nbsp;{{phone}}</span>{{/phone}} &nbsp; &nbsp; {{#officephone}}<span style="font-size:13px;font-family:BentonSansBook;color:#FFF;line-height: 24px;">o.&nbsp;{{officephone}}</span>{{/officephone}} &nbsp;</div> 
+                                            {{#email}}<div style="font-size:13px;font-family:BentonSansBook;color:#FFF;line-height: 24px;">{{email}}</div>{{/email}}<br>{{#AgentAddressHTML}}<div style="font-size:13px;font-family:BentonSansBook;color:#FFF;line-height: 24px;">{{{AgentAddressHTML}}}</div>
                                               {{/AgentAddressHTML}}
-                                              <div style="color:#EEE;font-size:13px;font-family:BentonSans-Book;">{{#Agenturl}}{{Agenturl}}&nbsp;|&nbsp;{{/Agenturl}}sir.com</div>
+                                              <div style="color:#EEE;font-size:13px;font-family:BentonSansBook;">{{#Agenturl}}{{Agenturl}}&nbsp;|&nbsp;{{/Agenturl}}sir.com</div>
                                           </td>
                                         </tr>
                                       </table>
@@ -470,11 +470,9 @@
                   <table  width="100%" cellpadding="0" cellspacing="0">
                     <tr>
                       <td valign="middle" width="63%">
-                         <div style="color:#192255;font-size:17px;font-family:MercuryDisplayItalic;"> {{#text3}}{{text}} Bedrooms
-                          {{/text3}} {{#text4}}, &nbsp;{{text}} Bathroom {{/text4}} {{#text5}}, &nbsp;FMLS {{text}} &nbsp;
-                          {{/text5}}{{#text6}}, &nbsp; {{text}}
-                          {{/text6}} </div>
-                        <div style="font-size:8px;padding-top:8px;color:#B9C0C4;font-family:BentonSans-Book;word-break: break-word;">
+                         <div style="color:#192255;font-size:17px;font-family:MinionProRegular;font-style:italic;">
+                          {{#text3}}{{text}} Bedrooms,{{/text3}}{{#text4}} &nbsp;{{text}} Bathrooms,{{/text4}}{{#text5}} &nbsp;FMLS {{text}},{{/text5}}{{#text6}}&nbsp;&nbsp;{{text}}{{/text6}} </div>
+                        <div style="font-size:8px;padding-top:8px;color:#B9C0C4;font-family:BentonSansBook;word-break: break-word;">
                           ©MMXVI Sotheby’s International Realty Affiliates LLC. A Realogy Company. All Rights Reserved. Sotheby’s International Realty® is a registered trademark licensed to Sotheby’s International Realty Affiliates LLC. An Equal Opportunity Company. Equal Housing Opportunity. 
                         </div>
                       </td>

@@ -66,7 +66,7 @@ var template = {
     me.renderSection(section, "#headerlayout1", options, "header");
   },
   changeAgentLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-agent");
+    var section = (add == true) ? true : me.modal.find(".js-agent:visible");
     var p = me.currentTemplateParams,
         AgentURl = p.DefaultAgent.WebsiteURL;
 
@@ -92,7 +92,7 @@ var template = {
         listingData = me.listingData;
     var x = [], y = [], i;
 
-    $.each(me.iframe.find(".js-property-details tr"), function(index, value ) {
+    $.each($(".js-property-details tr"), function(index, value ) {
       x[index] = $(value).find("td:first-child").text();
       y[index] = $(value).find("td:last-child").text();
     });
@@ -124,7 +124,7 @@ var template = {
     };
 
     //generate box content
-    me.modal.find(".js-modal-content").append(html);
+    $(".js-preview-area:visible").append(html);
 
     //make it sortable
     $(".js-editing-textarea").sortable();

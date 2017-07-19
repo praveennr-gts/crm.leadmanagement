@@ -122,7 +122,7 @@ var template = {
   },
   //-------------sections--------------
   changeHeaderLayout : function(layout, me, add){
-    var section = (add == true) ? true : me.iframe.find(".js-header"),
+    var section = (add == true) ? true : me.modal.find(".js-header:visible"),
         p = me.currentTemplateParams,
         options = {
           logo:  {'url': p.LogoURL},
@@ -138,7 +138,7 @@ var template = {
     }
   },
   changeImageLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-images"),
+    var section = (add == true) ? true : me.modal.find(".js-images:visible"),
         p = me.currentTemplateParams;
 
     //          H  , W   , h  , w 
@@ -153,7 +153,7 @@ var template = {
     me.renderSection(section, "#imagelayout1", options, "image");
   },
   changeTextLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-text");
+    var section = (add == true) ? true : me.modal.find(".js-text:visible");
     var p = me.currentTemplateParams;
     
     me.template.listingProperties1 = (me.template.listingProperties1 != '') ? me.template.listingProperties1 : [
@@ -184,7 +184,7 @@ var template = {
     me.renderSection(section, "#textlayout1", options, "text");
   },
   changeAgentLayout : function(layout, me, add, action) {
-    var section = (add == true) ? true : me.iframe.find(".js-agent");
+    var section = (add == true) ? true : me.modal.find(".js-agent:visible");
     var p = me.currentTemplateParams;
 
     switch (action){
@@ -277,12 +277,12 @@ var template = {
   },
   //-------------helpers--------------
   updateAgentMenu: function(me){
-    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
     switch(JSON.stringify(me.agentScheme)){
       case '[0,0,0]':
       case '[0,1,0]':
         modifier('source',  1, 'active',    false);
-        me.menuUpdateSettings('agent', 0, 'source');
+        me.updateMenuSettings('agent', 0, 'source');
       break;
       case '[1,0,0]':
         modifier('layout',  0, 'available', true ),
@@ -290,11 +290,11 @@ var template = {
         modifier('source',  1, 'available', true ),
         modifier('content', 0, 'active',    true ),
         modifier('content', 1, 'active',    false);
-        me.menuUpdateSettings('agent', 0, 'content');
+        me.updateMenuSettings('agent', 0, 'content');
       break;
       case '[1,0,1]':
         modifier('layout',  0, 'active',    false);
-        me.menuUpdateSettings('agent', 1, 'layout');
+        me.updateMenuSettings('agent', 1, 'layout');
       break;
       case '[1,1,0]':
         modifier('layout',  0, 'available', true ),
@@ -308,8 +308,8 @@ var template = {
         modifier('content', 0, 'available', false),
         modifier('content', 0, 'active',    false),
         modifier('content', 1, 'active',    true );
-        me.menuUpdateSettings('agent', 1, 'layout');
-        me.menuUpdateSettings('agent', 1, 'content');
+        me.updateMenuSettings('agent', 1, 'layout');
+        me.updateMenuSettings('agent', 1, 'content');
       break;
       console.log(me.agentScheme);
     }
@@ -368,7 +368,7 @@ var template = {
     };
 
     //generate box content
-    me.modal.find(".js-modal-content").append(html);
+    $(".js-preview-area:visible").append(html);
 
     //make it sortable
     $(".js-editing-textarea").sortable();

@@ -30,11 +30,6 @@
                                                                         <div style="word-break: break-word;font-size: 18px; color:#203451; font-family:arial,helvetica neue,helvetica,sans-serif; font-weight: bold;">{{AgentNameFirst}} {{AgentNameLast}}</div>
                                                                     </td>
                                                                 </tr>
-                                                                {{#AgentDesignation}}
-                                                                <tr>
-                                                                    <td style="font-family:arial,helvetica neue,helvetica,sans-serif; font-size: 12px; color:#203451;">{{AgentDesignation}}</td>
-                                                                </tr>
-                                                                {{/AgentDesignation}}
                                                                 {{#AgentTitle}}
                                                                 <tr>
                                                                     <td style="font-family:arial,helvetica neue,helvetica,sans-serif; font-size: 12px; color:#203451;">{{AgentTitle}}</td>

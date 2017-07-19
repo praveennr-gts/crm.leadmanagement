@@ -7,9 +7,9 @@
                 <tr>
                     <td>
                       <!-- 1st page -->
-                      <table class="js-multiple-page multiple-page" style="font-family:FreigTexProBook;" active="true" align="center" width="2070" height="1350" border="0" cellpadding="0" cellspacing="0">
+                      <table class="js-multiple-page multiple-page" style="font-family:FreigTexProBook; background-color:#FFF" active="true" align="center" bgcolor="#FFF" width="2070" height="1350" border="0" cellpadding="0" cellspacing="0">
                         <tr>
-                          <td class="js-page page" bgcolor="#FFF" valign="top" width="1035">
+                          <td valign="top" width="1035">
                             <table border="0" cellpadding="0" cellspacing="0" width="100%">  
                               <tr>
                                 <td valign="top" style="padding: 67px 60px 67px 67px;"> 
@@ -89,7 +89,7 @@
                               </tr>
                             </table>
                           </td>
-                          <td class="js-page page" bgcolor="#FFF" valign="top" width="1035">
+                          <td valign="top" width="1035">
                             <table border="0" cellpadding="0" cellspacing="0" width="100%">
                               <tr>
                                 <td valign="top" style="padding:0px;">
@@ -104,9 +104,9 @@
                       </table>
 
                       <!-- 2nd page -->
-                      <table class="js-multiple-page multiple-page" style="font-family:FreigTexProBook;" active="false" align="center" width="2070" height="1350" border="0" cellpadding="0" cellspacing="0">
+                      <table class="js-multiple-page multiple-page" style="font-family:FreigTexProBook; background-color:#FFF" active="false" align="center" bgcolor="#FFF" width="2070" height="1350" border="0" cellpadding="0" cellspacing="0">
                         <tr>
-                          <td class="js-page page" bgcolor="#FFF" valign="top" width="1035">
+                          <td valign="top" width="1035">
                             <table border="0" cellpadding="0" cellspacing="0" width="100%">
                               <tr>
                                 <td valign="top" style="padding: 67px 60px 67px 67px;;">
@@ -133,7 +133,7 @@
                               </tr>
                             </table>
                           </td>
-                          <td class="js-page page" bgcolor="#FFF" valign="top" width="1035" style="font-size: 18px;">
+                          <td valign="top" width="1035" style="font-size: 18px;">
                             <table border="0" cellpadding="0" cellspacing="0" width="100%">
                               {{{content6}}}
                             </table>

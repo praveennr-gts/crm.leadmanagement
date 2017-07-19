@@ -1,0 +1,217 @@
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <title>226</title>
+  <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+</head>
+
+<body style="padding:0; margin:0;">
+  <div class="js-main">
+    <table style="padding:0; margin:0; min-height:100%;font-family: {{{font}}};" align="center" bgcolor="#e3e3e3" border="0" cellpadding="0" cellspacing="0" width="100%">
+      <tr>
+        <td align="">
+          <table theme="226" align="center" bgcolor="#ffffff" border="0" cellpadding="0" cellspacing="0" width="600" style="font-family: {{{font}}};"> <!--  class="js-drop-zone" -->
+            <!-- logo -->
+            <tr> <!-- class="js-drop-item" draggable="true"> -->
+              <td>
+                <div> <!-- class="js-editable-section editable-section" type="image"> -->
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      <td align="center" style="padding:40px; text-align:center;">
+                        <a href="javascript:void(0);" target="_blank">
+                          <img border="0" src="{{TemplateHeaderLogoDark}}" style="width:300px">
+                        </a>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <tr> 
+              <td>
+                <div>
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      <td style="padding:0px; text-align:center;">
+                          <img border="0" src="http://xcelerate-us.s3.amazonaws.com/assets/SirAffiliates/realtrends1.PNG" style="width:600px">
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <tr> 
+              <td>
+                <div>
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      <td style="padding:30px 100px; text-align:center;">
+                          <img border="0" src="http://xcelerate-us.s3.amazonaws.com/assets/SirAffiliates/realtrends_2.jpg" style="width:400px">
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <tr> 
+              <td>
+                <div>
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      <td style="padding:0 100px 30px; text-align:center;">
+                          <img border="0" src="http://xcelerate-us.s3.amazonaws.com/assets/SirAffiliates/realtrends_3.jpg" style="width:400px">
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <tr> 
+              <td>
+                <div>
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      <td style="padding:10px 100px 10px; text-align:center;">
+                          <a href="http://www.sothebysrealty.com/extraordinary-living-blog/wp-content/uploads/2017/06/Thousand_SIR-Updated-Final.pdf" target="_blank"><img border="0" src="http://xcelerate-us.s3.amazonaws.com/assets/SirAffiliates/realtrends_btn_1.jpg" style="width:400px"></a>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <tr> 
+              <td>
+                <div>
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      <td style="padding:10px 100px 10px; text-align:center;">
+                         <a href="https://access.sir.com/content/dam/SIR/documents/public/SIR_2017_Real_Trends_Top_1000.pdf" target="_blank"><img border="0" src="http://xcelerate-us.s3.amazonaws.com/assets/SirAffiliates/realtrends_btn_2.jpg" style="width:400px"></a>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <tr> 
+              <td style="">
+                <div>
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      <td style="padding:10px 100px 30px; text-align:center;">
+                         <a href="http://realtrends.com/rankings/rt1000" target="_blank"><img border="0" src="http://xcelerate-us.s3.amazonaws.com/assets/SirAffiliates/realtrends_btn_3.jpg" style="width:400px"></a>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+             <tr>
+                <td style="width:400px;padding:5px 100px;color:#000;">
+                    <hr>
+                </td>
+              </tr>
+
+            <tr>
+             <td valign="top" style="padding-top:20px;">
+                <table align="center" cellpadding="0" cellspacing="0" border="0" width="527">
+                   <tr>
+                      <td valign="top">
+                         <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                            <!-- social media -->
+                            <tr>
+                               <td style="padding: 5px 0;">
+                                  <div type="media">
+                                     <table width="120" align="center" cellspacing="0" cellpadding="0" border="0">
+                                        <tr>
+                                           <td>
+                                              <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
+                                                 <tr>
+                                                    <td style="padding: 0 15px;">
+                                                       <a class="js-item" style="display:inline-block;" href="https://www.facebook.com/sothebysrealty" target="_blank">
+                                                       <img width="10" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/fb_blacknormal.jpg" alt="Facebook"/>
+                                                       </a>
+                                                    </td>
+                                                    <td style="padding: 0 15px;">
+                                                       <a class="js-item" style="display:inline-block;" href="https://twitter.com/sothebysrealty" target="_blank">
+                                                       <img width="20" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/twitter_blacknormal.jpg" alt="Twitter" />
+                                                       </a>
+                                                    </td>
+                                                    <td style="padding: 0 15px;">
+                                                       <a class="js-item" style="display:inline-block;" href="https://www.instagram.com/sothebysrealty/" target="_blank">
+                                                       <img width="18" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/intagram_blacknormal.jpg" alt="Instagram"/>
+                                                       </a>
+                                                    </td>
+                                                    <td style="padding: 0 15px;">
+                                                       <a class="js-item" style="display:inline-block;" href="https://www.linkedin.com/company-beta/166057/?pathWildcard=166057" target="_blank">
+                                                       <img width="20" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/linkedin_blacknormal.jpg" alt="LinkedIn"/>
+                                                       </a>
+                                                    </td>
+                                                    <td style="padding: 0 20px;">
+                                                       <a class="js-item" style="display:inline-block;" href="https://www.youtube.com/user/sothebysrealty" target="_blank">
+                                                       <img width="20" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/youtube_blacknormal.jpg" alt="YouTube"/>
+                                                       </a>
+                                                    </td>
+                                                    <td style="padding: 0 20px;">
+                                                       <a class="js-item" style="display:inline-block;" href="https://plus.google.com/+sothebysrealty" target="_blank">
+                                                       <img width="20" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/googleplus_blacknormal.jpg" alt="Googleplus"/>
+                                                       </a>
+                                                    </td>
+                                                    <td style="padding: 0 20px;">
+                                                       <a class="js-item" style="display:inline-block;" href="https://www.pinterest.com/sothebysrealty/" target="_blank">
+                                                       <img width="20" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/pinterest_blacknormal.jpg" alt="Pinterest"/>
+                                                       </a>
+                                                    </td>
+                                                    <td width="auto"></td>
+                                                 </tr>
+                                              </table>
+                                           </td>
+                                        </tr>
+                                     </table>
+                                  </div>
+                               </td>
+                            </tr>
+                         </table>
+                      </td>
+                   </tr>
+                </table>
+             </td>
+          </tr>
+          <tr>
+             <td>
+                <div type="text">
+                   <table align="center">
+                      <tr class="js-text-section">
+                         <td style="padding-top:20px; padding-bottom:5px; line-height:25px;">
+                            <table cellpadding="0" cellspacing="0" border="0">
+                               <tr>
+                                  <td style="padding-bottom:5px;" >
+                                     <b> {{BrokerName}} </b>
+                                  </td>
+                               </tr>
+                               <tr>
+                                  <td align="center">
+                                     <a href="mailto:marketing@sothebysrealty.com" style="color:#000;text-decoration:none">marketing@sothebysrealty.com</a>
+                                  </td>
+                               </tr>
+                            </table>
+                         </td>
+                      </tr>
+                   </table>
+                </div>
+             </td>
+          </tr>  
+         </table>
+        </td>
+      </tr>
+    </table>
+  </div>
+</body>
+</html>

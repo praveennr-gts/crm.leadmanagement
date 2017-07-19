@@ -33,7 +33,7 @@ var template = {
       "page": false
   },
   changeImageLayout : function (layout, documentType, me) {
-    var section = me.iframe.find(".js-images");
+    var section = me.modal.find(".js-images:visible");
 
     me.storeImages();
     switch (layout) {
@@ -93,7 +93,7 @@ var template = {
             listingData = me.listingData;
         var x = [], y = [], i;
 
-        $.each(me.iframe.find(".js-property-details tr"), function(index, value ) {
+        $.each($(".js-property-details tr"), function(index, value ) {
           x[index] = $(value).find("td:first-child").text();
           y[index] = $(value).find("td:last-child").text();
         });
@@ -125,7 +125,7 @@ var template = {
         };
 
         //generate box content
-        me.modal.find(".js-modal-content").append(html);
+        $(".js-preview-area:visible").append(html);
 
         //make it sortable
         $(".js-editing-textarea").sortable();
@@ -184,7 +184,7 @@ var template = {
   addData : function(me, data){
       var listingData = me.listingData;
       var agentData = (data != undefined) ? data : me.agentData;
-      var main = generateBrochure.iframe;
+      var main = $(".js-main-table:visible");
 
      // me.template.addAgentData(me);
       me.addCustomDetails(listingData);
@@ -201,12 +201,12 @@ var template = {
 
       };
 
-      me.iframe.find(".js-property-details").html(content);
+      main.find(".js-property-details").html(content);
   },
  "html": '<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
     '<tr>'+
       '<td>'+
-        '<table bgcolor="#FFF" class="js-main-container main-container" align="center" width="1124" height="1449" border="0" cellpadding="0" cellspacing="0">'+
+        '<table bgcolor="#FFF" class="js-main-container" width="1124" height="1449" align="center" border="0" cellpadding="0" cellspacing="0">'+
             '<tr bgcolor="#FFFFFF">'+
                 '<td valign="middle" style="padding: 5px 20px;">'+
                     '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; border:none; text-align:center;">'+

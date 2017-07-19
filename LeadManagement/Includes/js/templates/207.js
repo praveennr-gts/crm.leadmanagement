@@ -59,7 +59,7 @@ var template = {
         var me = generateBrochure;
         var listingData = me.listingData;
         var agentData = (data != undefined) ? data : me.agentData;
-        var main = generateBrochure.iframe;
+        var main = $(".js-main-table:visible");
         var el = undefined;
 
 
@@ -84,7 +84,7 @@ var template = {
         var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
             me.flyerContent.propertyDetail = data;
 
-            me.iframe.find(".js-property-description").html('<div class="js-edit-text edit-text" data-type="text">'+data+'</div>');
+            main.find($(".js-property-description")).html('<div class="js-edit-text edit-text" data-type="text">'+data+'</div>');
 
         //listing details
         el = main.find(".js-listing-info");
@@ -137,7 +137,7 @@ var template = {
     },
     addAgentData : function (generateBrochure, layout) {
       var me = generateBrochure;
-      var main = generateBrochure.iframe;
+      var main = $(".js-main-table:visible");
 
       //TODO: rdumitrescu review and refactor
       if (me.agentDataCustom.length > 1 && layout == 0){
@@ -190,7 +190,7 @@ var template = {
    "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
       '<tr>'+
         '<td>'+
-            '<table bgcolor="#FFF" class="js-main-container main-container" align="center" width="600" border="0" cellpadding="0" cellspacing="0">'+
+            '<table bgcolor="#FFF" class="js-main-container" width="600" align="center" border="0" cellpadding="0" cellspacing="0">'+
 
                 '<tr>'+
                     '<td valign="top" style="padding:20px 10px 10px;">'+

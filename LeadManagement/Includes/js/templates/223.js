@@ -52,7 +52,7 @@ var template = {
   },
   //-------------sections--------------
   changeHeaderLayout : function(layout, me, add){
-    var section = (add == true) ? true : me.iframe.find(".js-header"),
+    var section = (add == true) ? true : me.modal.find(".js-header:visible"),
         p = me.currentTemplateParams;
     //for this type of layout we don't have any options available so we only need to load the default content
     switch (layout) {
@@ -65,7 +65,7 @@ var template = {
     }
   },
   changeAgentLayout : function (layout, me, add, action) {
-    var section = (add == true) ? true : me.iframe.find(".js-agent"), conditions; 
+    var section = (add == true) ? true : me.modal.find(".js-agent:visible"), conditions; 
 
     switch (action){
       case "layout":
@@ -83,7 +83,7 @@ var template = {
     }
   },
   changeTextLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-text");
+    var section = (add == true) ? true : me.modal.find(".js-text:visible");
     var l = me.currentTemplateParams.Listing, words = 35;
 
     var options = {
@@ -102,7 +102,7 @@ var template = {
     me.renderSection(section, "#textlayout1", options, "text");
   },
   changeImageLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-image");
+    var section = (add == true) ? true : me.modal.find(".js-image:visible");
     var p = me.currentTemplateParams;
     me.storeImages();
 
@@ -125,7 +125,7 @@ var template = {
   },
   //-------------helpers--------------
   updateAgentMenu: function(me){
-    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
     switch(JSON.stringify(me.agentScheme)){
       case '[0,0,0]':
       case '[0,1,0]':
@@ -196,7 +196,7 @@ var template = {
         listingData = me.listingData;
     var x = [], y = [], i;
 
-    $.each(me.iframe.find(".js-property-details tr"), function(index, value ) {
+    $.each($(".js-property-details tr"), function(index, value ) {
       x[index] = $(value).find("td:first-child").text();
       y[index] = $(value).find("td:last-child").text();
     });
@@ -228,7 +228,7 @@ var template = {
     };
 
     //generate box content
-    me.modal.find(".js-modal-content").append(html);
+    $(".js-preview-area:visible").append(html);
 
     //make it sortable
     $(".js-editing-textarea").sortable();

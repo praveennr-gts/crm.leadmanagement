@@ -105,7 +105,7 @@ var template = {
     me.renderSection(section, "#headerlayout1", options, "header");
   },
   changeImageLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-images"),
+    var section = (add == true) ? true : me.modal.find(".js-images:visible"),
         p = me.currentTemplateParams;
 
     //          H  , W   
@@ -117,7 +117,7 @@ var template = {
     me.renderSection(section, "#imagelayout1", options, "image");
   },
   changeTextLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-text");
+    var section = (add == true) ? true : me.modal.find(".js-text:visible");
     var p = me.currentTemplateParams;
     
     var options = {
@@ -127,7 +127,7 @@ var template = {
     me.renderSection(section, "#textlayout1", options, "text");
   },
   changeAgentLayout : function (layout, me, add, action, selectedAgentData, id, showShowingAgentText) { //selectedAgentData comes from the 'modal' used to edit agent data
-    var section = (add == true) ? true : me.iframe.find(".js-agents"),
+    var section = (add == true) ? true : me.modal.find(".js-agents:visible"),
         options, agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData,
         layout = parseInt(layout), showTitle;
 

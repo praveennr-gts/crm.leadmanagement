@@ -19,7 +19,17 @@ var template = {
             {name: 'MercuryDisplayRoman', file: 'MercuryDisplayRoman.ttf'}],
   "supportForAgentCustomization": true,
   "menu": {
-      "header":false,
+      "header":{
+        "active":true,
+        "availableOnPage": 1,
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"Just Listed"},
+            {"id":1, "active":false, "name":"Just Sold"},
+            {"id":2, "active":false, "name":"Under Contract"}
+          ]
+        }
+      },
       "image": false,
       "text": false,
       "agent": {
@@ -115,7 +125,11 @@ var template = {
       'id': 6,
       'text': 'FMLS ' + me.listingData.IdMLS,
       'type': "single-row"
-    },];
+    },{
+      'id': 7,
+      'text': 'UNDER CONTRACT IN FIVE DAYS!',
+      'type': "single-row"
+    }];
     //load each section
     // me.template.changeImageLayout("0", me, true); 
     me.template.changeHeaderLayout("0", me, true);
@@ -126,18 +140,47 @@ var template = {
   },
 
   //-------------sections--------------
-  changeHeaderLayout : function(layout, me, add){
-    var section = add,
-        p = me.currentTemplateParams;
-  
-    var options = {
-      'text0': me.textEditorCollection[0],
-      'text1': me.textEditorCollection[1],
-      'logo': { 'url': p.LogoURLWhite}
-    };
-    me.renderSection(section, "#headerlayout1", options, "header");
-  },
 
+  changeHeaderLayout : function(layout, me, add){
+    var section = (add == true) ? true : me.modal.find(".js-header:visible");
+        p = me.currentTemplateParams;
+    //for this type of layout we don't have any options available so we only need to load the default content    
+    switch (layout) {
+      case "0":
+        me.textEditorCollection[0].text = 'JUST LISTED IN 24 HOURS! • ' + me.listingData.Address  + ', ' +  me.listingData.AddrCity + ', ' + me.listingData.AddrState + ' ' + me.listingData.AddrZip;
+        me.textEditorCollection[7].text = "JUST LISTED IN FIVE DAYS!";
+        $(".js-text-filtered[data-id='7']").text("JUST LISTED IN FIVE DAYS!");
+
+        var options = {
+            'text0': me.textEditorCollection[0]
+        };
+
+        me.renderSection(section, "#headerlayout1", options, "header");  
+        break;
+      case "1":  
+        me.textEditorCollection[0].text = 'JUST SOLD IN 24 HOURS! • ' + me.listingData.Address  + ', ' +  me.listingData.AddrCity + ', ' + me.listingData.AddrState + ' ' + me.listingData.AddrZip;
+        me.textEditorCollection[7].text = "JUST SOLD IN FIVE DAYS!";
+        $(".js-text-filtered[data-id='7']").text("JUST SOLD IN FIVE DAYS!");
+
+        var options = {
+            'text0': me.textEditorCollection[0]
+        };
+
+        me.renderSection(section, "#headerlayout1", options, "header");        
+      break;
+      case "2":  
+        me.textEditorCollection[0].text = 'UNDER CONTRACT IN 24 HOURS! • ' + me.listingData.Address  + ', ' +  me.listingData.AddrCity + ', ' + me.listingData.AddrState + ' ' + me.listingData.AddrZip;
+        me.textEditorCollection[7].text = "UNDER CONTRACT SOLD IN FIVE DAYS!";
+        $(".js-text-filtered[data-id='7']").text("UNDER CONTRACT IN FIVE DAYS!");
+
+        var options = {
+            'text0': me.textEditorCollection[0]
+        };
+
+        me.renderSection(section, "#headerlayout1", options, "header");          
+      break;
+      }
+  },
   changeImageLayout : function(layout, me, add) {
     var section = (add == true) ? true : me.modal.find(".js-images:visible"),
         p = me.currentTemplateParams;
@@ -161,7 +204,8 @@ var template = {
       'text2': me.textEditorCollection[2],
       'text3': me.textEditorCollection[3],
       'text5': me.textEditorCollection[5],
-      'text6': me.textEditorCollection[6]
+      'text6': me.textEditorCollection[6],
+      'text7': me.textEditorCollection[7]
     };
     me.renderSection(section, "#textlayout1", options, "text");
   },

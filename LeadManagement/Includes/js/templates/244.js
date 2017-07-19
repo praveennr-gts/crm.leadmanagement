@@ -109,7 +109,7 @@ var template = {
  
 
  changeHeaderLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-header");
+    var section = (add == true) ? true : me.modal.find(".js-header:visible");
     
     var options = {         
       "text7": me.textEditorCollection[7],
@@ -119,7 +119,7 @@ var template = {
   },
 
   changeTextLayout : function(layout, me, add){
-    var section = (add == true) ? true : me.iframe.find(".js-text");
+    var section = (add == true) ? true : me.modal.find(".js-text:visible");
     var p = me.currentTemplateParams;
     me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
     var options = {
@@ -136,7 +136,7 @@ var template = {
     me.renderSection(section,"#textlayout1", options, "text");
   },
   changeAgentLayout : function(layout, me, add, action) {
-    var section = (add == true) ? true : me.iframe.find(".js-agent"), conditions; 
+    var section = (add == true) ? true : me.modal.find(".js-agent:visible"), conditions; 
     
     switch (action){
       case "layout":
@@ -156,7 +156,7 @@ var template = {
 
   //-------------helpers--------------
   updateAgentMenu: function(me){
-    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
     switch(JSON.stringify(me.agentScheme)){
       case '[0,0,0]':
       case '[0,1,0]':

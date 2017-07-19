@@ -83,7 +83,7 @@
                     var options = $.extend({}, {{{options}}}, config);
                     api.setUserDetail(options.UserDetail);             
                     var view = new View(options);                    
-    		    document.title = UIManager.setPageTitle('{{{title}}}', options.view, options["id"]);
+    		            document.title = UIManager.setPageTitle('{{{title}}}', options.view, options["id"]);
                  });
             }
         });

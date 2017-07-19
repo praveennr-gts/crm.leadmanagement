@@ -12,6 +12,7 @@ var template = {
     "page-width" : "8.63in",      //1124px
     "page-count" : 2            
   },
+  "compatibleWithPM2": true, 
   "hasLayoutsInComponentsFolder": true,
   "logocolor": 'white',
   "menu": {
@@ -75,7 +76,7 @@ var template = {
     "footer": 'content'
   },
   //-------------render--------------
-  render : function (me) {
+  render : function (me, selector) {
     //Layout option 'Two Agents' is available only with Source set to 'Listing Agent'
 
     //[layout,content,source] Example: [-1, 0, 1], we do not have any layouts available, content is set to 'Standard A' and 'Current Agent' is selected as source
@@ -111,19 +112,14 @@ var template = {
     };
 
     //load each section
-    me.template.changeHeaderLayout("0", me, true); 
-    me.template.changeImageLayout("0", me, true); 
-    me.template.changeTextLayout("0", me, true); //agent is added within changeTextLayout
-    me.template.changeFooterLayout("0", me, true);
-
+    me.template.changeHeaderLayout("0", me, true, selector); 
+    me.template.changeImageLayout("0", me, true, selector); 
+    me.template.changeTextLayout("0", me, true, selector); //agent is added within changeTextLayout
+    me.template.changeFooterLayout("0", me, true, selector);
 
     //keep track of the changes done to the agent menu
     me.template.updateAgentMenu(me);
-
     // (me.agentData.IdWebsite == 514) ? '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important; "><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr><td style="color:#737373; font-size: 8px; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;2016 BHH Affiliates, LLC. Real Estate Brokerage Services are offered through the network member franchisees of BHH Affiliates, LLC. Most franchisees are independently owned and operated. Berkshire Hathaway HomeServices and the Berkshire Hathaway HomeServices symbol are registered service marks of HomeServices of America, Inc.&reg; Information not verified or guaranteed. If your property is currently listed with a Broker, this is not intended as a solicitation. Equal Housing Opportunity.<img style="height:7px; vertical-align:top; display:inline;padding-right: 5px;" idfile="4191" src="https://s3.amazonaws.com/gtsmedia/[31843626-3004-406e-afae-277afa95752c]equalHousing.gif" title="equalHousing.gif" height="7"/><img style="height:7px; vertical-align:top; display:inline;" idfile="4192" src="https://s3.amazonaws.com/gtsmedia/[686de13a-6cd1-47ff-a8ae-4a5048d3f972]Realtor_logo.png" title="Realtor_logo.png" height="7"/></td></tr></tbody></table></div>'
-
-
-
   },
   //-------------sections--------------
   changeHeaderLayout : function(layout, me, add){
@@ -154,8 +150,8 @@ var template = {
       }
     }
   },
-  changeImageLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-images:visible"),
+  changeImageLayout : function(layout, me, add, selector) {
+    var section = (add == true) ? true : selector.find(".js-images:visible"),
         p = me.currentTemplateParams;
 
     me.storeImages();
@@ -166,9 +162,10 @@ var template = {
             var images = me.renderImage(size);
             var options = {
               IMAGE: { 'height': size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
-              small: { 'images': [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], containerwidth:size[3], padding: '4px 2px 0 0'},
-                                  {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], containerwidth:size[3], padding: '4px 2px 0 2px'},
-                                  {height: size[2], width: size[3], url: images[3], urlO: me.cachedImages[3], containerwidth:size[3], padding: '4px 0   0 2px'}]}
+              small: { 'images': [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], containerwidth:size[3]+2, padding: '4px 2px 0 0'},
+                                {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], containerwidth:size[3]+4, padding: '4px 2px 0 2px'},
+                                {height: size[2], width: size[3], url: images[3], urlO: me.cachedImages[3], containerwidth:size[3]+2, padding: '4px 0   0 2px'}] 
+                      }
             };
             me.renderSection(section, "#imagelayout1", options, "image");
         break;
@@ -177,15 +174,16 @@ var template = {
             var images = me.renderImage(size);
             var options = {
               IMAGE: { 'height': size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
-              small: { 'images': [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], containerwidth:size[3], padding: '4px 2px 0 0'},
-                                  {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], containerwidth:size[3], padding: '4px 0   0 2px'}]}
+              small: { 'images': [{height: size[2], width: size[3], url: images[1], urlO: me.cachedImages[1], containerwidth:size[3]+2, padding: '4px 2px 0 0'},
+                                {height: size[2], width: size[3], url: images[2], urlO: me.cachedImages[2], containerwidth:size[3]+2, padding: '4px 0   0 2px'}]
+                      }
             };
             me.renderSection(section, "#imagelayout1", options, "image");
         break;
     }
   },
-  changeTextLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-text:visible");
+  changeTextLayout : function(layout, me, add, selector) {
+    var section = (add == true) ? true : selector.find(".js-text:visible");
     var p = me.currentTemplateParams;
     
     me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
@@ -205,8 +203,8 @@ var template = {
       break;
     }
   },
-  changeAgentLayout : function(layout, me, add, action) {
-    var section = (add == true) ? true : me.iframe.find(".js-agent:visible");
+  changeAgentLayout : function(layout, me, add, action, selector) {
+    var section = (add == true) ? true : selector.find(".js-agent:visible");
     var p = me.currentTemplateParams;
     //var layoutoption="";
 
@@ -306,12 +304,15 @@ var template = {
   },
   //-------------helpers--------------
   updateAgentMenu: function(me){
-    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+    modifier = function(action, layout, attribute, state){ 
+      var selector = (me.template.compatibleWithPM2) ? me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]') : me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]');
+      selector.attr(attribute, state)
+    };
     switch(JSON.stringify(me.agentScheme)){
       case '[0,0,0]':
       case '[0,1,0]':
         modifier('source',  1, 'active',    false);
-        me.menuUpdateSettings('agent', 0, 'source');
+        me.updateMenuSettings('agent', 0, 'source');
       break;
       case '[1,0,0]':
         modifier('layout',  0, 'available', true ),
@@ -319,11 +320,11 @@ var template = {
         modifier('source',  1, 'available', true ),
         modifier('content', 0, 'active',    true ),
         modifier('content', 1, 'active',    false);
-        me.menuUpdateSettings('agent', 0, 'content');
+        me.updateMenuSettings('agent', 0, 'content');
       break;
       case '[1,0,1]':
         modifier('layout',  0, 'active',    false);
-        me.menuUpdateSettings('agent', 1, 'layout');
+        me.updateMenuSettings('agent', 1, 'layout');
       break;
       case '[1,1,0]':
         modifier('layout',  0, 'available', true ),
@@ -337,8 +338,8 @@ var template = {
         modifier('content', 0, 'available', false),
         modifier('content', 0, 'active',    false),
         modifier('content', 1, 'active',    true );
-        me.menuUpdateSettings('agent', 1, 'layout');
-        me.menuUpdateSettings('agent', 1, 'content');
+        me.updateMenuSettings('agent', 1, 'layout');
+        me.updateMenuSettings('agent', 1, 'content');
       break;
     }
   },

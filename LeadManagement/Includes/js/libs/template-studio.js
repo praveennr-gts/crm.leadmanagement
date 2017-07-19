@@ -25,7 +25,7 @@ var templateStudio = {
         'showOfficeInformation': true,
         'autoPopulatedAgentInformation': false,
         'placeholderText': '',
-	'strictClientIDs': [288] 
+	    'strictClientIDs': [288] 
     },
 
 	getThemeFont: function(fontsArray, currentFont){
@@ -35,16 +35,32 @@ var templateStudio = {
 	    return font;
 	},
 
-    getTemplates: function(fileName, IdWebsite, callback){
+    getTemplates: function(fileName, IdWebsite, adminMode, callback){
         var templates = [],
             strictClient = (this.config.strictClientIDs.indexOf(IdWebsite) != -1) ? true : false, //for strict clients we show only templates with privateID == IdWebsite
             type = (this.config.affiliates.indexOf(IdWebsite) != -1) ? 'sir' : undefined; //check to see if we have a SIR affiliate 
 
         $.getJSON("/includes/js/templates/helpers/"+ fileName +".json", function (data) { 
             data.filter(function (object) { //filter templates based on private IDs
-                if (object.privateID == IdWebsite || (type == 'sir' && object.privateID == undefined && strictClient == false)){
-                    templates.push(object); 
+                var notavailable = false,
+                    privateID = false;
+                if (object.notavailable != undefined){
+                    var notavailable = object.notavailable.indexOf(IdWebsite) != -1 ? true : false;
                 };
+                if (object.privateID != undefined){
+                    var privateID = object.privateID.indexOf(IdWebsite) != -1 ? true : false;
+                };
+                if (!notavailable){
+                    if (privateID || (type == 'sir' && object.privateID == undefined && strictClient == false)){
+                        if (object.adminMode){
+                            if (adminMode){
+                                templates.push(object);
+                            };
+                        } else {
+                            templates.push(object); 
+                        }
+                    };
+                }
             });
             callback(templates);
         }).fail(function () { 
@@ -84,6 +100,7 @@ var templateStudio = {
                 var el = iframe.find(".js-editable-section.active img").closest('td');
                 var alignVal = $('input[name=align]:checked').val();
                 el.attr({"align" :alignVal});
+                iframe.find(".js-editable-section.active img").attr({"align" :alignVal});
             break;
 
             /*CASE 1 when this event occurs we need to store the default image size and padding 

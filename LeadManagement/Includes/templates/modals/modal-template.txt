@@ -172,6 +172,35 @@
                                         </div>
                                         <div class="drag-add__text">Image & Text</div>
                                     </li>
+                                    <li class="js-drag-add drag-add__container" draggable="true" type="multiple-imagetext-new">
+                                        <div class="drag-add">
+                                            <div>
+                                                <div class="fig-col fig-col-2">
+                                                    <div class="image"></div>
+                                                    <div class="text"></div>
+                                                    <div class="text"></div>
+                                                    <div class="text"></div>
+                                                </div>
+                                                <div class="fig-col fig-col-2">
+                                                    <div class="image"></div>
+                                                    <div class="text"></div>
+                                                    <div class="text"></div>
+                                                    <div class="text"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="drag-add__text">Multi-Image & Text</div>
+                                    </li>
+                                    <li class="js-drag-add drag-add__container" draggable="true" type="slide-new">
+                                        <div class="drag-add">
+                                            <div>
+                                                <div class="fig-col fig-col-1">
+                                                    <div class="image" style="height: 40px; text-align: center; padding: 10px;">GIF</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="drag-add__text">Slideshow</div>
+                                    </li>
                                     <li class="js-drag-add drag-add__container" draggable="true" type="image-new">
                                         <div class="drag-add">
                                             <div>

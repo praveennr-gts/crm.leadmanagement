@@ -12,6 +12,7 @@ var template = {
     "page-width": "11.13in",
     "page-count": 2
   },
+  "compatibleWithPM2": true, 
   "hasLayoutsInComponentsFolder": true,
   "fonts": [{
     name: 'BentonSans-Book',
@@ -41,10 +42,10 @@ var template = {
     "theme": false,
     "page": false
   },
-  addData: function(me, data) {
+  addData: function(me, data, selector) {
     var listingData = me.listingData;
     var agentData = (data != undefined) ? data : me.agentData;
-    var main = me.iframe;
+    var main = selector;
     var parser = document.createElement('a');
     parser.href = listingData.SeoURL;
 
@@ -53,11 +54,7 @@ var template = {
       main.find("#address-detail").html('<td valign="middle" width="50%" align="left"><table width="100%"><tr><td class="js-edit-text edit-text" type="custom" style="border:none; color: rgba(255, 255, 255, 0.8); line-height: 10pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 25pt; height: 45px;"><div class="js-property-addressnew"></div></td></tr><tr><td class="js-edit-text edit-text" type="custom" style="border:none; color: rgba(255, 255, 255, 0.8); line-height: 10pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; font-size: 20pt; height: 45px;"><div class="js-property-address1"></div></td></tr></table></td> <td class="js-header-logo" valign="middle" width="50%" height="100" align="right" style="border:none;color:#FFFFFF;"></td>');
     } else {
       main.find("#address-detail").html('<td class="js-edit-text edit-text disclaimer1"  type="custom" valign="middle" width="50%" align="left" style="border:none; color: rgba(255, 255, 255, 0.8); line-height: 10pt; font-family:BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;"><div class="js-property-address1 js-disclaimer"></div></td><td class="js-header-logo" valign="middle" width="50%" height="100" align="right" style="border:none;color:#FFFFFF;"></td>');
-    }
-
-
-    
-
+    };
     if (agentData.IdWebsite == 514) {
       main.find(".js-disclaimer").html('<div style="margin:0;padding:0;width:100%!important;line-height:100%!important; "><table border="0" cellspacing="0" cellpadding="0" align="center" width="100%"><tbody><tr><td style="color:#ffffff; font-size: 10px; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;text-align:justify;word-spacing:1px;">&copy;2016 BHH Affiliates, LLC. Real Estate Brokerage Services are offered through the network member franchisees of BHH Affiliates, LLC. Most franchisees are independently owned and operated. Berkshire Hathaway HomeServices and the Berkshire Hathaway HomeServices symbol are registered service marks of HomeServices of America, Inc.&reg; Information not verified or guaranteed. If your property is currently listed with a Broker, this is not intended as a solicitation. Equal Housing Opportunity.<img style="height:7px; vertical-align:top; display:inline;padding-right: 5px;" idfile="4191" src="https://s3.amazonaws.com/gtsmedia/[31843626-3004-406e-afae-277afa95752c]equalHousing.gif" title="equalHousing.gif" height="7"/><img style="height:7px; vertical-align:top; display:inline;" idfile="4192" src="https://s3.amazonaws.com/gtsmedia/[686de13a-6cd1-47ff-a8ae-4a5048d3f972]Realtor_logo.png" title="Realtor_logo.png" height="7"/></td></tr></tbody></table></div>');
       main.find(".disclaimer1").removeClass("js-edit-text edit-text");
@@ -77,16 +74,16 @@ var template = {
     el.append(parser.hostname);
 
     if (agentData.IdWebsite == 552) {
-      main.find($("#js-theme-color-change")).css("background-color", "rgb(22, 115, 120) !important");
-      main.find($(".js-theme-color-change")).css("background-color", "rgb(22, 115, 120) !important");
+      main.find("#js-theme-color-change").css("background-color", "rgb(22, 115, 120) !important");
+      main.find(".js-theme-color-change").css("background-color", "rgb(22, 115, 120) !important");
     }
 
-    me.template.addAgentData(me);
+    me.template.addAgentData(me, undefined, selector);
     me.addCustomDetails(listingData);
     me.companyLogo(me.agentData, ".js-header-logo", "white", "400", "90px");
   },
-  addAgentData: function(me) {
-    var section = me.iframe.find(".js-agents");
+  addAgentData: function(me, undefined, selector) {
+    var section = selector.find(".js-agents:visible");
     //use as default the listing agent data (if that is available)
     //we should add options to let the user choose which agent info to select
     var d = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : [me.agentData];
@@ -139,7 +136,7 @@ var template = {
     };
 
     //generate box content
-    me.modal.find(".js-modal-content").append(html);
+    $(".js-preview-area:visible").append(html);
 
     //button events
     $('.js-cancel-editing').on('click', function() {
@@ -156,8 +153,8 @@ var template = {
       $(".js-edit-box").remove();
     });
   },
-  changeAgentLayout: function(layout, documentType, me) {
-    var section = me.iframe.find(".js-agents");
+  changeAgentLayout: function(layout, documentType, me, selector) {
+    var section = selector.find(".js-agents:visible");
     var d = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData;
     var agentLayoutOption = "";
     
@@ -225,7 +222,7 @@ var template = {
 "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
   '<tr>' +
     '<td>' +
-      '<table bgcolor="#FFF" class="js-main-container main-container" align="center" width="1335" border="0" cellpadding="0" cellspacing="0">'+
+      '<table bgcolor="#FFF" class="js-main-container" align="center" width="1335" border="0" cellpadding="0" cellspacing="0">'+
         '<tr>'+
           '<td valign="top">' +
             // #page 1
@@ -239,21 +236,21 @@ var template = {
 
                         '<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">' +
                           '<tr>'+
-                            '<td class="js-small-image" width="413" style="padding: 24px 12px 24px 24px;">'+
+                            '<td class="js-small-image" width="449" style="padding: 24px 12px 24px 24px;">'+
                               '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="300" width="100%">'+
                                   '<tr>'+
                                       '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
                                   '</tr>'+
                               '</table>'+
                             '</td>'+
-                            '<td class="js-small-image" width="413" style="padding: 24px 12px 24px 12px;">'+
+                            '<td class="js-small-image" width="437" style="padding: 24px 12px 24px 12px;">'+
                               '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="300" width="100%">'+
                                   '<tr>'+
                                       '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
                                   '</tr>'+
                               '</table>'+
                             '</td>'+
-                            '<td class="js-small-image" width="413" style="padding: 24px 24px 24px 12px;">'+
+                            '<td class="js-small-image" width="449" style="padding: 24px 24px 24px 12px;">'+
                               '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="300" width="100%">'+
                                   '<tr>'+
                                       '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+

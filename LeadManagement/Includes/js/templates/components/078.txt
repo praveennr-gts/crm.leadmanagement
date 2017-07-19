@@ -157,9 +157,15 @@
           <td style="padding-left: 55px; padding-top: 0px;" valign="top" width="100%">
             <table border="0" cellpadding="0" cellspacing="0" width="100%">
               <tr>
+               {{#text7}}
                 <td valign="top" width="100%" style="color: #060F49; font-size: 24px; font-family: BentonSansBook; text-transform: uppercase; text-align: center; font-weight: bold; line-height: 28px; padding-top: 10px;">
-                  UNDER CONTRACT IN FIVE DAYS!
+                <div class="js-text-container text-container">
+                 <div class="js-text-filtered" data-id="{{id}}">
+                  {{text}}
+                 </div>
+                </div>  
                 </td>
+               {{/text7}} 
               </tr>
               {{#text5}}
               <tr>

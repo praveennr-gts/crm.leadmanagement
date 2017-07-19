@@ -18,7 +18,23 @@ var template = {
             {name: 'BentonSans-Light', file: 'BentonSans-Light.otf'}],
   "supportForAgentCustomization": true,
   "menu": {
-      "header":false,
+      "header":{
+        "active":true,
+        "availableOnPage": 1,
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"Just Listed"},
+            {"id":1, "active":false, "name":"Just Sold"},
+            {"id":2, "active":false, "name":"Under Contract"}
+          ]
+        },
+        "content":{
+          "options":[
+            {"id":0, "active":true , "name":"White logo"},
+            {"id":1, "active":false, "name":"Blue logo"}
+          ]
+        }
+      },
       "image": false,
       "text": false,
       "agent": {
@@ -37,7 +53,6 @@ var template = {
   },
   "config": { //each section is inserted inside the base html at a specific position
     "header": 'content1',
-    "image":  'content2',
     "text":   'content3',
     "agent":  'content3',
     "custom": 'content4'
@@ -88,43 +103,105 @@ var template = {
       'text': me.listingData.Bedroom + bedroomText + me.listingData.BathsFull + bathText + me.listingData.IdMLS + ' |  Offered for ' + me.listingData.Price,
       // 4 bedrooms, 3.5 bathrooms, FMLS 5562594 | Offered for $836,000
       'type': 'single-row'
+    }, {
+      'id': 6,
+      'text': "Just<br/>Listed",
+      'type': "single-row",
+      'mandatory': false
+    }, {
+      'id': 7,
+      'text': "Just<br/>Sold",
+      'type': "single-row",
+      'mandatory': false
+    }, {
+      'id': 8,
+      'text': "Under<br/>Contract",
+      'type': "single-row",
+      'mandatory': false
     }];
     //load each section
-    // me.template.changeImageLayout("0", me, true); 
-    me.template.changeHeaderLayout("0", me, true);
-    me.template.changeImageLayout("0", me, true); 
+   // me.template.PageOneHeaderLayout(me);
+    me.template.changeHeaderLayout("3", me, true, "layout"); 
+    //me.template.changeImageLayout("0", me, true); 
     me.template.changeTextLayout("0", me, true); //tetx layout has the logo and listing details
     me.template.changeAgentLayout("0", me, true, "layout"); //agent layout has the description text
     me.template.customTextLayout(me);
   },
 
   //-------------sections--------------
-  changeHeaderLayout : function(layout, me, add){
-    var section = add,
+  changeHeaderLayout : function(layout, me,  add, action) {
+    var section = (add == true) ? true : me.modal.find(".js-header:visible");
         p = me.currentTemplateParams;
-  
-    var options = {
-      'text0': me.textEditorCollection[0],
-      'text1': me.textEditorCollection[1],
-      'logo': { 'url': p.LogoURLWhite}
-    };
-    console.log(options)
-    me.renderSection(section, "#headerlayout1", options, "header");
-  },
+    //for this type of layout we don't have any options available so we only need to load the default content    
 
-  changeImageLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.modal.find(".js-images:visible"),
-        p = me.currentTemplateParams;
-    me.storeImages();
-    //          H  , W   
-    // var size = [585, 1074]; 
-    var size = [730, 1302]; 
-    var images = me.renderImage(size);
-    var options = {
-      'big': { height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0], containerwidth: size[1]},
-      'logo': { 'url': p.LogoURLWhite}
-    };
-    me.renderSection(section, "#imagelayout1", options, "image");
+    switch (action){
+      case "layout":
+             me.storeImages();
+            //          H  , W   
+            var size = [730, 1302]; 
+            var images = me.renderImage(size);
+        switch (layout) {
+          case "0":
+            var options = {
+                'text6': me.textEditorCollection[6],
+                'text0': me.textEditorCollection[0],
+                'text1': me.textEditorCollection[1],
+                'big': { height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0], containerwidth: size[1]},
+                'logo': { 'url': p.LogoURLWhite}
+            };
+            me.renderSection(section, "#headerlayout1", options, "header");
+            break;
+          case "1":  
+            var options = {
+                'text6': me.textEditorCollection[7],
+                'text0': me.textEditorCollection[0],
+                'text1': me.textEditorCollection[1],
+                'big': { height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0], containerwidth: size[1]},
+                'logo': { 'url': p.LogoURLWhite}
+            };
+            me.renderSection(section, "#headerlayout1", options, "header");        
+          break;
+          case "2":  
+            var options = {
+                'text6': me.textEditorCollection[8],
+                'text0': me.textEditorCollection[0],
+                'text1': me.textEditorCollection[1],
+                'big': { height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0], containerwidth: size[1]},
+                'logo': { 'url': p.LogoURLWhite}
+            };
+            me.renderSection(section, "#headerlayout1", options, "header");        
+          break;
+          case "3":  
+            var options = {
+                'text6': me.textEditorCollection[8],
+                'text0': me.textEditorCollection[0],
+                'text1': me.textEditorCollection[1],
+                'big': { height: size[0], width: size[1], url: images[0], urlO: me.cachedImages[0], containerwidth: size[1]},
+                'logo': { 'url': p.LogoURLWhite}
+            };
+            me.renderSection(section, "#headerlayout1", options, "header");        
+          break;
+        }
+      break;
+      case "content":
+        switch (layout) {
+          case "0":
+            var options = {
+                'logo':  { 'url': p.LogoURLWhite}
+            };
+            $(".logoimage").attr("src", p.LogoURLWhite);
+            //me.renderSection(section, "#headerlayout1", options, "header");
+            break;
+          case "1":  
+            var options = {
+                'logo': { 'url': "https://xcelerate-us.s3.amazonaws.com/logos/custom/AtlantaFineHomes/atlantasir.png"} 
+            };
+            $(".logoimage").attr("src", "https://xcelerate-us.s3.amazonaws.com/logos/custom/AtlantaFineHomes/atlantasir.png");
+            //me.renderSection(section, "#headerlayout1", options, "header");        
+          break;
+        }
+      break;
+    }
   },
 
   changeTextLayout : function(layout, me, add) {

@@ -196,7 +196,6 @@
             </ul>
         </li>
 
-        {{#enableAgentBranding}}
         <li>
             <span class="glow"></span>
             <a data-ref="agentbranding">
@@ -204,7 +203,6 @@
                 <span>Agent Branding</span>
             </a>
         </li>
-        {{/enableAgentBranding}}
 
         <li class="dark-nav">
             <span class="glow"></span>

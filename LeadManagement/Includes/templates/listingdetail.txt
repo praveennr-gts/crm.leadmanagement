@@ -59,12 +59,22 @@
                         </div>
                     </div>
                 {{/enableShowings}}
+                {{#enablePropertyMarketingTwo}}
+                <div class="col-sm-2 action-nav-button">
+                    <a id="btn_propertyMarketing">
+                        <span>Property Marketing</span>
+                    </a>
+                    <span class="triangle-button grey"><i class="icon-file"></i></span>
+                </div>
+                {{/enablePropertyMarketingTwo}}
+                {{^enablePropertyMarketingTwo}}
                 <div class="col-sm-2 action-nav-button">
                     <a id="btn_generateBrochure">
                         <span>Property Marketing</span>
                     </a>
                     <span class="triangle-button grey"><i class="icon-file"></i></span>
                 </div>
+                {{/enablePropertyMarketingTwo}}
                 {{#enablePropertyDomain}}
                 <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_propertyDomain">                      
@@ -408,6 +418,178 @@
 <%={{ }}=%>
 
 {{=<% %>=}}
+<script type="text/mustache-template" id="property-marketing-menu">
+    {{#cover}}
+    <div class="preview-overflow">
+        <header>Cover</header>
+        <div class="content-container">
+            <div class="col-lg-12">
+                <div class="edit__section-subtitle"><span class="edit__section-icon layout"></span>Layout</div>
+                <select class="js-activate-suboption">
+                    {{#layouts}}
+                    <option layout="{{id}}" element="cover" active="{{active}}" page="{{availableOnPage}}">{{name}}</option>
+                    {{/layouts}}
+                </select>
+            </div>
+        </div>
+    </div>
+    {{/cover}}
+    {{#header}}
+    <div class="preview-overflow">
+        <header>Header</header>
+        <div class="content-container">
+            {{#layout}}
+                <div class="col-lg-12">
+                    <div class="edit__section-subtitle"><span class="edit__section-icon layout"></span>Layout</div>
+                    <select class="js-activate-suboption">
+                        {{#options}}
+                        <option layout="{{id}}" element="header" active="{{active}}" action="layout" page="{{availableOnPage}}">{{name}}</option>
+                        {{/options}}
+                    </select>
+                </div>
+            {{/layout}}
+            {{#content}}
+                <div class="col-lg-12">
+                    <div class="edit__section-subtitle"><span class="edit__section-icon content"></span>Content</div>
+                    <select class="js-activate-suboption">
+                        {{#options}}
+                        <option layout="{{id}}" element="header" active="{{active}}" action="content" page="{{availableOnPage}}">{{name}}</option>
+                        {{/options}}
+                    </select>
+                </div>
+            {{/content}}
+        </div>
+    </div>
+    {{/header}}
+    {{#image}}
+    <div class="preview-overflow">
+        <header>Image</header>
+        <div class="content-container">
+            <div class="col-lg-12">
+                <div class="edit__section-subtitle"><span class="edit__section-icon gallery"></span>Gallery</div>
+                <ul class="image-gallery clearfix">
+                    {{#photos}}
+                        <li>
+                            <img class="js-draggable" draggable="true" originalImage="{{{Value}}}" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&W={{{width}}}&H={{{height}}}&Option=O&ImageUrl={{{Value}}}&BestFit=true"></img>
+                        </li>
+                    {{/photos}}
+                </ul>
+                <div class="note">*drag and drop images</div>
+            </div>
+            {{#available}}
+            <div class="col-lg-12">
+                <div class="edit__section-subtitle"><span class="edit__section-icon layout"></span>Layout</div>
+                <select class="js-activate-suboption">
+                    {{#layouts}}
+                    <option layout="{{id}}" element="image" active="{{active}}" page="{{availableOnPage}}">{{name}}</option>
+                    {{/layouts}}
+                </select>
+            </div>
+            {{/available}}
+        </div>
+    </div>
+    {{/image}}
+    {{#text}}
+    <div class="preview-overflow">
+        <header>Text</header>
+        <div class="content-container">
+            <div class="col-lg-12">
+                <div class="edit__section-subtitle"><span class="edit__section-icon layout"></span>Layout</div>
+                <select class="js-activate-suboption">
+                    {{#layouts}}
+                    <option layout="{{id}}" element="text" active="{{active}}" page="{{availableOnPage}}">{{name}}</option>
+                    {{/layouts}}
+                </select>
+            </div>
+        </div>
+    </div>
+    {{/text}}
+    {{#agent}}
+    <div class="preview-overflow">
+        <header>Agent</header>
+        <div class="content-container">
+            {{#layout}}
+                <div class="col-lg-12">
+                    <div class="edit__section-subtitle"><span class="edit__section-icon layout"></span>Layout</div>
+                    <select class="js-activate-suboption">
+                        {{#options}}
+                        <option layout="{{id}}" element="agent" active="{{active}}" action="layout" page="{{availableOnPage}}">{{name}}</option>
+                        {{/options}}
+                    </select>
+                </div>
+            {{/layout}}
+            {{#content}}
+                <div class="col-lg-12">
+                    <div class="edit__section-subtitle"><span class="edit__section-icon content"></span>Content</div>
+                    <select class="js-activate-suboption">
+                        {{#options}}
+                        <option layout="{{id}}" element="agent" active="{{active}}" action="content" page="{{availableOnPage}}">{{name}}</option>
+                        {{/options}}
+                    </select>
+                </div>
+            {{/content}}
+            {{#source}}
+                <div class="col-lg-12">
+                    <div class="edit__section-subtitle"><span class="edit__section-icon source"></span>Source</div>
+                    <select class="js-activate-suboption">
+                        {{#options}}
+                        <option layout="{{id}}" element="agent" active="{{active}}" action="source" page="{{availableOnPage}}">{{name}}</option>
+                        {{/options}}
+                    </select>
+                </div>
+            {{/source}}
+        </div>
+    </div>
+    {{/agent}}
+    {{#footer}}
+    <div class="preview-overflow">
+        <header>Footer</header>
+        <div class="content-container">
+            <div class="col-lg-12">
+                <div class="edit__section-subtitle"><span class="edit__section-icon layout"></span>Layout</div>
+                <select class="js-activate-suboption">
+                    {{#layouts}}
+                    <option layout="{{id}}" element="footer" active="{{active}}" page="{{availableOnPage}}">{{name}}</option>
+                    {{/layouts}}
+                </select>
+            </div>
+        </div>
+    </div>
+    {{/footer}}
+    {{#theme}}
+    <div class="preview-overflow">
+        <header>Theme</header>
+        <div class="content-container">
+            <div class="col-lg-12">
+                <div class="edit__section-subtitle"><span class="edit__section-icon background"></span>Color</div>
+                <select class="js-activate-suboption">
+                    {{#layouts}}
+                    <option layout="{{id}}" element="theme" active="{{active}}" page="{{availableOnPage}}">{{name}}</option>
+                    {{/layouts}}
+                </select>
+            </div>
+        </div>
+    </div>
+    {{/theme}}
+    {{#page}}
+    <div class="preview-overflow">
+        <header>Floorplan</header>
+        <div class="content-container">
+            <div class="col-lg-12">
+                <div class="edit__section-subtitle"><span class="edit__section-icon layout"></span>State</div>
+                <select class="js-activate-suboption">
+                    {{#layouts}}
+                    <option layout="{{id}}" element="page" active="{{active}}" page="{{availableOnPage}}">{{name}}</option>
+                    {{/layouts}}
+                </select>
+            </div>
+        </div>
+    </div>
+    {{/page}}
+</script>
+<%={{ }}=%>
+
+{{=<% %>=}}
 <script type="text/mustache-template" id="order-print-list">
     <ul class="order-details">
     {{#items}}
@@ -435,7 +617,7 @@
 <%={{ }}=%>
 
 {{=<% %>=}}
-<script type="text/mustache-template" id="new-text-editing-box" class="js-template-remove">
+<script type="text/mustache-template" id="new-text-editing-box">
   <div class="js-editing-overlay editing-overlay">
     <div class="edit-box" style="left:calc(50% - {{left}}px); width: {{width}}px;">
         <div class="header">Edit text</div>
@@ -469,5 +651,30 @@
         </a>
         {{/floorplan}}
     </div>
+</script>
+<%={{ }}=%>
+
+{{=<% %>=}}
+<script type="text/mustache-template" class="js-template-thumbnail">
+    {{#templates}}
+        <div class="theme-thumbnail js-theme col-lg-4 col-md-6 col-sm-6" data-id="{{id}}">
+            <div class="row wrap-theme">
+                <div class="col-lg-6">
+                    <div class="theme-placeholder js-theme-image" style="background-image: url({{img}});"></div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="description-wrapper">
+                        <h5 class="theme-title" data-id="{{id}}">{{title}}</h5>
+                        {{#width}}<div class="description"><b>Width: </b>{{width}}"</div>{{/width}}
+                        {{#height}}<div class="description"><b>Height: </b>{{height}}"</div>{{/height}}
+                        {{#pages}}<div class="description"><b>Pages: </b>{{pages}}</div>{{/pages}}
+                        {{#description}}<div class="description"><b>Description: </b>{{description}}</div>{{/description}}
+                    </div>
+                    <button type="button" class="btn btn-green js-preview" preview-image="{{img}}">Preview</button>
+                    <button type="button" class="btn btn-blue js-select" data-id="{{id}}" subject="{{title}}">Select</button>
+                </div>
+            </div>
+        </div>
+    {{/templates}}
 </script>
 <%={{ }}=%>

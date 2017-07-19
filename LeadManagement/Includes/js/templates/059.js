@@ -149,7 +149,7 @@ var template = {
   },
 
   changeHeaderLayout : function(layout, me, add){
-    var section = (add == true) ? true : me.iframe.find(".js-header");
+    var section = (add == true) ? true : me.modal.find(".js-header:visible");
     var size = [1026, 635]; 
     var images = me.renderImage(size);
     var options = {
@@ -162,7 +162,7 @@ var template = {
   },
 
   changeAgentLayout : function (layout, me, add, action) {
-    var section = (add == true) ? true : me.iframe.find(".js-agent"), conditions; 
+    var section = (add == true) ? true : me.modal.find(".js-agent:visible"), conditions; 
 
     switch (action){
       case "layout":
@@ -181,7 +181,7 @@ var template = {
   },
 
   changeTextLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-text");
+    var section = (add == true) ? true : me.modal.find(".js-text:visible");
     var options = {
       text0: me.textEditorCollection[0],
       text3: me.textEditorCollection[3],
@@ -194,7 +194,7 @@ var template = {
 
   //-------------helpers--------------
   updateAgentMenu: function(me){
-    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
     
     switch(JSON.stringify(me.agentScheme)){
       case '[0,0,0]':
@@ -213,14 +213,14 @@ var template = {
         modifier('layout',  2, 'active', false ),
         modifier('layout',  2, 'available', false ),
         modifier('layout',  0, 'active', true);
-        me.menuUpdateSettings('agent', 0, 'layout');
+        me.updateMenuSettings('agent', 0, 'layout');
       break;
       case '[1,0,0]':
         modifier('layout',  1, 'available', true ),
         modifier('layout',  1, 'active', true ),
         modifier('layout',  2, 'available', true ),
         modifier('layout',  0, 'active', false );
-        me.menuUpdateSettings('agent', 1, 'layout');
+        me.updateMenuSettings('agent', 1, 'layout');
       break;
       case '[2,0,0]':
       case '[2,1,0]':
@@ -235,7 +235,7 @@ var template = {
         modifier('layout',  2, 'available', true ),
         modifier('layout',  0, 'available', true );
         modifier('layout',  0, 'active', false );
-        me.menuUpdateSettings('agent', 1, 'layout');
+        me.updateMenuSettings('agent', 1, 'layout');
       break;
     }
   },

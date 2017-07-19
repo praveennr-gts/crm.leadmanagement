@@ -23,16 +23,11 @@ var template = {
       "active":false,
       "layout":{
         "options":[
-          {"id":0, "active":true , "name":"default"},
-          {"id":1, "active":false, "name":"custom"}
+          {"id":0, "active":true , "name":"2 agents"},
+          {"id":1, "active":false, "name":"1 agent"}
         ]
       },
-      "content":{
-        "options":[
-          {"id":0, "active":true , "name":"standard a"},
-          {"id":1, "active":false, "name":"standard b"}
-        ]
-      },
+      "content":false,
       "source":{
         "options":[
           {"id":0, "active":true , "name":"listing agent"},
@@ -61,7 +56,7 @@ var template = {
       var me = generateBrochure;
       var listingData = me.listingData;
       var agentData = (data != undefined) ? data : me.agentData;
-      var main = generateBrochure.iframe;
+      var main = $(".js-main-table:visible");
       var el = undefined;
 
       el = main.find(".js-property-address1");
@@ -174,18 +169,18 @@ var template = {
         var data = listingData.CommentsLong.replace(/<\/?[^>]+(>|$)/g, "");
 
       //console.log("A1:>> "+JSON.stringify(A1));
-      var section = me.iframe.find(".js-agent");
+      var section = me.modal.find(".js-agent:visible");
       //var options = me.template.agentOptions(me, A1, A2, false);
       var options = {
          'text': {'desc': data},
-         'agent': me.template.agentOptions(me, A1, A2, false)
+         'agent': me.template.agentOptions(me, A1, A2, true)
       };    
       console.log("A1:>> "+JSON.stringify(options));
       me.renderSection(section, "#agentlayout1", options, "agent");
 
     },
      changeAgentLayout : function (layout, documentType, me, add, action) { //selectedAgentData comes from the 'modal' used to edit agent data
-      var section =  me.iframe.find(".js-agent");
+      var section =  me.modal.find(".js-agent:visible");
       var p = me.currentTemplateParams, listingData = me.currentTemplateParams.Listing ;
 
       if (p.agentData.IdWebsite == 242) 
@@ -250,29 +245,84 @@ var template = {
           me.agentScheme[0] == 1 ? (A1 = p.Agent1, A2 = false) : (A1 = p.Agent1, A2 = p.Agent2);
           switch (layout) {
             case "0":
+
+            var agentemail = A1.AgentEmail;
+                      if(A2){
+                            var length=25;
+                           if (agentemail != undefined && agentemail.length > length){
+
+                              agentemail = agentemail.substring(0, length)+"<br>"+agentemail.substring(length,agentemail.length);
+                              
+                            }else{
+                              agentemail = agentemail;
+                            }
+                          }
+
+
+                        var agentUrl = A1.AgentUrl;
+                        if(A2){
+                            var length=25;
+                           if (agentUrl != undefined && agentUrl.length > length){
+
+                              agentUrl = agentUrl.substring(0, length)+"<br>"+agentUrl.substring(length,agentUrl.length);
+                              
+                            }else{
+                              agentUrl = agentUrl;
+                            }
+                          }
+
+                          var agentemail1 = A2.AgentEmail;
+                      if(A2){
+                            var length=25;
+                           if (agentemail1 != undefined && agentemail1.length > length){
+
+                              var agentemail = agentemail1.substring(0, length)+"<br>"+agentemail1.substring(length,agentemail1.length);
+                              
+                            }else{
+                              var agentemail = agentemail1;
+                            }
+                          }
+
+
+                        var agentUrl1 = A2.AgentUrl;
+                        if(A2){
+                            var length=25;
+                           if (agentUrl1 != undefined && agentUrl1.length > length){
+
+                              var agentUrl = agentUrl1.substring(0, length)+"<br>"+agentUrl1.substring(length,agentUrl1.length);
+                              
+                            }else{
+                             var agentUrl = agentUrl1;
+                            }
+                          }
+
                   var options = {
                     'agent':{
                      'Agent1': (A1 == false) ? false :{
                       'AgentName': A1.AgentName,
                       'AgentTitle': (me.agentScheme[1]==1 || (A1.AgentTitle == void 0 && A1.AgentTitle == void 0)) ? false : A1.AgentTitle,
                       'AgentEmail': A1.AgentEmail,
+                      'agentemail':agentemail,
+                      'agenturl': agentUrl,
                       'AgentWebsite': A1.AgentUrl,
                       'AgentProfile': A1.AgentProfile,
                       'AgentAddressHTML': A1.AgentAddressHTML,
                       'AgentPhonePrimary': A1.AgentPhonePrimary,
                       'AgentPhoneOffice': A1.AgentPhoneOffice,
-                      'AgentPhoto': me.generateImage(100, 140, A1.AgentPhoto, true)
+                      'AgentPhoto': me.generateImage(80, 120, A1.AgentPhoto, true)
                      },
                      'Agent2': (A2 == false) ? false : {
                       'AgentName': A2.AgentName,
                       'AgentTitle': (me.agentScheme[1]==1 || (A2.AgentTitle == void 0 && A2.AgentTitle == void 0)) ? false : A2.AgentTitle,
+                      'agentemail':agentemail,
+                      'agenturl': agentUrl,
                       'AgentWebsite': A2.AgentUrl,
                       'AgentAddressHTML': A2.AgentAddressHTML,
                       'AgentEmail': A2.AgentEmail,
                       'AgentProfile': A2.AgentProfile,
                       'AgentPhonePrimary': A2.AgentPhonePrimary,
                       'AgentPhoneOffice': A2.AgentPhoneOffice,
-                      'AgentPhoto': me.generateImage(100, 140, A2.AgentPhoto, true)
+                      'AgentPhoto': me.generateImage(80, 120, A2.AgentPhoto, true)
                      },
                    },
                      'text': {'desc': data}
@@ -299,12 +349,12 @@ var template = {
     },
     //-------------helpers--------------
     updateAgentMenu: function(me){
-      modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption option[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
+      modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
       switch(JSON.stringify(me.agentScheme)){
         case '[0,0,0]':
         case '[0,1,0]':
           modifier('source',  1, 'active',    false);
-          me.menuUpdateSettings('agent', 0, 'source');
+          me.updateMenuSettings('agent', 0, 'source');
         break;
         case '[1,0,0]':
           modifier('layout',  0, 'available', true ),
@@ -312,11 +362,11 @@ var template = {
           modifier('source',  1, 'available', true ),
           modifier('content', 0, 'active',    true ),
           modifier('content', 1, 'active',    false);
-          me.menuUpdateSettings('agent', 0, 'content');
+          me.updateMenuSettings('agent', 0, 'content');
         break;
         case '[1,0,1]':
           modifier('layout',  0, 'active',    false);
-          me.menuUpdateSettings('agent', 1, 'layout');
+          me.updateMenuSettings('agent', 1, 'layout');
         break;
         case '[1,1,0]':
           modifier('layout',  0, 'available', true ),
@@ -330,25 +380,54 @@ var template = {
           modifier('content', 0, 'available', false),
           modifier('content', 0, 'active',    false),
           modifier('content', 1, 'active',    true );
-          me.menuUpdateSettings('agent', 1, 'layout');
-          me.menuUpdateSettings('agent', 1, 'content');
+          me.updateMenuSettings('agent', 1, 'layout');
+          me.updateMenuSettings('agent', 1, 'content');
         break;
         console.log(me.agentScheme);
       }
     },
     agentOptions: function(me, A1, A2, title){
       modifier = function(A){
+
+        var agentemail = A.AgentEmail;
+            if(A2){
+                  var length=25;
+                 if (agentemail != undefined && agentemail.length > length){
+
+                    agentemail = agentemail.substring(0, length)+"<br>"+agentemail.substring(length,agentemail.length);
+                    
+                  }else{
+                    agentemail = agentemail;
+                  }
+                }
+
+
+              var agentUrl = A.AgentUrl;
+              if(A2){
+                  var length=25;
+                 if (agentUrl != undefined && agentUrl.length > length){
+
+                    agentUrl = agentUrl.substring(0, length)+"<br>"+agentUrl.substring(length,agentUrl.length);
+                    
+                  }else{
+                    agentUrl = agentUrl;
+                  }
+                }
+
+
         return (A == false) ? false : {
               'AgentName': A.AgentName,
               'AgentName': A.AgentName,
               'AgentTitle': title ? false : A.AgentTitle,
+              'agentemail':agentemail,
               'AgentEmail': A.AgentEmail,
               'AgentPhonePrimary': A.AgentPhonePrimary,
               'AgentPhoneOffice': A.AgentPhoneOffice,
+              'agenturl': agentUrl,
               'AgentWebsite': A.AgentUrl,
               'AgentProfile': A.AgentProfile,
               'AgentAddressHTML': A.AgentAddressHTML,
-              'AgentPhoto': me.generateImage(100, 140, A.AgentPhoto, true)
+              'AgentPhoto': me.generateImage(80, 120, A.AgentPhoto, true)
         }
       }
       return {
@@ -359,11 +438,11 @@ var template = {
   "html":'<table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">' + 
     '<tr>'+
       '<td>'+
-          '<table bgcolor="#FFF" class="js-main-container main-container" align="center" width="600" border="0" cellpadding="0" cellspacing="0">'+
+          '<table bgcolor="#FFF" class="js-main-container" width="600" align="center" border="0" cellpadding="0" cellspacing="0" style="background-color:#FFF;">'+
 
               '<tr class="js-theme-modifier" modifier-type="background" bgcolor="#002B5E">'+
                   '<td valign="middle" style="padding:20px;">'+
-                      '<table width="100%" border="0" cellpadding="0" cellspacing="0">'+
+                      '<table width="100%" border="0" cellpadding="0" cellspacing="0" >'+
                           '<tr style="font-size:15px;">'+
                             '<td align="left"  width="50%">'+
                               '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="border:none;">'+
@@ -395,21 +474,21 @@ var template = {
                                   '<table width="100%" border="0" cellspacing="0" cellpadding="0">'+
                                       '<tr>'+
                                           '<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 0;">'+
-                                              '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="150" width="100%">'+
+                                              '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="150" width="100%" style="background-color:#DDD">'+
                                                   '<tr>'+
                                                       '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
                                                   '</tr>'+
                                               '</table>'+
                                           '</td>'+
                                           '<td class="js-small-image" width="33.3%" style="padding: 4px 2px 0 2px;">'+
-                                              '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="150" width="100%">'+
+                                              '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="150" width="100%" style="background-color:#DDD">'+
                                                   '<tr>'+
                                                       '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
                                                   '</tr>'+
                                               '</table>'+
                                           '</td>'+
                                           '<td class="js-small-image" width="33.3%" style="padding: 4px 0 0 2px;">'+
-                                              '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="150" width="100%">'+
+                                              '<table border="0" cellpadding="0" cellspacing="0" bgcolor="#DDD" height="150" width="100%" style="background-color:#DDD">'+
                                                   '<tr>'+
                                                       '<td class="js-drop-zone" align="center" bgcolor="#DDD" height="100%" width="100%" style="color:#FFFFFF; font-size:12px;">Drop image here</td>'+
                                                   '</tr>'+

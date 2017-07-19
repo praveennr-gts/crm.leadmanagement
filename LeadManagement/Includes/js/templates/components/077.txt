@@ -7,7 +7,32 @@
           <tr>
             <td>
               <table class="js-multiple-page multiple-page" style="background-color:#FFFFFF;" active="true" align="center" width="100%" border="0" cellpadding="0" cellspacing="0" page-number="0">
-                {{{content1}}}
+
+                 <tr>
+                  <td valign="top">
+                    <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+                      <tr height="956">
+                        <td valign="top">
+                          <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+                            <tr>
+                              <td width="100%" valign="top">
+                                <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                                  <tr>
+                                    <td class="js-drop-zone js-big-image" height="956" width="100%" bgcolor="#DDD" align="center" style="color:#999; font-size:19px;">
+                                      Drop image here
+                                    </td>
+                                  </tr>
+                                  {{{content3}}}
+                                </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                     {{{content1}}}
+                    </table>
+                  </td>
+                </tr>
               </table>
               <table class="js-multiple-page multiple-page" style="background-color:#FFFFFF;" active="false" align="center" width="100%" border="0" cellpadding="0" cellspacing="0" page-number="1">
                 {{{content2}}}
@@ -20,27 +45,18 @@
   </table>
 </script>
 
+<script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
+  <tr class="js-header" width="100%" style="position:absolute; top:65px;left:36%;">
+    <td  align="center" valign="middle">
+      {{#logo}}
+      <img width="400" src="{{url}}" alt="logo"/>
+      {{/logo}}
+    </td>
+  </tr>
+</script>
+
 <script type="text/mustache-template" id="pageoneimageonelayout1" class="js-template-remove">
-  <tr>
-    <td valign="top">
-      <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
-        <tr height="956">
-          <td valign="top">
-            <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
-              <tr>
-                <td width="100%" valign="top">
-                  <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                    <tr>
-                      <td class="js-drop-zone js-big-image" height="956" width="100%" bgcolor="#DDD" align="center" style="color:#999; font-size:19px;">
-                        Drop image here
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
+ 
 
         <tr class="js-theme-modifier" modifier-type="background" height="161">
           <td valign="top">
@@ -76,9 +92,8 @@
             </table>
           </td>
         </tr>
-      </table>
-    </td>
-  </tr>
+
+     
 </script>
 
 <script type="text/mustache-template" id="pagetwoimageonelayout1" class="js-template-remove">
@@ -204,21 +219,25 @@
                                     <td style="padding-right:20px">
                                       <table  width="100%" cellpadding="0" cellspacing="0">                                    
                                         <tr>
-                                          <td align="right" style="padding:20px">
-                                            {{#name}}<span style="font-size:27px;font-weight:bold;font-family:BentonSans-Book;color:#001447;text-transform:uppercase;">{{name}}</span>{{/name}}
-                                            <div><span style="font-size:16px;font-family:BentonSans-Book;color:rgb(187, 158, 93);line-height: 29px;">Bradford Smith Group&nbsp;&nbsp;|&nbsp;&nbsp;#1 Small Team - Intown</span></div>
-                                             <div>{{#phone}}<span style="font-size:16px;font-family:BentonSans-Book;color:#5B6670;line-height: 24px;">c.&nbsp;{{phone}}</span>{{/phone}} &nbsp; &nbsp; {{#officephone}}<span style="font-size:16px;font-family:BentonSans-Book;color:#5B6670;line-height: 24px;">o.&nbsp;{{officephone}}</span>{{/officephone}} &nbsp;</div> 
-                                            {{#email}}<div style="font-size:16px;font-family:BentonSans-Book;color:#5B6670;line-height: 24px;">{{email}}</div>{{/email}}
+                                          <td align="right" style="padding:{{AgentPadding}}">
+                                            {{#name}}<span style="font-size:27px;font-weight:bold;font-family:BentonSans-Book;color:#001447;text-transform:uppercase;">{{{name}}}</span>{{/name}}
+                                            {{#agentProfile}}
+                                            <div>
+                                              <span style="font-size:16px;font-family:BentonSans-Book;color:rgb(187, 158, 93);line-height: 29px;">{{{agentProfile}}}</span>
+                                            </div>
+                                            {{/agentProfile}}
+                                            <div>{{#phone}}<span style="font-size:16px;font-family:BentonSans-Book;color:#5B6670;line-height: 24px;">{{{phone}}}</div> {{/phone}}
+                                            {{#email}}<div style="font-size:16px;font-family:BentonSans-Book;color:#5B6670;line-height: 24px;">{{{email}}}</div>{{/email}}
                                           </td>
                                         </tr>
                                       </table>
                                     </td>
                                   </tr>
                                   <tr height="130">
-                                    <td align="right" style="padding-top:37px;padding-right:40px"> 
-                                    <div>
-                                       <img width="350"  src="https://xcelerate-us.s3.amazonaws.com/logos/custom/AtlantaFineHomes/atlantasir_new.png"/>
-                                    </div>                                            
+                                    <td align="right" style="padding:{{logoPadding}};"> 
+                                      <div>
+                                         <img width="350"  src="https://xcelerate-us.s3.amazonaws.com/logos/custom/AtlantaFineHomes/atlantasir_new.png"/>
+                                      </div>                                            
                                       {{#AgentAddressHTML}}<div style="font-size:13px;font-family:MinionProRegular;color:#060F49;padding-top:30px;line-height: 24px;">{{{AgentAddressHTML}}}
                                       </div>
                                       {{/AgentAddressHTML}}
@@ -235,7 +254,7 @@
                   </table>
                 </td>
               </tr>
-              <tr height="100">
+              <tr height="80">
                 <td valign="middle">
                   <table  width="100%" cellpadding="0" cellspacing="0">
                     <tr>

@@ -36,7 +36,7 @@ var template = {
   },
   //-------------sections--------------
   changeHeaderLayout : function(layout, me, add){
-    var section = (add == true) ? true : me.iframe.find(".js-header"),
+    var section = (add == true) ? true : me.modal.find(".js-header:visible"),
         p = me.currentTemplateParams;
     //for this type of layout we don't have any options available so we only need to load the default content
     var options = {
@@ -46,7 +46,7 @@ var template = {
   },
 
   changeAgentLayout : function (layout, me, add, action) {
-    var section = (add == true) ? true : me.iframe.find(".js-agent"), 
+    var section = (add == true) ? true : me.modal.find(".js-agent:visible"), 
       p = me.currentTemplateParams,
       A1 = (p.Agent1 != false) ? p.Agent1 : p.DefaultAgent;
     options = me.template.agentOptions(me, A1, true);      //generated JSON for the mustache template
@@ -54,7 +54,7 @@ var template = {
   },
 
   changeTextLayout : function(layout, me, add) {
-    var section = (add == true) ? true : me.iframe.find(".js-text");
+    var section = (add == true) ? true : me.modal.find(".js-text:visible");
     var l = me.currentTemplateParams.Listing, words = 250;
     
     var options = {
@@ -113,7 +113,7 @@ var template = {
         listingData = me.listingData;
     var x = [], y = [], i;
 
-    $.each(me.iframe.find(".js-property-details tr"), function(index, value ) {
+    $.each($(".js-property-details tr"), function(index, value ) {
       x[index] = $(value).find("td:first-child").text();
       y[index] = $(value).find("td:last-child").text();
     });
@@ -145,7 +145,7 @@ var template = {
     };
 
     //generate box content
-    me.modal.find(".js-modal-content").append(html);
+    $(".js-preview-area:visible").append(html);
 
     //make it sortable
     $(".js-editing-textarea").sortable();

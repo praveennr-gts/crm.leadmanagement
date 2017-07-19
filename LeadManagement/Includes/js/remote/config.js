@@ -21,6 +21,7 @@
         'enableShowings': true,
         'enableLocalCurrency': false,
         'enableListingWorkflow': false,
+        'enablePropertyMarketingTwo': false,
         'enableListingExpense':false,
         'enableAgentBranding': false,
         'enableTemplateStudio': false,

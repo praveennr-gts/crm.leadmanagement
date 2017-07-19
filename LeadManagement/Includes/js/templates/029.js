@@ -75,7 +75,7 @@ var template = {
   //-------------sections--------------
   changeHeaderLayout : function(layout, me, add){
     // layout = parseInt(layout);
-    var section = (add == true) ? true : me.iframe.find(".js-header"),
+    var section = (add == true) ? true : me.modal.find(".js-header:visible"),
         p = me.currentTemplateParams;
     var options = {
       text0: me.textEditorCollection[0],
@@ -86,7 +86,7 @@ var template = {
   },
   changeTextLayout : function(layout, me, add){
     // layout = parseInt(layout);
-    var section = (add == true) ? true : me.iframe.find(".js-text"),
+    var section = (add == true) ? true : me.modal.find(".js-text:visible"),
         p = me.currentTemplateParams;
     var options = {
       text0: me.textEditorCollection[1],
@@ -98,7 +98,7 @@ var template = {
   },
   changeFooterLayout : function(layout, me, add){
     // layout = parseInt(layout);
-    var section = (add == true) ? true : me.iframe.find(".js-footer"),
+    var section = (add == true) ? true : me.modal.find(".js-footer:visible"),
         p = me.currentTemplateParams,
         agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData;
     var options = {
@@ -111,7 +111,7 @@ var template = {
   },
   changeAgentLayout : function(layout, me, add){
     // layout = parseInt(layout);
-    var section = (add == true) ? true : me.iframe.find(".js-agent"),
+    var section = (add == true) ? true : me.modal.find(".js-agent:visible"),
         p = me.currentTemplateParams,
         agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData,
         WebsiteURL = p.DefaultAgent.WebsiteURL;

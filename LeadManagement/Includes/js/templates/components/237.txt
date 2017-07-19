@@ -89,7 +89,6 @@
                     {{#designation}}<div style="word-break: break-word;">{{designation}}</div>{{/designation}}
                     {{#phone}}<div style="word-break: break-word;">{{phone}}</div>{{/phone}}
                     {{#email}}<div style="word-break: break-word;">{{email}}</div>{{/email}}
-                    {{#title}}<div style="word-break: break-word;">{{title}}</div>{{/title}}
                   </td>
                 </tr>
               </table>
@@ -192,16 +191,13 @@
                <span>&nbsp;</span>
             </td>
             <td width="10%" style="border-right:1px solid #000;">
-               <span><a href="http://www.rodeore.com/" target="_blank">Rodeo Realty&nbsp;&nbsp;</a></span>
-            </td>
-            <td width="20%" style="border-right:1px solid #000;">
-               <span>&nbsp;&nbsp;CalBRE License #00951359&nbsp;&nbsp;</span>
+               <span><a href="http://www.rodeore.com/" target="_blank" style="text-decoration:none;">Rodeo Realty&nbsp;&nbsp;</a></span>
             </td>{{#text5}}
             <td width="20%" style="border-right:1px solid #000;">                               
-            <div style="word-break: break-word;">&nbsp;&nbsp;{{text}}&nbsp;&nbsp;</div>
+            <div style="word-break: break-word;">&nbsp;{{text}}&nbsp;&nbsp;</div>
             </td>{{/text5}}{{#text6}}
-            <td width="43%">
-               <span>&nbsp;&nbsp;Address: {{text}}</span>
+            <td width="40%">
+               <span>Address: {{{text}}}</span>
             </td>{{/text6}}
             <td width="2%">
                <span>&nbsp;</span>

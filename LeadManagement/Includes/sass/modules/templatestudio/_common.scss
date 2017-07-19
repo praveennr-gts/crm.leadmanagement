@@ -1,6 +1,9 @@
 @import "compass";
 
 .template-studio {
+    .spinner-container {
+        margin-left: 5px;
+    }
     .split, .split-flex {
         -webkit-box-sizing: border-box;
         -moz-box-sizing: border-box;
@@ -228,9 +231,273 @@
                 font-size: 15px;
             }
         }
-        .edit__section--gallery {
-            max-height: 240px;
-            overflow: auto;
+        .listing-layouts { 
+            margin-bottom: 20px;
+            @for $i from 1 through 3{
+                li:nth-child(#{$i}){
+                    span {
+                      width: 90%/$i;
+                    }
+                }
+            }
+            li {
+                float:left;
+                width: 33%;
+                text-align: center;
+                font-size: 14px;
+                &:hover, &[active="true"] {
+                    cursor: pointer;
+                    span {
+                        background-color: #519FC7;
+                        @include transition(all 200ms ease-in);  
+                    }
+                }
+            }
+            figure {
+                span {
+                    height: 4px;
+                    background-color: #E7E7E7;
+                    display: inline-block;
+                }
+            }
+        }
+        .listing-bubbles {
+            text-align: center;
+            li {
+                display: inline-block;
+            }
+        }
+        .listing-number {
+            display: inline-block;
+            text-align: center;
+            padding: 7px;
+            height: 60px;
+            width: 60px;
+            background-color: #E7E7E7;
+            margin: 6px;
+            @include border-radius(100px);
+            color: #FFF;
+            font-size: 32px;
+            i {
+                font-size: 28px;
+            }
+            &[active='true'], &:hover {
+                background-color: #519FC7;
+            }
+        }
+        ul { 
+            list-style: none; 
+        }
+        .divider-section {
+            input.color-picker {
+                width: 150px;
+                height: 26px;
+            }
+        }
+        .image-container{
+            @include border-radius(3px);
+            overflow: hidden;
+            border: 1px solid #DDD;
+            background-color: #EEE;
+            position: relative;
+            &:hover { 
+                .image-container__wrap { 
+                    opacity: 1; 
+                    @include transition(opacity .3s ease-in);
+                }
+            }
+            .thumb { 
+                width: 110px;
+                height: 110px;
+                position: absolute;
+                top: 0;
+                left: 0;
+                margin: 0 auto;
+                overflow: hidden;
+                max-width: 100%;
+                max-height: 100%;
+            }
+            .centered { 
+                width: 100%;
+                height: 100%;
+                @include translate(50%,50%); 
+            } 
+            img {
+                // most images are landscape, revert to show complete image
+                width: 100px;
+                height: auto;
+                @include translate(-50%,-50%);
+            }   
+            .icon-spinner {
+                color: #FFF;
+                z-index: 1;
+                font-size: 35px;
+                position: relative;
+                top: calc(50% - 35px/2);
+            } 
+        }
+        .slide-section {
+            .edit__section--gallery {
+                .dotted {
+                    border: 2px dashed #ccc;
+                    text-align: center;
+                    @include transition (all 200ms ease-out);
+                    &:hover {
+                        border-color:#999;
+                        @include transition (all 200ms ease-in);
+                    }
+                    width: 99%;
+                    font-size: 15px;
+                    margin-bottom: 5px;
+                    padding: 45px;
+                }
+                .icon-plus-sign {
+                    font-size: 23px;
+                }
+                .image-container {
+                    width: 32%;
+                    height: 130px;
+                    margin: 2px;
+                    list-style: none;
+                    float: left;
+                    text-align: center; // changed for CLM-1908 TODO:rdumitrescu review if this is causing issues on other pages
+                    .hover {
+                        display: none;
+                        .icon-reorder {
+                            position: absolute;
+                            top: calc(50% - 17px/2);
+                            left: calc(50% - 17px/2); 
+                            color: #FFF;
+                        }
+                    }
+                    &:hover {
+                        .hover {
+                            cursor: move;
+                            display: block;
+                            position: absolute;
+                            z-index: 1;
+                            top: 0;
+                            left: 0;
+                            background: rgba(0,0,0,0.7);
+                            width: 100%;
+                            height: 100%;
+                        }
+                    }
+                    img {
+                        width:100%;
+                    }
+                    .thumb {
+                        width:100%;
+                        height: 100%;
+                        position: relative;
+                    }
+                    .image-info {
+                        position: absolute;
+                        bottom: 0;
+                        left: 0;
+                        width: 100%;
+                        background-color: rgba(0,0,0,0.8);
+                        text-align: left;
+                        z-index: 2;
+                    }
+                    &:before{
+                        position: absolute;
+                        background-color: #00B259;
+                        padding-top: 2px;
+                        width: 22px;
+                        height: 22px;
+                        right: 0;
+                        top: 0;
+                        color: #FFF;
+                        font-weight: 600;
+                        z-index: 2;
+                    }
+                    &:nth-child(2){
+                        &:before{
+                                content: "1";
+                        }
+                    }
+                    &:nth-child(3){
+                        &:before{
+                                content: "2";
+                        }
+                    }
+                    &:nth-child(4){
+                        &:before{
+                                content: "3";
+                        }
+                    }
+                }
+                .disclaimer {
+                    text-align: right; 
+                    padding: 5px 10px 0px;
+                }
+                .icon-trash {
+                    cursor: pointer;
+                    color: #fff;
+                    vertical-align: middle;
+                    font-size: 17px;
+                }
+                .name {
+                    color: #FFF;
+                    font-weight: 600;
+                    font-size: 10px;
+                    padding: 3px 5px 0;
+                    width: calc(100% - 22px);
+                    display: inline-block;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+                .delete-photo {
+                    height: 22px;
+                    display: inline-block;
+                    width: 22px;
+                    float: right;
+                    background-color: #FF6666;
+                }
+            }
+            .button-wrapper {
+                padding: 10px;
+                text-align: center;
+            }
+        }
+        .image-section {
+            .edit__section--gallery {
+                max-height: 400px;
+                overflow: auto;
+                @include transition (all 200ms ease-in);
+                font-size: 11px;
+                .dotted {
+                    border: 2px dashed #ccc;
+                    text-align: center;
+                    @include transition (all 200ms ease-out);
+                    &:hover {
+                        border-color:#999;
+                        @include transition (all 200ms ease-in);
+                    }
+                }
+                li {
+                    margin: 2px;
+                    list-style: none;
+                    width: 92px;
+                    height: 92px;
+                    float: left;
+                    cursor: pointer;
+                    text-align: center; // changed for CLM-1908 TODO:rdumitrescu review if this is causing issues on other pages
+                }
+                .icon-plus-sign {
+                    margin: 20px auto 10px;
+                    font-size: 20px;
+                }
+                .tab-content {
+                    width: 100%;
+                    display: none;
+                    &[active='true'] {
+                        display:block;
+                    }
+                }
+            }
         }
         .edit__section-icon {
             background: url("../images/template-studio-edit-icons.png") no-repeat;
