@@ -242,7 +242,7 @@ namespace Gabriels.CRM.LeadManagement
         List<QuickSearchResult> GetQuickSearchResult(string term);
         bool DeleteListingNote(int IdNote);
         List<Theme> GetThemes(string Section);
-        List<ProjectTask> GetProjectTasks();
+        List<ProjectTask> GetProjectTasks(string IdListing = null);
     }
 
     

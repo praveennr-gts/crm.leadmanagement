@@ -685,3 +685,42 @@
 </div>
 {{/isRegisteredUser}}
 
+{{#enableShowLeadDeals}}
+<div class="box">
+    <div class="box-header">
+        <span class="title">Lead Deals</span>
+        <ul class="box-toolbar clearfix">
+            <li><span class="label label-green js-deal-count">-</span></li>            
+        </ul>
+    </div>
+    <div class="box-content">
+        <div id="leadDeals">
+            <!-- Table for browser display only -->
+            <table cellpadding="0" cellspacing="0" border="0">
+                {{^isMobile}}
+                <thead class="show-browser">
+                    <tr>
+                        <th>
+                            <div>Listing</div>
+                        </th>
+                        <th>
+                            <div>Closing Date</div>
+                        </th>
+                        <th>
+                            <div>Contract</div>
+                        </th>
+                        <th>
+                            <div>Deal Status</div>
+                        </th>
+                        <th>
+                            <div>Action</div>
+                        </th>
+                    </tr>
+                </thead>
+                {{/isMobile}}
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{{/enableShowLeadDeals}}

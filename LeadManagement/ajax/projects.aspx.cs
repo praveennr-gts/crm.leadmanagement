@@ -16,7 +16,7 @@ namespace LeadManagement.Includes.ajax
                 #region ViewAll, GetProjectSubtasks             
                 case PageAction.ViewAll:
                     {
-                        List<ProjectTask> projects = curLoginUser.GetProjectTasks();
+                        List<ProjectTask> projects = curLoginUser.GetProjectTasks(ActionParameters.GetString("IdListing"));
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { projects = projects }, Status = true });
                         break;
 

@@ -480,6 +480,7 @@ $linkcolor: #C8C8C8;
 }
 #filter { margin-bottom: 5px; }
 
+
 #importedLeads { 
     max-height: 400px; overflow-y: auto; 
     .datarow td:first-child {
@@ -1460,6 +1461,10 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
         @include table-header-div;
     }
     .commission { @include btn-padding(4px, 7px); }
+} 
+#leadDeals {
+    
+    .btn-deal-detail { @include btn-padding(4px, 7px); }
 } 
 #detailLead  {
     .search-leads { 

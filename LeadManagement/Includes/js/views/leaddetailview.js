@@ -80,6 +80,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                     template: "leaddetail", data: $.extend({}, options, {
                         enableLeadListingAlert: enableLeadListingAlert,
                         enableXcelerateConnect: enableXcelerateConnect,
+                        enableShowLeadDeals:options.enableShowLeadDeals,
                         AdminMode: adminMode,
                         allowAgentDeleteLead: allowAgentDeleteLead || adminMode,
                         wrapDripTitle: function () {
@@ -150,7 +151,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                 "click #btn_associateListings": "associateListings",
                 "click #btn_routeLead": "routeLead",
                 "click #btn_requestLeadUpdate": "requestLeadUpdate",
-                "change #js-filter-activity": "filterActivityType"
+                "change #js-filter-activity": "filterActivityType",
+                "click .btn-deal-detail":"navigateToDealDetails"
             },
             sendSMSToLead: function () {
                 api.getSmsTemplates({}, function (templates) {
@@ -287,6 +289,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
             },
             associateListings: function () {
                 var loadLeadData = $.proxy(this.loadLeadData, this);
+
                 var lead = api.getViewCache("leadContext");
                 var idlead = api.getViewCache("idLead");
                 var selectedListing = null;
@@ -626,8 +629,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
             loadLeadData: function () {
                 var idLead = api.getViewCache("idLead");
 
-
+                
                 var displayCampaingsFilters = $.proxy(this.displayCampaingsFilters, this);
+                var showLeadDeals = $.proxy(this.showLeadDeals, this);
                 api.getLeadDetail(idLead, function (responsedata) {
                     if (responsedata.Status) {
                         var result = responsedata.Data.lead;
@@ -957,7 +961,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                                             {
                                                 isRegisteredUser: isRegisteredUser,
                                                 enableGTS: config.enableGTS,
-                                                enableDripCampaign: config.enableDripCampaign,                                               
+                                                enableDripCampaign: config.enableDripCampaign,
+                                                enableShowLeadDeals: config.enableShowLeadDeals,
                                                 wrapLabel: function () {
                                                     return function (text, render) {
                                                         var text = render(text);
@@ -968,6 +973,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                                                 }
                                             })
                                     });
+                                    
                                     $("#dataLead").html(leadhtml).find(".tip").tooltip();
                                     
                                     api.getViewCache("addon").addCustomLeadData(result);
@@ -978,6 +984,9 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                                         var file = new protectedUpload({ IdSource: api.getViewCache("idLead"), IdFileType: FileTypeEnum.LEAD, "displayFilesEle": $("#dataLead").find("#Docs"), enableDelete: true });
                                         api.setViewCache("file", file);
                                         api.getViewCache("file").getFiles();
+                                    }
+                                    if (config.enableShowLeadDeals) {
+                                        showLeadDeals();
                                     }
 
                                     /* draw lead activity chart */
@@ -1270,6 +1279,59 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
             addDeal: function () {
                 //let's add lead - no need to load all the leads
                 dealManager.addDeal({ idlead: api.getViewCache("idLead"), leadName: api.getViewCache("leadContext").Name });
+            },
+            navigateToDealDetails: function (e) {
+                var id = $(e.currentTarget).data("id");
+                UIManager.navigateTo("DealDetail", { id: id }, true);
+            },
+            showLeadDeals: function () {
+
+                var startDate = getTodayDate("yyyy-mm-dd");
+                //I dont think we need the different columns on the lead page...
+                var columns = [
+                    { "data": "DisplayAddress" },
+                    { "data": "ClosingDate" },
+                    { "data": "ContractPrice" },
+                    { "data": "IdDealStatus" },
+                    { "data": "IdDeal", "width": "70px" }
+                ];               
+
+                var columnsDefs =  [
+                     { "orderable": false, "targets": [4] },
+                     { "className": "center", "targets": [4] }
+                ];
+
+                var oTable = this.$("#leadDeals table").DataTable({
+                    "autoWidth": false,
+                    "lengthChange": false,
+                    "language": {
+                        "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                        "emptyTable": "<span> No records found ...</span>"
+                    },
+                    "pagingType": "full_numbers",
+                    "dom": "t<\"table-footer\"ip>",
+                    "ajax": function (data, callback) {
+                        api.getLeadDeals({IdLead:api.getViewCache("idLead")}, function (result) {
+                            if (result.Status) {
+                                callback({ "data": result.Data.deals });
+                            }
+                        });
+                    },
+                    "columns": columns,
+                    "columnDefs": columnsDefs,
+                    "rowCallback": function (nRow, aData) {
+                        $('td:eq(0)', nRow).html("<a href='/ListingDetail/"+ aData.IdListing +  "' target='_blank'>" + aData.DisplayAddress + "</a>");
+                        $('td:eq(1)', nRow).html(getShortDateString(new Date(aData.ClosingDate)));
+                        $('td:eq(2)', nRow).html(formatMoney(aData.ContractPrice, 0, "", ",", "$")); //format with no decimal digits
+                        $('td:eq(3)', nRow).html(getKeyByValue(api.getDealStatus(), aData.IdDealStatus));
+                        var actionhtml = "<button class='tip btn btn-blue btn-deal-detail' title='Details' data-id='" + aData.IdDeal + "'><i class='icon-book'></i></button>";
+                        $('td:eq(4)', nRow).html(actionhtml);
+                        $(nRow).find(".tip").tooltip("destroy").tooltip();
+                    },
+                    "footerCallback": function (thead, data, start, end, display) {
+                        $(".js-deal-count").html(display.length);
+                    }
+                });
             },
 
             displayWorkflow: function (e) {

@@ -23,19 +23,23 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             }); 
 
             AddonManager.getAddon(options.view, options, function (addon) {
-                api.setViewCache("addon", addon);
-                api.setViewCache("idListing", options["id"]);
-                api.setViewCache("idListingWithType", options["id"]);
-                api.setViewCache("view", options["view"]);
-                api.setViewCache("addressDisplay", null);
-                api.setViewCache("channel", null);
-                api.setViewCache("sumDoc", 0);
-                api.setViewCache("agentContactInfo", null);
-                api.setViewCache("agentContactInfoCustom", null);
-                var modal = UIManager.loadModal('modal-listing-support', { 'title': 'Listing Support - Step 1: Select From Support Menu' });
-                api.setViewCache("modal-listing-support", modal);
-                me.render(options);
-                api.setViewCache("colorArr", addon.getColorArr());
+                api.getProjectStatus(function (status) {
+                    api.setViewCache("addon", addon);
+                    api.setViewCache("idListing", options["id"]);
+                    api.setViewCache("idListingWithType", options["id"]);
+                    api.setViewCache("view", options["view"]);
+                    api.setViewCache("addressDisplay", null);
+                    api.setViewCache("channel", null);
+                    api.setViewCache("sumDoc", 0);
+                    api.setViewCache("agentContactInfo", null);
+                    api.setViewCache("agentContactInfoCustom", null);
+                    var modal = UIManager.loadModal('modal-listing-support', { 'title': 'Listing Support - Step 1: Select From Support Menu' });
+                    api.setViewCache("modal-listing-support", modal);
+                    me.render(options);
+                    api.setViewCache("colorArr", addon.getColorArr());                
+                    api.setViewCache("projectStatus", status);
+                  
+                });
             });
         },
         //RENDER
@@ -305,6 +309,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             var getListingImpressions = $.proxy(this.getListingImpressions, this);
             var showListingExpenses = $.proxy(this.showListingExpenses, this);
             var showListingDocuments = $.proxy(this.showListingDocuments, this);
+            var showListingProjects = $.proxy(this.showListingProjects, this);
 
             api.getListing({ "idlisting": api.getViewCache("idListing"), type: api.getViewCache("listingType") }, function (response) {
                     if (response.Status) {
@@ -403,7 +408,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                                     enablePropertyWebsite: (brokerListing && api.getViewCache("addon").getPropertyWebsiteSettings((api.getUserType() == "Broker"), listingAgent)),
                                     enablePropertyMarketing: (brokerListing && api.getViewCache("addon").enablePropertyMarketing(adminOrListingAgent)),
                                     sellers: api.getViewCache("addon").getListingSeller(),
-                                    dateavailable: api.getViewCache("addon").getListingRawDateAvailable
+                                    dateavailable: api.getViewCache("addon").getListingRawDateAvailable,
+                                    enableProjectManager: options.enableProjectManager
                                 }, listingResult)
                             });
 
@@ -466,9 +472,16 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                             }
                             getListingCalendarEvents();
                             showListingDocuments();
+                            if (options.enableProjectManager)
+                            {
+                                showListingProjects();
+                            }
+                            
                             if (UIManager.getAction("requestpackage") && adminOrListingAgent && listingResult.IsBrokerListing) {
                                 showRequestPackage();
                             }
+                            
+                           
                     });
                 }
             });
@@ -499,7 +512,8 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
             "click #btn_listingSupport": "showListingSupportManager",
             "click .js-approve-print": "submitForPrintApproval",
             "click .js-clone-document": "cloneDocument",
-            "click .js-clone-emailtemplate": "cloneEmailTemplate"
+            "click .js-clone-emailtemplate": "cloneEmailTemplate",
+            "click .btn-project-detail": "navigateToProjectDetail",
 
         },
        
@@ -1141,6 +1155,60 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                     $(".toolbar-link.expenses").on("click", editListingExpenses);
 
                 };
+            });
+        },
+        navigateToProjectDetail: function (e) {
+            var id = $(e.currentTarget).data("id");
+            UIManager.navigateTo("ProjectDetail", { id: id });
+        },
+        showListingProjects: function () {
+           
+            var listingData = UIManager.getTemplate({ path: "misc/", template: "listingprojects", data: '' });
+            $("#Projects").html(listingData);
+
+            $("#Projects").find(".js-listing-projects table").DataTable({
+                "autoWidth": false,
+                "lengthChange": false,
+                "language": {
+                    "loadingRecords": "<i class='icon-spinner icon-spin'></i><span> Loading...</span>",
+                    "emptyTable": "<span> No listing projects found ...</span>"
+                },
+                "pagingType": "full_numbers",
+                "dom": "t<\"table-footer\"ip>",
+                "bPaginate": false,
+                "pageLength": 5,
+                "ajax": function (data, callback) {
+                    api.getProjects({ IdListing: api.getViewCache("idListing") }, function (result) {
+                        console.log(result);
+                        if (result.Status) {
+                            callback({ "data": result.Data.projects });                            
+                        }
+                    });
+                },
+                "columns": [
+                { "data": "IdTaskRef","width": "160px" },
+                { "data": "Title", "width": "160px" },
+                { "data": "Status", "width": "160px"},
+                { "data": "DateCreated", "width": "200px" },
+                { "data": "CreatedByName" },
+                { "data": "AssigneeName" },
+                { "data": "DueDate" },
+                { "data": null, "width": "100px" }
+                ],
+                "columnDefs": [
+                { "orderable": false, "targets": [7] },
+                { "className": "center", "targets": [7] }
+                ],
+                "order": [[3, "desc"]],
+                "rowCallback": function (nRow, aData) {
+                    $('td:eq(2)', nRow).html(getValueByKey(api.getViewCache("projectStatus"), aData.Status));
+                    var actionhtml = "<button style= 'padding:4px 7px; margin-right:2px' class='tip btn btn-blue btn-project-detail' title='Details' data-id='" + aData.IdTask + "'><i class='icon-book'></i></button>";
+                    $('td:eq(7)', nRow).html(actionhtml);
+                    $(nRow).find(".tip").tooltip("destroy").tooltip();
+                },
+                "footerCallback": function (thead, data, start, end, display) {
+                    $(".js-project-count").html(display.length);
+                }
             });
         },
         showListingDocuments: function () {

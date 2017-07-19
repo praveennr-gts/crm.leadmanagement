@@ -138,6 +138,32 @@ namespace Gabriels.CRM.LeadManagement
 
         }
         #endregion
+        #region GetLeadDeals
+        public static List<Deal> GetLeadDeals(int IdLead, string WebsiteUrl)
+        {
+            List<Deal> deals = new List<Deal>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdLead", IdLead)
+                                            };
+            try
+            {
+                DataSet dealsSet = DbHelperSQL.RunProcedure("usp_CRM_GetDealsByIdLead", parameters, "deals");
+                if (dealsSet != null)
+                {
+                    deals.AddRange(from DataRow record in dealsSet.Tables[0].Rows select new Deal(record, WebsiteUrl));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("GetLeadDeals {0} Error ", IdLead), ex));
+                return null;
+            }
+            return deals;
+        }
+        #endregion
         #region GetDeals
         public static List<Deal> GetDeals(int IdAccount, int IdAccountGroup, string IdUser, Website Website)
         {

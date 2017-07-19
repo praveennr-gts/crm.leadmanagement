@@ -73,7 +73,11 @@
         <div id="Documents"></div>
     </div>
     {{/enablePropertyMarketing}}
-
+    {{#enableProjectManager}}
+    <div class="col-md-8">
+        <div id="Projects"></div>
+    </div>
+    {{/enableProjectManager}}
    {{#enableListingWorkflow}}
     <div class="col-md-8">
         <div class="row">

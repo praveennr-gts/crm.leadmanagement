@@ -711,6 +711,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/dealmanager.aspx", "DeleteDeal", params, callback);
     };
+    api.getLeadDeals = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/dealmanager.aspx", "GetLeadDeals", params, callback);
+    }
     //------------------------------END DEALS----------------------------------------------------
 
     //------------------------------REPORTS------------------------------------------------------

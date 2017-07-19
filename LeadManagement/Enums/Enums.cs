@@ -338,7 +338,8 @@
         GetOffices,
         GetListingMarketingRequest,
         GetSmsTemplates,
-        PushLeadSMSMessage
+        PushLeadSMSMessage,
+        GetLeadDeals
     }
 
     public enum ListingFilterType

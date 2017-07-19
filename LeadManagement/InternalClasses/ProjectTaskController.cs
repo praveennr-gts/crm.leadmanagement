@@ -12,12 +12,13 @@ namespace Gabriels.CRM.LeadManagement
     public static class ProjectTaskController
     {
         #region GetProjectTasks
-        public static List<ProjectTask> GetProjectTasks(int IdAppUser)
+        public static List<ProjectTask> GetProjectTasks(int IdAppUser, string IdListing = null)
         {
             List<ProjectTask> projectTasks = new List<ProjectTask>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@IdListing", IdListing)
                                             };
             try
             {

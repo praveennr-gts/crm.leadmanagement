@@ -18,6 +18,13 @@ namespace LeadManagement.ajax
             ProcessActionResult actionResult;
             switch (Action)
             {
+                case PageAction.GetLeadDeals: {
+                        int idlead = ActionParameters.GetInt("IdLead");
+                        List<Deal> deals = DealController.GetLeadDeals(idlead, curLoginUser.Website.WebsiteUrl);
+                        actionResult = new ProcessActionResult { Status = (deals!= null), Data = new { deals = deals } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
                 case PageAction.ResendTestimonial:
                     {
                         int iddeal = ActionParameters.GetInt("IdDeal");

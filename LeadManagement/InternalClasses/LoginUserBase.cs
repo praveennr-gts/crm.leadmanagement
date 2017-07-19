@@ -1378,8 +1378,8 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ProjectTaskController.GetAppUsers(this.IdAccount, this.IdAccountGroup);
         }
-        public List<ProjectTask> GetProjectTasks() {
-            return ProjectTaskController.GetProjectTasks(this.IdAppUser);
+        public List<ProjectTask> GetProjectTasks(string IdListing = null) {
+            return ProjectTaskController.GetProjectTasks(this.IdAppUser, IdListing);
         }
         public string DeleteProjectTask(int IdTask)
         {

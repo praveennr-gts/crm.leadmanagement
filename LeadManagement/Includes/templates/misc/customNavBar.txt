@@ -1,0 +1,7 @@
+﻿{{#links}}
+<li>
+    <a href="{{{href}}}" target="{{target}}" {{#style}}style="{{style}}" {{/style}}>
+        {{text}}
+    </a>
+</li>
+{{/links}}
