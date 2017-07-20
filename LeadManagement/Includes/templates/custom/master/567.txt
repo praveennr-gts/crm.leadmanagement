@@ -295,9 +295,16 @@
                 
                 <li>
                     <a href="/XpressDocs" target="_blank">XpressDocs</a>
-                </li>
+                </li>                
+              
+                <li>
+                    <a href="https://account.docusign.com/organizations/8cdfb13c-4ae0-4019-ba43-6e5bac4476de/saml2/login/sp/afe973b6-00c2-44fb-8d85-1a6c26091ec3" target="_blank">
+                        <span><img src="../../includes/images/docusign_logo_gray.png" width="82"></img></span>
+                    </a>
+                </li>  
             </ul>
         </li>
+      
         {{#AdminMode}}
         <li class="dark-nav">
             <span class="glow"></span>
