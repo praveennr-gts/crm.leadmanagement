@@ -56,6 +56,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         var match = ActionParameters.GetString("match");
                         int mode = ActionParameters.GetInt("mode");
+                                               
                         List<Lead> leadsresult = curLoginUser.GetLeads(mode);
 
                         ProcessActionResult lookupresult = new ProcessActionResult
@@ -75,9 +76,11 @@ namespace LeadManagement.Includes.ajax
                     {
                         int mode = ActionParameters.GetInt("mode");
                         List<Lead> leadResult = curLoginUser.GetLeads(mode, ActionParameters.GetString("idleads"));
-                        
-                        //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
-                        
+
+                        string leadFlag = ActionParameters.GetString("flag");
+
+                        bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && curLoginUser.IdPermissionGroup == 1050);
+
                         if (mode > 0)
                         {
                             List<AgentInfo> myagents = curLoginUser.Agents;
@@ -99,7 +102,7 @@ namespace LeadManagement.Includes.ajax
                                 }
                             }
                         }
-                        List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList();
+                        List<LeadWrapper> myleads = leadResult.Where(L => (filterByFlag ? L.Flag.ToLower().Contains(leadFlag.ToLower()) : true)).Select(L => L.ToWrapper()).ToList();
                         //object[] arrLeads = LeadManagementHelper.SerializeToArray<LeadWrapper>(myleads);
                         //string[] serializedProperties = LeadManagementHelper.SerializeToType<LeadWrapper>();
                         //leadResult.Data = new { serializedObjectArr = arrLeads };
@@ -304,11 +307,14 @@ namespace LeadManagement.Includes.ajax
                 #region Detail
                 case PageAction.Detail:
                     {
+                        string leadFlag = ActionParameters.GetString("flag");
+                        bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && curLoginUser.IdPermissionGroup == 1050);                                                                                                                     //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
+
                         if (ActionParameters.GetInt("idlead") > 0)
                         {
                             Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
                             
-                            if (lead==null)
+                            if (lead==null || (filterByFlag && !lead.Flag.ToLower().Contains(leadFlag.ToLower())))
                             {
                                 //set error 500
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");

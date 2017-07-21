@@ -223,7 +223,7 @@ define(["mustache", "uimanager", "api", "mobile", "config",  "modals/workflow-ma
 
             $("#dataLead").html('<i class="icon-spinner icon-spin"></i>');
 
-            api.getLeadDetail(idLead, function (responsedata) {
+            api.getLeadDetail({ idLead: idLead }, function (responsedata) {
                 if (responsedata.Status) {
                     var result = responsedata.Data.lead;
                     api.getContact({ idcontact: result.IdContact }, function (response) {

@@ -323,7 +323,7 @@
 
 
                 var displayCampaingsFilters = $.proxy(this.displayCampaingsFilters, this);
-                api.getLeadDetail(idLead, function (responsedata) {
+                api.getLeadDetail({ idLead: idLead }, function (responsedata) {
                     if (responsedata.Status) {
                         var result = responsedata.Data.lead;
                         var allowAgentDeleteLead = (api.getUserType() == "Broker");

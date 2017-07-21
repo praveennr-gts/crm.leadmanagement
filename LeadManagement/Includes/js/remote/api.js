@@ -372,8 +372,9 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "DeleteLeads", params, callback);
     };
-    api.getLeadDetail = function (idLead, callback) {
-        apiRequest("/ajax/leads.aspx", "Detail", { "idlead": idLead }, callback);
+    api.getLeadDetail = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "Detail", params, callback);
     };
     api.updateCustomerInfo = function (formData, callback) {
         var params = $.extend({}, formData);

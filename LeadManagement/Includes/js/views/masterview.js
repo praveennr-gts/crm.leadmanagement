@@ -47,21 +47,20 @@
             require([myview], function (View) {
                 var subview = new View(options);
                 me.listenTo(subview, "onSubviewRenderCompleted", function () {
-                    if (!setupNavbarCompleted) {                        
-                        UIManager.setupNavbar(subview, options.view, options.id);
-                        UIManager.formatNavbar(); 
+                    if (!setupNavbarCompleted) {
                         setupNavbarCompleted = true;
-
+                        UIManager.setupNavbar(subview, options.view, options.id);
+                        UIManager.formatNavbar();                         
                         //common functionality such as nav link customization...
                         if (options["UserDetail"]) {
                             require(["addonmanager"], function (addonmanager) {
                                 //common overload functions are created under masterview in addons...
                                 addonmanager.getAddon("masterview", options, function (addon) {
                                     addon.formatNavbar();
+                                    
                                 })
                             })
                         }
-
                     }
                 });
             });

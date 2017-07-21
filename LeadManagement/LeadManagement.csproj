@@ -337,6 +337,7 @@
     <Content Include="Includes\js\custom\addons\546.js" />
     <Content Include="Includes\js\custom\addons\553.js" />
     <Content Include="Includes\js\custom\addons\562.js" />
+    <Content Include="Includes\js\custom\addons\567.js" />
     <Content Include="Includes\js\custom\extension.js" />
     <Content Include="Includes\js\custom\uimanager.js" />
     <Content Include="Includes\js\libs\application-min.js" />

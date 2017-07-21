@@ -1045,7 +1045,7 @@
 
                 var idLead = api.getViewCache("idLead");
 
-                api.getLeadDetail(idLead, function (responsedata) {
+                api.getLeadDetail({ idLead: idLead }, function (responsedata) {
                     if (responsedata.Status) {
                         var result = responsedata.Data.lead;
                         result.DisplayFlag = [];

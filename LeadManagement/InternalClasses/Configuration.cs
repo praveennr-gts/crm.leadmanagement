@@ -69,7 +69,8 @@ namespace Gabriels.CRM.LeadManagement
                     enableAgentContactGroup = false,
                     enableOpenHouse = false,
                     enableSendSMSToLead=false,
-                    enableShowLeadDeals = false
+                    enableShowLeadDeals = false,
+                    enableAssistanceOnDemandManager=false
             };
         #endregion
 

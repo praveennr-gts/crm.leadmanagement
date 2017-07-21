@@ -632,7 +632,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                 
                 var displayCampaingsFilters = $.proxy(this.displayCampaingsFilters, this);
                 var showLeadDeals = $.proxy(this.showLeadDeals, this);
-                api.getLeadDetail(idLead, function (responsedata) {
+                api.getLeadDetail({ "idLead": idLead, "flag": api.getViewCache("addon").getDefaultFlag() }, function (responsedata) {
                     if (responsedata.Status) {
                         var result = responsedata.Data.lead;
 

@@ -203,6 +203,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 }
             },
             leadmanagerview: {
+                getDefaultFlag: function () {
+                    return null; //all flags no restriction
+                },
                 handleChangeTags: function (oTable) {
                     var tagVal = $("#contactTags").find("input").select2("data").text;                
                     var temp = "";
@@ -297,9 +300,12 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 }
             },
             leaddetailview: {
+                getDefaultFlag: function () {
+                    return null; //all flags no restriction
+                },
                 init: function () {
                     api.setViewCache("curSymbol", "$");
-                },
+                },                
                 getLeadListingAlertSettings:function(adminMode){
                     return config.enableLeadListingAlert && !adminMode
                 },            
@@ -307,6 +313,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 },
                 getDripWorkflowTitle: function () {
                     return null;
+                },
+                showReferralInfo: function () {
+                    return false;
                 }
             },
             bhhscontactdetailview: {
@@ -451,7 +460,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
         };
 
     AddonManager.getAddon = function (view, options, callback) {
-        
+        console.log(view);
         var addon = defaultAddon[view];
             if (options.isMobile) {
                 callback(addon);
@@ -460,10 +469,10 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 var idWebsite = options.UserDetail.IdWebsite;
                 var id = shared[idWebsite] || idWebsite;
                 if (id) {
-                    console.log(id);
                     require(["custom/addons/" + id], function (custom) {                       
                         $.extend(addon, custom[view]);
-                        callback(addon);                        
+                        callback(addon);
+                        
                     }, function (err) {
                         console.log(err);                    
                         callback(addon);

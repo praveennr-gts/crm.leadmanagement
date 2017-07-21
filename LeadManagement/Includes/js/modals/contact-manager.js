@@ -105,7 +105,7 @@
         var enableGTS = options["enableGTS"];
 
         loadExtraInfoTemplates();
-        api.getLeadDetail(idLead, function (response) {
+        api.getLeadDetail({ idLead: idLead }, function (response) {
             api.getReferralAgents({}, function (result) {
                 if (response.Status) {
                     var lead = response.Data.lead;

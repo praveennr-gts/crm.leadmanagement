@@ -14,7 +14,6 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     api.setViewCache("tag", "");
                     api.setViewCache("selectedLeads", []);
                     api.setViewCache("enableAgentContactGroup", (api.getUserType() == "Broker" || config.enableAgentContactGroup));
-
                 });
 
             },
@@ -128,6 +127,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                         fullyLoaded = true;
                         var status = window.location.hash.substr(1);
                         if (status) onLeadStatusChange(status);
+                        
                     },
                     "preDrawCallback": function (settings) {
                         //console.log("typing Flag is " + typingFlag);
@@ -139,7 +139,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     "ajax": function (data, callback) {
                         var x =
                             function () {
-                                api.getLeads({}, function (result) {
+                                
+                                api.getLeads({ "flag": api.getViewCache("addon").getDefaultFlag()}, function (result) {
                                     var leads = $.each(result.Data.leads, function (ind, ele) {
                                         ele.LeadType = paddingWithZeros(ele.LeadType);
                                         api.getViewCache("addon").preProcessLeadEle(ele);
@@ -271,7 +272,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                             if (count == 0) {
                                 setPopover("No Data", title, me, "#popover_" + idlead);
                             } else {
-                                api.getLeadDetail(idlead, function (responsedata) {
+                                api.getLeadDetail({ idlead: idlead }, function (responsedata) {
                                     if (responsedata.Status) {
 
                                         var contactListings = responsedata.Data.lead.ContactListings;
@@ -454,7 +455,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/contact-manager"
                     "pagingType": "full_numbers",
                     "dom": "<\"table-header\">t<\"table-footer\"ip>",
                     "ajax": function (data, callback) {
-                        api.getLeads({}, function (result) {
+                        api.getLeads({ "flag": api.getViewCache("addon").getDefaultFlag() }, function (result) {
                             callback({ "data": result.Data.leads });
                         });
                     },
