@@ -79,7 +79,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                         //we need to remove elements with parent 10 since we don't show them in order to avoid Uncaught TypeError: Cannot read property 'children' of undefined
                         for (i=0; i<result.length; i++){
                             if (result[i].parent == "10") {
-                                 result.splice(i, 1);
+                                result.splice(i, 1);
                             }
                         };
                         result.splice(0, 0, {
@@ -454,6 +454,12 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
             projectmanagerview: {
                 allowEditDeleteProject: function (createdBy) {
                     return createdBy == api.getIdAppUser() || (api.getUserType() == "Broker" && api.getPermissionGroup() == 1000);
+                }
+            },
+           
+            templatedetailview:{
+                getCKEditorCustomConfig: function () {
+                    return '../ckeditor/config_full.js';
                 }
             }
 

@@ -90,7 +90,7 @@
                     if (!templateStudio) {
                         this.$el.find('.js-template-details').attr('studio', false);
                         api.setViewCache("ckeditor", CKEDITOR.replace("myEditor", {
-                            customConfig: '../ckeditor/config_full.js'
+                            customConfig:api.getViewCache("addon").getCKEditorCustomConfig()
                         }));
                         //for some reason if you call setReadOnly not all objects are set (for example editable...)
                         CKEDITOR.on('instanceReady', function (ev) {

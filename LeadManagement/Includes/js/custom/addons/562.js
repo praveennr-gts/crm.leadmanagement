@@ -1,7 +1,8 @@
 ﻿define(["config", "api", "uimanager"], function (config, api, UIManager) {
     //warburg
     var listingdetailview = {};
-   
+    var templatedetailview = {};
+
     listingdetailview.requestPrintApprovalButton = function (IdAppUser, IdDocument) {
         
         if (IdAppUser == api.getIdAppUser() && api.getUserType() == "Agent") {
@@ -11,7 +12,12 @@
         }
     }
     
+    templatedetailview.getCKEditorCustomConfig =  function () {
+        return '../ckeditor/config_edit_template_simple.js';
+    }
+
     return {
-        listingdetailview: listingdetailview
+        listingdetailview: listingdetailview,
+        templatedetailview: templatedetailview
     };
 });
