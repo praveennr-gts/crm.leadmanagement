@@ -142,7 +142,7 @@ var template = {
   //-------------sections--------------
 
   changeHeaderLayout : function(layout, me, add){
-    var section = (add == true) ? true : me.modal.find(".js-header:visible");
+    var section = (add == true) ? true : me.modal.find(".js-header:visible"),
         p = me.currentTemplateParams;
     //for this type of layout we don't have any options available so we only need to load the default content    
     switch (layout) {
@@ -215,6 +215,13 @@ var template = {
         options, agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : [me.agentData],
         layout = parseInt(layout), showTitle;
 
+    agentAbbr = function(agentabbr) {
+      var str     = agentabbr;
+      var matches = str.match(/\b(\w)/g);           
+      var acronym = matches.join('');  
+      return acronym.toLowerCase();          
+    };
+
     switch (parseInt(layout)) {
       case 0:
         options = {
@@ -269,4 +276,4 @@ var template = {
     };
     return modifier(agent);
   }
-}
+} 

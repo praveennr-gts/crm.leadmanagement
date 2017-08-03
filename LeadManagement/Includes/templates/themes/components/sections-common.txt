@@ -970,12 +970,12 @@
                 <div class="js-editable-section editable-section" type="bgtext" >
                     <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
                         <tr class="js-image-section">
-                            <td style="text-align: center; background-color: #FFF;">
+                            <td style=" background-color: #FFF; ">
                                 <div style="color:#000; position: relative;  width: 100%;">
 
                                      <img data-original = "https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" height="405" width="540"/>
                                       
-                                      <h2 data-text = "Sample Text" data-fontCustom="" style="text-align:center; color:#000; {{#font}}font-family: {{{font}}};{{/font}} font-size:20px; position: absolute; top: 200px; left: 0; width: 100%;">Sample Text</h2>
+                                      <h2 data-text = "Sample Text" data-fontCustom="" style=" position: absolute; top: 200px; left: 0;   color:#000; {{#font}}font-family: {{{font}}};{{/font}} font-size:20px;">Sample Text</h2>
 
                                 </div>
                             </td>
@@ -998,12 +998,12 @@
             <body style="margin:0; padding:0;">
                 <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
                     <tr>
-                        <td valign="top" style="text-align: center; background-color: #FFF; font-family: {{#font}}{{{font}}},{{/font}} Georgia, serif;">
+                        <td valign="top" style="{{#tdStyle}}{{tdStyle}}{{/tdStyle}}">
                             <div style="color:black; position: relative;  width: 100%;">
 
                                 <img src="{{{url}}}" {{#imgHeight}}height="{{imgHeight}}"{{/imgHeight}} {{#imgWidth}}width="{{imgWidth}}"{{/imgWidth}}{{^imgWidth}}width="600"{{/imgWidth}} />
                                   
-                                <h2 style="{{#color}}color:{{color}};{{/color}} {{#textAlign}}text-align:{{textAlign}};{{/textAlign}} {{#textDecoration}}text-decoration:{{textDecoration}};{{/textDecoration}}  {{#letterSpacing}}letter-spacing:{{letterSpacing}};{{/letterSpacing}} {{#fontSize}}font-size:{{fontSize}};{{/fontSize}} {{#font}}font-family: {{{font}}};{{/font}} position: absolute; {{#top}}top: {{top}};{{/top}} {{#left}}left: {{left}};{{/left}} width: 100%;">{{{text}}}</h2>
+                                <h2 style="{{#h2Style}}{{h2Style}}{{/h2Style}}">{{{text}}}</h2>
 
                             </div>
                         </td>

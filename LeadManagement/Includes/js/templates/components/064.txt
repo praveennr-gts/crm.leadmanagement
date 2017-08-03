@@ -313,6 +313,7 @@
             <div style="word-break: break-word; color:#FFFFFF; font-size: 16px; line-height: 24px; font-family: GillSansMt; text-transform: uppercase; letter-spacing: 1.5px;">{{name}}</div>
             <div style="word-break: break-word; color:#FFFFFF; font-size: 20px; line-height: 24px; font-family: GillSansLight;">{{phone}}</div>
             <div style="word-break: break-word; color:#FFFFFF; font-size: 20px; line-height: 24px; font-family: GillSansLight;">{{email}}</div>
+            <div style="word-break: break-word; color:#FFFFFF; font-size: 20px; line-height: 24px; font-family: GillSansLight;">atlantafinehomes.com | sir.com</div>
             <div style="word-break: break-word; color:#FFFFFF; font-size: 16px; line-height: 18px; padding-top: 20px; font-family: GillSansLightItalic; font-style: italic;">{{address}}</div>
           </td>
           <td align="right" valign="middle">

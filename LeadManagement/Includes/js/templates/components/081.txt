@@ -229,11 +229,10 @@
                       {{#agent}}
                       {{#Agent1}}
                       {{#image}}
-                        <td align="left" valign="top"  style="width:210px;">
+                        <td align="left" valign="top"  style="width:195px;">
                           <!-- <div style="background-image: url({{image}}); border-radius: 50%; background-repeat: no-repeat; background-size: {{imageWidth}}px {{imageHeight}}px; width:{{imageWidth}}px; height: {{imageHeight}}px;"></div> 
                           <div style="width: 200px;height: 200px;-webkit-border-radius: 100%; -moz-border-radius: 100%;border-radius: 100%;background: #eee no-repeat center;background-size: cover;background-image: url({{image}});"> -->
-                          <div width="200" height="200" style="background-image: url({{{image}}}); height: 200px; width: 200px; background-size: 200px 200px;/* border-radius: 50%;*/"></div>
-                        </div>
+                          <div style="background-image: url({{image}}); background-size: {{imageWidth}}px {{imageHeight}}px; width:{{imageWidth}}px; height: {{imageHeight}}px; overflow:hidden;"></div>
                         </td>
                       {{/image}}
                       {{/Agent1}}
@@ -243,7 +242,7 @@
                           {{#agent}}
                           {{#Agent1}}
                             <tr>
-                              <td align="left" valign="middle" style="padding:3px 10px 1px;font-family:BentonSansRegular; color:#00144f; text-align: left;">
+                              <td align="left" valign="middle" style="padding:3px 0px 1px;font-family:BentonSansRegular; color:#00144f; text-align: left;">
                                 <table width="100%" cellpadding="0" cellspacing="0"> 
                                   <tr>
                                    {{#name}}
@@ -274,12 +273,10 @@
                           {{/agent}}
                         </table>
                       </td>           
-                    </tr>
-                    
+                    </tr> 
                   </table>  
                 </td>
               </tr>
-  
             </table>
           </td>
         </tr>

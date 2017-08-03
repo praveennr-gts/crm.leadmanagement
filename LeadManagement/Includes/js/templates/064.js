@@ -10,10 +10,12 @@ var template = {
   "imageasbackground": true,
   "multipleagents": true,          //for layouts with multiple agents (value: true or false)
   "pdfsettings": {
-    "page-height" : "17.13in",     //height per page 1031px - 4 pages //after refactoring 1)1027px, 2)1028px 3)1027px 4)1028px
+    "page-height" : "17.13in",     
     "page-width" : "11.13in",
     "page-count" : 2
   },
+  "pagesName": ["One", "Two", "Three", "Four"],
+  "pagesOrder": [2,3,4,1],
   "hasLayoutsInComponentsFolder": true,
   "fonts": [{name: 'GillSansLightItalic', file: 'GillSansLightItalic.ttf'},
             {name: 'GillSansMt', file: 'GillSansMt.ttf'},
@@ -25,7 +27,16 @@ var template = {
       "header":false,
       "image": false,
       "text": false,
-      "agent": false,
+      "agent": {
+        "active":true,
+        "availableOnPage": 1,
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"1 agent"},
+            {"id":1, "active":false, "name":"2 agents"}
+          ]
+        }
+      },
       "footer":false,
       "theme":false,
       "page": false
@@ -128,14 +139,44 @@ var template = {
 
   changeAgentLayout : function (layout, me, add) { 
     var section = (add == true) ? true : me.modal.find(".js-agents:visible"), options,
-        agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData,
+        agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : [me.agentData],
         layout = parseInt(layout),
         p = me.currentTemplateParams;
-    options = { 
-      "agent": me.template.agentOptions(me, p.Agent1, false, 80, 102, 0, "50%"),
-      'logo': { 'url': p.LogoURL}
+
+    agentAbbr = function(agentabbr) {
+      var str     = agentabbr;
+      var matches = str.match(/\b(\w)/g);           
+      var acronym = matches.join('');  
+      return acronym.toLowerCase();          
     };
-    me.renderSection(section, "#agentlayout1", options, "agent");
+
+    switch (parseInt(layout)) {
+      case 0:
+        options = { 
+          "agent": me.template.agentOptions(me, agentData[0], false, 80, 102, 0, "50%"),
+          'logo': {'url': p.LogoURL}
+        };
+        me.renderSection(section, "#agentlayout1", options, "agent");
+        break;
+      case 1:
+        var imageWidth = 80, imageHeight = 110;
+        options = {
+          "agent": {
+            'name' : agentData[0].AgentName + ' & ' + agentData[1].AgentName, 
+            'phone': agentAbbr(agentData[0].AgentName) + '. ' + agentData[0].AgentPhonePrimary.replace(/\+1/g,"") + '   ' + agentAbbr(agentData[1].AgentName) + '. ' + agentData[1].AgentPhonePrimary.replace(/\+1/g,"") + '   o. ' + agentData[0].AgentPhoneOffice.replace(/\+1/g,""), 
+            'email': agentData[0].AgentEmail + ' ' + agentData[1].AgentEmail,
+            // 'imageL': (agentData[0].AgentPhoto == undefined || agentData[0].AgentPhoto == '') ? false : agentData[0].AgentPhoto,
+            // 'imageR': (agentData[1].AgentPhoto == undefined || agentData[1].AgentPhoto == '') ? false : agentData[1].AgentPhoto,
+            'width': '100%',
+            'address': agentData[0].AgentAddressHTML.replace(/ <br\s*\/?>/gi,', '),
+            'imageWidth': imageWidth,
+            'imageHeight': imageHeight
+          },
+          'logo': {'url': p.LogoURL}
+        };
+        me.renderSection(section, "#agentlayout1", options, "agent");
+        break;
+    }
   },
 
   pageTwoImageLayout : function (me){
@@ -181,7 +222,7 @@ var template = {
       return (agent == false) ? false : {
         'id': id,
         'name' : agent.AgentName, 
-        'phone': "c: " + agent.AgentPhonePrimary.replace(/\+1/g,"") + " o: " + agent.AgentPhoneOffice.replace(/\+1/g,""), 
+        'phone': "c. " + agent.AgentPhonePrimary.replace(/\+1/g,"") + " o. " + agent.AgentPhoneOffice.replace(/\+1/g,""), 
         'title': agent.AgentTitle, 
         'email': agent.AgentEmail, 
         'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || showImage == false) ? false : agent.AgentPhoto,

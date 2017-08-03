@@ -1,5 +1,5 @@
 var template = {
-  "version": 2.1,                   //version 2.0
+  "version": 2.1,                 //version 2.0
   "documenttype":"flyer",         //specify document type (value: flyer or newsletter)
   "templayouts": { 
     "agent": 0,                   
@@ -8,10 +8,10 @@ var template = {
   "imageasbackground": false,
   "multipleagents": true,         //for layouts with multiple agents (value: true or false)
   "hasLayoutsInComponentsFolder": true,
- "pdfsettings": {
-    "page-height" : "8.88in",     //1139
-    "page-width" : "11.38in",     //1497
-    "page-count" : 2
+  "pdfsettings": {
+     "page-height": "8.63in",     //(8.50+.13)*130.0 = 1122
+     "page-width": "11.13in",     //(11.00+.13)*130.0 = 1447
+     "page-count": 2
   },
   "logocolor": 'black',
   "fonts": [{name: 'BentonSans-Book', file: 'BentonSans-Book.ttf'},
@@ -22,18 +22,29 @@ var template = {
     "header":false,
     "image": false,
     "text": false,
-    "agent": false,
+    "agent": {
+      "active": true,
+      "availableOnPage": 2,
+      "layout": {
+        "options":[
+          {"id":0, "active":true, "name":"1 agent"},
+          {"id":1, "active":false, "name":"2 agents"}
+        ]
+      }
+    },
     "footer": false,
     "theme": false,
     "page": false
   },
-  "config": { //each section is inserted inside the base html at a specific position
-    "pageoneimageone":'content1',
-    "pagetwoimageone":'content2'
+  "config": {                     //each section is inserted inside the base html at a specific position
+    "pageone": 'content1',
+    "pagetwo": 'content2',
+    "agent":   'content3'
   },
+
   //-------------render--------------
   render : function (me) {
-    me.agentScheme = [-1,-1,-1]; //as default we suppose we do not have any information available for any option
+    me.agentScheme = [-1,-1,-1];  //as default we suppose we do not have any information available for any option
 
     var AD =  me.newAgentData[0],
         A1 = (me.newAgentData[1]!=undefined) ? me.newAgentData[1] : false,
@@ -41,15 +52,13 @@ var template = {
 
     //general parameters
     me.currentTemplateParams = {
-      'LogoURL': me.new_companyLogo(AD, me.template.logocolor), 
+      'LogoURL': me.new_companyLogo(AD, me.template.logocolor),
       'Listing': me.listingData,
       'agentData': me.agentData,
       'DefaultAgent': AD,
       'Agent1': A1,
       'Agent2': A2
-    }; 
-
-    
+    };
 
     me.textEditorCollection = [
       {
@@ -64,7 +73,7 @@ var template = {
         'id': 2,
         'text':me.textRemoveHTMLTags(me.listingData.CommentsLong, "property-description"),
         'type': "property-description",
-        'height': 290
+        'height': 270
       },{
         'id': 3,
         'text': me.listingData.Bedroom,
@@ -85,113 +94,96 @@ var template = {
         'text': 'FMLS '+me.listingData.IdMLS,
         'type': "single-row",
         'height': 47
+      },{
+        'id': 7,
+        'text': 'DEFINING' + '<br>' + 'EXTRAORDINARY',
+        'type': "single-row",
+      },{
+        'id': 8,
+        'text': 'PRICE UPON REQUEST',
+        'type': "single-row",
       }];
 
     //load each section
-    me.template.PageOneImageOne(me);
-    me.template.changeAgentLayout("0", me, true, "layout");
+    me.template.PageOne(me);
+    me.template.PageTwo(me);
+    me.template.changeAgentLayout("0", me, true);
   },
+
   //-------------sections--------------
-  PageOneImageOne : function (me){
+  PageOne : function (me){
     var p = me.currentTemplateParams;
 
     var options = { 
       "text0": me.textEditorCollection[0],
       "text1": me.textEditorCollection[1],
-      "Logo": { "url": p.LogoURL, "width": 359, "height" : 70 }
+      "Logo": { "url": p.LogoURL, "width": 400, "height" : 85 }
     };
-    me.renderSection(true, null, options, "pageoneimageone");
+    me.renderSection(true, null, options, "pageone");
   },
-  changeAgentLayout : function(layout, me, add, action){
-    // layout = parseInt(layout);
-    var section = (add == true) ? true : me.modal.find(".js-one:visible"),
+
+  PageTwo : function (me) {
+    var p = me.currentTemplateParams;
+
+    var options = { 
+      "text2": me.textEditorCollection[2],
+      "text3": me.textEditorCollection[3],
+      "text4": me.textEditorCollection[4],
+      "text5": me.textEditorCollection[5],
+      "text6": me.textEditorCollection[6],
+      "text7": me.textEditorCollection[7],
+      "text8": me.textEditorCollection[8],
+      "Logo": { "url": p.LogoURL, "width": 400, "height" : 85 }
+    };
+    me.renderSection(true, null, options, "pagetwo");
+  },
+
+  changeAgentLayout : function (layout, me, add, action) {
+    var section = (add == true) ? true : me.modal.find(".js-agents:visible"),
+        options, agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : [me.agentData],
+        layout = parseInt(layout), showTitle;
+
+        agentAbbr = function(agentabbr)
+        {
+        var str     = agentabbr;
+        var matches = str.match(/\b(\w)/g);
+        var acronym = matches.join('');
+        return acronym.toLowerCase();
+        }
+
+    switch (parseInt(layout)) {
+      case 0:
         p = me.currentTemplateParams;
-
-        me.storeImages();
-
-        switch (action){
-      //LAYOUT
-      case "layout":
-        me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
-        A1 = p.Agent1, A2 = p.Agent2;
-        switch (layout) {
-          case "0":
-                 var options = {
-                          "agent": me.template.agentOptions(me, A1, A2, me.currentTemplateParams.LogoURL),
-                          "text2": me.textEditorCollection[2],
-                          "text3": me.textEditorCollection[3],
-                          "text4": me.textEditorCollection[4],
-                          "text5": me.textEditorCollection[5],
-                          "text6": me.textEditorCollection[6],
-                          "Logo": { "url": p.LogoURL, "width": 359, "height" : 70 }
-                        };
-                console.log(".."+JSON.stringify(options));
-                me.renderSection(section, "#pagetwoimageonelayout1", options, "pagetwoimageone");
-          break;
-          case "1": 
-                 var options = {
-                          "agent": me.template.agentOptions(me, A1, false, me.currentTemplateParams.LogoURL),
-                          "text2": me.textEditorCollection[2],
-                          "text3": me.textEditorCollection[3],
-                          "text4": me.textEditorCollection[4],
-                          "text5": me.textEditorCollection[5],
-                          "text6": me.textEditorCollection[6],
-                          "Logo": { "url": p.LogoURL, "width": 359, "height" : 70 }
-                        };
-                        console.log(options);
-                me.renderSection(section, "#pagetwoimageonelayout1", options, "pagetwoimageone");
-          break;
+        options = { 
+          "agent": me.template.agentOptions(me, p.Agent1, false, 80, 102, 0, "50%"),
+          'logo': { 'url': p.LogoURL}
         };
-        me.agentScheme[0] = parseInt(layout);
-        me.template.updateAgentMenu(me);
-      break;
-    }
-  },
- updateAgentMenu: function(me){
-    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
-    switch(JSON.stringify(me.agentScheme)){
-      case '[0,0,0]':
-      case '[0,1,0]':
-        modifier('source',  1, 'active',    false);
-        me.updateMenuSettings('agent', 0, 'source');
-      break;
-      case '[1,0,0]':
-        modifier('layout',  0, 'available', true ),
-        modifier('content', 0, 'available', true ),
-        modifier('source',  1, 'available', true ),
-        modifier('content', 0, 'active',    true ),
-        modifier('content', 1, 'active',    false);
-        me.updateMenuSettings('agent', 0, 'content');
-      break;
-      case '[1,0,1]':
-        modifier('layout',  0, 'active',    false);
-        me.updateMenuSettings('agent', 1, 'layout');
-      break;
-      case '[1,1,0]':
-        modifier('layout',  0, 'available', true ),
-        modifier('content', 0, 'available', true ),
-        modifier('source',  1, 'available', true );
-      break;
-      case '[1,1,1]':
-        modifier('layout',  0, 'available', false),
-        modifier('layout',  0, 'active',    false),
-        modifier('layout',  1, 'active',    true ),
-        modifier('content', 0, 'available', false),
-        modifier('content', 0, 'active',    false),
-        modifier('content', 1, 'active',    true );
-        me.updateMenuSettings('agent', 1, 'layout');
-        me.updateMenuSettings('agent', 1, 'content');
-      break;
-    }
-  },
- 
-  agentOptions: function(me, agent,listingdata, image, imageWidth, imageHeight, id, containerWidth){
-     var imageWidth = 136,
-        imageHeight = 170;
-       
+        me.renderSection(section, "#agentlayout1", options, "agent");
+        break;
+      case 1:
+        var imageWidth = 80, imageHeight = 110;
 
+        options = {
+          "agent": {
+            'name' : agentData[0].AgentName + ' & ' + agentData[1].AgentName,
+            'email': agentData[0].AgentEmail + '<br>'  + agentData[1].AgentEmail,
+            'phone': agentAbbr(agentData[0].AgentName) + '. ' + agentData[0].AgentPhonePrimary.replace(/\+1/g,"") + '  ' + agentAbbr(agentData[1].AgentName) + '. ' + agentData[1].AgentPhonePrimary.replace(/\+1/g,"") + '    <br>o. ' + agentData[0].AgentPhoneOffice.replace(/\+1/g,""),
+            'width': '100%',
+            'imageWidth': imageWidth,
+            'imageHeight': imageHeight,
+            'address': agentData[0].AgentAddressHTML.replace(/ <br\s*\/?>/gi,', '),
+            'logo': { 'url': p.LogoURL},
+          }
+        };
+        me.renderSection(section, "#agentlayout2", options, "agent");
+        break;
+    }
+  },
+
+  agentOptions: function(me, agent, id, containerWidth){
+    var imageWidth = 80, imageHeight = 110; 
     modifier = function(agent){
-       var agentName1Abbr = "", agentNameAbbr = [];
+      var agentName1Abbr = "", agentNameAbbr = [];
         (/\s/.test($.trim(agent.AgentName))) ? agentNameAbbr = $.trim(agent.AgentName).split(' ') : agentNameAbbr.push($.trim(agent.AgentName));
        for (var i = 0; i < agentNameAbbr.length ; i++) {
          agentName1Abbr += agentNameAbbr[i].charAt(0);
@@ -199,24 +191,20 @@ var template = {
 
       return (agent == false) ? false : {
         'id': id,
-        'name' : agent.AgentName, 
+        'name' : agent.AgentName,
         'agentNameAbbr': agentName1Abbr.toLowerCase(),
-        'phone': agent.AgentPhonePrimary,
-        'officephone': agent.AgentPhoneOffice, 
+        'phone': agent.AgentPhonePrimary.replace(/\+1/g,""),
+        'officephone': agent.AgentPhoneOffice.replace(/\+1/g,""),  
         'title': agent.AgentTitle, 
         'email': agent.AgentEmail,
-        'AgentAddressHTML': agent.AgentAddressHTML, 
-        'url': agent.AgentUrl, 
-        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || image == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true),
+        'url'  : agent.AgentUrl,
         'width': containerWidth,
+        'imageWidth': imageWidth,
         'imageHeight': imageHeight,
-        'imageWidth': imageWidth
+        'address': agent.AgentAddressHTML.replace(/ <br\s*\/?>/gi,', ')
       }
-    }
-    return {
-        'Agent1': modifier(A1),
-        'Agent2': modifier(A2),
-        //'Logo': Logo
-    }
+    };
+    return modifier(agent);
   }
+ 
 }

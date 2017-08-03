@@ -121,7 +121,7 @@
     <td valign="top" width="100%">
       <table width="100%" border="0" cellpadding="0" cellspacing="0">
         <tr>
-          <td valign="top" width="100%" style="padding-right: 2px;">
+          <td valign="top" width="100%">
             <table width="100%" border="0" cellpadding="0" cellspacing="0" style="position: relative;">
               <tr style="position: absolute; left: 5%;">
                 <td modifier-type="background" valign="bottom" class="js-theme-modifier" style="background-color:#182443; font-size: 36px; font-family: 'Segoe UI','sans-serif'; color: #FFFFFF; line-height: 36px; text-transform: uppercase; text-align: center; height: 215px; padding: 30px; font-weight: 500; opacity: 0.88;" width="150">

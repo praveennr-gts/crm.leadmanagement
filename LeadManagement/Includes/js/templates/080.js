@@ -25,7 +25,25 @@ var template = {
   "supportForAgentCustomization": true,
   "menu": {
     "header":false,
-    "image": false,
+    "image": {
+        "active":true,
+        "layouts":[
+          {"id":0, "active":true , "name":"captivating"},
+          {"id":1, "active":false, "name":"enduring"},
+          {"id":2, "active":false, "name":"exquisite"},
+          {"id":3, "active":false, "name":"grand"},
+          {"id":4, "active":false, "name":"imagine"},
+          {"id":5, "active":false, "name":"intriguing"},
+          {"id":6, "active":false, "name":"inviting"},
+          {"id":7, "active":false, "name":"majestic"},
+          {"id":8, "active":false, "name":"refined"},
+          {"id":9, "active":false, "name":"serene"},
+          {"id":10, "active":false, "name":"sophisticated"},
+          {"id":11, "active":false, "name":"timeless"},
+          {"id":12, "active":false, "name":"tranquil"},
+          {"id":13, "active":false, "name":"unique"}
+        ]
+      },
     "text":{
         "active":true,
         "layouts":[
@@ -108,7 +126,7 @@ var template = {
     //load each section
     me.template.changeTextLayout("0", me, true);
     me.template.changeHeaderLayout(me);
-    me.template.pageThreeTextLayout(me);
+    me.template.changeImageLayout("0", me, true);
     me.template.pageFourImageFour(me);
   },
   //-------------sections--------------
@@ -146,13 +164,113 @@ var template = {
         };       
      
   },
-  pageThreeTextLayout : function (me){
-    var p = me.currentTemplateParams;
+ changeImageLayout : function (layout, me, add){
+   var section = (add == true) ? true : me.modal.find(".js-image:visible"),
+         p = me.currentTemplateParams;
 
-    var options = { 
-      "text2":me.textEditorCollection[2]
-    };
-    me.renderSection(true, null, options, "textpagethree");
+   switch (layout) {
+
+          case "0":
+          var options = {
+            "image": "https://xcelerate-us.s3.amazonaws.com/assets/Atlanta/captivating.png",
+            "text2":me.textEditorCollection[2]
+          };
+         
+          break;
+          case "1":
+          var options = {
+            "image": "https://xcelerate-us.s3.amazonaws.com/assets/Atlanta/enduring.png",
+            "text2":me.textEditorCollection[2]
+          };
+         
+          break;
+          case "2":
+          var options = {
+            "image": "https://xcelerate-us.s3.amazonaws.com/assets/Atlanta/exquisite.png",
+            "text2":me.textEditorCollection[2]
+          };
+         
+          break;
+          case "3":
+          var options = {
+            "image": "https://xcelerate-us.s3.amazonaws.com/assets/Atlanta/grand.png",
+            "text2":me.textEditorCollection[2]
+          };
+         
+          break;
+          case "4":
+          var options = {
+            "image": "https://xcelerate-us.s3.amazonaws.com/assets/Atlanta/imagine.png",
+            "text2":me.textEditorCollection[2]
+          };
+         
+          break;
+          case "5":
+          var options = {
+            "image": "https://xcelerate-us.s3.amazonaws.com/assets/Atlanta/intriguing.png",
+            "text2":me.textEditorCollection[2]
+          };
+         
+          break;
+          case "6":
+          var options = {
+            "image": "https://xcelerate-us.s3.amazonaws.com/assets/Atlanta/inviting.png",
+            "text2":me.textEditorCollection[2]
+          };
+         
+          break;
+          case "7":
+          var options = {
+            "image": "https://xcelerate-us.s3.amazonaws.com/assets/Atlanta/majestic.png",
+            "text2":me.textEditorCollection[2]
+          };
+         
+          break;
+          case "8":
+          var options = {
+            "image": "https://xcelerate-us.s3.amazonaws.com/assets/Atlanta/refined.png",
+            "text2":me.textEditorCollection[2]
+          };
+         
+          break;
+          case "9":
+          var options = {
+            "image": "https://xcelerate-us.s3.amazonaws.com/assets/Atlanta/serene.png",
+            "text2":me.textEditorCollection[2]
+          };
+         
+          break;
+          case "10":
+          var options = {
+            "image": "https://xcelerate-us.s3.amazonaws.com/assets/Atlanta/sophisticated.png",
+            "text2":me.textEditorCollection[2]
+          };
+         
+          break;
+          case "11":
+          var options = {
+            "image": "https://xcelerate-us.s3.amazonaws.com/assets/Atlanta/timeless.png",
+            "text2":me.textEditorCollection[2]
+          };
+         
+          break;
+          case "12":
+          var options = {
+            "image": "https://xcelerate-us.s3.amazonaws.com/assets/Atlanta/tranquil.png",
+            "text2":me.textEditorCollection[2]
+          };
+         
+          break;
+          case "13":
+          var options = {
+            "image": "https://xcelerate-us.s3.amazonaws.com/assets/Atlanta/unique.png",
+            "text2":me.textEditorCollection[2]
+          };
+         
+          break;
+        }
+
+          me.renderSection(section, "#textpagethreelayout1", options, "textpagethree");
   },
   pageFourImageFour : function (me){
     var p = me.currentTemplateParams;

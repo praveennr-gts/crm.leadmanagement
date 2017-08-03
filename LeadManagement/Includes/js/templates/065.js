@@ -24,11 +24,22 @@ var template = {
             {name: 'MinionProBldIt', file: 'MinionProBoldItalic.ttf'}],
   "menu": {
       "cover":false,
+      "header":{
+        "active":true,
+        "availableOnPage": 1,
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"Just Listed"},
+            {"id":1, "active":false, "name":"Just Sold"},
+            {"id":2, "active":false, "name":"Under Contract"}
+          ]
+        }
+      },
       "text":false,
       "agent": false
   },
   "config": { //each section is inserted inside the base html at a specific position, in this case 'content'
-    "pageoneimage" :   'content1',
+    "header" :   'content1',
     "pagetwoimage" :   'content2',
     "pagetwotext"  :   'content3'
   },
@@ -92,20 +103,86 @@ var template = {
       'text': "Offered for "+me.listingData.Price,
       'type': "single-row",
       'mandatory': false
-    },];
+    },{
+      'id': 6,
+      'text': "BRADFORD SMITH GROUP",
+      'type': "single-row",
+      'mandatory': false
+    },{
+      'id': 7,
+      'text': "We were able to put this One River Place residence under contract in four days.",
+      'type': "multiple-row",
+      'mandatory': false
+    }, {
+      'id': 8,
+      'text': "Just<br/>Listed",
+      'type': "single-row",
+      'mandatory': false
+    }, {
+      'id': 9,
+      'text': "Just<br/>Sold",
+      'type': "single-row",
+      'mandatory': false
+    }, {
+      'id': 10,
+      'text': "Under<br/>Contract",
+      'type': "single-row",
+      'mandatory': false
+    }];
     //load each section
-    me.template.pageOneImage(me); 
+    me.template.changeHeaderLayout("0", me, true);
+    //me.template.pageOneImage(me); 
     me.template.pageTwoImage(me); 
     me.template.pageTwoText(me); 
   },
   //-------------sections--------------
-
+  changeHeaderLayout : function(layout, me, add){
+    var section = (add == true) ? true : me.modal.find(".js-header:visible");
+        p = me.currentTemplateParams;
+    //for this type of layout we don't have any options available so we only need to load the default content    
+    switch (layout) {
+      case "0":
+        var options = {
+           "logo": me.currentTemplateParams.LogoURLdark,
+            "address": me.textEditorCollection[0],
+            "title": me.textEditorCollection[4],
+            "price": me.textEditorCollection[5],
+            "text6" : me.textEditorCollection[6],
+            "text8" : me.textEditorCollection[8]
+        };
+        me.renderSection(section, "#headerlayout1", options, "header");
+        break;
+      case "1":  
+        var options = {
+           "logo": me.currentTemplateParams.LogoURLdark,
+            "address": me.textEditorCollection[0],
+            "title": me.textEditorCollection[4],
+            "price": me.textEditorCollection[5],
+            "text6" : me.textEditorCollection[6],
+            "text8" : me.textEditorCollection[9]
+        };
+        me.renderSection(section, "#headerlayout1", options, "header");        
+      break;
+      case "2":  
+        var options = {
+           "logo": me.currentTemplateParams.LogoURLdark,
+            "address": me.textEditorCollection[0],
+            "title": me.textEditorCollection[4],
+            "price": me.textEditorCollection[5],
+            "text6" : me.textEditorCollection[6],
+            "text8" : me.textEditorCollection[10]
+        };
+        me.renderSection(section, "#headerlayout1", options, "header");        
+      break;
+      }
+  },
   pageOneImage : function(me){
     var options = {
       "logo": me.currentTemplateParams.LogoURLdark,
       "address": me.textEditorCollection[0],
       "title": me.textEditorCollection[4],
-      "price": me.textEditorCollection[5]
+      "price": me.textEditorCollection[5],
+      "text6" : me.textEditorCollection[6]
     };
     me.renderSection(true, null, options, "pageoneimage");
   },
@@ -126,6 +203,7 @@ var template = {
       "logo": me.currentTemplateParams.LogoURLlight,
       "desc": me.textEditorCollection[3],
       "bedbath": me.textEditorCollection[2],
+      "text7" : me.textEditorCollection[7],
       "agent": me.template.agentOptions(me, A1, A2, me.currentTemplateParams.LogoURL)
     };
         

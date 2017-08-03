@@ -47,14 +47,7 @@ var template = {
         "layout":{
           "options":[
             {"id":0, "active":true , "name":"1 agent"},
-            {"id":1, "active":false, "name":"2 agents"},
-            {"id":2, "active":false, "name":"3 agents"}
-          ]
-        },
-        "content":{
-          "options":[
-            {"id":0, "active":true , "name":"Headshot"},
-            {"id":1, "active":false, "name":"Text-only"}
+            {"id":1, "active":false, "name":"2 agents"}
           ]
         }
       },
@@ -138,8 +131,8 @@ var template = {
   //-------------sections--------------
   changeImageLayout: function (layout, me, add) {
     var section = (add == true) ? true : me.modal.find(".js-images:visible");
-    var agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData;
-    var showImage = true;
+    var agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : [me.agentData];
+    var showImage = false;
 
     //the images section containes other sections as property description and agent data so
     //we to keep those sections to add them back after new image layout is added
@@ -252,27 +245,19 @@ var template = {
   },
   changeAgentLayout : function (layout, me, add, action, selectedAgentData, id, showShowingAgentText) { //selectedAgentData comes from the 'modal' used to edit agent data
     var section = me.modal.find(".js-agents:visible"), options,
-        agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData,
+        agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : [me.agentData],
         layout = parseInt(layout);
-
-      var showingAgent = function(){
-        showShowingAgentText ? 
-            $.extend(agentData[id], {'ShowingAgent': true}) :
-            $.extend(agentData[id], {'ShowingAgent': false});
-      };
 
       if (action=="layout") me.selectedAgentLayout = layout; //move this inside changeAgentLayout after each template is update to v2
       if (action=="content") me.selectedAgentContent = layout;
-
-      if (id != undefined){
-        if (selectedAgentData != undefined) {
-          $.extend(selectedAgentData, { 'AgentName': selectedAgentData.AgentNameFirst +' '+ selectedAgentData.AgentNameLast });
-          agentData[id] = selectedAgentData;
-        };
-        showingAgent();
+      agentAbbr = function(agentabbr) {
+        var str     = agentabbr;
+        var matches = str.match(/\b(\w)/g);           
+        var acronym = matches.join('');  
+        return acronym.toLowerCase();          
       };
 
-      var showImage = (parseInt(me.selectedAgentContent) == 0) ? true : false;
+      var showImage = false;
       switch (parseInt(me.selectedAgentLayout)) {
           case 0:
             options = { 
@@ -282,14 +267,16 @@ var template = {
           break;
           case 1:
             options = {
-                left: { 
-                  "agent": me.template.agentOptions(me, agentData[0], showImage, 80, 102, 0, "50%") 
-                },
-                right: { 
-                  "agent": me.template.agentOptions(me, agentData[1], showImage, 80, 102, 1, "50%") 
-                }
+                "agent": {
+                  'name' : agentData[0].AgentName + ' & ' + agentData[1].AgentName, 
+                  'phone': agentAbbr(agentData[0].AgentName) + '. ' + agentData[0].AgentPhonePrimary.replace(/\+1/g,"") + '  ' + agentAbbr(agentData[1].AgentName) + '. ' + agentData[1].AgentPhonePrimary.replace(/\+1/g,"") + '<br />o. ' + agentData[0].AgentPhoneOffice.replace(/\+1/g,""), 
+                  'email': agentData[0].AgentEmail + '<br />' + agentData[1].AgentEmail,
+                  'width': '100%',
+                  'address': agentData[0].AgentAddressHTML.replace(/ <br\s*\/?>/gi,', '),
+                  'width': '100%'
+                } 
             }; 
-            me.renderSection(section, "#agentlayout2", options, "agent");
+            me.renderSection(section, "#agentlayout1", options, "agent");
           break;
           case 2:
             options = {
@@ -304,7 +291,6 @@ var template = {
             me.renderSection(section, "#agentlayout3", options, "agent");
           break;
       }
-      me.addAgentEditButtons();
     },
   pageTwoImageLayout : function (me){
     var p = me.currentTemplateParams;
@@ -356,13 +342,15 @@ var template = {
     modifier = function(agent){
       return (agent == false) ? false : {
         'id': id,
-        'showingAgent': (agent.ShowingAgent == undefined) ? false : agent.ShowingAgent,
-        'name' : agent.AgentName, 
-        'phone': agent.AgentPhonePrimary.replace(/\+1/g,""), 
+        // 'showingAgent': (agent.ShowingAgent == undefined) ? false : agent.ShowingAgent,
+        'name' : agent.AgentName,
+        'phone': "c. " + agent.AgentPhonePrimary.replace(/\+1/g,"") + " o. " + agent.AgentPhoneOffice.replace(/\+1/g,""), 
+        'officephone': agent.AgentPhoneOffice, 
         'title': agent.AgentTitle, 
-        'email': agent.AgentEmail, 
-        'image': agent.AgentPhoto, //(agent.AgentPhoto == undefined || agent.AgentPhoto == '' || showImage == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true),
-        'width': containerWidth
+        'email': agent.AgentEmail,
+        'address': agent.AgentAddressHTML.replace(/ <br\s*\/?>/gi,', '),
+        'url': agent.AgentUrl,
+        'width': containerWidth,
       }
     };
     return modifier(agent);

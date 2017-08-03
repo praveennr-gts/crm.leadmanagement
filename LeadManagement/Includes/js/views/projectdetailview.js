@@ -87,6 +87,7 @@
                 "click #btn_complete": "completeProjectTask",
                 "click #btn_deleteProject": "deleteProject",
             },
+
             completeProjectTask: function () {
                 api.completeProjectTask({ idTask: api.getViewCache("idTask") }, function (data) {
                     if (data.Status) {

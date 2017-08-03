@@ -234,8 +234,8 @@ var template = {
   },
 
   agentOptions: function(me, agent,listingdata, image, imageWidth, imageHeight, id, containerWidth){
-      var imageWidth = 50,
-        imageHeight = 52;
+      var imageWidth = 180,
+        imageHeight = 190;
        
 
     modifier = function(agent){

@@ -13,39 +13,46 @@ var template = {
     "page-width" : "11.13in",     //1432
     "page-count" : 2
   },
-  "logocolor": 'black',
-  "logocolor1": 'white',
-   "fonts": [ {name: 'BentonSansBook', file: 'BentonSans-Book.ttf'},
-              {name: 'MinionProRegular', file: 'MinionPro-Regular.ttf'}],         
+  "fonts": [ {name: 'BentonSansBook', file: 'BentonSans-Book.ttf'},
+        {name: 'MinionProRegular', file: 'MinionPro-Regular.ttf'}],         
   "menu": {
     "header":false,
     "image": false,
     "text": {
-        "active":false,
-        "layouts":[
-          {"id":0, "active":true , "name":"6 photos"},
-          {"id":1, "active":false, "name":"12 photos"}
+      "active": true,
+      "layouts":[
+        {"id":0, "active":true , "name":"6 photos"},
+        {"id":1, "active":false, "name":"12 photos"}
+      ]
+    },
+    "agent": {
+      "active": false,
+      "availableOnPage": 1,
+      "layout":{
+        "options":[
+          {"id":0, "active":true , "name":"1 agent"},
+          {"id":1, "active":false, "name":"2 agents"}
         ]
-      },
-    "agent": false,
+      }
+    },
     "footer": false,
     "theme": {
-        "active":false,
-        "layouts":[
-          {"id":0, "active":true , "name":"blue"},
-          {"id":1, "active":false, "name":"white"}
-        ]
-      },
+      "active":false,
+      "layouts":[
+        {"id":0, "active":true , "name":"blue"},
+        {"id":1, "active":false, "name":"white"}
+      ]
+    },
     "page": false
   },
   "config": { //each section is inserted inside the base html at a specific position
-    "themeimagepageone":'content1',
-    "textimagepageone":'content2',
+    "theme": 'content1',
+    "text": 'content2',
     'textimagepagetwo': 'content2'
   },
   //-------------render--------------
   render : function (me) {
-    me.agentScheme = [-1,-1,-1]; //as default we suppose we do not have any information available for any option
+    me.agentScheme = [0, 0, 0]; //as default we suppose we do not have any information available for any option
 
     var AD =  me.newAgentData[0],
         A1 = (me.newAgentData[1]!=undefined) ? me.newAgentData[1] : false,
@@ -53,8 +60,8 @@ var template = {
 
     //general parameters
     me.currentTemplateParams = {
-      'LogoURL': me.new_companyLogo(AD, me.template.logocolor),
-      'LogoURL1': me.new_companyLogo(AD, me.template.logocolor1), 
+      'LogoURLWhite': me.new_companyLogo(AD, 'bright'),
+      'LogoURLDark': me.new_companyLogo(AD, 'black'), 
       'Listing': me.listingData,
       'agentData': me.agentData,
       'DefaultAgent': AD,
@@ -99,176 +106,157 @@ var template = {
       }];
 
     //load each section
-    //me.template.PageOneImageOne(me);
-    me.template.changeThemeLayout("0",me,true);
     me.template.changeTextLayout("0", me, true);
-    //me.template.changeAgentLayout("0", me, true, "layout");
+    me.template.changeThemeLayout("0", me, true);
   },
+
   //-------------sections--------------
-  changeThemeLayout : function (layout,me,add){
-    var section = (add == true) ? true : me.modal.find(".js-two:visible"),
-     p = me.currentTemplateParams,
-    blue = '#001447',
-   white = '#ffffff';
+  changeThemeLayout: function(layout, me, add) {
+    var section = (add == true) ? true : me.modal.find(".js-theme:visible"),
+      p = me.currentTemplateParams;
+      me.storeImages();
 
-   console.log("layout "+ layout);
-
-   switch(layout){
-    case "0":
+    var size = [966, 1432]; 
+    var images = me.renderImage(size);
     var options = { 
       "text0": me.textEditorCollection[0],
       "text1": me.textEditorCollection[1],
-      "Logo": { "url": p.LogoURL1, "width": 359, "height" : 70 },
-      "bgcolor":blue
+      IMAGE: { 'height': size[0], width: size[1], url: images[0], urlO: me.cachedImages[0] },
+      "Logo": { "url": (layout == "0") ? p.LogoURLWhite : p.LogoURLDark, "width": 359, "height" : 70 },
+      "bgcolor": (layout == "0") ? '#001447' : '#FFFFFF',
+      "color": (layout != "0") ? '#001447' : '#FFFFFF'
     };
-    me.renderSection(section, "#themeimagepageonelayout1", options, "themeimagepageone");
-    break;
-    case "1":
-
-    var options = { 
-      "text0": me.textEditorCollection[0],
-      "text1": me.textEditorCollection[1],
-      "Logo": { "url": p.LogoURL1, "width": 359, "height" : 70 },
-      "bgcolor":white
-    };
-    me.renderSection(section, "#themeimagepagetwolayout1", options, "themeimagepageone");
-    break;
-    }
+    me.renderSection(section, "#themelayout1", options, "theme");
   },
   changeTextLayout : function(layout, me, add){
-    // layout = parseInt(layout);
-    var section = (add == true) ? true : me.modal.find(".js-one:visible"),
-        p = me.currentTemplateParams;
-        
-        me.agentScheme[2] == 0 ? (A1 = p.Agent1, A2 = p.Agent2) : (A1 = p.DefaultAgent, A2 = false);
-        A1 = p.Agent1, A2 = p.Agent2;
+    layout = parseInt(layout);
+    var section = (add == true) ? true : me.modal.find(".js-text:visible"),
+      agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : [me.agentData],
+      p = me.currentTemplateParams;
 
-         me.storeImages();
-          //me.storeSectionToKeep();
-        switch (layout) {
-          case "0":
-//console.log("value"+layout);
-                 var size = [268, 184, "", ""]; 
-                 var images = me.renderImage(size);
-                 var options = {
-                          top: { 'images': [{height: size[0], width: size[1], url: images[1], urlO: me.cachedImages[1],padding:'6px 2px 2px 0px'},
-                                                {height: size[0], width: size[1], url: images[2], urlO: me.cachedImages[2],padding:'6px 2px 2px 2px'},
-                                                {height: size[0], width: size[1], url: images[3], urlO: me.cachedImages[3],padding:'6px 0px 2px 2px'}] 
-                                      },
-                          bottom: { 'images': [{height: size[0], width: size[1], url: images[4], urlO: me.cachedImages[4],padding:'2px 2px 0px 0px'},
-                                                {height: size[0], width: size[1], url: images[5], urlO: me.cachedImages[5],padding:'2px 2px 0px 2px'},
-                                                {height: size[0], width: size[1], url: images[6], urlO: me.cachedImages[6],padding:'2px 0px 0px 2px'}] 
-                                      },
-                          "agent": me.template.agentOptions(me, A1, A2, me.currentTemplateParams.LogoURL),
-                          "text2": me.textEditorCollection[2],
-                          "text3": me.textEditorCollection[3],
-                          "text4": me.textEditorCollection[4],
-                          "text5": me.textEditorCollection[5]
-                        };
-                console.log(".."+JSON.stringify(options));
-                me.renderSection(section, "#textimagepageonelayout1", options, "textimagepageone");
-          break;
-          case "1": 
+    switch (me.agentScheme[0]) {
+      case 0:
+        agent = me.template.agentOptions(me, agentData[0], false);
+        break;
+      case 1:
+        agent = { 
+          "Agent1" : {
+            'name' : agentData[0].AgentName + ' & ' + agentData[1].AgentName, 
+            'phone': agentAbbr(agentData[0].AgentName) + '. ' + agentData[0].AgentPhonePrimary.replace(/\+1/g,"") + '  ' + agentAbbr(agentData[1].AgentName) + '. ' + agentData[1].AgentPhonePrimary.replace(/\+1/g,"") + '    <br />o. ' + agentData[0].AgentPhoneOffice.replace(/\+1/g,""), 
+            'email': agentData[0].AgentEmail + ' <br /> ' + agentData[1].AgentEmail,
+            'width': '100%',
+            'AgentAddressHTML': agentData[0].AgentAddressHTML.replace(/ <br\s*\/?>/gi,', '),
+            'Agenturl': agentData[0].AgentUrl.replace(/(^\w+:|^)\/\//, '') + ' | ' + agentData[1].AgentUrl.replace(/(^\w+:|^)\/\//, '')
+          }
+        }
+      break;
+    }
 
-                var size = [196, 651, "", ""]; 
-                var images = me.renderImage(size);
-                 var options = {
-                          top: { 'images': [{height: size[0], width: size[1], url: images[1], urlO: me.cachedImages[1],padding:'0px 2px 2px 0px'},
-                                                {height: size[0], width: size[1], url: images[2], urlO: me.cachedImages[2],padding:'0px 2px 2px 2px'},
-                                                {height: size[0], width: size[1], url: images[3], urlO: me.cachedImages[3],padding:'0px 2px 2px 2px'},
-                                                {height: size[0], width: size[1], url: images[4], urlO: me.cachedImages[4],padding:'0px 0px 2px 2px'}] 
-                                      },
-                          middle: { 'images': [{height: size[0], width: size[1], url: images[5], urlO: me.cachedImages[5],padding:'2px 2px 2px 0px'},
-                                                {height: size[0], width: size[1], url: images[6], urlO: me.cachedImages[6],padding:'2px 2px 2px 2px'},
-                                                {height: size[0], width: size[1], url: images[7], urlO: me.cachedImages[7],padding:'2px 2px 2px 2px'},
-                                                {height: size[0], width: size[1], url: images[8], urlO: me.cachedImages[8],padding:'2px 0px 2px 2px'}] 
-                                      },
-                          bottom: { 'images': [{height: size[0], width: size[1], url: images[9], urlO: me.cachedImages[9],padding:'2px 2px 0px 0px'},
-                                                {height: size[0], width: size[1], url: images[10], urlO: me.cachedImages[10],padding:'2px 2px 0px 2px'},
-                                                {height: size[0], width: size[1], url: images[11], urlO: me.cachedImages[11],padding:'2px 2px 0px 2px'},
-                                                {height: size[0], width: size[1], url: images[12], urlO: me.cachedImages[12],padding:'2px 0px 0px 2px'}] 
-                                      },
-                          "agent": me.template.agentOptions(me, A1, false, me.currentTemplateParams.LogoURL),
-                          "text2": me.textEditorCollection[2],
-                          "text3": me.textEditorCollection[3],
-                          "text4": me.textEditorCollection[4],
-                          "text5": me.textEditorCollection[5],
-                          "text6": me.textEditorCollection[6]
-                        };
-                        console.log(options);
-                me.renderSection(section, "#textimagepagetwolayout1", options, "textimagepagetwo");
-          break;
-        };
-        me.agentScheme[0] = parseInt(layout);
-        me.template.updateAgentMenu(me);
+    me.storeImages();
+    me.storeSectionToKeep();
+    switch (layout) {
+      case 0:
+        var size = [268, 184, "", ""]; 
+        var images = me.renderImage(size);
+        var options = {
+            top: { 'images': [{height: size[0], width: size[1], url: images[1], urlO: me.cachedImages[1],padding:'6px 2px 2px 0px'},
+              {height: size[0], width: size[1], url: images[2], urlO: me.cachedImages[2],padding:'6px 2px 2px 2px'},
+              {height: size[0], width: size[1], url: images[3], urlO: me.cachedImages[3],padding:'6px 0px 2px 2px'}] 
+                        },
+            bottom: { 'images': [{height: size[0], width: size[1], url: images[4], urlO: me.cachedImages[4],padding:'2px 2px 0px 0px'},
+                    {height: size[0], width: size[1], url: images[5], urlO: me.cachedImages[5],padding:'2px 2px 0px 2px'},
+                    {height: size[0], width: size[1], url: images[6], urlO: me.cachedImages[6],padding:'2px 0px 0px 2px'}] 
+                    },
+            "agent": agent,
+            "text2": me.textEditorCollection[2],
+            "text3": me.textEditorCollection[3],
+            "text4": me.textEditorCollection[4],
+            "text5": me.textEditorCollection[5]
+          };
+        me.renderSection(section, "#textlayout1", options, "text");
+        me.addSectionToKeep();
+      break;
+      case 1: 
+        var size = [196, 651, "", ""]; 
+        var images = me.renderImage(size);
+        var options = {
+            top: { 'images': [{height: size[0], width: size[1], url: images[1], urlO: me.cachedImages[1],padding:'0px 2px 2px 0px'},
+                  {height: size[0], width: size[1], url: images[2], urlO: me.cachedImages[2],padding:'0px 2px 2px 2px'},
+                  {height: size[0], width: size[1], url: images[3], urlO: me.cachedImages[3],padding:'0px 2px 2px 2px'},
+                  {height: size[0], width: size[1], url: images[4], urlO: me.cachedImages[4],padding:'0px 0px 2px 2px'}] 
+                        },
+            middle: { 'images': [{height: size[0], width: size[1], url: images[5], urlO: me.cachedImages[5],padding:'2px 2px 2px 0px'},
+                  {height: size[0], width: size[1], url: images[6], urlO: me.cachedImages[6],padding:'2px 2px 2px 2px'},
+                  {height: size[0], width: size[1], url: images[7], urlO: me.cachedImages[7],padding:'2px 2px 2px 2px'},
+                  {height: size[0], width: size[1], url: images[8], urlO: me.cachedImages[8],padding:'2px 0px 2px 2px'}] 
+                        },
+            bottom: { 'images': [{height: size[0], width: size[1], url: images[9], urlO: me.cachedImages[9],padding:'2px 2px 0px 0px'},
+                  {height: size[0], width: size[1], url: images[10], urlO: me.cachedImages[10],padding:'2px 2px 0px 2px'},
+                  {height: size[0], width: size[1], url: images[11], urlO: me.cachedImages[11],padding:'2px 2px 0px 2px'},
+                  {height: size[0], width: size[1], url: images[12], urlO: me.cachedImages[12],padding:'2px 0px 0px 2px'}] 
+                        },
+            "agent": agent,
+            "text2": me.textEditorCollection[2],
+            "text3": me.textEditorCollection[3],
+            "text4": me.textEditorCollection[4],
+            "text5": me.textEditorCollection[5],
+            "text6": me.textEditorCollection[6]
+          };
+        me.renderSection(section, "#textlayout2", options, "text");
+        me.addSectionToKeep();
+      break;
+    };
   },
- updateAgentMenu: function(me){
-    modifier = function(action, layout, attribute, state){ me.modal.find('.js-activate-suboption[action="'+action+'"][layout="'+layout+'"]').attr(attribute, state)};
-    switch(JSON.stringify(me.agentScheme)){
-      case '[0,0,0]':
-      case '[0,1,0]':
-        modifier('source',  1, 'active',    false);
-        me.updateMenuSettings('agent', 0, 'source');
+  changeAgentLayout : function (layout, me, add) {
+    var section = me.modal.find(".js-agents:visible"), options,
+      agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : [me.agentData],
+      layout = parseInt(layout);
+    agentAbbr = function(agentabbr) {
+      var str     = agentabbr;
+      var matches = str.match(/\b(\w)/g);           
+      var acronym = matches.join('');  
+      return acronym.toLowerCase();          
+    };
+    var layoutName = ($('.js-activate-suboption[element="text"][active="true"]').attr("layout")) == 0 ? "#agentlayout1" : "#agentlayout2";
+    switch (layout) {
+      case 0:
+        options = { 
+          "agent": me.template.agentOptions(me, agentData[0], false) 
+        };
+        me.renderSection(section, layoutName, options, "agent");
+        me.agentScheme[0] = parseInt(layout);
       break;
-      case '[1,0,0]':
-        modifier('layout',  0, 'available', true ),
-        modifier('content', 0, 'available', true ),
-        modifier('source',  1, 'available', true ),
-        modifier('content', 0, 'active',    true ),
-        modifier('content', 1, 'active',    false);
-        me.updateMenuSettings('agent', 0, 'content');
-      break;
-      case '[1,0,1]':
-        modifier('layout',  0, 'active',    false);
-        me.updateMenuSettings('agent', 1, 'layout');
-      break;
-      case '[1,1,0]':
-        modifier('layout',  0, 'available', true ),
-        modifier('content', 0, 'available', true ),
-        modifier('source',  1, 'available', true );
-      break;
-      case '[1,1,1]':
-        modifier('layout',  0, 'available', false),
-        modifier('layout',  0, 'active',    false),
-        modifier('layout',  1, 'active',    true ),
-        modifier('content', 0, 'available', false),
-        modifier('content', 0, 'active',    false),
-        modifier('content', 1, 'active',    true );
-        me.updateMenuSettings('agent', 1, 'layout');
-        me.updateMenuSettings('agent', 1, 'content');
+      case 1:
+        options = {
+            "agent": { 
+              "Agent1" : {
+                'name' : agentData[0].AgentName + ' & ' + agentData[1].AgentName, 
+                'phone': agentAbbr(agentData[0].AgentName) + '. ' + agentData[0].AgentPhonePrimary.replace(/\+1/g,"") + '  ' + agentAbbr(agentData[1].AgentName) + '. ' + agentData[1].AgentPhonePrimary.replace(/\+1/g,"") + '    <br />o. ' + agentData[0].AgentPhoneOffice.replace(/\+1/g,""), 
+                'email': agentData[0].AgentEmail + ' <br /> ' + agentData[1].AgentEmail,
+                'width': '100%',
+                'AgentAddressHTML': agentData[0].AddressStreet+' | '+agentData[0].AddressCity+' '+agentData[0].AddressState+' '+agentData[0].AddressZip,
+                'Agenturl': agentData[0].AgentUrl.replace(/(^\w+:|^)\/\//, '') + ' | ' + agentData[1].AgentUrl.replace(/(^\w+:|^)\/\//, '')
+              } 
+            }
+        };
+        me.renderSection(section, layoutName, options, "agent");
+        me.agentScheme[0] = parseInt(layout);
       break;
     }
   },
- 
-  agentOptions: function(me, agent,listingdata, image, imageWidth, imageHeight, id, containerWidth){
-     var imageWidth = 136,
-        imageHeight = 170;
-       
-
+  agentOptions: function(me, A1, A2, image){
     modifier = function(agent){
-
       var AgentAddressHTML = agent.AddressStreet+' | '+agent.AddressCity+' '+agent.AddressState+' '+agent.AddressZip;
-
       return (agent == false) ? false : {
-        'id': id,
         'name' : agent.AgentName,
-        'phone': agent.AgentPhonePrimary,
+        'phone': "c. " + agent.AgentPhonePrimary.replace(/\+1/g,"") + " o. " + agent.AgentPhoneOffice.replace(/\+1/g,""),
         'officephone': agent.AgentPhoneOffice, 
         'title': agent.AgentTitle, 
         'email': agent.AgentEmail,
         'AgentAddressHTML':AgentAddressHTML, 
-        'Agenturl':agent.AgentUrl,
-        'url': agent.AgentUrl, 
-        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || image == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, true),
-        'width': containerWidth,
-        'imageHeight': imageHeight,
-        'imageWidth': imageWidth
+        'Agenturl':agent.AgentUrl.replace(/(^\w+:|^)\/\//, '')
       }
-    }
-    return {
-        'Agent1': modifier(A1),
-        'Agent2': modifier(A2),
-        //'Logo': Logo
-    }
+    };
+    return {'Agent1': modifier(A1)};
   }
 }

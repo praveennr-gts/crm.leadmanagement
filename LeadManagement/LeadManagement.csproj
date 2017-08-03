@@ -1,497 +1,498 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-	<Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
-	<PropertyGroup>
-		<Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-		<Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-		<ProductVersion>
-		</ProductVersion>
-		<SchemaVersion>2.0</SchemaVersion>
-		<ProjectGuid>{557B98AD-A500-42C3-9832-3CCB0700DC97}</ProjectGuid>
-		<ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
-		<OutputType>Library</OutputType>
-		<AppDesignerFolder>Properties</AppDesignerFolder>
-		<RootNamespace>LeadManagement</RootNamespace>
-		<AssemblyName>LeadManagement</AssemblyName>
-		<TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
-		<UseIISExpress>false</UseIISExpress>
-		<FileUpgradeFlags>
-		</FileUpgradeFlags>
-		<OldToolsVersion>4.0</OldToolsVersion>
-		<UpgradeBackupLocation />
-		<TargetFrameworkProfile />
-		<IISExpressSSLPort />
-		<IISExpressAnonymousAuthentication />
-		<IISExpressWindowsAuthentication />
-		<IISExpressUseClassicPipelineMode />
-		<UseGlobalApplicationHostFile />
-	</PropertyGroup>
-	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-		<DebugSymbols>true</DebugSymbols>
-		<DebugType>full</DebugType>
-		<Optimize>false</Optimize>
-		<OutputPath>bin\</OutputPath>
-		<DefineConstants>DEBUG;TRACE</DefineConstants>
-		<ErrorReport>prompt</ErrorReport>
-		<WarningLevel>4</WarningLevel>
-		<Prefer32Bit>false</Prefer32Bit>
-	</PropertyGroup>
-	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-		<DebugType>pdbonly</DebugType>
-		<Optimize>true</Optimize>
-		<OutputPath>bin\</OutputPath>
-		<DefineConstants>TRACE</DefineConstants>
-		<ErrorReport>prompt</ErrorReport>
-		<WarningLevel>4</WarningLevel>
-		<Prefer32Bit>false</Prefer32Bit>
-	</PropertyGroup>
-	<PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Production|AnyCPU'">
-		<OutputPath>bin\</OutputPath>
-		<DefineConstants>TRACE</DefineConstants>
-		<Optimize>true</Optimize>
-		<DebugType>pdbonly</DebugType>
-		<PlatformTarget>AnyCPU</PlatformTarget>
-		<ErrorReport>prompt</ErrorReport>
-		<CodeAnalysisIgnoreBuiltInRuleSets>false</CodeAnalysisIgnoreBuiltInRuleSets>
-		<CodeAnalysisIgnoreBuiltInRules>true</CodeAnalysisIgnoreBuiltInRules>
-		<CodeAnalysisFailOnMissingRules>true</CodeAnalysisFailOnMissingRules>
-		<Prefer32Bit>false</Prefer32Bit>
-	</PropertyGroup>
-	<PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'GTS_Release|AnyCPU'">
-		<OutputPath>bin\</OutputPath>
-		<Prefer32Bit>false</Prefer32Bit>
-	</PropertyGroup>
-	<ItemGroup>
-		<Reference Include="AuthorizeNet, Version=0.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-			<HintPath>..\packages\AuthorizeNet.1.9.3\lib\AuthorizeNet.dll</HintPath>
-			<Private>True</Private>
-		</Reference>
-		<Reference Include="CsvHelper, Version=2.0.0.0, Culture=neutral, PublicKeyToken=8c4959082be5c823, processorArchitecture=MSIL">
-			<HintPath>..\packages\CsvHelper.2.16.3.0\lib\net45\CsvHelper.dll</HintPath>
-			<Private>True</Private>
-		</Reference>
-		<Reference Include="JWT, Version=2.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-			<HintPath>..\packages\JWT.2.4.2\lib\net35\JWT.dll</HintPath>
-			<Private>True</Private>
-		</Reference>
-		<Reference Include="log4net, Version=2.0.8.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
-			<HintPath>..\packages\log4net.2.0.8\lib\net45-full\log4net.dll</HintPath>
-			<Private>True</Private>
-		</Reference>
-		<Reference Include="Microsoft.CSharp" />
-		<Reference Include="Newtonsoft.Json, Version=10.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-			<HintPath>..\packages\Newtonsoft.Json.10.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
-			<Private>True</Private>
-		</Reference>
-		<Reference Include="Nustache.Core, Version=1.16.0.4, Culture=neutral, PublicKeyToken=efd6f3d8f76ecd9f, processorArchitecture=MSIL">
-			<HintPath>..\packages\Nustache.1.16.0.4\lib\net20\Nustache.Core.dll</HintPath>
-			<Private>True</Private>
-		</Reference>
-		<Reference Include="System" />
-		<Reference Include="System.Data" />
-		<Reference Include="System.Data.DataSetExtensions" />
-		<Reference Include="System.IdentityModel" />
-		<Reference Include="System.Runtime.Serialization" />
-		<Reference Include="System.Security" />
-		<Reference Include="System.ServiceModel.Web" />
-		<Reference Include="System.Web.Extensions" />
-		<Reference Include="System.Drawing" />
-		<Reference Include="System.Web" />
-		<Reference Include="System.Xml" />
-		<Reference Include="System.Configuration" />
-		<Reference Include="System.Web.Services" />
-		<Reference Include="System.EnterpriseServices" />
-		<Reference Include="System.Web.DynamicData" />
-		<Reference Include="System.Web.Entity" />
-		<Reference Include="System.Web.ApplicationServices" />
-		<Reference Include="System.Xml.Linq" />
-	</ItemGroup>
-	<ItemGroup>
-		<Content Include="ajax\calendar.aspx" />
-		<Content Include="ajax\campaigns.aspx" />
-		<Content Include="ajax\contacts.aspx" />
-		<Content Include="ajax\dealmanager.aspx" />
-		<Content Include="ajax\customformmanager.aspx" />
-		<Content Include="ajax\listingdocuments.aspx" />
-		<Content Include="ajax\misc.aspx" />
-		<Content Include="ajax\mobile.aspx" />
-		<Content Include="ajax\notifications.aspx" />
-		<Content Include="ajax\printorders.aspx" />
-		<Content Include="ajax\processPayment.aspx" />
-		<Content Include="ajax\projects.aspx" />
-		<Content Include="ajax\reports.aspx" />
-		<Content Include="ajax\serviceproviders.aspx" />
-		<Content Include="ajax\stats.aspx" />
-		<Content Include="ajax\subscribe.aspx" />
-		<Content Include="ajax\templates.aspx" />
-		<Content Include="ajax\utility.aspx" />
-		<Content Include="ajax\widget.aspx" />
-		<Content Include="authenticate.aspx" />
-		<Content Include="Billing\ajax\billing.aspx" />
-		<Content Include="Billing\billingmanager.aspx" />
-		<Content Include="Billing\css\custom.css" />
-		<Content Include="Billing\css\foundation-icons.css" />
-		<Content Include="Billing\css\foundation.css" />
-		<Content Include="Billing\css\foundation.min.css" />
-		<Content Include="Billing\css\images\ui-bg_diagonals-thick_18_b81900_40x40.png" />
-		<Content Include="Billing\css\images\ui-bg_diagonals-thick_20_666666_40x40.png" />
-		<Content Include="Billing\css\images\ui-bg_flat_10_000000_40x100.png" />
-		<Content Include="Billing\css\images\ui-bg_glass_100_f6f6f6_1x400.png" />
-		<Content Include="Billing\css\images\ui-bg_glass_100_fdf5ce_1x400.png" />
-		<Content Include="Billing\css\images\ui-bg_glass_65_ffffff_1x400.png" />
-		<Content Include="Billing\css\images\ui-bg_gloss-wave_35_f6a828_500x100.png" />
-		<Content Include="Billing\css\images\ui-bg_highlight-soft_100_eeeeee_1x100.png" />
-		<Content Include="Billing\css\images\ui-bg_highlight-soft_75_ffe45c_1x100.png" />
-		<Content Include="Billing\css\images\ui-icons_222222_256x240.png" />
-		<Content Include="Billing\css\images\ui-icons_228ef1_256x240.png" />
-		<Content Include="Billing\css\images\ui-icons_ef8c08_256x240.png" />
-		<Content Include="Billing\css\images\ui-icons_ffd27a_256x240.png" />
-		<Content Include="Billing\css\images\ui-icons_ffffff_256x240.png" />
-		<Content Include="Billing\css\jquery-ui.css" />
-		<Content Include="Billing\css\jquery-ui.min.css" />
-		<Content Include="Billing\css\jqueryui-editable.css" />
-		<Content Include="Billing\css\normalize.css" />
-		<Content Include="Billing\fonts\Avenir\AvenirLT-Heavy.svg" />
-		<Content Include="Billing\fonts\Avenir\AvenirLT-Light.svg" />
-		<Content Include="Billing\fonts\Avenir\AvenirLT-Medium.svg" />
-		<Content Include="Billing\fonts\Avenir\AvenirLT-Roman.svg" />
-		<Content Include="Billing\fonts\icons\foundation-icons.svg" />
-		<Content Include="Billing\images\gts-logo.png" />
-		<Content Include="Billing\images\nav-divider.gif" />
-		<Content Include="Billing\images\subnav-bg.gif" />
-		<Content Include="Billing\invoice.html" />
-		<Content Include="Billing\js\foundation.min.js" />
-		<Content Include="Billing\js\foundation\foundation.abide.js" />
-		<Content Include="Billing\js\foundation\foundation.accordion.js" />
-		<Content Include="Billing\js\foundation\foundation.alert.js" />
-		<Content Include="Billing\js\foundation\foundation.clearing.js" />
-		<Content Include="Billing\js\foundation\foundation.dropdown.js" />
-		<Content Include="Billing\js\foundation\foundation.equalizer.js" />
-		<Content Include="Billing\js\foundation\foundation.interchange.js" />
-		<Content Include="Billing\js\foundation\foundation.joyride.js" />
-		<Content Include="Billing\js\foundation\foundation.js" />
-		<Content Include="Billing\js\foundation\foundation.magellan.js" />
-		<Content Include="Billing\js\foundation\foundation.offcanvas.js" />
-		<Content Include="Billing\js\foundation\foundation.orbit.js" />
-		<Content Include="Billing\js\foundation\foundation.reveal.js" />
-		<Content Include="Billing\js\foundation\foundation.slider.js" />
-		<Content Include="Billing\js\foundation\foundation.tab.js" />
-		<Content Include="Billing\js\foundation\foundation.tooltip.js" />
-		<Content Include="Billing\js\foundation\foundation.topbar.js" />
-		<Content Include="Billing\js\vendor\fastclick.js" />
-		<Content Include="Billing\js\vendor\jquery-ui.min.js" />
-		<Content Include="Billing\js\vendor\jquery.cookie.js" />
-		<Content Include="Billing\js\vendor\jquery.js" />
-		<Content Include="Billing\js\vendor\jqueryui-editable.min.js" />
-		<Content Include="Billing\js\vendor\modernizr.js" />
-		<Content Include="Billing\js\vendor\placeholder.js" />
-		<Content Include="Impersonate.aspx" />
-		<Content Include="Global.asax" />
-		<Content Include="ajax\user.aspx" />
-		<Content Include="ajax\auth.aspx" />
-		<Content Include="ajax\email.aspx" />
-		<Content Include="ajax\leads.aspx" />
-		<Content Include="ajax\listings.aspx" />
-		<Content Include="sso\auth.aspx" />
-		<Content Include="sso\saml.aspx" />
-		<Content Include="Web.config">
-			<SubType>Designer</SubType>
-		</Content>
-		<Content Include="Web.Debug.config">
-			<DependentUpon>Web.config</DependentUpon>
-			<SubType>Designer</SubType>
-		</Content>
-		<Content Include="Web.Release.config">
-			<DependentUpon>Web.config</DependentUpon>
-		</Content>
-	</ItemGroup>
-	<ItemGroup>
-		<Compile Include="ajax\calendar.aspx.cs">
-			<DependentUpon>calendar.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\campaigns.aspx.cs">
-			<DependentUpon>campaigns.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\contacts.aspx.cs">
-			<DependentUpon>contacts.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\dealmanager.aspx.cs">
-			<DependentUpon>dealmanager.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\customformmanager.aspx.cs">
-			<DependentUpon>customformmanager.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\listingdocuments.aspx.cs">
-			<DependentUpon>listingdocuments.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\mobile.aspx.cs">
-			<DependentUpon>mobile.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\notifications.aspx.cs">
-			<DependentUpon>notifications.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\printorders.aspx.cs">
-			<DependentUpon>printorders.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\processPayment.aspx.cs">
-			<DependentUpon>processPayment.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\projects.aspx.cs">
-			<DependentUpon>projects.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\reports.aspx.cs">
-			<DependentUpon>reports.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\serviceproviders.aspx.cs">
-			<DependentUpon>serviceproviders.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\subscribe.aspx.cs">
-			<DependentUpon>subscribe.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\templates.aspx.cs">
-			<DependentUpon>templates.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\utility.aspx.cs">
-			<DependentUpon>utility.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\widget.aspx.cs">
-			<DependentUpon>widget.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="authenticate.aspx.cs">
-			<DependentUpon>authenticate.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="Base\BaseAjaxPage.cs">
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="Base\BasePage.cs">
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\misc.aspx.cs">
-			<DependentUpon>misc.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\stats.aspx.cs">
-			<DependentUpon>stats.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="Billing\ajax\billing.aspx.cs">
-			<DependentUpon>billing.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="Billing\billingmanager.aspx.cs">
-			<DependentUpon>billingmanager.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="Billing\InternalClasses\BillingController.cs" />
-		<Compile Include="InternalClasses\AEProject.cs" />
-		<Compile Include="InternalClasses\FormController.cs" />
-		<Compile Include="InternalClasses\JsonWebToken.cs" />
-		<Compile Include="InternalClasses\MarketingRequest.cs" />
-		<Compile Include="InternalClasses\ProjectTask.cs" />
-		<Compile Include="InternalClasses\ProjectTaskController.cs" />
-		<Compile Include="InternalClasses\SamlRequestHandler.cs" />
-		<Compile Include="InternalClasses\SmsTemplate.cs" />
-		<Compile Include="InternalClasses\TestimonialController.cs" />
-		<Compile Include="Impersonate.aspx.cs">
-			<DependentUpon>Impersonate.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="InternalClasses\AgentBlog.cs" />
-		<Compile Include="InternalClasses\AgentInfo.cs" />
-		<Compile Include="InternalClasses\AppUserInfo.cs" />
-		<Compile Include="InternalClasses\CalendarController.cs" />
-		<Compile Include="InternalClasses\CalendarEvent.cs" />
-		<Compile Include="InternalClasses\ChargeCreditCard.cs" />
-		<Compile Include="InternalClasses\Configuration.cs" />
-		<Compile Include="InternalClasses\ContactGroup.cs" />
-		<Compile Include="InternalClasses\CustomerInfo.cs" />
-		<Compile Include="InternalClasses\CustomWidgetContoller.cs" />
-		<Compile Include="InternalClasses\Deal.cs" />
-		<Compile Include="InternalClasses\DealController.cs" />
-		<Compile Include="InternalClasses\FileController.cs" />
-		<Compile Include="InternalClasses\FloorDuty.cs" />
-		<Compile Include="InternalClasses\GoogleSync.cs" />
-		<Compile Include="InternalClasses\GTSCustomerLaunchStatus.cs" />
-		<Compile Include="InternalClasses\ListingDocument.cs" />
-		<Compile Include="InternalClasses\ListingDocumentController.cs" />
-		<Compile Include="InternalClasses\ListingImpressionsReportData.cs" />
-		<Compile Include="InternalClasses\ListingNote.cs" />
-		<Compile Include="InternalClasses\MassEmail.cs" />
-		<Compile Include="InternalClasses\MessageCenterController.cs" />
-		<Compile Include="InternalClasses\MessageQueueItem.cs" />
-		<Compile Include="InternalClasses\MyPortfolioUser.cs" />
-		<Compile Include="InternalClasses\NotificationController.cs" />
-		<Compile Include="InternalClasses\PrintController.cs" />
-		<Compile Include="InternalClasses\PropertyWebsite.cs" />
-		<Compile Include="InternalClasses\ReportController.cs" />
-		<Compile Include="InternalClasses\ReportData.cs" />
-		<Compile Include="InternalClasses\SAML\CertificateUtility.cs" />
-		<Compile Include="InternalClasses\SAML\SAML20Assertion.cs" />
-		<Compile Include="InternalClasses\SAML\SAMLSchema.cs" />
-		<Compile Include="InternalClasses\ServiceProvider.cs" />
-		<Compile Include="InternalClasses\ServiceProviderController.cs" />
-		<Compile Include="InternalClasses\ServiceProviderReview.cs" />
-		<Compile Include="InternalClasses\SSOCredentials.cs" />
-		<Compile Include="InternalClasses\Team.cs" />
-		<Compile Include="InternalClasses\TeamController.cs" />
-		<Compile Include="InternalClasses\Theme.cs" />
-		<Compile Include="InternalClasses\UploadedProtectedFile.cs" />
-		<Compile Include="InternalClasses\UploadedFile.cs" />
-		<Compile Include="InternalClasses\ShowingsInstructions.cs" />
-		<Compile Include="InternalClasses\Template.cs" />
-		<Compile Include="InternalClasses\TemplateController.cs" />
-		<Compile Include="InternalClasses\WidgetConfig.cs" />
-		<Compile Include="InternalClasses\Activity.cs" />
-		<Compile Include="InternalClasses\Campaign.cs" />
-		<Compile Include="InternalClasses\CampaignController.cs" />
-		<Compile Include="InternalClasses\ContactController.cs" />
-		<Compile Include="InternalClasses\ContactListing.cs" />
-		<Compile Include="InternalClasses\ILoginUser.cs" />
-		<Compile Include="InternalClasses\LatestLeadMessage.cs" />
-		<Compile Include="Enums\Enums.cs" />
-		<Compile Include="ajax\user.aspx.cs">
-			<DependentUpon>user.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\auth.aspx.cs">
-			<DependentUpon>auth.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\email.aspx.cs">
-			<DependentUpon>email.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\leads.aspx.cs">
-			<DependentUpon>leads.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="ajax\listings.aspx.cs">
-			<DependentUpon>listings.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="InternalClasses\ActionParameters.cs" />
-		<Compile Include="InternalClasses\Agent.cs" />
-		<Compile Include="Base\BaseConfiguration.cs" />
-		<Compile Include="InternalClasses\Broker.cs" />
-		<Compile Include="InternalClasses\Contact.cs" />
-		<Compile Include="InternalClasses\Lead.cs" />
-		<Compile Include="Global.asax.cs">
-			<DependentUpon>Global.asax</DependentUpon>
-		</Compile>
-		<Compile Include="InternalClasses\LeadController.cs" />
-		<Compile Include="InternalClasses\Listing.cs" />
-		<Compile Include="InternalClasses\ListingController.cs" />
-		<Compile Include="InternalClasses\ListingSearch.cs" />
-		<Compile Include="InternalClasses\LoginUserBase.cs" />
-		<Compile Include="InternalClasses\ProcessActionResult.cs" />
-		<Compile Include="InternalClasses\SavedEntry.cs" />
-		<Compile Include="InternalClasses\Workflow.cs" />
-		<Compile Include="Properties\AssemblyInfo.cs" />
-		<Compile Include="RequestHandler.ashx.cs">
-			<DependentUpon>RequestHandler.ashx</DependentUpon>
-		</Compile>
-		<Compile Include="sso\auth.aspx.cs">
-			<DependentUpon>auth.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="sso\saml.aspx.cs">
-			<DependentUpon>saml.aspx</DependentUpon>
-			<SubType>ASPXCodeBehind</SubType>
-		</Compile>
-		<Compile Include="Utilities\AuthenticationManager.cs" />
-		<Compile Include="Utilities\LeadManagementHelper.cs" />
-	</ItemGroup>
-	<ItemGroup>
-		<Folder Include="Uploads\" />
-	</ItemGroup>
-	<ItemGroup>
-		<Content Include="RequestHandler.ashx" />
-		<Content Include="Web.Production.config">
-			<DependentUpon>Web.config</DependentUpon>
-		</Content>
-	</ItemGroup>
-	<ItemGroup>
-		<Content Include="App_Data\gabriels-cert.cer" />
-		<Content Include="App_Data\gabriels.cert.pfx" />
-		<None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
-		<None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
-		<None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
-		<None Include="Billing\fonts\Avenir\AvenirLT-Light.eot" />
-		<None Include="Billing\fonts\Avenir\AvenirLT-Light.ttf" />
-		<None Include="Billing\fonts\Avenir\AvenirLT-Light.woff" />
-		<None Include="Billing\fonts\Avenir\AvenirLT-Medium.eot" />
-		<None Include="Billing\fonts\Avenir\AvenirLT-Medium.ttf" />
-		<None Include="Billing\fonts\Avenir\AvenirLT-Medium.woff" />
-		<None Include="Billing\fonts\Avenir\AvenirLT-Roman.eot" />
-		<None Include="Billing\fonts\Avenir\AvenirLT-Roman.ttf" />
-		<None Include="Billing\fonts\Avenir\AvenirLT-Roman.woff" />
-		<None Include="Billing\fonts\icons\foundation-icons.eot" />
-		<None Include="Billing\fonts\icons\foundation-icons.ttf" />
-		<None Include="Billing\fonts\icons\foundation-icons.woff" />
-		<Content Include="Web.GTS_Release.config">
-			<DependentUpon>Web.config</DependentUpon>
-			<SubType>Designer</SubType>
-		</Content>
-		<Content Include="packages.config" />
-		<None Include="Properties\PublishProfiles\Local Export.pubxml" />
-	</ItemGroup>
-	<ItemGroup>
-		<Content Include="Includes\**\*.*" />
-	</ItemGroup>
-	<ItemGroup>
-		<ProjectReference Include="..\LeadCore\LeadCore.csproj">
-			<Project>{9a1b8d88-8745-4068-bd1d-bc2c486a6ed2}</Project>
-			<Name>LeadCore</Name>
-		</ProjectReference>
-	</ItemGroup>
-	<PropertyGroup>
-		<VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
-		<VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
-	</PropertyGroup>
-	<PropertyGroup>
-		<SignAssembly>false</SignAssembly>
-	</PropertyGroup>
-	<Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
-	<Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
-	<Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
-	<ProjectExtensions>
-		<VisualStudio>
-			<FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
-				<WebProjectProperties>
-					<UseIIS>False</UseIIS>
-					<AutoAssignPort>True</AutoAssignPort>
-					<DevelopmentServerPort>57267</DevelopmentServerPort>
-					<DevelopmentServerVPath>/</DevelopmentServerVPath>
-					<IISUrl>
-					</IISUrl>
-					<NTLMAuthentication>False</NTLMAuthentication>
-					<UseCustomServer>False</UseCustomServer>
-					<CustomServerUrl>
-					</CustomServerUrl>
-					<SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
-				</WebProjectProperties>
-			</FlavorProperties>
-		</VisualStudio>
-	</ProjectExtensions>
-	<!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>
+    </ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{557B98AD-A500-42C3-9832-3CCB0700DC97}</ProjectGuid>
+    <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>LeadManagement</RootNamespace>
+    <AssemblyName>LeadManagement</AssemblyName>
+    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
+    <UseIISExpress>false</UseIISExpress>
+    <FileUpgradeFlags>
+    </FileUpgradeFlags>
+    <OldToolsVersion>4.0</OldToolsVersion>
+    <UpgradeBackupLocation />
+    <TargetFrameworkProfile />
+    <IISExpressSSLPort />
+    <IISExpressAnonymousAuthentication />
+    <IISExpressWindowsAuthentication />
+    <IISExpressUseClassicPipelineMode />
+    <UseGlobalApplicationHostFile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Production|AnyCPU'">
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisIgnoreBuiltInRuleSets>false</CodeAnalysisIgnoreBuiltInRuleSets>
+    <CodeAnalysisIgnoreBuiltInRules>true</CodeAnalysisIgnoreBuiltInRules>
+    <CodeAnalysisFailOnMissingRules>true</CodeAnalysisFailOnMissingRules>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'GTS_Release|AnyCPU'">
+    <OutputPath>bin\</OutputPath>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="AuthorizeNet, Version=0.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\AuthorizeNet.1.9.3\lib\AuthorizeNet.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="CsvHelper, Version=2.0.0.0, Culture=neutral, PublicKeyToken=8c4959082be5c823, processorArchitecture=MSIL">
+      <HintPath>..\packages\CsvHelper.2.16.3.0\lib\net45\CsvHelper.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="JWT, Version=2.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\JWT.2.4.2\lib\net35\JWT.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="log4net, Version=2.0.8.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
+      <HintPath>..\packages\log4net.2.0.8\lib\net45-full\log4net.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Newtonsoft.Json, Version=10.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.10.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Nustache.Core, Version=1.16.0.4, Culture=neutral, PublicKeyToken=efd6f3d8f76ecd9f, processorArchitecture=MSIL">
+      <HintPath>..\packages\Nustache.1.16.0.4\lib\net20\Nustache.Core.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.IdentityModel" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.ServiceModel.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Web.Services" />
+    <Reference Include="System.EnterpriseServices" />
+    <Reference Include="System.Web.DynamicData" />
+    <Reference Include="System.Web.Entity" />
+    <Reference Include="System.Web.ApplicationServices" />
+    <Reference Include="System.Xml.Linq" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="ajax\calendar.aspx" />
+    <Content Include="ajax\campaigns.aspx" />
+    <Content Include="ajax\contacts.aspx" />
+    <Content Include="ajax\dealmanager.aspx" />
+    <Content Include="ajax\customformmanager.aspx" />
+    <Content Include="ajax\listingdocuments.aspx" />
+    <Content Include="ajax\misc.aspx" />
+    <Content Include="ajax\mobile.aspx" />
+    <Content Include="ajax\notifications.aspx" />
+    <Content Include="ajax\printorders.aspx" />
+    <Content Include="ajax\processPayment.aspx" />
+    <Content Include="ajax\projects.aspx" />
+    <Content Include="ajax\reports.aspx" />
+    <Content Include="ajax\serviceproviders.aspx" />
+    <Content Include="ajax\stats.aspx" />
+    <Content Include="ajax\subscribe.aspx" />
+    <Content Include="ajax\templates.aspx" />
+    <Content Include="ajax\utility.aspx" />
+    <Content Include="ajax\widget.aspx" />
+    <Content Include="authenticate.aspx" />
+    <Content Include="Billing\ajax\billing.aspx" />
+    <Content Include="Billing\billingmanager.aspx" />
+    <Content Include="Billing\css\custom.css" />
+    <Content Include="Billing\css\foundation-icons.css" />
+    <Content Include="Billing\css\foundation.css" />
+    <Content Include="Billing\css\foundation.min.css" />
+    <Content Include="Billing\css\images\ui-bg_diagonals-thick_18_b81900_40x40.png" />
+    <Content Include="Billing\css\images\ui-bg_diagonals-thick_20_666666_40x40.png" />
+    <Content Include="Billing\css\images\ui-bg_flat_10_000000_40x100.png" />
+    <Content Include="Billing\css\images\ui-bg_glass_100_f6f6f6_1x400.png" />
+    <Content Include="Billing\css\images\ui-bg_glass_100_fdf5ce_1x400.png" />
+    <Content Include="Billing\css\images\ui-bg_glass_65_ffffff_1x400.png" />
+    <Content Include="Billing\css\images\ui-bg_gloss-wave_35_f6a828_500x100.png" />
+    <Content Include="Billing\css\images\ui-bg_highlight-soft_100_eeeeee_1x100.png" />
+    <Content Include="Billing\css\images\ui-bg_highlight-soft_75_ffe45c_1x100.png" />
+    <Content Include="Billing\css\images\ui-icons_222222_256x240.png" />
+    <Content Include="Billing\css\images\ui-icons_228ef1_256x240.png" />
+    <Content Include="Billing\css\images\ui-icons_ef8c08_256x240.png" />
+    <Content Include="Billing\css\images\ui-icons_ffd27a_256x240.png" />
+    <Content Include="Billing\css\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="Billing\css\jquery-ui.css" />
+    <Content Include="Billing\css\jquery-ui.min.css" />
+    <Content Include="Billing\css\jqueryui-editable.css" />
+    <Content Include="Billing\css\normalize.css" />
+    <Content Include="Billing\fonts\Avenir\AvenirLT-Heavy.svg" />
+    <Content Include="Billing\fonts\Avenir\AvenirLT-Light.svg" />
+    <Content Include="Billing\fonts\Avenir\AvenirLT-Medium.svg" />
+    <Content Include="Billing\fonts\Avenir\AvenirLT-Roman.svg" />
+    <Content Include="Billing\fonts\icons\foundation-icons.svg" />
+    <Content Include="Billing\images\gts-logo.png" />
+    <Content Include="Billing\images\nav-divider.gif" />
+    <Content Include="Billing\images\subnav-bg.gif" />
+    <Content Include="Billing\invoice.html" />
+    <Content Include="Billing\js\foundation.min.js" />
+    <Content Include="Billing\js\foundation\foundation.abide.js" />
+    <Content Include="Billing\js\foundation\foundation.accordion.js" />
+    <Content Include="Billing\js\foundation\foundation.alert.js" />
+    <Content Include="Billing\js\foundation\foundation.clearing.js" />
+    <Content Include="Billing\js\foundation\foundation.dropdown.js" />
+    <Content Include="Billing\js\foundation\foundation.equalizer.js" />
+    <Content Include="Billing\js\foundation\foundation.interchange.js" />
+    <Content Include="Billing\js\foundation\foundation.joyride.js" />
+    <Content Include="Billing\js\foundation\foundation.js" />
+    <Content Include="Billing\js\foundation\foundation.magellan.js" />
+    <Content Include="Billing\js\foundation\foundation.offcanvas.js" />
+    <Content Include="Billing\js\foundation\foundation.orbit.js" />
+    <Content Include="Billing\js\foundation\foundation.reveal.js" />
+    <Content Include="Billing\js\foundation\foundation.slider.js" />
+    <Content Include="Billing\js\foundation\foundation.tab.js" />
+    <Content Include="Billing\js\foundation\foundation.tooltip.js" />
+    <Content Include="Billing\js\foundation\foundation.topbar.js" />
+    <Content Include="Billing\js\vendor\fastclick.js" />
+    <Content Include="Billing\js\vendor\jquery-ui.min.js" />
+    <Content Include="Billing\js\vendor\jquery.cookie.js" />
+    <Content Include="Billing\js\vendor\jquery.js" />
+    <Content Include="Billing\js\vendor\jqueryui-editable.min.js" />
+    <Content Include="Billing\js\vendor\modernizr.js" />
+    <Content Include="Billing\js\vendor\placeholder.js" />
+    <Content Include="Impersonate.aspx" />
+    <Content Include="Global.asax" />
+    <Content Include="ajax\user.aspx" />
+    <Content Include="ajax\auth.aspx" />
+    <Content Include="ajax\email.aspx" />
+    <Content Include="ajax\leads.aspx" />
+    <Content Include="ajax\listings.aspx" />
+    <Content Include="sso\auth.aspx" />
+    <Content Include="sso\saml.aspx" />
+    <Content Include="Web.config">
+      <SubType>Designer</SubType>
+    </Content>
+    <Content Include="Web.Debug.config">
+      <DependentUpon>Web.config</DependentUpon>
+      <SubType>Designer</SubType>
+    </Content>
+    <Content Include="Web.Release.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="ajax\calendar.aspx.cs">
+      <DependentUpon>calendar.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\campaigns.aspx.cs">
+      <DependentUpon>campaigns.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\contacts.aspx.cs">
+      <DependentUpon>contacts.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\dealmanager.aspx.cs">
+      <DependentUpon>dealmanager.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\customformmanager.aspx.cs">
+      <DependentUpon>customformmanager.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\listingdocuments.aspx.cs">
+      <DependentUpon>listingdocuments.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\mobile.aspx.cs">
+      <DependentUpon>mobile.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\notifications.aspx.cs">
+      <DependentUpon>notifications.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\printorders.aspx.cs">
+      <DependentUpon>printorders.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\processPayment.aspx.cs">
+      <DependentUpon>processPayment.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\projects.aspx.cs">
+      <DependentUpon>projects.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\reports.aspx.cs">
+      <DependentUpon>reports.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\serviceproviders.aspx.cs">
+      <DependentUpon>serviceproviders.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\subscribe.aspx.cs">
+      <DependentUpon>subscribe.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\templates.aspx.cs">
+      <DependentUpon>templates.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\utility.aspx.cs">
+      <DependentUpon>utility.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\widget.aspx.cs">
+      <DependentUpon>widget.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="authenticate.aspx.cs">
+      <DependentUpon>authenticate.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Base\BaseAjaxPage.cs">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Base\BasePage.cs">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\misc.aspx.cs">
+      <DependentUpon>misc.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\stats.aspx.cs">
+      <DependentUpon>stats.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Billing\ajax\billing.aspx.cs">
+      <DependentUpon>billing.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Billing\billingmanager.aspx.cs">
+      <DependentUpon>billingmanager.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Billing\InternalClasses\BillingController.cs" />
+    <Compile Include="InternalClasses\AEProject.cs" />
+    <Compile Include="InternalClasses\FormController.cs" />
+    <Compile Include="InternalClasses\JsonWebToken.cs" />
+    <Compile Include="InternalClasses\MarketingRequest.cs" />
+    <Compile Include="InternalClasses\ProjectTask.cs" />
+    <Compile Include="InternalClasses\ProjectTaskController.cs" />
+    <Compile Include="InternalClasses\SamlRequestHandler.cs" />
+    <Compile Include="InternalClasses\SmsTemplate.cs" />
+    <Compile Include="InternalClasses\TestimonialController.cs" />
+    <Compile Include="Impersonate.aspx.cs">
+      <DependentUpon>Impersonate.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="InternalClasses\AgentBlog.cs" />
+    <Compile Include="InternalClasses\AgentInfo.cs" />
+    <Compile Include="InternalClasses\AppUserInfo.cs" />
+    <Compile Include="InternalClasses\CalendarController.cs" />
+    <Compile Include="InternalClasses\CalendarEvent.cs" />
+    <Compile Include="InternalClasses\ChargeCreditCard.cs" />
+    <Compile Include="InternalClasses\Configuration.cs" />
+    <Compile Include="InternalClasses\ContactGroup.cs" />
+    <Compile Include="InternalClasses\CustomerInfo.cs" />
+    <Compile Include="InternalClasses\CustomWidgetContoller.cs" />
+    <Compile Include="InternalClasses\Deal.cs" />
+    <Compile Include="InternalClasses\DealController.cs" />
+    <Compile Include="InternalClasses\FileController.cs" />
+    <Compile Include="InternalClasses\FloorDuty.cs" />
+    <Compile Include="InternalClasses\GoogleSync.cs" />
+    <Compile Include="InternalClasses\GTSCustomerLaunchStatus.cs" />
+    <Compile Include="InternalClasses\ListingDocument.cs" />
+    <Compile Include="InternalClasses\ListingDocumentController.cs" />
+    <Compile Include="InternalClasses\ListingImpressionsReportData.cs" />
+    <Compile Include="InternalClasses\ListingNote.cs" />
+    <Compile Include="InternalClasses\MassEmail.cs" />
+    <Compile Include="InternalClasses\MessageCenterController.cs" />
+    <Compile Include="InternalClasses\MessageQueueItem.cs" />
+    <Compile Include="InternalClasses\MyPortfolioUser.cs" />
+    <Compile Include="InternalClasses\NotificationController.cs" />
+    <Compile Include="InternalClasses\PrintController.cs" />
+    <Compile Include="InternalClasses\PropertyWebsite.cs" />
+    <Compile Include="InternalClasses\ReportController.cs" />
+    <Compile Include="InternalClasses\ReportData.cs" />
+    <Compile Include="InternalClasses\SAML\CertificateUtility.cs" />
+    <Compile Include="InternalClasses\SAML\SAML20Assertion.cs" />
+    <Compile Include="InternalClasses\SAML\SAMLSchema.cs" />
+    <Compile Include="InternalClasses\ServiceProvider.cs" />
+    <Compile Include="InternalClasses\ServiceProviderController.cs" />
+    <Compile Include="InternalClasses\ServiceProviderReview.cs" />
+    <Compile Include="InternalClasses\SSOCredentials.cs" />
+    <Compile Include="InternalClasses\Team.cs" />
+    <Compile Include="InternalClasses\TeamController.cs" />
+    <Compile Include="InternalClasses\Theme.cs" />
+    <Compile Include="InternalClasses\UploadedProtectedFile.cs" />
+    <Compile Include="InternalClasses\UploadedFile.cs" />
+    <Compile Include="InternalClasses\ShowingsInstructions.cs" />
+    <Compile Include="InternalClasses\Template.cs" />
+    <Compile Include="InternalClasses\TemplateController.cs" />
+    <Compile Include="InternalClasses\WidgetConfig.cs" />
+    <Compile Include="InternalClasses\Activity.cs" />
+    <Compile Include="InternalClasses\Campaign.cs" />
+    <Compile Include="InternalClasses\CampaignController.cs" />
+    <Compile Include="InternalClasses\ContactController.cs" />
+    <Compile Include="InternalClasses\ContactListing.cs" />
+    <Compile Include="InternalClasses\ILoginUser.cs" />
+    <Compile Include="InternalClasses\LatestLeadMessage.cs" />
+    <Compile Include="Enums\Enums.cs" />
+    <Compile Include="ajax\user.aspx.cs">
+      <DependentUpon>user.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\auth.aspx.cs">
+      <DependentUpon>auth.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\email.aspx.cs">
+      <DependentUpon>email.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\leads.aspx.cs">
+      <DependentUpon>leads.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ajax\listings.aspx.cs">
+      <DependentUpon>listings.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="InternalClasses\ActionParameters.cs" />
+    <Compile Include="InternalClasses\Agent.cs" />
+    <Compile Include="Base\BaseConfiguration.cs" />
+    <Compile Include="InternalClasses\Broker.cs" />
+    <Compile Include="InternalClasses\Contact.cs" />
+    <Compile Include="InternalClasses\Lead.cs" />
+    <Compile Include="Global.asax.cs">
+      <DependentUpon>Global.asax</DependentUpon>
+    </Compile>
+    <Compile Include="InternalClasses\LeadController.cs" />
+    <Compile Include="InternalClasses\Listing.cs" />
+    <Compile Include="InternalClasses\ListingController.cs" />
+    <Compile Include="InternalClasses\ListingSearch.cs" />
+    <Compile Include="InternalClasses\LoginUserBase.cs" />
+    <Compile Include="InternalClasses\ProcessActionResult.cs" />
+    <Compile Include="InternalClasses\SavedEntry.cs" />
+    <Compile Include="InternalClasses\Workflow.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="RequestHandler.ashx.cs">
+      <DependentUpon>RequestHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="sso\auth.aspx.cs">
+      <DependentUpon>auth.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="sso\saml.aspx.cs">
+      <DependentUpon>saml.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Utilities\AuthenticationManager.cs" />
+    <Compile Include="Utilities\LeadManagementHelper.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Uploads\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="RequestHandler.ashx" />
+    <Content Include="Web.Production.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="App_Data\gabriels-cert.cer" />
+    <Content Include="App_Data\gabriels.cert.pfx" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Light.eot" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Light.ttf" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Light.woff" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Medium.eot" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Medium.ttf" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Medium.woff" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Roman.eot" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Roman.ttf" />
+    <None Include="Billing\fonts\Avenir\AvenirLT-Roman.woff" />
+    <None Include="Billing\fonts\icons\foundation-icons.eot" />
+    <None Include="Billing\fonts\icons\foundation-icons.ttf" />
+    <None Include="Billing\fonts\icons\foundation-icons.woff" />
+    <Content Include="Web.GTS_Release.config">
+      <DependentUpon>Web.config</DependentUpon>
+      <SubType>Designer</SubType>
+    </Content>
+    <Content Include="packages.config" />
+    <None Include="Properties\PublishProfiles\Local Export.pubxml" />
+    <None Include="Properties\PublishProfiles\Local File System.pubxml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Includes\**\*.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LeadCore\LeadCore.csproj">
+      <Project>{9a1b8d88-8745-4068-bd1d-bc2c486a6ed2}</Project>
+      <Name>LeadCore</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
+    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+  </PropertyGroup>
+  <PropertyGroup>
+    <SignAssembly>false</SignAssembly>
+  </PropertyGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+  <ProjectExtensions>
+    <VisualStudio>
+      <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
+        <WebProjectProperties>
+          <UseIIS>False</UseIIS>
+          <AutoAssignPort>True</AutoAssignPort>
+          <DevelopmentServerPort>57267</DevelopmentServerPort>
+          <DevelopmentServerVPath>/</DevelopmentServerVPath>
+          <IISUrl>
+          </IISUrl>
+          <NTLMAuthentication>False</NTLMAuthentication>
+          <UseCustomServer>False</UseCustomServer>
+          <CustomServerUrl>
+          </CustomServerUrl>
+          <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
+        </WebProjectProperties>
+      </FlavorProperties>
+    </VisualStudio>
+  </ProjectExtensions>
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">
   </Target>

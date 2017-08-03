@@ -313,198 +313,73 @@
                  </td>    
                 </tr>
 
-              <tr>
-                <td style="padding-bottom:20px">
-                  <table width="100%" cellspacing="0" cellpadding="0">
-                    <tr>
-                      <td valign="top">
-                        <table width="100%" cellspacing="0" cellpadding="0">
-                          <tr>
-                            <td valign="top">
-                              <table width="100%" cellpadding="0" cellspacing="0">
-                                <tr>
-                                 <td valign="top">
-                                  <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                    <tr class="js-drop-item" draggable="true">
-                                      <td width="33.3%" style="padding-right:2px">
-                                       <div class="js-editable-section editable-section" type="image-text">
-                                         <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                            <tr>
-                                             <td valign="top">
-                                                <table width="100%" cellpadding="0" cellspacing="0" border="0">
-                                                  <tr class="js-image-section">
-                                                    <td valign="top" style="padding:20px 0px">
-                                                      <a href="http://www.ttrsir.com/eng/sales/detail/279-l-905-qkchdk/georgetown-georgetown-washington-dc-20007?utm_source=&utm_medium=&utm_campaign=" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/2280.jpg" width="198"></a>
-                                                    </td>
-                                                  </tr>
-                                                </table>
-                                              </td> 
-                                            </tr>     
-                                            <tr class="js-text-section">
-                                             <td valign="top">
-                                               <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                                <tr>
-                                                  <td valign="top" style="line-height: 20px;">
-                                                    <span style="font-size: 14px;font-family: Georgia,Times,Times New Roman,serif;color: #002349;font-weight:bold;">3425 Prospect St NW Washington, District of Columbia</span>
-                                                  </td>
-                                                </tr>
-                                                <tr>
-                                                  <td valign="top" style="line-height: 20px;">      
-                                                    <span style="font-size: 14px;font-family: Georgia,Times,Times New Roman,serif;color: #002349;font-weight:bold;">$6,900,000</span>
-                                                  </td>
-                                                </tr>
-                                               </table> 
-                                             </td>    
-                                            </tr>
-                                           </table>
-                                         </div>
+           <tr class="js-drop-item" draggable="true">
+            <td style="padding: 0 25px;">
+                <div class="js-editable-section editable-section active" type="listing">
+                    <table width="550" border="0" cellpadding="0" cellspacing="0" align="center">
+                        <tbody><tr>
+                            <td valign="top" class="js-listing js-listing-size" number="1" width="183" style="padding:10px 5px;">
+                                <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                    <tbody><tr class="js-image-section">
+                                        <td align="center">
+                                            <a href=""><img alt="" border="0" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&amp;W=173&amp;H=115&amp;Option=P&amp;BestFit=true&amp;ImageUrl=https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" style="max-width:173px;max-height:115px;"> </a>
                                         </td>
-                                      </tr>
-                                    </table>
-                                  </td>
-                                </tr>  
-                                <tr>
-                                 <td valign="top">
-                                  <div class="js-editable-section editable-section" type="image"> 
-                                    <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                     <tr class="js-image-section">
-                                        <td valign="top" style="padding:15px 0px">
-                                          <a href="http://www.ttrsir.com/eng/sales/detail/279-l-905-qkchdk/georgetown-georgetown-washington-dc-20007?utm_source=&utm_medium=&utm_campaign=" target="_blank"><img src="http://s3-us-west-2.amazonaws.com/rezora-newsletters/2157/images/button_5.jpg" width="118">
+                                    </tr>
+                                    <tr class="js-text-section">
+                                        <td style="text-align:center; color: #555555; font-family: Helvetica, Arial, sans-serif; font-size: 11px; padding-top: 5px; line-height: 15px;">
+                                            <div>2207 East Drive New City, NJ</div>
+                                            <div>US $695,000</div>
+                                            <div><a href="" style="color:#002C61; text-decoration: none;">Details &gt;&gt;</a></div>
                                         </td>
-                                      </tr>
-                                    </table>
-                                  </div>  
-                                 </td>     
-                                </tr>
-                              </table>
+                                    </tr>
+                                </tbody></table>
                             </td>
-
-                            <td valign="top">
-                              <table width="100%" cellpadding="0" cellspacing="0">
-                                <tr>
-                                 <td valign="top">
-                                  <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                    <tr class="js-drop-item" draggable="true">
-                                      <td width="33.3%" style="padding:0px 1px">
-                                       <div class="js-editable-section editable-section" type="image-text">
-                                         <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                            <tr>
-                                             <td valign="top">
-                                                <table width="100%" cellpadding="0" cellspacing="0" border="0">
-                                                  <tr class="js-image-section">
-                                                    <td valign="top" style="padding:20px 0px">
-                                                      <a href="http://www.ttrsir.com/eng/sales/detail/279-l-905-9ljyyn/sublime-private-retreat-mclean-va-22102?utm_source=&utm_medium=&utm_campaign=" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/2281.jpg" width="198"></a>
-                                                    </td>
-                                                  </tr>
-                                                </table>
-                                              </td> 
-                                            </tr>     
-                                            <tr class="js-text-section">
-                                             <td valign="top">
-                                               <table cellpadding="0" cellspacing="0" border="0" width="75%">
-                                                <tr>
-                                                  <td valign="top" style="line-height: 20px;">
-                                                    <span style="font-size: 14px;font-family: Georgia,Times,Times New Roman,serif;color: #002349;font-weight:bold;">604 Boyle Ln Mclean, VA</span>
-                                                  </td>
-                                                </tr>
-                                                <tr>
-                                                  <td valign="top" style="line-height: 20px;">      
-                                                    <span style="font-size: 14px;font-family: Georgia,Times,Times New Roman,serif;color: #002349;font-weight:bold;">$6,975,000</span>
-                                                  </td>
-                                                </tr>
-                                               </table> 
-                                             </td>    
-                                            </tr>
-                                           </table>
-                                         </div>
+                            <td valign="top" class="js-listing js-listing-size" number="2" width="183" style="padding:10px 5px;">
+                                <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                    <tbody><tr class="js-image-section">
+                                        <td align="center">
+                                            <a href=""><img alt="" border="0" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&amp;W=173&amp;H=115&amp;Option=P&amp;BestFit=true&amp;ImageUrl=https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" style="max-width:173px;max-height:115px;"> </a>
                                         </td>
-                                      </tr>
-                                    </table>
-                                  </td>
-                                </tr>  
-
-                                <tr>
-                                 <td valign="top">
-                                  <div class="js-editable-section editable-section" type="image"> 
-                                    <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                     <tr class="js-image-section">
-                                        <td valign="top" style="padding:15px 0px">
-                                          <a href="http://www.ttrsir.com/eng/sales/detail/279-l-905-9ljyyn/sublime-private-retreat-mclean-va-22102?utm_source=&utm_medium=&utm_campaign=" target="_blank"><img src="http://s3-us-west-2.amazonaws.com/rezora-newsletters/2157/images/button_5.jpg" width="118"></a>
+                                    </tr>
+                                    <tr class="js-text-section">
+                                        <td style="text-align:center; color: #555555; font-family: Helvetica, Arial, sans-serif; font-size: 11px; padding-top: 5px; line-height: 15px;">
+                                            <div>2207 East Drive New City, NJ</div>
+                                            <div>US $695,000</div>
+                                            <div><a href="" style="color:#002C61; text-decoration: none;">Details &gt;&gt;</a></div>
                                         </td>
-                                      </tr>
-                                    </table>
-                                  </div>  
-                                 </td>     
-                                </tr>
-                              </table>
+                                    </tr>
+                                </tbody></table>
                             </td>
-                                          
-                             <td valign="top">
-                              <table width="100%" cellpadding="0" cellspacing="0">
-                                <tr>
-                                 <td valign="top">
-                                  <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                    <tr class="js-drop-item" draggable="true">
-                                      <td width="33.3%" style="padding-left:2px">
-                                       <div class="js-editable-section editable-section" type="image-text">
-                                         <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                            <tr>
-                                             <td valign="top">
-                                                <table width="100%" cellpadding="0" cellspacing="0" border="0">
-                                                  <tr class="js-image-section">
-                                                    <td valign="top" style="padding:20px 0px">
-                                                      <a href="http://www.ttrsir.com/eng/sales/detail/279-l-905-fr5g82/exquisite-hunt-country-estate-the-plains-va-20198?utm_source=&utm_medium=&utm_campaign=" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/2282.jpg" width="198"></a>
-                                                    </td>
-                                                  </tr>
-                                                </table>
-                                              </td> 
-                                            </tr>     
-                                            <tr class="js-text-section">
-                                             <td valign="top">
-                                               <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                                <tr>
-                                                  <td valign="top" style="line-height: 20px;">
-                                                    <span style="font-size: 14px;font-family: Georgia,Times,Times New Roman,serif;color: #002349;font-weight:bold;">2547 Halfway Rd The Plains, VA</span>
-                                                  </td>
-                                                </tr>
-                                                <tr>
-                                                  <td valign="top" style="line-height: 20px;">      
-                                                    <span style="font-size: 14px;font-family: Georgia,Times,Times New Roman,serif;color: #002349;font-weight:bold;">$9,749,000</span>
-                                                  </td>
-                                                </tr>
-                                               </table> 
-                                             </td>    
-                                            </tr>
-                                           </table>
-                                         </div>
+                            <td valign="top" class="js-listing js-listing-size" number="3" width="183" style="padding:10px 5px;">
+                                <table width="100%" cellspacing="0" cellpadding="0" border="0">
+                                    <tbody><tr class="js-image-section">
+                                        <td align="center">
+                                            <a href=""><img alt="" border="0" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&amp;W=173&amp;H=115&amp;Option=P&amp;BestFit=true&amp;ImageUrl=https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg" style="max-width:173px;max-height:115px;"> </a>
                                         </td>
-                                      </tr>
-                                    </table>
-                                  </td>
-                                </tr>  
-
-                                <tr>
-                                 <td valign="top">
-                                  <div class="js-editable-section editable-section" type="image"> 
-                                    <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                     <tr class="js-image-section">
-                                        <td valign="top" style="padding:15px 0px">
-                                          <a href="http://www.ttrsir.com/eng/sales/detail/279-l-905-fr5g82/exquisite-hunt-country-estate-the-plains-va-20198?utm_source=&utm_medium=&utm_campaign=" target="_blank"><img src="http://s3-us-west-2.amazonaws.com/rezora-newsletters/2157/images/button_5.jpg" width="118"></a>
+                                    </tr>
+                                    <tr class="js-text-section">
+                                        <td style="text-align:center; color: #555555; font-family: Helvetica, Arial, sans-serif; font-size: 11px; padding-top: 5px; line-height: 15px;">
+                                            <div>2207 East Drive New City, NJ</div>
+                                            <div>US $695,000</div>
+                                            <div><a href="" style="color:#002C61; text-decoration: none;">Details &gt;&gt;</a></div>
                                         </td>
-                                      </tr>
-                                    </table>
-                                  </div>  
-                                 </td>     
-                                </tr>
-                              </table>
-                            </td>      
-                          </tr>
-                        </table>
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-            </tr> 
+                                    </tr>
+                                </tbody></table>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                
+        <div class="edit-container js-edit-container">
+            <div class="icon-wrap">
+                <a class="drag icon js-drag-section" title="Drag section"></a>
+                <a class="duplicate icon js-clone-section" title="Duplicate section"></a>
+                <a class="edit icon js-edit-section" title="Edit section" add="true"></a>
+                <a class="delete icon js-delete-section" title="Delete section"></a>
+            </div>
+        </div>
+    </div>
+            </td>
+        </tr>
 
             <tr>
               <td style="padding:15px 0px">

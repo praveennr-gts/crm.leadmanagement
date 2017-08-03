@@ -130,23 +130,16 @@
                             <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%"> 
                               <tr>
                                 {{#agent}}
-                                  <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="bottom" style="padding-left:10px;">
+                                  <td width="{{width}}" align="right" valign="bottom" style="padding-left:10px; padding-bottom: 5px;">
                                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                       <tr>
                                         <td align="right" valign="bottom" width="auto" style=" font-size: 7pt;">
-                                          {{#showingAgent}}
-                                          <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
-                                          {{/showingAgent}}
-                                          <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 16pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
-                                          <div style="word-break: break-word; color:#002B5E; font-size: 12pt; line-height: 14pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
-                                          <div style="word-break: break-word; color:#002B5E; font-size: 9pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
-                                          <div style="word-break: break-word; color:#002B5E; font-size: 7.5pt; line-height: 9pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                                          <div style="word-break: break-word; color:#002B5E; font-size: 16pt; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; text-transform: uppercase;">{{{name}}}</div>
+                                          <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{phone}}}</div>
+                                          <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{email}}}</div>
+                                          <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">atlantafinehomes.com | sir.com</div>
+                                          <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 18pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding-top: 10px;">{{{address}}}</div>
                                         </td>
-                                        {{#image}}
-                                            <td align="right" class="photo" valign="bottom" width="135" style="padding-left:15px">
-                                              <img src="{{image}}" width="120" height="135">
-                                            </td>
-                                        {{/image}}
                                       </tr>
                                     </table>
                                   </td>
@@ -160,7 +153,7 @@
                   </tr>
                 </table>
               </td>
-              </tr>
+            </tr>
           </table>
       </td>
   </tr>
@@ -348,23 +341,16 @@
             <table border="0" cellpadding="0" cellspacing="0" width="100%" height="100%">  
               <tr>
                 {{#agent}}
-                  <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="bottom" style="padding-left:10px;">
+                  <td width="{{width}}" align="right" valign="bottom" style="padding-left:10px; padding-bottom: 5px;">
                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                       <tr>
                         <td align="right" valign="bottom" width="auto" style="font-size: 7pt;">
-                            {{#showingAgent}}
-                            <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
-                            {{/showingAgent}}
-                            <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 16pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
-                            <div style="word-break: break-word; color:#002B5E; font-size: 12pt; line-height: 14pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
-                            <div style="word-break: break-word; color:#002B5E; font-size: 9pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
-                            <div style="word-break: break-word; color:#002B5E; font-size: 7.5pt; line-height: 9pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 16pt; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; text-transform: uppercase;">{{{name}}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{phone}}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{email}}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">atlantafinehomes.com | sir.com</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 18pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding-top: 10px;">{{{address}}}</div>
                           </td>
-                        {{#image}}
-                            <td align="right" class="photo" valign="bottom" width="135" style="padding-left:15px">
-                              <img src="{{image}}" width="120">
-                            </td>
-                        {{/image}}
                       </tr>
                     </table>
                   </td>
@@ -388,7 +374,7 @@
               <tr>
                 {{#left}}
                   {{#agent}}
-                    <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="left" valign="bottom" style="padding-right:10px;">
+                    <td width="{{width}}" align="left" valign="bottom" style="padding-right:10px;">
                       <table border="0" cellpadding="0" cellspacing="0" width="100%">
                         <tr>
                           {{#image}}
@@ -397,13 +383,11 @@
                               </td>
                           {{/image}}
                           <td align="left" valign="bottom" width="auto" style="font-size: 7pt;">
-                            {{#showingAgent}}
-                            <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
-                            {{/showingAgent}}
-                            <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 16pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
-                            <div style="word-break: break-word; color:#002B5E; font-size: 12pt; line-height: 14pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
-                            <div style="word-break: break-word; color:#002B5E; font-size: 9pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
-                            <div style="word-break: break-word; color:#002B5E; font-size: 7.5pt; line-height: 9pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 16pt; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; text-transform: uppercase;">{{{name}}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{phone}}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{email}}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 16pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">atlantafinehomes.com | sir.com</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; padding-top: 10px;">{{{address}}}</div>
                           </td>
                        </tr>
                       </table>
@@ -412,17 +396,15 @@
                 {{/left}}
                 {{#right}}
                   {{#agent}}
-                    <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" width="{{width}}" align="right" valign="bottom" style="padding-left:10px;">
+                    <td width="{{width}}" align="right" valign="bottom" style="padding-left:10px;">
                       <table border="0" cellpadding="0" cellspacing="0" width="100%">
                         <tr>
                           <td align="right" valign="bottom" width="auto" style="font-size: 7pt;">
-                            {{#showingAgent}}
-                            <div style="word-break: break-word; color:#000000; font-size: 16pt; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">Showing Agent:</div>
-                            {{/showingAgent}}
-                            <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 16pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
-                            <div style="word-break: break-word; color:#002B5E; font-size: 12pt; line-height: 14pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
-                            <div style="word-break: break-word; color:#002B5E; font-size: 9pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
-                            <div style="word-break: break-word; color:#002B5E; font-size: 7.5pt; line-height: 9pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 16pt; line-height: 20pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;; text-transform: uppercase;">{{{name}}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{phone}}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{email}}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 15pt; line-height: 18pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{{address}}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 16pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">atlantafinehomes.com | sir.com</div>
                           </td>
                           {{#image}}
                               <td align="right" valign="bottom" class="photo" style="padding-left:15px">
@@ -453,15 +435,8 @@
               <tr>
                 {{#sections}}
                   {{#agent}}
-                    <td class="js-edit-agent brochure__editagentwrap" agent-id="{{id}}" showing-agent="{{showingAgent}}" style="padding-right:10px;" width="{{width}}" valign="bottom">
+                    <td style="padding-right:10px;" width="{{width}}" valign="bottom">
                       <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                          {{#image}}
-                          <tr>
-                            <td align="left" class="photo" valign="bottom" style="padding-right:10px">
-                              <img src="{{image}}" width="95" height="115">
-                            </td>
-                          </tr>
-                          {{/image}}
                           <tr>
                             <td align="left" valign="bottom" width="auto" style="font-size: 7pt;">
                             {{#showingAgent}}
@@ -470,7 +445,7 @@
                             <div style="word-break: break-word; color:#002B5E; font-size: 13pt; line-height: 16pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{name}}</div>
                             <div style="word-break: break-word; color:#002B5E; font-size: 12pt; line-height: 14pt; font-family: BentonSans-Medium, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{phone}}</div>
                             <div style="word-break: break-word; color:#002B5E; font-size: 9pt; line-height: 11pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{title}}</div>
-                            <div style="word-break: break-word; color:#002B5E; font-size: 7.5pt; line-height: 9pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
+                            <div style="word-break: break-word; color:#002B5E; font-size: 12pt; line-height: 14pt; font-family: BentonSans-Book, &#39;Segoe UI&#39;,&#39;sans-serif&#39;;">{{email}}</div>
                           </td>
                           </tr>
                        </tr>
@@ -523,7 +498,7 @@
 </script>
 
 <script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
-  <tr class="js-header js-theme-modifier" modifier-type="background" style="background-color:#002B5E">
+  <tr class="js-header js-theme-modifier" modifier-type="background" style="background-color:#002B5E; ">
     <td valign="middle" style="padding: 0 54px;" height="141">
       <table width="100%" border="0" cellpadding="0" cellspacing="0">
         <tr>
@@ -655,30 +630,5 @@
     </td>
     {{/image}}
   </tr>
-</script>
-
-<script type="text/mustache-template" id="agent-window" class="js-template-remove">
-  <div class="js-editing-overlay editing-overlay">
-    <div class="edit-box" style="left:calc(50% - {{leftDistance}}px); width: {{windowWidth}}px;">
-      <div class="header">Edit agent</div>
-      <div>
-        <div class="editbox__header">"Showing Agent" text:</div>
-        <div class="editbox__radio">
-          <input type="radio" name="icheck" class="icheck js-hide-showingagent"/>
-          <label>Hide</label>
-          <input type="radio" name="icheck" class="icheck js-show-showingagent"/>
-          <label>Show</label>
-        </div>
-        <div class="editbox__header">Change Agent</div>
-        <div class="editbox__select js-agents-list">
-          <input type="hidden"/>
-        </div>
-      </div>
-      <div class="wrap-btn">
-        <button type="button" class="js-cancel-editing btn btn-default">Cancel</button>
-        <button type="button" class="js-done-editing btn btn-blue">Save</button>
-      </div>
-    </div>
-  </div>
 </script>
 <%={{ }}=%>

@@ -250,30 +250,37 @@
 </script>
 <script type="text/mustache-template" id="textpagethreelayout1" class="js-template-remove">
   
-  <tr height="242">
+  <tr height="242" class="js-image">
     <td valign="middle" style="padding: 0 54px;">
       <table width="100%" border="0" cellpadding="0" cellspacing="0">
           <tr>
             <td width="40%" valign="middle" style="color: #FFFFFF; font-family:sans-serif;">
               <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                <tr class="js-images">
+                <tr>
                   <td align="center">      
                       <div>
-                        <img src="https://xcelerate-us.s3.amazonaws.com/assets/Atlanta/elegant.png" height="200">
+                        <img src={{image}} height="130" width="300">
                       </div>
                   </td>
                 </tr>
               </table>
             </td>
             <td width="60%" valign="middle" style="color: #FFFFFF; font-family:sans-serif;">
-              <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                {{#text2}}<tr>
-                  <td>      
-                      <div class="js-text-container text-container" style="width:900px;font-family:BentonSans-Book;font-size:15px;height:180px;color:#5C666F;text-align:justify;text-overflow: ellipsis;">
-                      <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:900px;height:180px;font-family:BentonSans-Book;font-size:15px;color:#5C666F;text-align:justify;text-overflow: ellipsis;line-height:21px">{{{text}}}</div>
-                      </div>
-                  </td>
-                </tr>{{/text2}}
+              <table width="100%" border="0" cellpadding="0" cellspacing="0">                
+                <tr>
+                    <td align="center">      
+                        <div>
+                          <img src="https://xcelerate-us.s3.amazonaws.com/assets/Atlanta/border.png" height="200">
+                        </div>
+                    </td>
+                    {{#text2}}
+                    <td style="padding-left:20px">      
+                        <div class="js-text-container text-container" style="width:900px;font-family:BentonSans-Book;font-size:15px;height:180px;color:#5C666F;text-align:justify;text-overflow: ellipsis;">
+                        <div class="js-text-filtered" edit-align="left" data-id="{{id}}" type="{{type}}" style="width:900px;height:180px;font-family:BentonSans-Book;font-size:15px;color:#5C666F;text-align:justify;text-overflow: ellipsis;line-height:21px">{{{text}}}</div>
+                        </div>
+                    </td>
+                    {{/text2}}
+                </tr>
               </table>
             </td>
           </tr>

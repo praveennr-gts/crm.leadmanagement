@@ -1,4 +1,4 @@
-﻿{{=<% %>=}}
+﻿﻿{{=<% %>=}}
 <script type="text/mustache-template" id="html-base" class="js-template-remove">
   <table class="main-table js-main-table" style="background-color:#FFF" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF">
     <tr>
@@ -75,9 +75,9 @@
 <script type="text/mustache-template" id="headerlayout1" class="js-template-remove">
   <tr class="js-header"> 
    {{#text12}}                                                
-   <td style="font-size: 68px; text-align: center; color: #FFF; font-family:MercuryDisplayRoman; line-height:70px; text-transform: uppercase;">
+   <td style="font-size: 68px; text-align: center; color: #FFF; font-family:MercuryDisplayRoman; text-transform: uppercase;">
      <div class="js-text-container text-container">
-     <div align="center" class="js-text-filtered" data-id="{{id}}">
+     <div align="center" class="js-text-filtered" data-id="{{id}}" style="word-break:break-all;">
       {{{text}}}
      </div>
      </div>

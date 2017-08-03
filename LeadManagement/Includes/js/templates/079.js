@@ -243,7 +243,7 @@ var template = {
         'email': agent.AgentEmail,
         'AgentAddressHTML': agent.AgentAddressHTML, 
         'url': agent.AgentUrl, 
-        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || image == false) ? false : me.generateImage(50, 52, agent.AgentPhoto, true, false),
+        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || image == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, false),
         'width': containerWidth,
         'imageHeight': imageHeight,
         'imageWidth': imageWidth

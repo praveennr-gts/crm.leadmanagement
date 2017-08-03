@@ -1,5 +1,5 @@
-﻿define(["mustache", "uimanager", "addonmanager", "api", "modals/drip-recipient", "backbone", "ckeditor-jquery"],
-    function (Mustache, UIManager, AddonManager, api, dripRecipient) {
+﻿define(["mustache", "uimanager", "addonmanager", "api", "modals/drip-recipient", "modals/generate-template-workflow", "backbone", "ckeditor-jquery"],
+    function (Mustache, UIManager, AddonManager, api, dripRecipient, generateTemplate) {
         return Backbone.View.extend({
             el: "#mainContentView",
 
@@ -9,6 +9,7 @@
                     api.setViewCache("addon", addon);
                     api.setViewCache("idWorkflow", options["id"]);
                     me.render(options);
+                    api.setViewCache("IdWebsite", options.UserDetail.IdWebsite);
                 });
             },
 
@@ -16,53 +17,22 @@
                 this.renderBrowser(options);
                 return this;
             },
-            editWorkflow: function () {
-                var getWorkflowById = $.proxy(this.getWorkflowById, this);
-                var workflow = api.getViewCache("workflow");
-                var name = workflow.Name;
-                var description = workflow.Description;
-                var modal = UIManager.loadModal('modal-create-workflow',
-                    { title: "Update Workflow", caption: "Update Workflow", "edit": true },
-                    {Name:name, Description:description, FixedDate:workflow.FixedDate? 'Y':'N'},
-                    function (formData, modalComplete) {
-                        var params = $.extend({}, formData, { IdDripMarketingWorkflow: api.getViewCache("idWorkflow") });
-                        api.updateDripMarketingWorkflow(params, function (response) {
-                            if (response.Status) {
-                                getWorkflowById();
-                            }
-                            modalComplete(response);
-                        });
-                    }, true);
 
-                modal.modal("show");
-              
-            },
-            getWorkflowById: function (callback) {
-                api.getWorkflowById({ id: api.getViewCache("idWorkflow") }, function (response) {
-                    if (response.Status) {
-                        var workflow = response.Data.workflow;
-                        $("#workflowDetails").html(Mustache.render($('#tpl_workflowDetails').html(), workflow));
-                        api.setViewCache("workflow", workflow);
-                        if (callback)
-                            callback(workflow);
-                    }
-                });
-            },
             renderBrowser: function (options) {
-
                 var data = $.extend({}, options);
                 this.$el.html(UIManager.getTemplate({ template: "workflowdetail", data: data }));
                 UIManager.formatView(this);
+                //var modal = UIManager.loadModal('modal-template-workflow');
                 //hide add recipient button only if there are tasks
                 $("#btnAddRecipient").parent().hide();
                 //hide buttons enable only if allow update
-                $("#btnAddTask").parent().hide();
+                $(".js-add-task").parent().hide();
                 $("#btnEditWorkflow").parent().hide();
                 var callback = function (workflow) {
                     var isBirthdayWorkflow = workflow["Name"].toUpperCase().indexOf("BIRTHDAY") > -1;
                     var allowUpdate = workflow["AllowUpdate"];
                     if (allowUpdate) {
-                        $("#btnAddTask").parent().show();
+                        $(".js-add-task").parent().show();
                         $("#btnEditWorkflow").parent().show();
                     }
                     var oTableTasks = this.$("#workflowTasks table").DataTable({
@@ -98,8 +68,8 @@
                             { "className": "center", "targets": [3] }
                         ],
                         "rowCallback": function (nRow, aData) {
-                            var link = $('td:eq(3)', nRow).length == 1 ? "<a href='javascript:void(0);' data-idtask='" + aData.IdDripMarketingWorkflowTask + "' class='editworkflowtask'>" + aData.CalendarEvent_Title + "</a>" : aData.CalendarEvent_Title;
-                            var actionhtml = "<button class='tip btn btn-green editworkflowtask' title='Edit' data-idtask='" + aData.IdDripMarketingWorkflowTask + "'><i class='icon-edit'></i></button>&nbsp;" +
+                            var link = $('td:eq(3)', nRow).length == 1 ? "<a href='javascript:void(0);' data-idtask='" + aData.IdDripMarketingWorkflowTask + "' class='js-edit-workflowtask'>" + aData.CalendarEvent_Title + "</a>" : aData.CalendarEvent_Title;
+                            var actionhtml = "<button class='tip btn btn-green js-edit-workflowtask' title='Edit' data-idtask='" + aData.IdDripMarketingWorkflowTask + "'><i class='icon-edit'></i></button>&nbsp;" +
                                              "<button class='tip btn btn-red removeworkflowtask' title='Remove' data-idtask='" + aData.IdDripMarketingWorkflowTask + "' data-idworkflow='" + aData.IdDripMarketingWorkflow + "'><i class='icon-trash'></i></button>";
 
                             if (!allowUpdate) {
@@ -176,21 +146,53 @@
                         oTableRecipients.column(0).search(this.value).draw();
                     });
                 };
-
                 this.getWorkflowById(callback);
             },
 
             events: {
                 "click .removeworkflowtask": "removeTask",
                 "click .previewworkflowtask": "previewWorkflowTask",
-                "click #btnAddTask": "addTask",
+                "click .js-add-task": "addTask",
+                "click .js-edit-workflowtask": "editTask",
                 "click #btnAddRecipient": "addRecipient",
-                "click .editworkflowtask": "editTask",
                 "click .delete": "inactivateDripMarketingCampaign",
-                
                 "click #btnEditWorkflow":"editWorkflow"
             },
-           
+
+            editWorkflow: function () {
+                var getWorkflowById = $.proxy(this.getWorkflowById, this);
+                var workflow = api.getViewCache("workflow");
+                var name = workflow.Name;
+                var description = workflow.Description;
+                var modal = UIManager.loadModal('modal-create-workflow',
+                    { title: "Update Workflow", caption: "Update Workflow", "edit": true },
+                    {Name:name, Description:description, FixedDate:workflow.FixedDate? 'Y':'N'},
+                    function (formData, modalComplete) {
+                        var params = $.extend({}, formData, { IdDripMarketingWorkflow: api.getViewCache("idWorkflow") });
+                        api.updateDripMarketingWorkflow(params, function (response) {
+                            if (response.Status) {
+                                getWorkflowById();
+                            }
+                            modalComplete(response);
+                        });
+                    }, true);
+
+                modal.modal("show");
+              
+            },
+
+            getWorkflowById: function (callback) {
+                api.getWorkflowById({ id: api.getViewCache("idWorkflow") }, function (response) {
+                    if (response.Status) {
+                        var workflow = response.Data.workflow;
+                        $("#workflowDetails").html(Mustache.render($('#tpl_workflowDetails').html(), workflow));
+                        api.setViewCache("workflow", workflow);
+                        if (callback)
+                            callback(workflow);
+                    }
+                });
+            },
+
             inactivateDripMarketingCampaign: function (e) {
                 var id = $(e.currentTarget).closest("button").data("id");
                 var params = $.extend({}, { idcampaign: id, status: false, campaigntype: CampaignTypeEnum.DRIPMARKETING });
@@ -227,47 +229,9 @@
                         }
                         UIManager.promptResult(response, "Remove Workflow Task");
                     });
+                    modal.modal('hide');
                 });
                 modal.modal("show");
-            },
-            addTask: function () {
-                var getWorkflowById = $.proxy(this.getWorkflowById, this);
-                var modal = UIManager.loadModal('modal-workflowtask',
-                    { title: "Add Workflow Task", updatemode: true, FixedDate:api.getViewCache("workflow").FixedDate },
-                    {},
-                    function (formData, modalComplete) {
-
-                        var body = api.getViewCache("ckeditor").getData();
-                        var params = $.extend({}, { Email_Body: body, IdDripMarketingWorkflow: api.getViewCache("idWorkflow") }, formData);
-                        console.log(JSON.stringify(params));
-                        api.createDripMarketingWorkflowTask(params, function (response) {
-                            if (response.Status) {
-                                $("#workflowTasks table").DataTable().ajax.reload();
-                                //TODO: adding new task - recipients current scheduled tasks - should it affect the workflow for existing recipients? 
-                                $("#workflowRecipients table").DataTable().ajax.reload();
-                                getWorkflowById();
-                            }
-                            modalComplete(response);
-                        });
-                    }, true);
-                if (!modal.loaded) {
-                    modal.find("#TaskType").on("change", function () {
-                        var selected = $(this).find("option:selected");
-                        modal.find("[data-type='10']").hide();
-                        modal.find("[data-type='20']").hide();
-                        modal.find("[data-type='" + selected.val() + "']").show();
-                    });
-
-
-                }
-                api.setViewCache("ckeditor", CKEDITOR.replace("myEditor", {
-                    customConfig: '../ckeditor/config_full.js'
-                }));
-                api.getViewCache("ckeditor").setData("");
-                modal.modal("show");
-
-                modal.find("[data-type='20']").hide();
-
             },
             previewWorkflowTask: function (e) {
                 var idTask = $(e.currentTarget).data("idtask");
@@ -303,21 +267,77 @@
                 api.getViewCache("ckeditor").setData(defaults["Email_Body"]);
                 modal.modal("show");
             },
+            addTask: function () {
+                var getWorkflowById = $.proxy(this.getWorkflowById, this),
+                    modal = UIManager.loadModal('modal-template-workflow', { 
+                        title: "Add Workflow Task", 
+                        updatemode: true, 
+                        FixedDate:api.getViewCache("workflow").FixedDate,
+                        showFirstTwoSteps: true
+                    }, {}, function (formData, modalComplete) {
+                        //let modal = api.getViewCache("modal"),
+                        let params = $.extend(formData, { 
+                                IdDripMarketingWorkflow: api.getViewCache("idWorkflow"), 
+                            });
+
+                        if (modal.find('.js-email-task').prop('checked')) {
+                            //email task
+                            var iframe = modal.find(".js-edit-zone").contents();
+                                iframe.find('.js-no-content').remove();
+
+                            params = $.extend(params, { 
+                                Email_Body: iframe.find('.js-main').html(),
+                                TaskType: "10"
+                            });
+                        } else {
+                            //calendar task
+                            params = $.extend(params, { 
+                                TaskType: "20"
+                            });
+                        }
+                        api.createDripMarketingWorkflowTask(params, function (response) {
+                            if (response.Status) {
+                                $("#workflowTasks table").DataTable().ajax.reload();
+                                //TODO: adding new task - recipients current scheduled tasks - should it affect the workflow for existing recipients? 
+                                $("#workflowRecipients table").DataTable().ajax.reload();
+                                getWorkflowById();
+                            }
+                            modalComplete(response);
+                        });
+                    }, true);
+
+                modal.modal("show");
+                if (!modal.loaded) {
+                    generateTemplate.render("add", null, modal);
+                };
+                modal.modal("show");
+            },
             editTask: function (e) {
-                var getWorkflowById = $.proxy(this.getWorkflowById, this); 
-                var idTask = $(e.currentTarget).data("idtask");
-                var task = api.getViewCache("workflowTasks").filter(function (w) {
-                    return w.IdDripMarketingWorkflowTask == idTask;
-                });
-                var defaults = $.extend({},  task[0]);
-                var modal = UIManager.loadModal('modal-workflowtask',
-                    { title: "Edit Workflow Task", updatemode: true, FixedDate: api.getViewCache("workflow").FixedDate },
-                    defaults,
-                    function (formData, modalComplete) {
-                        var params = $.extend({}, { "Email_Body": api.getViewCache("ckeditor").getData(),
+                var getWorkflowById = $.proxy(this.getWorkflowById, this), 
+                    idTask = $(e.currentTarget).data("idtask"),
+                    task = api.getViewCache("workflowTasks").filter(function (w) {
+                        return w.IdDripMarketingWorkflowTask == idTask;
+                    }),
+                    defaults = $.extend({},  task[0]),
+                    modal = UIManager.loadModal('modal-template-workflow', { 
+                        title: "Edit Workflow Task", 
+                        updatemode: true, 
+                        FixedDate: api.getViewCache("workflow").FixedDate,
+                        edit: true,
+                        showFirstTwoSteps: (defaults["TaskType"] == 10) ? false : true
+                    }, defaults, function (formData, modalComplete) {
+                        var iframe = modal.find('.js-edit-zone').contents();
+                        iframe.find('.js-no-content').remove();
+                        api.setViewCache("iframe", iframe.find('.js-main'));
+                        //replace previous html
+                        $('.js-iframe').contents().find('html').html(api.getViewCache("iframe"));
+                        var params = $.extend({}, { 
+                            "Email_Body": api.getViewCache("iframe").html(),
                             "IdDripMarketingWorkflow": api.getViewCache("idWorkflow"),
-                            "IdDripMarketingWorkflowTask": idTask
+                            "IdDripMarketingWorkflowTask": idTask,
+                            "TaskType": (defaults["TaskType"] == 10) ? 10 : 20
                         }, formData);
+                        console.log(params);
                         api.updateDripMarketingWorkflowTask(params, function (response) {
                             if (response.Status) {
                                 $("#workflowTasks table").DataTable().ajax.reload();                                
@@ -327,22 +347,9 @@
                         });
                     }, true);
                 if (!modal.loaded) {
-                    modal.find("#TaskType").on("change", function () {
-                        var selected = $(this).find("option:selected");
-                        modal.find("[data-type='10']").hide();
-                        modal.find("[data-type='20']").hide();
-                        modal.find("[data-type='" + selected.val() + "']").show();
-                    });
-                    api.setViewCache("ckeditor", CKEDITOR.replace("myEditor", {
-                        customConfig: '../ckeditor/config_full.js'
-                    }));
-                }
-                modal.find("[data-type='10']").hide();
-                modal.find("[data-type='20']").hide();
-                modal.find("[data-type='" + defaults["TaskType"] + "']").show();
-                api.getViewCache("ckeditor").setData(defaults["Email_Body"]);
+                    generateTemplate.render("edit", defaults, modal);
+                };
                 modal.modal("show");
             }
-
         });
     });

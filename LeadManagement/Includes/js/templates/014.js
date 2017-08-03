@@ -138,7 +138,7 @@ var template = {
     me.storeSectionToKeep();
     switch (layout) {
       case "0":
-          //          H  , W   , h  , w 
+          //          H (large), W (large) , h (small), w (small) - in pixels
           var size = [448, 599, 290, 389]; 
           var images = me.renderImage(size);
           var options = {

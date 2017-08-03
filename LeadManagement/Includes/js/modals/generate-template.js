@@ -19,8 +19,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             'initial': ''
         },
         'themes': '',
-        'splitInstanceOne': '',
-        'splitInstanceTwo': '',
         'themeType': '',
         'agentSection': {
             'currentSelection': '',
@@ -67,7 +65,6 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             me.agentData = api.getViewCache("agents")[0];
             me.placeholderText = api.getViewCache("agents")[0].AgentNameFirst + ' ' + api.getViewCache("agents")[0].AgentNameLast;
             api.setViewCache("agents-data", data);
-
             //remove any remaining sections from other templates
             $(".js-template-section").remove();
 
@@ -82,15 +79,12 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                             api.setViewCache("iframe", iframe.find('.js-main').html());
                         };
                         modal.on('shown.bs.modal', function () {
-                            me.splitInstanceTwo = Split(['.js-left-splittwo', '.js-right-splittwo'], {
-                                sizes: [70, 30],
-                                minSize: 400
-                            });
+                            templateStudio.initializeDraggableSplit(2);
                         });
                         modal.on("hidden.bs.modal", function () {
                             setIframeContent();
-                            if (me.splitInstanceOne != '') me.splitInstanceOne.destroy();
-                            if (me.splitInstanceTwo != '') me.splitInstanceTwo.destroy();
+                            templateStudio.destroyDraggableSplit(1);
+                            templateStudio.destroyDraggableSplit(2);
                         });
                         modal.find('.js-update-template').bind('click', function () {
                             setIframeContent();
@@ -216,14 +210,11 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     me.customizeTemplate(false);
                     me.bindSectionEvents();
                     modal.one('shown.bs.modal', function () {
-                        me.splitInstanceTwo = Split(['.js-left-splittwo', '.js-right-splittwo'], {
-                            sizes: [70, 30],
-                            minSize: 400
-                        });
+                        templateStudio.initializeDraggableSplit(2);
                     });
                     modal.one('hide.bs.modal', function () {
-                        if (me.splitInstanceOne != '') me.splitInstanceOne.destroy();
-                        if (me.splitInstanceTwo != '') me.splitInstanceTwo.destroy();
+                        templateStudio.destroyDraggableSplit(1);
+                        templateStudio.destroyDraggableSplit(2);
                     });
                 break;
             };
@@ -279,12 +270,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             modal.find(".js-step-two").addClass("visible");
         }, 500);
 
-        if (me.splitInstanceOne == ''){
-            me.splitInstanceOne = Split(['.js-left-splitone', '.js-right-splitone'], {
-                sizes: [70, 30],
-                minSize: 400
-            });
-        };
+        templateStudio.initializeDraggableSplit(1);
 
         //select theme
         modal.find(".js-select-theme").off('click').on('click', function () {
@@ -588,15 +574,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             modal.find(".js-template-section").remove();
         });
 
-        //split drag
-        if (me.action!=undefined){
-            if (me.action == "create" &&  me.splitInstanceTwo == ''){
-                me.splitInstanceTwo = Split(['.js-left-splittwo', '.js-right-splittwo'], {
-                    sizes: [70, 30],
-                    minSize: 400
-                });
-            }
-        }
+        if (me.action != undefined && me.action == "create"){
+            templateStudio.initializeDraggableSplit(2);
+        };
     };
 
     generateTemplate.previewTemplate = function (state) {
@@ -2184,7 +2164,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 left: leftVal*/
             });
 
-            console.log("bgtext:1512 >> "+html);
+            //console.log("bgtext:1512 >> "+html);
 
             var post = $.post('https://fileservice.crm.gabriels.net/htmlToImage', { width: imgWidth, data: html });
             post.done(function (data) {

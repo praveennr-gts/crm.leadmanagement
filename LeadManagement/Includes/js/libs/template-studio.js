@@ -25,7 +25,8 @@ var templateStudio = {
         'showOfficeInformation': true,
         'autoPopulatedAgentInformation': false,
         'placeholderText': '',
-	    'strictClientIDs': [288] 
+	    'strictClientIDs': [288],
+        'draggableSplitInstances': []
     },
 
 	getThemeFont: function(fontsArray, currentFont){
@@ -211,6 +212,25 @@ var templateStudio = {
             }
         });
         return sections;
+    },
+
+    initializeDraggableSplit: function(i){
+        const params = {
+            sizes: [70, 30],
+            minSize: 400
+        };
+
+        this.destroyDraggableSplit(i);
+        this.config.draggableSplitInstances[i] = (i === 1) ? 
+            Split(['.js-left-splitone', '.js-right-splitone'], params) : 
+            Split(['.js-left-splittwo', '.js-right-splittwo'], params);
+    },
+
+    destroyDraggableSplit: function(i){
+        if (!$.isEmptyObject(this.config.draggableSplitInstances[i])) { 
+            this.config.draggableSplitInstances[i].destroy();
+            this.config.draggableSplitInstances[i] = {};
+        };
     },
 
     insertIframeContent: function(targetIframe, html){
