@@ -346,7 +346,15 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                             }
                             adminOrListingAgent = adminOrListingAgent || options.allowAgentAccessBrokerListings;
                             //saving the value for modal-property-website - custom logic for GGSIR idwebsite = 398 (file 288.js)
+
+
                             api.setViewCache("adminOrListingAgent", adminOrListingAgent);
+
+                            //GOLDENGATE-9 - remove all action buttons for non-adminOrListingAgent
+                            if (api.getViewCache("addon").removeAllActionButtons(adminOrListingAgent)) {
+                                $(".action-nav-button").remove(); //important to remove not hide...
+                            }
+
                             //WARREN LEWIS QUICK FIX - IF MLS LISTING HAS IDAGENT defined consider it is broker listing
                             var brokerListing = api.getViewCache("addon").isBrokerListing(listingResult.IsBrokerListing ||
                                                                                           api.getViewCache("listingType") == ListingTypeEnum.OFFLINE ||
@@ -396,6 +404,7 @@ function (Mustache, UIManager, AddonManager, api, mobile, config, calendarManage
                                 $("#btn_notes").parent().show();
                             }
                             //END ENABLE/DISABLE LISTING TOOLS
+
 
                             if (listingResult.AgentDirectoryNames) {
                                 listingResult.AgentDirectoryNames = listingResult.AgentDirectoryNames.join(", ");

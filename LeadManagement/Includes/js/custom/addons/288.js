@@ -12,6 +12,9 @@
     var thememanagerview = {};
     var leaddetailview = {};
 
+    listingdetailview.removeAllActionButtons = function (adminOrListingAgent) {
+        return !adminOrListingAgent;
+    };
     listingdetailview.allowListingAgentCreatePropertyWebsite = function (adminOrListingAgent) {
         return adminOrListingAgent;       
     };
@@ -32,7 +35,6 @@
         if (idwebsite == 561) {
             //result = result.filter(function (file) { return file.parent == "20" }).length == 0 ? [] : result;
             //result = [];
-
             result.splice(0, 0, {
                 "id": "0",
                 "parent": "#",

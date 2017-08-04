@@ -19,6 +19,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                     return null;
                 },
                 addDefaultFolders: function (result, isAgentAccount, isOfficeAccount, isCorporateAccount, rootName) {
+
                     var is_SIR_CIRE_Affiliate = (api.getUserIdAccountGroup() == 170 || api.getUserIdAccountGroup() == 10);
                     //console.log(api.getUserIdAccountGroup());
                     var getAllFolders = function (result) {
@@ -122,6 +123,7 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                         }
                         return result;
                     };
+
                     if (is_SIR_CIRE_Affiliate || config.enableSingleAccount ) {
                         return getFoldersNoCompany(result);    
                     } else {
@@ -372,6 +374,9 @@ define(["config", "api", "uimanager"], function (config, api, UIManager) {
                 }
             },
             listingdetailview: {
+                removeAllActionButtons: function () {
+                    return false;
+                },
                 init: function () {
                     api.setViewCache("curSymbol", "$");
                     api.setViewCache("enableListingSupport", false);
