@@ -228,17 +228,35 @@
                           </tr>
                           {{/text8}}
                           <tr height="90">
-                            <td valign="top" style="padding-top:20px;">
+                            <td valign="top" style="padding-top:25px;">
                               <table  width="100%" cellspacing="0" cellpadding="0" style="font-family:BentonSans-Book">
                                 <tr>
                                   {{#text3}}
-                                  <td width="33%" align="center" style="border-right:2px solid #9CA1A2;color:#9CA1A2;font-size:16px"><span style="color:#9CA1A2;font-size:22px"> {{text}} </span><br><br> BEDROOMS </td>
+                                  <td width="33%" align="center" style="border-right:1px solid #9CA1A2;color:#9CA1A2;font-size:16px;">
+                                    <div class="js-text-container text-container">
+                                      <div class="js-text-filtered" data-id="{{id}}" type="{{type}}">
+                                        {{{text}}}
+                                      </div>
+                                    </div>
+                                  </td>
                                   {{/text3}}
                                   {{#text4}}
-                                  <td width="33%" align="center" style="border-right:2px solid #9CA1A2;color:#9CA1A2;font-size:16px"><span style="color:#9CA1A2;font-size:22px"> {{text}} </span><br> FULL <br> BATHROOMS </td>
+                                  <td width="33%" align="center" style="border-right:1px solid #9CA1A2;color:#9CA1A2;font-size:16px">
+                                    <div class="js-text-container text-container">
+                                      <div class="js-text-filtered" data-id="{{id}}" type="{{type}}">
+                                        {{{text}}}
+                                      </div>
+                                    </div>
+                                  </td>
                                   {{/text4}}
                                   {{#text5}}
-                                  <td width="33%" align="center" style="color:#9CA1A2;font-size:16px"><span style="color:#9CA1A2;font-size:22px"> {{text}} </span><br> HALF <br> BATHROOMS </td>
+                                  <td width="33%" align="center" style="color:#9CA1A2;font-size:16px">
+                                    <div class="js-text-container text-container">
+                                      <div class="js-text-filtered" data-id="{{id}}" type="{{type}}">
+                                        {{{text}}}
+                                      </div>
+                                    </div>
+                                  </td>
                                   {{/text5}}
                                 </tr>
                               </table>
@@ -270,11 +288,17 @@
             {{/logo}}
             <div style="word-break: break-word; color:#00235F; font-size: 16px; font-weight: normal; line-height: 18px; font-family: BentonSans-Book; padding-top: 35px;">atlantafinehomes.com | sir.com</div>
           </td>
-          <td align="center" valign="middle" style="color: #70726F;font-family:sans-serif;padding-left: 20px;padding-right: 5px;" width="35%">
-            <div style="word-break: break-word; color:#182443; font-size: 22px; line-height: 32px; font-family: BentonSans-Bold; text-transform: uppercase; font-weight: bold;">{{name}}</div>
-            <div>{{#phone}}<span style="word-break: break-word; color:#70726F; font-size: 20px; line-height: 24px; font-family: BentonSans-Book;">c.&nbsp;{{phone}}</span>{{/phone}}&nbsp; {{#officephone}}<span style="word-break: break-word; color:#70726F; font-size: 20px; line-height: 20px; font-family: BentonSans-Book;">o.&nbsp;{{officephone}}</span>{{/officephone}}</div> 
-            <div style="word-break: break-word; color:#70726F; font-size: 20px; line-height: 24px; font-family: BentonSans-Book;">{{email}}</div>
-            <div style="word-break: break-word; color:#70726F; font-size: 14px; line-height: 18px; padding-top: 20px; font-family: BentonSans-Book;">{{address}}</div>
+          <td align="center" valign="middle" width="35%">
+            <table border="0" cellpadding="0" cellspacing="0" width="100%" class="js-edit-text edit-text agentVal1" type="custom" data-value="agentVal1">
+              <tr>
+                <td align="center" valign="middle" style="color: #70726F;font-family:sans-serif;padding-left: 10px;padding-right: 10px;">
+                  <div style="word-break: break-word; color:#182443; font-size: 22px; line-height: 32px; font-family: BentonSans-Bold; text-transform: uppercase; font-weight: bold;">{{name}}</div>
+                  <div style="color:#70726F; font-size: 20px; line-height: 24px; font-family: BentonSans-Book;">{{#phone}}{{{phone}}}{{/phone}}</div>
+                  <div style="word-break: break-word; color:#70726F; font-size: 20px; line-height: 24px; font-family: BentonSans-Book;">{{email}}</div>
+                  <div style="word-break: break-word; color:#70726F; font-size: 14px; line-height: 18px; padding-top: 20px; font-family: BentonSans-Book;">{{address}}</div>
+                </td>
+              </tr>
+            </table>
           </td>
         </tr>
         {{/agent}}
@@ -295,17 +319,48 @@
             {{/logo}}
             <div style="word-break: break-word; color:#00235F; font-size: 16px; font-weight: normal; line-height: 18px; font-family: BentonSans-Book; padding-top: 35px;">atlantafinehomes.com | sir.com</div>
           </td>
-          <td align="center" valign="middle" style="color: #70726F;font-family:sans-serif;padding-left: 10px;padding-right: 5px;" width="35%">
-            <div style="word-break: break-word; color:#182443; font-size: 22px; line-height: 32px; font-family: BentonSans-Bold; text-transform: uppercase; font-weight: bold;">{{name}}</div>
-            <div>{{#phone}}<span style="word-break: break-word; color:#70726F; font-size: 20px; font-family: BentonSans-Book;">{{agentNameAbbr}}{{{phone}}}</span>{{/phone}}</div>
-            <div style="word-break: break-word; color:#70726F; font-size: 20px; line-height: 20px; font-family: BentonSans-Book; position: relative;">{{{email}}}</div>
-            <div style="word-break: break-word; color:#70726F; font-size: 14px; line-height: 18px; padding-top: 20px; font-family: BentonSans-Book;">{{address}}</div>
+          <td align="center" valign="middle" width="35%">
+            <table border="0" cellpadding="0" cellspacing="0" width="100%" class="js-edit-text edit-text agentVal2" type="custom" data-value="agentVal2">
+              <tr>
+                <td align="center" valign="middle" style="color: #70726F;font-family:sans-serif;padding-left: 10px;padding-right: 10px;">
+                  <div style="word-break: break-word; color:#182443; font-size: 22px; line-height: 32px; font-family: BentonSans-Bold; text-transform: uppercase; font-weight: bold;">{{name}}</div>
+                  <div style="color:#70726F; font-size: 20px; line-height: 24px; font-family: BentonSans-Book;">{{#phone}}{{{phone}}}{{/phone}}</div>
+                  <div style="word-break: break-word; color:#70726F; font-size: 20px; line-height: 24px; font-family: BentonSans-Book;">{{{email}}}</div>
+                  <div style="word-break: break-word; color:#70726F; font-size: 14px; line-height: 18px; padding-top: 20px; font-family: BentonSans-Book;">{{address}}</div>
+                </td>
+              </tr>
+            </table>
           </td>
         </tr>
         {{/agent}}
       </table>
     </td>
   </tr>
+</script>
+
+<script type="text/mustache-template" id="agent-window" class="js-template-remove">
+  <div class="js-editing-overlay editing-overlay">
+    <div class="edit-box" style="left:calc(50% - {{leftDistance}}px); width: {{windowWidth}}px;">
+      <div class="header">Edit agent</div>
+      <div>
+        <!-- <div class="editbox__header">"Showing Agent" text:</div>
+        <div class="editbox__radio">
+          <input type="radio" name="icheck" class="icheck js-hide-showingagent"/>
+          <label>Hide</label>
+          <input type="radio" name="icheck" class="icheck js-show-showingagent"/>
+          <label>Show</label>
+        </div> -->
+        <div class="editbox__header">Change Agent</div>
+        <div class="editbox__select js-agents-list">
+          <input type="hidden"/>
+        </div>
+      </div>
+      <div class="wrap-btn">
+        <button type="button" class="js-cancel-editing btn btn-default">Cancel</button>
+        <button type="button" class="js-done-editing btn btn-blue">Save</button>
+      </div>
+    </div>
+  </div>
 </script>
 
 <%={{ }}=%>

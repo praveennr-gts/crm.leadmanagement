@@ -7,7 +7,7 @@
                     <tr>
                         <td align="left" width="130"><img alt="profile" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?W=120&amp;H=0&amp;IDListing=CRM&amp;Option=N&amp;ImageUrl={{AgentPhoto}}" width="120" /></td>
                         <td style="padding:10px 0;">
-                        <p style="font-family:{{{font}}}; font-size: 12pt;"><b>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}{{AgentNameFirst}} {{AgentNameLast}}{{/AgentName}}</b><br />
+                        <p style="font-family:{{{font}}}; font-size: 12pt;"><b>{{#AgentName}}{{AgentName}}{{/AgentName}}{{^AgentName}}{{AgentName}}{{/AgentName}}</b><br />
                         <span style="font-family:{{{font}}}; font-size: 9pt;">
                         {{{AgentAddressHTML}}}<br />
                         {{AgentPhonePrimary}}</span></p>

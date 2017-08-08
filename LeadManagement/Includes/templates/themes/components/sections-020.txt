@@ -7,7 +7,7 @@
                     <tr>
                         <td valign="top" align="right" style="padding:10px; 30px; 0px; 10px; color: #333; font-size: 13px; line-height: 1.5">
                         <span style="color:#333">Contact</span><br>
-                        <span style="color:#333">{{AgentNameFirst}} {{AgentNameLast}}</span><br>
+                        <span style="color:#333">{{AgentName}}</span><br>
                         <span style="color:#333">{{#BrokerName}}{{BrokerName}}{{/BrokerName}}</span><br>
                        <span style="color:#333">{{#AgentPhoneMobile}}{{AgentPhoneMobile}}{{/AgentPhoneMobile}}.
                             {{#AgentEmail}}<a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #231F20;"> {{AgentEmail}}</a><br>{{/AgentEmail}}</span><br>
@@ -54,7 +54,7 @@
                             <tr>
                                 <td valign="bottom" align="right" style="padding:10px; 30px; 0px; 10px; color: #333; font-size: 13px; line-height: 1.5;">
                                 <span style="color:#333">Contact</span><br>
-                                   <span style="color:#333">{{AgentNameFirst}} {{AgentNameLast}}</span><br>
+                                   <span style="color:#333">{{AgentName}}</span><br>
                                     <span style="color:#333">{{#BrokerName}}{{BrokerName}}{{/BrokerName}}</span><br>
                                      <span style="color:#333">{{#AgentPhoneMobile}}{{AgentPhoneMobile}}{{/AgentPhoneMobile}}.
                                     {{#AgentEmail}}

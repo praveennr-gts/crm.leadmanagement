@@ -107,7 +107,7 @@
                             </section>
                         </div>
                         <div class="toolbar js-toolbar">
-                            <a class="next js-next" title="Next"></a>
+                            <a class="next action-icon js-next" title="Next"></a>
                         </div>
                     </div>
                 </div>
@@ -330,7 +330,8 @@
                             </section>
                         </div>
                         <div class="toolbar js-toolbar">
-                            <a class="next btn-submit js-update-template" data-dismiss="modal" title="Save"></a>
+                            <a class="next action-icon btn-submit js-update-template" data-dismiss="modal" title="Save"></a>
+                            <a class="pdf action-icon js-download-pdf" title="Download PDF"></a>
                         </div>
                     </div>
 				</div>

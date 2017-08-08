@@ -1,6 +1,8 @@
 //flyer documents should have the resolution of 130.2 Pixels/In
 define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], function (UIManager, api, config, Mustache) {
-    var generateBrochure = {};
+    var generateBrochure = {
+        enablePropertyMarketingGifGenerator: config.enablePropertyMarketingGifGenerator
+    };
 
     generateBrochure.documentTypes = [{ Title: "Print Marketing", Subtitle: "Property Flyer, Brochure, Postcards" },
                                       { Title: "Email Marketing", Subtitle: "Property Campaign, HTML Newsletter"}];
@@ -66,7 +68,13 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
                 steps: me.steps,
                 photos: me.encodeImageURL(me.listingData.Photos),
                 enablePremiumBrochureProcessing: config.enablePremiumBrochureProcessing,
-                edit: me.edit
+                edit: me.edit,
+                slideValues: {
+                    width: 600,
+                    height: 400,
+                    interval: 3000
+                },
+                enablePropertyMarketingGifGenerator: me.enablePropertyMarketingGifGenerator
             },
             modalDefaults, modalCallback, true);
 
@@ -120,6 +128,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             contentBuildLast: '',
             currentTemplateId: '',
             currentTemplateParams : '',
+            draggedImageType: '',
             edit: false,
             editTextButton: '<div class="js-button-edit placeholder"><span class="text" title="Edit Text"><i class="icon-pencil"></i></span></div>',
             agentEditButton: '<div class="js-agent-editingarea brochure__editagentcover"><a class="brochure__editagentbutton"><i class="icon-user"></i></a></div>',
@@ -1047,8 +1056,9 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
     };
 
     generateBrochure.bindDropEvents = function () {
-        var me = this;
-        var dropzone = $(".js-drop-zone");
+        var me = this,
+            dropzone = $(".js-drop-zone"),
+            draggable = $(".js-draggable");
 
         dropzone.on('dragover', function (event) {
             event.preventDefault();
@@ -1063,9 +1073,91 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             me.drop(event);
         });
 
-        $(".js-draggable").on('dragstart', function (event) {
+        draggable.on('dragstart', function (event) {
             me.drag(event)
         });
+
+        draggable.off('click').on('click', function (event) {
+            me.addSlideshowImages(event);
+        });
+    };
+
+    generateBrochure.addSlideshowImages = function(e){
+        var me = this;
+
+        if (me.StepOne.currentDocument != 0){
+            if ($(".js-slideshow-images img").length < 3){
+                let image = Mustache.render($(".js-slide-thumbnail").html(), { 
+                    'src': e.currentTarget.src 
+                });
+                me.modal.find(".js-slideshow-images").append(image);
+
+                //sort images
+                me.modal.find('.js-slideshow-images').sortable({ items: ".image-container" });
+                me.modal.find('.js-remove-photo').off('click').on('click', function(){
+                    $(this).parent().parent().remove();
+                    if ($(".js-slideshow-images img").length < 3){
+                        me.modal.find(".js-slide-generate").attr("disabled", true);
+                    }
+                });
+                me.modal.find(".js-slide-generate").attr("disabled", true);
+            };
+            if ($(".js-slideshow-images img").length == 3){
+                me.modal.find(".js-slide-generate").removeAttr("disabled");
+            };
+
+            me.modal.find(".js-slide-generate").off('click').on('click', function(){
+                $(this).find("span").append("<i class='icon-spinner icon-spin js-icon-spinner'></i>");
+                var imgArray = [],
+                    imageNumber = 3;
+                me.modal.find(".js-slideshow-images img").each(function(){
+                    if (imageNumber > 0){
+                        imgArray.push(encodeURIComponent($(this).attr("src")));
+                    }
+                    imageNumber--;
+                });
+                api.getUtilityServiceContext({}, function (result) {
+                    $.ajax({
+                        url: result.ServiceUrl + '/animate',
+                        type: 'POST',
+                        data: {
+                            uploadMessage: {
+                                width: me.modal.find(".js-slide-size[name='width']").val(),
+                                height: me.modal.find(".js-slide-size[name='height']").val(),
+                                images: imgArray,
+                                title: 'Slide-' + getTodayDate(),
+                                interval: parseInt(me.modal.find(".js-slide-interval").val())
+                            }
+                        },
+                        dataType: 'json',
+                        success: function (response) {
+                            if (response.status) {
+                                console.log(response.url); //url will return aws url of the uploaded animated gif
+                                me.modal.find(".js-image-gallery").prepend('<li><img class="js-draggable" draggable="true" type="gif" originalimage="'+response.url+'" src="'+response.url+'"></img></li>');
+                                me.bindDropEvents();
+                                Growl.success({ title: "Success", text: "Slideshow added to image gallery." });
+                            } else {
+                                console.log(response.error);
+                                Growl.error({ title: "Error", text: "Failed to generate slideshow." });
+                            }
+                            $(".js-icon-spinner").remove();
+                        }
+                    }).error(function (err, ajaxOptions, thrownError) {
+                        console.log(err);
+                        Growl.error({ title: "Error", text: "Failed to generate slideshow." });
+                        $(".js-icon-spinner").remove();
+                    });
+                });
+            });
+
+            me.modal.find(".js-slideshow-form input").on('input', function(){
+                if ($(this).val() == '' || $(this).val() == 0){
+                    me.modal.find(".js-slide-generate").attr('disabled', true);
+                } else {
+                    me.modal.find(".js-slide-generate").removeAttr('disabled');
+                }
+            });
+        };
     };
 
     generateBrochure.addEditingAreas = function () {
@@ -1301,7 +1393,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             break;
             case 'bulleted-list':
                 /*text = source.replace(me.regex.brToLineBreak, "\n")
-                text = text.replace(/\•/g, '*');*/
+                text = text.replace(/\â€¢/g, '*');*/
             break;
         };
 
@@ -1317,7 +1409,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             break;
             case 'bulleted-list':
                 text = text.replace(me.regex.brToLineBreak, "\n")
-                text = text.replace(/\•/g, '*');
+                text = text.replace(/\â€¢/g, '*');
             break;
             case 'multiple-rows':
                 text = text.replace(me.regex.brToLineBreak, "\n");
@@ -1336,7 +1428,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             break;
             case 'bulleted-list':
                 text = text.replace(me.regex.lineBreakToBr, "<br/>");
-                text = text.replace(/\*/g, '•');
+                text = text.replace(/\*/g, 'â€¢');
             break;
             case 'multiple-rows':
                 text = text.replace(me.regex.lineBreakToBr, "<br/>");
@@ -1407,7 +1499,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             if (o.text == '') o.text = el.find(".js-text-placeholder").html();
             content = o.text.replace(me.regex.brToLineBreak, "\n");
             //replace bullet with asterisk
-            content = content.replace(/\•/g, '*');
+            content = content.replace(/\â€¢/g, '*');
         } else {
             if (id == undefined) id = 0;
             me.flyerContent.propertyDetail = me.flyerContent.multipleEdits != '' ? me.flyerContent.multipleEdits[id].data : me.flyerContent.propertyDetail;
@@ -1422,7 +1514,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
 
                 content = (el.attr("data-type") == "agent") ? agentDetail : propertyDetail;
                 //replace bullet with asterisk
-                content = content.replace(/\•/g, '*');
+                content = content.replace(/\â€¢/g, '*');
         };
 
         var html = Mustache.render($('#text-editing-box').html(), {'content': content, 'type': $(e.currentTarget).parent().attr("type") == "single-row"});
@@ -1443,7 +1535,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             var type = el.attr("data-type"), wordNumber;
 
             if (newEdit) {
-                var content = me.modal.find('.js-editing-textarea').val().replace(me.regex.lineBreakToBr, "<br/>").replace(/\*/g, '•');
+                var content = me.modal.find('.js-editing-textarea').val().replace(me.regex.lineBreakToBr, "<br/>").replace(/\*/g, 'â€¢');
                 var html = (o.words != '' && o.words != undefined) ?
                     me.limitWords(content, o.words - (me.occurrences(content, '<br/>', false) * o.wordsPerLine)) + me.editTextButton :
                     content + me.editTextButton;
@@ -1457,7 +1549,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
                 };
 
                 //add br tags to the html 
-                var content = $('.js-editing-textarea').val().replace(me.regex.lineBreakToBr, "<br/>").replace(/\*/g, '•');
+                var content = $('.js-editing-textarea').val().replace(me.regex.lineBreakToBr, "<br/>").replace(/\*/g, 'â€¢');
                 (type == "agent") ?
                     me.flyerContent.agentDetail = content :
                     me.flyerContent.propertyDetail = content;
@@ -1987,6 +2079,8 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
     generateBrochure.drag = function (event) {
         var me = this;
         me.imgTemp = $(event.currentTarget).attr('originalImage');
+        me.draggedImageType = $(event.currentTarget).attr('type');
+        console.log($(event.currentTarget).attr('type'));
     };
 
     generateBrochure.drop = function (event) {
@@ -2006,8 +2100,8 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         var width = $(target).width();
         var height = $(target).height();
 
-        var url = me.generateImage(width, height, me.imgTemp, flyer, null, target);
-        if (me.template.imageasbackground == true) {
+        var url = (me.draggedImageType == "gif") ? me.imgTemp : me.generateImage(width, height, me.imgTemp, flyer, null, target);
+        if (me.template.imageasbackground == true && me.draggedImageType != "gif") {
             if ($(target).hasClass('js-floor-plan')) {
                 $(target).append('<div originalImage="' + me.imgTemp + '" style="height: auto; width:' + width + 'px; overflow:hidden; background-size: contain; background-size: ' + width + 'px auto; background-repeat: no-repeat; background-image: url(&#39;' + url + '&#39;);"></div>');
             } else {
@@ -2037,9 +2131,12 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
     };
 
     generateBrochure.buttonSelection = function () {
-        var me = this;
-        var el = $(".js-brochure-footer");
+        var me = this,
+            el = $(".js-brochure-footer"),
+            brochureDialog = $(".js-brochure-dialog");
 
+        brochureDialog.attr("document-type", me.StepOne.selectedDocumentType);
+        brochureDialog.attr("show-slideshow", me.enablePropertyMarketingGifGenerator);
         el.attr("step", me.Step.currentStep);
         el.attr("document-type", me.StepOne.selectedDocumentType);
     };

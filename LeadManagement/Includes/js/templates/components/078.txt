@@ -230,14 +230,14 @@
 
 <script type="text/mustache-template" id="agentlayout1" class="js-template-remove">
   <tr class="js-agents">
-    <td width="100%" height="100%" valign="bottom" style="padding: 15px 0 0 50px;">
+    <td width="100%" height="100%" valign="bottom" style="padding: 15px 0 15px 50px;">
       <table border="0" cellpadding="0" cellspacing="0" width="100%">
         <tr>
-          <td valign="bottom" height="110">
+          <td valign="middle" height="110">
             <table border="0" cellspacing="0" cellspacing="0" width="100%"> 
               <tr>
                 {{#agent}}
-                  <td width="{{width}}" align="right" valign="bottom">
+                  <td width="{{width}}" align="right" valign="middle">
                     <table border="0" cellspacing="0" cellspacing="0" width="100%">
                       <tr>
                         {{#image}}
@@ -247,7 +247,7 @@
                         {{/image}}
                         <td align="left" valign="middle" width="auto">
                           <div style="word-break: break-word; color:#182443; font-size: 22px; line-height: 30px; font-family: MercuryDisplayBold; text-transform: uppercase;">{{name}}</div>
-                          <div style="word-break: break-word; color:#70726F; font-size: 12px; line-height: 18px; font-family: BentonSans-Light;">{{phone}}</div>
+                          <div style="word-break: break-word; color:#70726F; font-size: 12px; line-height: 18px; font-family: BentonSans-Light;">{{{phone}}}</div>
                           <div style="word-break: break-word; color:#70726F; font-size: 12px; line-height: 18px; font-family: BentonSans-Light;">{{email}}</div>
                           <div style="word-break: break-word; color:#70726F; font-size: 12px; line-height: 18px; font-family: BentonSans-Light;">atlantafinehomes.com | sir.com</div>
                         </td>
@@ -266,29 +266,29 @@
 
 <script type="text/mustache-template" id="agentlayout2" class="js-template-remove">
   <tr class="js-agents">
-    <td width="100%" height="100%" valign="bottom" style="padding: 15px 0 0 50px;">
+    <td width="100%" height="100%" valign="bottom" style="padding: 15px 0 15px 50px;">
       <table border="0" cellpadding="0" cellspacing="0" width="100%">
         <tr>
-          <td valign="bottom" height="110">
+          <td valign="middle" height="110">
             <table border="0" cellspacing="0" cellspacing="0" width="100%"> 
               <tr>
                 {{#agent}}
-                  <td width="{{width}}" align="right" valign="bottom">
+                  <td width="{{width}}" align="right" valign="middle">
                     <table border="0" cellspacing="0" cellspacing="0" width="100%">
                       <tr>
                         {{#imageL}}
-                          <td align="left" valign="top" class="photo" valign="top" style="width:90px;">
+                          <td align="left" valign="top" class="photo" valign="top" style="width:80px;">
                             <div style="background-image: url({{imageL}}); background-size: {{imageWidth}}px {{imageHeight}}px; width:{{imageWidth}}px; height: {{imageHeight}}px; overflow:hidden;"></div>
                           </td>
                         {{/imageL}}
                         <td align="center" valign="middle" width="auto">
                           <div style="word-break: break-word; color:#182443; font-size: 22px; line-height: 30px; font-family: MercuryDisplayBold; text-transform: uppercase;">{{name}}</div>
-                          <div style="word-break: break-word; color:#70726F; font-size: 12px; line-height: 18px; font-family: BentonSans-Light;">{{phone}}</div>
+                          <div style="word-break: break-word; color:#70726F; font-size: 12px; line-height: 18px; font-family: BentonSans-Light;">{{{phone}}}</div>
                           <div style="word-break: break-word; color:#70726F; font-size: 12px; line-height: 18px; font-family: BentonSans-Light;">{{email}}</div>
                           <div style="word-break: break-word; color:#70726F; font-size: 12px; line-height: 18px; font-family: BentonSans-Light;">atlantafinehomes.com | sir.com</div>
                         </td>
                         {{#imageR}}
-                          <td align="left" valign="top" class="photo" valign="top" style="width:90px;">
+                          <td align="left" valign="top" class="photo" valign="top" style="width:80px;">
                             <div style="background-image: url({{imageR}}); background-size: {{imageWidth}}px {{imageHeight}}px; width:{{imageWidth}}px; height: {{imageHeight}}px; overflow:hidden;"></div>
                           </td>
                         {{/imageR}}

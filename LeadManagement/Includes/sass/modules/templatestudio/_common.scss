@@ -101,6 +101,58 @@
         font-size: 1.4em;
     }
 
+   .toolbar {
+        width: 100%;
+        vertical-align: bottom;
+        position: absolute;
+        bottom: 0;
+        text-align: right;
+        padding: 10px 20px;
+        @include transition(all .5s ease-in);
+        opacity: 0;
+        &[visible="true"]{
+            opacity: 1;
+        }
+        .action-icon {
+            background-repeat: no-repeat;
+            background-image: url("../images/template-studio.png");
+            width: 30px;
+            height: 30px; 
+            display: inline-block;
+            position: relative;
+            .loader {
+                position: absolute;
+                left: 5px;
+                top: 5px;
+            }
+            .icon-spinner:before {
+                font-size: 20px;
+                color: #FFF;
+            }
+        }
+        .toolbar-text {
+            font-size: 15px;
+            display: inline-block;
+            line-height: 34px;
+            vertical-align: top;
+            color: #FFF;
+            margin-right: 10px;
+        }
+    }
+
+    //icons
+    .step-three {
+        .next {
+            background-position: -30px -30px;
+        }
+        .email {
+            background-position: 0 -60px;
+        }
+        .pdf {
+            background-position: -30px -60px;
+        }
+    }
+
     //tabs
     .tabs {
         @include respond-to(max-width, 1360px){

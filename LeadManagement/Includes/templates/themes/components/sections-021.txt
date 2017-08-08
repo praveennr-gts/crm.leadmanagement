@@ -16,7 +16,7 @@
                             {{/AgentPhoto}}
                         </td>
                         <td valign="top" align="left" style="padding:0 20px 0 10px; color: #231F20; font-size: 13px; font-weight:normal; line-height: 23px;font-family: {{{font}}};">
-                            <div style="font-family: {{{font}}}; font-size: 13px; font-weight: bold; padding-bottom:5px; line-height: 20px;">{{AgentNameFirst}} {{AgentNameLast}}</div>
+                            <div style="font-family: {{{font}}}; font-size: 13px; font-weight: bold; padding-bottom:5px; line-height: 20px;">{{AgentName}}</div>
                             {{#AgentTitle}}{{AgentTitle}}<br>{{/AgentTitle}}<br>
                             {{#BrokerName}}{{BrokerName}}<br>{{/BrokerName}}
                              {{#AgentEmail}}<a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #231F20;">{{AgentEmail}}</a><br>{{/AgentEmail}}
@@ -63,7 +63,7 @@
                                     {{/AgentPhoto}}
                                 </td>
                                 <td valign="top" align="left" style="padding:0 20px 0 10px; color: #231F20; font-size: 13px; font-weight:normal; line-height: 23px;font-family: {{{font}}};">
-                                    <div style="font-family: {{{font}}}; font-size: 13px; font-weight: bold; padding-bottom:5px; line-height: 20px;">{{AgentNameFirst}} {{AgentNameLast}}</div>
+                                    <div style="font-family: {{{font}}}; font-size: 13px; font-weight: bold; padding-bottom:5px; line-height: 20px;">{{AgentName}}</div>
                                         {{#AgentTitle}}{{AgentTitle}}<br>{{/AgentTitle}}<br>
                                         {{#BrokerName}}{{BrokerName}}<br>{{/BrokerName}}
                                          {{#AgentEmail}}<a href="mailto:{{AgentEmail}}" style="text-decoration:none; color: #231F20;">Email: {{AgentEmail}}</a><br>{{/AgentEmail}}

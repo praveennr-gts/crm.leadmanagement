@@ -152,27 +152,6 @@
             background-position: 0 -30px;
         }
     }
-    .step-three {
-        /*&[preview="true"]{
-            .themes-wrapper {
-                right: 0px;
-                @include transition(all 0.2s ease-out);
-            }
-            .preview-panel {
-                right: -420px;
-                @include transition(all 0.2s ease-out);
-                .collapse {
-                    display: none;
-                }
-            }
-        }*/
-        .next {
-            background-position: -30px -30px;
-        }
-        .email {
-            background-position: 0 -60px;
-        }
-    }
     .step-two, .step-three {
         height: 100%;
         opacity: 0;
@@ -243,24 +222,8 @@
         }
     }
    .toolbar {
-        width: 100%;
-        vertical-align: bottom;
-        position: absolute;
-        bottom: 0;
         text-align: center;
         padding: 5px;
-        @include transition(all .5s ease-in);
-        opacity: 0;
-        &[visible="true"]{
-            opacity: 1;
-        }
-        .next, .email {
-            background-repeat:  no-repeat;
-            background-image: url("../images/template-studio.png");
-            width: 30px;
-            height: 30px; 
-            display: inline-block;
-        }
     }
     .collapse {
         display: inline-block;

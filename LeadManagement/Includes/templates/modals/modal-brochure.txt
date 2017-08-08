@@ -1,5 +1,5 @@
 <div class="modal fade" data-title="{{title}}">
-    <div class="modal-dialog brochure-dialog">
+    <div class="modal-dialog brochure-dialog js-brochure-dialog">
     	<div class="js-modal-content modal-content">
     		<div class="js-error-overlay error-overlay">
     			<div class="text">
@@ -1000,6 +1000,30 @@
 				  				<div class="js-name">GoldenGate -4 Page Brochure</div>
 				  				<div class="dimensions">11" x 17"</div>
 				  			</a>
+				  			<a class="flyer-type common-type js-select-type" id="091" type="0" private="567">
+				  				<figure style="height: 120px;">
+				  					<span class="inside-object text" style="height: 75%;"></span>
+				  					<span class="inside-object text" style="height: 5%;margin-top:0;"></span>
+				  				</figure>
+				  				<div class="js-name">TOWN Residential - Showsheet-Horizontal</div>
+				  				<div class="dimensions">11" x 8.5"</div>
+				  			</a>
+				  			<a class="flyer-type common-type js-select-type" id="096" type="0" private="567">
+				  				<figure>
+				  					<span class="inside-object text" style="height: 75%;"></span>
+				  					<span class="inside-object text" style="height: 5%;margin-top:0;"></span>
+				  				</figure>
+				  				<div class="js-name">TOWN Residential - Showsheet-Vertical</div>
+				  				<div class="dimensions">8.5" x 11"</div>
+				  			</a>
+				  			<a class="flyer-type common-type js-select-type" id="105" type="0" private="288">
+				  				<figure style="height: 120px;">
+				  					<span class="inside-object text" style="height: 75%;"></span>
+					  				<span class="inside-object text" style="height: 5%;margin-top:0;"></span>	
+				  				</figure>
+				  				<div class="js-name">GoldenGate -8 Page Brochure</div>
+				  				<div class="dimensions">11" x 17"</div>
+				  			</a>
 				  		</div>
 				  		<!-- HTML Newsletter Section-->
 				  		<div class="document-view js-document-view" website-id="{{id}}">
@@ -1986,14 +2010,40 @@
 
 	            	<div class="step-two__right brochure__step-two js-drag-zone">
 	            		<div class="title">Property images:</div>
-	            		<ul class="clearfix">
+	            		<ul class="clearfix image-gallery js-image-gallery">
 	            			{{#photos}}
 		            			<li>
 		            				<img class="js-draggable" draggable="true" originalImage="{{{Value}}}" src="http://gimagesr.gabriels.net/RENO/ImageReader.aspx?IDListing=CRM&Option=O&ImageUrl={{{Value}}}"></img>
 		            			</li>
 	            			{{/photos}}
 	            		</ul>
-	            		<div class="note">* drag and drop images to the preview area</div>
+	            		<div class="note">* drag and drop images to the preview area on the left</div>
+	            		{{#enablePropertyMarketingGifGenerator}}
+	            		<div class="slide-section">
+		            		<div class="title">Generate slideshow:</div>
+		            		<div class="note">Please select 3 images from the gallery above.</div>
+		            		<ul class="slideshow-images clearfix js-slideshow-images"></ul>
+		            		{{#slideValues}}
+		            		<div class="js-slideshow-form slideshow-form">
+		                        <div class="group">
+		                            <div class="">Width</div>
+		                            <input class="js-slide-size" type="text" name="width" value="{{width}}"/>
+		                        </div>
+		                        <div class="group">
+		                            <div class="">Height</div>
+		                            <input class="js-slide-size" type="text" name="height" value="{{height}}"/>
+		                        </div>
+		                        <div class="group">
+		                            <div class="">Interval (ms)</div>
+		                            <input class="js-slide-interval" type="text" name="interval" value="{{interval}}"/>
+		                        </div>
+		            		</div>
+		            		{{/slideValues}}
+		                    <div class="button-wrapper">
+		                        <button class="btn btn-green js-slide-generate" disabled>Create Slideshow<span class="spinner-container"></span></button>
+		                    </div>
+		                </div>
+		                {{/enablePropertyMarketingGifGenerator}}
 	            	</div>
 	            </div>
 

@@ -46,9 +46,9 @@
     height: 152px;
     background: white;
     border: solid 1px #CCC;
-    box-shadow: 0 0 20px rgba(0, 0, 0, .2);
+    -webkit-box-shadow: 0 0 20px rgba(0, 0, 0, .2);
+            box-shadow: 0 0 20px rgba(0, 0, 0, .2);
     z-index: 99999;
-    -moz-box-sizing: content-box;
     -webkit-box-sizing: content-box;
     box-sizing: content-box;
     display: none;
@@ -178,7 +178,6 @@
     height: 8px;
     border-radius: 8px;
     border: solid 2px white;
-    -moz-box-sizing: content-box;
     -webkit-box-sizing: content-box;
     box-sizing: content-box;
 }
@@ -192,7 +191,6 @@
     background: white;
     border: solid 1px black;
     margin-top: -2px;
-    -moz-box-sizing: content-box;
     -webkit-box-sizing: content-box;
     box-sizing: content-box;
 }
@@ -236,7 +234,8 @@
     position: relative;
     top: auto;
     left: auto;
-    box-shadow: none;
+    -webkit-box-shadow: none;
+            box-shadow: none;
     z-index: auto;
     display: inline-block;
 }

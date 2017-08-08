@@ -11,7 +11,7 @@
                         <td align="center" valign="top">
                             <table cellpadding="0" cellspacing="0" width="100%">
                                 <tr>
-                                    <td valign="top" width="360" align="left" style="color:#E26C6A; padding-top:5px; line-height: 20px; font-family:arial,helvetica neue,helvetica,sans-serif; font-size: 12px; color:#000; text-align:center;">{{AgentNameFirst}} {{AgentNameLast}}
+                                    <td valign="top" width="360" align="left" style="color:#E26C6A; padding-top:5px; line-height: 20px; font-family:arial,helvetica neue,helvetica,sans-serif; font-size: 12px; color:#000; text-align:center;">{{AgentName}}
                                     </td>
                                 </tr>
                                 {{#AgentTitle}}

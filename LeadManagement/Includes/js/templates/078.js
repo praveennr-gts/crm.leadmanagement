@@ -40,6 +40,12 @@ var template = {
             {"id":0, "active":true , "name":"1 agent"},
             {"id":1, "active":false, "name":"2 agents"}
           ]
+        },
+        "content":{
+          "options":[
+            {"id":0, "active":true , "name":"Headshot"},
+            {"id":1, "active":false, "name":"Text-only"}
+          ]
         }
       },
       "footer":false,
@@ -142,7 +148,7 @@ var template = {
   //-------------sections--------------
 
   changeHeaderLayout : function(layout, me, add){
-    var section = (add == true) ? true : me.modal.find(".js-header:visible"),
+    var section = (add == true) ? true : me.modal.find(".js-header:visible");
         p = me.currentTemplateParams;
     //for this type of layout we don't have any options available so we only need to load the default content    
     switch (layout) {
@@ -222,10 +228,15 @@ var template = {
       return acronym.toLowerCase();          
     };
 
-    switch (parseInt(layout)) {
+    if (action == "layout") me.selectedAgentLayout = layout;
+    if (action == "content") me.selectedAgentContent = layout;
+
+    var showImage = (parseInt(me.selectedAgentContent) == 0) ? true : false;
+
+    switch (parseInt(me.selectedAgentLayout)) {
       case 0:
         options = {
-          "agent": me.template.agentOptions(me, agentData[0], true, 0, "100%") 
+          "agent": me.template.agentOptions(me, agentData[0], showImage, 0, "100%") 
         };
         me.renderSection(section, "#agentlayout1", options, "agent");
         break;
@@ -234,10 +245,10 @@ var template = {
         options = {
           "agent": {
             'name' : agentData[0].AgentName + ' & ' + agentData[1].AgentName, 
-            'phone': 'sc. ' + agentData[0].AgentPhonePrimary.replace(/\+1/g,"") + '  cc. ' + agentData[1].AgentPhonePrimary.replace(/\+1/g,"") + '   o. ' + agentData[0].AgentPhoneOffice.replace(/\+1/g,""), 
+            'phone': agentAbbr(agentData[0].AgentName)+'.&nbsp;'+ agentData[0].AgentPhonePrimary.replace(/\+1/g,"") + '&nbsp;&nbsp;' + agentAbbr(agentData[1].AgentName)+'.&nbsp;'+ agentData[1].AgentPhonePrimary.replace(/\+1/g,"") + '&nbsp;&nbsp;o.&nbsp;' + agentData[0].AgentPhoneOffice.replace(/\+1/g,""),
             'email': agentData[0].AgentEmail + ' ' + agentData[1].AgentEmail,
-            'imageL': (agentData[0].AgentPhoto == undefined || agentData[0].AgentPhoto == '') ? false : agentData[0].AgentPhoto,
-            'imageR': (agentData[1].AgentPhoto == undefined || agentData[1].AgentPhoto == '') ? false : agentData[1].AgentPhoto,
+            'imageL': (agentData[0].AgentPhoto == undefined || agentData[0].AgentPhoto == '' || showImage == false) ? false : agentData[0].AgentPhoto,
+            'imageR': (agentData[1].AgentPhoto == undefined || agentData[1].AgentPhoto == '' || showImage == false) ? false : agentData[1].AgentPhoto,
             'width': '100%',
             'imageWidth': imageWidth,
             'imageHeight': imageHeight
@@ -263,8 +274,8 @@ var template = {
     modifier = function(agent){
       return (agent == false) ? false : {
         'id': id,
-        'name' : agent.AgentName, 
-        'phone': 'c. ' + agent.AgentPhonePrimary.replace(/\+1/g,"") + '  | o. ' + agent.AgentPhoneOffice.replace(/\+1/g,""), 
+        'name' : agent.AgentName,
+        'phone': 'c.&nbsp;' + agent.AgentPhonePrimary.replace(/\+1/g,"") + '&nbsp;&nbsp;|&nbsp;o.&nbsp;' + agent.AgentPhoneOffice.replace(/\+1/g,""),
         'title': agent.AgentTitle, 
         'email': agent.AgentEmail,
         'url'  : agent.AgentUrl,
@@ -276,4 +287,4 @@ var template = {
     };
     return modifier(agent);
   }
-} 
+}

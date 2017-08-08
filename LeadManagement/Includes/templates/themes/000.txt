@@ -8,10 +8,10 @@
 
 <body style="padding:0; margin:0;">
     <div class="js-main">
-        <table style="padding:0; margin:0; min-height:100%;" align="center" bgcolor="#e3e3e3" border="0" cellpadding="0" cellspacing="0" width="100%">
+        <table style="padding:0; margin:0; min-height:100%;" align="center" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" width="100%">
             <tr>
                 <td align="center">
-                    <table theme="000" class="js-drop-zone" align="center" bgcolor="#ffffff" border="0" cellpadding="0" cellspacing="0" width="600"></table>
+                    <table theme="000" class="js-drop-zone" align="center" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" width="600"></table>
                 </td>
             </tr>
         </table>

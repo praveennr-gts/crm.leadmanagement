@@ -6,7 +6,7 @@
         <table width="100%" cellspacing="0" cellpadding="0" border="0">
           <tr>
             <td valign="top" align="left" style="line-height: 14px; font-family:arial,helvetica neue,helvetica,sans-serif; color:#000; text-align:left; font-size: 12px;">
-              {{AgentNameFirst}} {{AgentNameLast}} <br>
+              {{AgentName}} <br>
               {{#AgentTitle}}{{AgentTitle}}<br>{{/AgentTitle}}
               {{#AgentPhoneOffice}}{{AgentPhoneOffice}}<br>{{/AgentPhoneOffice}}
               <a href="mailto:{{AgentEmail}}" target="_blank" style="text-decoration:none; color: #000000;">{{AgentEmail}}</a>

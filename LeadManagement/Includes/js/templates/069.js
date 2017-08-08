@@ -59,6 +59,12 @@ var template = {
       'Agent1': A1,
       'Agent2': A2
     };
+    //var space = '\xa0';
+
+    var bedroomText =  (me.listingData.Bedroom>1) ? 'BEDROOMS' : 'BEDROOM',
+        bathText = (me.listingData.BathsFull>1) ? 'FULL <br> BATHROOMS' : 'FULL <br> BATHROOM';
+        bathHText = (me.listingData.BathsPartial>1) ? 'HALF <br> BATHROOMS' : 'HALF <br> BATHROOM',
+        bathH = me.listingData.BathsPartial;
 
     me.textEditorCollection = [
       {
@@ -76,17 +82,17 @@ var template = {
         'height': 270
       },{
         'id': 3,
-        'text': me.listingData.Bedroom,
+        'text': me.listingData.Bedroom+' <br><br> '+ bedroomText,
         'type': "single-row",
-        'height': 51
+        'height': 47
       },{
         'id': 4,
-        'text': me.listingData.BathsFull,
+        'text': me.listingData.BathsFull+' <br> '+ bathText,
         'type': "single-row",
         'height': 47
       },{
         'id': 5,
-        'text': me.listingData.BathsPartial,
+        'text': me.listingData.BathsPartial+' <br> '+ bathHText,
         'type': "single-row",
         'height': 47
       },{
@@ -107,7 +113,7 @@ var template = {
     //load each section
     me.template.PageOne(me);
     me.template.PageTwo(me);
-    me.template.changeAgentLayout("0", me, true);
+    me.template.changeAgentLayout("0", me, true, "layout");
   },
 
   //-------------sections--------------
@@ -145,10 +151,10 @@ var template = {
 
         agentAbbr = function(agentabbr)
         {
-        var str     = agentabbr;
-        var matches = str.match(/\b(\w)/g);
-        var acronym = matches.join('');
-        return acronym.toLowerCase();
+          var str     = agentabbr;
+          var matches = str.match(/\b(\w)/g);
+          var acronym = matches.join('');
+          return acronym.toLowerCase();
         }
 
     switch (parseInt(layout)) {
@@ -159,6 +165,8 @@ var template = {
           'logo': { 'url': p.LogoURL}
         };
         me.renderSection(section, "#agentlayout1", options, "agent");
+        me.modal.find(".js-edit-text:visible").append(me.editTextButton);
+        me.bindEditButtonEvent();
         break;
       case 1:
         var imageWidth = 80, imageHeight = 110;
@@ -167,7 +175,7 @@ var template = {
           "agent": {
             'name' : agentData[0].AgentName + ' & ' + agentData[1].AgentName,
             'email': agentData[0].AgentEmail + '<br>'  + agentData[1].AgentEmail,
-            'phone': agentAbbr(agentData[0].AgentName) + '. ' + agentData[0].AgentPhonePrimary.replace(/\+1/g,"") + '  ' + agentAbbr(agentData[1].AgentName) + '. ' + agentData[1].AgentPhonePrimary.replace(/\+1/g,"") + '    <br>o. ' + agentData[0].AgentPhoneOffice.replace(/\+1/g,""),
+            'phone': agentAbbr(agentData[0].AgentName) + '.&nbsp;' + agentData[0].AgentPhonePrimary.replace(/\+1/g,"") + '&nbsp;&nbsp;' + agentAbbr(agentData[1].AgentName) + '.&nbsp;' + agentData[1].AgentPhonePrimary.replace(/\+1/g,"") + '  <br>o.&nbsp;' + agentData[0].AgentPhoneOffice.replace(/\+1/g,""),
             'width': '100%',
             'imageWidth': imageWidth,
             'imageHeight': imageHeight,
@@ -176,8 +184,11 @@ var template = {
           }
         };
         me.renderSection(section, "#agentlayout2", options, "agent");
+        me.modal.find(".js-edit-text:visible").append(me.editTextButton);
+        me.bindEditButtonEvent();
         break;
     }
+    //me.bindEditButtonEvent();
   },
 
   agentOptions: function(me, agent, id, containerWidth){
@@ -193,8 +204,8 @@ var template = {
         'id': id,
         'name' : agent.AgentName,
         'agentNameAbbr': agentName1Abbr.toLowerCase(),
-        'phone': agent.AgentPhonePrimary.replace(/\+1/g,""),
-        'officephone': agent.AgentPhoneOffice.replace(/\+1/g,""),  
+        'phone': 'c.&nbsp;' + agent.AgentPhonePrimary.replace(/\+1/g,"") + '&nbsp;&nbsp;o.&nbsp;' + agent.AgentPhoneOffice.replace(/\+1/g,""),
+        //'officephone': agent.AgentPhoneOffice.replace(/\+1/g,""),  
         'title': agent.AgentTitle, 
         'email': agent.AgentEmail,
         'url'  : agent.AgentUrl,
@@ -205,6 +216,96 @@ var template = {
       }
     };
     return modifier(agent);
+  },
+
+  textEditor: function(e, me) {
+    var el = $(e.currentTarget),
+      content = '',
+      listingData = me.listingData;
+
+    var clssName = "."+el.data("value"),
+    x = [],
+    y = ["Name", "Phone", "Email", "Address"],
+    i;
+
+    // $.each($(".js-agent-details"), function(index, value) {
+    //   y[index] = $(value).find("td:first-child").find("div").first().text();
+    // });
+    // +  " tr"
+
+    var count = 0;
+    $.each($(clssName+" tr"), function(index, value) {
+     $(value).find("td").each(function(index1, value1) {
+        $(value1).find("div").each(function(index2, value2) {
+          x[count] = $(value2).html();
+            //alert(count +"- "+ $(value2).html())
+          count++;
+          console.log('count'+count)
+        });
+      });
+    });
+
+    for (i = 0; i < x.length; i++) {
+      content += '<div width="100%"><input style="width:100%;" placeholder="' + y[i] + '" type="text" value="' + x[i] + '"/></div>';
+      console.log(content)
+    };
+
+    var html = '' +
+      '<div class="js-edit-box edit-box small" style="min-height: 120px;">' + '<div class="js-editing-textarea textarea">' + content + '</div>' +
+      '<div class="wrap-btn">' +
+      '<button type="button" class="js-cancel-editing btn btn-default">Cancel</button>' +
+      '<button type="button" class="js-done-editing btn btn-blue">Save</button>' +
+      '</div>'
+    '</div>';
+
+    //avoid having multiple boxes opened
+    if (typeof $(".js-edit-box") != undefined) {
+      $(".js-edit-box").remove();
+    };
+
+    //generate box content
+    $(".js-preview-area:visible").append(html);
+
+    //make it sortable
+    $(".js-editing-textarea").sortable();
+
+    //button events
+    $('.js-cancel-editing').on('click', function() {
+      $(".js-edit-box").remove();
+    });
+
+    //remove item
+    $('.js-editing-textarea').on('click', '.js-remove-item', function() {
+      $(this).parent().remove();
+    });
+
+    $('.js-done-editing').on('click', function() {
+      var content = '',
+        i = 0,
+        j = 0,
+        x = [],
+        y = [],
+        color;
+      $.each($(".js-editing-textarea > div"), function(index, value) {
+        x[index] = $(value).find('input').val();
+      });
+      $(".js-edit-box").remove();
+      
+     content =  "<tr>"+
+                  "<td align=middle valign=center width=35%>"+
+                    "<div style='word-break: break-word; color:#182443; font-size: 22px; line-height: 32px; font-family: BentonSans-Bold; text-transform: uppercase; font-weight: bold;'>"+x[0]+"</div>"+
+                    "<div style='color:#70726F; font-size: 20px; line-height: 24px; font-family: BentonSans-Book;'>"+x[1]+"</div>"+
+                    "<div style='word-break: break-word; color:#70726F; font-size: 20px; line-height: 24px; font-family: BentonSans-Book;'>"+x[2]+"</div>"+
+                    "<div style='word-break: break-word; color:#70726F; font-size: 14px; line-height: 18px; padding-top: 20px; font-family: BentonSans-Book;'>"+x[3]+"</div>"+
+                  "</td>"+
+                "</tr>";
+      $(clssName+" tbody").empty().html(content);
+      console.log('Check' +  content)
+    });
+
+   
+    $('.js-cancel-adding').on('click', function() {
+      $(".js-info-overlay").hide();
+    });
   }
- 
 }

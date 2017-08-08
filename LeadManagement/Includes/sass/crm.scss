@@ -870,7 +870,7 @@ $linkcolor: #C8C8C8;
 }
 #listingDetailsCrest{
     display:none;
-    .box-content:{
+    .box-content{
         max-height:484px;
         overflow:auto;
     }
@@ -3736,11 +3736,10 @@ $brochure-width: 1200px;
     border: 1px solid #eaeaea;
     color: #444;
     padding: 10px;
-    height: 580px;
     width:26%;
-    ul {
+    .image-gallery {
         overflow: auto;
-        height: 490px;
+        height: 294px;
     }
     li { 
         float:left;
@@ -3754,6 +3753,130 @@ $brochure-width: 1200px;
         cursor:pointer;
         width: 120px;
         max-height: 90px;
+    }
+    .slideshow-form {
+        padding-bottom: 10px;
+        .group {
+            width:31%;
+            display: inline-block;
+            &:nth-child(2) {
+                margin: 0 2%;
+            }
+            input {
+                width: 100%;
+            }
+        }
+    }
+    .slideshow-images {
+        .image-container {
+            position: relative;
+            width: 31%;
+            height: auto;
+            margin: 2px;
+            list-style: none;
+            float: left;
+            text-align: center; // changed for CLM-1908 TODO:rdumitrescu review if this is causing issues on other pages
+            .hover {
+                display: none;
+                .icon-reorder {
+                    position: absolute;
+                    top: calc(50% - 17px/2);
+                    left: calc(50% - 17px/2); 
+                    color: #FFF;
+                }
+            }
+            &:hover {
+                .hover {
+                    cursor: move;
+                    display: block;
+                    position: absolute;
+                    z-index: 1;
+                    top: 0;
+                    left: 0;
+                    background: rgba(0,0,0,0.7);
+                    width: 100%;
+                    height: 100%;
+                }
+            }
+            img {
+                width:100%;
+            }
+            .thumb {
+                width:100%;
+                height: 100%;
+                position: relative;
+            }
+            &:before{
+                position: absolute;
+                background-color: #00B259;
+                padding-top: 2px;
+                width: 22px;
+                height: 22px;
+                right: 0;
+                top: 0;
+                color: #FFF;
+                font-weight: 600;
+                z-index: 2;
+            }
+            &:nth-child(1){
+                &:before{
+                        content: "1";
+                }
+            }
+            &:nth-child(2){
+                &:before{
+                        content: "2";
+                }
+            }
+            &:nth-child(3){
+                &:before{
+                        content: "3";
+                }
+            }
+        }
+        .disclaimer {
+            text-align: right; 
+            padding: 5px 10px 0px;
+        }
+        .icon-trash {
+            cursor: pointer;
+            color: #fff;
+            vertical-align: middle;
+            font-size: 17px;
+        }
+        .remove-photo {
+            height: 22px;
+            display: inline-block;
+            width: 22px;
+            float: right;
+            background-color: #FF6666;
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            z-index: 2;
+        }
+    }
+    .button-wrapper {
+        padding: 10px;
+        text-align: center;
+    }
+}
+
+.brochure-dialog[document-type="0"]{
+    .slide-section {
+        display:none;
+    }
+    .step-two__right .image-gallery {
+        height: 490px;
+    }
+}
+
+.brochure-dialog[document-type="2"][show-slideshow="false"]{
+    .slide-section {
+        display:none;
+    }
+    .step-two__right .image-gallery {
+        height: 490px;
     }
 }
 

@@ -43,7 +43,7 @@
                                                 <tr class="js-text-section">
                                                     <td valign="top" style="font-family: {{{font}}}; font-size: 12px; line-height: 22px;">
                                                         <div style="padding: 0 0 5px; font-weight:400; font-family: {{{font}}};">
-                                                            <div style="color: #444; font-size:18px;">{{AgentNameFirst}} {{AgentNameLast}}</div>
+                                                            <div style="color: #444; font-size:18px;">{{AgentName}}</div>
                                                             {{#AgentDesignation}}<div style="color: #555; font-size:15px;">{{AgentDesignation}}</div>{{/AgentDesignation}}
                                                             {{#AgentTitle}}<div style="color: #555; font-size:15px;">{{AgentTitle}}</div>{{/AgentTitle}}
                                                         </div>
@@ -273,7 +273,7 @@
                         </div>
                         <div class="edit__section--column">
                             <div class="edit__section-subtitle">Interval (ms)</div>
-                            <input class="js-slide-interval small-input" type="text" name="padding" value="{{interval}}"/>
+                            <input class="js-slide-interval small-input" type="text" name="interval" value="{{interval}}"/>
                         </div>
                     </div>
                     <div class="button-wrapper">

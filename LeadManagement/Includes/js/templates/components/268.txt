@@ -6,11 +6,10 @@
                 <table bgcolor="#FFF" class="js-main-container" width="600" align="center" border="0" cellpadding="0" cellspacing="0" style="border:1px solid #000;background-color:#FFF">
                   <tr>
                     <td align="left" style="border-collapse:collapse; padding-top:10px;">
-                      <table border="0" cellpadding="0" cellspacing="0" style="color:#FFF;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:160%;font-weight:600;">
+                      <table border="0" cellpadding="0" cellspacing="0" width="100%" style="color:#FFF;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:160%;font-weight:600;">
                         <tbody>
                           <tr>
-                            <td align="center" style="border-right:2px solid #000" width="350"><img alt="Just Listed" height="auto" src="https://xcelerate-us.s3.amazonaws.com/logos/custom/hgchristie/hgchristie-logo_1.png" width="200" /></td>
-                            <td align="center" width="300"><img alt="logo" height="auto" src="https://xcelerate-us.s3.amazonaws.com/logos/custom/hgchristie/hgchristie-logo_2.png" width="150" /></td>
+                            <td align="center" ><img alt="Just Listed" height="auto" src="https://xcelerate-us.s3.amazonaws.com/logos/custom/hgchristie/hgchristie_black.png" width="450" /></td>
                           </tr>
                         </tbody>
                       </table>
@@ -129,13 +128,13 @@
                   <tr>
                       <td style="padding-top:5px; border-top: 1px solid #DDD;">
                           <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                              <tbody><tr>
-                                  <td style="color: #444; margin-top:0px; margin-bottom:7px; padding-top:0px; padding-bottom:7px; font-family: Helvetica, Arial, sans-serif; font-size:17px; line-height:100%; font-weight:400;">H G Christie Ltd</td>
-                              </tr>
-                              <tr>
-                                  <td style="color: #00468C; margin-top:0px; margin-bottom:8px; padding-top:0px; padding-bottom:8px; font-family: Helvetica, Arial, sans-serif; font-size:13px; line-height:100%; font-weight:400;">
-                                      <div><span>Phone: </span> | <span style="color:#00468C;"><a href="mailto:sales@hgchristie.com" style="text-decoration:none;"><span style="color:#00468C;">sales@hgchristie.com</span></a></span> | <span><a target="_blank" href="http://www.hgchristie.com" style="text-decoration:none;"><span style="color: #00468C;">www.hgchristie.com</span></a></span></div>
-                                      <div style="margin-top:5px;">Address: {{{AgentAddressHTML}}}</div>
+                              <tbody>
+                                <tr>
+                                  <td align="center" style="color:#444;font-family:Helvetica, Arial, sans-serif; font-size:17px; font-weight:400;"> 
+                                    <span>H G Christie Ltd</span><br>
+                                    <a target="_blank" href="http://www.hgchristie.com" style="text-decoration:none;"><span style="color: #00468C;">www.hgchristie.com</span></a><br>
+                                    <div style="color: #00468C; font-family: Helvetica, Arial, sans-serif; font-size:13px; font-weight:400;">
+                                       <span>Phone: </span> | <span style="color:#00468C;"><a href="mailto:sales@hgchristie.com" style="text-decoration:none;"><span style="color:#00468C;">sales@hgchristie.com</span></a></span></div>
                                   </td>
                               </tr>
                           </tbody></table>

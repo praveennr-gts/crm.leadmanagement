@@ -1,0 +1,9 @@
+{
+	"attr-bans": [ "marginwidth", "marginheight" ],
+	"tag-bans": false,
+	"line-end-style": false,
+	"id-class-style": false,
+	"indent-width": false,
+	"indent-style": false,
+	"img-req-alt": false
+}

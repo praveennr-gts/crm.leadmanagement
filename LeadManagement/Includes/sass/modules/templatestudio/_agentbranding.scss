@@ -120,48 +120,6 @@
             }
         }
     }
-    .step-three {
-        &[preview="true"]{
-            /*.build-wrapper {
-                right: 0px;
-                @include transition(all 0.2s ease-out);
-            }*/
-        }
-        .next {
-            background-position: -30px -30px;
-        }
-        .email {
-            background-position: 0 -60px;
-        }
-    }
-   .toolbar {
-        width: 100%;
-        vertical-align: bottom;
-        position: absolute;
-        bottom: 0;
-        text-align: right;
-        padding: 10px 20px;
-        @include transition(all .5s ease-in);
-        opacity: 0;
-        &[visible="true"]{
-            opacity: 1;
-        }
-        .next, .email {
-            background-repeat:  no-repeat;
-            background-image: url("../images/template-studio.png");
-            width: 30px;
-            height: 30px; 
-            display: inline-block;
-        }
-        .toolbar-text {
-            font-size: 15px;
-            display: inline-block;
-            line-height: 34px;
-            vertical-align: top;
-            color: #FFF;
-            margin-right: 10px;
-        }
-    }
     .collapse {
         display: inline-block;
         background-color: #FFF;

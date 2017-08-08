@@ -25,6 +25,7 @@
         'enableListingExpense':false,
         'enableAgentBranding': false,
         'enableTemplateStudio': false,
+        'enablePropertyMarketingGifGenerator': true,
         'enableMessageCenter': false,
         'enableNewListingsWidget': false,
         'allowAgentDeleteLead': false,

@@ -577,6 +577,39 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         if (me.action != undefined && me.action == "create"){
             templateStudio.initializeDraggableSplit(2);
         };
+
+        var downloadPdfButton = modal.find(".js-download-pdf");
+        (me.themeId == 0) ? downloadPdfButton.show() : downloadPdfButton.hide();
+        downloadPdfButton.off('click').on('click', function(e){
+            me.downloadPdf(e.currentTarget);
+        });
+    };
+
+    generateTemplate.downloadPdf = function (button) {
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            content = $(modal.find(".js-edit-zone").contents()[0]).find("html")[0],
+            pdfsettings = { //A4 at 300dpi
+                'page-count': Math.ceil($(content).height()/1400),
+                "page-height": "11.69in", //3507px
+                "page-width": "8.266in"   //2480px
+            };
+        
+        api.processPdfBrochure({ "content": encodeURIComponent(content.outerHTML),
+            title: modal.find(".js-modal-title").text(),
+            pdfsettings: JSON.stringify(pdfsettings)
+        }, $(button), $('<span class="loader"/>').append("<i class='icon-spinner icon-spin'></i>"), function (response) {
+            if (response.Status) {
+                api.getUtilityServiceContext({}, function (data) {
+                    $("<iframe/>").attr({
+                        src: data.ServiceUrl + "/pdf/" + response.Data,
+                        style: "visibility:hidden;display:none"
+                    }).appendTo('body');
+                });
+            } else {
+                Growl.error({ title: "Error", text: "Not able to download brochure." });
+            }
+        });
     };
 
     generateTemplate.previewTemplate = function (state) {

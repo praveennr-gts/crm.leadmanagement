@@ -18,7 +18,7 @@
                                                             <table cellpadding="0" cellspacing="0" border="0" width="100%">
                                                                 <tr>
                                                                     <td valign="top" style="font-size:14px;font-family:'times new roman', times, serif;color:#000000;line-height:auto;">       
-                                                                        <div style="word-break: break-word;">{{AgentNameFirst}} {{AgentNameLast}}</div>
+                                                                        <div style="word-break: break-word;">{{AgentName}}</div>
                                                                     </td>                        
                                                                 </tr>
                                                                 <tr>

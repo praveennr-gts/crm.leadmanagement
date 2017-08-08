@@ -25,6 +25,7 @@
 		'enableListingWorkflow':false,
         'enableListingExpense':false,
         'enableTemplateStudio': true,
+        'enablePropertyMarketingGifGenerator': true,
 		'enableMessageCenter':false,
 		'enableNewListingsWidget':false,
 		'allowAgentDeleteLead':false,
