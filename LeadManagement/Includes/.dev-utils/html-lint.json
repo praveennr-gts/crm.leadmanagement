@@ -5,5 +5,8 @@
 	"id-class-style": false,
 	"indent-width": false,
 	"indent-style": false,
-	"img-req-alt": false
+	"img-req-alt": false,
+	"attr-name-style": "dash",
+	"id-class-ignore-regex": "/{{.*?}}/g",
+	"attr-name-ignore-regex": "/{{.*?}}/g"
 }

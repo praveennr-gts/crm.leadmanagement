@@ -7,7 +7,7 @@ SAMPLE USAGE
 > grunt sasslint	// runs the sass linter and generates the html report of issues identified
 > grunt htmllint	// runs the html linter and outputs a list of issues identified
 > grunt postcss		// runs the postcss processing on all css resources
-> grunt sass		// runs the sass compilation
+> grunt sass		// runs the sass lint, sass compilation and postcss tasks
 
 // you can separate multiple tasks
 > grunt sasslint sass	// clean and compile theme hillcountry
@@ -44,14 +44,13 @@ const configuration = {
 		// include debug info in output; can be true | false (default)
 		sourceComments: true,
 		// the amount of precision allowed in decimal numbers; default 10 (in grunt-sass it's 10, even though in node-sass it's 5)
-		precision: 5,
-		
-		watch: true
+		precision: 5
 	}
 }
 
 const path = require("path");
 const compass = require("compass-importer");
+const gruntTaskHelper = require("./.dev-utils/grunt-task-helper.js");
 
 module.exports = function(grunt) {
 
@@ -129,7 +128,9 @@ module.exports = function(grunt) {
 				expand: true,
 				src: "**\\*.scss",
 			},
-			watch: { }
+			singleFile: {
+				src: grunt.option("sasslint-file") === undefined ? [] : [ grunt.option("sasslint-file") ]
+			}
 		},
 		
 		// html lint
@@ -144,7 +145,9 @@ module.exports = function(grunt) {
 				expand: true,
 				src: "*.txt"
 			},
-			watch: { }
+			singleFile: { 
+				src: grunt.option("sasslint-file") === undefined ? [] : [ grunt.option("htmllint-file") ]
+			}
 		},
 		
 		// watch
@@ -155,21 +158,24 @@ module.exports = function(grunt) {
 					spawn: false
 				},
 				files: [ path.join(runConfiguration.folders.sassDir, "**\\*.scss") ],
-				tasks: [ 'sasslint:watch', 'sass' ]
+				tasks: [ 'sasslint:singleFile', 'sass' ]
 			},
 			html: {
 				options: {
 					spawn: false
 				},
 				files: [ path.join(runConfiguration.folders.htmlTemplatesDir, "*.txt") ],
-				tasks: [ 'htmllint:watch' ]
+				tasks: [ 'htmllint:singleFile' ]
 			}
 		}
 	});
 	
-	// On watch events configure jshint:all to only run on changed file
+	// on watch events configure jshint:all to only run on changed file
 	grunt.event.on("watch", function(action, filepath) {
-		grunt.config.set("sasslint.watch.src", filepath);
-		grunt.config.set("htmllint.watch.src", filepath);
+		grunt.config.set("sasslint.singleFile.src", filepath);
+		grunt.config.set("htmllint.singleFile.src", filepath);
 	});
+	
+	// sass compilation should always run sasslint first, and postcss after
+	gruntTaskHelper.EnhanceTask(grunt, "sass", function() { grunt.task.run("sasslint"); }, function() { grunt.task.run("postcss"); })
 };

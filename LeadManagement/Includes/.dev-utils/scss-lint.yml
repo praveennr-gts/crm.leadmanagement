@@ -1,355 +1,228 @@
-# note that include and exclude paths are handled by grunt, in the package.json configuration
+#########################
+## Sass Lint
+#########################
+# https://github.com/sasstools/sass-lint/tree/master/docs/rules
 
-# output formatter (use default for now - needs changing for teamcity integration)
-formatter: stylish
+# Settings: 
+# 0 disabled
+# 1 warning
+# 2 error
 
-# default severity of all linters is warning
-severity: warning
-
-# define linters
-# https://github.com/brigade/scss-lint/blob/master/lib/scss_lint/linter/README.md
-linters:
-# general
-  # allow linter disable only with comment
-  DisableLinterReason:
-    enabled: true
-    severity: error
-
-
-# item 3 
+# Linter Options
+options:
+  # Don't merge default rules
+  merge-default-rules: false
+  # Set the formatter to 'html'
+  #formatter: html
+  #Output file instead of logging results
+  #output-file: 'scsslint_report.html'
+# Rule Configuration
+rules:
   # normalize indentation
-  Indentation:
-    enabled: true
-    # allow non-nested indentation (projects that follow BEM, you may prefer to allow arbitrary indentation for rule sets that aren't nested in order to give the visual hints of hierarchy without actually nesting selectors (which has a performance cost))
-    allow_non_nested_indentation: true
-    # indentation character (tab or space)
-    character: tab
-    # indentation size
-    width: 1
+  indentation:
+    - 1
+    - size: tab
 
+  # will enforce whether or not a space should be included before a colon (:)
+  space-before-colon:
+    - 1
+    - include: true
 
+  # will enforce whether or not a space should be included after a colon (:)
+  space-after-colon: 
+    - 1
+    - include: true
 
-# item 4, 6
-  # commas in lists should be followed by a space
-  SpaceAfterComma:
-    enabled: true
-    # use a single space
-    style: one_space
+  # will enforce whether or not a space should be included before a bang (!)
+  space-before-bang:
+    - 1
+    - include: true
+  
+  # will enforce whether or not a space should be included after a bang (!)
+  space-after-bang:
+    - 1
+    - include: false
 
-  # comment literals should be followed by a space
-  SpaceAfterComment:
-    enabled: true
-    # comment should have one space before the text of the comment
-    style: one_space
-    # allow empty comments
-    allow_empty_comments: true
+  # will enforce whether or not a space should be included after a comma (,)
+  space-after-comma: 
+    - 1
+    - include: true
 
-  # properties should be formatted with a single space separating the colon from the property's value
-  SpaceAfterPropertyColon:
-    enabled: true
-    # use a single space
-    style: one_space
+  # will enforce whether or not a single space should be included before and after the following operators: +, -, /, *, %, <, > ==, !=, <= and >=
+  space-around-operator:
+    - 1
+    - include: true
 
-  # properties should be formatted with no space between the name and the colon
-  SpaceAfterPropertyName:
-    enabled: true
+  # will enforce whether or not a space should be included before a brace ({)
+  space-before-brace:
+    - 1
+    - include: false
 
-  # variables should be formatted with a single space separating the colon from the variable's value
-  SpaceAfterVariableColon:
-    enabled: true
-    # variables should be formatted with a single space separating the colon from the variable's value
-    style: one_space
+  # will enforce whether or not a space should be included before the first item and after the last item inside parenthesis (())
+  space-between-parens:
+    - 1
+    - include: false
 
-  # variables should be formatted with no space between the name and the colon
-  SpaceAfterVariableName:
-    enabled: true
+  # will enforce whether the last declaration in a block should include a semicolon (;) or not (.sass syntax excluded)
+  trailing-semicolon: 
+    - 1
+    - include: true
 
-  # operators should be formatted with a single space on both sides of an infix operator
-  SpaceAroundOperator:
-    enabled: true
-    # operators should be formatted with a single space on both sides of an infix operator.
-    style: one_space
+  # rule will enforce that new declarations must begin on new lines
+  one-declaration-per-line: 1
 
-  # opening braces should be preceded by a single space
-  SpaceBeforeBrace:
-    enabled: true
-    # allow single line blocks to have extra spaces for nicer formatting
-    allow_single_line_padding: true
-    # brace should be on the same line, and should have one space separating it from the rule selector
-    style: space
-
-  # parentheses should not be padded with spaces
-  SpaceBetweenParens:
-    enabled: true
-
-  # property values; @extend, @include, and @import directives; and variable declarations should always end with a semicolon
-  TrailingSemicolon:
-    enabled: true
-
-
-
-# item 6, 8
-  # properties within rule sets should each reside on their own line
-  SingleLinePerProperty:
-    enabled: true
-    # allow ruleset on single line as an exception (p { margin: 0; padding: 0; })
-    allow_single_line_rule_sets: true
-
-  # place @else statements on the same line as the preceding curly brace
-  ElsePlacement:
-    enabled: true
-    # @else should be placed on the same line as the previous curly brace (same_line) vs on separate line (new_line)
-    style: same_line
+  # rule will enforce the use of the chosen brace style
+  brace-style:
+    - 1
+    - style: 'stroustrup'
 
   # reports when you have an empty rule set
-  EmptyRule:
-    enabled: true
-    severity: error
+  no-empty-rulesets: 2
 
-
-
-# item 7
   # avoid using ID selectors
-  IdSelector:
-    enabled: true
+  no-ids: 1
 
   # avoid qualifying elements in selectors (also known as "tag-qualifying")
-  QualifyingElement:
-    enabled: true
-    # allow elements to qualify attributes
-    allow_element_with_attribute: false
-    # allow elements to qualify classes
-    allow_element_with_class: false
-    # allow elements to qualify ids
-    allow_element_with_id: false
-
-  # avoid chained classes - i.e. prefer using .new-class over .foo.bar
-  ChainedClasses:
-    enabled: true
-
-
-
-# item 11
-  # reports when you use improper spacing around ! (the "bang") in !default, !global, !important, and !optional flags
-  BangFormat:
-    enabled: true
-    # a space should be defined before !
-    space_before_bang: true
-    # there should be no space after !
-    space_after_bang: false
+  no-qualifying-elements: 
+    - 1
+    - allow-element-with-attribute: false # allow elements to qualify attributes
+    - allow-element-with-class:     false # allow elements to qualify classes
+    - allow-element-with-id:        false # allow elements to qualify ids
 
   # avoid using !important in properties. it is usually indicative of a misunderstanding of CSS specificity and can lead to brittle code
-  ImportantRule:
-    enabled: true
+  no-important: 1
 
-
-
-# item 12
   # separate rule, function, and mixin declarations with empty lines
-  EmptyLineBetweenBlocks:
-    enabled: true
-    # don't enforce for single-line blocks (i.e. .foo { })
-    ignore_single_line_blocks: true
+  empty-line-between-blocks:
+    - 1
+    - include: true
+    - allow-single-line-rulesets: true # don't enforce for single-line blocks (i.e. .foo { })
 
-
-
-# item 13
   # prefer // comments over /* ... */
-  Comment:
-    enabled: true
-    # style of comment to enforce (silent or loud)
-    style: silent
+  no-css-comments: 1
 
   # reports @debug statements (which you probably left behind accidentally)
-  DebugStatement:
-    enabled: true
-
-
-
-# item 14
-  # reports when a BEM selector contains more elements than a configurable maximum number
-  BemDepth:
-    enabled: true
-    # maximum number of elements allowed in a BEM selector
-    max_elements: 1
-
-   # it is good practice to choose a convention for naming selectors
-  SelectorFormat:
-    enabled: true
-    # hypenated_BEM - http://csswizardry.com/2013/01/mindbemding-getting-your-head-round-bem-syntax/
-    convention: hyphenated_BEM
-
-  # do not use parent selector references (&) when they would otherwise be unnecessary
-  UnnecessaryParentReference:
-    enabled: true
-
-
-
-# item 15
-  # omit length units on zero values (note that this only applies to lengths, since it is invalid to omit units for other types such as angles or times.)
-  ZeroUnit:
-    enabled: true
-
-  # numeric values should not contain unnecessary fractional portions
-  UnnecessaryMantissa:
-    enabled: true
-
-  # don't write trailing zeros for numeric values with a decimal point
-  TrailingZero:
-    enabled: true
-
-  # prefer the shortest shorthand form possible for properties that support it
-  Shorthand:
-    enabled: true
-    allowed_shorthands: [1, 2, 3, 4]
-
-  # prefer hexadecimal color codes over color keywords
-  ColorKeyword:
-    enabled: true
-
-  # color values should be defined only in variables
-  ColorVariable:
-    enabled: true
+  no-debug: 1
 
   # you can specify whether you prefer shorthand or long-form hexadecimal colors by setting the style option to short or long, respectively
-  HexLength:
-    enabled: true
-    # use short or long format
-    style: short
-    severity: error
+  hex-length:
+    - 1
+    - style: short 
 
   # checks if hexadecimal colors are written in lowercase. You can specify which case with the style option
-  HexNotation:
-    enabled: true
-    # require lowercase or uppercase hex codes
-    style: lowercase
+  hex-notation:
+    - 1
+    - style: lowercase
 
   # ensure hexadecimal colors are valid (either three or six digits)
-  HexValidation:
-    enabled: true
+  no-invalid-hex: 1
 
   # string literals should be written with single quotes unless using double quotes would save on escape characters
-  StringQuotes:
-    enabled: true
-    style: single_quotes
+  quotes:
+    - 1
+    - style: single
 
   # prefer the terser border: 0 over border: none
-  BorderZero:
-    enabled: true
-    convention: zero
+  border-zero:
+    - 1
+    - convention: '0'
 
   # avoid nesting selectors too deeply
-  NestingDepth:
-    enabled: true
-    # maximum depth before reporting errors
-    max_depth: 3
-    # whether to report errors for parent selectors
-    ignore_parent_selectors: false
+  nesting-depth:
+    - 1
+    - max-depth: 3
 
   # plit selectors onto separate lines after each comma, and have each individual selector occupy a single line
-  SingleLinePerSelector:
-    enabled: true
+  single-line-per-selector: 1
 
-  # rule sets should be ordered as follows: @extend declarations, @include declarations without inner @content, properties, @include declarations with inner @content, then nested rule sets
-  DeclarationOrder:
-    enabled: true
+  # this rule will enforce that extends should be written before declarations in a ruleset.
+  extends-before-declarations: 1
+
+  # this rule will enforce that declarations should be written before nesting in a ruleset.
+  declarations-before-nesting: 1
 
   # reports lines containing trailing whitespace
-  TrailingWhitespace:
-    enabled: true
+  no-trailing-whitespace: 1
 
-
-
-# extra 
   # reports when you define the same property twice in a single rule set.
-  DuplicateProperty:
-    enabled: true
-    # whether to ignore consecutive duplicate properties (they can be used as a technique for dealing with varying levels of browser support for CSS properties. In the example below, some browsers might not support the rgba function, so the intention is to fall back to the color #fff)
-    ignore_consecutive: true
-    severity: error
-
-  # scss-lint includes a set of linters for codebases which use the Compass framework.    
-  Compass::*:
-    enabled: true
+  no-duplicate-properties: 2
+    #example on how to exclude properties:
+    #-
+      #exclude: 
+        #- display 
 
   # files should always have a final newline. This results in better diffs when adding lines to the file, since SCM systems such as git won't think that you touched the last line
-  FinalNewline:
-    enabled: true
-    present: true
+  final-newline: 
+    - 1
+    - include: true
 
   # the basenames of @imported SCSS partials should not begin with an underscore and should not include the filename extension
-  ImportPath:
-    enabled: true
-    # don't include a leading underscore
-    leading_underscore: false
-    # don't include the extension
-    filename_extension: false
-
-  # prefer length literals (numbers with units) to be used only in variable declarations. They should be referred to via variables, or calculations using variables, everywhere else
-  LengthVariable:
-    enabled: true
-    # list of lengths (numbers with units) that aren't caught
-    allowed_lengths: [100vh, 100vw, '0']
+  clean-import-paths:
+    - 1
+    - leading-underscore: false # don't include a leading underscore
+    - filename-extension: false # don't include the extension
 
   # reports when you define the same selector twice in a single sheet
-  MergeableSelector:
-    enabled: true
-    # ensure rule sets which can be nested are nested
-    force_nesting: true
+  no-mergeable-selectors: 1
+    #example on how to  pass a whitelist of selectors you wish to exclude from merging
+    #- whitelist: ['div p', 'div a']
 
-  # functions, mixins, variables, and placeholders should be declared with all lowercase letters and hyphens instead of underscores.
-  NameFormat:
-    enabled: true
-    # whether to allow names to start with a single underscore
-    allow_leading_underscore: true
-    # values are hyphenated_lowercase, or 'camel_case', or 'snake_case', or a regex pattern
-    convention: hyphenated_lowercase
+  # class names should be declared with all lowercase letters and hyphens instead of underscores
+  class-name-format:
+    - 1
+    - allow-leading-underscore: true  # whether to allow names to start with a single underscore
+    - convention: hyphenatedlowercase # values are hyphenated_lowercase, or 'camel_case', or 'snake_case', or a regex pattern
+
+  # function names should be declared with all lowercase letters and hyphens instead of underscores
+  function-name-format:
+    - 1
+    - allow-leading-underscore: true  # whether to allow names to start with a single underscore
+    - convention: hyphenatedlowercase # values are hyphenated_lowercase, or 'camel_case', or 'snake_case', or a regex pattern
+
+  # mixin names should be declared with all lowercase letters and hyphens instead of underscores
+  mixin-name-format:
+    - 1
+    - allow-leading-underscore: true  # whether to allow names to start with a single underscore
+    - convention: hyphenatedlowercase # values are hyphenated_lowercase, or 'camel_case', or 'snake_case', or a regex pattern
 
   # always use placeholder selectors in @extend - see http://8gramgorilla.com/mastering-sass-extends-and-placeholders/
-  PlaceholderInExtend:
-    enabled: true
+  placeholder-in-extend: 1
 
   # reports when you use an unknown or disabled CSS property (ignoring vendor-prefixed properties)
-  PropertySpelling:
-    enabled: true
+  no-misspelled-properties: 1
 
   # configure which units are allowed for property values - to be defined
-  PropertyUnits:
-    enabled: true
+  property-units: 1
 
   # pseudo-elements, like ::before, and ::first-letter, should be declared with two colons. Pseudo-classes, like :hover and :first-child, should be declared with one colon
-  PseudoElement:
-    enabled: true
+  pseudo-element: 1
 
   # URLs should always be enclosed within quotes
-  UrlQuotes:
-    enabled: true
+  url-quotes: 1
 
   # properties, like color and font, are easier to read and maintain when defined using variables rather than literals
-  VariableForProperty:
-    enabled: true
-    # array of property names to check
-    properties:
-      - color
-      - font
+  variable-for-property: 
+    - 1
+    -
+      'properties':
+      - 'border-width'
+      - 'color'
+      - 'font'
+      - 'heigh'
+      - 'margin'
+      - 'padding'
+      - 'width'
 
   # avoid vendor prefixes. That is, don't write them yourself
-  VendorPrefix:
-    enabled: true
+  no-vendor-prefixes: 1
 
-#check property order 
-  PropertySortOrder:
-    enabled: false
+  # check property order 
+  property-sort-order: 1
 
-  #LeadingZero
-  LeadingZero:
-    enabled: true
+  # will enforce whether or not decimal numbers should include a leading zero
+  leading-zero: 
+    - 1
+    - include: false
 
-  #SelectorDepth
-  SelectorDepth:
-    enabled: true
-    max_depth: 3
-
-  #UrlFormat
-  UrlFormat:
-    enabled: false
+  # will enforce that protocols and domains are not used within urls
+  no-url-protocols: 1

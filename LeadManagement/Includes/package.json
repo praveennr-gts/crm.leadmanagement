@@ -17,7 +17,7 @@
   },
   "devDependencies": {
     "grunt-contrib-watch": "^1.0.0",
-    "htmllint": "^0.6.0",
+    "htmllint": ".dev-utils\\htmllint.tar.gz",
     "grunt-sass-lint": "^0.2.2"
   }
 }
