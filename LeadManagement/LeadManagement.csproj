@@ -412,9 +412,6 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="RequestHandler.ashx" />
-    <Content Include="Web.Production.config">
-      <DependentUpon>Web.config</DependentUpon>
-    </Content>
   </ItemGroup>
   <ItemGroup>
     <Content Include="App_Data\gabriels-cert.cer" />
@@ -434,10 +431,6 @@
     <None Include="Billing\fonts\icons\foundation-icons.eot" />
     <None Include="Billing\fonts\icons\foundation-icons.ttf" />
     <None Include="Billing\fonts\icons\foundation-icons.woff" />
-    <Content Include="Web.GTS_Release.config">
-      <DependentUpon>Web.config</DependentUpon>
-      <SubType>Designer</SubType>
-    </Content>
     <Content Include="packages.config" />
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
