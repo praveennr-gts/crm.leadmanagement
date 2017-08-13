@@ -53,10 +53,21 @@ namespace LeadManagement
                     if (config["view"].ToString() != "homeview" && config["view"].ToString() != "signupview")
                     {
                         string redirectUrl = context.Request["view"] + (!String.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"]:"");
-                       
-                        if (redirectUrl=="ListingManager/AgentListings")
+                        if (redirectUrl == "ProjectManager/2")
+                        {
+                            redirectUrl = "AODTaskManager";
+                        }
+                        else if (redirectUrl == "ProjectManager/1")
+                        {
+                            redirectUrl = "AEProjectManager";
+                        }
+                        else if (redirectUrl=="ListingManager/AgentListings")
                         {
                             redirectUrl = "MyListingManager";
+                        }
+                        else if (redirectUrl == "CalendarManager/AODCalendar")
+                        {
+                            redirectUrl = "AODCalendarManager";
                         }
                         else if (redirectUrl == "ListingManager/SoldListings")
                         {

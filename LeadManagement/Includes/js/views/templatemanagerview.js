@@ -180,9 +180,9 @@
                 });
                 this.wizardDripEmail = new dripEmail(
                                             { templates: tempTemplates,
-                                                type: api.getViewCache("idEmailTemplateType"),
-                                                comments: "",
-                                                childContactsOnly: false
+                                              type: api.getViewCache("idEmailTemplateType"),
+                                              comments: "",
+                                              childContactsOnly: false
                                             });
                
             }

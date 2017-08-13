@@ -339,7 +339,19 @@
         GetListingMarketingRequest,
         GetSmsTemplates,
         PushLeadSMSMessage,
-        GetLeadDeals
+        GetLeadDeals,
+        GetAODTaskStatus,
+        AddAODTask,
+        DeleteAODTask,
+        GetAODTaskType,
+        GetAvailableAssistants,
+        ViewAllEvents,
+        AddAssistantAvailability,
+        GetAODCalendar,
+        UpdateLeadReferralInfo,
+        GetLeadReferralInfo,
+        GetAETaskType,
+        AddAEProjectTask
     }
 
     public enum ListingFilterType

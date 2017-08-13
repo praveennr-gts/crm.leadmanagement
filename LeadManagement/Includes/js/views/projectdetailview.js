@@ -1,8 +1,7 @@
 ﻿define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/upload-manager", "modals/project-manager", "backbone"],
-    function (Mustache, UIManager, AddonManager, api, mobile, config, fileUpload, projectManager) {
+    function (Mustache, UIManager, AddonManager, api, mobile, config, fileUpload, projectManager) {        
         return Backbone.View.extend({
             el: "#mainContentView",
-
             initialize: function (options) {
                 var me = this;
                 AddonManager.getAddon(options.view, options, function (addon) {
@@ -17,9 +16,9 @@
                 });
 
             },
-
             render: function (options) {
                 this.$el.html(UIManager.getTemplate({ template: "projectdetail", data: options }));
+                
                 $("#btn_deleteProject").parent().hide();
                 $("#btn_editProject").parent().hide();                
                 $("#btn_complete").parent().hide();
@@ -75,7 +74,6 @@
                 });
                 return this;
             },
-
             events: {
                 "click .btn-listing-detail": "navigateToDetail",
                 "click #btn_addSubmission": "addSubmission",
@@ -86,8 +84,48 @@
                 "click .btn-quick-comment": "addQuickComment",
                 "click #btn_complete": "completeProjectTask",
                 "click #btn_deleteProject": "deleteProject",
+                "click #btn_action_complete": "_actionComplete"
             },
-
+            _actionComplete: function (e) {
+                
+                //var action = "this." + $(e.currentTarget).data("action") + "()";
+                var action =  $(e.currentTarget).data("action");
+                if (action) {
+                    try {
+                        //eval(action);
+                        this[action].apply(this);                        
+                    } catch (ex) { console.log(ex); }
+                } else {
+                    this.completeProjectTask();
+                }
+            },
+            completeWithModal: function () {
+                var modal = UIManager.loadModal('modal-confirm',
+                    {
+                        title: "Test dinamic action",
+                        what: "We can do here something and then complete the project",
+                        additional: "",
+                        buttonOK: "Submit",
+                        buttonCancel: "Cancel",
+                        buttonColor: "red"
+                    },
+                    {},
+                    function (formData, modalComplete) {
+                        api.completeProjectTask({ idTask: api.getViewCache("idTask") }, function (data) {
+                            modalComplete(data);
+                            if (data.Status) {                                
+                                
+                                getProjectDetails();
+                                $("#btn_editProject").parent().hide();
+                                $("#btn_complete").parent().hide();
+                                $("#btn_addTask").parent().hide();
+                                $("#btn_reassignProject").parent().hide();
+                            }                           
+                            
+                        });
+                    });
+                modal.modal("show");
+            },
             completeProjectTask: function () {
                 api.completeProjectTask({ idTask: api.getViewCache("idTask") }, function (data) {
                     if (data.Status) {
@@ -163,6 +201,10 @@
                         api.getProjectDetail({ IdTask: api.getViewCache("idTask") }, function (response) {
                             if (response.Status) {
                                 var project = response.Data.project;
+                                var actions = response.Data.actions;                              
+
+                                $("#toolBar .row").append(Mustache.render($("#tpl_action_buttons").html(), { actions: actions }))
+
                                 project["WatchersDisplay"] = [];
                                 var watchers = project["Watchers"].split(",");
                                 for (var i = 0; i < watchers.length; i++) {
@@ -200,6 +242,7 @@
                                 });*/
 
                                 api.setViewCache("projectSubmissions", response.Data.submissions);
+
                                 if (api.getViewCache("addon").allowEditDeleteProject(response.Data.project.CreatedBy)) {
                                     $("#btn_deleteProject").parent().show();
                                     if (!isCompleted) {
@@ -219,20 +262,7 @@
                                         })
                                 });
                                 $("#projectData").html(html);
-                                var projstatus = api.getViewCache("projectStatus");
-                                
-                                var data = [];
-
-                                for (var i = 0; i < projstatus.length; i++) {
-                                    if (projstatus[i].Key != 50) {
-                                        //exclude completed...
-                                        data.push({ id: projstatus[i].Key, text: projstatus[i].Value });
-                                    }
-
-                                }
-                                $("#projectSubmission ").find("#status > input").select2({ data: data, placeholder: "Select Status" });
-                                $("#status").find("input").select2("val", api.getViewCache("projectDetail").Status);
-                                $("#status").find("input[type=hidden]").trigger("change");                                
+                                                             
 
                                 if (!isCompleted && !project.IdParentTask)
                                     $("#btn_addTask").parent().show();
@@ -289,7 +319,7 @@
             addSubmission_: function () {
                 var getProjectDetails = $.proxy(this.getProjectDetails, this);
 
-                projectManager.addProjectSubmission({ IdTask: api.getViewCache("idTask"), Status: api.getViewCache("projectDetail").Status }, function (response) {
+                projectManager.addProjectSubmission({ IdTask: api.getViewCache("idTask") }, function (response) {
                     getProjectDetails();
                 });
             },

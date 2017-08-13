@@ -17,17 +17,17 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label>Created By:</label>
+                                <label>Reporter:</label>
                                 {{#addMode}}
-                                <select class="uniform" name="CreatedBy" id="CreatedBy">
-                                    {{#createdBy}}
+                                <select class="uniform" name="Reporter" id="Reporter">
+                                    {{#reporters}}
                                         <option value="{{IdAppUser}}">{{FirstName}} {{LastName}}</option>
-                                    {{/createdBy}}
+                                    {{/reporters}}
                                 </select>
                                 {{/addMode}}
                                 {{^addMode}}
-                                <input type="hidden" name="CreatedBy"  />
-                                <span>{{CreatedByName}}</span>
+                                <input type="hidden" name="Reporter"  />
+                                <span>{{ReporterName}}</span>
                                 {{/addMode}}
          
                             </div>
@@ -42,23 +42,7 @@
                         </div>
                     </div>             
                    
-                    <!--listing and new listing section-->
-                    <!--div class="row current-listing">
-                        <div class="col-lg-12">
-                            <label>Listing:</label>
-                            <div id="js-selected-listings" ><ul></ul></div>
-                            <div class="row">
-                                <div class="col-lg-9">
-                                    <div class="form-group">
-                                        <input type="hidden" name="IdListing" />
-                                        <input type="text" class="autocomplete-listing address" value="" name="Address" allowdefault="false" placeholder="Type at least 3 letters to lookup address" /><span id="loader" />
-                                        <div id="suggestBox"></div>
-                                        <div id="empty-message"></div>
-                                    </div>
-                                </div>                              
-                            </div>
-                        </div> 
-                    </div-->
+                 
 
                     <div class="searchlistingsuggest"/>
 

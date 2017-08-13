@@ -634,6 +634,8 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ContactController.GetContactContext(this.UserType == UserType.Agent ? IdUser : null, IdAccount, IdAccountGroup, IdContact);
         }
+
+        //TODO: AE_Project_Notes ..REMOVE IT 
         public List<AEProject> GetAEProjectConfig() {
 
             List<AEProject> config = new List<AEProject>();
@@ -654,6 +656,29 @@ namespace Gabriels.CRM.LeadManagement
 
             }
             return config;          
+        }
+
+        public List<AETaskType> GetAETaskType()
+        {
+
+            List<AETaskType> types = new List<AETaskType>();
+            SqlParameter[] parameters = new SqlParameter[] { };
+            try
+            {
+                DataSet configurationData = DbHelperSQL.RunProcedure("usp_Configuration_KuperSIR_AEProject", parameters, "aetasktype");
+                if (configurationData != null && configurationData.Tables.Count > 0 && configurationData.Tables[0].Rows.Count > 0)
+                {
+                    types.AddRange(from DataRow record in configurationData.Tables[0].Rows select new AETaskType(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException("usp_Configuration_KuperSIR_AEProject  {0} Error ", ex));
+
+            }
+            return types;
         }
 
         public bool ForwardLead(int IdLead, string Email)
@@ -1322,6 +1347,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetCustomerInfo(IdLead);
         }
+        public LeadReferralInfo GetLeadReferralInfo(int IdLead)
+        {
+            return LeadController.GetLeadReferralInfo(IdLead);
+        }
         public List<Showing> GetAllShowings()
         {
             return ListingController.GetAllShowings(this.IdAccount, this.IdAccountGroup, (this.UserType==UserType.Agent)? IdUser:null);
@@ -1374,16 +1403,40 @@ namespace Gabriels.CRM.LeadManagement
             return LeadController.GetFollowUpLeads(IdAccountGroup, IdAccount,
                                                    (UserType == UserType.Agent) ? IdUser : null);
         }
+
+        public List<AODTask> GetAODTasks(int? IdStatus = null) {
+            return AODTaskController.GetAODTasks(this.Token, IdStatus);
+        }
+
+        public List<AODAssistantAvailabilityEvent> AODAssistantAvailabilityCalendar() {
+            return AODTaskController.AODAssistantAvailabilityCalendar(this.IdAppUser);
+        }
+        
+        public List<AODAssistant> GetAvalableAssistants(string StartDate, string EndDate) {
+            return AODTaskController.GetAvalableAssistants(this.IdAppUser, StartDate, EndDate);
+        }
+        public List<AODTaskType> GetAODTaskType() {
+            return AODTaskController.GetAODTaskType(this.Token);
+        }
+
         public List<AppUserInfo> GetProjectUsers()
         {
             return ProjectTaskController.GetAppUsers(this.IdAccount, this.IdAccountGroup);
         }
-        public List<ProjectTask> GetProjectTasks(string IdListing = null) {
-            return ProjectTaskController.GetProjectTasks(this.IdAppUser, IdListing);
+        public List<AppUserBase> GetAODTasksUsers() {
+            return AODTaskController.GetAppUsers(this.Token);
+        }
+
+        public List<ProjectTask> GetProjectTasks(int IdTaskType, string IdListing = null) {
+            return ProjectTaskController.GetProjectTasks(this.IdAppUser, IdTaskType, IdListing);
         }
         public string DeleteProjectTask(int IdTask)
         {
             return ProjectTaskController.DeleteProjectTask(this.IdAppUser, IdTask);
+        }
+        public string DeleteAODTask(int IdTask)
+        {
+            return AODTaskController.DeleteAODTask(this.Token, IdTask);
         }
 
         public List<Template> GetTemplates(int IdType = 20)
@@ -3570,9 +3623,40 @@ namespace Gabriels.CRM.LeadManagement
                             Parameters.GetString("ProductionLaunchUrl"),
                             Parameters.GetString("EstimatedLaunchDate"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error saving customer info", Data = null };
-                        #endregion
+                    #endregion
 
-                        #region ConvertContactToLead
+                    #region Save/Update LeadReferralInfo
+                    case PageAction.UpdateLeadReferralInfo:
+
+                        //TODO validate Date, closingdate, checkmailed
+                      
+                        status = LeadController.UpdateLeadReferralInfo(Parameters.GetInt("IdLead"),
+                            Parameters.GetString("Date"),
+                            Parameters.GetString("ReferralSource"),
+                            Parameters.GetString("ReceivingBroker"),
+                            Parameters.GetString("OutsideBrokerContact"),
+                            Parameters.GetString("Phone"),
+                            Parameters.GetString("Service"),
+                            Parameters.GetString("Address"),
+                            Parameters.GetString("Category"),
+                            Parameters.GetDecimalOrNull("AgentFee"),
+                            Parameters.GetString("FollowUp"),
+                            Parameters.GetDecimalOrNull("ReferralDueOut"),
+                            Parameters.GetString("Notes"),
+                            Parameters.GetString("Status"),
+                            Parameters.GetString("ClosingDate"),
+                            Parameters.GetDoubleOrNull("SalePrice"),
+                            Parameters.GetDecimalOrNull("ActionCommission"),
+                            Parameters.GetDoubleOrNull("ReferralPaidOut"),
+                            Parameters.GetString("Property"),
+                            Parameters.GetString("CheckMailed"),
+                            Parameters.GetString("Comments"),
+                            Parameters.GetString("IdAgent"));
+
+                        return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error saving lead referral info", Data = null };
+                    #endregion
+
+                    #region ConvertContactToLead
                     case PageAction.ConvertContactToLead:
 
                         KeyValuePair<int, string> convertResult = ContactController.ConvertContactToLead(this.Token, Parameters.GetInt("IdContact"));
@@ -3777,26 +3861,44 @@ namespace Gabriels.CRM.LeadManagement
                     #endregion
 
                     #region Case AddProjectTask
+                    case PageAction.AddAEProjectTask:
+                        {
 
+                            int IdTask = ProjectTaskController.AddAEProjectTask(Parameters.GetString("IdAgent"), 
+                                                                        Parameters.GetString("IdListing"),
+                                                                        this.Website.IdWebsite,
+                                                                        Parameters.GetString("Title"),                                                                        
+                                                                        Parameters.GetString("Description"),
+                                                                        Parameters.GetString("Notes"),
+                                                                        Parameters.GetString("DueDate"),
+                                                                        Parameters.GetString("StartDate"),
+                                                                        this.IdAppUser,
+                                                                        Parameters.GetInt("Type"),
+                                                                        Parameters.GetInt("IdTaskType"),
+                                                                        Parameters.Exists("Reporter") && Parameters.GetIntOrNull("Reporter") > 0 ? Parameters.GetIntOrNull("Reporter") : null,
+                                                                        Parameters.Exists("Assignee") && Parameters.GetIntOrNull("Assignee") > 0 ? Parameters.GetIntOrNull("Assignee") : null,
+                                                                        Parameters.Exists("IdParentTask") && Parameters.GetIntOrNull("IdParentTask") > 0 ? Parameters.GetIntOrNull("IdParentTask") : null
+                                                                        );
+
+                            message = (IdTask < 0) ? "Error Adding AE Project Task" : "";
+                            return new ProcessActionResult() { Status = (IdTask > 0), Message = message, Data = new { IdTask = IdTask } };
+                        };
                     case PageAction.AddProjectTask:
                         {
-                            /*status = ProjectTaskController.AddProjectTask(UserType == UserType.Agent ? IdUser : null,
-                                                                            Parameters.GetString("IdListing"),
-                                                                            Parameters.GetString("Title"),
-                                                                            Parameters.GetString("Description"),                                                                        
-                                                                            Parameters.GetString("DueDate"),
-                                                                            this.IdAppUser, Parameters.GetIntOrNull("Assignee") > 0 ? Parameters.GetIntOrNull("Assignee") : null                                                                        
-                                                                            );
-                                                                            */
-
-                            int IdTask = ProjectTaskController.AddProjectTask(Parameters.GetString("IdAgent"),
-                                                                        Parameters.GetString("IdListing"),
+                           
+                            int IdTask = ProjectTaskController.AddProjectTask(Parameters.GetString("IdListing"),
                                                                         this.Website.IdWebsite,
                                                                         Parameters.GetString("Title"),
                                                                         Parameters.GetString("Description"),
+                                                                        Parameters.GetString("Notes"),
                                                                         Parameters.GetString("DueDate"),
-                                                                        Parameters.GetInt("CreatedBy"), Parameters.GetIntOrNull("Assignee") > 0 ? Parameters.GetIntOrNull("Assignee") : null,
-                                                                        Parameters.GetIntOrNull("IdParentTask") > 0 ? Parameters.GetIntOrNull("IdParentTask") : null
+                                                                        Parameters.GetString("StartDate"),
+                                                                        this.IdAppUser,                                                                        
+                                                                        Parameters.GetInt("Type"),
+                                                                        Parameters.GetInt("IdTaskType"),
+                                                                        Parameters.Exists("Reporter") && Parameters.GetIntOrNull("Reporter") > 0 ? Parameters.GetIntOrNull("Reporter") : null,
+                                                                        Parameters.Exists("Assignee") && Parameters.GetIntOrNull("Assignee") > 0  ? Parameters.GetIntOrNull("Assignee") : null,
+                                                                        Parameters.Exists("IdParentTask") && Parameters.GetIntOrNull("IdParentTask") > 0  ? Parameters.GetIntOrNull("IdParentTask") : null
                                                                         );
 
                             message = (IdTask < 0) ? "Error Adding Project Task" : "";
@@ -3810,8 +3912,7 @@ namespace Gabriels.CRM.LeadManagement
                         {
                             status = ProjectTaskController.AddProjectSubmission(Parameters.GetInt("IdTask"), Parameters.GetString("Comments"),
                                                                             Parameters.GetString("AttachmentUrl"),
-                                                                            Parameters.GetString("AttachmentName"),
-                                                                            Parameters.GetInt("Status"),
+                                                                            Parameters.GetString("AttachmentName"),                                                                            
                                                                             this.IdAppUser);
 
                             message = (!status) ? "Error Adding Project Submission" : "";
@@ -3847,8 +3948,50 @@ namespace Gabriels.CRM.LeadManagement
                         message = (!status) ? "Error Processing Custom Form " : "";
                         return new ProcessActionResult() { Status = status, Message = message, Data = null };
                     };
-                        
+
                     #endregion
+
+
+                    #region AddAssistantAvailability
+                    case PageAction.AddAssistantAvailability:
+                        {
+                            status = AODTaskController.AddAssistantAvailability(Token,
+                                                           Parameters.GetString("IsRepeating"),
+                                                           Parameters.GetString("RepeatType"),
+                                                           Parameters.GetString("StartDate"),
+                                                           Parameters.GetString("EndDate"));
+                           
+                            return new ProcessActionResult
+                            {
+                                Status = status,
+                                Message = (status) ? "Availability has been set" : "Error setting availability"
+                            };
+                        }
+
+                    #endregion                    
+                    #region AddAODTask
+                    case PageAction.AddAODTask:
+                        {
+                            status = AODTaskController.AddAODTask(this.Token, Parameters.GetInt("IdAppUser"),
+                                                           Parameters.GetString("Name"),
+                                                           Parameters.GetInt("Type"),
+                                                           Parameters.GetString("Notes"),
+                                                           Parameters.GetString("Address"),
+                                                           Parameters.GetString("Start"),
+                                                           Parameters.GetString("End")
+                                                           
+                                                           );
+
+                            return new ProcessActionResult
+                            {
+                                Status = status,
+                                Message = (status) ? "Request Assistance on Demand success" : "Error requesting Assistance On Demand"
+                            };
+                        }
+
+                        #endregion
+
+
                 }
 
             }

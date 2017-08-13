@@ -319,6 +319,15 @@
             </a>
         </li>
         {{/enableProjectManager}}
+        {{#enableAssistanceOnDemandManager}}
+        <li>
+            <span class="glow"></span>
+            <a data-ref="AODTaskManager" data-id="2">
+                <i class="icon-tasks icon-2x"></i>
+                <span>AOD Tasks</span>
+            </a>
+        </li>
+        {{/enableAssistanceOnDemandManager}}
     </ul>
     <div class="xcelerate-title">
         <div class="first">powered by</div>

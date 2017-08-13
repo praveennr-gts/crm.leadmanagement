@@ -125,14 +125,14 @@
 </script> 
 
 <script type="text/mustache-template" id="tpl_date">
+    
     <div>
             <label>{{label}}{{#required}}<span class="required"> *</span>{{/required}}</label>
             <br />
             {{#description}}<label class="small description">{{description}}</label>{{/description}}
-            
-            <input type="text" name="{{name}}" class="form_datetime" />
-    </div>
-    
+
+            <input type="text" name="{{name}}" class="form_datetime" />      
+    </div> 
 </script>
 
 <script type="text/mustache-template" id="tpl_divider">

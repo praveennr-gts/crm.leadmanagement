@@ -29,7 +29,6 @@
             "click .datetime": "selectDateTime",
             "click .template": "selectTemplate",
             "click .js-save-edit": "save"
-
         },
         save: function () {
             var data = this.data;
@@ -134,7 +133,7 @@
         },
         render: function () {
             this.$el.html(UIManager.getTemplate({ path: "misc/", template: "listingsupport", data: this.data }));
-
+            
             this.arrBlocks = [];
             var wrapper = this.$el.find(".wrapper-multiselect");
             var wrapperDetail = this.$el.find(".wrapper-multiselect-detail");

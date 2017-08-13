@@ -64,9 +64,7 @@
                         <span>Reassign Project</span>
                     </a>
                     <span class="triangle-button blue"><i class="icon-edit"></i></span>
-                </div>
-                
-                             
+                </div>       
                 <div class="col-sm-2 action-nav-button">
                     <a href="javascript:void(0);" id="btn_complete">
                         <span>Complete Project</span>
@@ -87,3 +85,16 @@
 <div class="container">
     <div id="projectData"></div>     
 </div>
+
+{{=<% %>=}}
+<script type="text/mustache-template" id="tpl_action_buttons">
+   {{#actions}}
+    <div class="col-sm-2 action-nav-button">
+        <a href="javascript:void(0);" id="btn_action_{{Name}}" data-action="{{Action}}">
+            <span>{{DisplayName}}</span>
+        </a>
+        <span class="triangle-button {{Color}}"><i class="icon-{{Icon}}"></i></span>
+    </div>   
+   {{/actions}}
+</script>
+

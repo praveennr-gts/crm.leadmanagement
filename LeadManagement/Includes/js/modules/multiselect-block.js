@@ -31,7 +31,7 @@
         },
 
         toggleSelect: function (e) {
-            
+           
             this.selected = !this.selected;
             if (this.selected)
                 this.$el.find(".js-icon").removeClass("icon-plus-sign").addClass("icon-ok-sign");

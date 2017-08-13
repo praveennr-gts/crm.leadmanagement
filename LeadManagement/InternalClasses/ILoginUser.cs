@@ -18,6 +18,9 @@ namespace Gabriels.CRM.LeadManagement
         string LastName { get; }
         string DisplayTeams { get; }
         string AgentDecodeSpokenLanguages { get; }
+
+        
+        List<AODTask> GetAODTasks(int? IdStatus = null);
         List<FormConfig> GetFormConfigurations();
 
         List<Team> Teams { get; }
@@ -50,6 +53,9 @@ namespace Gabriels.CRM.LeadManagement
 
         string DeleteProjectTask(int IdProjectTask);
 
+        string DeleteAODTask(int IdTask);
+        List<AODAssistant> GetAvalableAssistants(string StartDate, string EndDate);
+        List<AODTaskType> GetAODTaskType();
         Website Website { get; }
         string HeaderLogo { get; }
         //FormConfig GetFormConfiguration(int IdFormType);
@@ -138,7 +144,12 @@ namespace Gabriels.CRM.LeadManagement
         List<KeyValuePair<string, int>> GetCustomerAllStatus();
         List<GTSCustomerLaunchStatus> GetCustomerStatusById(int IdLead);
         List<Listing> GetListingsByIds(string Ids);
+
+        //TODO: AE_Project_Notes ..REMOVE IT 
         List<AEProject> GetAEProjectConfig();
+
+        List<AETaskType> GetAETaskType();
+
         List<CalendarEvent> GetCalendarEvents(string IdListing = null);
         List<RecurringEvent> GetRecurringEvents();
         RecurringEvent GetRecurringEventById(int Id);
@@ -164,7 +175,7 @@ namespace Gabriels.CRM.LeadManagement
         KeyValuePair<Int64, List<Listing>> GetOpenHouseListings();
         List<Contact> GetShowingAgents();
         CustomerInfo GetCustomerInfo(int IdLead);
-
+        LeadReferralInfo GetLeadReferralInfo(int IdLead);
 
         ReportConfig GetReportConfigById(int IdReport);
         int ConvertPortfolioUserToLead(int IdUser);
@@ -201,7 +212,12 @@ namespace Gabriels.CRM.LeadManagement
 
         List<AppUserInfo> GetAppUsers();
         List<AppUserInfo> GetProjectUsers();
-        List< KeyValuePair<int, string>> GetPermissionGroupsLookup();
+
+        List<AppUserBase> GetAODTasksUsers();
+
+        List<AODAssistantAvailabilityEvent> AODAssistantAvailabilityCalendar();
+
+       List< KeyValuePair<int, string>> GetPermissionGroupsLookup();
 
         string GetTempAuthenticationToken(int IdAppUser);
 
@@ -242,7 +258,7 @@ namespace Gabriels.CRM.LeadManagement
         List<QuickSearchResult> GetQuickSearchResult(string term);
         bool DeleteListingNote(int IdNote);
         List<Theme> GetThemes(string Section);
-        List<ProjectTask> GetProjectTasks(string IdListing = null);
+        List<ProjectTask> GetProjectTasks(int IdTaskType, string IdListing = null);
     }
 
     

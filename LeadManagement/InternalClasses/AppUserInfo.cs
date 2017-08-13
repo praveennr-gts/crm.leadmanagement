@@ -37,6 +37,7 @@ namespace Gabriels.CRM.LeadManagement
 
         }
     }
+
     public class AppUserInfo: AppUserBase
     {
                
@@ -62,4 +63,5 @@ namespace Gabriels.CRM.LeadManagement
         }
     }
 
+    
 }

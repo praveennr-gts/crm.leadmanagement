@@ -173,4 +173,25 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
     }
+
+    public class AODAssistantAvailabilityEvent
+    {
+        #region fields and properties
+        public int IdAppUser { get; set; }
+        public string Title { get; set; }
+        public string StartDate { get; set; }
+        public string EndDate { get; set; }
+        #endregion
+        #region Constructors
+        public AODAssistantAvailabilityEvent() { }
+
+        public AODAssistantAvailabilityEvent(DataRow Record)
+        {
+            IdAppUser = (!Record.Table.Columns.Contains("IdAppUser") || Record["IdAppUser"] is DBNull) ? 0 : Convert.ToInt32(Record["IdAppUser"]);
+            Title = (Record.Table.Columns.Contains("Title")) ? Convert.ToString(Record["Title"]) : "";
+            StartDate = Convert.ToString(Record["StartDate"]);
+            EndDate = Convert.ToString(Record["EndDate"]);
+        }
+        #endregion
+    }
 }

@@ -74,8 +74,30 @@ namespace LeadManagement.Includes.ajax
                     bool stat = curLoginUser.DeleteRsvpEvent(ActionParameters.GetInt("IdRsvpEvent"));
                     returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = stat});
                     break;
+                case PageAction.ViewAllEvents:
+                    {
+                        List<CalendarEvent> myEvents = curLoginUser.GetCalendarEvents();
+                        List<Showing> listingShowings = new List<Showing>();
+                        List<AODAssistantAvailabilityEvent> myAODAvailEvents = new List<AODAssistantAvailabilityEvent>();
+                        if (ActionParameters.GetBool("IncludeListingShowing"))
+                        {
+                            listingShowings = curLoginUser.GetAllShowings();
+                           
+                        }
+                        if (ActionParameters.GetBool("IncludeAODAvailability") && curLoginUser.Configuration.GetBool("enableAssistanceOnDemandManager"))
+                        {
+                            myAODAvailEvents = curLoginUser.AODAssistantAvailabilityCalendar();
+                        }
+                        actionResult = new ProcessActionResult
+                        { Status = true, Data = new { calendarEvents = myEvents.ToArray(),
+                            showings = listingShowings.ToArray(),
+                            aodevents = myAODAvailEvents.ToArray() } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
                 case PageAction.ViewAll:
                 case PageAction.ViewScheduled:
+
                     {
                         List<CalendarEvent> myEvents = curLoginUser.GetCalendarEvents();
                         if (Action == PageAction.ViewScheduled)

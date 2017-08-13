@@ -1,10 +1,19 @@
 ﻿using System;
-using Gabriels.CRM.LeadManagement;
 using System.Collections.Generic;
+using System.Data.SqlClient;
+using System.Diagnostics;
 using System.Linq;
+using System.Net;
+using System.Net.Mail;
+using System.Timers;
+using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.LeadManagement;
+
+
 namespace LeadManagement.Includes.ajax
 {
-    public class projects : BaseAjaxPage
+    public class projects  : BaseAjaxPage
     {
         protected override void OnLoad(EventArgs e)
         {
@@ -16,20 +25,29 @@ namespace LeadManagement.Includes.ajax
                 #region ViewAll, GetProjectSubtasks             
                 case PageAction.ViewAll:
                     {
-                        List<ProjectTask> projects = curLoginUser.GetProjectTasks(ActionParameters.GetString("IdListing"));
-                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { projects = projects }, Status = true });
+                        if (ActionParameters.Exists("IdTaskType") && ActionParameters.GetInt("IdTaskType") > 0 )
+                        {
+                            List<ProjectTask> projects = curLoginUser.GetProjectTasks(ActionParameters.GetInt("IdTaskType"), ActionParameters.GetString("IdListing"));
+                            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { projects = projects }, Status = true });
+                            
+                        }
+                        else
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized request");
+                        }
                         break;
 
                     }
                 case PageAction.GetProjectSubtasks:
                     {
-                        List<ProjectTask> subtasks = ProjectTaskController.GetProjectSubTasks(ActionParameters.GetInt("IdTask"));
+                        List<ProjectTask> subtasks = ProjectTaskController.GetProjectSubTasks(ActionParameters.GetInt("IdTask"), curLoginUser.IdAppUser);
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { subtasks = subtasks }, Status = true });
                         break;
                     }
                 #endregion
                 #region AddProjectTask,AddProjectSubmission,UpdateProjectTask,UpdateProjectSubmission
                 case PageAction.AddProjectTask:
+                case PageAction.AddAEProjectTask:
                 case PageAction.AddProjectSubmission:
                 case PageAction.UpdateProjectTask:
                 case PageAction.UpdateProjectSubmission:
@@ -62,22 +80,56 @@ namespace LeadManagement.Includes.ajax
                 #region  Detail
                 case PageAction.Detail:
                     {
-                        ProjectTask project = ProjectTaskController.GetProjectTaskDetail(ActionParameters.GetInt("IdTask"));                       
-                        List<ProjectSubmission> submissions = ProjectTaskController.GetProjectSubmissions(ActionParameters.GetInt("IdTask"));                       
+                        ProjectTask project = ProjectTaskController.GetProjectTaskDetail(ActionParameters.GetInt("IdTask"), curLoginUser.IdAppUser);                       
+                        List<ProjectSubmission> submissions = ProjectTaskController.GetProjectSubmissions(ActionParameters.GetInt("IdTask"), curLoginUser.IdAppUser);
+                        List<ProjectAction> actions = new List<ProjectAction>();
 
-                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { project = project, submissions = submissions }, Status = true });
+                        actions.Add(new ProjectAction("complete", "completeWithModal", "I Complete (with modal)", "green", "ok"));
+                        actions.Add(new ProjectAction("complete", "completeProjectTask", "I Complete Project", "red", "ok"));
+                      
+
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new {
+                            project = project,
+                            submissions = submissions,
+                            actions = actions
+                        }, Status = true });
                         break;
                     }
                 #endregion
-                #region GetProjectConfig
+                #region GetProjectStatus
                 case PageAction.GetProjectStatus:
                     {
-                        List<KeyValuePair<int, string>> projectStatus = ProjectTaskController.GetProjectStatus(curLoginUser.IdAccountGroup, curLoginUser.IdAccount); 
+                        List<KeyValuePair<int, string>> projectStatus = ProjectTaskController.GetProjectStatus(curLoginUser.IdAppUser); 
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { projectStatus = projectStatus }, Status = true });
                         break;
                     }
                 #endregion
-               
+                #region Custom Task Types : GetAETaskType, GetAODTaskType
+                case PageAction.GetAETaskType:
+                    {
+
+                        List<AETaskType> aeconfig = curLoginUser.GetAETaskType();
+                        var result = aeconfig.GroupBy(p => p.GroupName,
+                                p => new { Key = p.Name, Value = p.IdTaskType },
+                                (key, g) => new {
+                                    group = key,
+                                    type = g.ToList()
+                                }
+                               );
+                        actionResult = new ProcessActionResult { Status = true, Data = new { aeTaskTypes = result } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                
+                case PageAction.GetAODTaskType:
+                {
+                    List<AODTaskType> aodTaskType = curLoginUser.GetAODTaskType();
+                    returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { aodTaskType = aodTaskType }, Status = true });
+                    break;
+                }
+                #endregion
+
+
             }
             if (!Response.IsClientConnected) return;
             // TODO: enable for loader testing and then remove it!

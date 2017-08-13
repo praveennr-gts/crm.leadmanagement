@@ -8,7 +8,7 @@
 
             AddonManager.getAddon(options.view, options, function (addon) {
 
-        api.setViewCache("selectedFile",{"IdParentFile":0});
+             api.setViewCache("selectedFile",{"IdParentFile":0});
                 api.setViewCache("addon", addon);
                 me.file = new publicUpload({ IdFileType: FileTypeEnum.DOCUMENT });
                 api.setViewCache("file", me.file); //just in case..
@@ -36,6 +36,7 @@
             //permission level is the same as  'start folder' folders id - depending on who logged in, that user will have access to 
             // his own folder tree that starts from 'start folder'(agents or office or broker folder), and any node in it will have 
             // level in parents array or will be a 'start folder' (as agents, office or broker) id.
+
             var isAgentAccount = (api.getUserRecordType() == "Agent");
             var isCorporateAccount = (api.getUserRecordType() == "Virtual");
             var isOfficeAccount = (api.getUserRecordType() == "Broker");

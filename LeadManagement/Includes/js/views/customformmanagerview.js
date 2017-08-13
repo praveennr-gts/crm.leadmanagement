@@ -104,9 +104,12 @@
 
                 api.setViewCache("customForms", custforms);
                 var idcustomform = api.getViewCache("idcustomform");
+                console.log(idcustomform);
                 var customform = custforms.filter(function (ele) {
-                    return ele.IdCustomForm = idcustomform;
-                })
+                    return ele.IdCustomForm ==idcustomform;
+                });
+                console.log(custforms.length);
+                console.log(customform[0]);
                 var data = $.extend({}, options, { form: customform[0] });
                 //var data = $.extend({}, options, { groups: groups });
                 $el.html(UIManager.getTemplate({ template: "customformmanager", data: data }));

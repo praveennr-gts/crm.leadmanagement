@@ -680,11 +680,20 @@ namespace LeadManagement.Includes.ajax
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 #endregion
+                #region GetLeadReferralInfo
+                case PageAction.GetLeadReferralInfo:
+                    LeadReferralInfo lrinfo = curLoginUser.GetLeadReferralInfo(ActionParameters.GetInt("idlead"));
+                    actionResult = new ProcessActionResult { Status = true, Data = new { learReferralInfo = lrinfo } };
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
+                    break;
+                #endregion
                 #region UpdateCustomerInfo
                 case PageAction.UpdateCustomerInfo:
+                case PageAction.UpdateLeadReferralInfo:
                     returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(Action, ActionParameters));
                     break;
                 #endregion
+
 
         
             }

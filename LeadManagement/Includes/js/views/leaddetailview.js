@@ -52,7 +52,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                         $(this).find("i").removeClass("icon-remove").addClass("icon-trash");
                         $.each($("body").find(".delete"), function (ind, ele) {
                             $(ele).hide();
-                        });
+    s                    });
                     }
                 });
                 $("body").on("click", ".delete", function () {
@@ -80,7 +80,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                     template: "leaddetail", data: $.extend({}, options, {
                         enableLeadListingAlert: enableLeadListingAlert,
                         enableXcelerateConnect: enableXcelerateConnect,
-                        enableShowLeadDeals:options.enableShowLeadDeals,
+                        enableShowLeadDeals: options.enableShowLeadDeals,
+                        showReferralInfo:api.getViewCache("addon").showReferralInfo(),
                         AdminMode: adminMode,
                         allowAgentDeleteLead: allowAgentDeleteLead || adminMode,
                         wrapDripTitle: function () {
@@ -92,7 +93,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                     })
                 }));
                 $("#btn_delete").hide();
-
+                $("#btn_referral_info").parent().hide();
                 $("#btn_routeLead").parent().hide();
                 $("#btn_requestLeadUpdate").parent().hide();
 
@@ -152,7 +153,31 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                 "click #btn_routeLead": "routeLead",
                 "click #btn_requestLeadUpdate": "requestLeadUpdate",
                 "change #js-filter-activity": "filterActivityType",
-                "click .btn-deal-detail":"navigateToDealDetails"
+                "click .btn-deal-detail": "navigateToDealDetails",
+                "click #btn_referral_info":"setLeadReferralInfo"
+            },
+            setLeadReferralInfo: function () {
+                api.getLeadReferralInfo({ idlead: api.getViewCache("idLead") }, function (response) {
+                    if (response.Status) {
+                        var info = response.Data.learReferralInfo;
+                        api.getBrokerAgents(function (result) {
+                            var modal = UIManager.loadModal('modal-leadreferral-info',
+                                { "title": "Set Lead Referral Info", "agents": result }, info,
+                                function (formData, modalComplete) {
+                                    var params = $.extend(formData, { IdLead: api.getViewCache("idLead") });
+                                    api.updateLeadReferralInfo(formData, function (data) {
+                                        modalComplete(data);
+                                    });
+                                }, true);
+
+                            if (!modal.loaded) {
+                                //should we set up datetimepicker?
+
+                            }
+                            modal.modal("show");
+                        });
+                    }
+                });
             },
             sendSMSToLead: function () {
                 api.getSmsTemplates({}, function (templates) {
@@ -640,6 +665,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                         var isRegisteredUser = (result.IdUser > 0);
                         api.setViewCache("leadDetails", { "idContact": result.IdContact, "email": result.Email, "name": result.Name, "agentName": result.AgentName });
                         var allowAgentDeleteLead = (api.getUserType() == "Broker");
+                        var showReferralInfo = api.getViewCache("addon").showReferralInfo();
                         result.DisplayFlag = [];
                         if (result.Flag) {
                             var arrFlags = result.Flag.split(",").filter(function (t) {
@@ -655,6 +681,8 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                                 api.getViewCache("allowAgentDeleteLead") &&
                                     (iscompanylead.length == 0)) || (api.getUserType() == "Broker");
 
+                            //CLM-3489
+                            showReferralInfo = api.getViewCache("addon").showReferralInfo() && iscompanylead;
 
 
                             $.each(arrFlags, function (ind, ele) {
@@ -677,6 +705,10 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
 
                         if (allowAgentDeleteLead) {
                             $("#btn_delete").show();
+                        }
+
+                        if (showReferralInfo) {
+                            $("#btn_referral_info").parent().show();
                         }
 
                         if (result.IdAgent == "") {

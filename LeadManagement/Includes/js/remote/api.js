@@ -8,7 +8,11 @@ define(['config'], function (config) {
     var userDetail = null;
     var leadConfig = null;
     var projectStatus = null;
+    var aodTaskStatus = null;
+    var aodTaskType = null;
+    var aeTaskType = null;
     var cache = {};
+    
     
 
     //these methods are used to cache view level variables that will be cleared when user navigates to a different view/page
@@ -97,6 +101,10 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/projects.aspx", "AddProjectTask", params, callback);
     }
+    api.addAEProjectTask = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/projects.aspx", "AddAEProjectTask", params, callback);
+    }
     api.updateProjectTask = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/projects.aspx", "UpdateProjectTask", params, callback);
@@ -137,6 +145,85 @@ define(['config'], function (config) {
         apiRequest("/ajax/projects.aspx", "CompleteProjectTask", params, callback);
     }
     //---------------------------END PROJECTS------------------------------------------
+    //----------------------------AOD TASKS -------------------------------------------
+    api.getAODCalendar = function (formData, callback) {        
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/aodtasks.aspx", "GetAODCalendar", params, callback);
+    };
+    api.addAODTask = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/aodtasks.aspx", "AddAODTask", params, callback);
+    };
+    api.addAssistantAvailability = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/aodtasks.aspx", "AddAssistantAvailability", params, callback);
+    };
+    api.getAvailableAssistants = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/aodtasks.aspx", "GetAvailableAssistants", params, callback);
+    };
+    api.getAODTasksUsers = function (callback) {
+        if (api.getViewCache("aodTasksUsers")) {
+            callback(api.getViewCache("aodTasksUsers"));
+        }
+        else {
+            apiRequest("/ajax/aodtasks.aspx", "ViewAllUsers", {}, function (result) {
+                if (result.Status) {
+                    api.setViewCache("aodTasksUsers", result.Data.users);
+                    callback(result.Data.users);
+                }
+
+            });
+        }
+    }
+    api.getAODTaskStatus = function (callback) {
+        if (aodTaskStatus) {
+            callback(aodTaskStatus);
+        } else {
+            var result = apiRequest("/ajax/aodtasks.aspx", "GetAODTaskStatus", {}, function (response) {
+                if (response.Status) {
+                    aodTaskStatus = response.Data.aodTaskStatus;
+                    callback(response.Data.aodTaskStatus);
+                }
+            });
+        }
+
+    };
+    api.getAODTasks = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/aodtasks.aspx", "ViewAll", params, callback);
+    };
+    api.deleteAODTask = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/aodtasks.aspx", "DeleteAODTask", params, callback);
+    };
+
+    api.getAODTaskType = function (formData, callback) {
+        if (aodTaskType) {
+            callback(aodTaskType);
+        } else {
+            var result = apiRequest("/ajax/projects.aspx", "GetAODTaskType", {}, function (response) {
+                if (response.Status) {
+                    aodTaskType = response.Data.aodTaskType;
+                    callback(response.Data.aodTaskType);
+                }
+            });
+        }        
+    }
+
+    api.getAETaskType = function (formData, callback) {
+        if (aeTaskType) {
+            callback(aeTaskType);
+        } else {
+            var result = apiRequest("/ajax/projects.aspx", "GetAETaskType", {}, function (response) {
+                if (response.Status) {
+                    aeTaskType = response.Data.aeTaskTypes;
+                    callback(response.Data.aeTaskTypes);
+                }
+            });
+        }
+    }
+    //----------------------------END AOD TASKS ---------------------------------------
     
     //---------------------------QUICKSEARCH-------------------------------------------
 
@@ -396,6 +483,14 @@ define(['config'], function (config) {
             });
         }
     };
+    api.updateLeadReferralInfo = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "UpdateLeadReferralInfo", params, callback);
+    };
+    api.getLeadReferralInfo = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/leads.aspx", "GetLeadReferralInfo", params, callback);      
+    };
     api.forwardLead = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/leads.aspx", "ForwardLead", params, callback);
@@ -517,6 +612,8 @@ define(['config'], function (config) {
     //---------------------------END LEADS---------------------------------------------------
     //---------------------------AE Project Config-------------------------------------------
 
+    //TODO: AE_Project_Notes ..REMOVE IT
+
     api.getAEProjectConfig = function (callback) {
         if (api.getViewCache("aeproject_config")) {
             callback(api.getViewCache("aeproject_config"));
@@ -535,6 +632,8 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/stats.aspx", "AppendAEProjectLog", params, callback);
     };
+
+
     //---------------------------End AE Project Config---------------------------------------
     //---------------------------CONTACTS----------------------------------------------------
     api.tagContacts = function (formData, callback) {
@@ -882,16 +981,17 @@ define(['config'], function (config) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/listings.aspx", "SubmitListingDocumentForReview", params, callback);
     };
-    api.getListings = function (formData, callback) {
+    api.getListings = function (formData, callback, spinnerTarget, spinnerEle) {
         var params = $.extend({}, { type: ListingTypeEnum.ACTIVE }, formData);
+        
         if (api.getViewCache("getListingsRequest")) {
             api.getViewCache("getListingsRequest").abort();
         }
         api.setViewCache("getListingsRequest", apiRequest("/ajax/listings.aspx", "ViewAll", params,
-        function _callback(data) {
-            api.setViewCache("getListingsRequest", null);
-            callback(data);
-        }));
+            function _callback(data) {
+                api.setViewCache("getListingsRequest", null);
+                callback(data);
+            }, false, spinnerTarget, spinnerEle));
     };
     api.getSoldListings = function (formData, callback) {
         var params = $.extend({}, { type: ListingTypeEnum.ACTIVE }, formData);
@@ -1199,6 +1299,10 @@ define(['config'], function (config) {
     //-----------------------------------END TEMPLATES-------------------------------------
 
     //-----------------------------------CALENDAR------------------------------------------
+    api.getAllEvents = function (formData, callback) {
+        var params = $.extend({}, formData);
+        apiRequest("/ajax/calendar.aspx", "ViewAllEvents", params, callback);
+    };
     api.addCalendarEvent = function (formData, callback) {
         var params = $.extend({}, formData);
         apiRequest("/ajax/calendar.aspx", "AddEvent", params, callback);

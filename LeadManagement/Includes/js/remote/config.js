@@ -41,8 +41,9 @@
         'enableAgentContactGroup': false,
         'enableOpenHouse': false,
         'enableCustomFormManager': false,
-        'enableSendSMSToLead': false,
-        'enableShowLeadDeals':false,
+        'enableSendSMSToLead': false,       
+        'enableShowLeadDeals': false,
+        'enableAssistanceOnDemandManager': false,
         'templates' : []
     };
     return config;

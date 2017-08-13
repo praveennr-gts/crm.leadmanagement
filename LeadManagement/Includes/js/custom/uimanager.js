@@ -43,6 +43,8 @@
    
     UIManager.formatNavbar = function () {
         var navbaractivelink = $(".primary-sidebar li.active").last();
+        console.log("in formatNavbar");
+        console.log(navbaractivelink);
         if (navbaractivelink.length > 0) {
             $(".datacontent.title").text(navbaractivelink.text());
             $("#mainContentView .header h3.title").text(navbaractivelink.text());
@@ -125,7 +127,9 @@
             "workflowmanagerview": "Workflow Manager",
             "workflowdetailview": "Workflow Detail",
             "rsvpmanagerview": "RSVP Manager",
-            "rsvpdetailview": "RSVP Event Detail"
+            "rsvpdetailview": "RSVP Event Detail",
+            "aodtaskmanagerview": "Assistance On Demand Task Manager",
+            "aodtaskdetailview": "Assistance On Demand Task Detail"
         };
 
         if (viewname.toLowerCase().indexOf("customer") > -1 && id && id.toLowerCase().indexOf("vendor") > -1) {
@@ -1516,6 +1520,7 @@
         return container.html();
     }
     UIManager.generateFile = generateFile;
+
     function generateFile(e, file, callback) {
 
         api.getUtilityServiceContext({}, function (result) {

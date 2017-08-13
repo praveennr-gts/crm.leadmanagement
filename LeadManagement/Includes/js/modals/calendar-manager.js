@@ -1,8 +1,9 @@
 ﻿define(["uimanager", "api", "config", "moment"], function (UIManager, api, config, moment) {
     var calendarManager = {};
     var timeArr = ["12:00 AM", "12:30 AM", "1:00 AM", "1:30 AM", "2:00 AM", "2:30 AM", "3:00 AM", "3:30 AM", "4:00 AM", "4:30 AM", "5:00 AM", "5:30 AM", "6:00 AM", "6:30 AM", "7:00 AM", "7:30 AM", "8:00 AM", "8:30 AM", "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM", "1:00 PM", "1:30 PM", "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM", "4:00 PM", "4:30 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM", "7:00 PM", "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:30 PM"];
-
+    
     api.setViewCache("add", null);
+
 
     calendarManager.addEvent = function (callback, options) {
         var setAllDay = { "N": false, "Y": true };
@@ -81,6 +82,55 @@
             modal.find(".js-uncheck").iCheck("uncheck");
         };
 
+        modalLoad(modalCallback, modalOptions, modalInit);
+    };
+
+    calendarManager.addAODEvent = function (callback, options) {
+        var setRepeat = { "N": false, "Y": true };
+
+        //adding new parameter options to pass default pre-set values for modal - for IdLead from lead detail @Irina
+        var modalOptions = $.extend({
+            "title": "Add Availability",
+            "date": "",
+            "startTime": "9:00 AM",
+            "endTime": "9:30 AM",
+            "availability":true
+        }, options);
+
+        api.setViewCache("add", true);
+
+        var modalCallback = function (formData, modalComplete) {
+            
+            if (formData.isRepeating == "Y") {
+                
+                formData = $.extend({}, formData, {
+                    "startDate": formData.startDate + " " + formData.startTime,
+                    "endDate": formData.endDate + " " + formData.endTime
+                });
+               
+            } else {
+                formData = $.extend({}, formData, {
+                    "startDate": formData.date + " " + formData.startTime,
+                    "endDate": formData.date + " " + formData.endTime
+                });
+
+            }
+            console.log(formData);
+            //return;
+            api.addAssistantAvailability(formData, function (result) {
+                modalComplete(result);
+                if (result.Status) {
+                    calendarManager.reloadEvents();
+                }
+            });
+        };
+
+        var modalInit = function (modal) {
+            //STATE 1: add event
+            modal.attr({ 'state': 1, 'allday': false, 'repeat': false });
+            //uncheck both "all day" and "repeat" inputs when modal is initialized
+            modal.find(".js-uncheck").iCheck("uncheck");
+        };
         modalLoad(modalCallback, modalOptions, modalInit);
     };
 
@@ -237,7 +287,8 @@
     calendarManager.reloadEvents = function () {
         var setAllDay = { "N": false, "Y": true };
         var c = $('#myCalendar');
-        api.getCalendarEvents({}, function (response) {
+
+        /*api.getCalendarEvents({}, function (response) {
             if (response.Status) {
                 var data = response.Data.calendarEvents;
                 var events = [];
@@ -262,10 +313,87 @@
                         ListingId: l.IdListing
                     });
                 });
+               
+            }
+        });*/
+        
+        //we have to reload all events including showings and availability..
+
+        api.getAllEvents({
+            IncludeListingShowing: api.getViewCache("addon").enableShowings(),
+            IncludeAODAvailability: config.enableAssistanceOnDemandManager
+        }, function (response) {
+            if (response.Status) {
+                //calendar events
+                var data = response.Data.calendarEvents;
+                var sourceArr = [];
+
+                $.each(data, function (i, l) {
+                    sourceArr.push({
+                        eventType: "calendar",
+                        title: l.Title,
+                        start: l.StartDate,
+                        end: l.EndDate,
+                        allDay: setAllDay[l.IsAllDay],
+                        description: l.Description,
+                        idlead: l.IdLead,
+                        leadname: l.LeadName,
+                        isprivate: l.IsPrivate,
+                        allowUpdate: l.AllowUpdate,
+                        idevent: l.IdCalendarEvent,
+                        eventstatus: l.IdEventStatus,
+                        className: (l.AllowUpdate == "Y") ? "" : "disabled",
+                        editable: (l.AllowUpdate == "Y"),
+                        backgroundColor: (l.AllowUpdate == "Y") ? "" : "#d5a44c",
+                        idrecurringevent: l.IdRecurringEvent,
+                        ListingTitle: l.ListingTitle,
+                        IdListing: l.IdListing
+                    });
+                });
+
+                //showings
+                var showings = response.Data.showings;
+                showings = api.getViewCache("addon").filterShowings(showings);
+                if (showings.length > 0) {
+                    $.each(showings, function (i, l) {
+                        sourceArr.push({
+                            eventType: "showing",
+                            title: l.ListingTitle + " [SHOWING]",
+                            start: new Date(l.StartDate),
+                            end: new Date(l.EndDate),
+                            IdListing: l.IdListing,
+                            backgroundColor: "#8fae53",
+                            editable: false,
+                            className: "showing",
+                            allDay: false
+                        });
+                    });
+
+                }
+                //aodevents - assistants availability
+                var availability = response.Data.aodevents;
+                if (availability.length > 0) {
+                    $.each(availability, function (i, l) {
+                        sourceArr.push({
+                            eventType: "availability",
+                            title: l.Title,
+                            start: new Date(l.StartDate),
+                            end: new Date(l.EndDate),
+                            backgroundColor: "#d8efd6",
+                            editable: false,
+                            className: "availability",
+                            allDay: false
+                        });
+                    });
+
+                }
+
                 c.fullCalendar('removeEvents');
-                c.fullCalendar('addEventSource', events);
+                c.fullCalendar('addEventSource', sourceArr);
                 c.fullCalendar('rerenderEvents');
             }
+
+
         });
     };
 
@@ -319,13 +447,16 @@
         console.log(modalOptions);
         console.log(api.getUserType() == "Broker");
 
+
         var loadModal = function () {
             var modal = UIManager.loadModal('modal-add-event',
                 {
                     "isMobile": config.isMobile,
                     "ListingTitle": modalOptions.ListingTitle,
                     IdListing: modalOptions.IdListing,
-                    isAdmin: (api.getUserType() == "Broker")
+                    isAdmin: (api.getUserType() == "Broker"),
+                    availability: modalOptions.availability 
+
                 },
                 modalOptions,
                 modalCallback, true);

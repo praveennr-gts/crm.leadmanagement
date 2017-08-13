@@ -21,12 +21,13 @@
   <link rel="stylesheet" href="/includes/css/filemanager.css"> 
   <link rel="stylesheet" href="/includes/css/introjs.css"> 
   <script src="https://www.facebook.com/assets.php/en_US/sdk.js" async></script>
+
 </head>
 
 <body id="pageContent">
   <script src="/includes/js/libs/application-min.js?v={{version}}" type="text/javascript"></script>
   <script src="/includes/js/custom/extension.js?v={{version}}" type="text/javascript"></script>
-
+    
     <script type="text/javascript">
         //this code can be packed in some global MasterManager maybe? lets review
 	    var localTesting = false;
@@ -47,7 +48,7 @@
         'goog': 'libs/goog',
         'propertyParser': 'libs/propertyParser',
         'star-rating': 'libs/star-rating.min',
-        'split': 'libs/split',                
+        'split': 'libs/split',
         'ellipsis': 'libs/dotdotdot.min',
         'zabuto-calendar': 'libs/zabuto_calendar.min',
         'sapling': 'libs/sapling.min',
@@ -66,7 +67,7 @@
         },
         'ckeditor-jquery': {
             deps: ['ckeditor-core']
-        } 
+        }
         },
 
 		    urlArgs: "version=" + APP_VERSION,
@@ -75,16 +76,17 @@
         $(document).ready(function () {
     		if (localTesting)
     		{
-                require(["uimanager"], function (UIManager) {                        
+                require(["uimanager"], function (UIManager) {
                     UIManager.navigateTo('home');
                 });
     		} else {
                 require(["views/masterview", "config", "api", "uimanager"], function (View, config, api,UIManager) {
                     var options = $.extend({}, {{{options}}}, config);
-                    api.setUserDetail(options.UserDetail);             
-                    var view = new View(options);                    
+                    api.setUserDetail(options.UserDetail);
+                    var view = new View(options);
     		            document.title = UIManager.setPageTitle('{{{title}}}', options.view, options["id"]);
-                 });
+    		});    		
+
             }
         });
         }

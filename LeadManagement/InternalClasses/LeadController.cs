@@ -1281,6 +1281,98 @@ namespace Gabriels.CRM.LeadManagement
 
             return null;
         }
+
+        #region Lead ReferallInfo related calls
+        //TODO: lead referral get procedure
+        public static LeadReferralInfo GetLeadReferralInfo(int IdLead)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdLead", IdLead)
+                                        };
+            try
+            {
+                DataSet leadreferralinfo = DbHelperSQL.RunProcedure("usp_CRM_GetLeadReferralInfo", parameters, "lrInfo");
+                if (leadreferralinfo.Tables.Count > 0 )
+                {
+                    DataRowCollection rows = leadreferralinfo.Tables[0].Rows;
+                    //the id is unique identifier we should have one lead
+                    if (rows.Count > 0)
+                    {
+                        DataRow record = rows[0];
+                        return new LeadReferralInfo(record);
+
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Getting Lead Referral Info for Lead {0}", IdLead), ex));
+            }
+            return new LeadReferralInfo ();
+        }
+        public static bool UpdateLeadReferralInfo(int IdLead,
+                                                string Date,
+                                                string ReferralSource ,
+                                                string ReceivingBroker,
+                                                string OutsideBrokerContact ,
+                                                string Phone ,
+                                                string Service ,
+                                                string Address,
+                                                string Category ,
+                                                decimal? AgentFee ,
+                                                string FollowUp ,
+                                                decimal? ReferralDueOut ,
+                                                string Notes ,
+                                                string Status ,
+                                                string ClosingDate ,
+                                                double? SalePrice ,
+                                                decimal? ActionCommission ,
+                                                double? ReferralPaidOut ,
+                                                string Property ,
+                                                string CheckMailed ,
+                                                string Comments ,
+                                                string IdAgent 
+                                                )
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@Date", Date),
+                                            new SqlParameter("@ReferralSource", ReferralSource),
+                                            new SqlParameter("@ReceivingBroker", ReceivingBroker ),
+                                            new SqlParameter("@OutsideBrokerContact", OutsideBrokerContact),
+                                            new SqlParameter("@Phone#", Phone),
+                                            new SqlParameter("@Service", Service ),
+                                            new SqlParameter("@Address", Address),
+                                            new SqlParameter("@category", Category),
+                                            new SqlParameter("@AgentFee", AgentFee ),
+                                            new SqlParameter("@FollowUp", FollowUp ),
+                                            new SqlParameter("@ReferralDueOut", ReferralDueOut),
+                                            new SqlParameter("@Notes", Notes ),
+                                            new SqlParameter("@Status", Status),
+                                            new SqlParameter("@ClosingDate", ClosingDate),
+                                            new SqlParameter("@SalePrice", SalePrice),
+                                            new SqlParameter("@ActionCommission", ActionCommission),
+                                            new SqlParameter("@ReferralPaidOut", ReferralPaidOut),
+                                            new SqlParameter("@Property", Property ),
+                                            new SqlParameter("@CheckMailed", CheckMailed),
+                                            new SqlParameter("@Comments", Comments),
+                                            new SqlParameter("@IdLead", IdLead),
+                                            new SqlParameter("@IdAgent", IdAgent)
+                                        };
+            try
+            {
+                int RowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateLeadReferralInfo", parameters, out RowsAffected);
+                return (RowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Update Lea Referral Info Error {0}", IdLead), ex));
+            }
+            return false;
+        }
+        #endregion
     }
 
 }

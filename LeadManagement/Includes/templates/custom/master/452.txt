@@ -365,15 +365,22 @@
          {{/AdminMode}}
          
          {{#AdminMode}}
-         {{#enableProjectManager}}
-         <li>
-             <span class="glow"></span>
-             <a data-ref="projectmanager">
-                 <i class="icon-tasks icon-2x"></i>
-                 <span>Projects</span>
-             </a>
-         </li>
-         {{/enableProjectManager}}
+             {{#enableProjectManager}}
+             <li>
+                 <span class="glow"></span>
+                 <a data-ref="projectmanager">
+                     <i class="icon-tasks icon-2x"></i>
+                     <span>Projects</span>
+                 </a>
+             </li>
+             <li>
+                 <span class="glow"></span>
+                 <a data-ref="aeprojectmanager" data-id="1">
+                     <i class="icon-tasks icon-2x"></i>
+                     <span>AE Projects</span>
+                 </a>
+             </li>
+             {{/enableProjectManager}}
          {{/AdminMode}}
     </ul>
 	<div class="xcelerate-title">

@@ -741,7 +741,6 @@ $linkcolor: #C8C8C8;
 } 
 
 #tagContactsSuggest , #tagSuggest, #suggestBox, #suggestBoxLead,  #quickSearchSuggest  { 
-
     position: absolute; z-index: 10; 
     ul { 
         border: 1px solid #68a6ce; background-color: #fff; list-style: none inside none; max-height: 215px; overflow-y: auto; left: 0px !important;
@@ -753,12 +752,65 @@ $linkcolor: #C8C8C8;
                 background-color: #2997C2;
                 a { color: #fff; }
             }
-           
-            
         }
         
     }
+}
+#suggestBoxAODTaskAddress{
+    position: absolute; z-index: 10; 
+    ul { 
+        border: 1px solid #68a6ce; background-color: #fff; list-style: none inside none; max-height: 150px; overflow-y: auto; left: 0px !important;
+        li {
+        border-bottom: solid 1px #d7d7d7;
+            font-size: 11px; padding: 3px 6px;
+            a { color: #333333; }
+            &:hover {
+                background-color: #2997C2;
+                a { color: #fff; }
+            }
+        }
+        
+    }
+}
 
+#suggestBoxAssistant {
+   max-height: 150px;     
+    ul { 
+        border: 1px solid #68a6ce; background-color: #fff; list-style: none inside none; max-height: 150px; overflow-y: auto; left: 0px !important;
+        li {
+        border-bottom: solid 1px #d7d7d7;
+            font-size: 11px; padding: 3px 6px;
+            a { color: #333333; }
+            &:hover {
+                background-color: #2997C2;
+                a { color: #fff; }
+            }
+        }
+       
+        
+    }
+}
+
+ #suggestBoxAODTaskType  {
+    max-height: 150px;     
+    ul { 
+        border: 1px solid #68a6ce; background-color: #fff; list-style: none inside none; max-height: 145px; overflow-y: auto; left: 0px !important;
+        li {
+        border-bottom: solid 1px #d7d7d7;
+            font-size: 11px; padding: 3px 6px;
+            a { color: #333333; }
+            &:hover {
+                background-color: #2997C2;
+                a { color: #fff; }
+            }
+        }
+        li.ui-autocomplete-category {
+            font-weight: bold;
+            padding: .2em .4em;
+            margin: .8em 0 .2em;
+            line-height: 1.5;
+        } 
+    }
 }
 
 #agentSuggest { 
@@ -934,8 +986,21 @@ select#IdTemplate {
         }
     }
 }
-
 #projectStatus .btn-group { display: inline-block; }
+
+#myAODTasks .table-header {
+    @include table-header-div;
+    .dataTables_length { 
+        float: right; margin-right: 0;
+        label { height: 33px; line-height: 33px; margin-right: 0; }
+        @include respond-to(max-width, 991px) {
+            float: none;
+        }
+    }
+}
+#aodTaskStatus .btn-group { display: inline-block; }
+
+
 #js-selected-listings  {
     
     ul > li {
@@ -1400,6 +1465,10 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
     .fc-event-skin { background-color: #808080; border-color: #808080; }
 }
 #myCalendar .showing{
+    cursor:pointer;
+
+}
+#myCalendar .availability{
     cursor:pointer;
 
 }
@@ -2179,6 +2248,11 @@ $status-colors : (1: #E8EEF1, 2: #C6DBEF, 3: #9ECAE1, 4: #6BAED6, 5: #5198CB, 6:
 }
 
 /* End of Wizard Modal Overwrite */
+.modal[data-title="Availability on Demand Request"] .modal-dialog {
+    @include respond-to(min-width, 768px) {
+        height:1000px;
+    }
+}
 .modal[data-title="Request Marketing Package"] .modal-dialog {
     @include respond-to(min-width, 768px) {
         width: 1070px; 

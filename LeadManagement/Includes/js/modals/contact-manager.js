@@ -363,7 +363,7 @@
                     $(".phoneverified").iCheck("uncheck");
                 });
                 modal.on("ifChanged",".leadflag", function () {
-                    if ($(this).prop("value") == "Company Lead" || $(this).prop("value") == "DBSIR") {
+                    if ($(this).prop("value") == "Company Lead" || $(this).prop("value") == "DBSIR" || $(this).prop("value") == "GGSIR") {
                         if($(this).prop("checked"))
                             $(".otherpercentage").show();
                         else 

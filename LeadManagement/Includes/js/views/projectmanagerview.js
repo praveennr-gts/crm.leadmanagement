@@ -1,12 +1,15 @@
-﻿define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/project-manager", , "backbone"],
+﻿define(["mustache", "uimanager", "addonmanager", "api", "mobile", "config", "modals/project-manager",   "backbone"],
     function (Mustache, UIManager, AddonManager, api, mobile, config, projectManager) {
         return Backbone.View.extend({
             el: "#mainContentView",
             initialize: function (options) {
                 var me = this;
-
+                
                 AddonManager.getAddon(options.view, options, function (addon) {
                     api.setViewCache("addon", addon);
+                    console.log(typeof(options["id"]));
+                    api.setViewCache("idTaskType", options["id"]);                                        
+                    projectManager.IdTaskType = options["id"];
                     api.getProjectStatus(function (status) {
                         api.setViewCache("projectStatus", status);
                         me.render(options);
@@ -53,7 +56,7 @@
                     "pagingType": "full_numbers",
                     "dom": "<\"table-header\">t<\"table-footer\"ip>",
                     "ajax": function (data, callback) {
-                        api.getProjects({}, function (result) {
+                        api.getProjects({ IdTaskType: options["id"] }, function (result) {
                             if (result.Status) {
                                 callback({ "data": result.Data.projects });
                                 //add logic for icon - assigned or created or watched?
@@ -185,18 +188,20 @@
                 $('td:eq(7)', nRow).html(actionhtml);               
                 $(nRow).find(".tip").tooltip("destroy").tooltip();
             },           
-            addProjectTask: function () {    
+            addProjectTask: function () {
+               
+
                 projectManager.addProjectTask({}, function (data) {
                     if (data.Status) {
-                        //var oTable = this.$("#myProjects table").DataTable();
-                        //oTable.ajax.reload();
-                        UIManager.navigateTo("ProjectDetail", { id: data.Data.IdTask });
+                        var oTable = this.$("#myProjects table").DataTable();
+                        oTable.ajax.reload();
+                       //UIManager.navigateTo("ProjectDetail", { id: data.Data.IdTask });
                     }
                 });
+                
             },
             deleteProjectTask: function (e) {
-                var id = $(e.currentTarget).data("id");
-                console.log(id);
+                var id = $(e.currentTarget).data("id");               
                 projectManager.deleteProjectTask(id, function (data) {
                     if (data.Status) {
                         var oTable = this.$("#myProjects table").DataTable();

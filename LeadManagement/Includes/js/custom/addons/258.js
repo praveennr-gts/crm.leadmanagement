@@ -2,7 +2,8 @@
     //atlanta
     
     var dashboardview = {};
-    
+    var leaddetailview = {};
+
     dashboardview.getYapmoFeedData = function () {
         var data = [];
         data.push({
@@ -40,7 +41,9 @@
         return data;
     };
    
-
+    leaddetailview.showReferralInfo = function () {
+        return true;        
+    };
     dashboardview.getRssFeedData = function () {
         var data = [];
         data.push({
@@ -96,7 +99,8 @@
         return data;
     };
     
-    return {        
+    return {
+        leaddetailview:leaddetailview,
         dashboardview: dashboardview
     };
 });

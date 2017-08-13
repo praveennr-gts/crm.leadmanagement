@@ -42,6 +42,7 @@
         'enableOpenHouse':false,
         'enableSendSMSToLead':false,
         'enableShowLeadDeals':false,
+        'enableAssistanceOnDemandManager':false,
 		'templates':{}
 	};
     config = $.extend({ }, config, {{{options}}});

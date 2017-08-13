@@ -64,8 +64,6 @@
                                     </a>
                                 </span>
                             
-                                <div id="status" class="clearfix" style="display:inline-block; width:300px; padding-left:50px"><input type="hidden" /></div>
-                            
                                 <div class="pull-right faded-toolbar">
                                     <a href="javascript:void(0);" class="btn btn-blue  btn-quick-comment">Submit</a>
                                 </div>
