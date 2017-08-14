@@ -166,9 +166,7 @@
         </a>
     </li>
 </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
 <script type="text/mustache-template" id="tpl_expenses">
    
     <div class="box">
@@ -210,9 +208,7 @@
     </div>
    
 </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
 <script type="text/mustache-template" id="brochure-menu">
     <ul class="document-options">
     {{#cover}}
@@ -415,9 +411,7 @@
     </div>
     
 </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
 <script type="text/mustache-template" id="property-marketing-menu">
     {{#cover}}
     <div class="preview-overflow">
@@ -587,9 +581,7 @@
     </div>
     {{/page}}
 </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
 <script type="text/mustache-template" id="order-print-list">
     <ul class="order-details">
     {{#items}}
@@ -597,9 +589,7 @@
     {{/items}}
     </ul>
 </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
 <script type="text/mustache-template" id="text-editing-box">
     <div class="js-edit-box edit-box">
         {{#type}}
@@ -614,9 +604,7 @@
         </div>
     </div>
 </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
 <script type="text/mustache-template" id="new-text-editing-box">
   <div class="js-editing-overlay editing-overlay">
     <div class="edit-box" style="left:calc(50% - {{left}}px); width: {{width}}px;">
@@ -635,9 +623,7 @@
     </div>
   </div>
 </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
 <script type="text/mustache-template" class="js-template-pagination">
     <div class="arrow-navigation js-arrow-navigation">
         <a class="js-nav left" name="previous"></a>
@@ -652,9 +638,7 @@
         {{/floorplan}}
     </div>
 </script>
-<%={{ }}=%>
 
-{{=<% %>=}}
 <script type="text/mustache-template" class="js-template-thumbnail">
     {{#templates}}
         <div class="theme-thumbnail js-theme col-lg-4 col-md-6 col-sm-6" data-id="{{id}}">
@@ -676,5 +660,21 @@
             </div>
         </div>
     {{/templates}}
+</script>
+
+<script type="text/mustache-template" class="js-slide-thumbnail">
+    <li class="image-container">
+        <div class="thumb">
+            <div class="hover">
+                <i class="icon-reorder"></i>
+            </div>
+            <div class="centered">
+                <img src="{{src}}">
+            </div>
+            <a class="js-remove-photo remove-photo" title="Remove" data-id="{{IdFile}}">
+                <i class="icon-trash"></i>
+            </a>
+        </div>
+    </li>
 </script>
 <%={{ }}=%>

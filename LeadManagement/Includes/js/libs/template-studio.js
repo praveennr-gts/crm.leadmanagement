@@ -26,7 +26,9 @@ var templateStudio = {
         'autoPopulatedAgentInformation': false,
         'placeholderText': '',
 	    'strictClientIDs': [288],
-        'draggableSplitInstances': []
+        'draggableSplitInstances': [],
+        'sectionHasMultipleImages': false,
+        'multipleImagesInformation': []
     },
 
 	getThemeFont: function(fontsArray, currentFont){

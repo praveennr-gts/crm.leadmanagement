@@ -1393,7 +1393,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             break;
             case 'bulleted-list':
                 /*text = source.replace(me.regex.brToLineBreak, "\n")
-                text = text.replace(/\â€¢/g, '*');*/
+                text = text.replace(/\•/g, '*');*/
             break;
         };
 
@@ -1409,7 +1409,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             break;
             case 'bulleted-list':
                 text = text.replace(me.regex.brToLineBreak, "\n")
-                text = text.replace(/\â€¢/g, '*');
+                text = text.replace(/\•/g, '*');
             break;
             case 'multiple-rows':
                 text = text.replace(me.regex.brToLineBreak, "\n");
@@ -1428,7 +1428,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             break;
             case 'bulleted-list':
                 text = text.replace(me.regex.lineBreakToBr, "<br/>");
-                text = text.replace(/\*/g, 'â€¢');
+                text = text.replace(/\*/g, '•');
             break;
             case 'multiple-rows':
                 text = text.replace(me.regex.lineBreakToBr, "<br/>");
@@ -1499,7 +1499,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             if (o.text == '') o.text = el.find(".js-text-placeholder").html();
             content = o.text.replace(me.regex.brToLineBreak, "\n");
             //replace bullet with asterisk
-            content = content.replace(/\â€¢/g, '*');
+            content = content.replace(/\•/g, '*');
         } else {
             if (id == undefined) id = 0;
             me.flyerContent.propertyDetail = me.flyerContent.multipleEdits != '' ? me.flyerContent.multipleEdits[id].data : me.flyerContent.propertyDetail;
@@ -1514,7 +1514,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
 
                 content = (el.attr("data-type") == "agent") ? agentDetail : propertyDetail;
                 //replace bullet with asterisk
-                content = content.replace(/\â€¢/g, '*');
+                content = content.replace(/\•/g, '*');
         };
 
         var html = Mustache.render($('#text-editing-box').html(), {'content': content, 'type': $(e.currentTarget).parent().attr("type") == "single-row"});
@@ -1535,7 +1535,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
             var type = el.attr("data-type"), wordNumber;
 
             if (newEdit) {
-                var content = me.modal.find('.js-editing-textarea').val().replace(me.regex.lineBreakToBr, "<br/>").replace(/\*/g, 'â€¢');
+                var content = me.modal.find('.js-editing-textarea').val().replace(me.regex.lineBreakToBr, "<br/>").replace(/\*/g, '•');
                 var html = (o.words != '' && o.words != undefined) ?
                     me.limitWords(content, o.words - (me.occurrences(content, '<br/>', false) * o.wordsPerLine)) + me.editTextButton :
                     content + me.editTextButton;
@@ -1549,7 +1549,7 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
                 };
 
                 //add br tags to the html 
-                var content = $('.js-editing-textarea').val().replace(me.regex.lineBreakToBr, "<br/>").replace(/\*/g, 'â€¢');
+                var content = $('.js-editing-textarea').val().replace(me.regex.lineBreakToBr, "<br/>").replace(/\*/g, '•');
                 (type == "agent") ?
                     me.flyerContent.agentDetail = content :
                     me.flyerContent.propertyDetail = content;
@@ -1928,6 +1928,9 @@ define(["uimanager", "api", "config", "mustache", "fontSpy", "ellipsis"], functi
         switch (websiteId) {
             //DBSIRBlue      
             case 288:
+            case 395:
+            case 398:
+            case 561:
                 color = '#002349';
                 changeColor();
                 break;

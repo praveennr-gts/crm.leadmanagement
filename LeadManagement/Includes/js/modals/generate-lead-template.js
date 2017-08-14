@@ -488,6 +488,13 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                     'font': me.font
                 });
                 break;
+            case "multiple-images-new":
+                html = Mustache.render($(template).html(), {
+                    // we add three images as default
+                    'images': [{'src': me.generateImageURL("https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg", 260, 152), 'number': 1},
+                               {'src': me.generateImageURL("https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/placeholder.jpg", 260, 152), 'number': 2}]
+                });
+                break;
             case "reposition":
                 html = (movedEl !== undefined) ? movedEl : html;
                 break;
@@ -621,28 +628,31 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 switch (type){
                     case "image": 
                         me.editImage(el, add);
-                    break;
+                        break;
+                    case "multiple-images":
+                        me.editMutipleImages(el, add);
+                        break;
                     case "text": 
                         me.editText(el, add);
-                    break;
+                        break;
                     case "image-text": 
                         me.editImageText(el, add);
-                    break;
+                        break;
                     case "listing": 
                         me.editListing(el, add);
-                    break;
+                        break;
                     case "agent": 
                         me.editAgent(el, add);
-                    break;
+                        break;
                     case "media": 
                         me.editMedia(el, add);
-                    break;
+                        break;
                     case "video": 
                         me.editVideo(el, add);
-                    break;
+                        break;
                     case "divider": 
                         me.editDivider(el, add);
-                    break;
+                        break;
                     case "button":
                         me.editButton(el, add);
                         break;
@@ -676,7 +686,7 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
         (open == true) ? modal.find(".js-panel-edit").addClass("visible") : modal.find(".js-panel-edit").removeClass("visible");
     };
 
-    generateTemplate.editImage = function (el, add, avoid){
+    generateTemplate.editImage = function (el, add, avoid, sec){
         var me = this,
             modal = api.getViewCache("generateTemplate"),
             iframe = api.getViewCache("iframe");
@@ -693,7 +703,8 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
             'padding':  el.find('td').css('padding'),
             'href':     el.find('a').attr("href") != "javascript:void(0);" ? el.find('a').attr("href") : '',
             'src':      el.find('img').attr("src"),
-            'color':    el.find("td")[0].style.backgroundColor
+            'color':    el.find("td")[0].style.backgroundColor,
+            'advanced': (sec) ? false : true
         }
 
         modal.find(".js-edit-placeholder").append(Mustache.render($("#image-edit").html(), me.imageSection));
@@ -875,6 +886,69 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 iframe.find(".js-editable-section.active .js-text-section td").html(ev.editor.getData());
             });
         });
+    };
+
+    generateTemplate.editMutipleImages = function (mainEl, add) {
+        var me = this,
+            el = mainEl.find('td'),
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents(),
+            originalHtml = mainEl.html(),
+            img = mainEl.find(".js-image-section"),
+            editZone = iframe.find(".js-editable-section.active");
+
+        //add coresponding setting for each section on the right panel
+        me.multipleImagesSelect();
+        if (!me.sectionHasMultipleImages) {
+            me.sectionHasMultipleImages = 1;
+        };
+
+        for (i=0; i<$(editZone).find("img").parent().length; i++){
+            me.multipleImagesInformation[i] = $($(editZone).find("img")[i]).parent().attr("href");
+        };
+        me.editImage($(img[me.sectionHasMultipleImages-1]), null, true, true);
+        console.log(me.multipleImagesInformation);
+        modal.find(".js-href-image").val(me.multipleImagesInformation[0]);
+        me.storeImageHref();
+        me.cancelSaveEvents('multiple-images', mainEl, originalHtml, add);
+    };  
+
+    generateTemplate.multipleImagesSelect = function () {
+        var me = this,
+            modal = api.getViewCache("generateTemplate"),
+            iframe = modal.find(".js-edit-zone").contents(),
+            editZone = iframe.find(".js-editable-section.active");
+
+        //add layout options to the right panel
+        modal.find(".js-edit-placeholder").append(Mustache.render($('#multiple-images-select').html()));
+
+        modal.find(".js-image-select").on('click', function () {
+            me.sectionHasMultipleImages = parseInt($(this).attr("number"));
+            modal.find(".image-section").remove();
+            modal.find(".js-image-select").removeAttr("active");
+            $(this).attr("active", true);
+            me.editImage($(iframe.find(".js-editable-section.active img")[me.sectionHasMultipleImages-1]).closest("tr"), null, true, true);
+            if (me.multipleImagesInformation[me.sectionHasMultipleImages-1]!=undefined && me.multipleImagesInformation[me.sectionHasMultipleImages-1]!=''){
+                modal.find(".js-href-image").val(me.multipleImagesInformation[me.sectionHasMultipleImages-1]);
+            };
+            me.storeImageHref();
+        });
+    };
+
+    generateTemplate.storeImageHref = function(){
+        var me = this,
+            modal = api.getViewCache("generateTemplate");
+
+        modal.find(".js-href-image").on('change', function(){
+            var linkInput = modal.find(".js-href-image"),
+                url = linkInput.val();
+            if (url.indexOf('http') == -1){
+                url = 'http://' + url;
+                linkInput.val(url);
+            };
+            me.multipleImagesInformation[me.sectionHasMultipleImages-1] = url;
+            console.log(me.multipleImagesInformation);
+        })
     };
 
     generateTemplate.editListing = function(mainEl, add){
@@ -1536,6 +1610,9 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                         table.find('td').css("padding", me.imageSection.padding); 
                         table.find('td').css("background-color", me.imageSection.color); 
                     break;
+                    case "multiple-images":
+                        me.sectionHasMultipleImages = false;
+                        break;
                     case "text": 
                         el.html(html);
                     break;
@@ -1556,16 +1633,22 @@ define(["uimanager", "api", "config", "mustache", "ckeditor-jquery", "minicolors
                 case "image":
                 case "image-text":
                     table.find('a').attr("href", $(".js-href-image").val());
-                break;
+                    break;
+                case "multiple-images":
+                    for (i=0; i<table.find('a').length; i++){
+                        $(table.parent().find('a')[i]).attr("href", me.multipleImagesInformation[i]);
+                    };
+                    me.sectionHasMultipleImages = false;
+                    break;
                 case "listing":
                     el.find(".js-listing:hidden").remove();
-                break;
+                    break;
                 case "media":
                     me.saveMedia(el);
-                break;
+                    break;
                 case "video":
                     me.generateVideoPreview(el);
-                break;
+                    break;
             };
             defuse();
         });

@@ -78,3 +78,15 @@ div[type="slide"] .edit {
     background-color: #CCC;
     font-weight: bold;
 }
+
+/*FF fix in order to vertical align "Drop content here"*/
+html,
+html > div,
+html > div > table,
+body, 
+html > div, 
+body > div, 
+body > div > table {
+    height: 100%; 
+}
+

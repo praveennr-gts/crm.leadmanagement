@@ -2,9 +2,7 @@
 .login .btn-blue,
 .login .box-header {
 	background: -owg-linear-gradient(#8D7790 23%, #8D7790);
-	background: -webkit-linear-gradient(#8D7790 23%, #8D7790);
-	background: -moz-linear-gradient(#8D7790 23%, #8D7790);
-	background: -o-linear-gradient(#8D7790 23%, #8D7790);
+	background: -webkit-gradient(linear, left top, left bottom, color-stop(23%, #8D7790), to(#8D7790));
 	background: linear-gradient(#8D7790 23%, #8D7790);
 }
 
@@ -16,9 +14,7 @@
 /* line 21, sass/themes/_base.scss */
 .navbar-inverse {
 	background: -owg-linear-gradient(#3F0730 23%, #552347);
-	background: -webkit-linear-gradient(#3F0730 23%, #552347);
-	background: -moz-linear-gradient(#3F0730 23%, #552347);
-	background: -o-linear-gradient(#3F0730 23%, #552347);
+	background: -webkit-gradient(linear, left top, left bottom, color-stop(23%, #3F0730), to(#552347));
 	background: linear-gradient(#3F0730 23%, #552347);
 }
 
@@ -75,9 +71,7 @@
 /* line 63, sass/themes/_base.scss */
 .primary-sidebar .nav > li a:before, .primary-sidebar .nav > li a:after {
 	background: -owg-linear-gradient(left, transparent 0%, rgba(151, 136, 140, 0.8) 35%, #97888c 50%, rgba(151, 136, 140, 0.8) 65%, transparent 100%);
-	background: -webkit-linear-gradient(left, transparent 0%, rgba(151, 136, 140, 0.8) 35%, #97888c 50%, rgba(151, 136, 140, 0.8) 65%, transparent 100%);
-	background: -moz-linear-gradient(left, transparent 0%, rgba(151, 136, 140, 0.8) 35%, #97888c 50%, rgba(151, 136, 140, 0.8) 65%, transparent 100%);
-	background: -o-linear-gradient(left, transparent 0%, rgba(151, 136, 140, 0.8) 35%, #97888c 50%, rgba(151, 136, 140, 0.8) 65%, transparent 100%);
+	background: -webkit-gradient(linear, left top, right top, from(transparent), color-stop(35%, rgba(151, 136, 140, 0.8)), color-stop(50%, #97888c), color-stop(65%, rgba(151, 136, 140, 0.8)), to(transparent));
 	background: linear-gradient(left, transparent 0%, rgba(151, 136, 140, 0.8) 35%, #97888c 50%, rgba(151, 136, 140, 0.8) 65%, transparent 100%);
 }
 
@@ -90,7 +84,6 @@
 .primary-sidebar .nav > li.active .glow, .primary-sidebar .nav > li:hover .glow {
 	background: #97888c;
 	-webkit-box-shadow: 0 0 2px 1px #d0bfbd inset;
-	-moz-box-shadow: 0 0 2px 1px #d0bfbd inset;
 	box-shadow: 0 0 2px 1px #d0bfbd inset;
 }
 
@@ -102,16 +95,13 @@
 /* line 84, sass/themes/_base.scss */
 .primary-sidebar .nav:after {
 	background: -owg-linear-gradient(left, transparent 0%, rgba(151, 136, 140, 0.8) 35%, #97888c 50%, rgba(151, 136, 140, 0.8) 65%, transparent 100%);
-	background: -webkit-linear-gradient(left, transparent 0%, rgba(151, 136, 140, 0.8) 35%, #97888c 50%, rgba(151, 136, 140, 0.8) 65%, transparent 100%);
-	background: -moz-linear-gradient(left, transparent 0%, rgba(151, 136, 140, 0.8) 35%, #97888c 50%, rgba(151, 136, 140, 0.8) 65%, transparent 100%);
-	background: -o-linear-gradient(left, transparent 0%, rgba(151, 136, 140, 0.8) 35%, #97888c 50%, rgba(151, 136, 140, 0.8) 65%, transparent 100%);
+	background: -webkit-gradient(linear, left top, left bottom, from(left), color-stop(0%, transparent), color-stop(35%, rgba(151, 136, 140, 0.8)), color-stop(50%, #97888c), color-stop(65%, rgba(151, 136, 140, 0.8)), to(transparent));
 	background: linear-gradient(left, transparent 0%, rgba(151, 136, 140, 0.8) 35%, #97888c 50%, rgba(151, 136, 140, 0.8) 65%, transparent 100%);
 }
 
 /* line 90, sass/themes/_base.scss */
 .primary-sidebar .dark-nav > ul {
 	-webkit-box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.1) inset;
-	-moz-box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.1) inset;
 	box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.1) inset;
 }
 
@@ -136,7 +126,6 @@
 .modal .btn-group .btn-default:hover, .modal .btn-group .btn-default:focus, .modal .btn-group .btn-default:active, .modal .btn-group .btn-default.active {
 	cursor: default;
 	-webkit-box-shadow: 0px -1px 6px #ccc inset;
-	-moz-box-shadow: 0px -1px 6px #ccc inset;
 	box-shadow: 0px -1px 6px #ccc inset;
 	background: #e9e9e9;
 }
@@ -145,7 +134,6 @@
 .chart-mode.btn-group .btn-default.active {
 	cursor: default;
 	-webkit-box-shadow: 0px -1px 6px #ccc inset;
-	-moz-box-shadow: 0px -1px 6px #ccc inset;
 	box-shadow: 0px -1px 6px #ccc inset;
 	background: #e9e9e9;
 }
@@ -198,7 +186,6 @@
 /* line 164, sass/themes/_base.scss */
 .common-type[active="true"] figure {
 	-webkit-box-shadow: 0px 0px 8px rgba(141, 119, 144, 0.8);
-	-moz-box-shadow: 0px 0px 8px rgba(141, 119, 144, 0.8);
 	box-shadow: 0px 0px 8px rgba(141, 119, 144, 0.8);
 }
 
@@ -216,12 +203,9 @@
 .btn.btn-blue {
 	border: 1px solid #552347;
 	-webkit-box-shadow: 0 1px 2px #B09CB1 inset;
-	-moz-box-shadow: 0 1px 2px #B09CB1 inset;
 	box-shadow: 0 1px 2px #B09CB1 inset;
 	background: -owg-linear-gradient(top, #8D7790, #3F0730);
-	background: -webkit-linear-gradient(top, #8D7790, #3F0730);
-	background: -moz-linear-gradient(top, #8D7790, #3F0730);
-	background: -o-linear-gradient(top, #8D7790, #3F0730);
+	background: -webkit-gradient(linear, left top, left bottom, from(#8D7790), to(#3F0730));
 	background: linear-gradient(top, #8D7790, #3F0730);
 }
 
@@ -229,33 +213,25 @@
 .btn.btn-blue:hover {
 	border: 1px solid #552347;
 	-webkit-box-shadow: 0 1px 2px #B09CB1 inset;
-	-moz-box-shadow: 0 1px 2px #B09CB1 inset;
 	box-shadow: 0 1px 2px #B09CB1 inset;
 	background: -owg-linear-gradient(top, #3F0730, #3F0730);
-	background: -webkit-linear-gradient(top, #3F0730, #3F0730);
-	background: -moz-linear-gradient(top, #3F0730, #3F0730);
-	background: -o-linear-gradient(top, #3F0730, #3F0730);
+	background: -webkit-gradient(linear, left top, left bottom, from(top), color-stop(#3F0730), to(#3F0730));
 	background: linear-gradient(top, #3F0730, #3F0730);
 }
 
 /* line 180, sass/themes/_base.scss */
 .label-blue {
 	-webkit-box-shadow: 0 1px 2px #8D7790 inset;
-	-moz-box-shadow: 0 1px 2px #8D7790 inset;
 	box-shadow: 0 1px 2px #8D7790 inset;
 	background: -owg-linear-gradient(top, #B09CB1, #8D7790);
-	background: -webkit-linear-gradient(top, #B09CB1, #8D7790);
-	background: -moz-linear-gradient(top, #B09CB1, #8D7790);
-	background: -o-linear-gradient(top, #B09CB1, #8D7790);
+	background: -webkit-gradient(linear, left top, left bottom, from(#B09CB1), to(#8D7790));
 	background: linear-gradient(top, #B09CB1, #8D7790);
 }
 
 /* line 185, sass/themes/_base.scss */
 .news .avatar.blue {
 	background: -owg-linear-gradient(#3F0730, #8D7790);
-	background: -webkit-linear-gradient(#3F0730, #8D7790);
-	background: -moz-linear-gradient(#3F0730, #8D7790);
-	background: -o-linear-gradient(#3F0730, #8D7790);
+	background: -webkit-gradient(linear, left top, left bottom, from(#3F0730), to(#8D7790));
 	background: linear-gradient(#3F0730, #8D7790);
 	border: 1px solid #B09CB1;
 }
@@ -263,21 +239,15 @@
 /* line 192, sass/themes/_base.scss */
 #breadcrumbs .breadcrumb-button.blue {
 	background: -owg-linear-gradient(#8D7790, #3F0730);
-	background: -webkit-linear-gradient(#8D7790, #3F0730);
-	background: -moz-linear-gradient(#8D7790, #3F0730);
-	background: -o-linear-gradient(#8D7790, #3F0730);
+	background: -webkit-gradient(linear, left top, left bottom, from(#8D7790), to(#3F0730));
 	background: linear-gradient(#8D7790, #3F0730);
 }
 
 /* line 243, sass/themes/_base.scss */
 #breadcrumbs .breadcrumb-button.blue .breadcrumb-arrow span {
 	background: -owg-linear-gradient(-60deg, #3F0730, #8D7790);
-	background: -webkit-linear-gradient(-60deg, #3F0730, #8D7790);
-	background: -moz-linear-gradient(-60deg, #3F0730, #8D7790);
-	background: -o-linear-gradient(-60deg, #3F0730, #8D7790);
 	background: linear-gradient(-60deg, #3F0730, #8D7790);
 	-webkit-box-shadow: 1px -1px 0px #8D7790, 1px -1px 1px #B09CB1;
-	-moz-box-shadow: 1px -1px 0px #8D7790, 1px -1px 1px #B09CB1;
 	box-shadow: 1px -1px 0px #8D7790, 1px -1px 1px #B09CB1;
 }
 
@@ -291,21 +261,15 @@
 /* line 194, sass/themes/_base.scss */
 #breadcrumbs .breadcrumb-button.blue:hover {
 	background: -owg-linear-gradient(#B09CB1, #8D7790);
-	background: -webkit-linear-gradient(#B09CB1, #8D7790);
-	background: -moz-linear-gradient(#B09CB1, #8D7790);
-	background: -o-linear-gradient(#B09CB1, #8D7790);
+	background: -webkit-gradient(linear, left top, left bottom, from(#B09CB1), to(#8D7790));
 	background: linear-gradient(#B09CB1, #8D7790);
 }
 
 /* line 243, sass/themes/_base.scss */
 #breadcrumbs .breadcrumb-button.blue:hover .breadcrumb-arrow span {
 	background: -owg-linear-gradient(-60deg, #8D7790, #B09CB1);
-	background: -webkit-linear-gradient(-60deg, #8D7790, #B09CB1);
-	background: -moz-linear-gradient(-60deg, #8D7790, #B09CB1);
-	background: -o-linear-gradient(-60deg, #8D7790, #B09CB1);
 	background: linear-gradient(-60deg, #8D7790, #B09CB1);
 	-webkit-box-shadow: 1px -1px 0px #B09CB1, 1px -1px 1px #8D7790;
-	-moz-box-shadow: 1px -1px 0px #B09CB1, 1px -1px 1px #8D7790;
 	box-shadow: 1px -1px 0px #B09CB1, 1px -1px 1px #8D7790;
 }
 

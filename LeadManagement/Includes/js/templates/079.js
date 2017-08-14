@@ -18,6 +18,7 @@ var template = {
             {name: 'BentonSansBold', file: 'BentonSans-Bold.ttf'},
             {name: 'BentonSansRegular', file: 'BentonSansRegular.ttf'},            
             {name: 'MercuryDisplayRoman', file: 'MercuryDisplayRoman.ttf'},
+            {name: 'MercuryDisplayBold', file: 'MercuryDisplayBold.otf'},
             {name: 'MercuryDisplayItalic', file: 'MercuryDisplayItalic.ttf'}],
   "menu": {
       "cover":false,
@@ -33,13 +34,30 @@ var template = {
         }
       },
       "text":false,
-      "agent": false
+      "agent": {
+        "active": true,
+        "availableOnPage": 2,
+        "layout":{
+          "options":[
+            {"id":0, "active":true , "name":"1 agent"},
+            {"id":1, "active":false, "name":"2 agents"}
+          ]
+        },
+        "content":{
+          "options":[
+            {"id":0, "active":true , "name":"Headshot"},
+            {"id":1, "active":false, "name":"Text-only"}
+          ]
+        }
+      },
   },
   "config": { //each section is inserted inside the base html at a specific position, in this case 'content'
     "header"        : 'content1',
     "pageoneimage"  : 'content2',
     "pageonelogo"   : 'content3',
-    "pagetwoimage"  : 'content4'
+    "pagetwoimage"  : 'content4',
+    "agent"         : 'content5',
+    "custom"        : 'content6'
   },
   //-------------render--------------
   render : function (me) {
@@ -50,6 +68,8 @@ var template = {
         A2 = (me.newAgentData[2]!=undefined) ? me.newAgentData[2] : false;
         A3 = (me.newAgentData[3]!=undefined) ? me.newAgentData[3] : false;
         //console.log('AD: '+AD+' A1: '+A1.AgentName+' A2 ' +A2.AgentName+'A3: '+me.newAgentData[3]);
+
+        var  AgentAddressHTML = AD.AgentAddressHTML.replace(/(<|&lt;)br\s*\/*(>|&gt;)/g,' // ');
     //general parameters
     me.currentTemplateParams = {
       'LogoURLlight': me.new_companyLogo(AD, "white", false), 
@@ -85,9 +105,9 @@ var template = {
       'text': me.textRemoveHTMLTags(me.listingData.CommentsLong, "property-description"),
       'type': "property-description",
       'fontSize': 19,
-      'lineHeight':23,
+      'lineHeight':20,
       'height':'140px',
-      'color':"#001445",
+      'color':"#041B4A",
       'mandatory': false
     },{
       'id': 4,
@@ -126,9 +146,8 @@ var template = {
       'mandatory': false
     },{
       'id': 11,
-      'text': me.listingData.Address +' '+ me.listingData.AddrCity +','+' '+ me.listingData.AddrState +' '+me.listingData.AddrZip,
-      'type': "single-row",
-      'mandatory': false
+      'text': AgentAddressHTML,
+      'type': "single-row"
     }, {
       'id': 12,
       'text': "Just<br/>Listed",
@@ -149,7 +168,9 @@ var template = {
     me.template.changeHeaderLayout("0", me, true);
     me.template.pageOneImage(me);
     me.template.pageOneLogo(me); 
-    me.template.pageTwoImage(me); 
+    me.template.pageTwoImage(me);
+    me.template.changeAgentLayout("0", me, true, "layout");
+    me.template.customTextLayout(me); 
   },
   //-------------sections--------------
  changeHeaderLayout : function(layout, me, add){
@@ -206,8 +227,8 @@ var template = {
     var agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : me.agentData;
     var p = me.currentTemplateParams;
     A1 = p.Agent1, A2 = p.Agent2;
+
     var options = {
-      "logo": me.currentTemplateParams.LogoURLlight,
       "address": me.textEditorCollection[0],
       "AddrCity": me.textEditorCollection[6],
       "AddrState": me.textEditorCollection[7],
@@ -215,44 +236,77 @@ var template = {
       "desc": me.textEditorCollection[3],
       "customTxt": me.textEditorCollection[9],
       "bedbath": me.textEditorCollection[2],
-      "text11" : me.textEditorCollection[11], 
-      "agent": me.template.agentOptions(me, A1, A2, me.currentTemplateParams.LogoURL)
+      "text11" : me.textEditorCollection[11]
     };
     me.renderSection(true, null, options, "pagetwoimage");
   },
+   changeAgentLayout : function (layout, me, add, action) {
+    var section = (add == true) ? true : me.modal.find(".js-agents:visible"),
+        options, agentData = (me.agentDataCustom != undefined && me.agentDataCustom != '') ? me.agentDataCustom : [me.agentData],
+        layout = parseInt(layout), showTitle;
 
-  agentOptions: function(me, agent,listingdata, image, imageWidth, imageHeight, id, containerWidth){
-     var imageWidth = 100,
-        imageHeight = 105;
-       
+    agentAbbr = function(agentabbr) {
+      var str     = agentabbr;
+      var matches = str.match(/\b(\w)/g);           
+      var acronym = matches.join('');  
+      return acronym.toLowerCase();          
+    };
 
+    if (action == "layout") me.selectedAgentLayout = layout;
+    if (action == "content") me.selectedAgentContent = layout;
+
+    var showImage = (parseInt(me.selectedAgentContent) == 0) ? true : false;
+
+    switch (parseInt(me.selectedAgentLayout)) {
+      case 0:
+        options = {
+          "agent": me.template.agentOptions(me, agentData[0], showImage, 0, "100%") 
+        };
+        me.renderSection(section, "#agentlayout1", options, "agent");
+        break;
+      case 1:
+        var imageWidth = 130, imageHeight = 160;
+        options = {
+          "agent": {
+            'name' : agentData[0].AgentName + ' & ' + agentData[1].AgentName, 
+            'phone': agentAbbr(agentData[0].AgentName)+'.&nbsp;'+ agentData[0].AgentPhonePrimary.replace(/\+1/g,"") + '&nbsp;&nbsp;' + agentAbbr(agentData[1].AgentName)+'.&nbsp;'+ agentData[1].AgentPhonePrimary.replace(/\+1/g,"") + '&nbsp;&nbsp;o.&nbsp;' + agentData[0].AgentPhoneOffice.replace(/\+1/g,""),
+            'email': agentData[0].AgentEmail + ' ' + agentData[1].AgentEmail,
+            'imageL': (agentData[0].AgentPhoto == undefined || agentData[0].AgentPhoto == '' || showImage == false) ? false : agentData[0].AgentPhoto,
+            'imageR': (agentData[1].AgentPhoto == undefined || agentData[1].AgentPhoto == '' || showImage == false) ? false : agentData[1].AgentPhoto,
+            'width': '100%',
+            'imageWidth': imageWidth,
+            'imageHeight': imageHeight
+          }
+        };
+        me.renderSection(section, "#agentlayout2", options, "agent");
+        break;
+    }
+  },
+  customTextLayout : function(me){
+    var p = me.currentTemplateParams;
+    var options = {
+      "logo": me.currentTemplateParams.LogoURLlight,
+      "text11": me.textEditorCollection[11]
+    };
+    me.renderSection(true, "#customlayout1", options, "custom");
+  },
+    agentOptions: function(me, agent, showImage, id, containerWidth){
+    var imageWidth = 130, imageHeight = 160; 
     modifier = function(agent){
-       var agentName1Abbr = "", agentNameAbbr = [];
-        (/\s/.test($.trim(agent.AgentName))) ? agentNameAbbr = $.trim(agent.AgentName).split(' ') : agentNameAbbr.push($.trim(agent.AgentName));
-       for (var i = 0; i < agentNameAbbr.length ; i++) {
-         agentName1Abbr += agentNameAbbr[i].charAt(0);
-       }
-
       return (agent == false) ? false : {
         'id': id,
-        'name' : agent.AgentName, 
-        'agentNameAbbr': agentName1Abbr.toLowerCase(),
-        'phone': agent.AgentPhonePrimary,
-        'officephone': agent.AgentPhoneOffice, 
+        'name' : agent.AgentName,
+        'phone': 'c.&nbsp;' + agent.AgentPhonePrimary.replace(/\+1/g,"") + '&nbsp;&nbsp;|&nbsp;o.&nbsp;' + agent.AgentPhoneOffice.replace(/\+1/g,""),
         'title': agent.AgentTitle, 
         'email': agent.AgentEmail,
-        'AgentAddressHTML': agent.AgentAddressHTML, 
-        'url': agent.AgentUrl, 
-        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || image == false) ? false : me.generateImage(imageWidth, imageHeight, agent.AgentPhoto, true, false),
+        'url'  : agent.AgentUrl,
+        'image': (agent.AgentPhoto == undefined || agent.AgentPhoto == '' || showImage == false) ? false : agent.AgentPhoto,
         'width': containerWidth,
-        'imageHeight': imageHeight,
-        'imageWidth': imageWidth
+        'imageWidth': imageWidth,
+        'imageHeight': imageHeight
       }
-    }
-    return {
-        'Agent1': modifier(A1),
-        'Agent2': modifier(A2)
-    }
+    };
+    return modifier(agent);
   }
   
 }

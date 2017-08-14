@@ -18,4 +18,4 @@ $color-lightest:  #81BFDB;  //lightest
 @include inputs            ($name);                                                              //inputs background image
 @include blue-button       (#337ca1, #6eb0d1, #5ba5cb, #3d94c0);                                 //blue button
 @include buttons           ($color-primary, $color-secondary, $color-lighter, $color-lightest);  //buttons
-@include miscellaneous     ($color-primary);                                                     //other
+@include miscellaneous     ($color-lighter);                                                     //other

@@ -52,7 +52,7 @@ define(["mustache", "uimanager", "addonmanager", "api", "modals/generate-lead-te
                         $(this).find("i").removeClass("icon-remove").addClass("icon-trash");
                         $.each($("body").find(".delete"), function (ind, ele) {
                             $(ele).hide();
-    s                    });
+                        });
                     }
                 });
                 $("body").on("click", ".delete", function () {

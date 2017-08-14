@@ -1,319 +1,309 @@
-/* line 7, ../../../sass/themes/_base.scss */
+/* line 7, sass/themes/_base.scss */
 .login .btn-blue,
 .login .box-header {
-  background: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4gPHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjAuNSIgeTE9IjAuMCIgeDI9IjAuNSIgeTI9IjEuMCI+PHN0b3Agb2Zmc2V0PSIyMyUiIHN0b3AtY29sb3I9IiMzNjkyYmIiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMzNjkyYmIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyYWQpIiAvPjwvc3ZnPiA=');
-  background: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(23%, #3692bb), color-stop(100%, #3692bb));
-  background: -moz-linear-gradient(#3692bb 23%, #3692bb);
-  background: -webkit-linear-gradient(#3692bb 23%, #3692bb);
-  background: linear-gradient(#3692bb 23%, #3692bb);
+	background: -owg-linear-gradient(#3692BB 23%, #3692BB);
+	background: -webkit-gradient(linear, left top, left bottom, color-stop(23%, #3692BB), to(#3692BB));
+	background: linear-gradient(#3692BB 23%, #3692BB);
 }
 
-/* line 13, ../../../sass/themes/_base.scss */
+/* line 13, sass/themes/_base.scss */
 .login .box-header > div {
-  border: 1px solid #81BFDB;
+	border: 1px solid #81BFDB;
 }
 
-/* line 21, ../../../sass/themes/_base.scss */
+/* line 21, sass/themes/_base.scss */
 .navbar-inverse {
-  background: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4gPHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjAuNSIgeTE9IjAuMCIgeDI9IjAuNSIgeTI9IjEuMCI+PHN0b3Agb2Zmc2V0PSIyMyUiIHN0b3AtY29sb3I9IiMwMDAwMDAiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwMDAwMDAiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyYWQpIiAvPjwvc3ZnPiA=');
-  background: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(23%, #000000), color-stop(100%, #000000));
-  background: -moz-linear-gradient(#000000 23%, #000000);
-  background: -webkit-linear-gradient(#000000 23%, #000000);
-  background: linear-gradient(#000000 23%, #000000);
+	background: -owg-linear-gradient(#000 23%, #000);
+	background: -webkit-gradient(linear, left top, left bottom, color-stop(23%, #000), to(#000));
+	background: linear-gradient(#000 23%, #000);
 }
-/* line 24, ../../../sass/themes/_base.scss */
+
+/* line 24, sass/themes/_base.scss */
 .navbar-inverse .navbar-nav .dropdown-menu {
-  background: #000;
+	background: #000;
 }
-/* line 26, ../../../sass/themes/_base.scss */
+
+/* line 26, sass/themes/_base.scss */
 .navbar-inverse .navbar-nav .dropdown-menu li.divider {
-  background: #2e2713;
+	background: #2e2713;
 }
-/* line 27, ../../../sass/themes/_base.scss */
+
+/* line 27, sass/themes/_base.scss */
 .navbar-inverse .navbar-nav .dropdown-menu a {
-  color: #C8C8C8;
+	color: #C8C8C8;
 }
-/* line 29, ../../../sass/themes/_base.scss */
+
+/* line 29, sass/themes/_base.scss */
 .navbar-inverse .navbar-nav .dropdown-menu a:hover {
-  color: #FFF;
+	color: #FFF;
 }
-/* line 36, ../../../sass/themes/_base.scss */
+
+/* line 36, sass/themes/_base.scss */
 .navbar-inverse .navbar-nav > li > a:hover, .navbar-inverse .navbar-nav > li > a:focus {
-  color: #fff;
+	color: #fff;
 }
-/* line 42, ../../../sass/themes/_base.scss */
+
+/* line 42, sass/themes/_base.scss */
 .navbar-inverse .navbar-brand {
-  color: #DEDEDE;
+	color: #DEDEDE;
 }
 
-/* line 50, ../../../sass/themes/_base.scss */
+/* line 50, sass/themes/_base.scss */
 .sidebar-background {
-  background: #000;
+	background: #000;
 }
-/* line 52, ../../../sass/themes/_base.scss */
+
+/* line 52, sass/themes/_base.scss */
 .sidebar-background .primary-sidebar-background {
-  background: #000;
+	background: #000;
 }
 
-/* line 57, ../../../sass/themes/_base.scss */
+/* line 57, sass/themes/_base.scss */
 .primary-sidebar {
-  background: #000;
+	background: #000;
 }
-/* line 61, ../../../sass/themes/_base.scss */
+
+/* line 61, sass/themes/_base.scss */
 .primary-sidebar .nav > li a {
-  color: #C8C8C8;
+	color: #C8C8C8;
 }
-/* line 63, ../../../sass/themes/_base.scss */
+
+/* line 63, sass/themes/_base.scss */
 .primary-sidebar .nav > li a:before, .primary-sidebar .nav > li a:after {
-  background: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4gPHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjAuMCIgeTE9IjAuNSIgeDI9IjEuMCIgeTI9IjAuNSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzAwMDAwMCIgc3RvcC1vcGFjaXR5PSIwLjAiLz48c3RvcCBvZmZzZXQ9IjM1JSIgc3RvcC1jb2xvcj0iIzQwMjcwMSIgc3RvcC1vcGFjaXR5PSIwLjgiLz48c3RvcCBvZmZzZXQ9IjUwJSIgc3RvcC1jb2xvcj0iIzZmNGYyMyIvPjxzdG9wIG9mZnNldD0iNjUlIiBzdG9wLWNvbG9yPSIjNDAyNzAxIiBzdG9wLW9wYWNpdHk9IjAuOCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzAwMDAwMCIgc3RvcC1vcGFjaXR5PSIwLjAiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyYWQpIiAvPjwvc3ZnPiA=');
-  background: -webkit-gradient(linear, 0% 50%, 100% 50%, color-stop(0%, rgba(0, 0, 0, 0)), color-stop(35%, rgba(64, 39, 1, 0.8)), color-stop(50%, #6f4f23), color-stop(65%, rgba(64, 39, 1, 0.8)), color-stop(100%, rgba(0, 0, 0, 0)));
-  background: -moz-linear-gradient(left, rgba(0, 0, 0, 0) 0%, rgba(64, 39, 1, 0.8) 35%, #6f4f23 50%, rgba(64, 39, 1, 0.8) 65%, rgba(0, 0, 0, 0) 100%);
-  background: -webkit-linear-gradient(left, rgba(0, 0, 0, 0) 0%, rgba(64, 39, 1, 0.8) 35%, #6f4f23 50%, rgba(64, 39, 1, 0.8) 65%, rgba(0, 0, 0, 0) 100%);
-  background: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(64, 39, 1, 0.8) 35%, #6f4f23 50%, rgba(64, 39, 1, 0.8) 65%, rgba(0, 0, 0, 0) 100%);
+	background: -owg-linear-gradient(left, transparent 0%, rgba(64, 39, 1, 0.8) 35%, #6f4f23 50%, rgba(64, 39, 1, 0.8) 65%, transparent 100%);
+	background: -webkit-gradient(linear, left top, right top, from(transparent), color-stop(35%, rgba(64, 39, 1, 0.8)), color-stop(50%, #6f4f23), color-stop(65%, rgba(64, 39, 1, 0.8)), to(transparent));
+	background: linear-gradient(left, transparent 0%, rgba(64, 39, 1, 0.8) 35%, #6f4f23 50%, rgba(64, 39, 1, 0.8) 65%, transparent 100%);
 }
-/* line 67, ../../../sass/themes/_base.scss */
+
+/* line 67, sass/themes/_base.scss */
 .primary-sidebar .nav > li a:hover {
-  color: #fff;
+	color: #fff;
 }
-/* line 73, ../../../sass/themes/_base.scss */
+
+/* line 73, sass/themes/_base.scss */
 .primary-sidebar .nav > li.active .glow, .primary-sidebar .nav > li:hover .glow {
-  background: #426545;
-  -moz-box-shadow: 0 0 2px 1px #7b9c76 inset;
-  -webkit-box-shadow: 0 0 2px 1px #7b9c76 inset;
-  box-shadow: 0 0 2px 1px #7b9c76 inset;
+	background: #426545;
+	-webkit-box-shadow: 0 0 2px 1px #7b9c76 inset;
+	box-shadow: 0 0 2px 1px #7b9c76 inset;
 }
-/* line 79, ../../../sass/themes/_base.scss */
+
+/* line 79, sass/themes/_base.scss */
 .primary-sidebar .nav > li.active > a {
-  color: #FFF;
+	color: #FFF;
 }
-/* line 84, ../../../sass/themes/_base.scss */
+
+/* line 84, sass/themes/_base.scss */
 .primary-sidebar .nav:after {
-  background: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4gPHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjAuMCIgeTE9IjAuNSIgeDI9IjEuMCIgeTI9IjAuNSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzAwMDAwMCIgc3RvcC1vcGFjaXR5PSIwLjAiLz48c3RvcCBvZmZzZXQ9IjM1JSIgc3RvcC1jb2xvcj0iIzQwMjcwMSIgc3RvcC1vcGFjaXR5PSIwLjgiLz48c3RvcCBvZmZzZXQ9IjUwJSIgc3RvcC1jb2xvcj0iIzZmNGYyMyIvPjxzdG9wIG9mZnNldD0iNjUlIiBzdG9wLWNvbG9yPSIjNDAyNzAxIiBzdG9wLW9wYWNpdHk9IjAuOCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzAwMDAwMCIgc3RvcC1vcGFjaXR5PSIwLjAiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyYWQpIiAvPjwvc3ZnPiA=');
-  background: -webkit-gradient(linear, 0% 50%, 100% 50%, color-stop(0%, rgba(0, 0, 0, 0)), color-stop(35%, rgba(64, 39, 1, 0.8)), color-stop(50%, #6f4f23), color-stop(65%, rgba(64, 39, 1, 0.8)), color-stop(100%, rgba(0, 0, 0, 0)));
-  background: -moz-linear-gradient(left, rgba(0, 0, 0, 0) 0%, rgba(64, 39, 1, 0.8) 35%, #6f4f23 50%, rgba(64, 39, 1, 0.8) 65%, rgba(0, 0, 0, 0) 100%);
-  background: -webkit-linear-gradient(left, rgba(0, 0, 0, 0) 0%, rgba(64, 39, 1, 0.8) 35%, #6f4f23 50%, rgba(64, 39, 1, 0.8) 65%, rgba(0, 0, 0, 0) 100%);
-  background: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(64, 39, 1, 0.8) 35%, #6f4f23 50%, rgba(64, 39, 1, 0.8) 65%, rgba(0, 0, 0, 0) 100%);
+	background: -owg-linear-gradient(left, transparent 0%, rgba(64, 39, 1, 0.8) 35%, #6f4f23 50%, rgba(64, 39, 1, 0.8) 65%, transparent 100%);
+	background: -webkit-gradient(linear, left top, left bottom, from(left), color-stop(0%, transparent), color-stop(35%, rgba(64, 39, 1, 0.8)), color-stop(50%, #6f4f23), color-stop(65%, rgba(64, 39, 1, 0.8)), to(transparent));
+	background: linear-gradient(left, transparent 0%, rgba(64, 39, 1, 0.8) 35%, #6f4f23 50%, rgba(64, 39, 1, 0.8) 65%, transparent 100%);
 }
-/* line 90, ../../../sass/themes/_base.scss */
+
+/* line 90, sass/themes/_base.scss */
 .primary-sidebar .dark-nav > ul {
-  -moz-box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.1) inset;
-  -webkit-box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.1) inset;
-  box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.1) inset;
+	-webkit-box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.1) inset;
+	box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.1) inset;
 }
-/* line 93, ../../../sass/themes/_base.scss */
+
+/* line 93, sass/themes/_base.scss */
 .primary-sidebar .dark-nav > ul li a {
-  border-top: 1px solid #131705;
-  color: #C8C8C8;
+	border-top: 1px solid #131705;
+	color: #C8C8C8;
 }
-/* line 96, ../../../sass/themes/_base.scss */
+
+/* line 96, sass/themes/_base.scss */
 .primary-sidebar .dark-nav > ul li a:hover {
-  color: #fff;
+	color: #fff;
 }
 
-/* line 109, ../../../sass/themes/_base.scss */
+/* line 109, sass/themes/_base.scss */
 .dashboard-stats .glyph {
-  background: #3692BB;
-  border: 1px solid #3692BB;
+	background: #3692BB;
+	border: 1px solid #3692BB;
 }
 
-/* line 119, ../../../sass/themes/_base.scss */
+/* line 119, sass/themes/_base.scss */
 .modal .btn-group .btn-default:hover, .modal .btn-group .btn-default:focus, .modal .btn-group .btn-default:active, .modal .btn-group .btn-default.active {
-  cursor: default;
-  color: #FFF;
-  border: 1px solid #3692bb;
-  -moz-box-shadow: 0 1px 2px #81bfdb inset;
-  -webkit-box-shadow: 0 1px 2px #81bfdb inset;
-  box-shadow: 0 1px 2px #81bfdb inset;
-  background: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4gPHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjAuNSIgeTE9IjAuMCIgeDI9IjAuNSIgeTI9IjEuMCI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzZkYjVkNSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzRkYTVjYyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JhZCkiIC8+PC9zdmc+IA==');
-  background: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(0%, #6db5d5), color-stop(100%, #4da5cc));
-  background: -moz-linear-gradient(#6db5d5, #4da5cc);
-  background: -webkit-linear-gradient(#6db5d5, #4da5cc);
-  background: linear-gradient(#6db5d5, #4da5cc);
+	cursor: default;
+	color: #FFF;
+	border: 1px solid #3692bb;
+	-webkit-box-shadow: 0 1px 2px #81bfdb inset;
+	box-shadow: 0 1px 2px #81bfdb inset;
+	background: -owg-linear-gradient(#6db5d5, #4da5cc);
+	background: -webkit-gradient(linear, left top, left bottom, from(#6db5d5), to(#4da5cc));
+	background: linear-gradient(#6db5d5, #4da5cc);
 }
 
-/* line 124, ../../../sass/themes/_base.scss */
+/* line 124, sass/themes/_base.scss */
 .chart-mode.btn-group .btn-default.active {
-  cursor: default;
-  color: #FFF;
-  border: 1px solid #3692bb;
-  -moz-box-shadow: 0 1px 2px #81bfdb inset;
-  -webkit-box-shadow: 0 1px 2px #81bfdb inset;
-  box-shadow: 0 1px 2px #81bfdb inset;
-  background: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4gPHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjAuNSIgeTE9IjAuMCIgeDI9IjAuNSIgeTI9IjEuMCI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzZkYjVkNSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzRkYTVjYyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JhZCkiIC8+PC9zdmc+IA==');
-  background: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(0%, #6db5d5), color-stop(100%, #4da5cc));
-  background: -moz-linear-gradient(#6db5d5, #4da5cc);
-  background: -webkit-linear-gradient(#6db5d5, #4da5cc);
-  background: linear-gradient(#6db5d5, #4da5cc);
+	cursor: default;
+	color: #FFF;
+	border: 1px solid #3692bb;
+	-webkit-box-shadow: 0 1px 2px #81bfdb inset;
+	box-shadow: 0 1px 2px #81bfdb inset;
+	background: -owg-linear-gradient(#6db5d5, #4da5cc);
+	background: -webkit-gradient(linear, left top, left bottom, from(#6db5d5), to(#4da5cc));
+	background: linear-gradient(#6db5d5, #4da5cc);
 }
 
-/* line 130, ../../../sass/themes/_base.scss */
+/* line 130, sass/themes/_base.scss */
 .xchart .color0 rect, .xchart .color0 circle {
-  fill: #3692BB;
+	fill: #3692BB;
 }
-/* line 133, ../../../sass/themes/_base.scss */
+
+/* line 133, sass/themes/_base.scss */
 .xchart .color0 .fill {
-  fill: rgba(54, 146, 187, 0.1);
+	fill: rgba(54, 146, 187, 0.1);
 }
-/* line 136, ../../../sass/themes/_base.scss */
+
+/* line 136, sass/themes/_base.scss */
 .xchart .color0 .line {
-  stroke: #3692BB;
+	stroke: #3692BB;
 }
 
-/* line 146, ../../../sass/themes/_base.scss */
+/* line 146, sass/themes/_base.scss */
 .fullscreen .modal-header {
-  background: #002C61;
+	background: #002C61;
 }
-/* line 147, ../../../sass/themes/_base.scss */
+
+/* line 147, sass/themes/_base.scss */
 .fullscreen .toolbar {
-  background-color: #002C61;
+	background-color: #002C61;
 }
 
-/* line 150, ../../../sass/themes/_base.scss */
+/* line 150, sass/themes/_base.scss */
 .document-suboption a[active="true"], .document-type[active="true"], .brochure-preview__title[active="true"] {
-  color: #3692BB;
+	color: #3692BB;
 }
 
-/* line 154, ../../../sass/themes/_base.scss */
+/* line 154, sass/themes/_base.scss */
 .document-suboption a:hover {
-  color: #3692BB;
+	color: #3692BB;
 }
 
-/* line 157, ../../../sass/themes/_base.scss */
+/* line 157, sass/themes/_base.scss */
 .common-type:hover figure, .common-type[active="true"] figure {
-  background-color: rgba(54, 146, 187, 0.8);
+	background-color: rgba(54, 146, 187, 0.8);
 }
-/* line 160, ../../../sass/themes/_base.scss */
+
+/* line 160, sass/themes/_base.scss */
 .common-type:hover .dimensions, .common-type[active="true"] .dimensions {
-  color: #3692BB;
+	color: #3692BB;
 }
-/* line 164, ../../../sass/themes/_base.scss */
+
+/* line 164, sass/themes/_base.scss */
 .common-type[active="true"] figure {
-  -moz-box-shadow: 0px 0px 8px rgba(54, 146, 187, 0.8);
-  -webkit-box-shadow: 0px 0px 8px rgba(54, 146, 187, 0.8);
-  box-shadow: 0px 0px 8px rgba(54, 146, 187, 0.8);
+	-webkit-box-shadow: 0px 0px 8px rgba(54, 146, 187, 0.8);
+	box-shadow: 0px 0px 8px rgba(54, 146, 187, 0.8);
 }
 
-/* line 167, ../../../sass/themes/_base.scss */
+/* line 167, sass/themes/_base.scss */
 .fullscreen-chart .modal-header {
-  background: #002C61;
+	background: #002C61;
 }
 
-/* line 173, ../../../sass/themes/_base.scss */
+/* line 173, sass/themes/_base.scss */
 .icheckbox_flat-aero, .iradio_flat-aero {
-  background-image: url("../blue/images/inputs.png");
+	background-image: url("../blue/images/inputs.png");
 }
 
-/* line 202, ../../../sass/themes/_base.scss */
+/* line 202, sass/themes/_base.scss */
 .btn.btn-blue {
-  border: 1px solid #337ca1;
-  -moz-box-shadow: 0 1px 2px #6eb0d1 inset;
-  -webkit-box-shadow: 0 1px 2px #6eb0d1 inset;
-  box-shadow: 0 1px 2px #6eb0d1 inset;
-  background: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4gPHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjAuNSIgeTE9IjAuMCIgeDI9IjAuNSIgeTI9IjEuMCI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzViYTVjYiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzNkOTRjMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JhZCkiIC8+PC9zdmc+IA==');
-  background: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(0%, #5ba5cb), color-stop(100%, #3d94c0));
-  background: -moz-linear-gradient(top, #5ba5cb, #3d94c0);
-  background: -webkit-linear-gradient(top, #5ba5cb, #3d94c0);
-  background: linear-gradient(to bottom, #5ba5cb, #3d94c0);
+	border: 1px solid #337ca1;
+	-webkit-box-shadow: 0 1px 2px #6eb0d1 inset;
+	box-shadow: 0 1px 2px #6eb0d1 inset;
+	background: -owg-linear-gradient(top, #5ba5cb, #3d94c0);
+	background: -webkit-gradient(linear, left top, left bottom, from(#5ba5cb), to(#3d94c0));
+	background: linear-gradient(top, #5ba5cb, #3d94c0);
 }
-/* line 206, ../../../sass/themes/_base.scss */
+
+/* line 206, sass/themes/_base.scss */
 .btn.btn-blue:hover {
-  border: 1px solid #337ca1;
-  -moz-box-shadow: 0 1px 2px #6eb0d1 inset;
-  -webkit-box-shadow: 0 1px 2px #6eb0d1 inset;
-  box-shadow: 0 1px 2px #6eb0d1 inset;
-  background: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4gPHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjAuNSIgeTE9IjAuMCIgeDI9IjAuNSIgeTI9IjEuMCI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzNkOTRjMCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzNkOTRjMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JhZCkiIC8+PC9zdmc+IA==');
-  background: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(0%, #3d94c0), color-stop(100%, #3d94c0));
-  background: -moz-linear-gradient(top, #3d94c0, #3d94c0);
-  background: -webkit-linear-gradient(top, #3d94c0, #3d94c0);
-  background: linear-gradient(to bottom, #3d94c0, #3d94c0);
+	border: 1px solid #337ca1;
+	-webkit-box-shadow: 0 1px 2px #6eb0d1 inset;
+	box-shadow: 0 1px 2px #6eb0d1 inset;
+	background: -owg-linear-gradient(top, #3d94c0, #3d94c0);
+	background: -webkit-gradient(linear, left top, left bottom, from(top), color-stop(#3d94c0), to(#3d94c0));
+	background: linear-gradient(top, #3d94c0, #3d94c0);
 }
 
-/* line 180, ../../../sass/themes/_base.scss */
+/* line 180, sass/themes/_base.scss */
 .label-blue {
-  -moz-box-shadow: 0 1px 2px #3692BB inset;
-  -webkit-box-shadow: 0 1px 2px #3692BB inset;
-  box-shadow: 0 1px 2px #3692BB inset;
-  background: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4gPHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjAuNSIgeTE9IjAuMCIgeDI9IjAuNSIgeTI9IjEuMCI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzgxYmZkYiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzM2OTJiYiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JhZCkiIC8+PC9zdmc+IA==');
-  background: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(0%, #81bfdb), color-stop(100%, #3692bb));
-  background: -moz-linear-gradient(top, #81bfdb, #3692bb);
-  background: -webkit-linear-gradient(top, #81bfdb, #3692bb);
-  background: linear-gradient(to bottom, #81bfdb, #3692bb);
+	-webkit-box-shadow: 0 1px 2px #3692BB inset;
+	box-shadow: 0 1px 2px #3692BB inset;
+	background: -owg-linear-gradient(top, #81BFDB, #3692BB);
+	background: -webkit-gradient(linear, left top, left bottom, from(#81BFDB), to(#3692BB));
+	background: linear-gradient(top, #81BFDB, #3692BB);
 }
 
-/* line 185, ../../../sass/themes/_base.scss */
+/* line 185, sass/themes/_base.scss */
 .news .avatar.blue {
-  background: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4gPHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjAuNSIgeTE9IjAuMCIgeDI9IjAuNSIgeTI9IjEuMCI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzAwNDM5NCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzM2OTJiYiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JhZCkiIC8+PC9zdmc+IA==');
-  background: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(0%, #004394), color-stop(100%, #3692bb));
-  background: -moz-linear-gradient(#004394, #3692bb);
-  background: -webkit-linear-gradient(#004394, #3692bb);
-  background: linear-gradient(#004394, #3692bb);
-  border: 1px solid #81BFDB;
+	background: -owg-linear-gradient(#004394, #3692BB);
+	background: -webkit-gradient(linear, left top, left bottom, from(#004394), to(#3692BB));
+	background: linear-gradient(#004394, #3692BB);
+	border: 1px solid #81BFDB;
 }
 
-/* line 192, ../../../sass/themes/_base.scss */
+/* line 192, sass/themes/_base.scss */
 #breadcrumbs .breadcrumb-button.blue {
-  background: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4gPHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjAuNSIgeTE9IjAuMCIgeDI9IjAuNSIgeTI9IjEuMCI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzM2OTJiYiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzAwNDM5NCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JhZCkiIC8+PC9zdmc+IA==');
-  background: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(0%, #3692bb), color-stop(100%, #004394));
-  background: -moz-linear-gradient(#3692bb, #004394);
-  background: -webkit-linear-gradient(#3692bb, #004394);
-  background: linear-gradient(#3692bb, #004394);
+	background: -owg-linear-gradient(#3692BB, #004394);
+	background: -webkit-gradient(linear, left top, left bottom, from(#3692BB), to(#004394));
+	background: linear-gradient(#3692BB, #004394);
 }
-/* line 243, ../../../sass/themes/_base.scss */
+
+/* line 243, sass/themes/_base.scss */
 #breadcrumbs .breadcrumb-button.blue .breadcrumb-arrow span {
-  background: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4gPHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjEuMDkxNTA2IiB5MT0iMC44NDE1MDYiIHgyPSItMC4wOTE1MDYiIHkyPSIwLjE1ODQ5NCI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzAwNDM5NCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzM2OTJiYiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JhZCkiIC8+PC9zdmc+IA==');
-  background: -moz-linear-gradient(150deg, #004394, #3692bb);
-  background: -webkit-linear-gradient(150deg, #004394, #3692bb);
-  background: linear-gradient(-60deg, #004394, #3692bb);
-  -moz-box-shadow: 1px -1px 0px #3692BB, 1px -1px 1px #81BFDB;
-  -webkit-box-shadow: 1px -1px 0px #3692BB, 1px -1px 1px #81BFDB;
-  box-shadow: 1px -1px 0px #3692BB, 1px -1px 1px #81BFDB;
+	background: -owg-linear-gradient(-60deg, #004394, #3692BB);
+	background: linear-gradient(-60deg, #004394, #3692BB);
+	-webkit-box-shadow: 1px -1px 0px #3692BB, 1px -1px 1px #81BFDB;
+	box-shadow: 1px -1px 0px #3692BB, 1px -1px 1px #81BFDB;
 }
-/* line 248, ../../../sass/themes/_base.scss */
+
+/* line 248, sass/themes/_base.scss */
 #breadcrumbs .breadcrumb-button.blue .breadcrumb-label {
-  border-bottom: 1px solid #3692BB;
-  border-left: 1px solid #3692BB;
-  border-top: 1px solid #3692BB;
+	border-bottom: 1px solid #3692BB;
+	border-left: 1px solid #3692BB;
+	border-top: 1px solid #3692BB;
 }
-/* line 194, ../../../sass/themes/_base.scss */
+
+/* line 194, sass/themes/_base.scss */
 #breadcrumbs .breadcrumb-button.blue:hover {
-  background: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4gPHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjAuNSIgeTE9IjAuMCIgeDI9IjAuNSIgeTI9IjEuMCI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzgxYmZkYiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzM2OTJiYiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JhZCkiIC8+PC9zdmc+IA==');
-  background: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(0%, #81bfdb), color-stop(100%, #3692bb));
-  background: -moz-linear-gradient(#81bfdb, #3692bb);
-  background: -webkit-linear-gradient(#81bfdb, #3692bb);
-  background: linear-gradient(#81bfdb, #3692bb);
+	background: -owg-linear-gradient(#81BFDB, #3692BB);
+	background: -webkit-gradient(linear, left top, left bottom, from(#81BFDB), to(#3692BB));
+	background: linear-gradient(#81BFDB, #3692BB);
 }
-/* line 243, ../../../sass/themes/_base.scss */
+
+/* line 243, sass/themes/_base.scss */
 #breadcrumbs .breadcrumb-button.blue:hover .breadcrumb-arrow span {
-  background: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4gPHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjEuMDkxNTA2IiB5MT0iMC44NDE1MDYiIHgyPSItMC4wOTE1MDYiIHkyPSIwLjE1ODQ5NCI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzM2OTJiYiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzgxYmZkYiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JhZCkiIC8+PC9zdmc+IA==');
-  background: -moz-linear-gradient(150deg, #3692bb, #81bfdb);
-  background: -webkit-linear-gradient(150deg, #3692bb, #81bfdb);
-  background: linear-gradient(-60deg, #3692bb, #81bfdb);
-  -moz-box-shadow: 1px -1px 0px #81BFDB, 1px -1px 1px #3692BB;
-  -webkit-box-shadow: 1px -1px 0px #81BFDB, 1px -1px 1px #3692BB;
-  box-shadow: 1px -1px 0px #81BFDB, 1px -1px 1px #3692BB;
+	background: -owg-linear-gradient(-60deg, #3692BB, #81BFDB);
+	background: linear-gradient(-60deg, #3692BB, #81BFDB);
+	-webkit-box-shadow: 1px -1px 0px #81BFDB, 1px -1px 1px #3692BB;
+	box-shadow: 1px -1px 0px #81BFDB, 1px -1px 1px #3692BB;
 }
-/* line 248, ../../../sass/themes/_base.scss */
+
+/* line 248, sass/themes/_base.scss */
 #breadcrumbs .breadcrumb-button.blue:hover .breadcrumb-label {
-  border-bottom: 1px solid #81BFDB;
-  border-left: 1px solid #81BFDB;
-  border-top: 1px solid #81BFDB;
+	border-bottom: 1px solid #81BFDB;
+	border-left: 1px solid #81BFDB;
+	border-top: 1px solid #81BFDB;
 }
 
-/* line 215, ../../../sass/themes/_base.scss */
+/* line 215, sass/themes/_base.scss */
 div.uploader span.action {
-  background: #002C61;
+	background: #002C61;
 }
 
-/* line 220, ../../../sass/themes/_base.scss */
+/* line 220, sass/themes/_base.scss */
 .xcelerate-title .first {
-  color: #CCC;
-}
-/* line 223, ../../../sass/themes/_base.scss */
-.xcelerate-title .last {
-  color: #FFF;
+	color: #CCC;
 }
 
-/* line 231, ../../../sass/themes/_base.scss */
+/* line 223, sass/themes/_base.scss */
+.xcelerate-title .last {
+	color: #FFF;
+}
+
+/* line 231, sass/themes/_base.scss */
 #pageContent .nav li a.active i {
-  color: #FFF;
+	color: #FFF;
 }

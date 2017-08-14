@@ -856,61 +856,58 @@
                         },
                         function (formData, modalComplete) {
                             modal.find("form")[0].submit();
-                            modal.find(".modal-footer").append('<i class="icon-spinner icon-spin"></i>');
-
+                            modal.find(".js-spinner").show();
                         }, true);
 
-                        if(api.getUserType()=="Agent")
-                            modal.find(".savelead").iCheck("check");
+                        if(api.getUserType()=="Agent") modal.find(".savelead").iCheck("check");
 
-                        
                         if (!modal.loaded) {
-
                             if (api.getUserType() == "Agent") {
                                 modal.find("[name='idagent']").closest("div[class='col-sm-6']").hide();
-                            }
-                            modal.on("change.contactUpload", "input[type='file']", function (e) {
+                            };
 
+                            var notificationHandler = function (visible, type, text){
+                                var notification = modal.find(".js-notifications");
+                                visible ? notification.show() : notification.hide();
+                                if (type != undefined) notification.attr('type', type);
+                                if (text != undefined) modal.find(".js-message").text(text);
+                            };
+
+                            modal.on("change.contactUpload", "input[type='file']", function (e) {
                                 var types = ['application/vnd.ms-excel', 'text/csv'];
                                 $.each(e.target.files, function (key, value) {
                                     if ($.inArray(value.type, types) == -1) {
-                                        modal.find(".error").html("* Only text/csv files are allowed").show();
+                                        notificationHandler(true, 'error', 'Only text/csv files are allowed');
                                         $("input[type = 'file']").val("");
                                         $.uniform.update();
                                     } else {
-                                        modal.find(".error").hide();
+                                        notificationHandler(false);
+                                        modal.find(".js-btn-submit").removeAttr("disabled");
                                     }
                                 });
                             });
 
                             UIManager.bindMessageEvents(FileTypeEnum.CSV, function (message) {
                                 if (message.status) {
-                                    modal.find(".status").html("");
-                                    if (message.process == "Add") {
-                                        $("<div/>").html(message.count + " new contact(s) has been created").appendTo(modal.find(".status"));
-                                    } else {
-                                        $("<div/>").html(message.count + " contact(s) has been updated").appendTo(modal.find(".status"));
-                                    }
-                                        
-                                    modal.find(".status").css("color", "green").show();
+                                    notificationHandler(false);
+                                    var notificationMessage = (message.process == "Add") ? message.count + ' new contact(s) has been created' : message.count + ' contact(s) has been updated';
+                                    notificationHandler(true, 'success', notificationMessage);
                                     if (message.invalid.length) {
-                                        $("<div/>").html(message.invalid.length + " errors occured.").css("color", "red").appendTo(modal.find(".status"));
+                                        notificationHandler(true, 'error', message.invalid.length + ' errors occured.');
                                         $.each(message.invalid, function (ind, err) {
-                                            $("<div/>").html(err).css("color", "red").appendTo(modal.find(".status"));
+                                            notificationHandler(true, 'error', err);
                                         });
-                                    }
+                                    };
                                     myTable.ajax.reload();
-                                }
-                                else {
-                                    var errorMessage = message.errormessage || "Error, uploading contact failed. Please retry.";
-                                    modal.find(".status").html(errorMessage).css("color", "red").show().css('display', 'block'); ;
+                                } else {
+                                    var errorMessage = message.errormessage || "Uploading contact failed. Please retry.";
+                                    notificationHandler(true, 'error', errorMessage);
                                 }
                                 modal.find(".icon-spinner").remove();
                             });
+                        };
 
-                        }
-
-                        modal.find(".status, .error").hide();
+                        notificationHandler(false);
                         modal.modal("show");
                     });
 
