@@ -1,4 +1,4 @@
-﻿@import '../_base';
+﻿@import '../base';
 @import '../../utility/_mixins';
 
 //theme name
@@ -33,25 +33,25 @@ $color-gray:      #A1A1A5;
 
 	.navbar-nav {
 		> .open > a {
-			color: #333333;
+			color: #333;
 			&:hover, &:focus{
-				color: #333333;
+				color: #333;
 			}
 		}
 		.dropdown-menu { 
 	        background: $color-primary;
-	        li.divider { background: adjust-color($color-primary, $red: +46, $green:+39, $blue: +19); }
+	        li.divider { background: adjust-color($color-primary, $red: +46, $green: +39, $blue: +19); }
 	        a {
-	            color: #333333;
+	            color: #333;
 	            &:hover {
-	                color: #000000;
+	                color: #000;
 	            }
 	        }
 	    }
 		> li {
 	        > a {
 	            &:hover, &:focus {
-	                color: #333333;
+	                color: #333;
 	            }
 	        }
 	    }

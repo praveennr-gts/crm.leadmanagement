@@ -33,7 +33,9 @@
                                     <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                         <tr class="js-image-section">
                                             <td style="text-align:center;">
-                                             <a href="http://www.sothebysrealty.com/eng/globalaffluence" target ="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/1980.jpg" width="600"  /></a>
+                                                <a href="http://www.sothebysrealty.com/eng/globalaffluence" target="_blank">
+                                                  <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/1980.jpg" width="600"  />
+                                                </a>
                                             </td>
                                         </tr>
                                     </table>

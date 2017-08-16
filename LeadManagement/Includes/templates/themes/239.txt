@@ -1,5 +1,4 @@
 <html>
-
 <head>
   <meta charset="utf-8">
   <title>239</title>
@@ -61,71 +60,71 @@
                    <tr class="js-text-section">
                     <td valign="top">
                      <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                     <tr>
-                      <td align="center" valign="top" style="font-weight:bold;color:#69747A;font-size:17px;font-family:Sans-serif;">
-                        Timeline for rDocs
-                      </td>
-                     </tr>
-                     <tr>
-                      <td align="left" valign="top" style="font-weight:bold;color:#69747A;padding-top:20px;font-size:15px;font-family:Sans-serif;">
+                        <tr>
+                          <td align="center" valign="top" style="font-weight:bold;color:#69747A;font-size:17px;font-family:Sans-serif;">
+                          Timeline for rDocs
+                          </td>
+                        </tr>
+                      <tr>
+                        <td align="left" valign="top" style="font-weight:bold;color:#69747A;padding-top:20px;font-size:15px;font-family:Sans-serif;">
                         Monday, October 2:
-                      </td>
-                     </tr>
-                     <tr>
-                      <td valign="top" style="color:#69747A;padding-top:10px;text-align:justify;font-size:13px;font-family:Sans-serif;line-height:17px;">
-                        New transactions can only be entered into rDocs. FormsPro will be placed in &ldquo;edit-only&rdquo; mode. This means that you will be able to edit any existing transactions in FormsPro, but no new ones can be created.
-                      </td>
-                     </tr>
-                     <tr>
-                      <td align="left" valign="top" style="font-weight:bold;color:#69747A;padding-top:20px;font-size:15px;font-family:Sans-serif;line-height:17px;">
-                        Monday, November 6:
-                      </td>
-                     </tr>
-                     <tr>
-                      <td valign="top" style="color:#69747A;padding-top:10px;text-align:justify;font-size:13px;font-family:Sans-serif;line-height:17px;">
-                       rDocs will be the only system available for document creation, management and e-Sign. FormsPro will be placed in &ldquo;ready-only&rdquo; mode. You will only be able to view or print/email your transactions in FormsPro.
-                      </td>
-                     </tr>
-                     <tr>
-                      <td align="left" valign="top" style="font-weight:bold;color:#69747A;padding-top:20px;font-size:15px;font-family:Sans-serif;">
+                        </td>
+                      </tr>
+                      <tr>
+                        <td valign="top" style="color:#69747A;padding-top:10px;text-align:justify;font-size:13px;font-family:Sans-serif;line-height:17px;">
+                        New transactions can only be entered into rDocs. FormsPro will be placed in edit-only mode. This means that you will be able to edit any existing transactions in FormsPro, but no new ones can be created.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td align="left" valign="top" style="font-weight:bold;color:#69747A;padding-top:20px;font-size:15px;font-family:Sans-serif;line-height:17px;">
+                        Monday, November 6
+                        </td>
+                      </tr>
+                      <tr>
+                        <td valign="top" style="color:#69747A;padding-top:10px;text-align:justify;font-size:13px;font-family:Sans-serif;line-height:17px;">
+                       rDocs will be the only system available for document creation, management and e-Sign. FormsPro will be placed in ready-only mode. You will only be able to view or print/email your transactions in FormsPro.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td align="left" valign="top" style="font-weight:bold;color:#69747A;padding-top:20px;font-size:15px;font-family:Sans-serif;">
                         Monday, December 11:
-                      </td>
-                     </tr>
-                     <tr>
-                      <td valign="top" style="color:#69747A;padding-top:10px;text-align:justify;font-size:13px;font-family:Sans-serif;line-height:17px;">
+                        </td>
+                      </tr>
+                      <tr>
+                        <td valign="top" style="color:#69747A;padding-top:10px;text-align:justify;font-size:13px;font-family:Sans-serif;line-height:17px;">
                        FormsPro will be turned off. There will no longer be any access to FormsPro.
-                      </td>
-                     </tr>
+                        </td>
+                      </tr>
                       <tr>
-                      <td align="left" valign="top" style="font-weight:bold;color:#69747A;padding-top:20px;font-size:15px;font-family:Sans-serif;">
+                        <td align="left" valign="top" style="font-weight:bold;color:#69747A;padding-top:20px;font-size:15px;font-family:Sans-serif;">
                         Export FormsPro Contacts:
-                      </td>
-                     </tr>
-                     <tr>
-                      <td valign="top" style="color:#69747A;padding-top:10px;text-align:justify;font-size:13px;font-family:Sans-serif;line-height:17px;">
-                         For those agents who have contacts stored in FormsPro and nowhere else, there is a way to export those from FormsPro into a .csv file that can then be opened in Excel or other customer contact programs. (In FormsPro, this is located under Preferences>My Preferences>Export Contacts.)
-                      </td>
-                     </tr>
-                     <tr>
-                      <td align="left" valign="top" style="font-weight:bold;color:#69747A;padding-top:20px;font-size:15px;font-family:Sans-serif;">
-                         FMLS Customer Support and Training:
-                      </td>
-                     </tr>
-                     <tr>
-                      <td valign="top" style="color:#69747A;padding-top:10px;text-align:justify;font-size:13px;font-family:Sans-serif;line-height:17px;">
-                       Quick tip documents are available on <a href="https://www.fmls.com/MemberLogin/login.cfm" target="_blank" style="text-decoration:none;color:#69747A">FMLS.com</a> in the Training>Knowledge Base.
-                      </td>
-                     </tr>
-                     <tr>
-                      <td align="left" valign="top" style="font-weight:bold;color:#69747A;padding-top:20px;font-size:15px;font-family:Sans-serif;">
-                        Classes:
-                      </td>
-                     </tr>
+                        </td>
+                      </tr>
                       <tr>
-                      <td valign="top" style="color:#69747A;padding-top:10px;text-align:justify;font-size:13px;font-family:Sans-serif;line-height:17px;">
-                        <a href="https://www.youtube.com/playlist?list=PL-QD5CpnEb9ynlTM9ncTj-x2oWVQ00fYV" style="color:#69747A;text-decoration:none;" target="_blank">Click to view</a> OnDemand short videos on FMLS YouTube channel. View FMLS center training classes under Training>Training Schedule on FMLS.com.
-                      </td>
-                     </tr>
+                        <td valign="top" style="color:#69747A;padding-top:10px;text-align:justify;font-size:13px;font-family:Sans-serif;line-height:17px;">
+                         For those agents who have contacts stored in FormsPro and nowhere else, there is a way to export those from FormsPro into a .csv file that can then be opened in Excel or other customer contact programs. In FormsPro, this is located under Preferences My Preferences Export Contacts.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td align="left" valign="top" style="font-weight:bold;color:#69747A;padding-top:20px;font-size:15px;font-family:Sans-serif;">
+                         FMLS Customer Support and Training:
+                        </td>
+                      </tr>
+                      <tr>
+                        <td valign="top" style="color:#69747A;padding-top:10px;text-align:justify;font-size:13px;font-family:Sans-serif;line-height:17px;">
+                       Quick tip documents are available on <a href="https://www.fmls.com/MemberLogin/login.cfm" target="_blank" style="text-decoration:none;color:#69747A">FMLS.com</a> in the Training Knowledge Base.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td align="left" valign="top" style="font-weight:bold;color:#69747A;padding-top:20px;font-size:15px;font-family:Sans-serif;">
+                        Classes:
+                        </td>
+                      </tr>
+                      <tr>
+                        <td valign="top" style="color:#69747A;padding-top:10px;text-align:justify;font-size:13px;font-family:Sans-serif;line-height:17px;">
+                          <a href="https://www.youtube.com/playlist?list=PL-QD5CpnEb9ynlTM9ncTj-x2oWVQ00fYV" style="color:#69747A;text-decoration:none;" target="_blank">Click to view</a> OnDemand short videos on FMLS YouTube channel. View FMLS center training classes under Training Schedule on FMLS.com.
+                        </td>
+                      </tr>
                      </table>
                     </td>   
                   </tr>
@@ -134,58 +133,58 @@
               </td>
             </tr>
 
-             <tr class="js-drop-item" draggable="true">
-             <td valign="top" style="padding:0 40px;">
-              <div class="js-editable-section editable-section" type="text">
-                <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                   <tr class="js-text-section">
-                    <td valign="top" style="color:#69747A;text-align:justify;font-size:14px;font-family:Sans-serif;line-height:19px;">
-                     <table cellpadding="0" cellsapcing="0" border="0" width="100%">
-                      <tr>
-                         <td valign="top" align="left" style="font-weight:bold;color:#69747A;font-size:14px;padding-bottom:10px;">
-                          FMLS Customer Phone Support | Email Support:
-                         </td>
-                         <td valign="top" align="center" style="font-weight:bold;color:#69747A;font-size:14px;padding-bottom:10px;">
-                          Live Chat:
-                         </td>
-                      </tr>
-                      <tr>
-                         <td valign="top" align="left" style="color:#69747A;font-size:14px;padding-bottom:10px;">
-                          9 a.m. - 5 p.m., Monday - Friday
-                         </td>
-                         <td valign="top" align="center" style="color:#69747A;font-size:14px;padding-bottom:10px;">
-                          9 a.m. - 5 p.m.
-                         </td>
-                      </tr>
-                      <tr>
-                         <td valign="top" align="left" style="color:#69747A;font-size:14px;padding-bottom:10px;">
-                          9 a.m. - 5 p.m. on Saturday
-                         </td>
-                         <td valign="top" align="center" style="color:#69747A;font-size:14px;padding-bottom:10px;">
-                          Monday - Friday
-                         </td>
-                      </tr>
-                       <tr>
-                         <td valign="top" align="left" style="color:#69747A;font-size:14px;padding-bottom:10px;">
-                          1 p.m. - 5 p.m. on Sunday
-                         </td>
-                         <td valign="top" align="center" style="color:#69747A;font-size:14px;padding-bottom:10px;">
-                          on FMLS.com
-                         </td>
-                      </tr>
-                      <tr>
-                         <td valign="top" align="left" style="color:#69747A;font-size:14px;padding-bottom:10px;">
-                          <a href="mailto:support@fmls.com" style="text-decoration:none;color:#69747A;" target="_blank">support@fmls.com</a>
-                         </td>
-                         <td valign="top" align="center">
-                         &nbsp;
-                         </td>
-                      </tr>
-                     </table> 
-                    </td>
-                  </tr>
-                </table>
-              </div>  
+            <tr class="js-drop-item" draggable="true">
+               <td valign="top" style="padding:0 40px;">
+                <div class="js-editable-section editable-section" type="text">
+                  <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                     <tr class="js-text-section">
+                      <td valign="top" style="color:#69747A;text-align:justify;font-size:14px;font-family:Sans-serif;line-height:19px;">
+                       <table cellpadding="0" cellsapcing="0" border="0" width="100%">
+                        <tr>
+                           <td valign="top" align="left" style="font-weight:bold;color:#69747A;font-size:14px;padding-bottom:10px;">
+                            FMLS Customer Phone Support | Email Support:
+                           </td>
+                           <td valign="top" align="center" style="font-weight:bold;color:#69747A;font-size:14px;padding-bottom:10px;">
+                            Live Chat:
+                           </td>
+                        </tr>
+                        <tr>
+                           <td valign="top" align="left" style="color:#69747A;font-size:14px;padding-bottom:10px;">
+                            9 a.m. - 5 p.m., Monday - Friday
+                           </td>
+                           <td valign="top" align="center" style="color:#69747A;font-size:14px;padding-bottom:10px;">
+                            9 a.m. - 5 p.m.
+                           </td>
+                        </tr>
+                        <tr>
+                           <td valign="top" align="left" style="color:#69747A;font-size:14px;padding-bottom:10px;">
+                            9 a.m. - 5 p.m. on Saturday
+                           </td>
+                           <td valign="top" align="center" style="color:#69747A;font-size:14px;padding-bottom:10px;">
+                            Monday - Friday
+                           </td>
+                        </tr>
+                         <tr>
+                           <td valign="top" align="left" style="color:#69747A;font-size:14px;padding-bottom:10px;">
+                            1 p.m. - 5 p.m. on Sunday
+                           </td>
+                           <td valign="top" align="center" style="color:#69747A;font-size:14px;padding-bottom:10px;">
+                            on FMLS.com
+                           </td>
+                        </tr>
+                        <tr>
+                           <td valign="top" align="left" style="color:#69747A;font-size:14px;padding-bottom:10px;">
+                            <a href="mailto:support@fmls.com" style="text-decoration:none;color:#69747A;" target="_blank">support@fmls.com</a>
+                           </td>
+                           <td valign="top" align="center">
+                           <span></span>
+                           </td>
+                        </tr>
+                       </table> 
+                      </td>
+                    </tr>
+                  </table>
+                </div>  
               </td>
             </tr>
 
@@ -195,7 +194,7 @@
                 <table cellpadding="0" cellspacing="0" border="0" width="100%">
                    <tr class="js-text-section">
                     <td align="center" valign="top" style="color:#B5B5B8;font-size:10px;">
-                      <div>&copy;MMXVII Sotheby's International Realty Affiliates LLC. A Realogy Company. All Rights Reserved. An Equal Opportunity Company. Equal Housing Opportunity. Artwork by Pablo Picasso, used with permission.</div>
+                      <div>MMXVII Sotheby's International Realty Affiliates LLC. A Realogy Company. All Rights Reserved. An Equal Opportunity Company. Equal Housing Opportunity. Artwork by Pablo Picasso, used with permission.</div>
                     </td>
                   </tr>
                 </table>
@@ -203,17 +202,17 @@
               </td>
             </tr>
 
-             <tr class="js-drop-item" draggable="true">
-             <td valign="top" align="center">
-              <div class="js-editable-section editable-section" type="image">
-                <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                   <tr class="js-image-section">
-                    <td align="center" valign="top">
-                      <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/2391.jpg" width="600" />
-                    </td>
-                  </tr>
-                </table>
-              </div>  
+            <tr class="js-drop-item" draggable="true">
+              <td valign="top" align="center">
+                <div class="js-editable-section editable-section" type="image">
+                  <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                     <tr class="js-image-section">
+                      <td align="center" valign="top">
+                        <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/2391.jpg" width="600" />
+                      </td>
+                    </tr>
+                  </table>
+                </div>  
               </td>
             </tr>
               

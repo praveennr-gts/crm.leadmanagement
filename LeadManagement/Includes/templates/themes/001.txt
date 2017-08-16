@@ -109,7 +109,7 @@
                                     </table>
                                 </div>
                             </td>
-                        <tr>
+                        </tr>
 
                         <tr class="js-drop-item" draggable="true">
                             <td>
@@ -142,7 +142,7 @@
                                     </table>
                                 </div>
                             </td>
-                        <tr>
+                        </tr>
 
                         <tr class="js-drop-item" draggable="true">
                             <td>
@@ -239,9 +239,9 @@
                                                                 <tr>
                                                                      <td style="color:#555555; font-family:helvetica,arial,sans-serif; font-size:12px; line-height:22px; margin:0; padding:10px 0; word-wrap: break-word; word-break: break-word;">@2016 Sotheby's International Realty, Inc. All rights reserved. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully.</td>
                                                                 </tr>
-                                                            </td>
+                                                            </table>
                                                         </div>
-                                                    </table>
+                                                    </td>
                                                 </tr>
                                             </table>
                                         </td>

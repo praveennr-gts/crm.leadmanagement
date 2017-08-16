@@ -1,6 +1,6 @@
 ﻿<div class="modal fade" data-title="{{title}}">
     <div class="modal-dialog">
-        <div class="modal-content">
+        <div class="modal-content upload-contacts">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
                 <h6 id="modal-formLabel">{{title}}</h6>
@@ -11,14 +11,9 @@
                 <form class="fill-up"  method="post" enctype="multipart/form-data" action="{{ServiceUrl}}/uploadCSV" target="upload_target">
                     <div class="row">
                         <div class="col-sm-12">
-                            <div class="form-group">
-                                <label>Use a Template:</label>
-                                <a href="/includes/download/contact_template.csv" class="label label-blue" style="margin-left:10px">CSV Template</a>
-                            </div>  
-
                             <div class="form-group row">
                                 {{#enableAgentContactGroup}}
-                                <div class="col-sm-6">
+                                {{#agents.0}}<div class="col-sm-6">{{/agents.0}}{{^agents.0}}<div class="col-sm-12">{{/agents.0}}
                                     <label>Contact Group:</label>
                                     <select class="uniform" name="IdContactGroup">
                                         {{#contactgroup}}
@@ -47,32 +42,36 @@
 							
                             <div class="form-group">
                                 <input type="file" name="filename" accept="text/csv" class="uniform uploader"/>
-                                <input type="hidden" name = "IdFileType" />
-                                <input type="hidden" name="Token"  />
+                                <input type="hidden" name="IdFileType"/>
+                                <input type="hidden" name="Token"/>
                             </div>  
-							{{#showAllowOverwrite}}
-                                <div>
-                                    <input type="checkbox" class="icheck" name="allowoverwrite" />
-                                    <label class="text-info">Allow Overwrite</label>
+                            <div class="form-group row">
+                                <div class="col-sm-6">
+                                    {{#showAllowOverwrite}}
+                                    <div>
+                                        <input type="checkbox" class="icheck" name="allowoverwrite" />
+                                        <label class="text-info">Allow Overwrite</label>
+                                    </div>
+                                    {{/showAllowOverwrite}}
+                                    {{#showConvertToLead}}
+                                    <input type="checkbox" class="icheck savelead" name="saveaslead" />
+                                    <label class="text-info">Automatically Convert To Lead</label>
+                                    {{/showConvertToLead}} 
+                                    {{^showConvertToLead}}
+                                    <input type="hidden" name="saveaslead" value="on" />
+                                    {{/showConvertToLead}}
                                 </div>
-                            {{/showAllowOverwrite}}
-                           
-                            <div>
-                                {{#showConvertToLead}}
-									<input type="checkbox" class="icheck savelead" name="saveaslead" />
-									<label class="text-info">Automatically Convert To Lead</label>
-                                {{/showConvertToLead}} 
-								{{^showConvertToLead}}
-									<input type="hidden" name="saveaslead" value="on" />
-								{{/showConvertToLead}}
-                               
-                               
-                                <span class="status" style="color:red;"></span>
-                                <span class="error" style="color:red;"></span>
+                                <div class="col-sm-6 csv-example">
+                                    <a href="/includes/download/contact_template.csv">
+                                        <i class="icon-circle-arrow-down" title="Download Template"></i>Download CSV model
+                                    </a>
+                                </div>
+                            </div> 
+                            <div class="notifications js-notifications" type="success"> 
+                                <span class="status success">Success!</span>
+                                <span class="status error">Error!</span>
+                                <span class="message js-message"></span>
                             </div>
-                            
-                           
-
                         </div>                                   
                     </div>
                 </form>
@@ -80,7 +79,8 @@
 
             <div class="modal-footer">
                 <button class="btn btn-default" data-dismiss="modal">Close</button>
-                <button class="btn btn-blue btn-submit">Upload</button>
+                <button class="btn btn-blue btn-submit js-btn-submit" disabled>
+                    Upload<span class="js-spinner spinner"><i class="icon-spinner icon-spin"></i></span></button>
             </div>
         </div>
     </div>

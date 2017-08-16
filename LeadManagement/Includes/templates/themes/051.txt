@@ -85,7 +85,7 @@
                 <div class="js-editable-section editable-section" type="text">
                   <table cellpadding="0" cellspacing="0" border="0" width="600">
                     <tr class="js-text-section">
-                      <td>&nbsp;
+                      <td><span>&nbsp;</span>
                       </td>
                     </tr>
                   </table>
@@ -1066,7 +1066,7 @@
                       <table align="center" width="360" cellpadding="0" cellspacing="0" border="0">
                         <tr>
                           <td valign="top">
-                            <a href="https://www.facebook.com/login.php?skip_api_login=1&api_key=966242223397117&signed_next=1&next=https%3A%2F%2Fwww.facebook.com%2Fsharer.php%3Fu%3Dhttps%253A%252F%252Fmc.roqlogic.com%252Fp%252F35236a0eecf5ee09051b26b56b84b1a6&cancel_url=https%3A%2F%2Fwww.facebook.com%2Fdialog%2Freturn%2Fclose%3Ferror_code%3D4201%26error_message%3DUser%2Bcanceled%2Bthe%2BDialog%2Bflow%23_%3D_&display=popup&locale=en_GB" target="blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/Cire_fbshare.png" width="60" /></a>
+                            <a href="https://www.facebook.com/login.php?skip_api_login=1&amp;api_key=966242223397117&amp;signed_next=1&amp;next=https%3A%2F%2Fwww.facebook.com%2Fsharer.php%3Fu%3Dhttps%253A%252F%252Fmc.roqlogic.com%252Fp%252F35236a0eecf5ee09051b26b56b84b1a6&amp;cancel_url=https%3A%2F%2Fwww.facebook.com%2Fdialog%2Freturn%2Fclose%3Ferror_code%3D4201%26error_message%3DUser%2Bcanceled%2Bthe%2BDialog%2Bflow%23_%3D_&amp;display=popup&amp;locale=en_GB" target="blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/Cire_fbshare.png" width="60" /></a>
                           </td>
                           <td valign="top" style="border-left:1px solid #E0E0E0;padding-right:10px">&nbsp;
                           </td>

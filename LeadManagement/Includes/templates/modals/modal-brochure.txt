@@ -1016,6 +1016,36 @@
 				  				<div class="js-name">TOWN Residential - Showsheet-Vertical</div>
 				  				<div class="dimensions">8.5" x 11"</div>
 				  			</a>
+				  			<a class="flyer-type common-type js-select-type" id="098" type="0" private="562">
+				  				<figure style="height: 120px;">
+				  					<span class="inside-object text" style="height: 75%;"></span>
+					  				<span class="inside-object text" style="height: 5%;margin-top:0;"></span>
+				  				</figure>
+				  				<div class="js-name">Just Sold Postcard</div>
+				  				<div class="dimensions">8.5" x 5.5"</div>
+				  			</a>
+				  			<a class="flyer-type common-type js-select-type" id="099" type="0" private="562">
+				  				<figure style="height: 120px;">
+				  					<span class="inside-object text" style="height: 75%;"></span>
+					  				<span class="inside-object text" style="height: 5%;margin-top:0;"></span>
+				  				</figure>
+				  				<div class="js-name">Just Listed Postcard</div>
+				  				<div class="dimensions">8.5" x 5.5"</div>
+				  			</a>
+				  			<a class="flyer-type common-type js-select-type" id="104" type="0" private="562">
+				  				<figure>
+				  					<span class="inside-object text" style="height: 5%; margin-top: 10%;"></span>
+				  					<span class="inside-object image" style="margin-top: 0;"></span>
+				  					<div style="height: 20%;margin-left: 11.5%; margin-right: 11.5%; margin-top: -9%;">
+					  					<span class="inside-object text" style="width: 58%; float:left; height: 100%;"></span>
+					  					<span class="inside-object text" style="width: 40%; float:left; height: 100%;margin-left: 1%;"></span>
+				  					</div>
+				  					<span class="inside-object text" style="margin-top: 0; height:3%;"></span>
+				  					<span class="inside-object text" style="margin-top: 0; height:3%;"></span>
+				  				</figure>
+				  				<div class="js-name">ShowSheet</div>
+				  				<div class="dimensions">11" x 8.5"</div>
+				  			</a>
 				  			<a class="flyer-type common-type js-select-type" id="105" type="0" private="288">
 				  				<figure style="height: 120px;">
 				  					<span class="inside-object text" style="height: 75%;"></span>

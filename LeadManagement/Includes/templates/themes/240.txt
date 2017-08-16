@@ -75,10 +75,9 @@
                                             <td align="left" style="color: #555555; font-family: helvetica,arial,sans-serif; font-size: 12px; line-height: 22px;">
                                                 <div><span style="color:#002349"><strong><span style="font-family:times new roman,times,serif; font-size:18px">Explore the Summer 2017 Issue</span> </strong> </span></div>
 
-                                                <div><span style="color:#555555; font-family:arial,helvetica,sans-serif; font-size:12px">Enjoy exclusive content from our luxury magazine in <a href="http://www.sothebysrealty.com/resources/siteresources/my%20folder/static_pages/arthome/art_home_2017_issue_4.html">print</a>, <a href="http://www.sothebysrealty.com/resources/siteresources/my%20folder/static_pages/arthome/art_home_2017_issue_4.html">online</a> or on your <a href="https://itunes.apple.com/us/app/art-home/id962145331?mt=8">iPad</a> or <a href="https://play.google.com/store/apps/details?hl=iw&id=com.sothebysrealty.arthomeandroid">Android</a> tablet. </span></div>
-
+                                                <div><span style="color:#555555; font-family:arial,helvetica,sans-serif; font-size:12px">Enjoy exclusive content from our luxury magazine in <a href="http://www.sothebysrealty.com/resources/siteresources/my%20folder/static_pages/arthome/art_home_2017_issue_4.html">print</a>, <a href="http://www.sothebysrealty.com/resources/siteresources/my%20folder/static_pages/arthome/art_home_2017_issue_4.html">online</a> or on your <a href="https://itunes.apple.com/us/app/art-home/id962145331?mt=8">iPad</a> or <a href="https://play.google.com/store/apps/details?hl=iw&amp;id=com.sothebysrealty.arthomeandroid">Android</a> tablet. </span></div>
                                                 <div><span style="color:#555555; font-family:arial,helvetica,sans-serif; font-size:12px"><em>Compliments of&nbsp;Sotheby's International Realty</em> </span></div>
-                                                <br>
+                                                <br />
                                             </td>
                                         </tr>
                                     </table>
@@ -118,7 +117,7 @@
                                     </table>
                                 </div>
                             </td>
-                        <tr>
+                        </tr>
                         <!-- Second article -->
                         <tr class="js-drop-item" draggable="true">
                             <td>
@@ -151,7 +150,7 @@
                                     </table>
                                 </div>
                             </td>
-                        <tr>
+                        </tr>
 
                         <!-- Thrid article -->
                         <tr class="js-drop-item" draggable="true">
@@ -185,7 +184,7 @@
                                     </table>
                                 </div>
                             </td>
-                        <tr>
+                        </tr>
 
                         <!-- Fourth article -->
                         <tr class="js-drop-item" draggable="true">
@@ -219,7 +218,7 @@
                                     </table>
                                 </div>
                             </td>
-                        <tr>
+                        </tr>
 
                         <!-- Fifth article -->
                         <tr class="js-drop-item" draggable="true">
@@ -253,7 +252,7 @@
                                     </table>
                                 </div>
                             </td>
-                        <tr>
+                        </tr>
 
                         <!-- footer -->
                         <tr class="js-drop-item" draggable="true">
@@ -269,9 +268,9 @@
                                                                 <tr>
                                                                      <td style="color:#555555; font-family:helvetica,arial,sans-serif; font-size:12px; line-height:22px; margin:0; padding:10px 0; word-wrap: break-word; word-break: break-word;">@2017 Sotheby's International Realty, Inc. All rights reserved. If your property is listed with a real estate broker, please disregard. It is not our intention to solicit the offerings of other real estate brokers. We are happy to work with them and cooperate fully.</td>
                                                                 </tr>
-                                                            </td>
+                                                            </table>
                                                         </div>
-                                                    </table>
+                                                    </td>
                                                 </tr>
                                             </table>
                                         </td>

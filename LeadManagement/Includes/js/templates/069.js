@@ -245,7 +245,7 @@ var template = {
       });
     });
 
-    for (i = 0; i < x.length; i++) {
+    for (i = 0; i < y.length; i++) {
       content += '<div width="100%"><input style="width:100%;" placeholder="' + y[i] + '" type="text" value="' + x[i] + '"/></div>';
       console.log(content)
     };

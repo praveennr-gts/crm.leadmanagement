@@ -1,21 +1,22 @@
-﻿@import '../_base';
+﻿@import '../base';
 
 //theme name
-$name: 'blue';
+$name : 'town';
 
 //base colors
-$color-primary:	  #002C61;	//base
-$color-secondary: #004394; 	//light
-$color-lighter:   #3692BB;  //lighter
-$color-lightest:  #81BFDB;  //lightest
+$black :			#000;
+$color-primary :	#41464a;	//base
+$color-secondary :	#575e63; 	//light
+$color-lighter :	#626a70;  //lighter
+$color-lightest :	#d2e3f0;  //lightest
 
-@include login             ($color-lighter, $color-secondary, $color-lightest);                  //log in form
-@include navbar            (#000, #000);                                   //top navbar
-@include side-navbar       (#000, $name);                                                        //side navbar
-@include dashboard         ($color-lighter);                                                     //dash
-@include charts            ($name, $color-primary, $color-lighter);                              //charts
-@include generate-brochure ($color-primary, $color-lighter);                                     //generate brochure
-@include inputs            ($name);                                                              //inputs background image
-@include blue-button       (#337ca1, #6eb0d1, #5ba5cb, #3d94c0);                                 //blue button
-@include buttons           ($color-primary, $color-secondary, $color-lighter, $color-lightest);  //buttons
-@include miscellaneous     ($color-primary);                                                     //other
+@include login             ($color-lighter, $color-secondary, $color-lightest);					//log in form
+@include navbar            ($black, $black);													//top navbar
+@include side-navbar       ($black, $name);														//side navbar
+@include dashboard         ($color-lighter);													//dash
+@include charts            ($name, $color-primary, $color-lighter);								//charts
+@include generate-brochure ($color-primary, $color-lighter);									//generate brochure
+@include inputs            ($name);																//inputs background image
+@include blue-button       ($color-primary, $color-lightest, $color-lighter, $color-secondary);	//blue button
+@include buttons           ($color-primary, $color-secondary, $color-lighter, $color-lightest);	//buttons
+@include miscellaneous     ($color-primary);													//other

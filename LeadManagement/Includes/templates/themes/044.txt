@@ -20,7 +20,7 @@
                           <div style="background-color: #D8D8D8; width:120px; height:140px;">
                           </div>
                         </td>
-                        <td valign="middle" align="left" style="font-family: helvetica,arial,sans-serif; font-size: 14px; color:#ffffff;padding-left:10px;" valign="top" width="160">
+                        <td align="left" style="font-family: helvetica,arial,sans-serif; font-size: 14px; color:#ffffff;padding-left:10px;" valign="top" width="160">
                           <table cellpadding="0" cellspacing="0" width="100%" style="line-height:1.5">
                             <tbody>
                               <tr>
@@ -41,277 +41,483 @@
                               </tr>
                               <tr>
                                 <td style="font-family: helvetica,arial,sans-serif; font-size: 12px; color:#ffffff;">agent@rodeore.com 
-                            </span>
-                            </td>
-                      </tr>
-                      <tr>
-                        <td style="font-family: helvetica,arial,sans-serif; font-size: 12px; color:#ffffff;">www.rodeore.com 
-                      </span>
-                      </td>
-                    </tr>
-              </tbody>
-            </table>
-          </td> 
-          <td valign="middle" valign="top" width="210" style="padding-right:10px">
-            <table cellpadding="0" cellspacing="0" width="100%">
-              <tr>
-                <td align="center" valign="top" style="border-top: 2px solid #ffffff;border-bottom: 2px solid #ffffff;padding-top:15px;padding-bottom:15px;font-size:15px;color:#ffffff;">
-                  <table cellpadding="0" cellspacing="0">
-                    <tr>
-                      <td valign="top" align="center" style="font-size:16px;color:#ffffff;">
-                        NEWS FROM JANE AGENT
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-              </tr>
-            </table>
-          </td>
-          <td valign="middle" valign="top" style="padding-right:10px">
-            <table cellpadding="0" cellspacing="0" width="100%">
-              <tr>
-                <td valign="top">
-                  <img src="https://xcelerate-us.s3.amazonaws.com/logos/bright/rodeo_realty.png" width="80" />
-                </td>
-              </tr>
-            </table>
-          </td>   
-        </tr>
-      </table>
-      </td>
-    </tr>
-  <tr>
-    <td valign="middle" valign="top" width="600" style="display:block">
-      <table cellpadding="0" cellspacing="0" width="100%">
-        <tr>
-          <td valign="top" style="display:block">
-            <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/header_bottomblue.png" width="600" />
-          </td>
-        </tr>
-      </table>
-  </div>
-  </td> 
-</tr>
-<tr class="js-drop-item" draggable="true">
-  <td valign="top" style="padding-top:15px;color:#7B716F;font-size:18px;font-family:{{{font}}};">
-    <table style="font-size:18px;font-family:{{{font}}};line-height:1.5;color:#001A34;">
-      <tr>
-        <td style="font-size:18px;font-family:{{{font}}};line-height:1.5;color:#001A34;padding: 0 20px;">
-          <div class="js-editable-section editable-section" type="text" style="font-size:18px;font-family:{{{font}}};line-height:1.5;color:#001A34;">
-            <table cellpadding="0" cellspacing="0" style="font-size:18px;font-family:{{{font}}};line-height:1.5;color:#001A34;">
-              <tr>
-                <td style="color:#001A34;font-size:18px;font-family:{{{font}}};line-height:1.5;">
-                  <table width="100%" cellpadding="0" cellspacing="0" style="font-family:{{{font}}};line-height:1.5;font-size:18px">
-                    <tr class="js-text-section">
-                      <td valign="top" style="color:#001A34;font-size:18px">
-                        <table cellpadding="0" cellspacing="0" width="100%" style="font-family:{{{font}}};line-height:1.5;font-size:18px">
+                                </td>
+                              </tr>
+                              <tr>
+                                <td style="font-family: helvetica,arial,sans-serif; font-size: 12px; color:#ffffff;">www.rodeore.com 
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </td> 
+                        <td valign="top" width="210" style="padding-right:10px">
+                        <table cellpadding="0" cellspacing="0" width="100%">
                           <tr>
-                            <td valign="top" style="color:#001A34;font-size:18px">
-                              <strong>
-                                <em>WHAT’S HAPPENING ON THE WESTSIDE & BEACH COMMUNITIES
-                                </em>
-                              </strong>
+                            <td align="center" valign="top" style="border-top: 2px solid #ffffff;border-bottom: 2px solid #ffffff;padding-top:15px;padding-bottom:15px;font-size:15px;color:#ffffff;">
+                              <table cellpadding="0" cellspacing="0">
+                                <tr>
+                                  <td valign="top" align="center" style="font-size:16px;color:#ffffff;">
+                                    NEWS FROM JANE AGENT
+                                  </td>
+                                </tr>
+                              </table>
                             </td>
                           </tr>
                         </table>
+                        </td>
+                        <td valign="top" style="padding-right:10px">
+                        <table cellpadding="0" cellspacing="0" width="100%">
+                          <tr>
+                            <td valign="top">
+                              <img src="https://xcelerate-us.s3.amazonaws.com/logos/bright/rodeo_realty.png" width="80" />
+                            </td>
+                          </tr>
+                        </table>
+                        </td>    
+                      </tr>
+                    </table>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td valign="top" width="600" style="display:block">
+                  <table cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      <td valign="top" style="display:block">
+                        <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/header_bottomblue.png" width="600" />
+                      </td>
+                    </tr>
+                  </table>
+                </td> 
+              </tr>
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding-top:15px;color:#7B716F;font-size:18px;font-family:{{{font}}};">
+                  <table style="font-size:18px;font-family:{{{font}}};line-height:1.5;color:#001A34;">
+                    <tr>
+                      <td style="font-size:18px;font-family:{{{font}}};line-height:1.5;color:#001A34;padding: 0 20px;">
+                        <div class="js-editable-section editable-section" type="text" style="font-size:18px;font-family:{{{font}}};line-height:1.5;color:#001A34;">
+                          <table cellpadding="0" cellspacing="0" style="font-size:18px;font-family:{{{font}}};line-height:1.5;color:#001A34;">
+                            <tr>
+                              <td style="color:#001A34;font-size:18px;font-family:{{{font}}};line-height:1.5;">
+                                <table width="100%" cellpadding="0" cellspacing="0" style="font-family:{{{font}}};line-height:1.5;font-size:18px">
+                                  <tr class="js-text-section">
+                                    <td valign="top" style="color:#001A34;font-size:18px">
+                                      <table cellpadding="0" cellspacing="0" width="100%" style="font-family:{{{font}}};line-height:1.5;font-size:18px">
+                                        <tr>
+                                          <td valign="top" style="color:#001A34;font-size:18px">
+                                            <strong>
+                                              <em>WHAT’S HAPPENING ON THE WESTSIDE &amp; BEACH COMMUNITIES
+                                              </em>
+                                            </strong>
+                                          </td>
+                                        </tr>
+                                      </table>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </div>
                       </td>
                     </tr>
                   </table>
                 </td>
               </tr>
-            </table>
-          </div>
-        </td>
-      </tr>
-    </table>
-  </td>
-</tr>
 
-<tr class="js-drop-item" draggable="true">
-  <td valign="top" style="padding: 0 20px;color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-    <table cellpadding="0" cellspacing="0" width="100%">
-      <tr>
-        <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-          <table cellpadding="0" cellspacing="0" width="100%" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-           <tr>
-           <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-          <div class="js-editable-section editable-section" type="text">
-            <table width="100%" cellpadding="0" cellspacing="0" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-              <tr class="js-text-section">
-                <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-                  <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding: 0 20px;color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                  <table cellpadding="0" cellspacing="0" width="100%">
                     <tr>
                       <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-                        <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-                               <tr>
-                      <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px">
-                         <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-                               <tr>
-                      <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px">
-                        <strong>Commercial rent continues to rise in Silicon Beach
-                        </strong>
+                        <table cellpadding="0" cellspacing="0" width="100%" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                         <tr>
+                         <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                        <div class="js-editable-section editable-section" type="text">
+                          <table width="100%" cellpadding="0" cellspacing="0" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                            <tr class="js-text-section">
+                              <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                                <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                                  <tr>
+                                    <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                                      <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                                             <tr>
+                                    <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px">
+                                       <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                                             <tr>
+                                    <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px">
+                                      <strong>Commercial rent continues to rise in Silicon Beach
+                                      </strong>
+                                    </td>
+                                  </tr>
+                                       <tr>
+                                        <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:12px">
+                                      The rise of Silicon Beach, the beach-adjacent region of Los Angeles that is popular with tech companies, continues
+                                      to drive up rental rates, but is also causing the area to expand into new parts of town. Industry watchers note that
+                                      downtown Santa Monica, an area in high demand with low vacancy, has seen rates nearly double in just a few years,
+                                      climbing from $4.61/sqft, to $7-8/sqft. However, it’s the Venice area that sees the most consistently high rates, with
+                                      companies such as Google and Snapchat taking up significant amounts of commercial space. Meanwhile, some
+                                      companies, especially ones that have outgrown their original homes, have found the Playa Vista area to be a more
+                                      affordable option. Facebook, Microsoft and YouTube have taken advantage of rates below $5 despite being just minutes
+                                      away from pricier Santa Monica.
+                                    </td>
+                                  </tr>
+                                </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                            </tr>
+                          </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </div>
                       </td>
                     </tr>
-                         <tr>
-                          <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:12px">
-                        The rise of Silicon Beach, the beach-adjacent region of Los Angeles that is popular with tech companies, continues
-                        to drive up rental rates, but is also causing the area to expand into new parts of town. Industry watchers note that
-                        downtown Santa Monica, an area in high demand with low vacancy, has seen rates nearly double in just a few years,
-                        climbing from $4.61/sqft, to $7-8/sqft. However, it’s the Venice area that sees the most consistently high rates, with
-                        companies such as Google and Snapchat taking up significant amounts of commercial space. Meanwhile, some
-                        companies, especially ones that have outgrown their original homes, have found the Playa Vista area to be a more
-                        affordable option. Facebook, Microsoft and YouTube have taken advantage of rates below $5 despite being just minutes
-                        away from pricier Santa Monica.
+                  </table>
                       </td>
                     </tr>
                   </table>
                 </td>
               </tr>
-            </table>
-          </td>
-              </tr>
-            </table>
-                </td>
-              </tr>
-            </table>
-          </div>
-        </td>
-      </tr>
-    </table>
-        </td>
-      </tr>
-    </table>
-  </td>
-</tr>
 
-<tr class="js-drop-item" draggable="true">
-  <td valign="top" style="padding: 0 20px;color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-    <table cellpadding="0" cellspacing="0" width="100%">
-      <tr>
-        <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-          <table cellpadding="0" cellspacing="0" width="100%" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-           <tr>
-           <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-          <div class="js-editable-section editable-section" type="text">
-            <table width="100%" cellpadding="0" cellspacing="0" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-              <tr class="js-text-section">
-                <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-                  <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding: 0 20px;color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                  <table cellpadding="0" cellspacing="0" width="100%">
                     <tr>
                       <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-                        <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-                               <tr>
-                      <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px">
-                         <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-                               <tr>
-                      <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px">
-                        <strong>Expo line spurs multi-family growth
-                        </strong>
+                        <table cellpadding="0" cellspacing="0" width="100%" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                         <tr>
+                         <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                        <div class="js-editable-section editable-section" type="text">
+                          <table width="100%" cellpadding="0" cellspacing="0" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                            <tr class="js-text-section">
+                              <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                                <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                                  <tr>
+                                    <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                                      <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                                             <tr>
+                                    <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px">
+                                       <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                                             <tr>
+                                    <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px">
+                                      <strong>Expo line spurs multi-family growth
+                                      </strong>
+                                    </td>
+                                  </tr>
+                                       <tr>
+                                        <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:12px">
+                                      In the few months since it opened, the Expo line is already affecting westside neighborhoods. The extension of the LA Metro lightrail system appears to have spurred the construction of multi-family residences along the path of the train. In addition to the large, 638-unit Casden West LA development at Pico and Sepulveda, smaller projects are being built at 2805 Sepulveda (planned for 25 units), 2585 Sepulveda (7 units), 11209 Richland (13 units), and 11162 Exposition (3 units). All of these projects are within walking distance of the Expo/Sepulveda station, allowing residents to easily travel through the city on public transportation.
+                                    </td>
+                                  </tr>
+                                </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                            </tr>
+                          </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </div>
                       </td>
                     </tr>
-                         <tr>
-                          <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:12px">
-                        In the few months since it opened, the Expo line is already affecting westside neighborhoods. The extension of the LA Metro lightrail system appears to have spurred the construction of multi-family residences along the path of the train. In addition to the large, 638-unit Casden West LA development at Pico and Sepulveda, smaller projects are being built at 2805 Sepulveda (planned for 25 units), 2585 Sepulveda (7 units), 11209 Richland (13 units), and 11162 Exposition (3 units). All of these projects are within walking distance of the Expo/Sepulveda station, allowing residents to easily travel through the city on public transportation.
+                  </table>
                       </td>
                     </tr>
                   </table>
                 </td>
               </tr>
-            </table>
-          </td>
-              </tr>
-            </table>
-                </td>
-              </tr>
-            </table>
-          </div>
-        </td>
-      </tr>
-    </table>
-        </td>
-      </tr>
-    </table>
-  </td>
-</tr>
 
-<tr class="js-drop-item" draggable="true">
-  <td valign="top" style="padding: 0 20px;color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-    <table cellpadding="0" cellspacing="0" width="100%">
-      <tr>
-        <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-          <table cellpadding="0" cellspacing="0" width="100%" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-           <tr>
-           <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-          <div class="js-editable-section editable-section" type="text">
-            <table width="100%" cellpadding="0" cellspacing="0" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-              <tr class="js-text-section">
-                <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-                  <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding: 0 20px;color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                  <table cellpadding="0" cellspacing="0" width="100%">
                     <tr>
                       <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-                        <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-                               <tr>
-                      <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px">
-                         <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-                               <tr>
-                      <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px">
-                        <strong>Marina project gets new investor
-                        </strong>
+                        <table cellpadding="0" cellspacing="0" width="100%" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                         <tr>
+                         <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                        <div class="js-editable-section editable-section" type="text">
+                          <table width="100%" cellpadding="0" cellspacing="0" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                            <tr class="js-text-section">
+                              <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                                <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                                  <tr>
+                                    <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                                      <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                                             <tr>
+                                    <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px">
+                                       <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                                             <tr>
+                                    <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px">
+                                      <strong>Marina project gets new investor
+                                      </strong>
+                                    </td>
+                                  </tr>
+                                       <tr>
+                                        <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:12px">
+                                      According to documents filed with the City of Los Angeles, the proposed redevelopment of the Neptune Marina
+                                apartment complex has a new driving force, with Greystar Real Estate Parnters taking over a majority stake project. The
+                                $300 million endeavor, situated on 10 acres on the Marina Del Rey waterfront, calls for demolishing of the existing twostory
+                                structures, and replacing them with four-story buildings containing a total of 526 apartments. Originally one of the
+                                first housing developments in Marina Del Rey, the new Neptune Marina will be styled after the mid-century modernism
+                                of the original, but with contemporary amenities.
+                                    </td>
+                                  </tr>
+                                </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                            </tr>
+                          </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </div>
                       </td>
                     </tr>
-                         <tr>
-                          <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:12px">
-                        According to documents filed with the City of Los Angeles, the proposed redevelopment of the Neptune Marina
-                  apartment complex has a new driving force, with Greystar Real Estate Parnters taking over a majority stake project. The
-                  $300 million endeavor, situated on 10 acres on the Marina Del Rey waterfront, calls for demolishing of the existing twostory
-                  structures, and replacing them with four-story buildings containing a total of 526 apartments. Originally one of the
-                  first housing developments in Marina Del Rey, the new Neptune Marina will be styled after the mid-century modernism
-                  of the original, but with contemporary amenities.
+                  </table>
                       </td>
                     </tr>
                   </table>
                 </td>
               </tr>
-            </table>
-          </td>
-              </tr>
-            </table>
-                </td>
-              </tr>
-            </table>
-          </div>
-        </td>
-      </tr>
-    </table>
-        </td>
-      </tr>
-    </table>
-  </td>
-</tr>
 
-<tr class="js-drop-item" draggable="true">
-  <td align="center" valign="top" style="padding: 0 20px;color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-style:italic">
-    <table cellpadding="0" cellspacing="0" width="100%">
-      <tr>
-        <td align="center" valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-style:italic">
-          <table cellpadding="0" cellspacing="0" width="100%" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-           <tr>
-           <td align="center" valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-style:italic">
-          <div class="js-editable-section editable-section" type="text">
-            <table width="100%" cellpadding="0" cellspacing="0" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-              <tr class="js-text-section">
-                <td align="center" valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-style:italic">
-                  <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+              <tr class="js-drop-item" draggable="true">
+                <td align="center" valign="top" style="padding: 0 20px;color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-style:italic">
+                  <table cellpadding="0" cellspacing="0" width="100%">
                     <tr>
                       <td align="center" valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-style:italic">
-                        <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-                               <tr>
-                      <td align="center" valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px;font-style:italic">
-                         <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-                               <tr>
-                      <td align="center" valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px;font-style:italic">
-                         <strong>- RESTAURANT SPOTLIGHT - </strong>
-                        
+                        <table cellpadding="0" cellspacing="0" width="100%" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                         <tr>
+                         <td align="center" valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-style:italic">
+                        <div class="js-editable-section editable-section" type="text">
+                          <table width="100%" cellpadding="0" cellspacing="0" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                            <tr class="js-text-section">
+                              <td align="center" valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-style:italic">
+                                <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                                  <tr>
+                                    <td align="center" valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-style:italic">
+                                      <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                                             <tr>
+                                    <td align="center" valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px;font-style:italic">
+                                       <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                                             <tr>
+                                    <td align="center" valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px;font-style:italic">
+                                       <strong>- RESTAURANT SPOTLIGHT - </strong>
+                                      
+                                    </td>
+                                  </tr>
+                                </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                            </tr>
+                          </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding: 0 20px;color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                  <table cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                        <table cellpadding="0" cellspacing="0" width="100%" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                         <tr>
+                         <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                        <div class="js-editable-section editable-section" type="text">
+                          <table width="100%" cellpadding="0" cellspacing="0" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                            <tr>
+                              <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                                <table width="100%" cellpadding="0" cellspacing="0" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                            <tr class="js-text-section">
+                              <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                                <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                                  <tr>
+                                    <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                                      <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                                             <tr>
+                              <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px">
+                                <strong>Michael’s Santa Monica
+                                </strong>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:12px;font-style:italic">
+                                1147 3rd Street, Santa Monica
+                              </td>
+                            </tr>
+                            <tr>
+                              <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:12px">
+                                The long-standing SaMo restaurant has reopened after undergoing a renovation. The Westside institution has a new chef,
+                                a fresh interior look, and a revamped menu. Their Happy Hour/Bar Bites menu contains a list of affordable cocktails
+                                and drinks ranging from $5 - $8, as well as some more expensive. Almost all food is easily shared, including Chicken
+                                and Waffle Wings ($6 during Happy Hour), a Shrimp and Goat Cheese Pizza ($14), Braised Pork Belly Tacos ($12), and
+                                Grilled Shishito Peppers ($6 during Happy Hour). The Dinner menu includes plates such as the Skirt Steak ($16), the
+                                P.E.I Mussels ($17), and the Octopus Terrine ($14). 
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                            </tr>
+                          </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                            </tr>
+                          </table>
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding: 0 20px;color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                  <table cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                        <table cellpadding="0" cellspacing="0" width="100%" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                         <tr>
+                         <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                        <div class="js-editable-section editable-section" type="text">
+                          <table width="100%" cellpadding="0" cellspacing="0" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                            <tr class="js-text-section">
+                               <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                                <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                                  <tr>
+                              <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                                <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                                  <tr>
+                                    <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                                      <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                                             <tr>
+                              <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px">
+                                <strong>Da Kikokiko
+                                </strong>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:12px;font-style:italic">
+                               12746 Jefferson Blvd. #1140, Playa Vista
+                              </td>
+                            </tr>
+                            <tr>
+                              <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:12px">
+                                A fast-casual Westside Hawaiian restaurant is aiming at being your new go-to spot for poke bowls and musubi. Brooke
+                                Williamson, who also runs Playa Provisions, Hudson House, and The Tripel, brings her fourth Westside restaurant with
+                                her husband Nick Roberts to Playa Vista. Their signature bowls are packed with everything from the expected spicy
+                                yellowfin to Japanese eggplant tinged with lime shoyu. The real treat here is the DIY section, where you can customize
+                                from a great number of options and mix and match your fish, toppings, sauces, and bases. For dessert, try their Hawaiianthemed
+                                shaved ice made with in-house syrups.
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                            </tr>
+                          </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                            </tr>
+                          </table>
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+              <tr class="js-drop-item" draggable="true">
+                <td valign="top" style="padding: 0 20px;color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                  <table cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                        <table cellpadding="0" cellspacing="0" width="100%" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                         <tr>
+                         <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                        <div class="js-editable-section editable-section" type="text">
+                          <table width="100%" cellpadding="0" cellspacing="0" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                            <tr class="js-text-section">
+                               <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                                <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                                  <tr>
+                              <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                                <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                                  <tr>
+                                    <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
+                                      <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
+                                             <tr>
+                              <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px">
+                                <strong>Warehouse Restaurant
+                                </strong>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:12px;font-style:italic">
+                              4499 Admiralty Way, Marina del Rey
+                              </td>
+                            </tr>
+                            <tr>
+                              <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:12px">
+                                This restaurant gets you as close to the water without actually having to go surfing. With an international menu and
+                                outstanding entertainment, it is acclaimed as “Los Angeles’ most enjoyable restaurant.” Its menu includes seafood, steaks,
+                                pastas, and salads. Plus, they have a large selection of California and International wines. Marina del Rey’s longestrunning
+                                original restaurant also offers brunch buffet on Sundays. The waterfront eatery opened in 1969 and has won
+                                dozens of awards and has been featured in many magazines and trade publications.  
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                            </tr>
+                          </table>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                            </tr>
+                          </table>
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td align="center" valign="top" style="padding-top:15px;color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:1.5;font-size:8px">
+                    <table width="530" cellpadding="0" cellspacing="0" style="font-family:{{{font}}};line-height:1.5">
+                      <tr>
+                        <td align="center" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:1.5;font-size:8px">
+                          This is not intended as a solicitation if your property is currently listed with another agent. Rodeo Realty believe all information to be deemed reliable, but assures no legal responsibility for its accuracy. Rodeo Realty CalBRE License #00951359              
                       </td>
                     </tr>
                   </table>
@@ -319,219 +525,8 @@
               </tr>
             </table>
           </td>
-              </tr>
-            </table>
-                </td>
-              </tr>
-            </table>
-          </div>
-        </td>
-      </tr>
-    </table>
-        </td>
-      </tr>
-    </table>
-  </td>
-</tr>
-
-
-<tr class="js-drop-item" draggable="true">
-  <td valign="top" style="padding: 0 20px;color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-    <table cellpadding="0" cellspacing="0" width="100%">
-      <tr>
-        <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-          <table cellpadding="0" cellspacing="0" width="100%" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-           <tr>
-           <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-          <div class="js-editable-section editable-section" type="text">
-            <table width="100%" cellpadding="0" cellspacing="0" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-              <tr>
-                <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-                  <table width="100%" cellpadding="0" cellspacing="0" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-              <tr class="js-text-section">
-                <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-                  <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-                    <tr>
-                      <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-                        <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-                               <tr>
-                <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px">
-                  <strong>Michael’s Santa Monica
-                  </strong>
-                </td>
-              </tr>
-              <tr>
-                <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:12px;font-style:italic">
-                  1147 3rd Street, Santa Monica
-                </td>
-              </tr>
-              <tr>
-                <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:12px">
-                  The long-standing SaMo restaurant has reopened after undergoing a renovation. The Westside institution has a new chef,
-                  a fresh interior look, and a revamped menu. Their Happy Hour/Bar Bites menu contains a list of affordable cocktails
-                  and drinks ranging from $5 - $8, as well as some more expensive. Almost all food is easily shared, including Chicken
-                  and Waffle Wings ($6 during Happy Hour), a Shrimp and Goat Cheese Pizza ($14), Braised Pork Belly Tacos ($12), and
-                  Grilled Shishito Peppers ($6 during Happy Hour). The Dinner menu includes plates such as the Skirt Steak ($16), the
-                  P.E.I Mussels ($17), and the Octopus Terrine ($14). 
-                </td>
-              </tr>
-            </table>
-          </td>
-              </tr>
-            </table>
-                </td>
-              </tr>
-            </table>
-          </td>
-              </tr>
-            </table>
-          </div>
-        </td>
-      </tr>
-    </table>
-        </td>
-      </tr>
-    </table>
-  </td>
-</tr>
-
-
-<tr class="js-drop-item" draggable="true">
-  <td valign="top" style="padding: 0 20px;color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-    <table cellpadding="0" cellspacing="0" width="100%">
-      <tr>
-        <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-          <table cellpadding="0" cellspacing="0" width="100%" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-           <tr>
-           <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-          <div class="js-editable-section editable-section" type="text">
-            <table width="100%" cellpadding="0" cellspacing="0" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-              <tr class="js-text-section">
-                 <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-                  <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-                    <tr>
-                <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-                  <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-                    <tr>
-                      <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-                        <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-                               <tr>
-                <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px">
-                  <strong>Da Kikokiko
-                  </strong>
-                </td>
-              </tr>
-              <tr>
-                <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:12px;font-style:italic">
-                 12746 Jefferson Blvd. #1140, Playa Vista
-                </td>
-              </tr>
-              <tr>
-                <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:12px">
-                  A fast-casual Westside Hawaiian restaurant is aiming at being your new go-to spot for poke bowls and musubi. Brooke
-                  Williamson, who also runs Playa Provisions, Hudson House, and The Tripel, brings her fourth Westside restaurant with
-                  her husband Nick Roberts to Playa Vista. Their signature bowls are packed with everything from the expected spicy
-                  yellowfin to Japanese eggplant tinged with lime shoyu. The real treat here is the DIY section, where you can customize
-                  from a great number of options and mix and match your fish, toppings, sauces, and bases. For dessert, try their Hawaiianthemed
-                  shaved ice made with in-house syrups.
-                </td>
-              </tr>
-            </table>
-          </td>
-              </tr>
-            </table>
-                </td>
-              </tr>
-            </table>
-          </td>
-              </tr>
-            </table>
-          </div>
-        </td>
-      </tr>
-    </table>
-        </td>
-      </tr>
-    </table>
-  </td>
-</tr>
-
-<tr class="js-drop-item" draggable="true">
-  <td valign="top" style="padding: 0 20px;color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-    <table cellpadding="0" cellspacing="0" width="100%">
-      <tr>
-        <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-          <table cellpadding="0" cellspacing="0" width="100%" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-           <tr>
-           <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-          <div class="js-editable-section editable-section" type="text">
-            <table width="100%" cellpadding="0" cellspacing="0" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-              <tr class="js-text-section">
-                 <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-                  <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-                    <tr>
-                <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-                  <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-                    <tr>
-                      <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;">
-                        <table cellpadding="0" cellspacing="0" width="100%" style="font-family: helvetica,arial,sans-serif;line-height:1.5">
-                               <tr>
-                <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:14px">
-                  <strong>Warehouse Restaurant
-                  </strong>
-                </td>
-              </tr>
-              <tr>
-                <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:12px;font-style:italic">
-                4499 Admiralty Way, Marina del Rey
-                </td>
-              </tr>
-              <tr>
-                <td valign="top" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:2.5;font-size:12px">
-                  This restaurant gets you as close to the water without actually having to go surfing. With an international menu and
-                  outstanding entertainment, it is acclaimed as “Los Angeles’ most enjoyable restaurant.” Its menu includes seafood, steaks,
-                  pastas, and salads. Plus, they have a large selection of California and International wines. Marina del Rey’s longestrunning
-                  original restaurant also offers brunch buffet on Sundays. The waterfront eatery opened in 1969 and has won
-                  dozens of awards and has been featured in many magazines and trade publications.  
-                </td>
-              </tr>
-            </table>
-          </td>
-              </tr>
-            </table>
-                </td>
-              </tr>
-            </table>
-          </td>
-              </tr>
-            </table>
-          </div>
-        </td>
-      </tr>
-    </table>
-        </td>
-      </tr>
-    </table>
-  </td>
-</tr>
-<tr>
-  <td align="center" valign="top" style="padding-top:15px;color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:1.5;font-size:8px">
-      <table width="530" cellpadding="0" cellspacing="0" style="font-family:{{{font}}};line-height:1.5">
-        <tr>
-          <td align="center" style="color:#0B0000;font-family: helvetica,arial,sans-serif;line-height:1.5;font-size:8px">
-            This is not intended as a solicitation if your property is currently listed with another agent. Rodeo Realty believe all information to be deemed reliable, but assures no legal responsibility for its accuracy. Rodeo Realty CalBRE License #00951359              
-        </td>
-      </tr>
-    </table>
-  </td>
-</tr>
-</table>
-</td>
-</tr>
-</table>
-</td>
-</tr>
-</table>
-</div>
-</body>
+        </tr>
+      </table>
+    </div>
+  </body>
 </html>

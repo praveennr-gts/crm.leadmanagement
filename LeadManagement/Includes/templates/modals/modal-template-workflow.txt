@@ -300,6 +300,19 @@
                                         </div>
                                         <div class="drag-add__text">Image</div>
                                     </li>
+                                    <li class="js-drag-add drag-add__container" draggable="true" type="multiple-images-new">
+                                        <div class="drag-add">
+                                            <div>
+                                                <div class="fig-col fig-col-2">
+                                                    <div class="image"></div>
+                                                </div>
+                                                <div class="fig-col fig-col-2">
+                                                    <div class="image"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="drag-add__text">Multiple Images</div>
+                                    </li>
                                     <li class="js-drag-add drag-add__container" draggable="true" type="chart-new" private="288">
                                         <div class="drag-add">
                                             <div>

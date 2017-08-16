@@ -37,7 +37,7 @@
                                     {{{agentDefaultSection}}}
                                 </div>
                             </td>
-                        <tr>
+                        </tr>
 
                         <!-- image section -->
                         <tr class="js-drop-item" draggable="true">

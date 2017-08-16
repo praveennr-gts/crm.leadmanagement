@@ -250,7 +250,7 @@
                         <div style="font-size: 14px; font-family: arial, helvetica, sans-serif; color: #a98832;">
                           <strong>SOORI HIGH LINE RESIDENCES</strong>
                         </div>
-                        <p style="font-size:14px;font-family:times new roman,serif;text-align:center;">The Soori High Line Residences have redefined the standard of stylish, contemporary living in West Chelsea with its striking rchitecture and exquisite interiors. Designed by the acclaimed Soo K. Chan of SCDA Architects and developed by Siras Oriel, this unique development boasts an incomparable address just steps from High Line Park and Hudson Yards.</p><br><br>
+                        <p style="font-size:14px;font-family:times new roman,serif;text-align:center;">The Soori High Line Residences have redefined the standard of stylish, contemporary living in West Chelsea with its striking rchitecture and exquisite interiors. Designed by the acclaimed Soo K. Chan of SCDA Architects and developed by Siras Oriel, this unique development boasts an incomparable address just steps from High Line Park and Hudson Yards.</p><br /><br />
 
                         <div style="font-size: 14px; font-family:times new roman,serif; color: #a98832;">
                           <strong>AMENITIES</strong>
@@ -321,12 +321,12 @@
                         </div>
                         <p align="center" style="font-size:14px;font-family:times new roman,serif;text-align:center;line-height:22px;">
                           <strong>
-                          522 West 29th Street, Residence 3D / <a href="" style="color: #a98832;">View Listing >></a><br>
-                          522 West 29th Street, Residence 4D / <a href="" style="color: #a98832;">View Listing >></a><br>
-                          522 West 29th Street, Residence 5A / <a href="" style="color: #a98832;">View Listing >></a><br>
-                          522 West 29th Street, Penthouse 9B / <a href="" style="color: #a98832;">View Listing >></a><br>
-                          522 West 29th Street, Penthouse 10B / <a href="" style="color: #a98832;">View Listing >></a><br>
-                          522 West 29th Street, Residence 9A / <a href="" style="color: #a98832;">View Listing >></a><br>
+                          522 West 29th Street, Residence 3D &#47; <a href="" style="color: #a98832;">View Listing &gt;&gt;</a><br>
+                          522 West 29th Street, Residence 4D &#47; <a href="" style="color: #a98832;">View Listing &gt;&gt;</a><br>
+                          522 West 29th Street, Residence 5A &#47; <a href="" style="color: #a98832;">View Listing &gt;&gt;</a><br>
+                          522 West 29th Street, Penthouse 9B &#47; <a href="" style="color: #a98832;">View Listing &gt;&gt;</a><br>
+                          522 West 29th Street, Penthouse 10B &#47; <a href="" style="color: #a98832;">View Listing &gt;&gt;</a><br>
+                          522 West 29th Street, Residence 9A &#47; <a href="" style="color: #a98832;">View Listing &gt;&gt;</a><br>
                         </strong></p><br>                       
                       </td>
                     </tr>

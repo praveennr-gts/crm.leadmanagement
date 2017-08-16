@@ -25,7 +25,7 @@ rules:
 
   # will enforce whether or not a space should be included before a colon (:)
   space-before-colon:
-    - 1
+    - 0
     - include: true
 
   # will enforce whether or not a space should be included after a colon (:)
@@ -56,7 +56,7 @@ rules:
   # will enforce whether or not a space should be included before a brace ({)
   space-before-brace:
     - 1
-    - include: false
+    - include: true
 
   # will enforce whether or not a space should be included before the first item and after the last item inside parenthesis (())
   space-between-parens:

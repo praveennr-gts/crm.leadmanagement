@@ -1,5 +1,4 @@
 <html>
-
 <head>
     <meta charset="utf-8">
     <title>179</title>
@@ -80,7 +79,7 @@
                                                             <table width="100%" cellspacing="0" cellpadding="0" border="0">
                                                                 <!-- first article -->
                                                                 <tr class="js-text-section">
-                                                                    <td align="left" style="padding-bottom: 20px; padding-top: 23px; word-break: break-word;vertical-align: top;color: rgb(0, 0, 0);font-size: 12px;font-family: Arial, &quot;Helvetica Neue&quot;, Helvetica, sans-serif;line-height: 16px;text-align: left;border-collapse: collapse !important;" align="left">
+                                                                    <td align="left" style="padding-bottom: 20px; padding-top: 23px; word-break: break-word;vertical-align: top;color: rgb(0, 0, 0);font-size: 12px;font-family: Arial, &quot;Helvetica Neue&quot;, Helvetica, sans-serif;line-height: 16px;text-align: left;border-collapse: collapse !important;">
                                                                         <div>
                                                                             <span style="font-family: arial, helvetica, sans-serif; font-size: 18px;">
                                                                                 <strong>
@@ -96,7 +95,7 @@
                                                                             <span style="font-size: 14px; font-family: arial, helvetica, sans-serif;">&nbsp;</span>
                                                                         </div>
                                                                         <div style="text-align: left;">
-                                                                            <span style="text-decoration: underline; font-family: arial, helvetica, sans-serif;"><span style="font-size: 14px;"><a href="https://urldefense.proofpoint.com/v2/url?u=http-3A__mx00.rezora.com_mpss_c_-5FQA_WxI_t.25f_YTWWiLTmRIi83gKO0ruyjg_h2_Sh4wxQUIBd41Viy4uo8ocOKTLq5mcecNA91MWdiP4yWrCpuDBIuWJd4m33ig5RTyStAULREMO3vxsUnuvEdMfI3ytzgjXTzoYrogYtAxD00EJkBxXFlV8EoXIwh5puBK&d=DwMFaQ&c=fie8CffxQEyLNW7eyn-hJg&r=3asjveGkb3ouy9oVDG5QICG9b_qvUdQmX-I1TXO02PU&m=-pXxsR9gcqPHroEoF-pfYcWr4hEVeqltct8Cy2_h_9o&s=dpJaRF8pG4oD7gEQ8PEh7l09Tu0svUtneqJ9CEPUQVI&e=" target="_blank" style="color:#5093e1;" >MORE INFORMATION&nbsp;&gt;&gt;</a></span></span>
+                                                                            <span style="text-decoration: underline; font-family: arial, helvetica, sans-serif;"><span style="font-size: 14px;"><a href="https://urldefense.proofpoint.com/v2/url?u=http-3A__mx00.rezora.com_mpss_c_-5FQA_WxI_t.25f_YTWWiLTmRIi83gKO0ruyjg_h2_Sh4wxQUIBd41Viy4uo8ocOKTLq5mcecNA91MWdiP4yWrCpuDBIuWJd4m33ig5RTyStAULREMO3vxsUnuvEdMfI3ytzgjXTzoYrogYtAxD00EJkBxXFlV8EoXIwh5puBK&amp;d=DwMFaQ&amp;c=fie8CffxQEyLNW7eyn-hJg&amp;r=3asjveGkb3ouy9oVDG5QICG9b_qvUdQmX-I1TXO02PU&amp;m=-pXxsR9gcqPHroEoF-pfYcWr4hEVeqltct8Cy2_h_9o&amp;s=dpJaRF8pG4oD7gEQ8PEh7l09Tu0svUtneqJ9CEPUQVI&amp;e=" target="_blank" style="color:#5093e1;" >MORE INFORMATION&nbsp;&gt;&gt;</a></span></span>
                                                                         </div>
                                                                     </td>
                                                                 </tr>
@@ -151,7 +150,7 @@
                                                                             <span style="font-size: 14px; font-family: arial, helvetica, sans-serif;">&nbsp;</span>
                                                                         </div>
                                                                         <div style="text-align: left;">
-                                                                            <span style="text-decoration: underline; font-family: arial, helvetica, sans-serif;"><span style="font-size: 14px;"><a href="https://urldefense.proofpoint.com/v2/url?u=https-3A__access.sir.com_content_sir_en_marketing_PublicRelations_NewStoryPartnership.html&d=DwMFaQ&c=fie8CffxQEyLNW7eyn-hJg&r=3asjveGkb3ouy9oVDG5QICG9b_qvUdQmX-I1TXO02PU&m=USSjNnEYniPv7G_twr8ofj-GAfxIBqHxkPWQuN4JjWw&s=cBCjJnaCLaZDUP_rhZUHCDUANPpeOwmH4P2g5s41QQI&e=" style="color:#5093e1;" target="_blank" >PARTNERSHIP DETAILS&nbsp;&gt;&gt;</a></span></span>
+                                                                            <span style="text-decoration: underline; font-family: arial, helvetica, sans-serif;"><span style="font-size: 14px;"><a href="https://urldefense.proofpoint.com/v2/url?u=https-3A__access.sir.com_content_sir_en_marketing_PublicRelations_NewStoryPartnership.html&amp;d=DwMFaQ&amp;c=fie8CffxQEyLNW7eyn-hJg&amp;r=3asjveGkb3ouy9oVDG5QICG9b_qvUdQmX-I1TXO02PU&amp;m=USSjNnEYniPv7G_twr8ofj-GAfxIBqHxkPWQuN4JjWw&amp;s=cBCjJnaCLaZDUP_rhZUHCDUANPpeOwmH4P2g5s41QQI&amp;e=" style="color:#5093e1;" target="_blank" >PARTNERSHIP DETAILS&nbsp;&gt;&gt;</a></span></span>
                                                                         </div>
                                                                         <div style="text-align: left;">
                                                                             <span style="font-size: 14px; font-family: arial, helvetica, sans-serif;">&nbsp;</span>
@@ -468,3 +467,4 @@
         </table>
     </div>
 </body>
+</html>

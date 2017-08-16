@@ -156,7 +156,7 @@
                                                                   </p>
                                                                   <p  style="color:#000000;font-size:14px;">
                                                                     In Marin County, the inventory of homes for sale in March increased from 215 to 281, still remarkably low at 72% less than the inventory level in 2007 at the Peak...<br>
-                                                                     <p style="color: #999999;font-family: Trebuchet,sans-serif;text-align:center;"><a href="#" style="text-decoration: none;color: #999999;"><b>LEARN MORE</b></a></p>
+                                                                     <span style="color: #999999;font-family: Trebuchet,sans-serif;text-align:center;"><a href="#" style="text-decoration: none;color: #999999;"><b>LEARN MORE</b></a></span>
                                                                   </p>
                                                                </td>
                                                             </tr>
@@ -195,7 +195,7 @@
                                                                   </p>
                                                                   <p  style="color:#000000;font-size:14px;">
                                                                     The added inventory was welcomed by frustrated buyers and supported the increase in sales and properties in contract for the month. To assist buyers...<br>
-                                                                     <p style="color: #999999;font-family: Trebuchet,sans-serif;text-align:center;"><a href="#" style="text-decoration: none;color: #999999;"><b>LEARN MORE</b></a></p>
+                                                                     <span style="color: #999999;font-family: Trebuchet,sans-serif;text-align:center;"><a href="#" style="text-decoration: none;color: #999999;"><b>LEARN MORE</b></a></span>
                                                                   </p>
                                                                </td>
                                                             </tr>
@@ -242,7 +242,7 @@
                                                                   </p>
                                                                   <p  style="color:#000000;font-size:14px;">
                                                                     In Marin County, the inventory of homes for sale in March increased from 215 to 281, still remarkably low at 72% less than the inventory level in 2007 at the Peak...<br>
-                                                                     <p style="color: #999999;font-family: Trebuchet,sans-serif;text-align:center;"><a href="#" style="text-decoration: none;color: #999999;"><b>LEARN MORE</b></a></p>
+                                                                     <span style="color: #999999;font-family: Trebuchet,sans-serif;text-align:center;"><a href="#" style="text-decoration: none;color: #999999;"><b>LEARN MORE</b></a></span>
                                                                   </p>
                                                                </td>
                                                             </tr>
@@ -281,7 +281,7 @@
                                                                   </p>
                                                                   <p  style="color:#000000;font-size:14px;">
                                                                     The added inventory was welcomed by frustrated buyers and supported the increase in sales and properties in contract for the month. To assist buyers...<br>
-                                                                     <p style="color: #999999;font-family: Trebuchet,sans-serif;text-align:center;"><a href="#" style="text-decoration: none;color: #999999;"><b>LEARN MORE</b></a></p>
+                                                                     <span style="color: #999999;font-family: Trebuchet,sans-serif;text-align:center;"><a href="#" style="text-decoration: none;color: #999999;"><b>LEARN MORE</b></a></span>
                                                                   </p>
                                                                </td>
                                                             </tr>

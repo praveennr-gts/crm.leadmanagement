@@ -54,7 +54,7 @@
                                            {{/AgentPhoto}}
                                            {{^AgentPhoto}}
                                            <td valign="top" width="240">
-                                            <table align="right" cellspacing="0" cellpadding="0" width="100%" bgcolor ="#D8D8D8" style="background-color:#D8D8D8">
+                                            <table align="right" cellspacing="0" cellpadding="0" width="100%" style="background-color:#D8D8D8">
                                               <tr>
                                                 <td width="100" valign="top" bgcolor="#D8D8D8" align="right" style=" height:240px;width:240px;background-color:#D8D8D8;text-align:right;">
                                                 </td>

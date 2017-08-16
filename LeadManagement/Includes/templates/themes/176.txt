@@ -6,14 +6,14 @@
    </head>
    <body style="padding:0; margin:0;">
       <div class="js-main">
-         <table width="650" align="center" border="0" cellspacing="0" cellspacing="0">
+         <table width="650" align="center" border="0" cellspacing="0" cellpadding="0">
             <tr>
                <td>
-                  <table class="js-drop-zone" width="100%" align="center" border="0" cellspacing="0" cellspacing="0" style="background-color:#ffffff;">
+                  <table class="js-drop-zone" width="100%" align="center" border="0" cellspacing="0" cellpadding="0" style="background-color:#ffffff;">
                      <tr class="js-drop-item" draggable="true">
                         <td align="center">
                            <div class="js-editable-section editable-section" type="image">
-                           <table width="100%" border="0" cellspacing="0" cellspacing="0">
+                           <table width="100%" border="0" cellspacing="0" cellpadding="0">
                               <tr class="js-image-section">
                                  <td align="center" style="padding-top:25px">
                                     <img src="{{TemplateHeaderLogoDark}}" width="200">
@@ -25,11 +25,11 @@
                      </tr>
                      <tr>
                         <td align="center" style="padding:30px 0px">
-                           <table width="100%" border="0" cellspacing="0" cellspacing="0">
+                           <table width="100%" border="0" cellspacing="0" cellpadding="0">
                               <tr class="js-drop-item" draggable="true">
                                  <td align="center">
                                     <div class="js-editable-section editable-section" type="image">
-                                    <table width="100%" border="0" cellspacing="0" cellspacing="0">
+                                    <table width="100%" border="0" cellspacing="0" cellpadding="0">
                                        <tr class="js-image-section">
                                           <td align="center">
                                              <a href="http://www.sothebysrealty.com/eng/videos?wm_video_id=jvm8d57f5cd6l17" target="_blank"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/sirpropjourney.jpg" width="600"></a>
@@ -44,11 +44,11 @@
                      </tr>
                      <tr>
                         <td align="center" style="padding:0px 50px">
-                           <table width="100%" border="0" cellspacing="0" cellspacing="0">
+                           <table width="100%" border="0" cellspacing="0" cellpadding="0">
                               <tr class="js-drop-item" draggable="true">
                                  <td valign="top" width="100%">
                                     <div class="js-editable-section editable-section" type="text" >
-                                       <table width="100%" border="0" cellspacing="0" cellspacing="0">
+                                       <table width="100%" border="0" cellspacing="0" cellpadding="0">
                                           <tr class="js-text-section">
                                              <td style="text-align:justify;padding-top:5px"><span style="font-family:arial,helvetica neue,helvetica,sans-serif; font-size: 14px;">When a property is marketed through the <i>Sotheby’s International Realty</i> network, it immediately begins a journey to worldwide exposure.</span>
                                              </td>
@@ -60,7 +60,7 @@
                               <tr class="js-drop-item" draggable="true">
                                  <td valign="top" width="100%" style="padding-top:15px">
                                     <div class="js-editable-section editable-section" type="text" >
-                                       <table width="100%" border="0" cellspacing="0" cellspacing="0">
+                                       <table width="100%" border="0" cellspacing="0" cellpadding="0">
                                           <tr class="js-text-section">
                                              <td>
                                                 <div style="text-align:justify;"><span style="font-family:arial,helvetica neue,helvetica,sans-serif; font-size: 14px;">Our new <i>Property Journey</i> video follows this journey and is designed to be an accompaniment on a listing presentation to visually demonstrate the global distribution and innovative property marketing tools provided by our network.</span>
@@ -74,7 +74,7 @@
                               <tr class="js-drop-item" draggable="true">
                                  <td valign="top" width="100%" style="padding-top:15px">
                                     <div class="js-editable-section editable-section" type="text" >
-                                       <table width="100%" border="0" cellspacing="0" cellspacing="0">
+                                       <table width="100%" border="0" cellspacing="0" cellpadding="0">
                                           <tr class="js-text-section">
                                              <td>
                                                 <div style="text-align:justify;"><span style="font-family:arial,helvetica neue,helvetica,sans-serif; font-size: 14px;">This engaging video showcases:
@@ -94,7 +94,7 @@
                               <tr class="js-drop-item" draggable="true">
                                  <td valign="top" width="100%" style="padding-top:7px">
                                     <div class="js-editable-section editable-section" type="text" >
-                                       <table width="100%" border="0" cellspacing="0" cellspacing="0">
+                                       <table width="100%" border="0" cellspacing="0" cellpadding="0">
                                           <tr class="js-text-section">
                                              <td>
                                                 <div style="text-align:justify;"><span style="font-family:arial,helvetica neue,helvetica,sans-serif; font-size: 14px;">By design, the <i>Property Journey</i> video does not include the additional media exposure that is provided to select properties. Everything featured, is exposure that is automatically provided to all qualified properties on sothebysrealty.com or exposure that can be easily secured by the sales associate.</span>
@@ -108,10 +108,10 @@
                               <tr class="js-drop-item" draggable="true">
                                  <td valign="top" width="100%" align="center" style="padding-top:35px">
                                     <div class="js-editable-section editable-section" type="text" >
-                                       <table width="100%" border="0" cellspacing="0" cellspacing="0">
+                                       <table width="100%" border="0" cellspacing="0" cellpadding="0">
                                           <tr class="js-text-section">
                                              <td align="center">
-                                                <div style="text-align:center"><span style="font-family:arial,helvetica neue,helvetica,sans-serif; font-size: 20px;"><a href="http://www.sothebysrealty.com/eng/videos?wm_video_id=jvm8d57f5cd6l17" target="_blank" style="color:#000;font-weight:bold">BEGIN THE PROPERTY JOURNEY HERE >></a></span></div>
+                                                <div style="text-align:center"><span style="font-family:arial,helvetica neue,helvetica,sans-serif; font-size: 20px;"><a href="http://www.sothebysrealty.com/eng/videos?wm_video_id=jvm8d57f5cd6l17" target="_blank" style="color:#000;font-weight:bold">BEGIN THE PROPERTY JOURNEY HERE &gt;&gt;</a></span></div>
                                              </td>
                                           </tr>
                                        </table>
@@ -123,7 +123,7 @@
                      </tr>
                      <tr>
                         <td style="padding-top:35px">
-                           <table width="100%" border="0" cellspacing="0" cellspacing="0">
+                           <table width="100%" border="0" cellspacing="0" cellpadding="0">
                               <tr>
                                  <td style="border-top:1px solid #ccc;">
                                     <div>&nbsp;</div>

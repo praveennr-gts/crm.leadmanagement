@@ -113,130 +113,131 @@
                         </td>
                      </tr>
                      <tr class="js-drop-item" draggable="true">
-                        <table width="600" cellpadding="0" cellspacing="0" style="margin-top:30px;background-color:#F9F8F6">
-                           <tr>
-                              <td valign="top">
-                                 <table align="left" cellspacing="0" cellpadding="0">
-                                    <tr class="js-drop-item" draggable="true">
-                                       <td valign="top" width="33%" style="padding-top:8px">
-                                          <div class="js-editable-section editable-section" type="image-text">
-                                             <table cellpadding="0" cellspacing="0">
-                                                <tr>
-                                                   <td valign="top" style="padding-left:20px">
-                                                      <table width="33%" cellpadding="0" cellspacing="0" style="color:#ffffff">
-                                                         <tr class="js-image-section">
-                                                            <td valign="top">
-                                                               <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/82.jpg"/>
-                                                            </td>
-                                                         </tr>
-                                                      </table>
-                                                   </td>
-                                                </tr>
-                                                <tr>
-                                                   <td style="padding-left:20px" width="33%">
-                                                      <table cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5">
-                                                         <tr class="js-text-section">
-                                                            <td style="color:#7B716F;font-size:14px;padding:0px 0px;width:33%;line-height:18px">
-                                                               <p><span style="text-align:left;color:#D8515C;font-weight:bold;">SMALL HEADING</span><br>Lorum ipsum luptas quiabor Udi bea nobit molorenullendant, ut unt inis eaquidquat quo enitis natque vollit.<br>
-                                                                  <span style="color:#D8515C;text-decoration:underline;font-size:10px;font-weight:bold">READ MORE</span>
-                                                               </p>
-                                                            </td>
-                                                         </tr>
-                                                      </table>
-                                                   </td>
-                                                </tr>
-                                             </table>
-                                          </div>
-                                       </td>
-                                    </tr>
-                                 </table>
-                              </td>
-                              <td style="padding-bottom:20px">
-                                 <table width="100%" cellpadding="0" cellspacing="0">
-                                    <tr>
-                                       <td valign="top" width="33%" style="padding-top:8px">
-                                          <div class="js-editable-section editable-section" type="image-text">
-                                             <table cellpadding="0" cellspacing="0">
-                                                <tr class="js-image-section">
-                                                   <td>
-                                                      <table width="100%" cellpadding="0" cellspacing="0">
-                                                         <tr>
-                                                            <td style="padding-left:20px">
-                                                               <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
-                                                                  <tr>
-                                                                     <td align="left">
-                                                                        <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/83.jpg" />
-                                                                     </td>
-                                                                  </tr>
-                                                               </table>
-                                                            </td>
-                                                         </tr>
-                                                         <tr>
-                                                            <td style="padding-left:20px">
-                                                               <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5">
-                                                                  <tr class="js-text-section">
-                                                                     <td style="color:#7B716F;font-size:14px;padding:20px 0px 0px 0px;line-height:18px">
-                                                                        <p><span style="text-align:left;color:#D8515C;font-weight:bold;">SMALL HEADING</span><br>Lorum ipsum luptas reroommoluptas essenim quiabor Udi bea nobit molorenullendant, ut unt inis eaquidquat quo enitis natque vollit.<br>
-                                                                           <span style="color:#D8515C;text-decoration:underline;font-size:10px;font-weight:bold">READ MORE</span>
-                                                                        </p>
-                                                                     </td>
-                                                                  </tr>
-                                                               </table>
-                                                            </td>
-                                                         </tr>
-                                                      </table>
-                                                   </td>
-                                                </tr>
-                                             </table>
-                                          </div>
-                                       </td>
-                                    </tr>
-                                 </table>
-                              </td>
-                              <td style="padding-bottom:20px">
-                                 <table width="100%" cellpadding="0" cellspacing="0">
-                                    <tr>
-                                       <td valign="top" width="33%" style="padding-top:8px">
-                                          <div class="js-editable-section editable-section" type="image-text">
-                                             <table cellpadding="0" cellspacing="0">
-                                                <tr class="js-image-section">
-                                                   <td>
-                                                      <table width="100%" cellpadding="0" cellspacing="0">
-                                                         <tr>
-                                                            <td style="padding-left:20px">
-                                                               <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
-                                                                  <tr>
-                                                                     <td align="left">
-                                                                        <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/84.jpg" />
-                                                                     </td>
-                                                                  </tr>
-                                                               </table>
-                                                            </td>
-                                                         </tr>
-                                                         <tr>
-                                                            <td style="padding-left:20px">
-                                                               <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5">
-                                                                  <tr class="js-text-section">
-                                                                     <td style="color:#7B716F;font-size:14px;padding:20px 0px 0px 0px;line-height:18px">
-                                                                        <p><span style="text-align:left;color:#D8515C;font-weight:bold;">SMALL HEADING</span><br>Lorum ipsum luptas reroommoluptas essenim quiabor Udi bea nobit molorenullendant, ut unt inis eaquidquat quo enitis natque vollit.<br>
-                                                                           <span style="color:#D8515C;text-decoration:underline;font-size:10px;font-weight:bold">READ MORE</span>
-                                                                        </p>
-                                                                     </td>
-                                                                  </tr>
-                                                               </table>
-                                                            </td>
-                                                         </tr>
-                                                      </table>
-                                                   </td>
-                                                </tr>
-                                             </table>
-                                          </div>
-                                       </td>
-                                    </tr>
-                                 </table>
-                              </td>
-                           </tr>
-                        </table>
+                        <td>
+                           <table width="600" cellpadding="0" cellspacing="0" style="margin-top:30px;background-color:#F9F8F6">
+                              <tr>
+                                 <td valign="top">
+                                    <table align="left" cellspacing="0" cellpadding="0">
+                                       <tr class="js-drop-item" draggable="true">
+                                          <td valign="top" width="33%" style="padding-top:8px">
+                                             <div class="js-editable-section editable-section" type="image-text">
+                                                <table cellpadding="0" cellspacing="0">
+                                                   <tr>
+                                                      <td valign="top" style="padding-left:20px">
+                                                         <table width="33%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                                            <tr class="js-image-section">
+                                                               <td valign="top">
+                                                                  <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/82.jpg"/>
+                                                               </td>
+                                                            </tr>
+                                                         </table>
+                                                      </td>
+                                                   </tr>
+                                                   <tr>
+                                                      <td style="padding-left:20px" width="33%">
+                                                         <table cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5">
+                                                            <tr class="js-text-section">
+                                                               <td style="color:#7B716F;font-size:14px;padding:0px 0px;width:33%;line-height:18px">
+                                                                  <p><span style="text-align:left;color:#D8515C;font-weight:bold;">SMALL HEADING</span><br>Lorum ipsum luptas quiabor Udi bea nobit molorenullendant, ut unt inis eaquidquat quo enitis natque vollit.<br>
+                                                                     <span style="color:#D8515C;text-decoration:underline;font-size:10px;font-weight:bold">READ MORE</span>
+                                                                  </p>
+                                                               </td>
+                                                            </tr>
+                                                         </table>
+                                                      </td>
+                                                   </tr>
+                                                </table>
+                                             </div>
+                                          </td>
+                                       </tr>
+                                    </table>
+                                 </td>
+                                 <td style="padding-bottom:20px">
+                                    <table width="100%" cellpadding="0" cellspacing="0">
+                                       <tr>
+                                          <td valign="top" width="33%" style="padding-top:8px">
+                                             <div class="js-editable-section editable-section" type="image-text">
+                                                <table cellpadding="0" cellspacing="0">
+                                                   <tr class="js-image-section">
+                                                      <td>
+                                                         <table width="100%" cellpadding="0" cellspacing="0">
+                                                            <tr>
+                                                               <td style="padding-left:20px">
+                                                                  <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                                                     <tr>
+                                                                        <td align="left">
+                                                                           <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/83.jpg" />
+                                                                        </td>
+                                                                     </tr>
+                                                                  </table>
+                                                               </td>
+                                                            </tr>
+                                                            <tr>
+                                                               <td style="padding-left:20px">
+                                                                  <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5">
+                                                                     <tr class="js-text-section">
+                                                                        <td style="color:#7B716F;font-size:14px;padding:20px 0px 0px 0px;line-height:18px">
+                                                                           <p><span style="text-align:left;color:#D8515C;font-weight:bold;">SMALL HEADING</span><br>Lorum ipsum luptas reroommoluptas essenim quiabor Udi bea nobit molorenullendant, ut unt inis eaquidquat quo enitis natque vollit.<br>
+                                                                              <span style="color:#D8515C;text-decoration:underline;font-size:10px;font-weight:bold">READ MORE</span>
+                                                                           </p>
+                                                                        </td>
+                                                                     </tr>
+                                                                  </table>
+                                                               </td>
+                                                            </tr>
+                                                         </table>
+                                                      </td>
+                                                   </tr>
+                                                </table>
+                                             </div>
+                                          </td>
+                                       </tr>
+                                    </table>
+                                 </td>
+                                 <td style="padding-bottom:20px">
+                                    <table width="100%" cellpadding="0" cellspacing="0">
+                                       <tr>
+                                          <td valign="top" width="33%" style="padding-top:8px">
+                                             <div class="js-editable-section editable-section" type="image-text">
+                                                <table cellpadding="0" cellspacing="0">
+                                                   <tr class="js-image-section">
+                                                      <td>
+                                                         <table width="100%" cellpadding="0" cellspacing="0">
+                                                            <tr>
+                                                               <td style="padding-left:20px">
+                                                                  <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff">
+                                                                     <tr>
+                                                                        <td align="left">
+                                                                           <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/84.jpg" />
+                                                                        </td>
+                                                                     </tr>
+                                                                  </table>
+                                                               </td>
+                                                            </tr>
+                                                            <tr>
+                                                               <td style="padding-left:20px">
+                                                                  <table width="100%" cellpadding="0" cellspacing="0" style="color:#ffffff;font-family: {{{font}}};line-height:1.5">
+                                                                     <tr class="js-text-section">
+                                                                        <td style="color:#7B716F;font-size:14px;padding:20px 0px 0px 0px;line-height:18px">
+                                                                           <p><span style="text-align:left;color:#D8515C;font-weight:bold;">SMALL HEADING</span><br>Lorum ipsum luptas reroommoluptas essenim quiabor Udi bea nobit molorenullendant, ut unt inis eaquidquat quo enitis natque vollit.<br>
+                                                                              <span style="color:#D8515C;text-decoration:underline;font-size:10px;font-weight:bold">READ MORE</span>
+                                                                           </p>
+                                                                        </td>
+                                                                     </tr>
+                                                                  </table>
+                                                               </td>
+                                                            </tr>
+                                                         </table>
+                                                      </td>
+                                                   </tr>
+                                                </table>
+                                             </div>
+                                          </td>
+                                       </tr>
+                                    </table>
+                                 </td>
+                              </tr>
+                           </table>
                         </td>
                      </tr>
                      <tr class="js-drop-item" draggable="true">
@@ -276,7 +277,7 @@
                         <td style="border-bottom:1px solid #F9F8F6;padding-top:30px">
                            <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#F9F8F6">
                               <tr>
-                                 <td style="padding-left:20px" style="line-height:18px">
+                                 <td style="padding-left:20px;line-height:18px">
                                     <table width="100%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};line-height:1.5">
                                        <tr class="js-text-section">
                                           <td valign="middle" width="60%" align="left">

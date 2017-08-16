@@ -74,7 +74,7 @@
                                                          </tr>
                                                          <tr>
                                                             <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;">
-                                                               While top Zagat scores and positive New York Times reviews may be prized, there&#8217;s one designation that exceeds all others in the fine dining scene &#8212; the coveted Michelin Star.
+                                                               While top Zagat scores and positive New York Times reviews may be prized,there&#8217;s one designation that exceeds all others in the fine dining scene &#8212; the coveted Michelin Star.
                                                             </td>
                                                          </tr>
                                                          <tr>
@@ -390,7 +390,7 @@
                                                    </tr>
                                                    <tr>
                                                       <td align="center" valign="top" style="font-style:italic;padding-top:20px;color:#766C6A;">
-                                                         Making music is child&#8217s play at these Upper East Side venues catering to children&#8217;s music classes.
+                                                         Making music is child&#8217;s play at these Upper East Side venues catering to children&#8217;s music classes.
                                                       </td>
                                                    </tr>
                                                    <tr>
@@ -509,7 +509,7 @@
                                     <div class="js-editable-section editable-section"  type="image">
                                       <table width="105" cellsapcing="0" cellpadding="0">
                                           <tr class="js-image-section">
-                                              <td valign="middle" width="100%" valign="top">
+                                              <td width="100%" valign="top">
                                                 <a href="javascript:void(0);" target="_blank">
                                               <img width="130" src="https://xcelerate-us.s3.amazonaws.com/logos/dark/Warburg.png" /></a>
                                               </td>

@@ -295,7 +295,7 @@
                                   <tr>
                                      <td valign="top" style="padding:15px;font-size:12px;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;color:#000000;line-height:28px;" align="center" >
                                         <div><span style="font-family: 'times new roman', times, serif; font-size: 20px;" data-mce-style="font-family: 'times new roman', times, serif; font-size: 20px;">{{BrokerName}}</span></div>
-                                        <div><br><br><a href="mailto:{{AgentEmail}}" text-decoration:none">{{AgentEmail}}</a></div>
+                                        <div><br /><br /><a href="mailto:{{AgentEmail}}" style="text-decoration:none">{{AgentEmail}}</a></div>
                                      </td>
                                   </tr>
                                </tbody>

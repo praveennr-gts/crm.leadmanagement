@@ -1,624 +1,628 @@
 ﻿<html>
-  <head>
-    <meta charset="utf-8">
-    <title>212
-    </title>
-    <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
-  </head>
-  <body style="padding:0; margin:0;">
-    <div class="js-main">
-      <table align="center" width="650" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};background-color:#EBEBEB;">
-        <tr>
-          <td valign="top" width="650">
-            <table theme="212" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};color:#7B716F;background-color:#FFFFFF">
-                
-                <tr class="js-drop-item" draggable="true">
-                    <td align="left" valign="top" style="background-color:#EBEBEB;padding-bottom:10px;padding-top:5px;">
-                     <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                      <tr>
-                        <td valign="top" style="padding-left:10px;">
-                         <div class="js-editable-section editable-section" type="image-text">
-                         <table cellpadding="0" cellspacing="0" border="0" width="175">
+
+<head>
+  <meta charset="utf-8">
+  <title>212
+  </title>
+  <link rel="stylesheet" type="text/css" href="../includes/templates/themes/style.css">
+</head>
+
+<body style="padding:0; margin:0;">
+  <div class="js-main">
+    <table align="center" width="650" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};background-color:#EBEBEB;">
+      <tr>
+        <td valign="top" width="650">
+          <table theme="212" class="js-drop-zone" width="100%" cellpadding="0" cellspacing="0" style="font-family: {{{font}}};color:#7B716F;background-color:#FFFFFF">
+
+            <tr class="js-drop-item" draggable="true">
+              <td align="left" valign="top" style="background-color:#EBEBEB;padding-bottom:10px;padding-top:5px;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                  <tr>
+                    <td valign="top" style="padding-left:10px;">
+                      <div class="js-editable-section editable-section" type="image-text">
+                        <table cellpadding="0" cellspacing="0" border="0" width="175">
                           <tr>
-                           <td align="left" valign="top">
-                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                             <tr class="js-text-section">
-                               <td align="left" valign="top" style="font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:13px;font-weight:bold;color:#636444;">
-                               JOIN OUR MAILING LIST
-                               </td>
-                             </tr>
-                            </table> 
-                           </td>
-                           <td valign="top">
-                            <table cellpadding="0" cellspacing="0" border="0" width="15">
-                             <tr class="js-image-section">
-                               <td valign="top" width="15">
-                                 <img src="https://xcelerate-us.s3.amazonaws.com/assets/TodaysRealty/forward1.jpg" style="max-width:15px" />
-                               </td>
-                             </tr>
-                            </table>
-                           </td> 
-                          </tr> 
-                         </table>
-                        </div>
-                        </td>
-                        <td valign="top" align="right">
-                         <table cellspacing="0" cellpadding="0" border="0" width="150">
-                          <tr class="js-drop-zone js-drop-item" draggable="false">  
-                           <td align="right" style="padding-left:10px">
-                            <div class="js-editable-section editable-section" type="media">
-                             <table cellpadding="0" cellspacing="0" border="0" width="100%" valign="top" >
-                             <tr>         
-                              <td valign="top">
-                                  <table width="100%" cellspacing="0" cellpadding="0" border="0" align="right">
-                                     <tr>
-                                       <td width="25" style="padding: 0 3px;">
-                                         <a class="js-item" style="display:inline-block;" href="https://www.facebook.com/guamhome/" target="_blank">
-                                           <img width="10" height="15" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/TodaysRealty/icon_fb_grey.jpg" alt="Facebook"/>
-                                         </a>
-                                       </td>
-                                       <td width="25" style="padding: 0 3px;">
-                                         <a class="js-item" style="display:inline-block;" href="https://twitter.com/todaysguamhome" target="_blank">
-                                           <img width="15" height="15" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/TodaysRealty/icon_twitter_grey.jpg" alt="Twitter"/>
-                                         </a>
-                                       </td>
-                                       <td width="25" style="padding: 0 3px;">
-                                         <a class="js-item" style="display:inline-block;" href="https://www.instagram.com/guamhome/" target="_blank">
-                                           <img width="15" height="15" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/TodaysRealty/icon_instagram_grey.jpg" alt="Instagram"/>
-                                         </a>
-                                       </td> 
-
-                                       <td width="25" style="padding: 0 3px;">
-                                         <a class="js-item" style="display:inline-block;" href="https://plus.google.com/104543275242023279525" target="_blank">
-                                           <img width="15" height="15" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/TodaysRealty/icon_googleplus_grey.jpg" alt="Googleplus"/>
-                                         </a>
-                                       </td>
-
-                                       <td width="25" style="padding: 0 3px;">
-                                         <a class="js-item" style="display:inline-block;" href="#" target="_blank">
-                                           <img width="15" height="15" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/TodaysRealty/icon_vimeo_grey.jpg" alt="Vimeo"/>
-                                         </a>
-                                       </td> 
-
-                                       <td width="25" style="padding: 0 3px;">
-                                         <a class="js-item" style="display:inline-block;" href="https://www.youtube.com/user/guamhome" target="_blank">
-                                           <img width="15" height="15" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/TodaysRealty/icon_youtube_grey.jpg" alt="YouTube"/>
-                                         </a>
-                                       </td> 
-                                     </tr>
-                                  </table>
-                              </td>
-                              </tr>
-                          </table>
-                        </div>
-                           </td>
-                          </tr>
-                         </table> 
-                    </td>
-                      </tr>
-                     </table>
-                    </td>       
-                </tr>
-
-                <tr class="js-drop-item" draggable="true">
-                  <td valign="top" style="background-color:#005292;padding:10px 10px;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;color:#FFFFFF;font-size:25px;">
-                    <div class="js-editable-section editable-section" type="image-text">
-                     <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                      <tr>
-                       <td valign="middle" style="color:#FFFFFF;font-size:25px;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">
-                          <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                             <tr class="js-text-section">
-                               <td valign="middle" style="color:#FFFFFF;font-size:25px;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">
-                                Our Newsletter
-                               </td>
-                             </tr>
-                           </table>
-                         </td>
-                         <td valign="top" align="right">
-                          <table cellpadding="0" cellspacing="0" border="0" width="100">
-                           <tr class="js-image-section">
-                            <td valign="top" align="right">
-                              <span style="width:100px"><img border="0" alt="logo" src="https://xcelerate-us.s3.amazonaws.com/logos/bright/TodaysRealty.png" width="100" style="width:100px" /></span>
-                            </td>
-                            </tr>
-                          </table>  
-                         </td>
-                       </tr>
-                      </table>
-                    </div>   
-                  </td>      
-                </tr>
-
-                <tr class="js-drop-item" draggable="true">
-                    <td align="center" valign="top">
-                     <div class="js-editable-section editable-section" type="image">
-                      <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
-                        <tr class="js-image-section">
-                          <td align="center" valign="top">
-                           <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/2120.jpg" width="650" />
-                          </td>
-                        </tr>
-                      </table> 
-                     </div>  
-                    </td>       
-                </tr>
-
-                <tr class="js-drop-item" draggable="true">
-                  <td valign="top" style="padding-top:50px;padding-bottom:30px;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">
-                    <div class="js-editable-section editable-section" type="text">
-                      <table cellpadding="0" cellspacing="0" width="100%">
-                        <tr>
-                          <td valign="top" style="padding:0 20px;">
-                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                              <tr class="js-text-section">
-                                <td valign="top">
-                                  <span style="color:#0069BE;font-size:20px;font-weight:bold;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">Greetings {{=<% %>=}}{{ContactName}}<%={{ }}=%>!</span>
-                                </td>
-                              </tr>
-                              <tr>
-                                <td valign="top" align="center" style="padding:15px 0 15px 0;line-height:1.3">
-                                  <span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;">Today’s GuamHome is a monthly publication compiled by your friends at Today’s Realty. Inside this issue, you will find a year-to-date market report, featured property, informative articles, closed and recently listed properties, featured property video and real estate video tips.</span>
-                                </td>
-                              </tr>
-                            </table>
-                          </td>
-                         </tr>  
-                       </table>
-                      </div> 
-                    </td>
-                </tr>     
-
-                <tr>
-                  <td valign="top" style="padding-bottom:35px;">
-                    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-top:1px solid #EBEBEB;">
-                      <tr>
-                        <td valign="top">
-                        </td>
-                      </tr>  
-                    </table>  
-                  </td>
-                </tr>
-
-                <tr class="js-drop-item" draggable="true">
-                    <td align="center" valign="top">
-                     <div class="js-editable-section editable-section" type="image">
-                      <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
-                        <tr class="js-image-section">
-                          <td align="center" valign="top">
-                           <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/2121.jpg" width="630" />
-                          </td>
-                        </tr>
-                      </table> 
-                     </div>  
-                    </td>       
-                </tr>
-
-                <tr class="js-drop-item" draggable="true">
-                 <td valign="top">
-                  <div class="js-editable-section editable-section" type="text">
-                     <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                      <tr class="js-text-section">
-                        <td valign="top" style="padding-top:20px;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">
-                          <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                            <tr>
-                              <td align="center" valign="top">
-                                <span style="font-size:25px;color:#00639C;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">Featured Property of the Month</span>
-                              </td>
-                            </tr>
-                            <tr>
-                              <td align="center" valign="top" style="padding-top:20px;">
-                                <span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;font-weight:bold;">123 Street Name, Village</span>
-                              </td>
-                            </tr>
-                            <tr>
-                              <td align="center" valign="top" style="padding:10px 15px 10px 15px;">
-                                <span style="font-family:Arial,Helvetica Neue,Helvetica,sans-serif;color:#636466;font-size:14px;">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</span>
-                              </td>
-                            </tr>
-                            <tr>
-                             <td align="center" valign="top" style="padding:20px;">
-                              <table align="center" cellpadding="0" cellspacing="0" border="0" width="20%" style="background-color:#636466;">
-                                <tr>
-                                  <td valign="top" align="center" style="padding:10px 0;">
-                                     <span style="font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;color:#FFFFFF;"><a href="#" style="text-decoration:none;color:#FFFFFF;">READ MORE</a></span>
+                            <td align="left" valign="top">
+                              <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                <tr class="js-text-section">
+                                  <td align="left" valign="top" style="font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:13px;font-weight:bold;color:#636444;">
+                                    JOIN OUR MAILING LIST
                                   </td>
                                 </tr>
                               </table>
-                             </td>
-                            </tr>
-                          </table>
-                        </td>
-                      </tr>
-                     </table>
-                  </div>  
-                 </td>
-                </tr>
-
-                 <tr>
-                  <td valign="top" style="padding-bottom:35px;">
-                    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-top:1px solid #EBEBEB;">
-                      <tr>
-                        <td valign="top">
-                        </td>
-                      </tr>  
-                    </table>  
-                  </td>
-                </tr>
-
-                <tr>
-                  <td valign="top" style="padding:0 0 40px 0;">
-                    <table cellpadding="0" cellspacing="0" border="0" width="650">
-                      <tr>
-                        <td valign="top">
-                          <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                            <tr>
-                              <td valign="top" width="200" style="padding-right:20px;">
-                                <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                  <tr class="js-drop-item" draggable="true">
-                                    <td valign="top">
-                                      <div class="js-editable-section editable-section" type="image-text">
-                                        <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                          <tr class="js-image-section">
-                                            <td align="center" valign="top" style="padding-bottom:40px;">
-                                             <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/2122.jpg" width="80" />
-                                           </td>
-                                          </tr>
-                                          <tr class="js-text-section">
-                                           <td valign="top">
-                                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                              <tr>
-                                                <td align="center" valign="top" style="padding-bottom:10px;">
-                                                 <span style="font-size:25px;color:#00639C;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">Market Report</span>
-                                                </td>
-                                              </tr>
-                                              <tr>
-                                                <td align="center" valign="top">
-                                                  <span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;font-weight:bold;">From Month 1, 2017 to Month 1, 2017</span>
-                                                </td>
-                                              </tr>
-                                              <tr>
-                                                <td align="center" valign="top" style="padding-top:20px;">
-                                                   <span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;">Residential market snapshot. By Anthony R. Godwin, Principal Broker, REALTOR<sup>®</sup></span>
-                                                </td>
-                                              </tr>
-                                            </table>
-                                           </td>
-                                          </tr>
-                                        </table>  
-                                      </div>
-                                    </td>
-                                  </tr>
-                                  <tr class="js-drop-item" draggable="true">
-                                     <td align="center" valign="top" style="padding-top:20px;">
-                                       <div class="js-editable-section editable-section" type="image-text">
-                                          <table align="center" cellpadding="0" cellspacing="0" border="0">
-                                           <tr>
-                                            <td valign="top">
-                                             <table cellpadding="0" cellspacing="0" border="0">
-                                                <tr class="js-text-section">
-                                                 <td align="center" valign="top" style="padding-right:15px;">
-                                                   <span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;">
-                                                     READ MORE
-                                                   </span> 
-                                                 </td>
-                                                </tr>
-                                            </table>
-                                            </td>
-                                            <td valign="top">
-                                             <table cellpadding="0" cellspacing="0" border="0">
-                                              <tr class="js-image-section">
-                                               <td valign="top">
-                                                <span>
-                                                <a href="#"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/arrowlink.jpg" inline-block="yes" width="15"  /></a>
-                                                </span>
-                                               </td>
-                                              </tr>
-                                             </table>  
-                                            </td>
-                                           </tr>
-                                          </table>
-                                        </div>
-                                     </td>
-                                  </tr>
-                                </table>
-                              </td>
-
-                              <td valign="top" width="200" style="padding-right:20px;">
-                                <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                  <tr class="js-drop-item" draggable="true">
-                                    <td valign="top">
-                                      <div class="js-editable-section editable-section" type="image-text">
-                                        <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                          <tr class="js-image-section">
-                                            <td align="center" valign="top" style="padding-bottom:30px;">
-                                             <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/2123.jpg" width="80" />
-                                           </td>
-                                          </tr>
-                                          <tr class="js-text-section">
-                                           <td valign="top">
-                                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                              <tr>
-                                                <td align="center" valign="top" style="padding-bottom:10px;">
-                                                   <span style="font-size:25px;color:#00639C;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:25px;">Article Title</span>
-                                                </td>
-                                              </tr>
-                                              <tr>
-                                                <td align="center" valign="top">
-                                                  <span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;">by Duane Pahl REALTOR<sup>®</sup> at Today’s Realty</span>
-                                                </td>
-                                              </tr>
-                                              <tr>
-                                                <td align="center" valign="top" style="padding-top:20px;">
-                                                   <span style="font-size:14px;color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">Customer: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</span>
-                                                </td>
-                                              </tr>
-                                            </table>
-                                           </td>
-                                          </tr>
-                                        </table>  
-                                      </div>
-                                    </td>
-                                  </tr>
-                                  <tr class="js-drop-item" draggable="true">
-                                     <td align="center" valign="top" style="padding-top:20px;">
-                                       <div class="js-editable-section editable-section" type="image-text">
-                                          <table align="center" cellpadding="0" cellspacing="0" border="0">
-                                           <tr>
-                                            <td valign="top">
-                                             <table cellpadding="0" cellspacing="0" border="0">
-                                                <tr class="js-text-section">
-                                                 <td align="center" valign="top" style="padding-right:15px;">
-                                                   <span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;">
-                                                     READ MORE
-                                                   </span> 
-                                                 </td>
-                                                </tr>
-                                            </table>
-                                            </td>
-                                            <td valign="top">
-                                             <table cellpadding="0" cellspacing="0" border="0">
-                                              <tr class="js-image-section">
-                                               <td valign="top">
-                                                <span>
-                                                <a href="#"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/arrowlink.jpg" inline-block="yes" width="15"  /></a>
-                                                </span>
-                                               </td>
-                                              </tr>
-                                             </table>  
-                                            </td>
-                                           </tr>
-                                          </table>
-                                        </div>
-                                     </td>
-                                  </tr>
-                                </table>
-                              </td>
-                          
-                              <td valign="top">
-                                <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                  <tr class="js-drop-item" draggable="true">
-                                    <td valign="top">
-                                      <div class="js-editable-section editable-section" type="image-text">
-                                        <table cellpadding="0" cellspacing="0" border="0" width="200">
-                                          <tr class="js-image-section">
-                                            <td align="center" valign="top" style="padding-bottom:40px;">
-                                             <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/2124.jpg" width="80" />
-                                           </td>
-                                          </tr>
-                                          <tr class="js-text-section">
-                                           <td valign="top">
-                                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                                              <tr>
-                                                <td align="center" valign="top" style="padding-bottom:10px;">
-                                                  <span style="font-size:25px;color:#00639C;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">Article Title</span>
-                                                </td>
-                                              </tr>
-                                              <tr>
-                                                <td align="center" valign="top">
-                                                   <span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;">by Kim Anderson Young President of Security Title, Inc.</span>
-                                                </td>
-                                              </tr>
-                                              <tr>
-                                                <td align="center" valign="top" style="padding-top:20px;">
-                                                  <span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</span>
-                                                </td>
-                                              </tr>
-                                            </table>
-                                           </td>
-                                          </tr>
-                                        </table>  
-                                      </div>
-                                    </td>
-                                  </tr>
-                                  <tr class="js-drop-item" draggable="true">
-                                     <td align="center" valign="top" style="padding-top:20px;">
-                                       <div class="js-editable-section editable-section" type="image-text">
-                                          <table align="center" cellpadding="0" cellspacing="0" border="0">
-                                           <tr>
-                                            <td valign="top">
-                                             <table cellpadding="0" cellspacing="0" border="0">
-                                                <tr class="js-text-section">
-                                                 <td align="center" valign="top" style="padding-right:15px;">
-                                                   <span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;">
-                                                     READ MORE
-                                                   </span> 
-                                                 </td>
-                                                </tr>
-                                            </table>
-                                            </td>
-                                            <td valign="top">
-                                             <table cellpadding="0" cellspacing="0" border="0">
-                                              <tr class="js-image-section">
-                                               <td valign="top">
-                                                <span>
-                                                <a href="#"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/arrowlink.jpg" inline-block="yes" width="15"  /></a>
-                                                </span>
-                                               </td>
-                                              </tr>
-                                             </table>  
-                                            </td>
-                                           </tr>
-                                          </table>
-                                        </div>
-                                     </td>
-                                  </tr>
-                                </table>
-                              </td>
-                            </tr>
-                          </table>
-                        </td> 
-                      </tr>    
-                   </table>
-                  </td>
-                </tr>
-                
-                <tr>
-                  <td valign="top">
-                    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-top:1px solid #EBEBEB;">
-                      <tr>
-                        <td valign="top">
-                        </td>
-                      </tr>  
-                    </table>  
-                  </td>
-                </tr>
-
-                 <tr class="js-drop-item" draggable="true">
-                    <td align="center" valign="top" style="padding-top:30px;padding-bottom:20px;font-size:25px;color:#00639C;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">
-                     <div class="js-editable-section editable-section" type="text">
-                      <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
-                        <tr class="js-text-section">
-                           <td align="center" valign="top">
-                              <div style="text-align:center;"><span style="font-size:25px;color:#00639C;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;text-align:center">Featured Property video</span></div>
                             </td>
-                        </tr>
-                      </table> 
-                     </div>  
-                    </td>       
-                </tr>
-                
-                <tr class="js-drop-item" draggable="true">
-                  <td align="center" valign="top" width="650">
-                    <table align="center" cellpadding="0" cellspacing="0" border="0" width="550">
-                      <tr>
-                        <td valign="top" width="650">
-                          <div class="js-editable-section editable-section" type="video">
-                            <table align="center" width="650" cellspacing="0" cellpadding="0" border="0" align="center">
-                                <tr>
-                                    <td style="text-align: center;" width="650">
-                                        <a href="#" target="_blank">
-                                          <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/2125.jpg" style="min-height:200px;" width="550" />
-                                        </a>
-                                    </td>
+                            <td valign="top">
+                              <table cellpadding="0" cellspacing="0" border="0" width="15">
+                                <tr class="js-image-section">
+                                  <td valign="top" width="15">
+                                    <img src="https://xcelerate-us.s3.amazonaws.com/assets/TodaysRealty/forward1.jpg" style="max-width:15px" />
+                                  </td>
                                 </tr>
-                            </table> 
-                          </div>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-              </tr>
+                              </table>
+                            </td>
+                          </tr>
+                        </table>
+                      </div>
+                    </td>
+                    <td valign="top" align="right">
+                      <table cellspacing="0" cellpadding="0" border="0" width="150">
+                        <tr class="js-drop-zone js-drop-item" draggable="false">
+                          <td align="right" style="padding-left:10px">
+                            <div class="js-editable-section editable-section" type="media">
+                              <table cellpadding="0" cellspacing="0" border="0" width="100%" valign="top">
+                                <tr>
+                                  <td valign="top">
+                                    <table width="100%" cellspacing="0" cellpadding="0" border="0" align="right">
+                                      <tr>
+                                        <td width="25" style="padding: 0 3px;">
+                                          <a class="js-item" style="display:inline-block;" href="https://www.facebook.com/guamhome/" target="_blank">
+                                           <img width="10" height="15" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/TodaysRealty/icon_fb_grey.jpg" alt="Facebook"/>
+                                         </a>
+                                        </td>
+                                        <td width="25" style="padding: 0 3px;">
+                                          <a class="js-item" style="display:inline-block;" href="https://twitter.com/todaysguamhome" target="_blank">
+                                           <img width="15" height="15" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/TodaysRealty/icon_twitter_grey.jpg" alt="Twitter"/>
+                                         </a>
+                                        </td>
+                                        <td width="25" style="padding: 0 3px;">
+                                          <a class="js-item" style="display:inline-block;" href="https://www.instagram.com/guamhome/" target="_blank">
+                                           <img width="15" height="15" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/TodaysRealty/icon_instagram_grey.jpg" alt="Instagram"/>
+                                         </a>
+                                        </td>
 
-                <tr class="js-drop-item" draggable="true">
-                  <td align="center" valign="top" style="padding: 20px 0 50px 0">
-                    <div class="js-editable-section editable-section" type="text">
-                      <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                        <tr class="js-text-section">
-                          <td align="center" valign="top">
-                           <div style="text-align:center;"><span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;font-weight:bold;">123 Street Name, Village, Guam, USA</span></div>
+                                        <td width="25" style="padding: 0 3px;">
+                                          <a class="js-item" style="display:inline-block;" href="https://plus.google.com/104543275242023279525" target="_blank">
+                                           <img width="15" height="15" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/TodaysRealty/icon_googleplus_grey.jpg" alt="Googleplus"/>
+                                         </a>
+                                        </td>
+
+                                        <td width="25" style="padding: 0 3px;">
+                                          <a class="js-item" style="display:inline-block;" href="#" target="_blank">
+                                           <img width="15" height="15" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/TodaysRealty/icon_vimeo_grey.jpg" alt="Vimeo"/>
+                                         </a>
+                                        </td>
+
+                                        <td width="25" style="padding: 0 3px;">
+                                          <a class="js-item" style="display:inline-block;" href="https://www.youtube.com/user/guamhome" target="_blank">
+                                           <img width="15" height="15" border="0" src="https://xcelerate-us.s3.amazonaws.com/assets/TodaysRealty/icon_youtube_grey.jpg" alt="YouTube"/>
+                                         </a>
+                                        </td>
+                                      </tr>
+                                    </table>
+                                  </td>
+                                </tr>
+                              </table>
+                            </div>
                           </td>
-                        </tr>  
-                      </table>  
-                    </div>
-                  </td>
-                </tr>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
 
-                <tr>
-                  <td valign="top">
-                    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-top:1px solid #EBEBEB;">
-                      <tr>
-                        <td valign="top">
-                        </td>
-                      </tr>  
-                    </table>  
-                  </td>
-                </tr>
-                
-                 <tr class="js-drop-item" draggable="true">
-                    <td valign="top" style="padding-top:30px;padding-bottom:20px;font-size:25px;color:#00639C;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">
-                       <div class="js-editable-section editable-section" type="text">
+            <tr class="js-drop-item" draggable="true">
+              <td valign="top" style="background-color:#005292;padding:10px 10px;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;color:#FFFFFF;font-size:25px;">
+                <div class="js-editable-section editable-section" type="image-text">
+                  <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                    <tr>
+                      <td valign="middle" style="color:#FFFFFF;font-size:25px;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">
                         <table cellpadding="0" cellspacing="0" border="0" width="100%">
                           <tr class="js-text-section">
-                             <td align="center" valign="top">
-                                  <div style="text-align:center;"><span style="font-size:25px;color:#00639C;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;"> Featured Monthly Tip</span></div>
-                              </td>
+                            <td valign="middle" style="color:#FFFFFF;font-size:25px;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">
+                              Our Newsletter
+                            </td>
                           </tr>
-                        </table> 
-                       </div>  
-                    </td>       
-                </tr>
+                        </table>
+                      </td>
+                      <td valign="top" align="right">
+                        <table cellpadding="0" cellspacing="0" border="0" width="100">
+                          <tr class="js-image-section">
+                            <td valign="top" align="right">
+                              <span style="width:100px"><img border="0" alt="logo" src="https://xcelerate-us.s3.amazonaws.com/logos/bright/TodaysRealty.png" width="100" style="width:100px" /></span>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
 
-                <tr class="js-drop-item" draggable="true">
-                  <td align="center" valign="top" width="450">
-                    <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
-                      <tr>
-                        <td valign="top">
-                          <div class="js-editable-section editable-section" type="video">
-                            <table cellspacing="0" cellpadding="0" border="0" align="center" width="450">
+            <tr class="js-drop-item" draggable="true">
+              <td align="center" valign="top">
+                <div class="js-editable-section editable-section" type="image">
+                  <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
+                    <tr class="js-image-section">
+                      <td align="center" valign="top">
+                        <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/2120.jpg" width="650" />
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="js-drop-item" draggable="true">
+              <td valign="top" style="padding-top:50px;padding-bottom:30px;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">
+                <div class="js-editable-section editable-section" type="text">
+                  <table cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      <td valign="top" style="padding:0 20px;">
+                        <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                          <tr class="js-text-section">
+                            <td valign="top">
+                              <span style="color:#0069BE;font-size:20px;font-weight:bold;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">Greetings {{=<% %>=}}{{ContactName}}<%={{ }}=%>!</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td valign="top" align="center" style="padding:15px 0 15px 0;line-height:1.3">
+                              <span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;">Today’s GuamHome is a monthly publication compiled by your friends at Today’s Realty. Inside this issue, you will find a year-to-date market report, featured property, informative articles, closed and recently listed properties, featured property video and real estate video tips.</span>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td valign="top" style="padding-bottom:35px;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-top:1px solid #EBEBEB;">
+                  <tr>
+                    <td valign="top">
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr class="js-drop-item" draggable="true">
+              <td align="center" valign="top">
+                <div class="js-editable-section editable-section" type="image">
+                  <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
+                    <tr class="js-image-section">
+                      <td align="center" valign="top">
+                        <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/2121.jpg" width="630" />
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="js-drop-item" draggable="true">
+              <td valign="top">
+                <div class="js-editable-section editable-section" type="text">
+                  <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                    <tr class="js-text-section">
+                      <td valign="top" style="padding-top:20px;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">
+                        <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                          <tr>
+                            <td align="center" valign="top">
+                              <span style="font-size:25px;color:#00639C;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">Featured Property of the Month</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td align="center" valign="top" style="padding-top:20px;">
+                              <span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;font-weight:bold;">123 Street Name, Village</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td align="center" valign="top" style="padding:10px 15px 10px 15px;">
+                              <span style="font-family:Arial,Helvetica Neue,Helvetica,sans-serif;color:#636466;font-size:14px;">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td align="center" valign="top" style="padding:20px;">
+                              <table align="center" cellpadding="0" cellspacing="0" border="0" width="20%" style="background-color:#636466;">
                                 <tr>
-                                    <td style="text-align: center;">
-                                        <a href="#" target="_blank">
+                                  <td valign="top" align="center" style="padding:10px 0;">
+                                    <span style="font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;color:#FFFFFF;"><a href="#" style="text-decoration:none;color:#FFFFFF;">READ MORE</a></span>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td valign="top" style="padding-bottom:35px;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-top:1px solid #EBEBEB;">
+                  <tr>
+                    <td valign="top">
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr>
+              <td valign="top" style="padding:0 0 40px 0;">
+                <table cellpadding="0" cellspacing="0" border="0" width="650">
+                  <tr>
+                    <td valign="top">
+                      <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                        <tr>
+                          <td valign="top" width="200" style="padding-right:20px;">
+                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                              <tr class="js-drop-item" draggable="true">
+                                <td valign="top">
+                                  <div class="js-editable-section editable-section" type="image-text">
+                                    <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                      <tr class="js-image-section">
+                                        <td align="center" valign="top" style="padding-bottom:40px;">
+                                          <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/2122.jpg" width="80" />
+                                        </td>
+                                      </tr>
+                                      <tr class="js-text-section">
+                                        <td valign="top">
+                                          <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                            <tr>
+                                              <td align="center" valign="top" style="padding-bottom:10px;">
+                                                <span style="font-size:25px;color:#00639C;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">Market Report</span>
+                                              </td>
+                                            </tr>
+                                            <tr>
+                                              <td align="center" valign="top">
+                                                <span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;font-weight:bold;">From Month 1, 2017 to Month 1, 2017</span>
+                                              </td>
+                                            </tr>
+                                            <tr>
+                                              <td align="center" valign="top" style="padding-top:20px;">
+                                                <span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;">Residential market snapshot. By Anthony R. Godwin, Principal Broker, REALTOR<sup>®</sup></span>
+                                              </td>
+                                            </tr>
+                                          </table>
+                                        </td>
+                                      </tr>
+                                    </table>
+                                  </div>
+                                </td>
+                              </tr>
+                              <tr class="js-drop-item" draggable="true">
+                                <td align="center" valign="top" style="padding-top:20px;">
+                                  <div class="js-editable-section editable-section" type="image-text">
+                                    <table align="center" cellpadding="0" cellspacing="0" border="0">
+                                      <tr>
+                                        <td valign="top">
+                                          <table cellpadding="0" cellspacing="0" border="0">
+                                            <tr class="js-text-section">
+                                              <td align="center" valign="top" style="padding-right:15px;">
+                                                <span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;">
+                                                     READ MORE
+                                                   </span>
+                                              </td>
+                                            </tr>
+                                          </table>
+                                        </td>
+                                        <td valign="top">
+                                          <table cellpadding="0" cellspacing="0" border="0">
+                                            <tr class="js-image-section">
+                                              <td valign="top">
+                                                <span>
+                                                <a href="#">
+                                                <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/arrowlink.jpg" inline-block="yes" width="15"  /></a>
+                                                </span>
+                                              </td>
+                                            </tr>
+                                          </table>
+                                        </td>
+                                      </tr>
+                                    </table>
+                                  </div>
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+
+                          <td valign="top" width="200" style="padding-right:20px;">
+                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                              <tr class="js-drop-item" draggable="true">
+                                <td valign="top">
+                                  <div class="js-editable-section editable-section" type="image-text">
+                                    <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                      <tr class="js-image-section">
+                                        <td align="center" valign="top" style="padding-bottom:30px;">
+                                          <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/2123.jpg" width="80" />
+                                        </td>
+                                      </tr>
+                                      <tr class="js-text-section">
+                                        <td valign="top">
+                                          <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                            <tr>
+                                              <td align="center" valign="top" style="padding-bottom:10px;">
+                                                <span style="font-size:25px;color:#00639C;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:25px;">Article Title</span>
+                                              </td>
+                                            </tr>
+                                            <tr>
+                                              <td align="center" valign="top">
+                                                <span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;">by Duane Pahl REALTOR<sup>®</sup> at Today’s Realty</span>
+                                              </td>
+                                            </tr>
+                                            <tr>
+                                              <td align="center" valign="top" style="padding-top:20px;">
+                                                <span style="font-size:14px;color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">Customer: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</span>
+                                              </td>
+                                            </tr>
+                                          </table>
+                                        </td>
+                                      </tr>
+                                    </table>
+                                  </div>
+                                </td>
+                              </tr>
+                              <tr class="js-drop-item" draggable="true">
+                                <td align="center" valign="top" style="padding-top:20px;">
+                                  <div class="js-editable-section editable-section" type="image-text">
+                                    <table align="center" cellpadding="0" cellspacing="0" border="0">
+                                      <tr>
+                                        <td valign="top">
+                                          <table cellpadding="0" cellspacing="0" border="0">
+                                            <tr class="js-text-section">
+                                              <td align="center" valign="top" style="padding-right:15px;">
+                                                <span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;">
+                                                     READ MORE
+                                                   </span>
+                                              </td>
+                                            </tr>
+                                          </table>
+                                        </td>
+                                        <td valign="top">
+                                          <table cellpadding="0" cellspacing="0" border="0">
+                                            <tr class="js-image-section">
+                                              <td valign="top">
+                                                <span>
+                                                  <a href="#"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/arrowlink.jpg" inline-block="yes" width="15"  /></a>
+                                                </span>
+                                              </td>
+                                            </tr>
+                                          </table>
+                                        </td>
+                                      </tr>
+                                    </table>
+                                  </div>
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+
+                          <td valign="top">
+                            <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                              <tr class="js-drop-item" draggable="true">
+                                <td valign="top">
+                                  <div class="js-editable-section editable-section" type="image-text">
+                                    <table cellpadding="0" cellspacing="0" border="0" width="200">
+                                      <tr class="js-image-section">
+                                        <td align="center" valign="top" style="padding-bottom:40px;">
+                                          <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/2124.jpg" width="80" />
+                                        </td>
+                                      </tr>
+                                      <tr class="js-text-section">
+                                        <td valign="top">
+                                          <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                            <tr>
+                                              <td align="center" valign="top" style="padding-bottom:10px;">
+                                                <span style="font-size:25px;color:#00639C;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">Article Title</span>
+                                              </td>
+                                            </tr>
+                                            <tr>
+                                              <td align="center" valign="top">
+                                                <span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;">by Kim Anderson Young President of Security Title, Inc.</span>
+                                              </td>
+                                            </tr>
+                                            <tr>
+                                              <td align="center" valign="top" style="padding-top:20px;">
+                                                <span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</span>
+                                              </td>
+                                            </tr>
+                                          </table>
+                                        </td>
+                                      </tr>
+                                    </table>
+                                  </div>
+                                </td>
+                              </tr>
+                              <tr class="js-drop-item" draggable="true">
+                                <td align="center" valign="top" style="padding-top:20px;">
+                                  <div class="js-editable-section editable-section" type="image-text">
+                                    <table align="center" cellpadding="0" cellspacing="0" border="0">
+                                      <tr>
+                                        <td valign="top">
+                                          <table cellpadding="0" cellspacing="0" border="0">
+                                            <tr class="js-text-section">
+                                              <td align="center" valign="top" style="padding-right:15px;">
+                                                <span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;">
+                                                     READ MORE
+                                                   </span>
+                                              </td>
+                                            </tr>
+                                          </table>
+                                        </td>
+                                        <td valign="top">
+                                          <table cellpadding="0" cellspacing="0" border="0">
+                                            <tr class="js-image-section">
+                                              <td valign="top">
+                                                <span>
+                                                <a href="#"><img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/arrowlink.jpg" inline-block="yes" width="15" alt="arrowlink" /></a>
+                                                </span>
+                                              </td>
+                                            </tr>
+                                          </table>
+                                        </td>
+                                      </tr>
+                                    </table>
+                                  </div>
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr>
+              <td valign="top">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-top:1px solid #EBEBEB;">
+                  <tr>
+                    <td valign="top">
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr class="js-drop-item" draggable="true">
+              <td align="center" valign="top" style="padding-top:30px;padding-bottom:20px;font-size:25px;color:#00639C;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">
+                <div class="js-editable-section editable-section" type="text">
+                  <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
+                    <tr class="js-text-section">
+                      <td align="center" valign="top">
+                        <div style="text-align:center;"><span style="font-size:25px;color:#00639C;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;text-align:center">Featured Property video</span></div>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="js-drop-item" draggable="true">
+              <td align="center" valign="top" width="650">
+                <table align="center" cellpadding="0" cellspacing="0" border="0" width="550">
+                  <tr>
+                    <td valign="top" width="650">
+                      <div class="js-editable-section editable-section" type="video">
+                        <table align="center" width="650" cellspacing="0" cellpadding="0" border="0">
+                          <tr>
+                            <td style="text-align: center;" width="650">
+                              <a href="#" target="_blank">
+                                <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/2125.jpg" style="min-height:200px;" width="550" />
+                              </a>
+                            </td>
+                          </tr>
+                        </table>
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr class="js-drop-item" draggable="true">
+              <td align="center" valign="top" style="padding: 20px 0 50px 0">
+                <div class="js-editable-section editable-section" type="text">
+                  <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                    <tr class="js-text-section">
+                      <td align="center" valign="top">
+                        <div style="text-align:center;"><span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;font-weight:bold;">123 Street Name, Village, Guam, USA</span></div>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td valign="top">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-top:1px solid #EBEBEB;">
+                  <tr>
+                    <td valign="top">
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr class="js-drop-item" draggable="true">
+              <td valign="top" style="padding-top:30px;padding-bottom:20px;font-size:25px;color:#00639C;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;">
+                <div class="js-editable-section editable-section" type="text">
+                  <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                    <tr class="js-text-section">
+                      <td align="center" valign="top">
+                        <div style="text-align:center;"><span style="font-size:25px;color:#00639C;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;"> Featured Monthly Tip</span></div>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="js-drop-item" draggable="true">
+              <td align="center" valign="top" width="450">
+                <table align="center" cellpadding="0" cellspacing="0" border="0" width="100%">
+                  <tr>
+                    <td valign="top">
+                      <div class="js-editable-section editable-section" type="video">
+                        <table cellspacing="0" cellpadding="0" border="0" align="center" width="450">
+                          <tr>
+                            <td style="text-align: center;">
+                              <a href="#" target="_blank">
                                           <img src="https://xcelerate-us.s3.amazonaws.com/assets/templatestudio/2126.jpg" style="min-height:200px;" width="450" />
                                         </a>
-                                    </td>
-                                </tr>
-                            </table> 
-                          </div>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-              </tr>
+                            </td>
+                          </tr>
+                        </table>
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
 
-                <tr class="js-drop-item" draggable="true">
-                  <td align="center" valign="top" style="padding: 20px 0 50px 0">
-                    <div class="js-editable-section editable-section" type="text">
-                      <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                        <tr class="js-text-section">
-                          <td align="center" valign="top">
-                           <div style="text-align:center;"><span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;font-weight:bold;"> “Video Title” <br/> brought to you by RisMedia.com</span></div>
-                          </td>
-                        </tr>  
-                      </table>  
-                    </div>
-                  </td>
-                </tr>
+            <tr class="js-drop-item" draggable="true">
+              <td align="center" valign="top" style="padding: 20px 0 50px 0">
+                <div class="js-editable-section editable-section" type="text">
+                  <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                    <tr class="js-text-section">
+                      <td align="center" valign="top">
+                        <div style="text-align:center;"><span style="color:#636466;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:14px;font-weight:bold;"> “Video Title” <br/> brought to you by RisMedia.com</span></div>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </td>
+            </tr>
 
-                <tr>
-                  <td valign="top" align="center" style="background-color:#005292;padding:20px 0;">
-                    <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                      <tr>
-                        <td valign="top" align="center" style="padding-bottom:20px;">
-                         <img src="https://xcelerate-us.s3.amazonaws.com/logos/bright/TodaysRealty.png" width="100" />
-                        </td>
-                      </tr>
-                      <tr>
-                        <td valign="top" align="center" style="padding-bottom:20px;">
-                          <span style="color:#FFFFFF;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:15px;text-decoration:none">1700 Army Drive, Suite 101, Dededo, Guam 96929 &nbsp;|&nbsp; T: 671-649-4361 &nbsp;|&nbsp; F: 671-646-0832</span>
-                        </td>
-                      </tr> 
-                       <tr>
-                        <td valign="top" align="center" width="400" style="padding: 0 20px;">
-                          <span style="color:#FFFFFF;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:11px;">© 2017 LG&G Corporation All rights reserved. Entire contents, including but not limited to, content, design and concept. Information deemed reliable but not guaranteed! Anthony R. Godwin - Principal Broker</span>
-                        </td>
-                      </tr> 
-                    </table>  
-                  </td>
-                </tr>
-            </table> 
-          </td>
-        </tr>   
-      </table>           
-    </div>
-  </body>
+            <tr>
+              <td valign="top" align="center" style="background-color:#005292;padding:20px 0;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%">
+                  <tr>
+                    <td valign="top" align="center" style="padding-bottom:20px;">
+                      <img src="https://xcelerate-us.s3.amazonaws.com/logos/bright/TodaysRealty.png" width="100" />
+                    </td>
+                  </tr>
+                  <tr>
+                    <td valign="top" align="center" style="padding-bottom:20px;">
+                      <span style="color:#FFFFFF;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:15px;text-decoration:none">1700 Army Drive, Suite 101, Dededo, Guam 96929 &nbsp;|&nbsp; T: 671-649-4361 &nbsp;|&nbsp; F: 671-646-0832</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td valign="top" align="center" width="400" style="padding: 0 20px;">
+                      <span style="color:#FFFFFF;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:11px;">© 2017 LG&amp;G Corporation All rights reserved. Entire contents, including but not limited to, content, design and concept. Information deemed reliable but not guaranteed! Anthony R. Godwin - Principal Broker</span>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </div>
+</body>
+
 </html>

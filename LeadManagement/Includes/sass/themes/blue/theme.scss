@@ -1,13 +1,13 @@
-﻿@import '../_base';
+﻿@import '../base';
 
 //theme name
 $name: 'blue';
 
 //base colors
-$color-primary:	  #002C61;	//base
-$color-secondary: #004394; 	//light
-$color-lighter:   #3692BB;  //lighter
-$color-lightest:  #81BFDB;  //lightest
+$color-primary:		#002c61; //base
+$color-secondary:	#004394; //light
+$color-lighter:		#3692bb; //lighter
+$color-lightest:	#81bfdb; //lightest
 
 @include login             ($color-lighter, $color-secondary, $color-lightest);                  //log in form
 @include navbar            ($color-primary, $color-secondary);                                   //top navbar

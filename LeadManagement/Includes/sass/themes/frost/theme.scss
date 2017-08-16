@@ -1,14 +1,14 @@
-﻿@import '../_base';
+﻿@import '../base';
 
 //theme name
 $name: 'frost';
 
 //base colors
-$color-primary:	  #FAFAFA;	//base
+$color-primary: #fafafa;	//base
 
 //from logo
-$color-orange:    #EE2E24;
-$color-gray:      #A1A1A5;
+$color-orange: #ee2e24;
+$color-gray:   #a1a1a5;
 
 @include login             ($color-orange, $color-orange, $color-orange);                       //log in form
 @include dashboard         ($color-orange);                                                     //dash
@@ -21,120 +21,121 @@ $color-gray:      #A1A1A5;
 
 //top navbar
 .navbar-inverse {
-    @include background(linear-gradient(#FFFFFF 23%, $color-primary));
+	@include background(linear-gradient(#fff 23%, $color-primary));
 
 	.navbar-nav {
 		> .open > a {
-			color: #333333;
+			color : #333;
 			&:hover, &:focus{
-				color: #333333;
+				color: #333;
 			}
 		}
 		.dropdown-menu { 
-	        background: $color-primary;
-	        li.divider { background: adjust-color($color-primary, $red: +46, $green:+39, $blue: +19); }
-	        a {
-	            color: #333333;
-	            &:hover {
-	                color: #000000;
-	            }
-	        }
-	    }
+			background: $color-primary;
+			li.divider { background: adjust-color($color-primary, $red: +46, $green:+39, $blue: +19); }
+			a {
+				color: #333;
+				&:hover {
+					color: #000;
+				}
+			}
+		}
 		> li {
-	        > a {
-	            &:hover, &:focus {
-	                color: #333333;
-	            }
-	        }
-	    }
-    }
+			> a {
+				&:hover, &:focus {
+					color: #333;
+				}
+			}
+		}
+	}
 }
 
 //side navbar
 .sidebar-background { 
-    background: $color-primary;
-    .primary-sidebar-background {
-        background: $color-primary;
-    }
+	background: $color-primary;
+	.primary-sidebar-background {
+		background: $color-primary;
+	}
 }
 
 .primary-sidebar { 
-    background: $color-primary;
-    .nav {
-        > li {
-            a {
-            	color: #333333;
-                &:before,
-                &:after {
-                    @include sidebar-gradient($name, #000000);
-                }
-                &:hover {
-                   color: #000000; 
-                }
-	            &:focus {
-	            	background: $color-gray;
-	            	color: #FFF;
-	            }
-            }
-            &.active,
-            &:hover {
-            	color: #000000;
-                .glow {
-                    background: adjust-color($color-orange, $red: +66, $green:+101, $blue: +69);
-                    @include box-shadow(0 0 2px 1px $color-orange inset);
-                }
-            }
-            &.active {
-                > a {
-                    color: $color-orange;
-                    text-shadow: 0 1px 0 rgba(238, 46, 36, 0.5);
-                }
-            }
-        }
-        &:after{
-            @include sidebar-gradient($name, $color-primary);
-        }
-    }
+	background: $color-primary;
+	.nav {
+		> li {
+			a {
+				color: #333;
+				&:before,
+				&:after {
+					@include sidebar-gradient($name, #000);
+				}
+				&:hover {
+				   color: #000; 
+				}
+				&:focus {
+					background: $color-gray;
+					color: #FFF;
+				}
+			}
+			&.active,
+			&:hover {
+				color: #000;
+				.glow {
+					background: adjust-color($color-orange, $red: +66, $green:+101, $blue: +69);
+					@include box-shadow(0 0 2px 1px $color-orange inset);
+				}
+			}
+			&.active {
+				> a {
+					color: $color-orange;
+					text-shadow: 0 1px 0 rgba(238, 46, 36, 0.5);
+				}
+			}
+		}
+		&:after{
+			@include sidebar-gradient($name, $color-primary);
+		}
+	}
 
 	.dark-nav > ul { 
-	    @include box-shadow(0 0 4px 1px rgba(0, 0, 0, 0.1) inset);
-	    li {
-	        a {
-	        	border-top: 1px solid #999;
-	            color: #333333; 
-	            &:hover {
-	                color: #000000;
-	            }
-	        }
-	    }
+		@include box-shadow(0 0 4px 1px rgba(0, 0, 0, 0.1) inset);
+		li {
+			a {
+				border-top: 1px solid #999;
+				color: #333; 
+				&:hover {
+					color: #000;
+				}
+			}
+		}
 	}
 }
 
 //miscellaneous
 .xcelerate-title {
-    .first {
-        color: #999;
-    }
-    .last {
-        color: #333;
-    }
+	.first {
+		color: #999;
+	}
+	.last {
+		color: #333;
+	}
 }
 
 #pageContent .nav li {
-    a {
-        &.active {
-            i {
-                color: #333; 
-            }
-        }
-    }
+	a {
+		&.active {
+			i {
+				color: #333; 
+			}
+		}
+	}
 }
 
 .btn.btn-gold {
-    @include background(linear-gradient($color-orange 23%, $color-orange));
-    @include box-shadow(inset 0 1px 2px $color-orange);
-    border-color: adjust-color($color-orange, $red: +15, $green:+15, $blue: +15);
-    &:hover {
-        background: adjust-color($color-orange, $red: +15, $green:+15, $blue: +15);
-    }
+	@include background(linear-gradient($color-orange 23%, $color-orange));
+	@include box-shadow(inset 0 1px 2px $color-orange);
+	border-color: adjust-color($color-orange, $red: + 15, $green: + 15, $blue: + 15);
+
+	&:hover {
+		background: adjust-color($color-orange, $red: + 15, $green: + 15, $blue: + 15);
+	}
 }
