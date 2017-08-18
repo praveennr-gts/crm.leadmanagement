@@ -446,9 +446,6 @@
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Includes\**\*.*" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="..\LeadCore\LeadCore.csproj">
       <Project>{9a1b8d88-8745-4068-bd1d-bc2c486a6ed2}</Project>
       <Name>LeadCore</Name>
