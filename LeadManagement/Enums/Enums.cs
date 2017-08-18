@@ -351,7 +351,8 @@
         UpdateLeadReferralInfo,
         GetLeadReferralInfo,
         GetAETaskType,
-        AddAEProjectTask
+        AddAEProjectTask,
+        TransitionTask
     }
 
     public enum ListingFilterType

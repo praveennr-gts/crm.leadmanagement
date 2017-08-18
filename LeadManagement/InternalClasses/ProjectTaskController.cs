@@ -6,11 +6,39 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using System.Transactions;
 
 namespace Gabriels.CRM.LeadManagement
 {
     public static class ProjectTaskController
     {
+        #region GetTaskTransitions
+        public static List<TaskTransition> GetTaskTransitions(int IdTask, int IdAppUser)
+        {
+            List<TaskTransition> tasktrans = new List<TaskTransition>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdTask", IdTask),
+                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                            };
+            try
+            {
+                DataSet transitions = DbHelperSQL.RunProcedure("usp_Project_GetTaskTransition", parameters, "transitions");
+                if (transitions != null)
+                {
+                    tasktrans.AddRange(from DataRow record in transitions.Tables[0].Rows select new TaskTransition(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetTaskTransitions - Task {0}  User {}1", IdTask, IdAppUser), ex));
+
+            }
+            return tasktrans;
+        }
+        #endregion
         #region GetProjectTasks
         public static List<ProjectTask> GetProjectTasks(int IdAppUser, int IdTaskType, string IdListing = null)
         {
@@ -72,7 +100,28 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
         #endregion
         #region AddAEProjectTask
-        //we will call usp_Project_CreateTask and 
+       
+        public static bool AddAEDetails(int IdTask, string IdAgent)
+        {
+
+            SqlParameter[] parameters = new SqlParameter[]
+                                       {
+                                            new SqlParameter("@IdTask", IdTask),
+                                            new SqlParameter("@IdAgent", IdAgent)
+                                       };
+
+            try
+            {
+                DataSet ds = DbHelperSQL.RunProcedure("usp_Project_Task_AddAEDetails", parameters, "ds");
+                return true;
+                //return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Error adding AETaskDetails", ex));
+            }
+            return false;
+        }
         public static int AddAEProjectTask(string IdAgent,
                                             string IdListing,
                                             int IdWebsite,
@@ -89,103 +138,29 @@ namespace Gabriels.CRM.LeadManagement
                                             int? IdParentTask = null
                                             )
         {
-            if (String.IsNullOrEmpty(IdAgent))
-                return AddProjectTask(IdListing, IdWebsite, Title, Description, Notes, DueDate, StartDate, CreatedBy, Type, IdTaskType, Reporter, Assignee, IdParentTask);
-
-
-            List<SqlParameter> parametersToCreateTask = new List<SqlParameter>
-                                       {
-                                            new SqlParameter("@Reporter", Reporter),
-                                            new SqlParameter("@IdListing", IdListing),
-                                            new SqlParameter("@Title", Title),
-                                            new SqlParameter("@Description", Description),
-                                            new SqlParameter("@Notes", Notes),
-                                            new SqlParameter("@Assignee", Assignee),
-                                            new SqlParameter("@DueDate", DueDate==""? null:DueDate),
-                                            new SqlParameter("@StartDate", StartDate==""? null:StartDate),
-                                            new SqlParameter("@CreatedBy", CreatedBy),
-                                            new SqlParameter("@Type", Type),
-                                            new SqlParameter("@IdTaskType", IdTaskType),
-                                            new SqlParameter("@IdParentTask", IdParentTask)
-                                       };
-            SqlParameter p = new SqlParameter();
-            p.SqlDbType = SqlDbType.Bit;
-            p.Value = 0;
-            p.ParameterName = "@IsAutoCreated";
-            parametersToCreateTask.Add(p);
-
-            
-            string strSqlProcedureLog = string.Format("usp_Project_CreateTask {0} , usp_Project_Task_AddAEDetails {1} " , 
-                String.Join(" ,", parametersToCreateTask.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray()), IdAgent);
-
-            ExceptionLogger.LogException(new CRMException("--- AddAODProjectTask --- " + strSqlProcedureLog ));
-
-            try
+           try
             {
-                using (SqlConnection conn = new SqlConnection(DbHelperSQL.ConnectionString))
+                using (TransactionScope tran = new TransactionScope())
                 {
-                    conn.Open();
-                    using (SqlTransaction trans = conn.BeginTransaction())
+                    int idTask = AddProjectTask(IdListing, IdWebsite, Title, Description, Notes, DueDate, StartDate, CreatedBy, Type, IdTaskType, Reporter, Assignee, IdParentTask);
+                    if (idTask > 0 && !String.IsNullOrEmpty(IdAgent))
                     {
-
-                        try
-                        {
-                            SqlCommand cmd = new SqlCommand("usp_Project_CreateTask", conn);
-                            cmd.Transaction = trans;
-                            foreach (SqlParameter parameter in parametersToCreateTask)
-                            {
-                                if (parameter != null)
-                                {
-                                    if ((parameter.Direction == ParameterDirection.InputOutput || parameter.Direction == ParameterDirection.Input) &&
-                                        (parameter.Value == null))
-                                    {
-                                        parameter.Value = DBNull.Value;
-                                    }
-                                    cmd.Parameters.Add(parameter);
-                                }
-                            }
-                            int IdTask = -1;
-                            using (SqlDataAdapter da = new SqlDataAdapter(cmd))
-                            {
-                                DataSet ds = new DataSet();
-
-                                da.Fill(ds, "ds");
-                                IdTask = Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]);
-                                if (IdTask > 0)
-                                {
-                                    cmd.Parameters.Clear();
-                                    cmd.CommandText = "usp_Project_Task_AddAEDetails";
-                                    cmd.Parameters.Add(new SqlParameter("@IdTask", IdTask));
-                                    cmd.Parameters.Add(new SqlParameter("@IdAgent", IdAgent));
-                                    int returnvalue = cmd.ExecuteNonQuery();
-
-                                }
-                                else
-                                {
-                                    ExceptionLogger.LogException(new CRMException(String.Format("Error adding AE project task -  IdTask {0}", IdTask)));
-                                    trans.Rollback();
-                                }
-                            }
-                            trans.Commit();
-                            return IdTask;
-
-                        }
-                        catch (Exception ex)
-                        {
-                            trans.Rollback();
-                            ExceptionLogger.LogException(new CRMException("Error adding AE project task. Transaction try/catch", ex));
-                        }
+                        //TODO: return from procedure some sort of status
+                        AddAEDetails(idTask, IdAgent);
+                        tran.Complete();
                     }
+                    return idTask;
+
                 }
-            }
-            catch (Exception ex)
+            }catch(Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Error adding AE project task", ex));
-            } 
-           
+                return -1;
+            }
             
-            return -1;
+           
+
         }
+  
         #endregion
         #region AddProjectTask
         public static int AddProjectTask(   string IdListing, 
@@ -265,11 +240,14 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Watchers", Watchers),
                                             new SqlParameter("@UpdatedBy", UpdatedBy)
                                        };
+            string strSqlProcedureLog = "usp_Project_UpdateTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            ExceptionLogger.LogException(new CRMException("--- UpdateProjectTask --- " + strSqlProcedureLog));
+
 
             try
             {
 
-                DataSet ds = DbHelperSQL.RunProcedure("usp_AE_ProjectManager_UpdateTask", parameters, "ds");
+                DataSet ds = DbHelperSQL.RunProcedure("usp_Project_UpdateTask", parameters, "ds");
                 return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
             }
             catch (Exception ex)
@@ -348,6 +326,9 @@ namespace Gabriels.CRM.LeadManagement
                                  new SqlParameter("@IdTask", IdTask),
                                  new SqlParameter("@IdAppUser", IdAppUser),
                              };
+            string strSqlProcedureLog = "usp_Project_GetTaskDetails " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            ExceptionLogger.LogException(new CRMException("--- GetProjectTaskDetail --- " + strSqlProcedureLog));
+
             try
             {
                 DataSet dSet = DbHelperSQL.RunProcedure("usp_Project_GetTaskDetails", parameters, "projecttaskdetail");
@@ -476,6 +457,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
+
         #region GetProjectStatus
         public static List<KeyValuePair<int, string>>  GetProjectStatus (int IdAppUser)
         {
@@ -500,6 +482,43 @@ namespace Gabriels.CRM.LeadManagement
 
             }
             return projectStatus;
+        }
+        #endregion
+
+        #region TransitionTask
+        public static bool TransitionTask(int IdAppUser, 
+                                        int IdTask, 
+                                        int IdTransition, 
+                                        int? IdAssignee = null)      
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@IdTask", IdTask),
+                                                new SqlParameter("@IdTransition", IdTransition),
+                                                new SqlParameter("@IdAssignee", IdAssignee)
+
+                                            };
+
+            string strSqlProcedureLog = "usp_Project_TransitionTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            ExceptionLogger.LogException(new CRMException("--- TransitionTask --- " + strSqlProcedureLog));
+
+            try
+            {
+                DataSet result = DbHelperSQL.RunProcedure("usp_Project_TransitionTask", parameters,"result");
+                if (result != null)
+                {
+                    return (Convert.ToInt32(result.Tables[0].Rows[0]["Result"]) == 0);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM TransitionTask for {0} user TaskId:{1} IdTransition:{2} Error ", IdAppUser, IdTask, IdTransition), ex));
+
+            }
+            return false;
         }
         #endregion
     }

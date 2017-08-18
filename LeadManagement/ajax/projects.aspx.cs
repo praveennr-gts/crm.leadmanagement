@@ -52,7 +52,6 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.UpdateProjectTask:
                 case PageAction.UpdateProjectSubmission:
                 case PageAction.CompleteProjectTask:
-
                     {
                         actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);                  
@@ -82,17 +81,34 @@ namespace LeadManagement.Includes.ajax
                     {
                         ProjectTask project = ProjectTaskController.GetProjectTaskDetail(ActionParameters.GetInt("IdTask"), curLoginUser.IdAppUser);                       
                         List<ProjectSubmission> submissions = ProjectTaskController.GetProjectSubmissions(ActionParameters.GetInt("IdTask"), curLoginUser.IdAppUser);
-                        List<ProjectAction> actions = new List<ProjectAction>();
-
-                        actions.Add(new ProjectAction("complete", "completeWithModal", "I Complete (with modal)", "green", "ok"));
-                        actions.Add(new ProjectAction("complete", "completeProjectTask", "I Complete Project", "red", "ok"));
-                      
-
+                        List<TaskTransition> transitions = ProjectTaskController.GetTaskTransitions(ActionParameters.GetInt("IdTask"), curLoginUser.IdAppUser);
+                        //transitions.Add(new TaskTransition(1, 1, "Start Progress", "StartAEProjectProgress", "{ \"name\" : \"Start Progress\",\"action\" : \"startProgress\", \"id\" : \"btn_action_startprogress\", \"color\" :  \"blue\", \"icon\" : \"icon-play\" }"));
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new {
                             project = project,
                             submissions = submissions,
-                            actions = actions
+                            transitions = transitions
                         }, Status = true });
+                        break;
+                    }
+                #endregion
+                #region TransitionTask
+                case PageAction.TransitionTask:
+                    {
+                        bool stat = false;
+                        if (ActionParameters.Exists("IdTask") &&
+                            ActionParameters.GetInt("IdTask") > 0 &&
+                            ActionParameters.Exists("IdTransition") &&
+                            ActionParameters.GetInt("IdTransition") > 0) {
+
+                            stat = curLoginUser.TransitionTask(ActionParameters.GetInt("IdTask"), ActionParameters.GetInt("IdTransition"));
+                        } 
+
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+                        {
+                            Data = null,
+                            Status = stat
+                        });
+
                         break;
                     }
                 #endregion
@@ -127,8 +143,9 @@ namespace LeadManagement.Includes.ajax
                     returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { aodTaskType = aodTaskType }, Status = true });
                     break;
                 }
+              
                 #endregion
-
+                    
 
             }
             if (!Response.IsClientConnected) return;

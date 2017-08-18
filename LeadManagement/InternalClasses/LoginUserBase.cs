@@ -681,6 +681,10 @@ namespace Gabriels.CRM.LeadManagement
             return types;
         }
 
+        public bool TransitionTask(int IdTask, int IdTransition, int? IdAssistant = null) {
+            return ProjectTaskController.TransitionTask(this.IdAppUser, IdTask, IdTransition, IdAssistant);
+        }
+
         public bool ForwardLead(int IdLead, string Email)
         {
            return LeadController.ForwardLead(IdLead, Email, this.Token);

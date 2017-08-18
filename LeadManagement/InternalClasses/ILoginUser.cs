@@ -52,6 +52,7 @@ namespace Gabriels.CRM.LeadManagement
         string IdNotificationPreference { get; }
 
         string DeleteProjectTask(int IdProjectTask);
+        bool TransitionTask(int IdTask, int IdTransition, int? IdAssistant = null);
 
         string DeleteAODTask(int IdTask);
         List<AODAssistant> GetAvalableAssistants(string StartDate, string EndDate);
@@ -259,6 +260,10 @@ namespace Gabriels.CRM.LeadManagement
         bool DeleteListingNote(int IdNote);
         List<Theme> GetThemes(string Section);
         List<ProjectTask> GetProjectTasks(int IdTaskType, string IdListing = null);
+
+
+
+
     }
 
     

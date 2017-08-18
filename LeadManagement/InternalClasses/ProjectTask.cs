@@ -47,6 +47,8 @@ namespace Gabriels.CRM.LeadManagement
         public string StartDate { get; set; }
         public bool IsAutoCreated { get; set; }
         public int IdSubmission_Final { get; set; }//?
+        //public string Type { get; set; }
+        //public string Category { get; set; }
         #endregion
         #region Constructor
         public ProjectTask(DataRow Record)
@@ -71,8 +73,8 @@ namespace Gabriels.CRM.LeadManagement
             Reporter = (Record.Table.Columns.Contains("Reporter")) ? Convert.ToString(Record["Reporter"]) : "";
             ReporterName = (Record.Table.Columns.Contains("ReporterName")) ? Convert.ToString(Record["ReporterName"]) : "";
             UpdatedBy = (Record.Table.Columns.Contains("UpdatedBy")) ? Convert.ToInt32(Record["UpdatedBy"]) : 0;
-            Assignee = (Record.Table.Columns.Contains("Assignee")) ? Convert.ToInt32(Record["Assignee"]) : 0;
-            AssigneeName = (Record.Table.Columns.Contains("Assignee_FullName")) ? Convert.ToString(Record["Assignee_FullName"]) : "";
+            Assignee = (!Record.Table.Columns.Contains("Assignee") || Record["Assignee"] is DBNull ) ? 0: Convert.ToInt32(Record["Assignee"]);
+            AssigneeName = (!Record.Table.Columns.Contains("Assignee_FullName") || Record["Assignee_FullName"] is DBNull) ? "" : Convert.ToString(Record["Assignee_FullName"]);
             DueDate = (!Record.Table.Columns.Contains("DueDate") || Record["DueDate"] is DBNull) ? "" : Convert.ToDateTime(Record["DueDate"]).ToShortDateString();
             IdSubmission_Final = (!Record.Table.Columns.Contains("IdSubmission_Final") || Record["IdSubmission_Final"] is DBNull) ? 0 :  Convert.ToInt32(Record["IdSubmission_Final"]) ;
             IsAutoCreated = (Record.Table.Columns.Contains("IsAutoCreated")) ? Convert.ToBoolean(Record["IsAutoCreated"]) : false;
@@ -114,25 +116,33 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
     }
 
-    public class ProjectAction {
+    public class TaskTransition {
         #region Fields and Properties
-        
-        public string Name { get; set; }
+        public int IdTransition { get; set; }
+        public int IdNo { get; set; }
         public string Action { get; set; }
-        public string DisplayName { get; set; }
-        public string Icon { get; set; }
-        public string Color { get; set; }
+        public string MetaInformation { get; set; }
+        public string Name { get; set; }       
         
 
         #endregion
         #region Constructor
-        public ProjectAction(string name, string action, string displayname, string color, string icon)
+        //we will probably not use this constructor - just empty one.
+        public TaskTransition(int idtransition, int idno, string name, string action, string metainformation)
         {
+            IdTransition = idtransition;
+            IdNo = idno;
             Name = name;
             Action = action;
-            DisplayName = displayname;
-            Color = color;
-            Icon = icon;
+            MetaInformation = metainformation;
+
+        }
+        public TaskTransition(DataRow Record) {
+            IdTransition = (Record.Table.Columns.Contains("IdTransition")) ? Convert.ToInt32(Record["IdTransition"]) : 0;
+            IdNo = (Record.Table.Columns.Contains("IdNo")) ? Convert.ToInt32(Record["IdNo"]) : 0;
+            Name = (Record.Table.Columns.Contains("Name")) ? Convert.ToString(Record["Name"]) : "";
+            Action = (Record.Table.Columns.Contains("Action")) ? Convert.ToString(Record["Action"]) : "";
+            MetaInformation = (Record.Table.Columns.Contains("MetaInformation")) ? Convert.ToString(Record["MetaInformation"]) : "";           
         }
         #endregion
     }
