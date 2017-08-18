@@ -143,22 +143,21 @@ namespace Gabriels.CRM.LeadManagement
                 using (TransactionScope tran = new TransactionScope())
                 {
                     int idTask = AddProjectTask(IdListing, IdWebsite, Title, Description, Notes, DueDate, StartDate, CreatedBy, Type, IdTaskType, Reporter, Assignee, IdParentTask);
-                    if (idTask > 0 && !String.IsNullOrEmpty(IdAgent))
+                    if (idTask > 0)
                     {
-                        //TODO: return from procedure some sort of status
-                        AddAEDetails(idTask, IdAgent);
+                        if (!String.IsNullOrEmpty(IdAgent)) AddAEDetails(idTask, IdAgent);
                         tran.Complete();
+                        return idTask;
                     }
-                    return idTask;
+                    
 
                 }
             }catch(Exception ex)
             {
-                return -1;
+                ExceptionLogger.LogException(new CRMException("AddAEProjectTask error", ex));
             }
-            
-           
-
+            return -1;
+          
         }
   
         #endregion
