@@ -3917,7 +3917,7 @@ namespace Gabriels.CRM.LeadManagement
                             status = ProjectTaskController.AddProjectSubmission(Parameters.GetInt("IdTask"), Parameters.GetString("Comments"),
                                                                             Parameters.GetString("AttachmentUrl"),
                                                                             Parameters.GetString("AttachmentName"),                                                                            
-                                                                            this.IdAppUser);
+                                                                            this.IdAppUser) > 0;
 
                             message = (!status) ? "Error Adding Project Submission" : "";
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
@@ -3932,16 +3932,31 @@ namespace Gabriels.CRM.LeadManagement
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
                         };
                     #endregion
-                    #region Case CompleteProjectTask
+                    
+                    #region Case CompleteAEProject
 
-                    case PageAction.CompleteProjectTask:
+                    case PageAction.CompleteAEProject:
                         {
-                            status = ProjectTaskController.CompleteProjectTask(Parameters.GetInt("IdTask"), Parameters.GetIntOrNull("IdSubmission"), this.IdAppUser);
-                            message = (!status) ? "Error Completing Project Task" : "";
+                            //{"IdTask":"110","IdTransition":10,"InteractionVia":"","TimeSpent":"60","ProjectValue":"700","IsCharged":"Y","ShowOnListingReport":"Y","comments":"adding comments for complete task test","rating":"4","AttachmentUrl":"https://s3.amazonaws.com/gtsmedia/[98eccc11-feb1-49f0-bae6-3d41aa2a34cb]Koala.jpg","AttachmentName":"Koala.jpg"}
+
+                            status = ProjectTaskController.CompleteAEProject(Parameters.GetInt("IdTask"),
+                                Parameters.GetInt("IdTransition"),
+                                Parameters.GetString("Comments"),
+                                Parameters.GetInt("TimeSpent"),
+                                Parameters.GetInt("ProjectValue"),
+                                Parameters.GetString("InteractionVia"),
+                                Parameters.Exists("IsCharged")&& Parameters.GetString("IsCharged") == "Y" ? 1:0,
+                                Parameters.Exists("ShowOnListingReport") && Parameters.GetString("ShowOnListingReport") == "Y" ? 1 : 0,
+                                Parameters.GetInt("Rating"),
+                                Parameters.GetString("AttachmentUrl"),
+                                Parameters.GetString("AttachmentName"),
+                                this.IdAppUser);
+
+                            message = (!status) ? "Error Completing AE Project Task" : "";
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
                         };
-                    #endregion
-
+                        #endregion
+                        
 
 
                     #region Case PushCustomFormSubmission

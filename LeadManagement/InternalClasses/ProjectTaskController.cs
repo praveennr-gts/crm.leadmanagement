@@ -374,7 +374,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region AddProjectSubmission
-        public static bool AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl, string AttachmentName, int IdAppUser)
+        public static int  AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl, string AttachmentName, int IdAppUser)
         {
 
             SqlParameter[] parameters = new SqlParameter[]
@@ -392,13 +392,13 @@ namespace Gabriels.CRM.LeadManagement
                 ExceptionLogger.LogException(new CRMException("--- AddProjectSubmission --- " + strSqlProcedureLog));
 
                 DataSet ds = DbHelperSQL.RunProcedure("usp_Project_CreateSubmission", parameters, "ds");
-                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
+                return Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]);
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException("Error adding project submission", ex));
             }
-            return false;           
+            return -1;           
         }
 
         #endregion
@@ -430,22 +430,24 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
         #region CompleteProjectTask
-        public static bool CompleteProjectTask(int IdTask, int? IdSubmission, int IdAppUser)
+        public static bool CompleteProjectTask(int IdTask, int? IdSubmission, int TimeSpent, string Notes, int IdAppUser)
         {
 
             SqlParameter[] parameters = new SqlParameter[]
                                        {
                                             new SqlParameter("@IdTask", IdTask),
                                             new SqlParameter("@IdSubmission", IdSubmission),
-                                            new SqlParameter("@UpdatedBy", IdAppUser)
+                                            new SqlParameter("@UpdatedBy", IdAppUser),
+                                            new SqlParameter("@TimeSpent", TimeSpent),
+                                            new SqlParameter("@Notes", Notes)
                                        };
 
             try
             {
-                //string strSqlProcedureLog = "usp_AE_ProjectManager_UpdateSubmission " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                //ExceptionLogger.LogException(new CRMException("--- UpdateProjectSubmission --- " + strSqlProcedureLog));
+                string strSqlProcedureLog = "usp_Project_CompleteTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException("--- CompleteProjectTask --- " + strSqlProcedureLog));
 
-                DataSet ds = DbHelperSQL.RunProcedure("usp_AE_ProjectManager_CompleteTask", parameters, "ds");
+                DataSet ds = DbHelperSQL.RunProcedure("usp_Project_CompleteTask", parameters, "ds");
                 return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
             }
             catch (Exception ex)
@@ -518,6 +520,62 @@ namespace Gabriels.CRM.LeadManagement
 
             }
             return false;
+        }
+        #endregion
+
+        #region CompleteAEProject
+        public static bool CompleteAEProject(int IdTask, 
+            int IdTransition, 
+            string Comments, 
+            int TimeSpent, 
+            int ProjectValue,
+            string InteractionVia,
+            int IsCharged, 
+            int showOnListingReport, 
+            int Rating,
+            string AttachmentUrl,
+            string AttachmentName, 
+            int IdAppUser)
+        {
+
+
+
+
+            try
+            {
+                using (TransactionScope tran = new TransactionScope())
+                {
+
+                    //1. lets see if there is final submission
+                    int? IdSubmission = null;
+                    bool submissionCreated = true;
+                    bool skipSubmission = String.IsNullOrEmpty(Comments) && String.IsNullOrEmpty(AttachmentUrl) && String.IsNullOrEmpty(AttachmentName);
+
+                    if (!skipSubmission)
+                    {
+                        //create submission
+                        IdSubmission = AddProjectSubmission(IdTask, Comments, AttachmentUrl, AttachmentName, IdAppUser);
+                        submissionCreated = (IdSubmission > 0);
+                    }
+                    bool status = false;
+                    if (submissionCreated)
+                        status = CompleteProjectTask(IdTask, IdSubmission, TimeSpent, null, IdAppUser);
+
+                    if (status)
+                        //calling the transtiontask sets the idstatus to 0 - ask Alex...
+                        //if(TransitionTask(IdAppUser, IdTask, IdTransition) ){
+                            tran.Complete();
+                            return true;
+                        //}
+
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Complete AEProject  error", ex));
+            }
+            return false;
+
         }
         #endregion
     }
