@@ -177,6 +177,7 @@ namespace Gabriels.CRM.LeadManagement
     public class AODAssistantAvailabilityEvent
     {
         #region fields and properties
+        public int IdAvailability { get; set; }
         public int IdAppUser { get; set; }
         public string Title { get; set; }
         public string StartDate { get; set; }
@@ -188,6 +189,7 @@ namespace Gabriels.CRM.LeadManagement
         public AODAssistantAvailabilityEvent(DataRow Record)
         {
             IdAppUser = (!Record.Table.Columns.Contains("IdAppUser") || Record["IdAppUser"] is DBNull) ? 0 : Convert.ToInt32(Record["IdAppUser"]);
+            IdAvailability = (!Record.Table.Columns.Contains("IdAvailability") || Record["IdAvailability"] is DBNull) ? 0 : Convert.ToInt32(Record["IdAvailability"]);
             Title = (Record.Table.Columns.Contains("Title")) ? Convert.ToString(Record["Title"]) : "";
             StartDate = Convert.ToString(Record["StartDate"]);
             EndDate = Convert.ToString(Record["EndDate"]);

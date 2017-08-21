@@ -70,7 +70,7 @@ namespace Gabriels.CRM.LeadManagement
             return users;
         }
         #endregion
-        #region GetAODTaskStatus
+        #region GetAODTaskStatus 
         public static List<KeyValuePair<int, string>> GetAODTaskStatus()
             {
                 List<KeyValuePair<int, string>> taskStatus = new List<KeyValuePair<int, string>>();
@@ -96,6 +96,7 @@ namespace Gabriels.CRM.LeadManagement
                 return taskStatus;
             }
         #endregion
+
         #region GetAODTaskType
         public static List<AODTaskType> GetAODTaskType(string AuthenticationToken)
         {
@@ -122,7 +123,7 @@ namespace Gabriels.CRM.LeadManagement
             return taskType;
         }
         #endregion
-        #region GetAODTasks
+        #region GetAODTasks - toberemoved, we are using usp_Project_GetTasks in project manager
         public static List<AODTask> GetAODTasks(string AuthenticationToken, int? IdStatus = null)
         {
             List<AODTask> AODTasks = new List<AODTask>();
@@ -150,32 +151,9 @@ namespace Gabriels.CRM.LeadManagement
             return AODTasks;
         }
         #endregion
-        #region Delete AOD Task 
-        public static string DeleteAODTask(string AuthenticationToken, int idTask)
-        {
-            SqlParameter[] parameters = new SqlParameter[]
-                                       {
-                                            new SqlParameter("@IdTask",  idTask),
-                                            new SqlParameter("@AuthenticationToken", AuthenticationToken)
-                                       };
-            string strSqlProcedureLog = "usp_AOD_DeleteTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
-            
-            try
-            {
-                DataSet ds = DbHelperSQL.RunProcedure("usp_AOD_DeleteTask", parameters, "ds");
-                //return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0 ? "Success" : "Error Deleting AOD Task.");
-                return "Success";
-            }
-            catch (Exception ex)
-            {
-               
-               ExceptionLogger.LogException(new CRMException("Error deleting aod task", ex));               
 
-            }
-            return "Error Deleting AOD Task";
-        }
-        #endregion
+
+     
         #region AODAssistantAvailabilityCalendar
         public  static List<AODAssistantAvailabilityEvent> AODAssistantAvailabilityCalendar(int IdAppUser)
         {
@@ -239,51 +217,14 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
-        #region AddAODTask
-        public static bool AddAODTask(string AuthenticationToken, 
-                                        int IdAppUser, 
-                                        string Name, 
-                                        int Type, 
-                                        string Notes, 
-                                        string Address, 
-                                        string StartDate, 
-                                        string EndDate)
-                                    {
+     
 
-            string strSqlProcedureLog = "";
-            try
-            {
-
-
-                SqlParameter[] parameters = new SqlParameter[]                                               {
-                                                   new SqlParameter("@AuthenticationToken", AuthenticationToken),
-                                                   new SqlParameter("@IdAssignee", IdAppUser),
-                                                   new SqlParameter("@Type", Type),
-                                                   new SqlParameter("@Name", Name),
-                                                   new SqlParameter("@Notes", Notes),
-                                                   new SqlParameter("@Address", Address),
-                                                   new SqlParameter("@StartDate", StartDate),
-                                                   new SqlParameter("@EndDate", EndDate)
-                                               };
-
-                strSqlProcedureLog = "usp_AOD_CreateTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
-                DataSet result = DbHelperSQL.RunProcedure("usp_AOD_CreateTask", parameters, "aodtask");
-                if (result != null && result.Tables.Count > 0 && result.Tables[0].Rows.Count > 0 && Convert.ToInt32(result.Tables[0].Rows[0]["Result"]) > 0 )
-                {
-                  return true;
-                }                
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("AddAssistantAvailability   Error for {0} [{1}]", AuthenticationToken, strSqlProcedureLog), ex));
-
-            }
-            return false;
-
+        #region AddAODDetails
+        public static bool AddAODDetails(int IdTask, string IdListing, string Address)
+        {
+            return true;
         }
-        #endregion
 
+        #endregion
     }
 }

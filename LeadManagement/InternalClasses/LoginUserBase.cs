@@ -675,7 +675,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<AETaskType> GetAETaskType()
         {
-
+            //should we move it to AETaskController?
             List<AETaskType> types = new List<AETaskType>();
             SqlParameter[] parameters = new SqlParameter[] { };
             try
@@ -1423,10 +1423,7 @@ namespace Gabriels.CRM.LeadManagement
                                                    (UserType == UserType.Agent) ? IdUser : null);
         }
 
-        public List<AODTask> GetAODTasks(int? IdStatus = null) {
-            return AODTaskController.GetAODTasks(this.Token, IdStatus);
-        }
-
+      
         public List<AODAssistantAvailabilityEvent> AODAssistantAvailabilityCalendar() {
             return AODTaskController.AODAssistantAvailabilityCalendar(this.IdAppUser);
         }
@@ -1438,11 +1435,11 @@ namespace Gabriels.CRM.LeadManagement
             return AODTaskController.GetAODTaskType(this.Token);
         }
 
-        public List<AppUserInfo> GetProjectUsers()
+        public List<AppUserInfo> GetAEProjectUsers()
         {
-            return ProjectTaskController.GetAppUsers(this.IdAccount, this.IdAccountGroup);
+            return AETaskController.GetAppUsers(this.IdAccount, this.IdAccountGroup);
         }
-        public List<AppUserBase> GetAODTasksUsers() {
+        public List<AppUserBase> GetAODTaskUsers() {
             return AODTaskController.GetAppUsers(this.Token);
         }
 
@@ -1453,10 +1450,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ProjectTaskController.DeleteProjectTask(this.IdAppUser, IdTask);
         }
-        public string DeleteAODTask(int IdTask)
-        {
-            return AODTaskController.DeleteAODTask(this.Token, IdTask);
-        }
+        
 
         public List<Template> GetTemplates(int IdType = 20)
         {
@@ -3877,11 +3871,11 @@ namespace Gabriels.CRM.LeadManagement
                         };
                     #endregion
 
-                    #region Case AddProjectTask
+                    #region Case AddProjectTask                   
                     case PageAction.AddAEProjectTask:
                         {
 
-                            int IdTask = ProjectTaskController.AddAEProjectTask(Parameters.GetString("IdAgent"), 
+                            int IdTask = AETaskController.AddAEProjectTask(Parameters.GetString("IdAgent"), 
                                                                         Parameters.GetString("IdListing"),
                                                                         this.Website.IdWebsite,
                                                                         Parameters.GetString("Title"),                                                                        
@@ -3952,7 +3946,7 @@ namespace Gabriels.CRM.LeadManagement
                         {
                             //{"IdTask":"110","IdTransition":10,"InteractionVia":"","TimeSpent":"60","ProjectValue":"700","IsCharged":"Y","ShowOnListingReport":"Y","comments":"adding comments for complete task test","rating":"4","AttachmentUrl":"https://s3.amazonaws.com/gtsmedia/[98eccc11-feb1-49f0-bae6-3d41aa2a34cb]Koala.jpg","AttachmentName":"Koala.jpg"}
 
-                            status = ProjectTaskController.CompleteAEProject(Parameters.GetInt("IdTask"),
+                            status = AETaskController.CompleteAEProject(Parameters.GetInt("IdTask"),
                                 Parameters.GetInt("IdTransition"),
                                 Parameters.GetString("Comments"),
                                 Parameters.GetInt("TimeSpent"),
@@ -3983,7 +3977,6 @@ namespace Gabriels.CRM.LeadManagement
 
                     #endregion
 
-
                     #region AddAssistantAvailability
                     case PageAction.AddAssistantAvailability:
                         {
@@ -4001,27 +3994,7 @@ namespace Gabriels.CRM.LeadManagement
                         }
 
                     #endregion                    
-                    #region AddAODTask
-                    case PageAction.AddAODTask:
-                        {
-                            status = AODTaskController.AddAODTask(this.Token, Parameters.GetInt("IdAppUser"),
-                                                           Parameters.GetString("Name"),
-                                                           Parameters.GetInt("Type"),
-                                                           Parameters.GetString("Notes"),
-                                                           Parameters.GetString("Address"),
-                                                           Parameters.GetString("Start"),
-                                                           Parameters.GetString("End")
-                                                           
-                                                           );
-
-                            return new ProcessActionResult
-                            {
-                                Status = status,
-                                Message = (status) ? "Request Assistance on Demand success" : "Error requesting Assistance On Demand"
-                            };
-                        }
-
-                        #endregion
+                    
 
 
                 }

@@ -17,10 +17,8 @@ namespace Gabriels.CRM.LeadManagement
         string FirstName { get; }
         string LastName { get; }
         string DisplayTeams { get; }
-        string AgentDecodeSpokenLanguages { get; }
-
-        
-        List<AODTask> GetAODTasks(int? IdStatus = null);
+        string AgentDecodeSpokenLanguages { get; }        
+       
         List<FormConfig> GetFormConfigurations();
 
         List<Team> Teams { get; }
@@ -54,7 +52,7 @@ namespace Gabriels.CRM.LeadManagement
         string DeleteProjectTask(int IdProjectTask);
         bool TransitionTask(int IdTask, int IdTransition, int? IdAssistant = null);
 
-        string DeleteAODTask(int IdTask);
+        
         List<AODAssistant> GetAvalableAssistants(string StartDate, string EndDate);
         List<AODTaskType> GetAODTaskType();
         Website Website { get; }
@@ -217,9 +215,10 @@ namespace Gabriels.CRM.LeadManagement
         List<RecommendedListing> GetRecommendedListings(string RecommendedLeadToken);
 
         List<AppUserInfo> GetAppUsers();
-        List<AppUserInfo> GetProjectUsers();
 
-        List<AppUserBase> GetAODTasksUsers();
+        List<AppUserInfo> GetAEProjectUsers();
+
+        List<AppUserBase> GetAODTaskUsers();
 
         List<AODAssistantAvailabilityEvent> AODAssistantAvailabilityCalendar();
 

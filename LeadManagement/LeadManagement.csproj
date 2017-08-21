@@ -297,6 +297,7 @@
     <Compile Include="Billing\InternalClasses\BillingController.cs" />
     <Compile Include="InternalClasses\AEProject.cs" />
     <Compile Include="InternalClasses\AETask.cs" />
+    <Compile Include="InternalClasses\AETaskController.cs" />
     <Compile Include="InternalClasses\AODAssistant.cs" />
     <Compile Include="InternalClasses\AODTask.cs" />
     <Compile Include="InternalClasses\AODTaskController.cs" />

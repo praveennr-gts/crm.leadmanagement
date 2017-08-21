@@ -26,26 +26,18 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+
                 #region GetAppUsers
-                case PageAction.ViewAllUsers:
+                case PageAction.GetAODTaskUsers:
                     {
-                        List<AppUserBase> users = curLoginUser.GetAODTasksUsers();
+                        List<AppUserBase> users = curLoginUser.GetAODTaskUsers();
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { users = users }, Status = true });
                         break;
                     }
 
-                #endregion
-                #region ViewAll
-                case PageAction.ViewAll:
-                    {
-                        List<AODTask> tasks = curLoginUser.GetAODTasks(ActionParameters.GetIntOrNull("IdStatus"));
-                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { aodTasks = tasks }, Status = true });
-                        break;
-                    }
+                #endregion                
 
-                #endregion
-                #region AddAODTask, AddAssistantAvailability
-                case PageAction.AddAODTask:
+                #region AddAssistantAvailability               
                 case PageAction.AddAssistantAvailability:
 
                     {
@@ -55,21 +47,7 @@ namespace LeadManagement.Includes.ajax
                     }
 
                 #endregion
-                #region DeleteAODTask
-                case PageAction.DeleteAODTask:
-                    {
-                        string message = curLoginUser.DeleteAODTask(ActionParameters.GetInt("IdTask"));
-                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = (message == "Success"), Message = message });
-                        break;
-                    }
-                #endregion
-                #region  Detail
-                case PageAction.Detail:
-                    {
-
-                        break;
-                    }
-                #endregion
+            
                 #region GetAODTaskStatus
                 case PageAction.GetAODTaskStatus:
                     {
@@ -77,15 +55,7 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { aodTaskStatus = aodTaskStatus }, Status = true });
                         break;
                     }
-                #endregion
-                #region GetAODTaskType:
-                case PageAction.GetAODTaskType:
-                    {
-                        List<AODTaskType> aodTaskType = curLoginUser.GetAODTaskType();
-                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { aodTaskType = aodTaskType }, Status = true });
-                        break;
-                    }
-                #endregion
+                #endregion            
 
                 #region GetAODCalendar
                 case PageAction.GetAODCalendar:

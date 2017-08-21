@@ -68,9 +68,9 @@ namespace LeadManagement.Includes.ajax
                     }
                 #endregion
                 #region GetAppUsers
-                case PageAction.ViewAllUsers:
+                case PageAction.GetAEProjectUsers:
                     {
-                        List<AppUserInfo> users = curLoginUser.GetProjectUsers(); 
+                        List<AppUserInfo> users = curLoginUser.GetAEProjectUsers(); 
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { users = users }, Status = true });
                         break;
                     }
