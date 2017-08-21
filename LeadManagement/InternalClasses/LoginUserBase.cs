@@ -636,6 +636,21 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         //TODO: AE_Project_Notes ..REMOVE IT 
+
+        public ProjectTask GetProjectTaskDetail(int IdTask) {
+            return ProjectTaskController.GetProjectTaskDetail(IdTask, this.IdAppUser);
+        }
+
+        public List<ProjectSubmission> GetProjectSubmissions(int IdTask) {
+            return ProjectTaskController.GetProjectSubmissions(IdTask, this.IdAppUser);
+        }
+
+        public List<TaskTransition> GetTaskTransitions(int IdTask) {
+            return ProjectTaskController.GetTaskTransitions (IdTask, this.IdAppUser);
+        }
+        public List<KeyValuePair<int, string>> GetProjectStatus() {
+            return ProjectTaskController.GetProjectStatus(this.IdAppUser);
+        }
         public List<AEProject> GetAEProjectConfig() {
 
             List<AEProject> config = new List<AEProject>();

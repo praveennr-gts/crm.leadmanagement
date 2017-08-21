@@ -79,10 +79,10 @@ namespace LeadManagement.Includes.ajax
                 #region  Detail
                 case PageAction.Detail:
                     {
-                        ProjectTask project = ProjectTaskController.GetProjectTaskDetail(ActionParameters.GetInt("IdTask"), curLoginUser.IdAppUser);                       
-                        List<ProjectSubmission> submissions = ProjectTaskController.GetProjectSubmissions(ActionParameters.GetInt("IdTask"), curLoginUser.IdAppUser);
-                        List<TaskTransition> transitions = ProjectTaskController.GetTaskTransitions(ActionParameters.GetInt("IdTask"), curLoginUser.IdAppUser);
-                        //transitions.Add(new TaskTransition(1, 1, "Start Progress", "StartAEProjectProgress", "{ \"name\" : \"Start Progress\",\"action\" : \"startProgress\", \"id\" : \"btn_action_startprogress\", \"color\" :  \"blue\", \"icon\" : \"icon-play\" }"));
+                        ProjectTask project = curLoginUser.GetProjectTaskDetail(ActionParameters.GetInt("IdTask"));                       
+                        List<ProjectSubmission> submissions = curLoginUser.GetProjectSubmissions(ActionParameters.GetInt("IdTask"));
+                        List<TaskTransition> transitions = curLoginUser.GetTaskTransitions(ActionParameters.GetInt("IdTask"));
+
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new {
                             project = project,
                             submissions = submissions,
@@ -115,7 +115,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetProjectStatus
                 case PageAction.GetProjectStatus:
                     {
-                        List<KeyValuePair<int, string>> projectStatus = ProjectTaskController.GetProjectStatus(curLoginUser.IdAppUser); 
+                        List<KeyValuePair<int, string>> projectStatus = curLoginUser.GetProjectStatus(); 
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { projectStatus = projectStatus }, Status = true });
                         break;
                     }

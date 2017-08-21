@@ -61,7 +61,12 @@ namespace Gabriels.CRM.LeadManagement
         string HeaderLogo { get; }
         //FormConfig GetFormConfiguration(int IdFormType);
         Dictionary<string, object> GetContactContext(string idContact);
-       
+
+
+        ProjectTask GetProjectTaskDetail(int IdTask);
+        List<ProjectSubmission> GetProjectSubmissions(int IdTask);
+        List<TaskTransition> GetTaskTransitions(int IdTask);
+        List<KeyValuePair<int, string>>GetProjectStatus();
         string PropertyWebsiteURL { get; }
 
         bool Exists();
