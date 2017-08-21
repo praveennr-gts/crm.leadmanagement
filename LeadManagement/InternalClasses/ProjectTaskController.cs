@@ -99,22 +99,93 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #endregion
-        #region AddAEProjectTask
-       
-        public static bool AddAEDetails(int IdTask, string IdAgent)
+        #region LogTaskReview
+        public static bool LogTaskReview(int IdTask,  int Rating, int IdAppUser)
+        {
+
+            SqlParameter[] parameters = new SqlParameter[]
+                                       {
+                                            new SqlParameter("@IdTask", IdTask),                                            
+                                            new SqlParameter("@Rating", Rating),
+                                            new SqlParameter("@ReviewBy", IdAppUser)
+                                       };
+
+            try
+            {
+                string strSqlProcedureLog = "usp_Project_LogTaskReview " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException("--- LogTaskReview --- " + strSqlProcedureLog));
+
+                DataSet ds = DbHelperSQL.RunProcedure("usp_Project_LogTaskReview", parameters, "ds");
+                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("LogTaskReview error", ex));
+            }
+            return false;
+        }
+        #endregion
+        #region LogTaskWork
+        public static bool LogTaskWork(int IdTask, int TimeSpent, int IdAppUser, string Description)
         {
 
             SqlParameter[] parameters = new SqlParameter[]
                                        {
                                             new SqlParameter("@IdTask", IdTask),
-                                            new SqlParameter("@IdAgent", IdAgent)
+                                            new SqlParameter("@Description", Description),
+                                            new SqlParameter("@TimeSpent", TimeSpent),
+                                            new SqlParameter("@LoggedBy", IdAppUser)
                                        };
 
             try
             {
+
+                string strSqlProcedureLog = "usp_Project_LogTaskWork " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException("--- LogTaskWork --- " + strSqlProcedureLog));
+
+                DataSet ds = DbHelperSQL.RunProcedure("usp_Project_LogTaskWork", parameters, "ds");
+                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("LogTaskWork error", ex));
+            }
+            return false;
+        }
+        #endregion
+        #region AddAODDetails
+        public static bool AddAODDetails(int IdTask, string IdListing, string Address)
+        {
+            return true;
+        }
+
+        #endregion
+        #region AddAEDetails
+        public static bool AddAEDetails(int IdTask, 
+            string IdAgent, int? IsCharged = null, 
+            int? ShowOnReport = null, 
+            string InteractionVia = null, 
+            int? ProjectValue = null)
+        {
+
+            SqlParameter[] parameters = new SqlParameter[]
+                                       {
+                                            new SqlParameter("@IdTask", IdTask),
+                                            new SqlParameter("@IdAgent", IdAgent),
+                                            new SqlParameter("@IsCharged", IsCharged),
+                                            new SqlParameter("@ShowOnReport", ShowOnReport),
+                                            new SqlParameter("@InteractionVia", InteractionVia),
+                                            new SqlParameter("@ProjectValue", ProjectValue)
+                                       };
+
+            try
+            {
+                string strSqlProcedureLog = "usp_Project_Task_AddAEDetails " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException("--- AddAEDetails --- " + strSqlProcedureLog));
+
+
                 DataSet ds = DbHelperSQL.RunProcedure("usp_Project_Task_AddAEDetails", parameters, "ds");
-                return true;
-                //return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
+                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
             }
             catch (Exception ex)
             {
@@ -122,6 +193,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
+        #endregion
+        #region AddAEProjectTask
         public static int AddAEProjectTask(string IdAgent,
                                             string IdListing,
                                             int IdWebsite,
@@ -142,12 +215,18 @@ namespace Gabriels.CRM.LeadManagement
             {
                 using (TransactionScope tran = new TransactionScope())
                 {
+                    bool status = true;
                     int idTask = AddProjectTask(IdListing, IdWebsite, Title, Description, Notes, DueDate, StartDate, CreatedBy, Type, IdTaskType, Reporter, Assignee, IdParentTask);
                     if (idTask > 0)
                     {
-                        if (!String.IsNullOrEmpty(IdAgent)) AddAEDetails(idTask, IdAgent);
-                        tran.Complete();
-                        return idTask;
+                        if (!String.IsNullOrEmpty(IdAgent))
+                           status = AddAEDetails(idTask, IdAgent);
+
+                        if (status)
+                        {
+                            tran.Complete();
+                            return idTask;
+                        }                        
                     }
                     
 
@@ -156,8 +235,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 ExceptionLogger.LogException(new CRMException("AddAEProjectTask error", ex));
             }
-            return -1;
-          
+            return -1;          
         }
   
         #endregion
@@ -545,28 +623,35 @@ namespace Gabriels.CRM.LeadManagement
             {
                 using (TransactionScope tran = new TransactionScope())
                 {
-
-                    //1. lets see if there is final submission
+                    
                     int? IdSubmission = null;
-                    bool submissionCreated = true;
-                    bool skipSubmission = String.IsNullOrEmpty(Comments) && String.IsNullOrEmpty(AttachmentUrl) && String.IsNullOrEmpty(AttachmentName);
+                    bool doContinue = true;
 
-                    if (!skipSubmission)
+                    bool skipFinalSubmission = String.IsNullOrEmpty(Comments) && String.IsNullOrEmpty(AttachmentUrl) && String.IsNullOrEmpty(AttachmentName);
+
+                    if (!skipFinalSubmission)
                     {
                         //create submission
                         IdSubmission = AddProjectSubmission(IdTask, Comments, AttachmentUrl, AttachmentName, IdAppUser);
-                        submissionCreated = (IdSubmission > 0);
+                        doContinue = (IdSubmission > 0);
                     }
-                    bool status = false;
-                    if (submissionCreated)
-                        status = CompleteProjectTask(IdTask, IdSubmission, TimeSpent, null, IdAppUser);
-
-                    if (status)
-                        //calling the transtiontask sets the idstatus to 0 - ask Alex...
+                    //log the reviews
+                    
+                    doContinue = doContinue && 
+                        LogTaskReview(IdTask, Rating, IdAppUser) &&
+                        LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments) &&
+                        AddAEDetails(IdTask, null, IsCharged, showOnListingReport, InteractionVia, ProjectValue) &&
+                        CompleteProjectTask(IdTask, IdSubmission, TimeSpent, null, IdAppUser); 
+                    
+                    if (doContinue)
+                    {
+                        //Praveen should discuss with Alex whether to call TransitionTask or not (as calling it would set the Task to Closed state ..)
                         //if(TransitionTask(IdAppUser, IdTask, IdTransition) ){
                             tran.Complete();
                             return true;
                         //}
+
+                    }
 
                 }
             }

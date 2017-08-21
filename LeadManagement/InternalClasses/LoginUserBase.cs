@@ -3668,8 +3668,6 @@ namespace Gabriels.CRM.LeadManagement
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : convertResult.Value, Data = new { idLead = convertResult.Key } };
                        
                     #endregion
-
-
                    
 
                         #region AddEventTemplateAssociation
