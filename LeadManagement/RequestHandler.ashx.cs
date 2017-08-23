@@ -201,16 +201,15 @@ namespace LeadManagement
                         theme = "mandy"; // Warburg
                         break;
                     case 562:
-                        theme = "frost"; // CORE NYC
+                        theme = "frost"; // CORE NYC'
+                        break;
+                    case 567:
+                        theme = "town"; // TOWN
                         break;
                     default:
                         theme = "blue";
                         break;
                 }
-
-           
-
-
 
             System.Web.Caching.Cache cacheObject = System.Web.HttpContext.Current.Cache;
             string version = LeadManagementHelper.GetRefreshVersion(cacheObject);
