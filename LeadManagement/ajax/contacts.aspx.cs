@@ -20,6 +20,7 @@ namespace LeadManagement.Includes.ajax{
 		            var contactsResult = curLoginUser.GetContacts(
 											  IdAgent: ActionParameters.GetString("agentId")
 											, IdContactGroup: ActionParameters.GetIntOrNull("contactGroupId")
+											, Tag: ActionParameters.GetString("tag")
 											, RecordsFrom: ActionParameters.GetInt("from")
 											, RecordsTo: ActionParameters.GetIntOrNull("to")
 											, OrderBy: ActionParameters.GetString("orderBy")

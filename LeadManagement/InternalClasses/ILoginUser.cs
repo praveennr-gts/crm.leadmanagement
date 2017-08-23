@@ -87,7 +87,7 @@ namespace Gabriels.CRM.LeadManagement
         List<MyPortfolioUser> GetPortfolioUsers();
 
         List<Lead> GetLeads(int Mode = 1, string IdLeads = null, string IdAgent = null);
-		FilteredTableSearchResult GetContacts(string IdContacts = null, string IdAgent = null, int? IdContactGroup = null, int RecordsFrom = 0, int? RecordsTo = null, string SearchTerm = null, string OrderBy = "name", bool OrderAscending = true);
+		FilteredTableSearchResult GetContacts(string IdContacts = null, string IdAgent = null, int? IdContactGroup = null, string Tag = null, int RecordsFrom = 0, int? RecordsTo = null, string SearchTerm = null, string OrderBy = "name", bool OrderAscending = true);
 
         List<ServiceProvider> GetServiceProviders(int? IdServiceProviderCategory = null);
 

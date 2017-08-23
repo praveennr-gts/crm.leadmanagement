@@ -88,9 +88,9 @@ namespace Gabriels.CRM.LeadManagement
             
         }
 
-        public override FilteredTableSearchResult GetContacts(string IdContacts = null, string IdAgent = null, int? IdContactGroup = null, int RecordsFrom = 0, int? RecordsTo = null, string SearchTerm = null, string OrderBy = "name", bool OrderAscending = true)
+        public override FilteredTableSearchResult GetContacts(string IdContacts = null, string IdAgent = null, int? IdContactGroup = null, string Tag = null, int RecordsFrom = 0, int? RecordsTo = null, string SearchTerm = null, string OrderBy = "name", bool OrderAscending = true)
         {
-            return ContactController.GetContacts(Configuration.GetBool("enableAgentContactGroup"), IdAgent, IdAccount, IdAccountGroup, IdContacts, IdContactGroup, RecordsFrom, RecordsTo, SearchTerm, OrderBy, OrderAscending);
+            return ContactController.GetContacts(Configuration.GetBool("enableAgentContactGroup"), IdAgent, IdAccount, IdAccountGroup, IdContacts, IdContactGroup, Tag, RecordsFrom, RecordsTo, SearchTerm, OrderBy, OrderAscending);
         }
 
         public override List<MyPortfolioUser> GetPortfolioUsers()

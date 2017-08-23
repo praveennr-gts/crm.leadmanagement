@@ -82,7 +82,7 @@ namespace LeadManagement.InternalClasses
 		#region GetContacts
 
 		public static FilteredTableSearchResult GetContacts(bool EnableAgentContactGroup, string IdAgent, int IdAccount,
-			int IdAccountGroup, string IdContacts = null, int? IdContactGroup = null, int RecordsFrom = 0, int? RecordsTo = null,
+			int IdAccountGroup, string IdContacts = null, int? IdContactGroup = null, string Tag = null, int RecordsFrom = 0, int? RecordsTo = null,
 			string SearchTerm = null, string OrderBy = "name", bool OrderAscending = true)
 		{
 			// init return values
@@ -98,6 +98,7 @@ namespace LeadManagement.InternalClasses
 				new SqlParameter("@IdAccount", IdAccount),
 				new SqlParameter("@IdContacts", IdContacts),
 				new SqlParameter("@IdContactGroup", IdContactGroup.HasValue ? (object) IdContactGroup.Value : null),
+				new SqlParameter("@Tag", string.IsNullOrEmpty(Tag) ? null : Tag),
 				new SqlParameter("@RecordsFrom", RecordsFrom + 1),
 				new SqlParameter("@RecordsTo", RecordsTo.HasValue ? (object) RecordsTo.Value : null),
 				new SqlParameter("@SearchTerm", string.IsNullOrEmpty(SearchTerm) ? null : SearchTerm),
@@ -115,7 +116,7 @@ namespace LeadManagement.InternalClasses
 					// read contacts
 					contacts.AddRange(userContacts.Tables[0].AsEnumerable().Select(Record => new BaseContact(Record)));
 					// read total results
-					totalResults = (int) userContacts.Tables[0].Rows[0]["TotalResults"];
+					totalResults = (int)userContacts.Tables[0].Rows[0]["TotalResults"];
 				}
 			}
 			catch (Exception ex)
@@ -128,7 +129,7 @@ namespace LeadManagement.InternalClasses
 			}
 
 			// return result set
-			return new FilteredTableSearchResult {Data = contacts, TotalResults = totalResults};
+			return new FilteredTableSearchResult { Data = contacts, TotalResults = totalResults };
 		}
 
 		#endregion
@@ -509,7 +510,7 @@ namespace LeadManagement.InternalClasses
 		{
 			if (!string.IsNullOrEmpty(Tag))
 			{
-				var tags = Tag.Split(new[] {','}, StringSplitOptions.RemoveEmptyEntries).Select(T => T.Trim()).ToArray();
+				var tags = Tag.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(T => T.Trim()).ToArray();
 				Tag = string.Join(",", tags);
 			}
 
