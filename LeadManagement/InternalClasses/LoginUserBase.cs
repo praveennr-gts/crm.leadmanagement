@@ -1430,8 +1430,9 @@ namespace Gabriels.CRM.LeadManagement
             return ProjectTaskController.AODAssistantAvailabilityCalendar(this.IdAppUser);
         }
         
-        public List<AODAssistant> GetAvalableAssistants(string StartDate, string EndDate) {
-            return ProjectTaskController.GetAvalableAssistants(this.IdAppUser, StartDate, EndDate);
+        public List<AODAssistant> GetAvalableAssistants(List<AODTaskRequest> taskRequests) {
+           
+            return ProjectTaskController.GetAvalableAssistants(taskRequests,this.IdAppUser);
         }
         public List<AODTaskType> GetAODTaskType() {
             return ProjectTaskController.GetAODTaskType(this.Token);

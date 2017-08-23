@@ -166,11 +166,11 @@ namespace LeadManagement.Includes.ajax
                 #region GetAvailableAssistant
                 case PageAction.GetAvailableAssistants:
                     {
-                        string start = ActionParameters.GetString("starttime");
-                        string end = ActionParameters.GetString("endtime");
-                        //we can validate start and end and return error if not parsing into valid datetime
-
-                        List<AODAssistant> assistants = curLoginUser.GetAvalableAssistants(start, end);
+                        //string start = ActionParameters.GetString("starttime");
+                        //string end = ActionParameters.GetString("endtime");
+                        
+                        List<AODTaskRequest> taskRequests = (List<AODTaskRequest>)LeadManagementHelper.Deserialize(ActionParameters.GetString("aodRequests"), typeof(List<AODTaskRequest>));
+                        List<AODAssistant> assistants = curLoginUser.GetAvalableAssistants(taskRequests);
 
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { availableAssistants = assistants }, Status = true });
                         break;

@@ -24,6 +24,26 @@ namespace Gabriels.CRM.LeadManagement
             Type = (Record.Table.Columns.Contains("Type")) ? Convert.ToString(Record["Type"]) : "";           
         }
         #endregion
-    }  
+    }
+
+    /// <summary>
+    /// used for getting assistants availability - as structured parameter
+    /// </summary>
+    public class AODTaskRequest
+    {
+        //[IdTaskType] INT NOT NULL,
+        //[StartDate] DATETIME NULL,
+        //[EndDate] DATETIME NOT NULL
+
+        public int IdTaskType { get; set; }
+        public DateTime StartDate { get; set; }
+        public DateTime EndDate { get; set; }
+       
+
+        public AODTaskRequest()
+        {
+        }
+       
+    }
 
 }

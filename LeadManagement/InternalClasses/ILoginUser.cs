@@ -50,8 +50,9 @@ namespace Gabriels.CRM.LeadManagement
         string DeleteProjectTask(int IdProjectTask);
         bool TransitionTask(int IdTask, int IdTransition, int? IdAssistant = null);
 
-        
-        List<AODAssistant> GetAvalableAssistants(string StartDate, string EndDate);
+
+        //List<AODAssistant> GetAvalableAssistants(string StartDate, string EndDate);
+        List<AODAssistant> GetAvalableAssistants(List<AODTaskRequest> AODTaskRequests);
         List<AODTaskType> GetAODTaskType();
         Website Website { get; }
         string HeaderLogo { get; }

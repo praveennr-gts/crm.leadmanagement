@@ -214,7 +214,7 @@ namespace Gabriels.CRM.LeadManagement
             string jsonMultimedia = Parameters.GetString("multimedia");
             string commentsLong = Parameters.GetString("CommentsLong");
             List<TypeMultimedia> listingMultimedia = (List<TypeMultimedia>)LeadManagementHelper.Deserialize(jsonMultimedia, typeof(List<TypeMultimedia>));
-            DataTable lm = ConvertToDataTable<TypeMultimedia>(listingMultimedia);
+            DataTable lm = LeadManagementHelper.ConvertToDataTable<TypeMultimedia>(listingMultimedia);
 
             IdListing = IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];            
             string idAccountListing = IdListing.Split(new string[] { "-" }, StringSplitOptions.None)[0];
@@ -1528,24 +1528,7 @@ namespace Gabriels.CRM.LeadManagement
             return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";
         }
 
-        private static DataTable ConvertToDataTable<T>(IList<T> Data)
-        {
-            PropertyDescriptorCollection properties =
-                TypeDescriptor.GetProperties(typeof(T));
-            DataTable table = new DataTable();
-            foreach (PropertyDescriptor prop in properties)
-                table.Columns.Add(prop.Name, Nullable.GetUnderlyingType(prop.PropertyType) ?? prop.PropertyType);
-            foreach (T item in Data)
-            {
-                DataRow row = table.NewRow();
-                foreach (PropertyDescriptor prop in properties)
-                    row[prop.Name] = prop.GetValue(item) ?? DBNull.Value;
-                table.Rows.Add(row);
-            }
-            return table;
-
-        }
-
+        
 
         private static string SerilizeXmlNode(string Xml)
         {

@@ -733,22 +733,21 @@ namespace Gabriels.CRM.LeadManagement
         //methods related to AOD Tasks 
 
         #region GetAvalableAssistants
-        public static List<AODAssistant> GetAvalableAssistants(int IdAppUser, string StartDate, string EndDate)
+        public static List<AODAssistant> GetAvalableAssistants(List<AODTaskRequest> taskRequests, int IdAppUser)
         {
+            DataTable tr = LeadManagementHelper.ConvertToDataTable<AODTaskRequest>(taskRequests);
             List<AODAssistant> availableAssistants = new List<AODAssistant>();
-            SqlParameter[] parameters = new SqlParameter[]
+            List<SqlParameter> parameters = new List<SqlParameter>
                                             {
-                                                new SqlParameter("@IdAppUser", IdAppUser),
-                                                new SqlParameter("@StartDate", StartDate),
-                                                new SqlParameter("@EndDate", EndDate)
+                                                new SqlParameter("@IdAppUser", IdAppUser)                                                
                                             };
 
-            string strSqlProcedureLog = "usp_AOD_GetAvailableAssistant " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+            SqlParameter tableLM = new SqlParameter("@AODRequests", tr){ SqlDbType = SqlDbType.Structured };
+            parameters.Add(tableLM);
 
             try
             {
-                DataSet dsassistants = DbHelperSQL.RunProcedure("usp_AOD_GetAvailableAssistant", parameters, "assistants");
+                DataSet dsassistants = DbHelperSQL.RunProcedure("usp_AOD_GetAvailableAssistant", parameters.ToArray(), "assistants");
                 if (dsassistants != null)
                 {
                     availableAssistants.AddRange(from DataRow record in dsassistants.Tables[0].Rows select new AODAssistant(record));
