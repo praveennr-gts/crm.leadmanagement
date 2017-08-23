@@ -59,6 +59,7 @@ namespace Gabriels.CRM.LeadManagement
         public string Type { get; set; }
         public string Category { get; set; }
         public string ProjectTaskType { get; set; }
+        
         #endregion
         #region Constructor
         public ProjectTask() {

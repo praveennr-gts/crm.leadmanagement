@@ -183,7 +183,7 @@ namespace Gabriels.CRM.LeadManagement
         public string StartDate { get; set; }
         public string EndDate { get; set; }
         public string Name { get; set; }
-        public int AvailabilityType{get ;set;}
+        public int IdAvailabilityType{get ;set;}
         #endregion
         #region Constructors
         public AODAssistantAvailability() { }
@@ -196,7 +196,7 @@ namespace Gabriels.CRM.LeadManagement
             StartDate = Convert.ToString(Record["StartDate"]);
             EndDate = Convert.ToString(Record["EndDate"]);
             Name = (!Record.Table.Columns.Contains("Name") || Record["Name"] is DBNull) ? "" : Convert.ToString(Record["Name"]);
-            AvailabilityType = (!Record.Table.Columns.Contains("AvailabilityType") || Record["AvailabilityType"] is DBNull) ? 1 : Convert.ToInt32(Record["AvailabilityType"]);
+            IdAvailabilityType = (!Record.Table.Columns.Contains("AvailabilityType") || Record["AvailabilityType"] is DBNull) ? 1 : Convert.ToInt32(Record["AvailabilityType"]);
         }
         #endregion
     }

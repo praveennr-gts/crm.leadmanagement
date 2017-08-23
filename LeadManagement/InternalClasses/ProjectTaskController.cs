@@ -102,7 +102,59 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
         #endregion
 
-        
+        #region AddProjectTaskS (multiple tasks added)
+        public static List<int> AddProjectTasks(List<ProjectTask> Tasks, int IdAppUser, int IdWebsite) {
+           try
+            {
+                using (TransactionScope tran = new TransactionScope())
+                {
+                    bool status = true;
+                    List<int> newTasks = new List<int>();
+
+                    foreach (ProjectTask tsk in Tasks)
+                    {
+
+                        int id = AddProjectTask(
+                        tsk.IdListing,
+                        tsk.Address,
+                        IdWebsite,
+                        tsk.Title,
+                        tsk.Description,
+                        tsk.Notes,
+                        tsk.DueDate,
+                        tsk.StartDate,
+                        IdAppUser,
+                        tsk.IdType,
+                        tsk.IdTaskType,
+                        tsk.Reporter,
+                        tsk.Assignee);
+
+                        if (id <= 0)
+                        {
+                            status = false;                            
+                        }
+                        else
+                        {
+                            newTasks.Add(id);
+                        }
+                    }
+                    if (status)
+                    {
+                        //if error while creating any task - transaction fails
+                        tran.Complete();
+                        return newTasks;
+                    }  
+
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("AddProjectTasks error", ex));
+            }
+            return null;
+
+        }
+        #endregion
         #region AddProjectTask
         public static int AddProjectTask(string IdListing, 
                                             string Address,
@@ -832,23 +884,36 @@ namespace Gabriels.CRM.LeadManagement
                 List<SqlParameter> parameters = new List<SqlParameter>()
                                                {
                                                    new SqlParameter("@AuthenticationToken", AuthenticationToken),
-                                                   //new SqlParameter("@RepeatType", RepeatType),
-                                                   new SqlParameter("@RepeatType", 0),
-                                                   new SqlParameter("@IsRepeating", IsRepeat),
                                                    new SqlParameter("@StartDateTime", StartDateTime),
-                                                   new SqlParameter("@EndDateTime", EndDateTime),
-                                                   new SqlParameter("@AvailabilityType", EndDateTime)
+                                                   new SqlParameter("@EndDateTime", EndDateTime)                                                   
                                                };
 
 
+                SqlParameter p = new SqlParameter();
+                p.SqlDbType = SqlDbType.Bit;
+                p.Value = RepeatType;
+                p.ParameterName = "@RepeatType";
+                parameters.Add(p);
 
+                p = new SqlParameter();
+                p.SqlDbType = SqlDbType.Bit;
+                p.Value = IsRepeat;
+                p.ParameterName = "@IsRepeating";
+                parameters.Add(p);
+
+                p = new SqlParameter();
+                p.SqlDbType = SqlDbType.Bit;
+                p.Value = AvailabilityType;
+                p.ParameterName = "@AvailabilityType";
+                parameters.Add(p);
+                               
                 strSqlProcedureLog = "usp_AOD_AddAssistantAvailability " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
                 ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+
                 DataSet result = DbHelperSQL.RunProcedure("usp_AOD_AddAssistantAvailability", parameters.ToArray(), "aodavailability");
-                //if (result != null && result.Tables.Count > 0 && result.Tables[0].Rows.Count > 0 && Convert.ToInt32(result.Tables[0].Rows[0]["IdFloorDutyLog"]) > 0 )
-                //{
+                
                 return true;
-                //}                
+                        
 
             }
             catch (Exception ex)

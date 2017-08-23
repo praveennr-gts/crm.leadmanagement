@@ -263,7 +263,7 @@ namespace Gabriels.CRM.LeadManagement
         List<Theme> GetThemes(string Section);
         List<ProjectTask> GetProjectTasks(int IdTaskType, string IdListing = null);
 
-
+        List<int> AddProjectTasks(List<ProjectTask> Tasks);
 
 
     }

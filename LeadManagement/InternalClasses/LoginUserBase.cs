@@ -635,6 +635,10 @@ namespace Gabriels.CRM.LeadManagement
 
         //TODO: AE_Project_Notes ..REMOVE IT 
 
+        public List<int> AddProjectTasks(List<ProjectTask> tasks) {
+            return ProjectTaskController.AddProjectTasks(tasks, this.IdAppUser, this.Website.IdWebsite);
+        }
+
         public ProjectTask GetProjectTaskDetail(int IdTask) {
             return ProjectTaskController.GetProjectTaskDetail(IdTask, this.IdAppUser);
         }
@@ -3986,7 +3990,7 @@ namespace Gabriels.CRM.LeadManagement
                                                            Parameters.GetInt("RepeatType"),
                                                            Parameters.GetString("StartDate"),
                                                            Parameters.GetString("EndDate"),
-                                                           Parameters.Exists("AvailabilityType") ? Parameters.GetInt("AvailabilityType"):0);
+                                                           Parameters.Exists("IdAvailabilityType") ? Parameters.GetInt("IdAvailabilityType") :0);
                            
                             return new ProcessActionResult
                             {

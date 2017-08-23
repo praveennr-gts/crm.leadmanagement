@@ -148,43 +148,19 @@ namespace LeadManagement.Includes.ajax
                 #endregion
                 #region AddProjectTasks
                 case PageAction.AddProjectTasks:
-                    { 
-                    //todo - move it to projecttaskcontroller and change the call to transactional
-                    List<ProjectTask> tasks = (List<ProjectTask>)ActionParameters.GetJSONParsed("tasks", typeof(List<ProjectTask>));
-
-                    bool allstatus = true;
-                    List<int> newTasks = new List<int>();
-                    foreach (ProjectTask tsk in tasks)
                     {
-                            
-                            int id = ProjectTaskController.AddProjectTask(
-                            tsk.IdListing,
-                            tsk.Address,
-                            curLoginUser.Website.IdWebsite,
-                            tsk.Title,
-                            tsk.Description,
-                            tsk.Notes,
-                            tsk.DueDate,
-                            tsk.StartDate,
-                            curLoginUser.IdAppUser,
-                            tsk.IdType,
-                            tsk.IdTaskType,
-                            tsk.Reporter,
-                            tsk.Assignee); 
-
-                        if (id <= 0)
+                        //todo - move it to projecttaskcontroller and change the call to transactional
+                        bool allstatus = false;
+                        List<ProjectTask> tasks = (List<ProjectTask>)ActionParameters.GetJSONParsed("tasks", typeof(List<ProjectTask>));
+                        List<int>  createdTasks = curLoginUser.AddProjectTasks(tasks);
+                        if(createdTasks != null)
                         {
-
-                            allstatus = false;
-                         }
-                        else
-                        {
-                            newTasks.Add(id);
+                            allstatus = true;
                         }
-                    }
-                            
-                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = allstatus, Message = (allstatus) ? "" : "Error adding tasks", Data = new {tasksCreated = newTasks.ToArray() } });
+                        
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = allstatus, Message = (allstatus) ? "" : "Error adding tasks", Data = new { tasksCreated = createdTasks } });
                         break;
+                        
                     }
                 #endregion
                 #region GetAvailableAssistant
@@ -227,9 +203,9 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                #region DeleteAssistantAvailability
+                #region DeleteAssistantAvailability, UpdateAssistantAvailability
                 case PageAction.DeleteAssistantAvailability:
-                    {
+                {
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Status = ProjectTaskController.DeleteAssistantAvailability(ActionParameters.GetInt("IdAvailability")) });
                         break;
                     }
@@ -237,7 +213,7 @@ namespace LeadManagement.Includes.ajax
                 #region UpdateAssistantAvailability
                 case PageAction.UpdateAssistantAvailability:
                     {
-                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = ProjectTaskController.UpdateAssistantAvailability(ActionParameters.GetInt("IdAvailability"), ActionParameters.GetString("StartDateTime"), ActionParameters.GetString("EndDateTime") ) });
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = ProjectTaskController.UpdateAssistantAvailability(ActionParameters.GetInt("IdAvailability"), ActionParameters.GetString("startDate"), ActionParameters.GetString("endDate") ) });
                         break;
                     }
                 #endregion
