@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Gabriels.CRM.LeadCore;
+using LeadManagement.InternalClasses;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -53,9 +54,9 @@ namespace Gabriels.CRM.LeadManagement
             return LeadController.GetLeads(Configuration.GetBool("allowAgentAccessBrokerContacts") ? null:this.IdUser, this.IdAccount, this.IdAccountGroup, Mode, IdLeads);
         }
 
-        public override ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null, string IdAgent = null, string IdLead = null)
+        public override FilteredTableSearchResult GetContacts(string IdContacts = null, string IdAgent = null, int? IdContactGroup = null, int RecordsFrom = 0, int? RecordsTo = null, string SearchTerm = null, string OrderBy = "name", bool OrderAscending = true)
         {
-            return ContactController.GetContacts(Configuration.GetBool("enableAgentContactGroup"), Configuration.GetBool("allowAgentAccessBrokerContacts") ? null : this.IdUser, this.IdAccount, this.IdAccountGroup, Mode, IdContacts, IdLead:IdLead);
+            return ContactController.GetContacts(Configuration.GetBool("enableAgentContactGroup"), Configuration.GetBool("allowAgentAccessBrokerContacts") ? null : IdUser, IdAccount, IdAccountGroup, IdContacts, IdContactGroup, RecordsFrom, RecordsTo, SearchTerm, OrderBy, OrderAscending);
         }
      
 

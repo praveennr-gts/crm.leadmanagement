@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using LeadManagement.InternalClasses;
 
 namespace Gabriels.CRM.LeadManagement
 {

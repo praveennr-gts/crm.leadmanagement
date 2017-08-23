@@ -5,7 +5,7 @@ using System.Linq;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
-
+using LeadManagement.InternalClasses;
 
 
 namespace Gabriels.CRM.LeadManagement
@@ -88,9 +88,9 @@ namespace Gabriels.CRM.LeadManagement
             
         }
 
-        public override ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null, string IdAgent = null, string IdLead = null)
+        public override FilteredTableSearchResult GetContacts(string IdContacts = null, string IdAgent = null, int? IdContactGroup = null, int RecordsFrom = 0, int? RecordsTo = null, string SearchTerm = null, string OrderBy = "name", bool OrderAscending = true)
         {
-            return ContactController.GetContacts(Configuration.GetBool("enableAgentContactGroup"), IdAgent, this.IdAccount, this.IdAccountGroup, Mode, IdContacts, IdLead:IdLead);
+            return ContactController.GetContacts(Configuration.GetBool("enableAgentContactGroup"), IdAgent, IdAccount, IdAccountGroup, IdContacts, IdContactGroup, RecordsFrom, RecordsTo, SearchTerm, OrderBy, OrderAscending);
         }
 
         public override List<MyPortfolioUser> GetPortfolioUsers()

@@ -1,12 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
-using System.IO.Compression;
-using System.Linq;
 using System.Net;
-using System.Text;
 using Gabriels.CRM.LeadManagement;
-using Gabriels.CRM.LeadCore.Exceptions;
 
 namespace LeadManagement.Includes.ajax{
    
@@ -21,31 +16,35 @@ namespace LeadManagement.Includes.ajax{
             {
                 #region ViewAll, ToCSV
                 case PageAction.ViewAll:
+	            {
+		            var contactsResult = curLoginUser.GetContacts(
+											  IdAgent: ActionParameters.GetString("agentId")
+											, IdContactGroup: ActionParameters.GetIntOrNull("contactGroupId")
+											, RecordsFrom: ActionParameters.GetInt("from")
+											, RecordsTo: ActionParameters.GetIntOrNull("to")
+											, OrderBy: ActionParameters.GetString("orderBy")
+											, OrderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
+											, SearchTerm: ActionParameters.GetString("searchTerm")
+										);
 
-                {
-                ProcessActionResult contactsResult = curLoginUser.GetContacts();
-                            
-                    List<BaseContact> contacts = (List<BaseContact>)contactsResult.Data;
-                    //remove extrainfo from results page
-                                
-                    
-                        actionResult = new ProcessActionResult
-                    {
-                        Message = "",
-                        Status = true,
-                        Data = new
-                            {
-                                contacts = contacts
-                        }
-                    };
-                    returnValue = LeadManagementHelper.Serialize(actionResult);
-                                
-                            
-                            
-                           
-                break;
-                        }
-                #endregion
+		            // remove extra info from results page
+		            actionResult = new ProcessActionResult
+		            {
+			            Message = "",
+			            Status = true,
+			            Data = new
+			            {
+				            contacts = (List<BaseContact>)contactsResult.Data,
+							totalResults = contactsResult.TotalResults,
+							draw = ActionParameters.GetInt("draw")
+						}
+		            };
+
+		            returnValue = LeadManagementHelper.Serialize(actionResult);
+
+		            break;
+	            }
+		        #endregion
 
                 #region GetQuickSearchResults
                 case PageAction.GetQuickSearchResults:
@@ -88,6 +87,7 @@ namespace LeadManagement.Includes.ajax{
                         }
 
                 #endregion
+
                 #region TagContacts
                 case PageAction.TagContacts:
                     {
@@ -105,6 +105,7 @@ namespace LeadManagement.Includes.ajax{
                         break;
                     }
                 #endregion
+
                 #region RemoveContactsTag
                 case PageAction.RemoveContactsTag:
                     {
@@ -121,6 +122,7 @@ namespace LeadManagement.Includes.ajax{
                         break;
                     }
                  #endregion                    
+
                 #region Detail
                 case PageAction.Detail:
                         {
@@ -142,6 +144,7 @@ namespace LeadManagement.Includes.ajax{
                             break;
                         }
                 #endregion
+
                 #region ViewAllGroups
                 case PageAction.ViewAllGroups:
                         List<ContactGroup> groups = curLoginUser.GetContactGroups();
@@ -149,6 +152,7 @@ namespace LeadManagement.Includes.ajax{
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                 #endregion
+
                 #region AddContact,MoveContactGroup,UpdateContact,DeleteContact,DeleteContactGroup,AddContactGroup,ConvertContactToLead
                 case PageAction.AddContact:
                     case PageAction.MoveContactGroup:

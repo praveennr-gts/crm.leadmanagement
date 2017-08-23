@@ -1,10 +1,8 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Data;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Utilities;
-using LeadManagement;
+using LeadManagement.InternalClasses;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -89,7 +87,7 @@ namespace Gabriels.CRM.LeadManagement
         List<MyPortfolioUser> GetPortfolioUsers();
 
         List<Lead> GetLeads(int Mode = 1, string IdLeads = null, string IdAgent = null);
-        ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null, string IdAgent = null, string IdLead = null);
+		FilteredTableSearchResult GetContacts(string IdContacts = null, string IdAgent = null, int? IdContactGroup = null, int RecordsFrom = 0, int? RecordsTo = null, string SearchTerm = null, string OrderBy = "name", bool OrderAscending = true);
 
         List<ServiceProvider> GetServiceProviders(int? IdServiceProviderCategory = null);
 

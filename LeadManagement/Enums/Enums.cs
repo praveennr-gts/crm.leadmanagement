@@ -358,8 +358,9 @@
         GetAssistantAvailabilityCalendarAdminView,
         DeleteAssistantAvailability,
         UpdateAssistantAvailability,
-        AddProjectTasks
-    }
+        AddProjectTasks,
+		GetContacts
+	}
 
     public enum ListingFilterType
     {

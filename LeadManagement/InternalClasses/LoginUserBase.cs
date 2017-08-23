@@ -9,8 +9,7 @@ using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Security.Cryptography;
 using System.Text;
-using LeadManagement;
-using LeadManagement.Includes.ajax;
+using LeadManagement.InternalClasses;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -485,7 +484,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
-        public virtual ProcessActionResult GetContacts(int Mode = 1, string IdContacts = null, string IdAgent = null, string IdLead= null)
+        public virtual FilteredTableSearchResult GetContacts(string IdContacts = null, string IdAgent = null, int? IdContactGroup = null, int RecordsFrom = 0, int? RecordsTo = null, string SearchTerm = null, string OrderBy = "name", bool OrderAscending = true)
         {
             throw new NotImplementedException();
         }

@@ -294,6 +294,7 @@
     <Compile Include="InternalClasses\AETask.cs" />
     <Compile Include="InternalClasses\AODAssistant.cs" />
     <Compile Include="InternalClasses\AODTask.cs" />
+    <Compile Include="InternalClasses\FilteredTableSearchResult.cs" />
     <Compile Include="InternalClasses\FormController.cs" />
     <Compile Include="InternalClasses\JsonWebToken.cs" />
     <Compile Include="InternalClasses\LeadReferralInfo.cs" />

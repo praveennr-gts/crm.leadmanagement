@@ -1,282 +1,352 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
-using System.Diagnostics;
 using System.Linq;
 using System.Net;
-using System.Net.Mail;
-using System.Timers;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
+using LeadManagement.InternalClasses;
 
 namespace LeadManagement.Includes.ajax
 {
     public class CurrentUserLeads : BaseAjaxPage
     {
-        protected override void OnLoad(EventArgs e)
+        protected override void OnLoad(EventArgs E)
         {
-            base.OnLoad(e);
-            String returnValue = "";
+            base.OnLoad(E);
+            string returnValue = "";
 
             ProcessActionResult actionResult;
-            switch (Action)
-            {
-                #region GetLeadEmailContext
-                case PageAction.GetLeadEmailContext:
-                    {
-                        
-                        if (ActionParameters.GetInt("idlead") > 0)
-                        {
-                            Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
-                            if (lead == null)
-                            {
-                                //set error 500
-                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
-                            }
-                            else
-                            {
-                                Dictionary<string, object> leadContext = curLoginUser.GetContactContext(Convert.ToString(lead.IdContact));
-                                actionResult = new ProcessActionResult { Status = true, Data = new { leadcontext = leadContext, user = curLoginUser.RenderContext } };
-                                returnValue = LeadManagementHelper.Serialize(actionResult);
-                            }
+	        switch (Action)
+	        {
+			    #region GetLeadEmailContext
 
-                        }
-                        else
-                        {
-                            HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters for action");
-                        }
-                        break;
-                    }
-                    
-                #endregion
+		        case PageAction.GetLeadEmailContext:
+		        {
 
-                #region ViewAll, ToCSV
-                case PageAction.LeadLookup:
-                    {
-                        var match = ActionParameters.GetString("match");
-                        int mode = ActionParameters.GetInt("mode");
-                                               
-                        List<Lead> leadsresult = curLoginUser.GetLeads(mode);
+			        if (ActionParameters.GetInt("idlead") > 0)
+			        {
+				        Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+				        if (lead == null)
+				        {
+					        //set error 500
+					        HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized lead");
+				        }
+				        else
+				        {
+					        Dictionary<string, object> leadContext = curLoginUser.GetContactContext(Convert.ToString(lead.IdContact));
+					        actionResult = new ProcessActionResult
+					        {
+						        Status = true,
+						        Data = new {leadcontext = leadContext, user = curLoginUser.RenderContext}
+					        };
+					        returnValue = LeadManagementHelper.Serialize(actionResult);
+				        }
 
-                        ProcessActionResult lookupresult = new ProcessActionResult
-                                                               {
-                                                                   Status = true,
-                                                                   Data =
-                                                                       new
-                                                                           {
-                                                                               leads = leadsresult.Where(
-                                                                           L => L.Name.ToLower().Contains(match.ToLower())).Select(L => L)                                                                           }
-                                                                   };
-                        returnValue =
-                            LeadManagementHelper.Serialize(lookupresult);
-                        break;
-                    }
-                case PageAction.ViewAll:
-                    {
-                        int mode = ActionParameters.GetInt("mode");
-                        List<Lead> leadResult = curLoginUser.GetLeads(mode, ActionParameters.GetString("idleads"));
+			        }
+			        else
+			        {
+				        HandleError((int) HttpStatusCode.InternalServerError, "Invalid parameters for action");
+			        }
+			        break;
+		        }
 
-                        string leadFlag = ActionParameters.GetString("flag");
+			    #endregion
 
-                        bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && curLoginUser.IdPermissionGroup == 1050);
+			    #region ViewAll, ToCSV
 
-                        if (mode > 0)
-                        {
-                            List<AgentInfo> myagents = curLoginUser.Agents;
-                            if (mode == 2 || curLoginUser.Configuration.GetBool("allowAgentAccessBrokerContacts"))
-                            {
-                                myagents = curLoginUser.BrokerAgents;
-                            }
+		        case PageAction.LeadLookup:
+		        {
+			        var match = ActionParameters.GetString("match");
+			        int mode = ActionParameters.GetInt("mode");
 
-                            foreach (Lead lead in leadResult)
-                            {
-                                AgentInfo agentInfo =
-                                    LeadManagementHelper.AgentLookupById(myagents, lead.IdAgent);
+			        List<Lead> leadsresult = curLoginUser.GetLeads(mode);
 
-                                lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
-                                if (lead.AgentName == "[unassigned]")
-                                {
-                                    //set idagent to empty string
-                                    lead.IdAgent = "";
-                                }
-                            }
-                        }
-                        List<LeadWrapper> myleads = leadResult.Where(L => (filterByFlag ? L.Flag.ToLower().Contains(leadFlag.ToLower()) : true)).Select(L => L.ToWrapper()).ToList();
-                        //object[] arrLeads = LeadManagementHelper.SerializeToArray<LeadWrapper>(myleads);
-                        //string[] serializedProperties = LeadManagementHelper.SerializeToType<LeadWrapper>();
-                        //leadResult.Data = new { serializedObjectArr = arrLeads };
-                        //leadResult.SerializedProperties = serializedProperties;
+			        ProcessActionResult lookupresult = new ProcessActionResult
+			        {
+				        Status = true,
+				        Data =
+					        new
+					        {
+						        leads = leadsresult.Where(
+							        L => L.Name.ToLower().Contains(match.ToLower())).Select(L => L)
+					        }
+			        };
+			        returnValue =
+				        LeadManagementHelper.Serialize(lookupresult);
+			        break;
+		        }
 
-                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { leads = myleads }, Status = true });
+		        case PageAction.ViewAll:
+		        {
+			        int mode = ActionParameters.GetInt("mode");
+			        List<Lead> leadResult = curLoginUser.GetLeads(mode, ActionParameters.GetString("idleads"));
 
-                        break;
+			        string leadFlag = ActionParameters.GetString("flag");
 
-                    }
-                #endregion                                    
-                #region GetChildContacts
-                case PageAction.GetChildContacts:
-                    {
-                        if (ActionParameters.GetInt("idlead") > 0)
-                        {
-                            Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
-                            if (lead==null)
-                            {
-                                //set error 500
-                                HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized lead");
-                            }
-                            else
-                            {
-                                lead.ChildContacts = ContactController.GetChildContacts(lead.IdContact).ToArray();
-                                returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Message = "", Status = true, Data = new { childContacts = lead.ChildContacts } });
-                            }
+			        bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && curLoginUser.IdPermissionGroup == 1050);
+
+			        if (mode > 0)
+			        {
+				        List<AgentInfo> myagents = curLoginUser.Agents;
+				        if (mode == 2 || curLoginUser.Configuration.GetBool("allowAgentAccessBrokerContacts"))
+				        {
+					        myagents = curLoginUser.BrokerAgents;
+				        }
+
+				        foreach (Lead lead in leadResult)
+				        {
+					        AgentInfo agentInfo =
+						        LeadManagementHelper.AgentLookupById(myagents, lead.IdAgent);
+
+					        lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
+					        if (lead.AgentName == "[unassigned]")
+					        {
+						        //set idagent to empty string
+						        lead.IdAgent = "";
+					        }
+				        }
+			        }
+			        List<LeadWrapper> myleads =
+				        leadResult.Where(L => (filterByFlag ? L.Flag.ToLower().Contains(leadFlag.ToLower()) : true))
+					        .Select(L => L.ToWrapper())
+					        .ToList();
+			        //object[] arrLeads = LeadManagementHelper.SerializeToArray<LeadWrapper>(myleads);
+			        //string[] serializedProperties = LeadManagementHelper.SerializeToType<LeadWrapper>();
+			        //leadResult.Data = new { serializedObjectArr = arrLeads };
+			        //leadResult.SerializedProperties = serializedProperties;
+
+			        returnValue =
+				        LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {leads = myleads}, Status = true});
+
+			        break;
+
+		        }
+
+			    #endregion
+
+			    #region GetChildContacts
+
+		        case PageAction.GetChildContacts:
+		        {
+			        if (ActionParameters.GetInt("idlead") > 0)
+			        {
+				        Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+				        if (lead == null)
+				        {
+					        //set error 500
+					        HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized lead");
+				        }
+				        else
+				        {
+					        lead.ChildContacts = ContactController.GetChildContacts(lead.IdContact).ToArray();
+					        returnValue =
+						        LeadManagementHelper.Serialize(new ProcessActionResult
+						        {
+							        Message = "",
+							        Status = true,
+							        Data = new {childContacts = lead.ChildContacts}
+						        });
+				        }
+			        }
+
+			        break;
+		        }
+
+				#endregion
+
+				#region GetContacts
+
+				case PageAction.GetContacts:
+		        {
+			        try
+			        {
+				        // get contacts
+				        var contactsResult = curLoginUser.GetContacts(SearchTerm: ActionParameters.GetString("searchTerm"));
+				        var allContacts = ((List<BaseContact>) contactsResult.Data).AsEnumerable();
+
+				        // if only contacts that are leads, filter non-lead contacts
+				        if (!String.IsNullOrEmpty(ActionParameters.GetString("contactType")) &&
+				            ActionParameters.GetString("contactType") == "leads")
+					        allContacts = allContacts.Where(Contact => Contact.IdLead > 0);
+
+				        // build the response object for contacts
+				        var contacts = allContacts.Select(Contact => new
+				        {
+					        Name = String.Format("{0} [{1}]", Contact.Name, Contact.Email),
+					        Contact.IdContact,
+					        Contact.IdLead
+				        }).ToArray();
 
 
-                            
-                        }
+				        // build response
+				        actionResult = new ProcessActionResult
+				        {
+					        Status = true,
+					        Message = "",
+					        Data =
+						        new
+						        {
+							        contacts,
+							        totalContactsCount = contactsResult.TotalResults,
+						        }
+				        };
+			        }
+			        catch (Exception ex)
+			        {
+				        actionResult = new ProcessActionResult
+				        {
+					        Status = false,
+					        Message = "Error retrieving contacts. Please retry."
+				        };
+				        ExceptionLogger.LogException(
+					        new CRMException(String.Format("GetContacts {0}", LeadManagementHelper.Serialize(ActionParameters)), ex));
+			        }
 
-                        break;
-                    }
-                #endregion
-                #region GetWizardContext
-                case PageAction.GetWizardContext:
-                    {
-                        try
-                        {
-                            //List<Lead> myleads = curLoginUser.GetLeads(0, ActionParameters.GetString("idleads"));
-                            //var leads = myleads.Select(L => new {Name=L.Name,IdLead=L.IdLead}).ToArray();
-                            ProcessActionResult contactsResult = new ProcessActionResult();
-                            if (!String.IsNullOrEmpty(ActionParameters.GetString("IdLead")))
-                            {
-                                contactsResult = curLoginUser.GetContacts(IdLead: ActionParameters.GetString("IdLead"));
-                            }else
-                            {
-                                contactsResult = curLoginUser.GetContacts();
-                            }                            
-                            List<BaseContact> mycontacts = (List<BaseContact>)contactsResult.Data;
-                            if(!String.IsNullOrEmpty(ActionParameters.GetString("contactType")) && 
-                                ActionParameters.GetString("contactType")=="leads")
-                            {
-                                mycontacts = mycontacts.Where(C => C.IdLead > 0).ToList();
+			        returnValue = LeadManagementHelper.Serialize(actionResult);
+			        break;
+		        }
 
-                            }
+				#endregion
 
-                            List<KeyValuePair<string, int>> contactTags = curLoginUser.GetContactTags();
-                            string strAllTags = String.Join(",", contactTags.Select(O => O.Key).ToArray());
+			    #region GetWizardContext
 
-                            string[] allTags = strAllTags.Split(',').Distinct().OrderBy(X=>X).ToArray();
+		        case PageAction.GetWizardContext:
+		        {
+			        try
+			        {
+				        // get contact tags
+				        var contactTags = curLoginUser.GetContactTags().Select(ContactTag => new { IdTag = ContactTag.Key, Name = ContactTag.Key });
 
-                            List<string> predefinedTags = curLoginUser.GetPredefinedTagValues();
-                            allTags = allTags.Where(T => !String.IsNullOrEmpty(T) && !predefinedTags.Contains(T)).ToArray();
+				        // get predefined tags
+				        var predefinedTags = curLoginUser.GetPredefinedTagValues().Select(PredefinedTag => new { IdTag = PredefinedTag, Name = PredefinedTag } ).ToList();
 
-                            var contacts = mycontacts.Select(C => new { Name = String.Format("{0} [{1}]", C.Name, C.Email), IdContact = C.IdContact, IdLead = C.IdLead }).ToArray();
-                            List<ContactGroup> groups = curLoginUser.GetContactGroups();
-                            var gr = groups.Select(G => new {IdGroup=G.IdContactGroup, Name=G.Name, IsShared = G.IsShared}).ToArray();
-                            
-                            List<KeyValuePair<string, int>> leadStatus = curLoginUser.GetLeadStatus();
-                            var statusgroup = leadStatus.Select(S => new {Name = S.Key, IdStatusGroup = S.Value}).ToArray();                          
-                            
-                            List<Template> templates = curLoginUser.GetTemplates(ActionParameters.GetInt("type"));
-                            var temps = templates.Select(T => new { id = T.IdEmailTemplate, name = T.Name }).ToList();
-                            temps.Insert(0, new { id = 0, name = "[Blank]"});                           
-                           
-                            List<KeyValuePair<string, int>> templategroups = curLoginUser.GetEmailTemplateGroups();
-                            var grouppedTemplates = templategroups.Select(
-                            G =>
-                            new
-                            {
-                                groupname = G.Key,
-                                templates =
-                                        templates.Where(T => T.IdEmailTemplateGroup == G.Value).Select(
-                                            T => new { id = T.IdEmailTemplate, name = T.Name })
-                            });
+				        // remove empty tags and predefined tags from the list of user's contact tags
+				        contactTags =
+					        contactTags.Where(
+						        ContactTag => !string.IsNullOrEmpty(ContactTag.Name) && !predefinedTags.Any(PredefinedContactTag => PredefinedContactTag.Name.Equals(ContactTag.Name)));
 
-                            grouppedTemplates = grouppedTemplates.Where(G => G.templates.Any()).Select(G => G).ToArray();
+				        // order the list of contact tags by name
+				        contactTags = contactTags.OrderBy(ContactTag => ContactTag.Name);
 
-                            //gets the enum values for lead type
-                            List<KeyValuePair<string, int>> leadType = curLoginUser.GetLeadType();
-                            var lt = leadType.Select(L => new { IdLeadType = L.Value, Name = L.Key });
 
-                            string groupName = "";
-                            if (ActionParameters.GetInt("type") > 20)
-                            {
-                                switch (ActionParameters.GetInt("type")) {
-                                    case 25:
-                                        groupName = "Listing Marketing";
-                                        break;
-                                    case 1000:
-                                        groupName = "Xcelerate Library";
-                                        break;
-                                    case 1010:
-                                        groupName = "SIR Branding";
-                                        break;
-                                }
-                                var oneGroupTemplate = new
-                                {
-                                    groupname = groupName,
-                                    templates = templates.Select(
-                                            T => new { id = T.IdEmailTemplate, name = T.Name })
-                                };
-                                actionResult = new ProcessActionResult
-                                {
-                                    Status = true,
-                                    Message = "",
-                                    Data =
-                                    new
-                                    {
-                                        contacts = contacts,
-                                        groups = gr,
-                                        statusgroups = statusgroup,
-                                        templates = temps.ToArray(),
-                                        tempgroups = oneGroupTemplate,                                        
-                                        taggroups = allTags.Select(T => new { IdTag = T, Name = T }).ToArray(),
-                                        predefinedtaggroups = predefinedTags.Select(T => new { IdTag = T, Name = T }).ToArray().ToArray(),
-                                        leadtypegroups = lt,
-                                        agents = (curLoginUser.UserType == UserType.Broker)
-                                                                   ? curLoginUser.GetRegisteredAgents().Where(A => !String.IsNullOrEmpty(A.Token)).Select(A => new { AgentId = A.AgentId, AgentName = A.AgentName }).ToArray()
-                                                                   : null
-                                    }
-                                };
 
-                            }
-                            else
-                            {
-                                actionResult = new ProcessActionResult
-                                {
-                                    Status = true,
-                                    Message = "",
-                                    Data =
-                                    new
-                                    {
-                                        contacts = contacts,
-                                        groups = gr,
-                                        statusgroups = statusgroup,
-                                        templates = temps.ToArray(),
-                                        tempgroups = grouppedTemplates,
-                                        taggroups = allTags.Select(T => new { IdTag = T, Name = T }).ToArray(),
-                                        predefinedtaggroups = predefinedTags.Select(T => new { IdTag = T, Name = T }).ToArray().ToArray(),
-                                        leadtypegroups = lt,
-                                        agents = (curLoginUser.UserType == UserType.Broker)
-                                                                   ? curLoginUser.GetRegisteredAgents().Where(A => !String.IsNullOrEmpty(A.Token)).Select(A => new { AgentId = A.AgentId, AgentName = A.AgentName }).ToArray()
-                                                                   : null
-                                    }
-                                };
-                            }
-                            
+				        // get contact groups
+				        var contactGroups = curLoginUser.GetContactGroups().Select(ContactGroup => new
+				        {
+					        IdGroup = ContactGroup.IdContactGroup,
+					        ContactGroup.Name,
+					        ContactGroup.IsShared
+				        });
 
-                            
 
-                            
-                        }
-                        catch(Exception ex)
-                        {
-                            actionResult = new ProcessActionResult{Status = false, Message="Error retrieving leads, groups and contacts. Please retry."};
-                            ExceptionLogger.LogException(new CRMException(String.Format("GetLeadsGroupsContacts {0}", LeadManagementHelper.Serialize(ActionParameters)), ex));
-                        }
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-                    }
-                #endregion
+				        // get lead status
+				        var leadStatuses = curLoginUser.GetLeadStatus().Select(LeadStatus => new
+				        {
+					        Name = LeadStatus.Key,
+					        IdStatusGroup = LeadStatus.Value
+				        });
+
+
+				        // get templates
+				        var templates = curLoginUser.GetTemplates(ActionParameters.GetInt("type")).Select(Template => new
+				        {
+					        id = Template.IdEmailTemplate,
+					        name = Template.Name,
+					        groupId = Template.IdEmailTemplateGroup
+				        }).ToArray();
+				        // templates.Insert(0, new { id = 0, name = "[Blank]"});
+
+
+				        // get the template groups, and build them to reference the templates
+				        var templateGroups = curLoginUser.GetEmailTemplateGroups().Select(
+					        TemplateGroup => new
+					        {
+						        groupname = TemplateGroup.Key,
+						        templates = templates.Where(Template => Template.groupId == TemplateGroup.Value)
+					        })
+					        .Where(TemplateGroup => TemplateGroup.templates.Any());
+
+				        // gets the values for lead type
+				        var leadTypes = curLoginUser.GetLeadType().Select(LeadType => new
+				        {
+					        IdLeadType = LeadType.Value,
+					        Name = LeadType.Key
+				        });
+
+
+				        // if type greater than 20
+				        if (ActionParameters.GetInt("type") > 20)
+				        {
+					        // build a custom group name based on type
+					        string groupName;
+					        switch (ActionParameters.GetInt("type"))
+					        {
+						        case 25:
+							        groupName = "Listing Marketing";
+							        break;
+						        case 1000:
+							        groupName = "Xcelerate Library";
+							        break;
+						        case 1010:
+							        groupName = "SIR Branding";
+							        break;
+						        default:
+							        groupName = "";
+							        break;
+					        }
+
+					        // build a new collection of template groups
+					        templateGroups = new[]
+					        {
+						        new
+						        {
+							        groupname = groupName,
+							        templates = templates.AsEnumerable()
+						        }
+					        };
+				        }
+
+				        actionResult = new ProcessActionResult
+				        {
+					        Status = true,
+					        Message = "",
+					        Data =
+						        new
+						        {
+							        groups = contactGroups,
+							        statusgroups = leadStatuses,
+							        templates,
+							        templateGroups,
+							        tagGroups = contactTags,
+							        predefinedTagGroups = predefinedTags,
+							        leadtypegroups = leadTypes,
+							        agents = curLoginUser.UserType == UserType.Broker
+								        ? curLoginUser.GetRegisteredAgents()
+									        .Where(AgentInfo => !string.IsNullOrEmpty(AgentInfo.Token))
+									        .Select(AgentInfo => new {AgentInfo.AgentId, AgentInfo.AgentName})
+								        : null
+						        }
+				        };
+			        }
+			        catch (Exception ex)
+			        {
+				        actionResult = new ProcessActionResult
+				        {
+					        Status = false,
+					        Message = "Error retrieving leads, groups and contacts. Please retry."
+				        };
+				        ExceptionLogger.LogException(
+					        new CRMException(String.Format("GetWizardContext {0}", LeadManagementHelper.Serialize(ActionParameters)),
+						        ex));
+			        }
+
+			        returnValue = LeadManagementHelper.Serialize(actionResult);
+			        break;
+		        }
+
+				#endregion
+
                 #region Add Activity, notes
                 case PageAction.AddLeadActivity:
                 
@@ -304,6 +374,7 @@ namespace LeadManagement.Includes.ajax
                     }
                     break;
                 #endregion
+
                 #region Detail
                 case PageAction.Detail:
                     {
@@ -342,10 +413,10 @@ namespace LeadManagement.Includes.ajax
                                     if (lead.SavedListings.Length > 0)
                                     {
                                         List<SavedEntry> viewedListings =
-                                            lead.SavedListings.Where(l => !l.IsSaved).ToList();
+                                            lead.SavedListings.Where(L => !L.IsSaved).ToList();
 
                                        List<string> savedIds =
-                                            lead.SavedListings.Where(l => l.IsSaved).Select(l => l.IdListing).ToList();
+                                            lead.SavedListings.Where(L => L.IsSaved).Select(L => L.IdListing).ToList();
 
 
                                         string ids = String.Join(",", (from s in viewedListings where !savedIds.Contains(s.IdListing) select s.IdListing).ToArray());
@@ -355,7 +426,7 @@ namespace LeadManagement.Includes.ajax
                                         foreach(Listing l in temp)
                                         {
                                             SavedEntry s =
-                                                lead.SavedListings.FirstOrDefault(m => m.IdListing == l.IdListing && String.IsNullOrEmpty(m.Title));
+                                                lead.SavedListings.FirstOrDefault(M => M.IdListing == l.IdListing && String.IsNullOrEmpty(M.Title));
                                             if (s != null)
                                             {
                                                 s.Title = s.GetTitle(l);
@@ -363,7 +434,7 @@ namespace LeadManagement.Includes.ajax
                                                 s.Channel = l.PriceUnformatted >= 50000? "sales" : "rentals";
                                             }
                                         }
-                                        lead.SavedListings = lead.SavedListings.Where(x => !String.IsNullOrEmpty(x.Title)).ToArray();
+                                        lead.SavedListings = lead.SavedListings.Where(X => !String.IsNullOrEmpty(X.Title)).ToArray();
                                         lead.SavedListingsCount = lead.SavedListings.Count();
                                     }
 
@@ -430,6 +501,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+
                 #region GetMPSEmailById
                 case PageAction.GetMPSEmailById:
                     {
@@ -440,6 +512,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+
                 #region Reassign, Update, Delete, ConvertToCustomer,UpdateLeadStatus
                 case PageAction.ReassignLead:
                 case PageAction.Update:
@@ -502,6 +575,7 @@ namespace LeadManagement.Includes.ajax
 
 
                 #endregion
+
                 #region GetSmsTemplates
                 case PageAction.GetSmsTemplates:
                     {
@@ -510,6 +584,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+
                 #region ViewAllPortfolioUsers
                 case PageAction.ViewAllPortfolioUsers:
                     {
@@ -570,6 +645,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+
                 #region ConvertPortfolioUserToLead
                 case PageAction.ConvertPortfolioUserToLead:
                     {
@@ -586,6 +662,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                     #endregion
+
                 #region LeadRouting
                 case PageAction.GetLeadRoutingList:
                     if (curLoginUser.UserType == UserType.Agent)
@@ -646,11 +723,13 @@ namespace LeadManagement.Includes.ajax
                    break;
 
                 #endregion
-                #region GetLeadStatusTypeAndFlag:
+
+                #region GetLeadStatusTypeAndFlag
                 case PageAction.GetLeadStatusTypeAndFlag:
                     returnValue = string.Format("{{ \"Status\" : \"{0}\", \"leadConfig\" : {1} }}", (!String.IsNullOrEmpty(curLoginUser.Configuration.JSONConfiguration)) ? "true" : "false", curLoginUser.Configuration.JSONConfiguration);
                     break;
                 #endregion
+
                 #region RequestLeadUpdate
                 case PageAction.RequestLeadUpdate:
                     if (curLoginUser.UserType == UserType.Agent)
@@ -661,6 +740,7 @@ namespace LeadManagement.Includes.ajax
                     returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Status = status});
                     break;
                 #endregion
+
                 #region ForwardLead
                 case PageAction.ForwardLead:
                     if (curLoginUser.UserType == UserType.Agent)
@@ -673,6 +753,7 @@ namespace LeadManagement.Includes.ajax
                     
                     break;
                 #endregion
+
                 #region GetCustomerInfo
                 case PageAction.GetCustomerInfo:
                     CustomerInfo info = curLoginUser.GetCustomerInfo(ActionParameters.GetInt("idlead"));
@@ -680,6 +761,7 @@ namespace LeadManagement.Includes.ajax
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 #endregion
+
                 #region GetLeadReferralInfo
                 case PageAction.GetLeadReferralInfo:
                     LeadReferralInfo lrinfo = curLoginUser.GetLeadReferralInfo(ActionParameters.GetInt("idlead"));
@@ -687,15 +769,13 @@ namespace LeadManagement.Includes.ajax
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 #endregion
+
                 #region UpdateCustomerInfo
                 case PageAction.UpdateCustomerInfo:
                 case PageAction.UpdateLeadReferralInfo:
                     returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(Action, ActionParameters));
                     break;
                 #endregion
-
-
-        
             }
 
             if (!Response.IsClientConnected) return;
@@ -704,7 +784,5 @@ namespace LeadManagement.Includes.ajax
             returnValue = returnValue.Trim();
             Response.Write(returnValue);
         }
-
      }
-
 }

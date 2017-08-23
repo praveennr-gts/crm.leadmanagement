@@ -138,7 +138,7 @@ namespace LeadManagement.Includes.ajax
                             
                             if(!String.IsNullOrEmpty(campaign.IdContacts) )
                             {
-                                ProcessActionResult contactsResult = curLoginUser.GetContacts(IdContacts:campaign.IdContacts);
+                                var contactsResult = curLoginUser.GetContacts(IdContacts:campaign.IdContacts);
                                 List<BaseContact> contacts = (List<BaseContact>)contactsResult.Data;
                                 contactsInfo = contacts.Where(
                                     A => campaign.IdContacts.Split(',').Contains(Convert.ToString(A.IdContact))).Select(
