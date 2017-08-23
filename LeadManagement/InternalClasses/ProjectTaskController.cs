@@ -10,6 +10,7 @@ using System.Transactions;
 
 namespace Gabriels.CRM.LeadManagement
 {
+    
     public static class ProjectTaskController
     {
         #region GetTaskTransitions
@@ -39,6 +40,7 @@ namespace Gabriels.CRM.LeadManagement
             return tasktrans;
         }
         #endregion
+
         #region GetProjectTasks
         public static List<ProjectTask> GetProjectTasks(int IdAppUser, int IdTaskType, string IdListing = null)
         {
@@ -99,8 +101,11 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #endregion
+
+        
         #region AddProjectTask
-        public static int AddProjectTask(   string IdListing, 
+        public static int AddProjectTask(string IdListing, 
+                                            string Address,
                                             int IdWebsite, 
                                             string Title, 
                                             string Description,
@@ -118,7 +123,8 @@ namespace Gabriels.CRM.LeadManagement
             List<SqlParameter> parameters = new List<SqlParameter>
                                        {
                                             new SqlParameter("@Reporter", Reporter),
-                                            new SqlParameter("@IdListing", IdListing),                                            
+                                            new SqlParameter("@IdListing", IdListing),
+                                            new SqlParameter("@Address", Address),
                                             new SqlParameter("@Title", Title),
                                             new SqlParameter("@Description", Description),
                                             new SqlParameter("@Notes", Notes),
@@ -196,7 +202,6 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
-
         #region Delete Project 
         public static string DeleteProjectTask(int idAppUser, int idTask)
         {
@@ -229,8 +234,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             return "Error Deleting Project";
         }
-        #endregion
-       
+        #endregion       
+
         #region Project Task Detail
         public static ProjectTask GetProjectTaskDetail(int IdTask, int IdAppUser)
         {
@@ -318,7 +323,6 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
-
         #region UpdateProjectSubmission
         public static bool UpdateProjectSubmission(int IdSubmission, string Comments, int IdAppUser)
         {
@@ -346,8 +350,6 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
-
-
         #region CompleteProjectTask
         public static bool CompleteProjectTask(int IdTask, int? IdSubmission, int TimeSpent, string Notes, int IdAppUser)
         {
@@ -377,7 +379,6 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion        
-
         #region TransitionTask
         public static bool TransitionTask(int IdAppUser, 
                                         int IdTask, 
@@ -419,6 +420,7 @@ namespace Gabriels.CRM.LeadManagement
         //usp_AOD_GetTaskStatus?
         //usp_Project_GetTaskStatuses - should return the status for AOD..
         //usp_Project_GetTaskStatuses 252
+
         #region GetProjectStatus
         public static List<KeyValuePair<int, string>> GetProjectStatus(int IdAppUser)
         {
@@ -448,7 +450,474 @@ namespace Gabriels.CRM.LeadManagement
 
 
         //methods related to AE Tasks   
-       
+        #region LogTaskReview
+        public static bool LogTaskReview(int IdTask, int Rating, int IdAppUser)
+        {
 
+            SqlParameter[] parameters = new SqlParameter[]
+                                       {
+                                            new SqlParameter("@IdTask", IdTask),
+                                            new SqlParameter("@Rating", Rating),
+                                            new SqlParameter("@ReviewBy", IdAppUser)
+                                       };
+
+            try
+            {
+                string strSqlProcedureLog = "usp_Project_LogTaskReview " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException("--- LogTaskReview --- " + strSqlProcedureLog));
+
+                DataSet ds = DbHelperSQL.RunProcedure("usp_Project_LogTaskReview", parameters, "ds");
+                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("LogTaskReview error", ex));
+            }
+            return false;
+        }
+        #endregion
+        #region LogTaskWork
+        public static bool LogTaskWork(int IdTask, int TimeSpent, int IdAppUser, string Description)
+        {
+
+            SqlParameter[] parameters = new SqlParameter[]
+                                       {
+                                            new SqlParameter("@IdTask", IdTask),
+                                            new SqlParameter("@Description", Description),
+                                            new SqlParameter("@TimeSpent", TimeSpent),
+                                            new SqlParameter("@LoggedBy", IdAppUser)
+                                       };
+
+            try
+            {
+
+                string strSqlProcedureLog = "usp_Project_LogTaskWork " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException("--- LogTaskWork --- " + strSqlProcedureLog));
+
+                DataSet ds = DbHelperSQL.RunProcedure("usp_Project_LogTaskWork", parameters, "ds");
+                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("LogTaskWork error", ex));
+            }
+            return false;
+        }
+        #endregion
+
+        #region CompleteAEProject
+        public static bool CompleteAEProject(int IdTask,
+            int IdTransition,
+            string Comments,
+            int TimeSpent,
+            int ProjectValue,
+            string InteractionVia,
+            int IsCharged,
+            int showOnListingReport,
+            int Rating,
+            string AttachmentUrl,
+            string AttachmentName,
+            int IdAppUser)
+        {
+
+
+
+
+            try
+            {
+                using (TransactionScope tran = new TransactionScope())
+                {
+
+                    int? IdSubmission = null;
+                    bool doContinue = true;
+
+                    bool skipFinalSubmission = String.IsNullOrEmpty(Comments) && String.IsNullOrEmpty(AttachmentUrl) && String.IsNullOrEmpty(AttachmentName);
+
+                    if (!skipFinalSubmission)
+                    {
+                        //create submission
+                        IdSubmission = ProjectTaskController.AddProjectSubmission(IdTask, Comments, AttachmentUrl, AttachmentName, IdAppUser);
+                        doContinue = (IdSubmission > 0);
+                    }
+                    //log the reviews
+
+                    doContinue = doContinue &&
+                        LogTaskReview(IdTask, Rating, IdAppUser) &&
+                        LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments) &&
+                        AddAEDetails(IdTask, null, IsCharged, showOnListingReport, InteractionVia, ProjectValue) &&
+                        CompleteProjectTask(IdTask, IdSubmission, TimeSpent, null, IdAppUser);
+
+                    if (doContinue)
+                    {
+                        
+                        if(TransitionTask(IdAppUser, IdTask, IdTransition) ){
+                            tran.Complete();
+                            return true;
+                        }
+
+                    }
+
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Complete AEProject  error", ex));
+            }
+            return false;
+
+        }
+        #endregion
+        #region AddAEDetails
+        public static bool AddAEDetails(int IdTask,
+            string IdAgent, int? IsCharged = null,
+            int? ShowOnReport = null,
+            string InteractionVia = null,
+            int? ProjectValue = null)
+        {
+
+            SqlParameter[] parameters = new SqlParameter[]
+                                       {
+                                            new SqlParameter("@IdTask", IdTask),
+                                            new SqlParameter("@IdAgent", IdAgent),
+                                            new SqlParameter("@IsCharged", IsCharged),
+                                            new SqlParameter("@ShowOnReport", ShowOnReport),
+                                            new SqlParameter("@InteractionVia", InteractionVia),
+                                            new SqlParameter("@ProjectValue", ProjectValue)
+                                       };
+
+            try
+            {
+                string strSqlProcedureLog = "usp_Project_Task_AddAEDetails " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException("--- AddAEDetails --- " + strSqlProcedureLog));
+
+
+                DataSet ds = DbHelperSQL.RunProcedure("usp_Project_Task_AddAEDetails", parameters, "ds");
+                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Error adding AETaskDetails", ex));
+            }
+            return false;
+        }
+        #endregion
+        #region AddAEProjectTask
+        public static int AddAEProjectTask(string IdAgent,
+                                            string IdListing,
+                                            string Address,
+                                            int IdWebsite,
+                                            string Title,
+                                            string Description,
+                                            string Notes,
+                                            string DueDate,
+                                            string StartDate,
+                                            int CreatedBy,
+                                            int Type,
+                                            int IdTaskType,
+                                            int? Reporter = null,
+                                            int? Assignee = null,
+                                            int? IdParentTask = null
+                                            )
+        {
+            try
+            {
+                using (TransactionScope tran = new TransactionScope())
+                {
+                    bool status = true;
+                    int idTask = AddProjectTask(IdListing, Address, IdWebsite, Title, Description, Notes, DueDate, StartDate, CreatedBy, Type, IdTaskType, Reporter, Assignee, IdParentTask);
+                    if (idTask > 0)
+                    {
+                        if (!String.IsNullOrEmpty(IdAgent))
+                            status = AddAEDetails(idTask, IdAgent);
+
+                        if (status)
+                        {
+                            tran.Complete();
+                            return idTask;
+                        }
+                    }
+
+
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("AddAEProjectTask error", ex));
+            }
+            return -1;
+        }
+
+        #endregion
+        #region GetAEAppUsers
+
+        public static List<AppUserInfo> GetAEAppUsers(int IdAccount, int IdAccountGroup)
+        {
+            List<AppUserInfo> users = new List<AppUserInfo>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
+                                            };
+            try
+            {
+                DataSet dsusers = DbHelperSQL.RunProcedure("usp_AE_ProjectManager_GetUserDetails", parameters, "appusers");
+                if (dsusers != null)
+                {
+                    users.AddRange(from DataRow record in dsusers.Tables[0].Rows select new AppUserInfo(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetAppUsers - AEProject for {0}-{1} Error ", IdAccount, IdAccountGroup), ex));
+
+            }
+            return users;
+        }
+        #endregion
+
+        
+        //methods related to AOD Tasks 
+
+        #region GetAvalableAssistants
+        public static List<AODAssistant> GetAvalableAssistants(int IdAppUser, string StartDate, string EndDate)
+        {
+            List<AODAssistant> availableAssistants = new List<AODAssistant>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@StartDate", StartDate),
+                                                new SqlParameter("@EndDate", EndDate)
+                                            };
+
+            string strSqlProcedureLog = "usp_AOD_GetAvailableAssistant " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+
+            try
+            {
+                DataSet dsassistants = DbHelperSQL.RunProcedure("usp_AOD_GetAvailableAssistant", parameters, "assistants");
+                if (dsassistants != null)
+                {
+                    availableAssistants.AddRange(from DataRow record in dsassistants.Tables[0].Rows select new AODAssistant(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetAvalableAssistants - AODTasks for {0} Error ", IdAppUser), ex));
+
+            }
+            return availableAssistants;
+        }
+        #endregion
+        #region GetAllAssistants
+        public static List<AODAssistantAvailability> GetAssistantAvailabilityCalendarAdminView(int IdAppUser)
+        {
+            List<AODAssistantAvailability> availabilities = new List<AODAssistantAvailability>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                            };
+            try
+            {
+                DataSet dsusers = DbHelperSQL.RunProcedure("usp_AOD_GetAssistantAvailabilityCalendarAdminView", parameters, "appusers");
+                if (dsusers != null)
+                {
+                    availabilities.AddRange(from DataRow record in dsusers.Tables[0].Rows select new AODAssistantAvailability(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("GetAssistantAvailabilityCalendarAdminView for {0} Error ", IdAppUser), ex));
+
+            }
+            return availabilities;
+        }
+        #endregion
+        #region GetAODTaskStatus 
+        public static List<KeyValuePair<int, string>> GetAODTaskStatus()
+        {
+            List<KeyValuePair<int, string>> taskStatus = new List<KeyValuePair<int, string>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+
+                                            };
+            try
+            {
+                DataSet statusDS = DbHelperSQL.RunProcedure("usp_AOD_GetTaskStatus", parameters, "statusDS");
+                if (statusDS != null)
+                {
+                    taskStatus.AddRange(from DataRow record in statusDS.Tables[0].Rows select new KeyValuePair<int, string>(Convert.ToInt32(record["IdTaskStatus"]), Convert.ToString(record["StatusName"])));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetAODTaskStatus Error"), ex));
+
+            }
+            return taskStatus;
+        }
+        #endregion
+
+        #region GetAODTaskType
+        public static List<AODTaskType> GetAODTaskType(string AuthenticationToken)
+        {
+            List<AODTaskType> taskType = new List<AODTaskType>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken)
+                                            };
+            try
+            {
+                DataSet aodtasktype = DbHelperSQL.RunProcedure("usp_AOD_GetTaskType", parameters, "tasktype");
+                if (aodtasktype != null)
+                {
+                    taskType.AddRange(from DataRow record in aodtasktype.Tables[0].Rows select new AODTaskType(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetAODTaskType Error"), ex));
+
+            }
+            return taskType;
+        }
+        #endregion
+        
+        #region AODAssistantAvailabilityCalendar
+        public static List<AODAssistantAvailability> AODAssistantAvailabilityCalendar(int IdAppUser)
+        {
+            List<AODAssistantAvailability> events = new List<AODAssistantAvailability>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                            };
+            try
+            {
+                DataSet tasks = DbHelperSQL.RunProcedure("usp_AOD_GetAssistantAvailabilityCalendar", parameters, "aodtasks");
+                if (tasks != null)
+                {
+                    events.AddRange(from DataRow record in tasks.Tables[0].Rows select new AODAssistantAvailability(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                new CRMException(String.Format("AODAssistantAvailabilityCalendar for {0} Error ", IdAppUser), ex));
+
+            }
+            return events;
+        }
+
+        #endregion
+
+        #region AddAvailability
+
+        public static bool AddAssistantAvailability(string AuthenticationToken, int IsRepeat, int RepeatType, string StartDateTime, string EndDateTime, int AvailabilityType)
+        {
+            string strSqlProcedureLog = "";
+            try
+            {
+
+
+                List<SqlParameter> parameters = new List<SqlParameter>()
+                                               {
+                                                   new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                                   //new SqlParameter("@RepeatType", RepeatType),
+                                                   new SqlParameter("@RepeatType", 0),
+                                                   new SqlParameter("@IsRepeating", IsRepeat),
+                                                   new SqlParameter("@StartDateTime", StartDateTime),
+                                                   new SqlParameter("@EndDateTime", EndDateTime),
+                                                   new SqlParameter("@AvailabilityType", EndDateTime)
+                                               };
+
+
+
+                strSqlProcedureLog = "usp_AOD_AddAssistantAvailability " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                DataSet result = DbHelperSQL.RunProcedure("usp_AOD_AddAssistantAvailability", parameters.ToArray(), "aodavailability");
+                //if (result != null && result.Tables.Count > 0 && result.Tables[0].Rows.Count > 0 && Convert.ToInt32(result.Tables[0].Rows[0]["IdFloorDutyLog"]) > 0 )
+                //{
+                return true;
+                //}                
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("AddAssistantAvailability   Error for {0} [{1}]", AuthenticationToken, strSqlProcedureLog), ex));
+
+            }
+            return false;
+        }
+        #endregion
+
+        #region DeleteAssistantAvailability
+     
+        public static bool DeleteAssistantAvailability(int IdAvailability)
+        {
+            string strSqlProcedureLog = "";
+            try
+            {
+
+
+                List<SqlParameter> parameters = new List<SqlParameter>()
+                                               {
+                                                   new SqlParameter("@IdAvailability", IdAvailability)
+                                               };
+                strSqlProcedureLog = "usp_AOD_DeleteAssistantAvailability " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+
+                DbHelperSQL.RunProcedure("usp_AOD_DeleteAssistantAvailability", parameters.ToArray());
+                return true;  
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("DeleteAssistantAvailability Error for {0} [{1}]", IdAvailability, strSqlProcedureLog), ex));
+
+            }
+            return false;
+        }
+        #endregion
+
+        #region UpdateAssistantAvailability
+      
+        public static bool UpdateAssistantAvailability(int IdAvailability, string StartDateTime, string EndDateTime)
+        {
+            string strSqlProcedureLog = "";
+            try
+            {
+
+
+                List<SqlParameter> parameters = new List<SqlParameter>()
+                                               {
+                                                   new SqlParameter("@IdAvailability", IdAvailability),
+                                                   new SqlParameter("@StartDateTime", StartDateTime),
+                                                   new SqlParameter("@EndDateTime", EndDateTime)
+
+                                               };
+                strSqlProcedureLog = "usp_AOD_UpdateAssistantAvailability " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                DbHelperSQL.RunProcedure("usp_AOD_UpdateAssistantAvailability", parameters.ToArray());
+                return true;
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("UpdateAssistantAvailability   Error for {0} [{1}]", IdAvailability, strSqlProcedureLog), ex));
+
+            }
+            return false;
+        }
+        #endregion
     }
 }

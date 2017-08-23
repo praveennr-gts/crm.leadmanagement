@@ -218,9 +218,9 @@ namespace Gabriels.CRM.LeadManagement
 
         List<AppUserInfo> GetAEProjectUsers();
 
-        List<AppUserBase> GetAODTaskUsers();
+        List<AODAssistantAvailability> GetAssistantAvailabilityCalendarAdminView();
 
-        List<AODAssistantAvailabilityEvent> AODAssistantAvailabilityCalendar();
+        List<AODAssistantAvailability> AODAssistantAvailabilityCalendar();
 
        List< KeyValuePair<int, string>> GetPermissionGroupsLookup();
 

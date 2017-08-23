@@ -244,7 +244,7 @@
         GetRecommendedListings,
         ViewAllUsers,
         GetAEProjectUsers,
-        GetAODTaskUsers,
+        GetAllAssistants,
         GetPermissionGroupsLookup,
         UpdateAppUser,
         GetTempAuthenticationToken,
@@ -352,9 +352,13 @@
         UpdateLeadReferralInfo,
         GetLeadReferralInfo,
         GetAETaskType,
-        AddAEProjectTask,
+        AddAEProjectTask,        
         TransitionTask,
-        CompleteAEProject
+        CompleteAEProject,
+        GetAssistantAvailabilityCalendarAdminView,
+        DeleteAssistantAvailability,
+        UpdateAssistantAvailability,
+        AddProjectTasks
     }
 
     public enum ListingFilterType

@@ -96,7 +96,6 @@
     <Reference Include="System.Xml.Linq" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="ajax\aodtasks.aspx" />
     <Content Include="ajax\calendar.aspx" />
     <Content Include="ajax\campaigns.aspx" />
     <Content Include="ajax\contacts.aspx" />
@@ -196,10 +195,6 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="ajax\aodtasks.aspx.cs">
-      <DependentUpon>aodtasks.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="ajax\calendar.aspx.cs">
       <DependentUpon>calendar.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -297,10 +292,8 @@
     <Compile Include="Billing\InternalClasses\BillingController.cs" />
     <Compile Include="InternalClasses\AEProject.cs" />
     <Compile Include="InternalClasses\AETask.cs" />
-    <Compile Include="InternalClasses\AETaskController.cs" />
     <Compile Include="InternalClasses\AODAssistant.cs" />
     <Compile Include="InternalClasses\AODTask.cs" />
-    <Compile Include="InternalClasses\AODTaskController.cs" />
     <Compile Include="InternalClasses\FormController.cs" />
     <Compile Include="InternalClasses\JsonWebToken.cs" />
     <Compile Include="InternalClasses\LeadReferralInfo.cs" />

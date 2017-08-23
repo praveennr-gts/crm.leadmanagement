@@ -78,7 +78,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         List<CalendarEvent> myEvents = curLoginUser.GetCalendarEvents();
                         List<Showing> listingShowings = new List<Showing>();
-                        List<AODAssistantAvailabilityEvent> myAODAvailEvents = new List<AODAssistantAvailabilityEvent>();
+                        List<AODAssistantAvailability> myAODAvailEvents = new List<AODAssistantAvailability>();
                         if (ActionParameters.GetBool("IncludeListingShowing"))
                         {
                             listingShowings = curLoginUser.GetAllShowings();

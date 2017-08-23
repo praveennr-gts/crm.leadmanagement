@@ -174,7 +174,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
     }
 
-    public class AODAssistantAvailabilityEvent
+    public class AODAssistantAvailability
     {
         #region fields and properties
         public int IdAvailability { get; set; }
@@ -182,17 +182,21 @@ namespace Gabriels.CRM.LeadManagement
         public string Title { get; set; }
         public string StartDate { get; set; }
         public string EndDate { get; set; }
+        public string Name { get; set; }
+        public int AvailabilityType{get ;set;}
         #endregion
         #region Constructors
-        public AODAssistantAvailabilityEvent() { }
+        public AODAssistantAvailability() { }
 
-        public AODAssistantAvailabilityEvent(DataRow Record)
+        public AODAssistantAvailability(DataRow Record)
         {
             IdAppUser = (!Record.Table.Columns.Contains("IdAppUser") || Record["IdAppUser"] is DBNull) ? 0 : Convert.ToInt32(Record["IdAppUser"]);
             IdAvailability = (!Record.Table.Columns.Contains("IdAvailability") || Record["IdAvailability"] is DBNull) ? 0 : Convert.ToInt32(Record["IdAvailability"]);
             Title = (Record.Table.Columns.Contains("Title")) ? Convert.ToString(Record["Title"]) : "";
             StartDate = Convert.ToString(Record["StartDate"]);
             EndDate = Convert.ToString(Record["EndDate"]);
+            Name = (!Record.Table.Columns.Contains("Name") || Record["Name"] is DBNull) ? "" : Convert.ToString(Record["Name"]);
+            AvailabilityType = (!Record.Table.Columns.Contains("AvailabilityType") || Record["AvailabilityType"] is DBNull) ? 1 : Convert.ToInt32(Record["AvailabilityType"]);
         }
         #endregion
     }

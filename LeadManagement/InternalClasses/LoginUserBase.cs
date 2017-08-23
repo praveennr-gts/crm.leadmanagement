@@ -1424,23 +1424,23 @@ namespace Gabriels.CRM.LeadManagement
         }
 
       
-        public List<AODAssistantAvailabilityEvent> AODAssistantAvailabilityCalendar() {
-            return AODTaskController.AODAssistantAvailabilityCalendar(this.IdAppUser);
+        public List<AODAssistantAvailability> AODAssistantAvailabilityCalendar() {
+            return ProjectTaskController.AODAssistantAvailabilityCalendar(this.IdAppUser);
         }
         
         public List<AODAssistant> GetAvalableAssistants(string StartDate, string EndDate) {
-            return AODTaskController.GetAvalableAssistants(this.IdAppUser, StartDate, EndDate);
+            return ProjectTaskController.GetAvalableAssistants(this.IdAppUser, StartDate, EndDate);
         }
         public List<AODTaskType> GetAODTaskType() {
-            return AODTaskController.GetAODTaskType(this.Token);
+            return ProjectTaskController.GetAODTaskType(this.Token);
         }
 
         public List<AppUserInfo> GetAEProjectUsers()
         {
-            return AETaskController.GetAppUsers(this.IdAccount, this.IdAccountGroup);
+            return ProjectTaskController.GetAEAppUsers(this.IdAccount, this.IdAccountGroup);
         }
-        public List<AppUserBase> GetAODTaskUsers() {
-            return AODTaskController.GetAppUsers(this.Token);
+        public List<AODAssistantAvailability> GetAssistantAvailabilityCalendarAdminView() {
+            return ProjectTaskController.GetAssistantAvailabilityCalendarAdminView(this.IdAppUser);
         }
 
         public List<ProjectTask> GetProjectTasks(int IdTaskType, string IdListing = null) {
@@ -3681,7 +3681,7 @@ namespace Gabriels.CRM.LeadManagement
 
                         #region AddEventTemplateAssociation
                         case PageAction.AddEventTemplateAssociation:
-                        List<EventTemplateAssociation> eventTypeAssociations =(List<EventTemplateAssociation>) Parameters.GetJSONParsed("associations", typeof(List<EventTemplateAssociation>));;
+                        List<EventTemplateAssociation> eventTypeAssociations =(List<EventTemplateAssociation>) Parameters.GetJSONParsed("associations", typeof(List<EventTemplateAssociation>));
                         bool allstatus = true;
                         foreach (EventTemplateAssociation eAss in eventTypeAssociations)
                         {
@@ -3871,12 +3871,14 @@ namespace Gabriels.CRM.LeadManagement
                         };
                     #endregion
 
-                    #region Case AddProjectTask                   
+                    #region Case AddProjectTask 
+                    
                     case PageAction.AddAEProjectTask:
                         {
 
-                            int IdTask = AETaskController.AddAEProjectTask(Parameters.GetString("IdAgent"), 
+                            int IdTask = ProjectTaskController.AddAEProjectTask(Parameters.GetString("IdAgent"), 
                                                                         Parameters.GetString("IdListing"),
+                                                                        Parameters.GetString("Address"),
                                                                         this.Website.IdWebsite,
                                                                         Parameters.GetString("Title"),                                                                        
                                                                         Parameters.GetString("Description"),
@@ -3884,7 +3886,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                         Parameters.GetString("DueDate"),
                                                                         Parameters.GetString("StartDate"),
                                                                         this.IdAppUser,
-                                                                        Parameters.GetInt("Type"),
+                                                                        Parameters.GetInt("IdType"),
                                                                         Parameters.GetInt("IdTaskType"),
                                                                         Parameters.Exists("Reporter") && Parameters.GetIntOrNull("Reporter") > 0 ? Parameters.GetIntOrNull("Reporter") : null,
                                                                         Parameters.Exists("Assignee") && Parameters.GetIntOrNull("Assignee") > 0 ? Parameters.GetIntOrNull("Assignee") : null,
@@ -3898,6 +3900,7 @@ namespace Gabriels.CRM.LeadManagement
                         {
                            
                             int IdTask = ProjectTaskController.AddProjectTask(Parameters.GetString("IdListing"),
+                                                                        Parameters.GetString("Address"),
                                                                         this.Website.IdWebsite,
                                                                         Parameters.GetString("Title"),
                                                                         Parameters.GetString("Description"),
@@ -3905,7 +3908,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                         Parameters.GetString("DueDate"),
                                                                         Parameters.GetString("StartDate"),
                                                                         this.IdAppUser,                                                                        
-                                                                        Parameters.GetInt("Type"),
+                                                                        Parameters.GetInt("IdType"),
                                                                         Parameters.GetInt("IdTaskType"),
                                                                         Parameters.Exists("Reporter") && Parameters.GetIntOrNull("Reporter") > 0 ? Parameters.GetIntOrNull("Reporter") : null,
                                                                         Parameters.Exists("Assignee") && Parameters.GetIntOrNull("Assignee") > 0  ? Parameters.GetIntOrNull("Assignee") : null,
@@ -3946,7 +3949,7 @@ namespace Gabriels.CRM.LeadManagement
                         {
                             //{"IdTask":"110","IdTransition":10,"InteractionVia":"","TimeSpent":"60","ProjectValue":"700","IsCharged":"Y","ShowOnListingReport":"Y","comments":"adding comments for complete task test","rating":"4","AttachmentUrl":"https://s3.amazonaws.com/gtsmedia/[98eccc11-feb1-49f0-bae6-3d41aa2a34cb]Koala.jpg","AttachmentName":"Koala.jpg"}
 
-                            status = AETaskController.CompleteAEProject(Parameters.GetInt("IdTask"),
+                            status = ProjectTaskController.CompleteAEProject(Parameters.GetInt("IdTask"),
                                 Parameters.GetInt("IdTransition"),
                                 Parameters.GetString("Comments"),
                                 Parameters.GetInt("TimeSpent"),
@@ -3980,11 +3983,12 @@ namespace Gabriels.CRM.LeadManagement
                     #region AddAssistantAvailability
                     case PageAction.AddAssistantAvailability:
                         {
-                            status = AODTaskController.AddAssistantAvailability(Token,
-                                                           Parameters.GetString("IsRepeating"),
-                                                           Parameters.GetString("RepeatType"),
+                            status = ProjectTaskController.AddAssistantAvailability(Token,
+                                                           Parameters.GetInt("IsRepeating"),
+                                                           Parameters.GetInt("RepeatType"),
                                                            Parameters.GetString("StartDate"),
-                                                           Parameters.GetString("EndDate"));
+                                                           Parameters.GetString("EndDate"),
+                                                           Parameters.Exists("AvailabilityType") ? Parameters.GetInt("AvailabilityType"):0);
                            
                             return new ProcessActionResult
                             {
