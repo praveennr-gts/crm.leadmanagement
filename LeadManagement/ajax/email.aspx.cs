@@ -12,61 +12,61 @@ namespace LeadManagement.Includes.ajax
 {
     public class email : BaseAjaxPage
     {
-        
+
         protected void Page_Load(object Sender, EventArgs E)
         {
             bool childContactsOnly = false;
-            
+
             switch (Action)
             {
-              #region XcelerateConnectSendLink
+                #region XcelerateConnectSendLink
                 case PageAction.XcelerateConnectSendLink:
                     {
-                       int idlead = ActionParameters.GetInt("idlead");
-                       
-                       Lead lead = curLoginUser.GetLead(idlead);
-                       if (lead != null)
-                       {
-                           string connectUrl = LeadManagementHelper.XcelerateConnectUrl + "?token=" + lead.RecommendedLeadToken;
-                           
-                           Template dbtemplate = TemplateController.GetNotificationTemplate(30);
-                           string body = dbtemplate.Body.Replace("@XcelerateConnectUrl@", connectUrl);
-                           
-                           PushDripCampaignQueue(
-                                Convert.ToString(lead.IdContact),
-                                30,
-                                "",
-                                "",
-                                "",
-                                "",
-                                curLoginUser.Token,
-                                0,
-                                "XcelerateConnect link has been sent",
-                                body,
-                                "XcelerateConnect - Recommended Listings",
-                                "",
-                                "", 
-                                "",
-                                "",
-                                "",
-                                0,
-                                false);
-                           ProcessActionResult result = new ProcessActionResult() { Status = true };
-                           Response.Write(LeadManagementHelper.Serialize(result));
-                           
-                       }
-                       else
-                       {
-                           //set error 500
-                           HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
-                       }
+                        int idlead = ActionParameters.GetInt("idlead");
 
-                       break;
+                        Lead lead = curLoginUser.GetLead(idlead);
+                        if (lead != null)
+                        {
+                            string connectUrl = LeadManagementHelper.XcelerateConnectUrl + "?token=" + lead.RecommendedLeadToken;
+
+                            Template dbtemplate = TemplateController.GetNotificationTemplate(30);
+                            string body = dbtemplate.Body.Replace("@XcelerateConnectUrl@", connectUrl);
+
+                            PushDripCampaignQueue(
+                                 Convert.ToString(lead.IdContact),
+                                 30,
+                                 "",
+                                 "",
+                                 "",
+                                 "",
+                                 curLoginUser.Token,
+                                 0,
+                                 "XcelerateConnect link has been sent",
+                                 body,
+                                 "XcelerateConnect - Recommended Listings",
+                                 "",
+                                 "",
+                                 "",
+                                 "",
+                                 "",
+                                 0,
+                                 false);
+                            ProcessActionResult result = new ProcessActionResult() { Status = true };
+                            Response.Write(LeadManagementHelper.Serialize(result));
+
+                        }
+                        else
+                        {
+                            //set error 500
+                            HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
+                        }
+
+                        break;
                     }
-               #endregion
-              #region Email
+                #endregion
+                #region Email
                 case PageAction.Email:
-                {
+                    {
                         if ((String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
                                String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
                                String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
@@ -79,46 +79,38 @@ namespace LeadManagement.Includes.ajax
                         string scheduledDateTime = null;
                         if (ActionParameters.Exists("schedulecalendar") && !String.IsNullOrEmpty(ActionParameters.GetString("calendardate")))
                         {
-                            
+
                             scheduledDateTime = ActionParameters.GetString("calendardate") + " " + ActionParameters.GetString("calendartime");
                         }
 
-                    string bodyNoContactRender = String.IsNullOrEmpty(ActionParameters.GetString("body"))
-                                                 ? ""
-                                                 : ActionParameters.GetString("body");
-                    string idRecords = String.IsNullOrEmpty(ActionParameters.GetString("idRecords"))
-                                                 ? ""
-                                                 : ActionParameters.GetString("idRecords");
-                    int numberofrecipients = ActionParameters.GetIntOrNull("numberofrecipients") == null
-                                                  ? 0
-                                                  : ActionParameters.GetInt("numberofrecipients");
-                    if (ActionParameters.Exists("childContactsOnly"))
+                        string bodyNoContactRender = String.IsNullOrEmpty(ActionParameters.GetString("body"))
+                                                     ? ""
+                                                     : ActionParameters.GetString("body");
+                        string idRecords = String.IsNullOrEmpty(ActionParameters.GetString("idRecords"))
+                                                     ? ""
+                                                     : ActionParameters.GetString("idRecords");
+                        int numberofrecipients = ActionParameters.GetIntOrNull("numberofrecipients") == null
+                                                      ? 0
+                                                      : ActionParameters.GetInt("numberofrecipients");
+                        if (ActionParameters.Exists("childContactsOnly"))
                             childContactsOnly = ActionParameters.GetBool("childContactsOnly");
 
 
                         string subject = String.IsNullOrEmpty(ActionParameters.GetString("Subject")) ? "No Subject" : ActionParameters.GetString("Subject");
-
-                        Template dbtemplate = null;
+                        string cc = ActionParameters.GetString("DefaultCC");
+                        string bcc = ActionParameters.GetString("DefaultBCC");
+                        string from = "";
                         int idtemplate = -1;
                         if (ActionParameters.Exists("idtemplate"))
                         {
                             idtemplate = ActionParameters.GetInt("idtemplate");
-                            dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("idtemplate"));
-                                                        
+                            Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("idtemplate"));
+
+                            if (dbtemplate != null)
+                            {
+                                from = dbtemplate.DefaultFrom;
+                            }
                         }
-                        string cc = ActionParameters.GetString("DefaultCC");
-                        string bcc = ActionParameters.GetString("DefaultBCC");
-                        string from = ActionParameters.GetString("DefaultFrom");
-
-                        if (dbtemplate != null)
-                        {
-                            //cc = String.IsNullOrEmpty(cc) ? dbtemplate.DefaultCC : cc;
-                            //bcc = String.IsNullOrEmpty(bcc) ? dbtemplate.DefaultBCC : bcc;
-                            from = String.IsNullOrEmpty(from) ? dbtemplate.DefaultFrom : from;
-                        }
-
-
-
                         string activityComments = String.Format("Subject: [{0}]{1}",
                                                                     subject,
                                                                     String.IsNullOrEmpty(
@@ -129,140 +121,139 @@ namespace LeadManagement.Includes.ajax
                                                                                             "idlistings")));
 
                         int campaignId = 0;
-                        
-                        if (ActionParameters.Exists("savecampaign") && 
-                            ActionParameters.GetString("savecampaign")=="on" &&
+
+                        if (ActionParameters.Exists("savecampaign") &&
+                            ActionParameters.GetString("savecampaign") == "on" &&
                             !String.IsNullOrEmpty(ActionParameters.GetString("campaignname")))
                         {
                             campaignId =
                             curLoginUser.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), idtemplate, bodyNoContactRender, subject);
                         }
-                        else if(numberofrecipients > 5 && curLoginUser.Configuration.GetBool("enableMassEmailAudit"))
+                        else if (numberofrecipients > 5 && curLoginUser.Configuration.GetBool("enableMassEmailAudit"))
                         {
                             string campaignName = "[" + subject + "]" + DateTime.Now.ToShortDateString();
                             campaignId =
                             curLoginUser.AddMassEmailCampaign(campaignName, idtemplate, bodyNoContactRender, subject);
                         }
-                    string auth_token = curLoginUser.Token;
+                        string auth_token = curLoginUser.Token;
 
-                    if (String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) && 
-                        !String.IsNullOrEmpty(ActionParameters.GetString("idagent")) &&
-                        curLoginUser.UserType == UserType.Broker )
-                    {
-                        AgentInfo agentSelected =
-                            curLoginUser.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == ActionParameters.GetString("idagent"));
+                        if (String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
+                            !String.IsNullOrEmpty(ActionParameters.GetString("idagent")) &&
+                            curLoginUser.UserType == UserType.Broker)
+                        {
+                            AgentInfo agentSelected =
+                                curLoginUser.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == ActionParameters.GetString("idagent"));
                             //ask Brian
 
-                        if(agentSelected != null)
-                        {
-                            auth_token = agentSelected.Token; 
+                            if (agentSelected != null)
+                            {
+                                auth_token = agentSelected.Token;
+                            }
                         }
-                    }
+                        PushDripCampaignQueue(
+                                   ActionParameters.GetString("idcontacts", ""),
+                                   idtemplate,
+                                    ActionParameters.GetString("idstatusgroups", ""),
+                                    ActionParameters.GetString("idgroups", ""),
+                                    ActionParameters.GetString("idtaggroups", ""),
+                                    ActionParameters.GetString("idleadtypegroups", ""),
+                                    auth_token,
+                                    campaignId,
+                                    activityComments,
+                                    bodyNoContactRender,
+                                    subject,
+                                    from,
+                                    cc,
+                                    bcc,
+                                    idRecords,
+                                    scheduledDateTime,
+                                    numberofrecipients,
+                                    childContactsOnly);
+                        ProcessActionResult result = new ProcessActionResult() { Status = true };
+                        Response.Write(LeadManagementHelper.Serialize(result));
 
-                    PushDripCampaignQueue(
-                               ActionParameters.GetString("idcontacts", ""),
-                               idtemplate,
-                                ActionParameters.GetString("idstatusgroups", ""),
-                                ActionParameters.GetString("idgroups", ""),
-                                ActionParameters.GetString("idtaggroups", ""),
-                                ActionParameters.GetString("idleadtypegroups", ""),
-                                auth_token,
-                                campaignId,
-                                activityComments,
-                                bodyNoContactRender,
-                                subject,
-                                from,
-                                cc, 
-                                bcc,
-                                idRecords,
-                                scheduledDateTime,
-                                numberofrecipients,
-                                childContactsOnly);
-                    ProcessActionResult result = new ProcessActionResult() { Status = true };
-                    Response.Write(LeadManagementHelper.Serialize(result));
-                       
                         break;
-                }
+                    }
                 #endregion
-              #region SaveCustomerAccountHealthSurvey
+                #region SaveCustomerAccountHealthSurvey
                 //Template surveyTemplate = GetTemplate(188); //hardcoded special template both the dev and gts have the same id for the template
 
-                    //    List<SqlParameter> parameters = new List<SqlParameter>
-                    //                        {
-                    //                            new SqlParameter("@IdContacts", Parameters.GetInt("IdContact")),
-                    //                            new SqlParameter("@IdStatusGroups", ""),
-                    //                            new SqlParameter("@IdContactGroups", ""),
-                    //                            new SqlParameter("@IdTagGroups", ""),
-                    //                            new SqlParameter("@IdLeadTypeGroups", ""),
-                    //                            new SqlParameter("@AuthenticationToken", this.Token),
-                    //                            new SqlParameter("@Body", surveyTemplate.Body.Replace("{{SurveyResponse}}",Parameters.GetString("SurveyResponse"))),
-                    //                            new SqlParameter("@BCCAddress", surveyTemplate.DefaultBCC),
-                    //                            new SqlParameter("@Subject", surveyTemplate.Subject),
-                    //                            new SqlParameter("@FromAddress", surveyTemplate.DefaultFrom),
-                    //                            new SqlParameter("@CCAddress", surveyTemplate.DefaultCC ),
-                    //                            new SqlParameter("@IncludeChildrenContactsOnly", "Y")
-                    //                        };
-                    //    string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+                //    List<SqlParameter> parameters = new List<SqlParameter>
+                //                        {
+                //                            new SqlParameter("@IdContacts", Parameters.GetInt("IdContact")),
+                //                            new SqlParameter("@IdStatusGroups", ""),
+                //                            new SqlParameter("@IdContactGroups", ""),
+                //                            new SqlParameter("@IdTagGroups", ""),
+                //                            new SqlParameter("@IdLeadTypeGroups", ""),
+                //                            new SqlParameter("@AuthenticationToken", this.Token),
+                //                            new SqlParameter("@Body", surveyTemplate.Body.Replace("{{SurveyResponse}}",Parameters.GetString("SurveyResponse"))),
+                //                            new SqlParameter("@BCCAddress", surveyTemplate.DefaultBCC),
+                //                            new SqlParameter("@Subject", surveyTemplate.Subject),
+                //                            new SqlParameter("@FromAddress", surveyTemplate.DefaultFrom),
+                //                            new SqlParameter("@CCAddress", surveyTemplate.DefaultCC ),
+                //                            new SqlParameter("@IncludeChildrenContactsOnly", "Y")
+                //                        };
+                //    string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
 
-                    //    try
-                    //    {
-                    //        int rowsAffected = 0;
-                    //        DbHelperSQL.RunProcedure("usp_Utility_PushDripCampaignQueue", parameters.ToArray(), out rowsAffected);
-                    //    }
-                    //    catch (Exception ex)
-                    //    {
-                    //        ExceptionLogger.LogException(new CRMException(String.Format("Survey Drip Email  [{0}] ", parametersValues), ex));
-                    //    }
+                //    try
+                //    {
+                //        int rowsAffected = 0;
+                //        DbHelperSQL.RunProcedure("usp_Utility_PushDripCampaignQueue", parameters.ToArray(), out rowsAffected);
+                //    }
+                //    catch (Exception ex)
+                //    {
+                //        ExceptionLogger.LogException(new CRMException(String.Format("Survey Drip Email  [{0}] ", parametersValues), ex));
+                //    }
 
                 case PageAction.SaveCustomerAccountHealthSurvey:
-                {
-                    
-                    Template surveyTemplate = curLoginUser.GetTemplate(188); //SPECIAL 
-                    Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
-                    PushDripCampaignQueue(ActionParameters.GetString("IdContact"),
-                                            188,
-                                            "",
-                                            "",
-                                            "",
-                                            "",
-                                            curLoginUser.Token,
-                                            0,
-                                            ActionParameters.GetString("SurveyResponse"),
-                                            surveyTemplate.Body.Replace("{{SurveyResponse}}",
-                                            ActionParameters.GetString("SurveyResponse")),
-                                            surveyTemplate.Subject,
-                                            surveyTemplate.DefaultFrom,
-                                            surveyTemplate.DefaultCC,
-                                            surveyTemplate.DefaultBCC,
-                                            "",
-                                            "",
-                                            0,
-                                            true);
-                    ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
-                    Response.Write(LeadManagementHelper.Serialize(actionResult));
-                    break;
-                }
+                    {
+
+                        Template surveyTemplate = curLoginUser.GetTemplate(188); //SPECIAL 
+                        Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+                        PushDripCampaignQueue(ActionParameters.GetString("IdContact"),
+                                                188,
+                                                "",
+                                                "",
+                                                "",
+                                                "",
+                                                curLoginUser.Token,
+                                                0,
+                                                ActionParameters.GetString("SurveyResponse"),
+                                                surveyTemplate.Body.Replace("{{SurveyResponse}}",
+                                                ActionParameters.GetString("SurveyResponse")),
+                                                surveyTemplate.Subject,
+                                                surveyTemplate.DefaultFrom,
+                                                surveyTemplate.DefaultCC,
+                                                surveyTemplate.DefaultBCC,
+                                                "",
+                                                "",
+                                                0,
+                                                true);
+                        ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        Response.Write(LeadManagementHelper.Serialize(actionResult));
+                        break;
+                    }
 
                 #endregion
-              #region CreateDripMarketingWorkflowTask and UpdateDripMarketingWorkflowTask
+                #region CreateDripMarketingWorkflowTask and UpdateDripMarketingWorkflowTask
                 case PageAction.CreateDripMarketingWorkflowTask:
                 case PageAction.UpdateDripMarketingWorkflowTask:
                 case PageAction.UpdateQueueDripEmail:
                     {
-                    ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
-                    String returnValue = LeadManagementHelper.Serialize(actionResult);
-                    returnValue = returnValue.Trim();
-                    Response.Write(returnValue);
-                    break;
-                }
-                
-                #endregion
+                        ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        String returnValue = LeadManagementHelper.Serialize(actionResult);
+                        returnValue = returnValue.Trim();
+                        Response.Write(returnValue);
+                        break;
+                    }
+
+                    #endregion
 
             }
-            
+
         }
-        private void PushDripCampaignQueue( string IdContacts,
-                                            int IdEmailTemplate, 
+        private void PushDripCampaignQueue(string IdContacts,
+                                            int IdEmailTemplate,
                                             string IdStatusGroups,
                                             string IdContactGroups,
                                             string IdTagGroups,
@@ -280,7 +271,7 @@ namespace LeadManagement.Includes.ajax
                                             int NumberOfReciepients,
                                             bool IncludeChildrenContactsOnly = false)
         {
-            if(!String.IsNullOrEmpty(ScheduledDateTime))
+            if (!String.IsNullOrEmpty(ScheduledDateTime))
             {
                 try
                 {
@@ -291,8 +282,8 @@ namespace LeadManagement.Includes.ajax
                     ScheduledDateTime = null;
                 }
             }
-            
-            
+
+
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@IdContacts", IdContacts),
@@ -311,20 +302,20 @@ namespace LeadManagement.Includes.ajax
                                                 new SqlParameter("@IdRecords", IdRecords),
                                                 new SqlParameter("@IncludeChildrenContactsOnly", IncludeChildrenContactsOnly? "Y":"N")
                                             };
-            if(!String.IsNullOrEmpty(ScheduledDateTime))
+            if (!String.IsNullOrEmpty(ScheduledDateTime))
             {
                 parameters.Add(new SqlParameter("@ScheduledDateTime", ScheduledDateTime));
             }
-            if (NumberOfReciepients > 5 && curLoginUser.Configuration.GetBool("enableMassEmailAudit") && Convert.ToInt32(IdCampaign)>0)
+            if (NumberOfReciepients > 5 && curLoginUser.Configuration.GetBool("enableMassEmailAudit") && Convert.ToInt32(IdCampaign) > 0)
             {
                 parameters.Add(new SqlParameter("@ProcessStatus", 100));
             }
-            if(IdEmailTemplate > 0)
+            if (IdEmailTemplate > 0)
             {
                 parameters.Add(new SqlParameter("@IdEmailTemplate", IdEmailTemplate));
             }
 
-            string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, (P.Value!=null)?P.Value.ToString():"null")).ToArray());
+            string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
             try
             {
                 int rowsAffected = 0;
@@ -336,12 +327,12 @@ namespace LeadManagement.Includes.ajax
                 ExceptionLogger.LogException(new CRMException(String.Format("QueueDripCampaignQueue [{0}] ", parametersValues), ex));
             }
         }
-       
+
 
     }
-    
-   
-} 
+
+
+}
 
 
 
