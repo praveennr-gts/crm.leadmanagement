@@ -97,20 +97,28 @@ namespace LeadManagement.Includes.ajax
 
 
                         string subject = String.IsNullOrEmpty(ActionParameters.GetString("Subject")) ? "No Subject" : ActionParameters.GetString("Subject");
-                        string cc = ActionParameters.GetString("DefaultCC");
-                        string bcc = ActionParameters.GetString("DefaultBCC");
-                        string from = "";
+
+                        Template dbtemplate = null;
                         int idtemplate = -1;
                         if (ActionParameters.Exists("idtemplate"))
                         {
                             idtemplate = ActionParameters.GetInt("idtemplate");
-                               Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("idtemplate"));
-                           
-                            if (dbtemplate != null)
-                            {
-                                from = dbtemplate.DefaultFrom;
-                            }
+                            dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("idtemplate"));
+                                                        
                         }
+                        string cc = ActionParameters.GetString("DefaultCC");
+                        string bcc = ActionParameters.GetString("DefaultBCC");
+                        string from = ActionParameters.GetString("DefaultFrom");
+
+                        if (dbtemplate != null)
+                        {
+                            //cc = String.IsNullOrEmpty(cc) ? dbtemplate.DefaultCC : cc;
+                            //bcc = String.IsNullOrEmpty(bcc) ? dbtemplate.DefaultBCC : bcc;
+                            from = String.IsNullOrEmpty(from) ? dbtemplate.DefaultFrom : from;
+                        }
+
+
+
                         string activityComments = String.Format("Subject: [{0}]{1}",
                                                                     subject,
                                                                     String.IsNullOrEmpty(
@@ -143,13 +151,14 @@ namespace LeadManagement.Includes.ajax
                     {
                         AgentInfo agentSelected =
                             curLoginUser.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == ActionParameters.GetString("idagent"));
-                        //ask Brian
+                            //ask Brian
 
                         if(agentSelected != null)
                         {
                             auth_token = agentSelected.Token; 
                         }
                     }
+
                     PushDripCampaignQueue(
                                ActionParameters.GetString("idcontacts", ""),
                                idtemplate,

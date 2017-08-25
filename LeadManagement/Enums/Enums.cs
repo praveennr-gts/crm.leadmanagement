@@ -359,8 +359,10 @@
         DeleteAssistantAvailability,
         UpdateAssistantAvailability,
         AddProjectTasks,
-		GetContacts
-	}
+		GetContacts,
+        GetTransitions,
+        Reassign
+    }
 
     public enum ListingFilterType
     {

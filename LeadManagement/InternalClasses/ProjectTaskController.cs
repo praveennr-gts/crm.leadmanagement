@@ -14,13 +14,14 @@ namespace Gabriels.CRM.LeadManagement
     public static class ProjectTaskController
     {
         #region GetTaskTransitions
-        public static List<TaskTransition> GetTaskTransitions(int IdTask, int IdAppUser)
+        public static List<TaskTransition> GetTaskTransitions(int IdTask, int IdAppUser, string View)
         {
             List<TaskTransition> tasktrans = new List<TaskTransition>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdTask", IdTask),
-                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@View", View)
                                             };
             try
             {
@@ -64,10 +65,8 @@ namespace Gabriels.CRM.LeadManagement
             {
                 if(ex.Message != "No Task found!") //raised by dbdev
                 {
-                    ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM Agent Retrieving projects for {0} Error ", IdAppUser), ex));
-                }
-                
+                    ExceptionLogger.LogException(new CRMException(String.Format("CRM Agent Retrieving projects for {0} Error ", IdAppUser), ex));
+                }                
 
             }
             return projectTasks;
@@ -93,9 +92,11 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM Agent Retrieving subtasks for {0} Error ", IdParentTask), ex));
-
+                if (ex.Message != "No Task found!") //raised by dbdev
+                {
+                    ExceptionLogger.LogException(new CRMException(String.Format("CRM Agent subtasks projects for {0} Error ", IdParentTask), ex));
+                }
+                
             }
             return projectTasks;
         }
@@ -979,6 +980,54 @@ namespace Gabriels.CRM.LeadManagement
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("UpdateAssistantAvailability   Error for {0} [{1}]", IdAvailability, strSqlProcedureLog), ex));
 
+            }
+            return false;
+        }
+        #endregion
+        public static bool Reassign(int IdTask, int NewAssigneeId, int IdAppUser) {
+            string strSqlProcedureLog = "";
+            try
+            {
+
+                List<SqlParameter> parameters = new List<SqlParameter>()
+                                               {
+                                                   new SqlParameter("@IdTask", IdTask),
+                                                   new SqlParameter("@IdAppUser", IdAppUser),
+                                                   new SqlParameter("@NewAssigneeId", NewAssigneeId)
+
+                                               };
+                strSqlProcedureLog = "usp_Project_ReAssignTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+
+                DataSet ds = DbHelperSQL.RunProcedure("usp_Project_ReAssignTask", parameters.ToArray(), "ds");
+                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("usp_Project_ReAssignTask   Error [{1}]", strSqlProcedureLog), ex));
+
+            }
+            return false;
+        }
+        #region ReAssignTask 
+        public static bool ReAssignTask(int IdTask, int IdTransition, int NewAssigneeId, int IdAppUser)
+        {
+            try
+            {
+                using (TransactionScope tran = new TransactionScope())
+                {
+                    bool status = Reassign(IdTask, NewAssigneeId, IdAppUser) && TransitionTask(IdAppUser, IdTask, IdTransition);                    
+                    if (status)
+                    {
+                        tran.Complete();
+                        return true;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("ReAssignTask error", ex));
             }
             return false;
         }

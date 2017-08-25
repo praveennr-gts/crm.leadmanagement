@@ -46,16 +46,30 @@ namespace LeadManagement.Includes.ajax
                     }
                 #endregion
                 #region AddProjectTask,AddProjectSubmission,UpdateProjectTask,UpdateProjectSubmission,AddAssistantAvailability,AddAODProjectTask
-                case PageAction.AddProjectTask:
                 case PageAction.AddAEProjectTask:                
                 case PageAction.AddProjectSubmission:
                 case PageAction.UpdateProjectTask:
                 case PageAction.UpdateProjectSubmission:
                 case PageAction.CompleteAEProject:
                 case PageAction.AddAssistantAvailability:
+                case PageAction.AddProjectTask:
                     {
                         actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);                  
+                        break;
+                    }
+                #endregion
+                #region Reassign
+                case PageAction.Reassign:                
+                    {
+                        //validate assignee
+                        if(ActionParameters.GetInt("Assignee") > 0){
+                            actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        }else{
+                            actionResult = new ProcessActionResult { Status = false, Message = "" };
+                        }
+                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
 
@@ -76,6 +90,22 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
 
+                #endregion
+                #region Transitions - called on manager page to generate view related list of actions - menu action in each row
+                case PageAction.GetTransitions:
+                    {
+                        List<TaskTransition> transitions = curLoginUser.GetTaskTransitions(ActionParameters.GetInt("IdTask"), ActionParameters.GetString("view"));
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+                        {
+                            Data = new
+                            {
+                                transitions = transitions
+                            },
+                            Status = true
+                        });
+                        break;
+                        
+                    }
                 #endregion
                 #region  Detail
                 case PageAction.Detail:
@@ -102,12 +132,13 @@ namespace LeadManagement.Includes.ajax
                             ActionParameters.GetInt("IdTransition") > 0) {
 
                             stat = curLoginUser.TransitionTask(ActionParameters.GetInt("IdTask"), ActionParameters.GetInt("IdTransition"));
-                        } 
+                        }
 
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
                         {
                             Data = null,
-                            Status = stat
+                            Status = stat,
+                            Message = stat ? "Success" : "Error" 
                         });
 
                         break;
@@ -152,13 +183,23 @@ namespace LeadManagement.Includes.ajax
                         //todo - move it to projecttaskcontroller and change the call to transactional
                         bool allstatus = false;
                         List<ProjectTask> tasks = (List<ProjectTask>)ActionParameters.GetJSONParsed("tasks", typeof(List<ProjectTask>));
-                        List<int>  createdTasks = curLoginUser.AddProjectTasks(tasks);
-                        if(createdTasks != null)
-                        {
-                            allstatus = true;
-                        }
                         
-                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = allstatus, Message = (allstatus) ? "" : "Error adding tasks", Data = new { tasksCreated = createdTasks } });
+                        //for aod task check if assignee is not provided
+                        if(!tasks.Any(T =>  T.Assignee == 0)){
+                            List<int> createdTasks = curLoginUser.AddProjectTasks(tasks);
+                            if (createdTasks != null)
+                            {
+                                allstatus = true;
+                                
+                            }
+                            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = allstatus, Message = (allstatus) ? "" : "Error adding tasks", Data = new { tasksCreated = createdTasks } });
+
+                        }
+                        else
+                        {
+                            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = false, Message = (allstatus) ? "" : "Error adding tasks" });
+
+                        }
                         break;
                         
                     }

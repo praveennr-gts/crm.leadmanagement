@@ -62,7 +62,7 @@ namespace Gabriels.CRM.LeadManagement
 
         ProjectTask GetProjectTaskDetail(int IdTask);
         List<ProjectSubmission> GetProjectSubmissions(int IdTask);
-        List<TaskTransition> GetTaskTransitions(int IdTask);
+        List<TaskTransition> GetTaskTransitions(int IdTask, string View ="full");
         List<KeyValuePair<int, string>>GetProjectStatus();
         string PropertyWebsiteURL { get; }
 

@@ -647,8 +647,8 @@ namespace Gabriels.CRM.LeadManagement
             return ProjectTaskController.GetProjectSubmissions(IdTask, this.IdAppUser);
         }
 
-        public List<TaskTransition> GetTaskTransitions(int IdTask) {
-            return ProjectTaskController.GetTaskTransitions (IdTask, this.IdAppUser);
+        public List<TaskTransition> GetTaskTransitions(int IdTask, string View = "full") {
+            return ProjectTaskController.GetTaskTransitions (IdTask, this.IdAppUser, View);
         }
         public List<KeyValuePair<int, string>> GetProjectStatus() {
             return ProjectTaskController.GetProjectStatus(this.IdAppUser);
@@ -3936,6 +3936,7 @@ namespace Gabriels.CRM.LeadManagement
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
                         };
                     #endregion
+
                     #region Case UpdateProjectSubmission
 
                     case PageAction.UpdateProjectSubmission:
@@ -3968,8 +3969,18 @@ namespace Gabriels.CRM.LeadManagement
                             message = (!status) ? "Error Completing AE Project Task" : "";
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
                         };
-                        #endregion
-                        
+                    #endregion
+                    #region Case Reassign
+
+                    case PageAction.Reassign:
+                        {
+                           
+                            status = ProjectTaskController.ReAssignTask(Parameters.GetInt("IdTask"),  Parameters.GetInt("IdTransition"), Parameters.GetInt("Assignee"), this.IdAppUser);
+
+                            message = (!status) ? "Error Completing AE Project Task" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        };
+                    #endregion
 
 
                     #region Case PushCustomFormSubmission

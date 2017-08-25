@@ -151,7 +151,7 @@ namespace Gabriels.CRM.LeadManagement
     public class TaskTransition {
         #region Fields and Properties
         public int IdTransition { get; set; }
-        public int IdNo { get; set; }
+        
         public string Action { get; set; }
         public string MetaInformation { get; set; }
         public string Name { get; set; }       
@@ -160,18 +160,16 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
         #region Constructor
         //we will probably not use this constructor - just empty one.
-        public TaskTransition(int idtransition, int idno, string name, string action, string metainformation)
+        public TaskTransition(int idtransition, string name, string action, string metainformation)
         {
-            IdTransition = idtransition;
-            IdNo = idno;
+            IdTransition = idtransition;            
             Name = name;
             Action = action;
             MetaInformation = metainformation;
 
         }
         public TaskTransition(DataRow Record) {
-            IdTransition = (Record.Table.Columns.Contains("IdTransition")) ? Convert.ToInt32(Record["IdTransition"]) : 0;
-            IdNo = (Record.Table.Columns.Contains("IdNo")) ? Convert.ToInt32(Record["IdNo"]) : 0;
+            IdTransition = (Record.Table.Columns.Contains("IdTransition")) ? Convert.ToInt32(Record["IdTransition"]) : 0;           
             Name = (Record.Table.Columns.Contains("Name")) ? Convert.ToString(Record["Name"]) : "";
             Action = (Record.Table.Columns.Contains("Action")) ? Convert.ToString(Record["Action"]) : "";
             MetaInformation = (Record.Table.Columns.Contains("MetaInformation")) ? Convert.ToString(Record["MetaInformation"]) : "";           
