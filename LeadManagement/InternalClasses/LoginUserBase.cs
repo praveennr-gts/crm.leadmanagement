@@ -3970,6 +3970,36 @@ namespace Gabriels.CRM.LeadManagement
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
                         };
                     #endregion
+
+                    #region Case CompleteAODTask
+
+                    case PageAction.CompleteAODTask:
+                        {
+                            
+                            status = ProjectTaskController.CompleteAODTask(Parameters.GetInt("IdTask"),
+                                Parameters.GetInt("IdTransition"),
+                                Parameters.GetString("Comments"),
+                                Parameters.GetInt("TimeSpent"),                               
+                                Parameters.GetInt("Rating"),
+                       
+                                this.IdAppUser);
+
+                            message = (!status) ? "Error Completing AOD Task" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        };
+                    #endregion
+                    #region Case RejectAODTask
+
+                    case PageAction.RejectAODTask:
+                        {
+
+                            status = ProjectTaskController.RejectAODTask(Parameters.GetInt("IdTask"),this.IdAppUser);
+
+                            message = (!status) ? "Error Rejecting AODTask" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        };
+                    #endregion
+
                     #region Case Reassign
 
                     case PageAction.Reassign:

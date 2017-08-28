@@ -86,6 +86,7 @@ namespace LeadManagement.Includes.ajax
                         }
                         if (ActionParameters.GetBool("IncludeAODAvailability") && curLoginUser.Configuration.GetBool("enableAssistanceOnDemandManager"))
                         {
+
                             myAODAvailEvents = curLoginUser.AODAssistantAvailabilityCalendar();
                         }
                         actionResult = new ProcessActionResult

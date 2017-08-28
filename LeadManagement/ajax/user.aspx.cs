@@ -83,10 +83,12 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.ViewAllUsers:
                     {
                         //gets the app users
-                        List<AppUserInfo> users = users = curLoginUser.GetAppUsers();
+                        List<AppUserInfo> users = curLoginUser.GetAppUsers();
                         List<KeyValuePair<int, string>> groupLookup = curLoginUser.GetPermissionGroupsLookup();
-                        foreach(AppUserInfo u in users)
+
+                        foreach (AppUserInfo u in users)
                         {
+                          
                             KeyValuePair<int, string> group =
                                 groupLookup.FirstOrDefault(G => G.Key == u.IdPermissionGroup);
                             u.PermissionGroupName = group.Value;

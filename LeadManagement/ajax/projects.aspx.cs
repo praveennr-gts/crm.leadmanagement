@@ -51,8 +51,11 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.UpdateProjectTask:
                 case PageAction.UpdateProjectSubmission:
                 case PageAction.CompleteAEProject:
+                case PageAction.CompleteAODTask:
                 case PageAction.AddAssistantAvailability:
                 case PageAction.AddProjectTask:
+                case PageAction.RejectAODTask:
+                    
                     {
                         actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);                  

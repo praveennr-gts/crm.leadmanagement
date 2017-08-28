@@ -361,7 +361,9 @@
         AddProjectTasks,
 		GetContacts,
         GetTransitions,
-        Reassign
+        Reassign,
+        CompleteAODTask,
+        RejectAODTask
     }
 
     public enum ListingFilterType

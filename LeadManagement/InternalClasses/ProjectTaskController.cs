@@ -404,15 +404,14 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
         #region CompleteProjectTask
-        public static bool CompleteProjectTask(int IdTask, int? IdSubmission, int TimeSpent, string Notes, int IdAppUser)
+        public static bool CompleteProjectTask(int IdTask, int? IdSubmission, string Notes, int IdAppUser)
         {
 
             SqlParameter[] parameters = new SqlParameter[]
                                        {
                                             new SqlParameter("@IdTask", IdTask),
                                             new SqlParameter("@IdSubmission", IdSubmission),
-                                            new SqlParameter("@UpdatedBy", IdAppUser),
-                                            new SqlParameter("@TimeSpent", TimeSpent),
+                                            new SqlParameter("@UpdatedBy", IdAppUser),                                            
                                             new SqlParameter("@Notes", Notes)
                                        };
 
@@ -598,12 +597,63 @@ namespace Gabriels.CRM.LeadManagement
                         LogTaskReview(IdTask, Rating, IdAppUser) &&
                         LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments) &&
                         AddAEDetails(IdTask, null, IsCharged, showOnListingReport, InteractionVia, ProjectValue) &&
-                        CompleteProjectTask(IdTask, IdSubmission, TimeSpent, null, IdAppUser);
+                        CompleteProjectTask(IdTask, IdSubmission,  null, IdAppUser); //remove the timispent - per Alex conv.
 
                     if (doContinue)
                     {
                         
                         if(TransitionTask(IdAppUser, IdTask, IdTransition) ){
+                            tran.Complete();
+                            return true;
+                        }
+
+                    }
+
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Complete AEProject  error", ex));
+            }
+            return false;
+
+        }
+        #endregion
+
+        #region CompleteAODTask
+        public static bool CompleteAODTask(int IdTask,
+            int IdTransition,
+            string Comments,
+            int TimeSpent,           
+            int Rating,            
+            int IdAppUser) {
+
+            try
+            {
+                using (TransactionScope tran = new TransactionScope())
+                {
+
+                    int? IdSubmission = null;
+                    bool doContinue = true;
+
+                    bool skipFinalSubmission = String.IsNullOrEmpty(Comments);
+
+                    if (!skipFinalSubmission)
+                    {
+                        //create submission
+                        IdSubmission = AddProjectSubmission(IdTask, Comments, null, null, IdAppUser);
+                        doContinue = (IdSubmission > 0);
+                    }
+                   
+                    doContinue = doContinue &&
+                        LogTaskReview(IdTask, Rating, IdAppUser) &&
+                        LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments) &&                        
+                        CompleteProjectTask(IdTask, IdSubmission, null, IdAppUser); //remove the timispent - per Alex conv.
+
+                    if (doContinue)
+                    {
+                        if (TransitionTask(IdAppUser, IdTask, IdTransition))
+                        {
                             tran.Complete();
                             return true;
                         }
@@ -984,6 +1034,7 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
+
         public static bool Reassign(int IdTask, int NewAssigneeId, int IdAppUser) {
             string strSqlProcedureLog = "";
             try
@@ -1010,6 +1061,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
+
         #region ReAssignTask 
         public static bool ReAssignTask(int IdTask, int IdTransition, int NewAssigneeId, int IdAppUser)
         {
@@ -1032,5 +1084,36 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
+
+        #region AutomaticReassign - 
+        public static bool RejectAODTask(int IdTask, int IdAppUser)
+        {
+            string strSqlProcedureLog = "";
+            try
+            {
+
+                List<SqlParameter> parameters = new List<SqlParameter>()
+                                               {
+                                                   new SqlParameter("@IdTask", IdTask),
+                                                   new SqlParameter("@IdAppUser", IdAppUser)
+
+                                               };
+                strSqlProcedureLog = "usp_AOD_AutomaticReassign " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+
+                DataSet ds = DbHelperSQL.RunProcedure("usp_AOD_AutomaticReassign", parameters.ToArray(), "ds");
+                
+                return true;
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("usp_AOD_AutomaticReassign   Error [{1}]", strSqlProcedureLog), ex));
+
+            }
+            return false;
+        }
+        #endregion
+
     }
 }
