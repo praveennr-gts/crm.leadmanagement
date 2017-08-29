@@ -53,7 +53,11 @@ namespace LeadManagement
                     if (config["view"].ToString() != "homeview" && config["view"].ToString() != "signupview")
                     {
                         string redirectUrl = context.Request["view"] + (!String.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"]:"");
-                        if (redirectUrl == "ProjectManager/2")
+                        if (redirectUrl == "CalendarManager/AvailabilityAdminView")
+                        {
+                            redirectUrl = "AdminAvailabilityCalendar";
+
+                        }else if (redirectUrl == "ProjectManager/2")
                         {
                             redirectUrl = "AODTaskManager";
                         }

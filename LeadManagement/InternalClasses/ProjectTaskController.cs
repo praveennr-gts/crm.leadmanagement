@@ -922,6 +922,8 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
 
+       
+
         #region AddAvailability
 
         public static bool AddAssistantAvailability(string AuthenticationToken, int IsRepeat, int RepeatType, string StartDateTime, string EndDateTime, int AvailabilityType)
