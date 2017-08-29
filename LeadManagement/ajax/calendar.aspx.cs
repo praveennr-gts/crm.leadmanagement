@@ -79,20 +79,17 @@ namespace LeadManagement.Includes.ajax
                         List<CalendarEvent> myEvents = curLoginUser.GetCalendarEvents();
                         List<Showing> listingShowings = new List<Showing>();
                         List<AODAssistantAvailability> myAODAvailEvents = new List<AODAssistantAvailability>();
-                        List<AODAssistantAvailability> AODAvailEventsAdminView = new List<AODAssistantAvailability>();
+                        
                         if (ActionParameters.GetBool("IncludeListingShowing"))
                         {
                             listingShowings = curLoginUser.GetAllShowings();
                            
                         }
-                        if (ActionParameters.GetBool("AODAssistant") && curLoginUser.Configuration.GetBool("enableAssistanceOnDemandManager"))
+                        if (ActionParameters.GetBool("IncludeAODAssistantEvents") && curLoginUser.Configuration.GetBool("enableAssistanceOnDemandManager"))
                         {
                             myAODAvailEvents = curLoginUser.AODAssistantAvailabilityCalendar();
                         }
-                        if (ActionParameters.GetBool("AODAdmin") && curLoginUser.Configuration.GetBool("enableAssistanceOnDemandManager"))
-                        {
-                            AODAvailEventsAdminView = curLoginUser.GetAssistantAvailabilityCalendarAdminView();
-                        }
+                        
                         actionResult = new ProcessActionResult
                         { Status = true, Data = new { calendarEvents = myEvents.ToArray(),
                             showings = listingShowings.ToArray(),
