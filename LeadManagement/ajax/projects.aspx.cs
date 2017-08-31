@@ -27,7 +27,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         if (ActionParameters.Exists("IdTaskType") && ActionParameters.GetInt("IdTaskType") > 0 )
                         {
-                            List<ProjectTask> projects = curLoginUser.GetProjectTasks(ActionParameters.GetInt("IdTaskType"), ActionParameters.GetString("IdListing"));
+                            List<ProjectTask> projects = curLoginUser.GetProjectTasks(ActionParameters.GetInt("IdTaskType"), ActionParameters.GetString("IdListing"));                           
                             returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { projects = projects }, Status = true });
                             
                         }
@@ -221,11 +221,20 @@ namespace LeadManagement.Includes.ajax
                     }
                 #endregion
 
-                #region GetAllAssistants - not sure if we are using it...
+                #region GetAllAssistants 
+                case PageAction.GetAllAssistants:
+                    {
+                        List<KeyValuePair<int, string>> assistants = curLoginUser.GetAllAssistants();
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { assistants = assistants }, Status = true });
+                        break;
+                    }
+                #endregion
+                #region GetAssistantAvailabilityCalendarAdminView 
                 case PageAction.GetAssistantAvailabilityCalendarAdminView:
                     {
                         List<AODAssistantAvailability> availability = curLoginUser.GetAssistantAvailabilityCalendarAdminView();
-                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { assistantAvailability = availability }, Status = true });
+                        List<KeyValuePair<int, string>> assistants = curLoginUser.GetAllAssistants();
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { assistantAvailability = availability, assistants = assistants }, Status = true });
                         break;
                     }
 

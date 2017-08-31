@@ -571,6 +571,10 @@ namespace Gabriels.CRM.LeadManagement
 
             return FormController.GetFormConfiguration(IdFormType, this.IdAccount, this.IdAccountGroup, UserType == UserType.Agent ? IdUser : null);
         }*/
+
+        public List<KeyValuePair<int, string>> GetAllAssistants() {
+            return ProjectTaskController.GetAllAssistants(this.IdAppUser);
+        }
         public List<SmsTemplate> GetSmsTemplates() {
             //add later procedure call pass idaccount... 
             return new List<SmsTemplate>();
@@ -4007,7 +4011,7 @@ namespace Gabriels.CRM.LeadManagement
                            
                             status = ProjectTaskController.ReAssignTask(Parameters.GetInt("IdTask"),  Parameters.GetInt("IdTransition"), Parameters.GetInt("Assignee"), this.IdAppUser);
 
-                            message = (!status) ? "Error Completing AE Project Task" : "";
+                            message = (!status) ? "Reassign Error" : "";
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
                         };
                     #endregion

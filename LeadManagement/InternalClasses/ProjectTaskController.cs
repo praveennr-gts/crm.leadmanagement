@@ -46,7 +46,7 @@ namespace Gabriels.CRM.LeadManagement
         public static List<ProjectTask> GetProjectTasks(int IdAppUser, int IdTaskType, string IdListing = null)
         {
             List<ProjectTask> projectTasks = new List<ProjectTask>();
-            SqlParameter[] parameters = new SqlParameter[]
+            List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@IdAppUser", IdAppUser),
                                                 new SqlParameter("@IdListing", IdListing),
@@ -54,7 +54,10 @@ namespace Gabriels.CRM.LeadManagement
                                             };
             try
             {
-                DataSet projects = DbHelperSQL.RunProcedure("usp_Project_GetTasks", parameters, "projecttasks");
+                string strSqlProcedureLog = "usp_Project_GetTasks " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));                
+                DataSet projects = DbHelperSQL.RunProcedure("usp_Project_GetTasks", parameters.ToArray(), "projecttasks");
+               
                 if (projects != null)
                 {
                     projectTasks.AddRange(from DataRow record in projects.Tables[0].Rows select new ProjectTask(record));
@@ -814,7 +817,34 @@ namespace Gabriels.CRM.LeadManagement
             return availableAssistants;
         }
         #endregion
-        #region GetAllAssistants
+       
+        #region GetAllAssistantsAvailability
+        public static List<KeyValuePair<int, string>> GetAllAssistants(int IdAppUser)
+        {
+            List<KeyValuePair<int, string>> assistants = new List<KeyValuePair<int, string>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                            };
+            try
+            {
+                DataSet dsusers = DbHelperSQL.RunProcedure("usp_AOD_GetAssistants", parameters, "appusers");
+                if (dsusers != null)
+                {
+                    assistants.AddRange(from DataRow record in dsusers.Tables[0].Rows select new KeyValuePair<int,string>(Convert.ToInt16(record["IdAppUser"]), Convert.ToString(record["Name"])));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("GetAssistantAvailabilityCalendarAdminView for {0} Error ", IdAppUser), ex));
+
+            }
+            return assistants;
+        }
+        #endregion
+        #region GetAllAssistantsAvailability
         public static List<AODAssistantAvailability> GetAssistantAvailabilityCalendarAdminView(int IdAppUser)
         {
             List<AODAssistantAvailability> availabilities = new List<AODAssistantAvailability>();
@@ -1071,6 +1101,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 using (TransactionScope tran = new TransactionScope())
                 {
+                    //QUESTION should I call reassign and the transition task without or passing the new assignee? not working 8/31/2017
                     bool status = Reassign(IdTask, NewAssigneeId, IdAppUser) && TransitionTask(IdAppUser, IdTask, IdTransition);                    
                     if (status)
                     {
@@ -1087,7 +1118,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        #region AutomaticReassign - 
+        #region AutomaticReassign  
         public static bool RejectAODTask(int IdTask, int IdAppUser)
         {
             string strSqlProcedureLog = "";
