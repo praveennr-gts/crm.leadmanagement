@@ -862,7 +862,7 @@ namespace Gabriels.CRM.LeadManagement
 
             return userGroups;
         }
-        public static int AddMassEmailCampaign(int IdAccount, int IdAccountGroup, int IdEmailTemplate, string CampaignName, string PreviewEmailHTML, string PreviewEmailSubject,  string IdUser)
+        public static int AddMassEmailCampaign(int IdAppUser, int IdAccount, int IdAccountGroup, int IdEmailTemplate, string CampaignName, string PreviewEmailHTML, string PreviewEmailSubject,  string IdUser)
         {
 
             List<SqlParameter> parameters = new List<SqlParameter>
@@ -871,7 +871,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@CreatedBy", IdUser ),
                                                 new SqlParameter("@PreviewEmailHTML", PreviewEmailHTML ),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup ),
-                                                new SqlParameter("@PreviewEmailSubject", PreviewEmailSubject )
+                                                new SqlParameter("@PreviewEmailSubject", PreviewEmailSubject ),
+                                                new SqlParameter("@IdAppUser", IdAppUser )
                                             };
             if (IdEmailTemplate > 0)
             {
