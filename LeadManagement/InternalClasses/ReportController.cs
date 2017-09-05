@@ -167,7 +167,7 @@ namespace Gabriels.CRM.LeadManagement
             return widgets;
         }
 
-        public static List<KeyValuePair<string, int>> GetWidgetData(ActionParams Parameters, int IdAccount, int IdAccountGroup, string IdAgent = null)
+        public static List<KeyValuePair<string, int>> GetWidgetData(ActionParams Parameters, int IdAppUser, int IdAccount, int IdAccountGroup, string IdAgent = null)
         {
             List<KeyValuePair<string, int>> widgetData = new List<KeyValuePair<string, int>>();
             
@@ -188,7 +188,8 @@ namespace Gabriels.CRM.LeadManagement
                                                        {
                                                            new SqlParameter("@IdAccount", IdAccount),
                                                            new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                           new SqlParameter("@IdAgent", IdAgent)
+                                                           new SqlParameter("@IdAgent", IdAgent),
+                                                           new SqlParameter("@IdAppUser", IdAppUser)
                                                        };
                     sqlParams.AddRange(keys.Where(T=>T.ToUpper()!= "IDCHARTWIDGET").Select(T => new SqlParameter("@" + T, String.IsNullOrEmpty(Parameters.GetString(T)) ?null: Parameters.GetString(T))));
                     string strSqlProcedureLog = String.Join(" ,", sqlParams.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());

@@ -1066,8 +1066,8 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
-
-        public static bool Reassign(int IdTask, int NewAssigneeId, int IdAppUser) {
+        #region ReAssignTask 
+        public static bool ReAssignTask(int IdTask, int NewAssigneeId, int IdAppUser) {
             string strSqlProcedureLog = "";
             try
             {
@@ -1093,30 +1093,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-
-        #region ReAssignTask 
-        public static bool ReAssignTask(int IdTask, int IdTransition, int NewAssigneeId, int IdAppUser)
-        {
-            try
-            {
-                using (TransactionScope tran = new TransactionScope())
-                {
-                    //QUESTION should I call reassign and the transition task without or passing the new assignee? not working 8/31/2017
-                    bool status = Reassign(IdTask, NewAssigneeId, IdAppUser) && TransitionTask(IdAppUser, IdTask, IdTransition);                    
-                    if (status)
-                    {
-                        tran.Complete();
-                        return true;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException("ReAssignTask error", ex));
-            }
-            return false;
-        }
         #endregion
+        
 
         #region AutomaticReassign  
         public static bool RejectAODTask(int IdTask, int IdAppUser)

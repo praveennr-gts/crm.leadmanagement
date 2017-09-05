@@ -1160,7 +1160,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         public List<KeyValuePair<string, int>> GetWidgetData(ActionParams Parameters)
         {
-            return ReportController.GetWidgetData(Parameters, IdAccount, IdAccountGroup, UserType == UserType.Broker?null:IdUser);
+            return ReportController.GetWidgetData(Parameters, IdAppUser, IdAccount, IdAccountGroup, UserType == UserType.Broker?null:IdUser);
         }
         public List<KeyValuePair<string, int>> GetCustomerDocumentTypes()
         {
@@ -4009,7 +4009,7 @@ namespace Gabriels.CRM.LeadManagement
                     case PageAction.Reassign:
                         {
                            
-                            status = ProjectTaskController.ReAssignTask(Parameters.GetInt("IdTask"),  Parameters.GetInt("IdTransition"), Parameters.GetInt("Assignee"), this.IdAppUser);
+                            status = ProjectTaskController.ReAssignTask(Parameters.GetInt("IdTask"), Parameters.GetInt("Assignee"), this.IdAppUser);
 
                             message = (!status) ? "Reassign Error" : "";
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
