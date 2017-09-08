@@ -92,10 +92,21 @@ namespace LeadManagement.Includes.ajax
                 #endregion
                 #region sharePdfBrochure
                 case PageAction.SharePdfBrochure:
+                
                     postData = "content=" + ActionParameters.GetString("content");
                     postData += "&title=" + ActionParameters.GetString("title");
                     postData += "&pdfsettings=" + ActionParameters.GetString("pdfsettings");
                     url = LeadManagementHelper.FileServiceUrl + "/sharePdfBrochure";
+                    returnValue = GetUtilityActionResultString(url, postData);
+                    break;
+                #endregion
+                #region sharePdfBrochure
+              
+                case PageAction.TempStorePdfBrochure:
+                    postData = "content=" + ActionParameters.GetString("content");
+                    postData += "&title=" + ActionParameters.GetString("title");
+                    postData += "&pdfsettings=" + ActionParameters.GetString("pdfsettings");
+                    url = LeadManagementHelper.FileServiceUrl + "/tempStorePdfBrochure";
                     returnValue = GetUtilityActionResultString(url, postData);
                     break;
                 #endregion

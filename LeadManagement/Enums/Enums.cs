@@ -363,7 +363,9 @@
         GetTransitions,
         Reassign,
         CompleteAODTask,
-        RejectAODTask
+        RejectAODTask,
+        ConnectToMyMarketingMattersPrintPortal,
+        TempStorePdfBrochure
     }
 
     public enum ListingFilterType
