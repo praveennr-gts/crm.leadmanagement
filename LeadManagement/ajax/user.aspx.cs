@@ -263,13 +263,15 @@ namespace LeadManagement.Includes.ajax
                         string fileServiceUrl = LeadManagementHelper.FileServiceUrl;
                         string emailServiceUrl = LeadManagementHelper.EmailServiceUrl;
                         string xcelerateConnectUrl = LeadManagementHelper.XcelerateConnectUrl;
+                        string chartingServiceUrl = LeadManagementHelper.ChartingServiceUrl;
                         var uploadsettings =
                             new
                             {
                                 Token = curLoginUser.Token,
                                 ServiceUrl = fileServiceUrl,
                                 EmailServiceUrl = emailServiceUrl,
-                                XcelerateConnectUrl = xcelerateConnectUrl
+                                XcelerateConnectUrl = xcelerateConnectUrl,
+                                ChartingServiceUrl = chartingServiceUrl
 
                             };
                         actionResult = new ProcessActionResult
