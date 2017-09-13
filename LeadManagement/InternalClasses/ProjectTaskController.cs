@@ -627,8 +627,7 @@ namespace Gabriels.CRM.LeadManagement
         public static bool CompleteAODTask(int IdTask,
             int IdTransition,
             string Comments,
-            int TimeSpent,           
-            int Rating,            
+            int TimeSpent,
             int IdAppUser) {
 
             try
@@ -649,7 +648,6 @@ namespace Gabriels.CRM.LeadManagement
                     }
                    
                     doContinue = doContinue &&
-                        LogTaskReview(IdTask, Rating, IdAppUser) &&
                         LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments) &&                        
                         CompleteProjectTask(IdTask, IdSubmission, null, IdAppUser); //remove the timispent - per Alex conv.
 
