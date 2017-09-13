@@ -434,7 +434,10 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
 
-       
+        //, 
+        //                                                                                                    
+
+
         List<ListingAgent> ILoginUser.GetContactListingAgentInfo(string ListingIdAgents, int IdAccountListing = 0)
         {
             List<ListingAgent> agents = new List<ListingAgent>();
@@ -571,6 +574,17 @@ namespace Gabriels.CRM.LeadManagement
 
             return FormController.GetFormConfiguration(IdFormType, this.IdAccount, this.IdAccountGroup, UserType == UserType.Agent ? IdUser : null);
         }*/
+        public KeyValuePair<string, string> PunchoutToPortalAndGetRedirectUrl(string useragent, string artworkUrl, string returnUrl, string idDocument, string supplierPartID, string buerSessionId)
+        {
+            return MyMarketingMattersController.PunchoutToPortalAndGetRedirectUrl(useragent, artworkUrl, returnUrl, idDocument, supplierPartID, buerSessionId,
+                                                                                                            this.Email,
+                                                                                                            this.FirstName,
+                                                                                                            this.LastName,
+                                                                                                            this.IdAppUser,
+                                                                                                            this.IdAccount,
+                                                                                                            this.IdAccountGroup,
+                                                                                                            (this.UserType == UserType.Agent ? "Agent" : "Admin"));
+        }
 
         public List<KeyValuePair<int, string>> GetAllAssistants() {
             return ProjectTaskController.GetAllAssistants(this.IdAppUser);

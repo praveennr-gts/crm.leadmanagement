@@ -48,23 +48,21 @@ namespace LeadManagement.Includes.ajax
                 #region LoginToMyMarketingMattersPrintPortal
                 case PageAction.ConnectToMyMarketingMattersPrintPortal:
                     {
+                        //parameters
                         string useragent = Request.Url.Host; 
                         string idListing = ActionParameters.GetString("IdListing");
                         string idDocument = ActionParameters.GetString("IdDocument");
                         string artworkUrl = ActionParameters.GetString("artworkUrl");
                         string supplierPartID = ActionParameters.GetString("supplierPartID");
                         string returnUrl = String.Format("{0}{1}/ListingDetail/{2}/?referer=mylistingmanager", (Request.IsSecureConnection ? "https://" : "http://"), Request.Url.Host, idListing);
+                        string buyerSessionId = Session.SessionID; 
 
-                        KeyValuePair<string, string> responseData = MyMarketingMattersController.PunchoutToPortalAndGetRedirectUrl(useragent, 
+
+                        KeyValuePair<string, string> responseData = curLoginUser.PunchoutToPortalAndGetRedirectUrl(useragent, 
                                                                                                             artworkUrl, 
                                                                                                             returnUrl,
                                                                                                             idDocument,
-                                                                                                            supplierPartID, 
-                                                                                                            curLoginUser.Email, 
-                                                                                                            curLoginUser.FirstName, 
-                                                                                                            curLoginUser.LastName, 
-                                                                                                            curLoginUser.IdAppUser,
-                                                                                                            (curLoginUser.UserType == UserType.Agent ? "Agent" : "Admin"));
+                                                                                                            supplierPartID, buyerSessionId);
 
                         actionResult = new ProcessActionResult { Status = !String.IsNullOrEmpty(responseData.Value) ? false:true, Message = responseData.Value,  Data = new { redirectUrl = responseData.Key } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);

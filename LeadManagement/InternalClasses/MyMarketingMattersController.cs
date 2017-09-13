@@ -14,33 +14,91 @@ using Gabriels.CRM.LeadManagement;
 using System.Xml.Serialization;
 using System.Xml;
 using System.Web;
+using System.Data.SqlClient;
 
 namespace Gabriels.CRM.LeadManagement
 {
+    public class MyMarketingMattersConfig
+    {
+        #region fields
+        public string Url { get; set; }
+        public string Identity { get; set; }
+        public string Secret { get; set; }
+        public string DeploymentMode { get; set; }
+        public string Operation { get; set; }
+        public string Version { get; set; }
+        public string CostCenter { get; set; }
+        public string Domain { get; set; }
+        #endregion        
+       
+    }
     public static class MyMarketingMattersController
     {
+        public static MyMarketingMattersConfig GetMyMarketingMattersConfig(int IdAccount, int IdAccountGroup) {
+            MyMarketingMattersConfig config = null; 
+
+            try
+            {
+                SqlParameter[] parameters = new SqlParameter[]{new SqlParameter("@IdAccount", IdAccount),
+                                               new SqlParameter("@IdAccountGroup", IdAccountGroup)};
+                
+                    DataSet mmmconfig = DbHelperSQL.RunProcedure("usp_CRM_GetMyMarketingMattersConfig", parameters, "config");
+                    if (mmmconfig != null && mmmconfig.Tables.Count > 0 && mmmconfig.Tables[0].Rows.Count > 0  )
+                    {
+                        DataRow configRecord = mmmconfig.Tables[0].Rows[0];                        
+                        config = (MyMarketingMattersConfig)LeadManagementHelper.Deserialize(Convert.ToString(configRecord["MarketingMattersConfig"]),
+                                                                               typeof(MyMarketingMattersConfig));
+                    }             
+
+                
+            }
+            catch (Exception ex)
+            {
+                config = null;
+                ExceptionLogger.LogException(new CRMException("GetMyMarketingMattersConfig Deserialization error", ex));
+            }
+
+            return config;
+        }
+        
         public static KeyValuePair<string, string> PunchoutToPortalAndGetRedirectUrl(string UserAgent,                                              
                                               string ArtworkURL,
                                               string ReturnURL,
                                               string IdDocument,
                                               string SupplierPartId,
+                                              string BueyrSessionId, 
                                               string Email, 
                                               string FirstName, 
                                               string LastName, 
                                               int IdAppUser,
+                                              int IdAccount, 
+                                              int IdAccountGroup,
                                               string UserType) {
             try
             {
-                string mymarketmattersurl = "http://ttrsir.mymarketingmatters.com/GabrielsPunchout.asp";
-                string identity = "fg9S64oCmOls";
-                string secret = "4yqurFVL1zfD";
-                string deploymentMode = "test"; //from dev lets return test
-                string operation = "create";
-                string version = "1.0";                
-                string costCenter = "TTRGTTest";
-                string domain = "DUNS";
+                MyMarketingMattersConfig config = GetMyMarketingMattersConfig(IdAccount, IdAccountGroup);
+                if (config.DeploymentMode == "test")
+                {
+                    //overrides
+                    Email = "TTRGTTestuser@ttrsir.com";
+                    FirstName = "test";
+                    LastName = "user";
 
-                string browserFromURL = ReturnURL; // "ttrsir.mymarketingmatters.com";
+                }
+                if (config == null) {
+                    return new KeyValuePair<string, string>(null, "Error Getting MyMarketingMatters Configuration");
+                }
+
+                string mymarketmattersurl = config.Url;
+                string identity = config.Identity;
+                string secret = config.Secret;
+                string deploymentMode = config.DeploymentMode; //from dev lets return test
+                string operation = config.Operation ;
+                string version = config.Version;
+                string costCenter = config.CostCenter;
+                string domain = config.Domain;
+
+                string browserFromURL = ReturnURL; 
                 XmlSerializer serializer = new XmlSerializer(typeof(cXML));
                 cXML punchoutRequest = new cXML { timestamp = DateTime.Now.ToString("yyyyMMddHHmmssfff"), version = version, payloadID = "", lang = "en" };
                 cXMLHeader header = new cXMLHeader();
@@ -66,7 +124,7 @@ namespace Gabriels.CRM.LeadManagement
                 cXMLRequestPunchOutSetupRequest setuprequest = new cXMLRequestPunchOutSetupRequest
                 {
                     operation = operation,
-                    BuyerCookie = Convert.ToString(IdAppUser)
+                    BuyerCookie = BueyrSessionId
                 };
 
                 cXMLRequestPunchOutSetupRequestBrowserFormPost formpost = new cXMLRequestPunchOutSetupRequestBrowserFormPost { URL = browserFromURL };
