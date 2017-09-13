@@ -54,7 +54,7 @@ namespace LeadManagement.Includes.ajax
                         string idDocument = ActionParameters.GetString("IdDocument");
                         string artworkUrl = ActionParameters.GetString("artworkUrl");
                         string supplierPartID = ActionParameters.GetString("supplierPartID");
-                        string returnUrl = String.Format("{0}{1}/ListingDetail/{2}/?referer=mylistingmanager", (Request.IsSecureConnection ? "https://" : "http://"), Request.Url.Host, idListing);
+                        string returnUrl = String.Format("{0}{1}/ListingDetail/{2}?referer=mylistingmanager", (Request.IsSecureConnection ? "https://" : "http://"), Request.Url.Host, idListing);
                         string buyerSessionId = Session.SessionID; 
 
 
@@ -62,7 +62,8 @@ namespace LeadManagement.Includes.ajax
                                                                                                             artworkUrl, 
                                                                                                             returnUrl,
                                                                                                             idDocument,
-                                                                                                            supplierPartID, buyerSessionId);
+                                                                                                            supplierPartID, 
+                                                                                                            buyerSessionId);
 
                         actionResult = new ProcessActionResult { Status = !String.IsNullOrEmpty(responseData.Value) ? false:true, Message = responseData.Value,  Data = new { redirectUrl = responseData.Key } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);

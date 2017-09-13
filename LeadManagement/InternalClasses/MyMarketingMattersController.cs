@@ -29,8 +29,12 @@ namespace Gabriels.CRM.LeadManagement
         public string Version { get; set; }
         public string CostCenter { get; set; }
         public string Domain { get; set; }
-        #endregion        
-       
+        public string TestEmail { get; set; }
+        public string TestFirstName { get; set; }
+        public string TestLastName { get; set; }
+        public bool TestMode { get; set; }
+        #endregion
+
     }
     public static class MyMarketingMattersController
     {
@@ -77,14 +81,14 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 MyMarketingMattersConfig config = GetMyMarketingMattersConfig(IdAccount, IdAccountGroup);
-                if (config.DeploymentMode == "test")
+                if (config.TestMode)
                 {
-                    //overrides
-                    Email = "TTRGTTestuser@ttrsir.com";
-                    FirstName = "test";
-                    LastName = "user";
-
+                    //overrides for test mode 
+                    Email = config.TestEmail;
+                    FirstName = config.TestFirstName;
+                    LastName = config.TestLastName;
                 }
+
                 if (config == null) {
                     return new KeyValuePair<string, string>(null, "Error Getting MyMarketingMatters Configuration");
                 }
