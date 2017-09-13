@@ -3997,9 +3997,7 @@ namespace Gabriels.CRM.LeadManagement
                             status = ProjectTaskController.CompleteAODTask(Parameters.GetInt("IdTask"),
                                 Parameters.GetInt("IdTransition"),
                                 Parameters.GetString("Comments"),
-                                Parameters.GetInt("TimeSpent"),                               
-                                Parameters.GetInt("Rating"),
-                       
+                                Parameters.GetInt("TimeSpent"),                      
                                 this.IdAppUser);
 
                             message = (!status) ? "Error Completing AOD Task" : "";
