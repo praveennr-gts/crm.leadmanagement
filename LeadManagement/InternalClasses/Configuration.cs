@@ -71,7 +71,8 @@ namespace Gabriels.CRM.LeadManagement
                     enableSendSMSToLead=false,
                     enableShowLeadDeals = false,
                     enableAssistanceOnDemandManager=false,
-                    enablePropertyMarketingImageUpload = false
+                    enablePropertyMarketingImageUpload = false,
+                    enablePrintOrderRadiusSupport = false
             };
         #endregion
 
