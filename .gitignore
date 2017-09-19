@@ -122,3 +122,4 @@ LeadCore/bin/Debug/AuthorizeNet.xml
 LeadCore/bin/Debug/AuthorizeNet.dll
 .vs/config/applicationhost.config
 .vs/LeadManagement/v14/.suo
+LeadManagement/ErrorLog/
