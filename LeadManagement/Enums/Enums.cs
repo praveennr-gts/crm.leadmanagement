@@ -365,7 +365,8 @@
         CompleteAODTask,
         RejectAODTask,
         ConnectToMyMarketingMattersPrintPortal,
-        TempStorePdfBrochure
+        TempStorePdfBrochure,
+        CreatePMPackageRequest
     }
 
     public enum ListingFilterType

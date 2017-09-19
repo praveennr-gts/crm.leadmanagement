@@ -271,6 +271,16 @@ namespace LeadManagement.Includes.ajax
                     }
                 #endregion
 
+                #region CreatePMPackageRequest
+                case PageAction.CreatePMPackageRequest:
+                    {
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = true, Message = "Success Creating Property Marketing Package", Data = new {idPMPackage = 123 } });
+                        break;
+
+                    }
+                    #endregion
+
+
             }
             if (!Response.IsClientConnected) return;
             // TODO: enable for loader testing and then remove it!
