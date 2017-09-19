@@ -82,33 +82,42 @@ namespace LeadManagement.Includes.ajax
 			        int mode = ActionParameters.GetInt("mode");
 			        List<Lead> leadResult = curLoginUser.GetLeads(mode, ActionParameters.GetString("idleads"));
 
-			        string leadFlag = ActionParameters.GetString("flag");
+                    string leadFlag = ActionParameters.GetString("flag");
 
-			        bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && curLoginUser.IdPermissionGroup == 1050);
+                    bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && curLoginUser.UserType == UserType.Broker && curLoginUser.IdPermissionGroup == 1050);                                                                                                                     //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
+                    List<string> flags = new List<string>();
+                    bool leadflagmatch = false;
 
-			        if (mode > 0)
-			        {
-				        List<AgentInfo> myagents = curLoginUser.Agents;
-				        if (mode == 2 || curLoginUser.Configuration.GetBool("allowAgentAccessBrokerContacts"))
-				        {
-					        myagents = curLoginUser.BrokerAgents;
-				        }
+                        if (filterByFlag)
+                        {
+                            flags = leadFlag.Contains(",") ? leadFlag.ToLower().Split(',').ToList<string>() : new List<string> { leadFlag.ToLower() };                            
+                        }
 
-				        foreach (Lead lead in leadResult)
-				        {
-					        AgentInfo agentInfo =
-						        LeadManagementHelper.AgentLookupById(myagents, lead.IdAgent);
+                        if (mode > 0)
+			            {
+				            List<AgentInfo> myagents = curLoginUser.Agents;
+				            if (mode == 2 || curLoginUser.Configuration.GetBool("allowAgentAccessBrokerContacts"))
+				            {
+					            myagents = curLoginUser.BrokerAgents;
+				            }
 
-					        lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
-					        if (lead.AgentName == "[unassigned]")
-					        {
-						        //set idagent to empty string
-						        lead.IdAgent = "";
-					        }
-				        }
-			        }
-			        List<LeadWrapper> myleads =
-				        leadResult.Where(L => (filterByFlag ? L.Flag.ToLower().Contains(leadFlag.ToLower()) : true))
+				            foreach (Lead lead in leadResult)
+				            {
+					            AgentInfo agentInfo =
+						            LeadManagementHelper.AgentLookupById(myagents, lead.IdAgent);
+
+					            lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
+					            if (lead.AgentName == "[unassigned]")
+					            {
+						            //set idagent to empty string
+						            lead.IdAgent = "";
+					            }
+				            }
+			            }
+
+                       
+                        List<LeadWrapper> myleads =
+				        leadResult.Where(L => (filterByFlag ? flags.Any(s => L.Flag.ToLower().Contains(s)) : true))
 					        .Select(L => L.ToWrapper())
 					        .ToList();
 			        //object[] arrLeads = LeadManagementHelper.SerializeToArray<LeadWrapper>(myleads);
@@ -379,13 +388,21 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.Detail:
                     {
                         string leadFlag = ActionParameters.GetString("flag");
-                        bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && curLoginUser.IdPermissionGroup == 1050);                                                                                                                     //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
-
+                        
+                        bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && curLoginUser.UserType == UserType.Broker && curLoginUser.IdPermissionGroup == 1050);                                                                                                                     //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
+                        List<string> flags;
+                        bool leadflagmatch = false;
                         if (ActionParameters.GetInt("idlead") > 0)
                         {
+                           
                             Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+                            if (filterByFlag)
+                            {
+                                flags = leadFlag.Contains(",") ? leadFlag.ToLower().Split(',').ToList<string>() : new List<string> { leadFlag.ToLower() };
+                                leadflagmatch = flags.Any(s => lead.Flag.ToLower().Contains(s));
+                            }
                             
-                            if (lead==null || (filterByFlag && !lead.Flag.ToLower().Contains(leadFlag.ToLower())))
+                            if (lead==null || (filterByFlag && !leadflagmatch))
                             {
                                 //set error 500
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
