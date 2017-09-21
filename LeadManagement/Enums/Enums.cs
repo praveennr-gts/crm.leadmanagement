@@ -337,6 +337,7 @@
         PushCustomFormSubmission,
         GetJWToken,
         SubmitListingDocumentForReview,
+        UpdateListingDocumentPrintApprovalStatus,
         GetOffices,
         GetListingMarketingRequest,
         GetSmsTemplates,
