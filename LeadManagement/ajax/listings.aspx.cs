@@ -551,6 +551,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                    
                 #region SubmitListingDocumentForReview
                 case PageAction.SubmitListingDocumentForReview:
                     {
@@ -567,9 +568,26 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                
-                    
 
+                #region UpdateListingDocumentPrintApprovalStatus
+                case PageAction.UpdateListingDocumentPrintApprovalStatus:
+                    {
+                        int id = ActionParameters.GetInt("IdDocument");
+                        int idAppUser = ActionParameters.GetInt("IdAppUser");
+                        int printApprovalStatus = ActionParameters.GetInt("PrintApprovalStatus");
+                        
+
+                        if (id > 0)
+                        {
+                            bool status = ListingDocumentController.UpdateListingDocumentPrintApprovalStatus(idAppUser, id, printApprovalStatus);
+
+                            result = new ProcessActionResult { Status = status, Message = status ? "Success updating approval status of listing document" : "Error updating approval status of listing document" };
+                            returnValue = LeadManagementHelper.Serialize(result);
+                        }
+
+                        break;
+                    }
+                #endregion
 
             }
             if (!Response.IsClientConnected) return;
