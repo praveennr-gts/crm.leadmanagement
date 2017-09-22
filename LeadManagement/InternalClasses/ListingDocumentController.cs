@@ -115,6 +115,34 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
+
+         #region UpdateListingDocumentPrintApprovalStatus
+
+        public static bool UpdateListingDocumentPrintApprovalStatus(int IdAppUser, int IdDocument, int PrintApprovalStatus)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@IdDocument", IdDocument),
+                                                new SqlParameter("@PrintApprovalStatus", PrintApprovalStatus),
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateListingDocumentPrintApprovalStatus", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("ListingDocumentController UpdateListingDocumentPrintApprovalStatus  Error - IdDocument [{0}]", IdDocument), ex));
+
+            }
+            return false;
+        }
+
+        #endregion
+        
         #region GetListingDocument
         public static List<ListingDocument> GetListingDocuments(string IdListing)
         {

@@ -18,6 +18,7 @@ namespace Gabriels.CRM.LeadManagement
         public string DateCreated { get; set; }
         public string DateModified { get; set;  }
         public string DocumentMetaData { get; set; }
+        public int PrintApprovalStatus { get; set; }
         
 
         #endregion
@@ -34,6 +35,7 @@ namespace Gabriels.CRM.LeadManagement
             DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
             DateModified = (Record.Table.Columns.Contains("DateModified")) ? Convert.ToString(Record["DateModified"]) : "";
             DocumentMetaData = (Record.Table.Columns.Contains("DocumentMetaData")) ? Convert.ToString(Record["DocumentMetaData"]) : "";
+            PrintApprovalStatus = (Record.Table.Columns.Contains("PrintApprovalStatus")) ? Convert.ToInt32(Record["PrintApprovalStatus"]) : 0;
         }
 
         #endregion
