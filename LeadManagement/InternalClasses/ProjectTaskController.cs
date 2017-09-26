@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using System.Text.RegularExpressions;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Transactions;
@@ -50,7 +49,7 @@ namespace Gabriels.CRM.LeadManagement
                                             {
                                                 new SqlParameter("@IdAppUser", IdAppUser),
                                                 new SqlParameter("@IdListing", IdListing),
-                                                new SqlParameter("@IdTaskType", IdTaskType)
+                                                new SqlParameter("@IdTaskType", IdTaskType.HasValue ? (object)IdTaskType.Value : null)
                                             };
             try
             {
@@ -159,6 +158,7 @@ namespace Gabriels.CRM.LeadManagement
 
         }
         #endregion
+
         #region AddProjectTask
         public static int AddProjectTask(string IdListing, 
                                             string Address,
@@ -170,7 +170,7 @@ namespace Gabriels.CRM.LeadManagement
                                             string StartDate,
                                             int CreatedBy,                                            
                                             int Type,
-                                            int IdTaskType,
+                                            int? IdTaskType,
                                             int? Reporter = null,
                                             int? Assignee = null,
                                             int? IdParentTask = null
@@ -189,7 +189,7 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@StartDate", StartDate==""? null:StartDate),
                                             new SqlParameter("@CreatedBy", CreatedBy),
                                             new SqlParameter("@Type", Type),
-                                            new SqlParameter("@IdTaskType", IdTaskType),
+                                            new SqlParameter("@IdTaskType", IdTaskType.HasValue ? (object)IdTaskType.Value : null),
                                             new SqlParameter("@IdParentTask", IdParentTask)
                                        };
             SqlParameter p = new SqlParameter();
@@ -258,6 +258,7 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
+
         #region Delete Project 
         public static string DeleteProjectTask(int idAppUser, int idTask)
         {
@@ -379,6 +380,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
+
         #region UpdateProjectSubmission
         public static bool UpdateProjectSubmission(int IdSubmission, string Comments, int IdAppUser)
         {
@@ -406,6 +408,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
+
         #region CompleteProjectTask
         public static bool CompleteProjectTask(int IdTask, int? IdSubmission, string Notes, int IdAppUser)
         {
@@ -434,6 +437,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion        
+
         #region TransitionTask
         public static bool TransitionTask(int IdAppUser, 
                                         int IdTask, 
@@ -531,6 +535,7 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
+
         #region LogTaskWork
         public static bool LogTaskWork(int IdTask, int TimeSpent, int IdAppUser, string Description)
         {
@@ -671,6 +676,7 @@ namespace Gabriels.CRM.LeadManagement
 
         }
         #endregion
+
         #region AddAEDetails
         public static bool AddAEDetails(int IdTask,
             string IdAgent, int? IsCharged = null,
@@ -705,6 +711,7 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
+
         #region AddAEProjectTask
         public static int AddAEProjectTask(string IdAgent,
                                             string IdListing,
@@ -717,7 +724,7 @@ namespace Gabriels.CRM.LeadManagement
                                             string StartDate,
                                             int CreatedBy,
                                             int Type,
-                                            int IdTaskType,
+                                            int? IdTaskType,
                                             int? Reporter = null,
                                             int? Assignee = null,
                                             int? IdParentTask = null
@@ -752,6 +759,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
+
         #region GetAEAppUsers
 
         public static List<AppUserInfo> GetAEAppUsers(int IdAccount, int IdAccountGroup)
@@ -783,9 +791,8 @@ namespace Gabriels.CRM.LeadManagement
 
         
         //methods related to AOD Tasks 
-
-        #region GetAvalableAssistants
-        public static List<AODAssistant> GetAvalableAssistants(List<AODTaskRequest> taskRequests, int IdAppUser)
+        #region GetAvailableAssistants
+        public static List<AODAssistant> GetAvailableAssistants(List<AODTaskRequest> taskRequests, int IdAppUser)
         {
             DataTable tr = LeadManagementHelper.ConvertToDataTable<AODTaskRequest>(taskRequests);
             List<AODAssistant> availableAssistants = new List<AODAssistant>();
@@ -809,7 +816,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM GetAvalableAssistants - AODTasks for {0} Error ", IdAppUser), ex));
+                    new CRMException(String.Format("CRM GetAvailableAssistants - AODTasks for {0} Error ", IdAppUser), ex));
 
             }
             return availableAssistants;
@@ -842,6 +849,7 @@ namespace Gabriels.CRM.LeadManagement
             return assistants;
         }
         #endregion
+
         #region GetAllAssistantsAvailability
         public static List<AODAssistantAvailability> GetAssistantAvailabilityCalendarAdminView(int IdAppUser)
         {
@@ -868,6 +876,7 @@ namespace Gabriels.CRM.LeadManagement
             return availabilities;
         }
         #endregion
+
         #region GetAODTaskStatus 
         public static List<KeyValuePair<int, string>> GetAODTaskStatus()
         {
@@ -1064,6 +1073,7 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
+
         #region ReAssignTask 
         public static bool ReAssignTask(int IdTask, int NewAssigneeId, int IdAppUser) {
             string strSqlProcedureLog = "";
@@ -1123,6 +1133,5 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
-
     }
 }

@@ -3908,7 +3908,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                         Parameters.GetString("StartDate"),
                                                                         this.IdAppUser,
                                                                         Parameters.GetInt("IdType"),
-                                                                        Parameters.GetInt("IdTaskType"),
+                                                                        Parameters.GetIntOrNull("IdTaskType"),
                                                                         Parameters.Exists("Reporter") && Parameters.GetIntOrNull("Reporter") > 0 ? Parameters.GetIntOrNull("Reporter") : null,
                                                                         Parameters.Exists("Assignee") && Parameters.GetIntOrNull("Assignee") > 0 ? Parameters.GetIntOrNull("Assignee") : null,
                                                                         Parameters.Exists("IdParentTask") && Parameters.GetIntOrNull("IdParentTask") > 0 ? Parameters.GetIntOrNull("IdParentTask") : null
