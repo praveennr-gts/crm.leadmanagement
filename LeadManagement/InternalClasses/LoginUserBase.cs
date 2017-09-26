@@ -1450,7 +1450,7 @@ namespace Gabriels.CRM.LeadManagement
         
         public List<AODAssistant> GetAvalableAssistants(List<AODTaskRequest> taskRequests) {
            
-            return ProjectTaskController.GetAvalableAssistants(taskRequests,this.IdAppUser);
+            return ProjectTaskController.GetAvailableAssistants(taskRequests,this.IdAppUser);
         }
         public List<AODTaskType> GetAODTaskType() {
             return ProjectTaskController.GetAODTaskType(this.Token);
