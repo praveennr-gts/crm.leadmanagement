@@ -1464,7 +1464,7 @@ namespace Gabriels.CRM.LeadManagement
             return ProjectTaskController.GetAssistantAvailabilityCalendarAdminView(this.IdAppUser);
         }
 
-        public List<ProjectTask> GetProjectTasks(int IdTaskType, string IdListing = null) {
+        public List<ProjectTask> GetProjectTasks(int? IdTaskType = null, string IdListing = null) {
             return ProjectTaskController.GetProjectTasks(this.IdAppUser, IdTaskType, IdListing);
         }
         public string DeleteProjectTask(int IdTask)

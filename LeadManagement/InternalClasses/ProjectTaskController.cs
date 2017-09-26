@@ -43,7 +43,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region GetProjectTasks
-        public static List<ProjectTask> GetProjectTasks(int IdAppUser, int IdTaskType, string IdListing = null)
+        public static List<ProjectTask> GetProjectTasks(int IdAppUser, int? IdTaskType = null, string IdListing = null)
         {
             List<ProjectTask> projectTasks = new List<ProjectTask>();
             List<SqlParameter> parameters = new List<SqlParameter>
