@@ -628,6 +628,34 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
+        #region ProcessReviewNotificationEmail
+        public static bool ProcessReviewNotifictaionEmail(int IdAppUser, int IdTask)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                       {
+                                            new SqlParameter("@IdTask", IdTask),                                            
+                                            new SqlParameter("@IdAppUser", IdAppUser)
+                                       };
+
+            try
+            {
+
+                string strSqlProcedureLog = "usp_Project_Process_ReviewNotificationEmail " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException("--- ProcessReviewNotifictaionEmail --- " + strSqlProcedureLog));
+                DbHelperSQL.RunProcedure("usp_Project_Process_ReviewNotificationEmail", parameters, "ds");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("ProcessReviewNotifictaionEmail error", ex));
+            }
+            return false;
+        }
+
+    
+        #endregion
+
+
         #region CompleteAODTask
         public static bool CompleteAODTask(int IdTask,
             int IdTransition,
@@ -651,18 +679,20 @@ namespace Gabriels.CRM.LeadManagement
                         IdSubmission = AddProjectSubmission(IdTask, Comments, null, null, IdAppUser);
                         doContinue = (IdSubmission > 0);
                     }
-                   
+
                     doContinue = doContinue &&
-                        LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments) &&                        
-                        CompleteProjectTask(IdTask, IdSubmission, null, IdAppUser); //remove the timispent - per Alex conv.
+                        LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments) &&
+                        CompleteProjectTask(IdTask, IdSubmission, null, IdAppUser) &&
+                        TransitionTask(IdAppUser, IdTask, IdTransition) &&
+                        ProcessReviewNotifictaionEmail(IdAppUser, IdTask);
+                       
+                    //remove the timispent - per Alex conv.
+
 
                     if (doContinue)
                     {
-                        if (TransitionTask(IdAppUser, IdTask, IdTransition))
-                        {
-                            tran.Complete();
-                            return true;
-                        }
+                        tran.Complete();
+                        return true;
 
                     }
 
@@ -670,7 +700,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Complete AEProject  error", ex));
+                ExceptionLogger.LogException(new CRMException("CompleteAODTask  error", ex));
             }
             return false;
 
