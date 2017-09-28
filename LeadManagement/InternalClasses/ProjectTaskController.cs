@@ -682,11 +682,11 @@ namespace Gabriels.CRM.LeadManagement
 
                     doContinue = doContinue &&
                         LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments) &&
-                        CompleteProjectTask(IdTask, IdSubmission, null, IdAppUser) &&
-                        TransitionTask(IdAppUser, IdTask, IdTransition) &&
-                        ProcessReviewNotifictaionEmail(IdAppUser, IdTask);
+                        //CompleteProjectTask(IdTask, IdSubmission, null, IdAppUser) && //remove the call per Alex comment.                       
+                        ProcessReviewNotifictaionEmail(IdAppUser, IdTask) &&
+                        TransitionTask(IdAppUser, IdTask, IdTransition) ;
                        
-                    //remove the timispent - per Alex conv.
+                    
 
 
                     if (doContinue)
