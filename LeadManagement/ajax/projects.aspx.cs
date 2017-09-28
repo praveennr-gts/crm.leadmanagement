@@ -207,8 +207,8 @@ namespace LeadManagement.Includes.ajax
 					var tasks = (List<ProjectTask>) ActionParameters.GetJSONParsed("tasks", typeof(List<ProjectTask>));
 
 					// for aod task check if assignee is not provided
-					if (tasks.All(T => T.Assignee != 0))
-					{
+					//if (tasks.All(T => T.Assignee != 0))
+					//{
 						List<int> createdTasks = curLoginUser.AddProjectTasks(tasks);
 						if (createdTasks != null)
 						{
@@ -223,17 +223,17 @@ namespace LeadManagement.Includes.ajax
 								Data = new {tasksCreated = createdTasks}
 							});
 
-					}
-					else
-					{
-						returnValue =
-							LeadManagementHelper.Serialize(new ProcessActionResult
-							{
-								Status = false,
-								Message = (allstatus) ? "" : "Error adding tasks"
-							});
+					//}
+					//else
+					//{
+					//	returnValue =
+					//		LeadManagementHelper.Serialize(new ProcessActionResult
+					//		{
+					//			Status = false,
+					//			Message = (allstatus) ? "" : "Error adding tasks"
+					//		});
 
-					}
+					//}
 					break;
 
 				}

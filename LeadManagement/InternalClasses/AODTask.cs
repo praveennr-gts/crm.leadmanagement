@@ -12,7 +12,8 @@ namespace Gabriels.CRM.LeadManagement
         public string Name { get; set; }
         public string Cost { get; set; }
         public string Type { get; set; }
-        
+        public string AddressRequirement { get; set; }
+
         #endregion
         #region Constructor
         public AODTaskType(DataRow Record)
@@ -21,7 +22,8 @@ namespace Gabriels.CRM.LeadManagement
             Category = (Record.Table.Columns.Contains("Category")) ? Convert.ToString(Record["Category"]) : "";
             Name = (Record.Table.Columns.Contains("Name")) ? Convert.ToString(Record["Name"]) : "";
             Cost = (Record.Table.Columns.Contains("Cost")) ? Convert.ToString(Record["Cost"]) : "";
-            Type = (Record.Table.Columns.Contains("Type")) ? Convert.ToString(Record["Type"]) : "";           
+            Type = (Record.Table.Columns.Contains("Type")) ? Convert.ToString(Record["Type"]) : "";
+            AddressRequirement = (Record.Table.Columns.Contains("AddressRequirement")) ? Convert.ToString(Record["AddressRequirement"]) : "";
         }
         #endregion
     }

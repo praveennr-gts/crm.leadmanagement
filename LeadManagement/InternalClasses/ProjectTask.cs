@@ -45,7 +45,7 @@ namespace Gabriels.CRM.LeadManagement
         public int CreatedBy { get; set; }
         public string CreatedByName { get; set; }
         public int UpdatedBy { get; set; }
-        public int Assignee { get; set; }
+        public int? Assignee { get; set; }
         public string AssigneeName { get; set; }
 
 
@@ -108,7 +108,8 @@ namespace Gabriels.CRM.LeadManagement
             Reporter = (Record.Table.Columns.Contains("Reporter")) ? (int?) Convert.ToInt32(Record["Reporter"]) : null;
             ReporterName = (Record.Table.Columns.Contains("ReporterName")) ? Convert.ToString(Record["ReporterName"]) : "";
             UpdatedBy = (Record.Table.Columns.Contains("UpdatedBy")) ? Convert.ToInt32(Record["UpdatedBy"]) : 0;
-            Assignee = (!Record.Table.Columns.Contains("Assignee") || Record["Assignee"] is DBNull ) ? 0: Convert.ToInt32(Record["Assignee"]);
+            //Assignee = (!Record.Table.Columns.Contains("Assignee") || Record["Assignee"] is DBNull ) ? 0: Convert.ToInt32(Record["Assignee"]);
+            Assignee = (!Record.Table.Columns.Contains("Assignee") || Record["Assignee"] is DBNull) ? null : (int?)Convert.ToInt32(Record["Assignee"]);
             AssigneeName = (!Record.Table.Columns.Contains("Assignee_FullName") || Record["Assignee_FullName"] is DBNull) ? "" : Convert.ToString(Record["Assignee_FullName"]);
             
             IsAutoCreated = (Record.Table.Columns.Contains("IsAutoCreated")) ? Convert.ToBoolean(Record["IsAutoCreated"]) : false;
