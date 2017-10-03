@@ -793,6 +793,17 @@ namespace LeadManagement.Includes.ajax
                     returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(Action, ActionParameters));
                     break;
                 #endregion
+
+                #region  DeleteLeadRecordAssociation
+                case PageAction.DeleteLeadRecordAssociation:
+                    {
+                        int IdLeadRecordAssociation = ActionParameters.GetInt("IdLeadRecordAssociation");
+                        bool success = curLoginUser.DeleteLeadRecordAssociation(IdLeadRecordAssociation);
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = success });
+
+                        break;
+                    }
+                    #endregion
             }
 
             if (!Response.IsClientConnected) return;
