@@ -142,7 +142,7 @@ namespace LeadManagement.Includes.ajax
                                 List<BaseContact> contacts = (List<BaseContact>)contactsResult.Data;
                                 contactsInfo = contacts.Where(
                                     A => campaign.IdContacts.Split(',').Contains(Convert.ToString(A.IdContact))).Select(
-                                        C => new KeyValuePair<int, string>(C.IdContact, C.Name)).ToList();
+                                        C => !String.IsNullOrEmpty(C.Name)? new KeyValuePair<int, string>(C.IdContact, C.Name): new KeyValuePair<int, string>(C.IdContact, C.Email)).ToList();
                                 campaign.ContactsInfo = contactsInfo;
                             }
                             actionResult = new ProcessActionResult { Status = true, Data = new { groups = campaign } };
