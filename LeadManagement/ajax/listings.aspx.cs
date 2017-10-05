@@ -308,8 +308,41 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                
+
                 #region Detail
+                case PageAction.GetContactListingAgentInfo:
+                    {
+                        try
+                        {
+                            var selectedlistings = (List<Dictionary<string, object>>)LeadManagementHelper.Deserialize(ActionParameters.GetString("listings"), typeof(List<Dictionary<string, object>>));
+                            foreach (Dictionary<string, object> listing in selectedlistings)
+                            {
+                                int IdAccountListing = Convert.ToInt16(listing["IdAccount"]) == 0 ? curLoginUser.IdAccount : Convert.ToInt16(listing["IdAccount"]);
+                                if (!curLoginUser.Configuration.GetBool("enableSingleAccount"))
+                                {
+                                    //we should only pass IdAccount = 0 if “enableSingleAccount” feature is disabled.
+                                    IdAccountListing = 0;
+                                }
+                                if (!listing.ContainsKey("ContactListingAgentInfo"))
+                                {
+                                    listing.Add("ContactListingAgentInfo", null);
+                                }                               
+
+                                listing["ContactListingAgentInfo"] = curLoginUser.GetContactListingAgentInfo(Convert.ToString(listing["IdAgents"]), IdAccountListing);
+
+                            }
+                            result = new ProcessActionResult { Status = true, Data = new { listings = selectedlistings }, Message="" };
+                           
+
+                        }
+                        catch (Exception ex)
+                        {
+                            result = new ProcessActionResult { Status = false, Data = null, Message = "Error deserializing selected listings" };
+                        }
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+
+                    }
                 case PageAction.Detail:
                     {
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("idlisting"))){
