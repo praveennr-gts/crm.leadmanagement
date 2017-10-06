@@ -237,7 +237,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
                         eneQuery.NavDescriptors.AddDimValueId(0);
                         eneQuery.Selection = SetIncludedRecordAttributes(new List<string> { "SuggestFull", "Level", "DimValId", "IdRegion" });
-                        HttpENEConnection httpEneConnection = SetConnection(IdWebsite, PipelineType);
+                        HttpENEConnection httpEneConnection = SetConnection(OverrideIdWebsite(IdWebsite), PipelineType);
                         ENEQueryResults eneQueryResults = httpEneConnection.Query(eneQuery);
                             if (eneQueryResults == null)
                             {
