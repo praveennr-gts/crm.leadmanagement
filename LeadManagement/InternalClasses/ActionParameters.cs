@@ -77,11 +77,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             try
             {
-	            var value = (string)parameters[Key.ToLower()];
-	            if (string.IsNullOrEmpty(value))
-		            return null;
-
-                return Convert.ToInt32(parameters[Key.ToLower()]);
+	           return Convert.ToInt32(parameters[Key.ToLower()]);
             }
             catch (Exception ex)
             {
