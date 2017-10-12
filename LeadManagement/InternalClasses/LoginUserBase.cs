@@ -3817,7 +3817,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                 Parameters.GetInt("IdDocument"),
                                                                 this.Token,
                                                                 Parameters.GetString("IdDocumentTemplate"),
-                                                                Parameters.GetIntOrNull("IdDocumentType"),
+                                                                Parameters.GetInt("IdDocumentType"),
                                                                 Parameters.GetString("DocumentName"),
                                                                 Parameters.GetString("DocumentContent"),
                                                                 Parameters.GetString("DocumentMetaData"));
@@ -3837,7 +3837,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                 Parameters.GetString("IdListing"),
                                                                 this.IdAppUser,
                                                                 Parameters.GetString("IdDocumentTemplate"),
-                                                                Parameters.GetIntOrNull("IdDocumentType"),
+                                                                Parameters.GetInt("IdDocumentType"),
                                                                 Parameters.GetString("DocumentName"),
                                                                 Parameters.GetString("DocumentContent"),
                                                                 Parameters.GetString("DocumentMetaData"));
