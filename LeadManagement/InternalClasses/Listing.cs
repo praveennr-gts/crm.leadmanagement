@@ -177,7 +177,16 @@ namespace Gabriels.CRM.LeadManagement
             }
             set { }
         }
-
+        public string GeoLatLng
+        {
+            get
+            {
+                return _EneListing.ContainsKey("GeoLatLng")
+                           ? Convert.ToString(_EneListing["GeoLatLng"])
+                           : "";
+            }
+            set { }
+        }
         public Double RealEstateTaxAnnualUnformatted
         {
             get

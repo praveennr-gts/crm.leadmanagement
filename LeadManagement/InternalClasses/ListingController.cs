@@ -400,6 +400,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "VirtualTour",
                                                                      "RealEstateTaxAnnual",
                                                                      "MonthlyCCMaintainence",
+                                                                     "GeoLatLng",
                                                                      "DateNewGTS","DateNewSource"
 
 
@@ -465,6 +466,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "VirtualTour",
                                                                      "RealEstateTaxAnnual",
                                                                      "MonthlyCCMaintainence",
+                                                                     "GeoLatLng",
                                                                      "DateNewGTS","DateNewSource"
 
                                                                                                                  }, PipelineInfo);
@@ -835,6 +837,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "Subdivision",
                                                                      "RealEstateTaxAnnual",
                                                                      "MonthlyCCMaintainence",
+                                                                     "GeoLatLng",
                                                                     "DateNewGTS","DateNewSource"
                                                                  }, customFilters,
                                                                  IncludeRecentSales:IncludeRecentSales,
@@ -932,6 +935,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "Subdivision",
                                                                      "RealEstateTaxAnnual",
                                                                      "MonthlyCCMaintainence",
+                                                                     "GeoLatLng",
                                                                     "DateNewGTS","DateNewSource"
                                                                  });
                 listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal, Pipeline:Pipeline.OfflineListings)));
