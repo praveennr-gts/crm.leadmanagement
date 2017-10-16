@@ -16,6 +16,7 @@ namespace Gabriels.CRM.LeadManagement
         public string Name { get; set; }
         public string DateCreated { get; set; }
         public string CreatedBy { get; set; }
+        public string CreatorName { get; set; }
         public CampaignType Type { get; set; }
         public string Active { get; set; }
 
@@ -41,11 +42,13 @@ namespace Gabriels.CRM.LeadManagement
             Type = CType;
             DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString() + " " + Convert.ToDateTime(Record["DateCreated"]).ToShortTimeString();
             CreatedBy = Convert.ToString(Record["CreatedBy"]);
+            CreatorName = (!Record.Table.Columns.Contains("CreatorName") || Record["CreatorName"] is DBNull) ? "": Convert.ToString(Record["CreatorName"]);
             Active = (Record.Table.Columns.Contains("Active")) ? Convert.ToString(Record["Active"]) : "";
             EmailSent = (Record.Table.Columns.Contains("EmailSent")) ? Convert.ToInt32(Record["EmailSent"]) : 0;
             EmailOpened = (Record.Table.Columns.Contains("EmailOpened")) ? Convert.ToInt32(Record["EmailOpened"]) : 0;
             EmailUnsubscribed = (Record.Table.Columns.Contains("EmailUnsubscribed")) ? Convert.ToInt32(Record["EmailUnsubscribed"]) : 0;
             EmailClicked = (Record.Table.Columns.Contains("EmailClicked")) ? Convert.ToInt32(Record["EmailClicked"]) : 0;
+
         }
 
 
