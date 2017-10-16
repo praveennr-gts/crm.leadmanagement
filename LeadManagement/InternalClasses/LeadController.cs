@@ -1160,11 +1160,38 @@ namespace Gabriels.CRM.LeadManagement
             return false;
 
         }
+
+        public static bool DeleteLeadRecordAssociation(int IdLeadRecordAssociation, string AuthenticationToken)
+        {
+            string strSqlProcedureLog = "";
+            bool result = false;
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdLeadRecordAssociation", IdLeadRecordAssociation),
+                                            new SqlParameter("@AuthenticationToken", AuthenticationToken)
+                                          
+
+                                        };
+
+
+            try
+            {
+                strSqlProcedureLog = "usp_CRM_DeleteLeadRecordAssociation " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                DbHelperSQL.RunProcedure("usp_CRM_DeleteLeadRecordAssociation", parameters.ToArray(), "LeadRecordAssociation");
+                result = true;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("usp_CRM_DeleteLeadRecordAssociation DB ERROR  [{0}]", strSqlProcedureLog), ex));
+            }
+
+            return result;
+        }
         #endregion
 
 
 
-        
+
         public static bool SaveCustomerAccountHealthSurvey(int IdLead, 
             string CreatedBy, 
             int RatingOverall, 

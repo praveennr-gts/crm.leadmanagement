@@ -1336,6 +1336,9 @@ namespace Gabriels.CRM.LeadManagement
             return groups;
         }
 
+        public bool DeleteLeadRecordAssociation(int IdLeadRecordAssociation) {
+            return LeadController.DeleteLeadRecordAssociation(IdLeadRecordAssociation, this.Token);
+        }
         public string GetTempAuthenticationToken(int IdAppUser)
         {
            
