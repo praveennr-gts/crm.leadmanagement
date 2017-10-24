@@ -20,7 +20,7 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.ViewAll:
 				{
-					List<ProjectTask> projects = curLoginUser.GetProjectTasks(ActionParameters.GetIntOrNull("IdTaskType"), ActionParameters.GetString("IdListing"));
+					List<ProjectTask> projects = curLoginUser.GetProjectTasks(ActionParameters.GetIntOrNull("IdTaskType"), ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"));
 					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {projects}, Status = true});
 					break;
 				}

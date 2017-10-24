@@ -42,13 +42,14 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region GetProjectTasks
-        public static List<ProjectTask> GetProjectTasks(int IdAppUser, int? IdTaskType = null, string IdListing = null)
+        public static List<ProjectTask> GetProjectTasks(int IdAppUser, int? IdTaskType = null, string IdListing = null, int? Status = null)
         {
             List<ProjectTask> projectTasks = new List<ProjectTask>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@IdAppUser", IdAppUser),
                                                 new SqlParameter("@IdListing", IdListing),
+                                                new SqlParameter("@Status", Status),
                                                 new SqlParameter("@IdTaskType", IdTaskType.HasValue ? (object)IdTaskType.Value : null)
                                             };
             try
