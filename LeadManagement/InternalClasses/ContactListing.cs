@@ -30,6 +30,7 @@ namespace Gabriels.CRM.LeadManagement
         public string PropertyThumbnail { get; set; }
         public string DateCreated { get; set; }
         public int IdLogMPSEmail { get; set; }
+        public int IdLeadRecordAssociation { get; set; }
         public ContactListing(DataRow Record, string WebsiteUrl )
         {
             IdRecord = Convert.ToString(Record["IdRecord"]);
@@ -52,7 +53,7 @@ namespace Gabriels.CRM.LeadManagement
             }           
 
             DateCreated = Convert.ToString(Record["DateCreated"]);
-            IdLogMPSEmail = Convert.ToInt16(Record["IdLogMPSEmail"]);
+            IdLogMPSEmail = Convert.ToInt32(Record["IdLogMPSEmail"]);
             switch (RecordType)
             {
                 case RecordType.Listing:
@@ -75,6 +76,7 @@ namespace Gabriels.CRM.LeadManagement
                     SEOUrl = string.IsNullOrEmpty(ReferrerUrl) ? "" : ReferrerUrl;
                     break;
             }
+            IdLeadRecordAssociation = (!Record.Table.Columns.Contains("IdLeadRecordAssociation") || Record["IdLeadRecordAssociation"] is DBNull) ? 0 : Convert.ToInt32(Record["IdLeadRecordAssociation"]);
         }
 
 

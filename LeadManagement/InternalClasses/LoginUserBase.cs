@@ -1336,6 +1336,9 @@ namespace Gabriels.CRM.LeadManagement
             return groups;
         }
 
+        public bool DeleteLeadRecordAssociation(int IdLeadRecordAssociation) {
+            return LeadController.DeleteLeadRecordAssociation(IdLeadRecordAssociation, this.Token);
+        }
         public string GetTempAuthenticationToken(int IdAppUser)
         {
            
@@ -1464,8 +1467,8 @@ namespace Gabriels.CRM.LeadManagement
             return ProjectTaskController.GetAssistantAvailabilityCalendarAdminView(this.IdAppUser);
         }
 
-        public List<ProjectTask> GetProjectTasks(int? IdTaskType = null, string IdListing = null) {
-            return ProjectTaskController.GetProjectTasks(this.IdAppUser, IdTaskType, IdListing);
+        public List<ProjectTask> GetProjectTasks(int? IdTaskType = null, string IdListing = null, int? Status = null) {
+            return ProjectTaskController.GetProjectTasks(this.IdAppUser, IdTaskType, IdListing, Status);
         }
         public string DeleteProjectTask(int IdTask)
         {
@@ -2648,7 +2651,7 @@ namespace Gabriels.CRM.LeadManagement
                         if (UserType == UserType.Agent && this.Teams.Count == 0 && !Configuration.GetBool("enableGTS"))
                             return new ProcessActionResult() {Status = false, Message = "ErrorAuthorizingAction"};
 
-                        status = LeadController.ReassignAgentLead(Parameters.GetInt("idlead"),
+                        status = LeadController.ReassignAgentLead(this.IdAppUser, Parameters.GetInt("idlead"),
                                                                   Parameters.GetString("idagent"),                                                                  
                                                                   Parameters.GetString("comments"),
                                                                   String.IsNullOrEmpty(Parameters.GetString("ShouldNotifyAgentByEmail")) ? "Y" : Parameters.GetString("ShouldNotifyAgentByEmail"));
@@ -2660,7 +2663,7 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case AddLeadActivity
 
                         case PageAction.AddLeadActivity:
-                        status = LeadController.AddLeadActivity(Parameters.GetInt("idlead"),
+                        status = LeadController.AddLeadActivity(this.IdAppUser, Parameters.GetInt("idlead"),
                                                                 Parameters.GetInt("activitytype"),
                                                                 UserType == UserType.Agent? IdUser : null,
                                                                 String.IsNullOrEmpty(Parameters.GetString("comments"))

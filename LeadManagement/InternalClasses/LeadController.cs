@@ -787,10 +787,11 @@ namespace Gabriels.CRM.LeadManagement
            return idLead; 
        }
 
-       public static bool ReassignAgentLead(int IdLead, string IdAgent, string Comments, string ShouldNotifyAgentByEmail = "Y")
+       public static bool ReassignAgentLead(int IdAppUser, int IdLead, string IdAgent, string Comments, string ShouldNotifyAgentByEmail = "Y")
         {
             SqlParameter[] parameters = new SqlParameter[]
                                         {
+                                            new SqlParameter("@IdAppUser", IdAppUser),
                                             new SqlParameter("@IdLead", IdLead),
                                             new SqlParameter("@IdAgent", IdAgent),
                                             new SqlParameter( "@Comments", Comments),
@@ -809,13 +810,14 @@ namespace Gabriels.CRM.LeadManagement
             return false;
             
         }
-       public static bool AddLeadActivity(int IdLead, int ActivityType,string IdAgent,string Comments, int IdContact, string IdRecord = null)
+       public static bool AddLeadActivity(int IdAppUser, int IdLead, int ActivityType,string IdAgent,string Comments, int IdContact, string IdRecord = null)
       {
           string lineBreak = "(\\r\\n)+";
           Regex reg = new Regex(lineBreak);
           Comments = reg.Replace(Comments, "--");
           List<SqlParameter> parameters = new List<SqlParameter>
                                         {
+                                            new SqlParameter("@IdAppUser", IdAppUser),
                                             new SqlParameter("@IdLead", IdLead),
                                             new SqlParameter("@ActivityType ", ActivityType),
                                             new SqlParameter("@IdAgent", IdAgent ),
@@ -1160,11 +1162,38 @@ namespace Gabriels.CRM.LeadManagement
             return false;
 
         }
+
+        public static bool DeleteLeadRecordAssociation(int IdLeadRecordAssociation, string AuthenticationToken)
+        {
+            string strSqlProcedureLog = "";
+            bool result = false;
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@IdLeadRecordAssociation", IdLeadRecordAssociation),
+                                            new SqlParameter("@AuthenticationToken", AuthenticationToken)
+                                          
+
+                                        };
+
+
+            try
+            {
+                strSqlProcedureLog = "usp_CRM_DeleteLeadRecordAssociation " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                DbHelperSQL.RunProcedure("usp_CRM_DeleteLeadRecordAssociation", parameters.ToArray(), "LeadRecordAssociation");
+                result = true;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("usp_CRM_DeleteLeadRecordAssociation DB ERROR  [{0}]", strSqlProcedureLog), ex));
+            }
+
+            return result;
+        }
         #endregion
 
 
 
-        
+
         public static bool SaveCustomerAccountHealthSurvey(int IdLead, 
             string CreatedBy, 
             int RatingOverall, 

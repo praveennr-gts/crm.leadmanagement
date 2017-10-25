@@ -170,13 +170,20 @@ namespace LeadManagement.Includes.ajax
 		        {
 			        try
 			        {
-				        // get contacts
-				        var contactsResult = curLoginUser.GetContacts(SearchTerm: ActionParameters.GetString("searchTerm"));
+                            // get contacts
+                            bool onlyleads = false;
+                            string orderBy = ActionParameters.GetString("searchTerm");
+                            if (!String.IsNullOrEmpty(ActionParameters.GetString("contactType")) &&
+                           ActionParameters.GetString("contactType") == "leads")
+                            {
+                                onlyleads = true;
+                                orderBy = "IdLead";
+                            }
+                        var contactsResult = curLoginUser.GetContacts(SearchTerm: ActionParameters.GetString("searchTerm"), OrderBy:orderBy);
 				        var allContacts = ((List<BaseContact>) contactsResult.Data).AsEnumerable();
 
 				        // if only contacts that are leads, filter non-lead contacts
-				        if (!String.IsNullOrEmpty(ActionParameters.GetString("contactType")) &&
-				            ActionParameters.GetString("contactType") == "leads")
+				        if (onlyleads)
 					        allContacts = allContacts.Where(Contact => Contact.IdLead > 0);
 
 				        // build the response object for contacts
@@ -793,6 +800,17 @@ namespace LeadManagement.Includes.ajax
                     returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(Action, ActionParameters));
                     break;
                 #endregion
+
+                #region  DeleteLeadRecordAssociation
+                case PageAction.DeleteLeadRecordAssociation:
+                    {
+                        int IdLeadRecordAssociation = ActionParameters.GetInt("IdLeadRecordAssociation");
+                        bool success = curLoginUser.DeleteLeadRecordAssociation(IdLeadRecordAssociation);
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = success });
+
+                        break;
+                    }
+                    #endregion
             }
 
             if (!Response.IsClientConnected) return;
