@@ -6,7 +6,7 @@ using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.Includes.ajax
 {
-	public class Projects : BaseAjaxPage
+	public  class Projects : BaseAjaxPage
 	{
 		protected override void OnLoad(EventArgs e)
 		{
@@ -20,16 +20,57 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.ViewAll:
 				{
-					List<ProjectTask> projects = curLoginUser.GetProjectTasks(ActionParameters.GetIntOrNull("IdTaskType"), ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"));
-					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {projects}, Status = true});
+                    bool arewegettingmarketingPackagesTasks = (ActionParameters.Exists("IdTaskType") && ActionParameters.GetInt("IdTaskType") == 3);                      
+					List<ProjectTask> projects = arewegettingmarketingPackagesTasks
+                            ? curLoginUser.GetProjectTasks(ActionParameters.GetString("IdTaskType"), ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"))
+                            : curLoginUser.GetPMPTasks(ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"));
+
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {projects}, Status = true});
 					break;
 				}
 
-				#endregion
+                #endregion
 
-				#region ViewAll, GetProjectSubtasks             
+                #region PMPGetDesigners             
 
-				case PageAction.GetProjectSubtasks:
+                case PageAction.PMPGetDesigners:
+                    {
+                        
+                        List<PMPDesigner> designers = curLoginUser.PMPGetDesigners();
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { designers }, Status = true });
+                        break;
+                    }
+
+                #endregion
+
+                #region PMPGetAvailabilityStatuses             
+
+                case PageAction.PMPGetAvailabilityStatuses:
+                    {
+                        
+                        List<PMPAvaialability> availabilityStatus = curLoginUser.PMPGetAvailabilityStatuses();
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { availabilityStatus }, Status = true });
+                        break;
+                    }
+
+                #endregion
+
+                #region PMPGetServices             
+
+                case PageAction.PMPGetServices :
+                    {
+                        List<PMPService> pmpServices = curLoginUser.PMPGetServices();
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { pmpServices }, Status = true });
+                        break;
+                    }
+
+                #endregion
+
+
+
+                #region GetProjectSubtasks             
+
+                case PageAction.GetProjectSubtasks:
 				{
 					List<ProjectTask> subtasks = ProjectTaskController.GetProjectSubTasks(ActionParameters.GetInt("IdTask"),
 						curLoginUser.IdAppUser);

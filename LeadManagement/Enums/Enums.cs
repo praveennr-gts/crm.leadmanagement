@@ -368,7 +368,10 @@
         ConnectToMyMarketingMattersPrintPortal,
         TempStorePdfBrochure,
         CreatePMPackageRequest,
-        DeleteLeadRecordAssociation
+        DeleteLeadRecordAssociation,
+        PMPGetDesigners,
+        PMPGetAvailabilityStatuses,
+        PMPGetServices
     }
 
     public enum ListingFilterType
