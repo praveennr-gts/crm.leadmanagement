@@ -2899,6 +2899,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     case PageAction.AddRecurringEvent:
                         Int32 idRecurringEvent = CalendarController.CreateCalendarRecurringEvent(
+                                                                            IdAppUser,
                                                                             IdAccountGroup,
                                                                             IdAccount,
                                                                             Parameters.GetString("title"),
