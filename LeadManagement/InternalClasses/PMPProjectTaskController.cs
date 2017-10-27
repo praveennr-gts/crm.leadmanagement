@@ -1,0 +1,193 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.LeadCore.Utilities;
+using System.Transactions;
+
+namespace Gabriels.CRM.LeadManagement
+{
+
+    public class PMPAvaialability
+    {
+        public int IdStatus { get; set; }
+        public string Name { get; set; }
+        public int Order { get; set; }
+
+
+        public PMPAvaialability(DataRow Record)
+        {
+            IdStatus = Convert.ToInt32(Record["IdStatus"]);
+            Name = Convert.ToString(Record["Name"]);
+            Order = Convert.ToInt32(Record["Order"]);
+
+        }
+    }
+    public class PMPDesigner
+    {
+        public int IdAppUser { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public decimal PricePerHour { get; set; }
+        public int IdAvailabilityStatus { get; set; }
+        public string AvailabilityStatus { get; set; }
+
+        public PMPDesigner(DataRow Record)
+        {
+            IdAppUser = Convert.ToInt32(Record["IdAppUser"]);
+            FirstName = Convert.ToString(Record["FirstName"]);
+            LastName = Convert.ToString(Record["LastName"]);
+            PricePerHour = Convert.ToDecimal(Record["PricePerHour"]);
+            IdAvailabilityStatus = Convert.ToInt32(Record["IdAvailabilityStatus"]);
+            AvailabilityStatus = Convert.ToString(Record["AvailabilityStatus"]);
+        }
+    }
+
+    public class PMPService
+    {
+        public int IdCategory { get; set; }
+        public string CategoryName { get; set; }
+        public int IdService { get; set; }
+        public string ServiceName { get; set; }
+        public string Description { get; set; }
+        public string Notes { get; set; }
+        public int PricePerHour { get; set; }
+        public int? MinDuration { get; set; }
+        public decimal Hours { get; set; }
+        public int FixedDuration { get; set; }
+
+        public PMPService(DataRow Record)
+        {
+            IdCategory = (Record.Table.Columns.Contains("IdCategory")) ? Convert.ToInt32(Record["IdCategory"]) : 0;
+            CategoryName = (!Record.Table.Columns.Contains("CategoryName") || Record["CategoryName"] is DBNull) ? null : Convert.ToString(Record["CategoryName"]);
+            IdService = (!Record.Table.Columns.Contains("IdService") || Record["IdService"] is DBNull) ? 0 : Convert.ToInt32(Record["IdService"]);
+            ServiceName = (!Record.Table.Columns.Contains("ServiceName") || Record["ServiceName"] is DBNull) ? null : Convert.ToString(Record["ServiceName"]);
+            Description = (!Record.Table.Columns.Contains("Description") || Record["Description"] is DBNull) ? null : Convert.ToString(Record["Description"]);
+            Notes = (!Record.Table.Columns.Contains("Notes") || Record["Notes"] is DBNull) ? null : Convert.ToString(Record["Notes"]);
+            PricePerHour = (!Record.Table.Columns.Contains("PricePerHour") || Record["PricePerHour"] is DBNull) ? 0 : Convert.ToInt32(Record["PricePerHour"]);
+            MinDuration = (!Record.Table.Columns.Contains("MinDuration") || Record["MinDuration"] is DBNull) ? null : (int?)Convert.ToInt32(Record["MinDuration"]);
+            Hours = (!Record.Table.Columns.Contains("Hours") || Record["Hours"] is DBNull) ? 0 : Convert.ToDecimal(Record["Hours"]);
+            FixedDuration = (!Record.Table.Columns.Contains("FixedDuration") || Record["FixedDuration"] is DBNull) ? 0 : Convert.ToInt32(Record["FixedDuration"]);
+
+        }
+    }
+    public static partial class ProjectTaskController
+    {
+
+        #region PMP_GetAvailabilityStatuses
+        public static List<PMPAvaialability> PMPGetAvailabilityStatuses(int IdAppUser)
+        {
+            List<PMPAvaialability> pm_availability_status = new List<PMPAvaialability>();
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                            };
+            try
+            {
+
+                DataSet pmAvailability = DbHelperSQL.RunProcedure("usp_PMP_GetAvailabilityStatuses", parameters.ToArray(), "pmAvailability");
+
+                if (pmAvailability != null)
+                {
+                    pm_availability_status.AddRange(from DataRow record in pmAvailability.Tables[0].Rows select new PMPAvaialability(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Error getting PMP Availability Statuses " + IdAppUser, ex));
+
+            }
+            return pm_availability_status;
+        }
+
+        #endregion
+        #region PMP_GetServices
+        public static List<PMPService> PMPGetServices(int IdAppUser)
+        {
+            List<PMPService> pm_services = new List<PMPService>();
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                            };
+            try
+            {
+
+                DataSet pmServices = DbHelperSQL.RunProcedure("usp_PMP_GetServices", parameters.ToArray(), "pmpservices");
+
+                if (pmServices != null)
+                {
+                    pm_services.AddRange(from DataRow record in pmServices.Tables[0].Rows select new PMPService(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Error getting PMP Designers " + IdAppUser, ex));
+
+            }
+            return pm_services;
+        }
+        #endregion
+        #region PMP_GetDesigners
+        public static List<PMPDesigner> PMPGetDesigners(int IdAppUser)
+        {
+            List<PMPDesigner> pm_designers = new List<PMPDesigner>();
+            List<SqlParameter> parameters = new List<SqlParameter> { new SqlParameter("@IdAppUser", IdAppUser) };
+            try
+            {
+                DataSet pmDesigners = DbHelperSQL.RunProcedure("usp_PMP_GetDesigners", parameters.ToArray(), "PMPDesigners");
+
+                if (pmDesigners != null)
+                {
+                    pm_designers.AddRange(from DataRow record in pmDesigners.Tables[0].Rows select new PMPDesigner(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Error getting PMP Designers " + IdAppUser, ex));
+            }
+            return pm_designers;
+        }
+        #endregion
+        #region PMP_GetProjectTasks
+        public static List<ProjectTask> GetPMPTasks(int IdAppUser, string IdListing = null, int? Status = null)
+        {
+            List<ProjectTask> projectTasks = new List<ProjectTask>();
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@IdListing", IdListing),
+                                                new SqlParameter("@Status", Status)
+                                            };
+            try
+            {
+                string strSqlProcedureLog = "usp_PMP_GetTasks " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                DataSet projects = DbHelperSQL.RunProcedure("usp_PMP_GetTasks", parameters.ToArray(), "projecttasks");
+
+                if (projects != null)
+                {
+                    projectTasks.AddRange(from DataRow record in projects.Tables[0].Rows select new ProjectTask(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                if (ex.Message != "No Task found!") //raised by dbdev
+                {
+                    ExceptionLogger.LogException(new CRMException(String.Format("CRM Agent Retrieving projects for {0} Error ", IdAppUser), ex));
+                }
+
+            }
+            return projectTasks;
+        }
+
+
+        #endregion
+    }
+   
+}
