@@ -482,12 +482,13 @@ namespace Gabriels.CRM.LeadManagement
         //usp_Project_GetTaskStatuses 252
 
         #region GetProjectStatus
-        public static List<KeyValuePair<int, string>> GetProjectStatus(int IdAppUser)
+        public static List<KeyValuePair<int, string>> GetProjectStatus(int IdAppUser, string IdTaskType = null)
         {
             List<KeyValuePair<int, string>> projectStatus = new List<KeyValuePair<int, string>>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@IdTaskType", IdTaskType)
                                             };
             try
             {
@@ -506,6 +507,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return projectStatus;
         }
+       
         #endregion
 
 

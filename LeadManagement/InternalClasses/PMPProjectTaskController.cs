@@ -44,7 +44,6 @@ namespace Gabriels.CRM.LeadManagement
             AvailabilityStatus = Convert.ToString(Record["AvailabilityStatus"]);
         }
     }
-
     public class PMPService
     {
         public int IdCategory { get; set; }
@@ -75,7 +74,32 @@ namespace Gabriels.CRM.LeadManagement
     }
     public static partial class ProjectTaskController
     {
+        #region PMP_GetProjectStatus
+        public static List<KeyValuePair<int, string>> PMP_GetProjectStatus(int IdAppUser)
+        {
+            List<KeyValuePair<int, string>> projectStatus = new List<KeyValuePair<int, string>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                            };
+            try
+            {
+                DataSet statusDS = DbHelperSQL.RunProcedure("usp_PMP_GetTaskStatuses", parameters, "statusPMP");
+                if (statusDS != null)
+                {
+                    projectStatus.AddRange(from DataRow record in statusDS.Tables[0].Rows select new KeyValuePair<int, string>(Convert.ToInt32(record["IdStatus"]), Convert.ToString(record["Name"])));
+                }
 
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM PMP Project Statuses for {0} user Error ", IdAppUser), ex));
+
+            }
+            return projectStatus;
+        }
+        #endregion
         #region PMP_GetAvailabilityStatuses
         public static List<PMPAvaialability> PMPGetAvailabilityStatuses(int IdAppUser)
         {
@@ -125,7 +149,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Error getting PMP Designers " + IdAppUser, ex));
+                ExceptionLogger.LogException(new CRMException("Error getting PMP Services " + IdAppUser, ex));
 
             }
             return pm_services;
@@ -188,6 +212,59 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #endregion
+        #region PMP_AddPackageRequest
+        public static int PMP_AddPackageRequest(string IdListing,
+                                            string Address,
+                                            int IdWebsite,
+                                            string Notes,
+                                            int CreatedBy,
+                                            int IdPackage,
+                                            int Assignee, 
+                                            string ExtraOptions,
+                                            string SelectedImages,
+                                            string CustomUrl,
+                                            int BrochurePrice = 0, 
+                                            int ColistingAgent = 0) {
+           
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                       {
+                                            
+                                            new SqlParameter("@IdListing", IdListing),
+                                            new SqlParameter("@Address", Address),                                          
+                                            new SqlParameter("@Notes", Notes),
+                                            new SqlParameter("@Assignee", Assignee),                                           
+                                            new SqlParameter("@CreatedBy", CreatedBy),
+                                            new SqlParameter("@IdPackage", IdPackage),
+                                            new SqlParameter("@IdWebsite", IdWebsite),
+                                            new SqlParameter("@Subtasks", ExtraOptions),
+                                            new SqlParameter("@CustomUrl", CustomUrl)
+
+                                       };
+                      
+            parameters.Add(new SqlParameter { SqlDbType = SqlDbType.Bit, Value = BrochurePrice,  ParameterName = "@BrochurePrice" });
+            parameters.Add(new SqlParameter { SqlDbType = SqlDbType.Bit, Value = ColistingAgent, ParameterName = "@ColistingAgent" });
+
+            string strSqlProcedureLog = "PROCEDURE NAME " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            ExceptionLogger.LogException(new CRMException("--- PROCEDURE --- " + strSqlProcedureLog));
+            return 123;
+            /*
+            try
+            {
+                DataSet ds = DbHelperSQL.RunProcedure("PROCEDURE", parameters.ToArray(), "ds");
+                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]));
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Error adding PMP task", ex));
+            }
+            return -1;
+            */
+        
     }
-   
+        #endregion
+
+
+    
+    }
+
 }

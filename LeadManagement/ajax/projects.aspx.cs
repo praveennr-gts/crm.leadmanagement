@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Gabriels.CRM.LeadManagement;
-
+using System.Collections;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -202,7 +202,16 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.GetProjectStatus:
 				{
-					List<KeyValuePair<int, string>> projectStatus = curLoginUser.GetProjectStatus();
+                        List<KeyValuePair<int, string>> projectStatus = new List<KeyValuePair<int, string>>();
+                    string IdTaskType = String.IsNullOrEmpty(ActionParameters.GetString("IdTaskType")) ? null : ActionParameters.GetString("IdTaskType");
+                        if (IdTaskType != null && Convert.ToInt16(IdTaskType)==3)//pmp
+                        {
+                            projectStatus = curLoginUser.GetPMPProjectStatus();
+                        }else
+                        {
+                           projectStatus = curLoginUser.GetProjectStatus(IdTaskType);
+                        }
+                   
 					returnValue =
 						LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { projectStatus}, Status = true });
 					break;
@@ -237,11 +246,12 @@ namespace LeadManagement.Includes.ajax
 					break;
 				}
 
-				#endregion
+                #endregion
 
-				#region AddProjectTasks
 
-				case PageAction.AddProjectTasks:
+                #region AddProjectTasks
+
+                case PageAction.AddProjectTasks:
 				{
 					// TODO: move it to projecttaskcontroller and change the call to transactional
 					var allstatus = false;
@@ -390,14 +400,71 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.CreatePMPackageRequest:
 				{
-					returnValue =
-						LeadManagementHelper.Serialize(new ProcessActionResult
-						{
-							Status = true,
-							Message = "Success Creating Property Marketing Package",
-							Data = new {idPMPackage = 123}
-						});
-					break;
+                        ProcessActionResult result = new ProcessActionResult { Status = false, Message = "Error Creating Property Marketing Package", Data = null };
+                        try
+                        {
+                            var pmpRequestData = (Dictionary<string, object>)ActionParameters.GetJSONParsed("packageRequestData", typeof(Dictionary<string, object>));
+                            int assignee = Convert.ToInt32(pmpRequestData["IdAppUser"]);
+                            int packageId = Convert.ToInt32(pmpRequestData["packageId"]);
+
+                            string notes = Convert.ToString(pmpRequestData["notes"]);
+
+                            string idlisting = "";
+                            if (pmpRequestData.ContainsKey("idListing"))
+                                idlisting = Convert.ToString(pmpRequestData["idListing"]);
+
+                            string address = "";
+                            if (pmpRequestData.ContainsKey("address"))
+                                address = Convert.ToString(pmpRequestData["address"]);
+
+                            string customUrl = "";
+                            if (pmpRequestData.ContainsKey("customUrl"))
+                                customUrl = Convert.ToString(pmpRequestData["customUrl"]);
+
+                            string price = "";
+                            if (pmpRequestData.ContainsKey("price"))
+                                price = Convert.ToString(pmpRequestData["price"]);
+
+                            int brochurePrice = 0;
+                            if (pmpRequestData.ContainsKey("brochurePrice"))
+                                brochurePrice = (Convert.ToString(pmpRequestData["brochurePrice"]) !="" )? 1:0 ;
+
+                            int colistingAgent = 0;
+                            if (pmpRequestData.ContainsKey("colistingAgent"))
+                                colistingAgent = (Convert.ToString(pmpRequestData["colistingAgent"]) != "") ? 1 : 0;
+
+                            string[] selectedImages = new string[] { };
+                            /*if (pmpRequestData.ContainsKey("selectedImages"))
+                            {
+                                selectedImages = ((IEnumerable)pmpRequestData["selectedImages"]).Cast<KeyValuePair<int, string>>()
+                                 .Select(x => x.Value.ToString())
+                                 .ToArray();
+                            }*/
+
+                            int[] extraoptions = new int[] { };
+                            if (pmpRequestData.ContainsKey("extraOptions"))
+                            {
+                                extraoptions = ((IEnumerable)pmpRequestData["extraOptions"]).Cast<object>()
+                                 .Select(x => Convert.ToInt32(x))
+                                 .ToArray();
+                            }
+
+
+                            int parentTask = curLoginUser.AddPMPRequestTask(packageId, assignee, idlisting, address, notes, String.Join(",", extraoptions), string.Join(",", selectedImages), customUrl, colistingAgent, brochurePrice);
+                            if (parentTask > 0)
+                            {
+                                result.Status = true;
+                                result.Message = "Success Creating Property Marketing Package";
+                                result.Data = new { idTask = parentTask };
+                            }                          
+                          
+                        }
+                        catch(Exception ex)
+                        {
+                           //error parsing the 
+                        }
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
 
 				}
 

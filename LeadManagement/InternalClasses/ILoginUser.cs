@@ -66,7 +66,8 @@ namespace Gabriels.CRM.LeadManagement
         List<ProjectSubmission> GetProjectSubmissions(int IdTask);
         List<TaskTransition> GetTaskTransitions(int IdTask, string View ="full");
         List<PMPService> PMPGetServices();
-        List<KeyValuePair<int, string>>GetProjectStatus();
+        List<KeyValuePair<int, string>>GetProjectStatus(string IdTaskType = null);
+        List<KeyValuePair<int, string>> GetPMPProjectStatus();
         string PropertyWebsiteURL { get; }
 
         bool Exists();
@@ -187,7 +188,7 @@ namespace Gabriels.CRM.LeadManagement
         int ConvertPortfolioUserToLead(int IdUser);
         int AddMassEmailCampaign(string Name, int IdEmailTemplate, string PreviewEmailHTML = null, string PreviewEmailSubject = null );
 
-        List<WidgetConfig> GetWidgetsConfigurations();
+        List<WidgetConfig> GetWidgetsConfigurations(string Type=null);
         List<KeyValuePair<string, int>> GetWidgetData(ActionParams Parameters);
         List<KeyValuePair<string, int>> GetCustomerDocumentTypes();
 
@@ -269,6 +270,7 @@ namespace Gabriels.CRM.LeadManagement
         List<ProjectTask> GetProjectTasks(string IdTaskType, string IdListing = null, int? Status = null);
 
         List<ProjectTask> GetPMPTasks(string IdListing = null, int? Status = null);
+        int AddPMPRequestTask(int PackageId, int Assignee, string IdListing, string Address, string Notes, string ExtraOptions, string selectedImages, string customUrl, int ColistingAgent, int BrochurePrice);
         List<int> AddProjectTasks(List<ProjectTask> Tasks);
         List<KeyValuePair<int, string>> GetAllAssistants();
 

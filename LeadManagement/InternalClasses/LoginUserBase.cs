@@ -656,6 +656,10 @@ namespace Gabriels.CRM.LeadManagement
         public List<int> AddProjectTasks(List<ProjectTask> tasks) {
             return ProjectTaskController.AddProjectTasks(tasks, this.IdAppUser, this.Website.IdWebsite);
         }
+        public int AddPMPRequestTask(int PackageId, int Assignee, string IdListing, string Address, string Notes, string ExtraOptions, string SelectedImages, string CustomUrl, int ColistingAgent, int BrochurePrice)
+        {
+            return ProjectTaskController.PMP_AddPackageRequest(IdListing, Address, this.Website.IdWebsite, Notes, this.IdAppUser, PackageId, Assignee, ExtraOptions, SelectedImages, CustomUrl, BrochurePrice, ColistingAgent);
+        }
 
         public ProjectTask GetProjectTaskDetail(int IdTask) {
             return ProjectTaskController.GetProjectTaskDetail(IdTask, this.IdAppUser);
@@ -668,8 +672,12 @@ namespace Gabriels.CRM.LeadManagement
         public List<TaskTransition> GetTaskTransitions(int IdTask, string View = "full") {
             return ProjectTaskController.GetTaskTransitions (IdTask, this.IdAppUser, View);
         }
-        public List<KeyValuePair<int, string>> GetProjectStatus() {
-            return ProjectTaskController.GetProjectStatus(this.IdAppUser);
+        public List<KeyValuePair<int, string>> GetProjectStatus(string IdTaskType = null) {
+            return ProjectTaskController.GetProjectStatus(this.IdAppUser, IdTaskType);
+        }
+        public List<KeyValuePair<int, string>> GetPMPProjectStatus()
+        {
+            return ProjectTaskController.PMP_GetProjectStatus(this.IdAppUser);
         }
         public List<AEProject> GetAEProjectConfig() {
 
@@ -1167,10 +1175,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             return CampaignController.AddMassEmailCampaign(IdAppUser,IdAccount, IdAccountGroup, IdEmailTemplate, CampaignName, PreviewEmailHTML, PreviewEmailSubject, IdUser );
         }
-        public List<WidgetConfig> GetWidgetsConfigurations()
+        public List<WidgetConfig> GetWidgetsConfigurations(string Type = null)
         {
             return ReportController.GetWidgetsConfigurations(IdAccount, IdAccountGroup,
-                                                             UserType == UserType.Broker ? null : IdUser);
+                                                             UserType == UserType.Broker ? null : IdUser, Type);
         }
         public List<KeyValuePair<string, int>> GetWidgetData(ActionParams Parameters)
         {
