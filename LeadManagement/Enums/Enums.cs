@@ -371,7 +371,8 @@
         DeleteLeadRecordAssociation,
         PMPGetDesigners,
         PMPGetAvailabilityStatuses,
-        PMPGetServices
+        PMPGetServices,
+        GetPackageExtraOptions
     }
 
     public enum ListingFilterType

@@ -394,20 +394,34 @@ namespace LeadManagement.Includes.ajax
 					break;
 				}
 
-				#endregion
+                #endregion
+                #region GetPackageExtraOptions
+                case PageAction.GetPackageExtraOptions:
+                    {
+                        var extraOptions = curLoginUser.GetPackageExtraOptions();
+                        returnValue =
+                            LeadManagementHelper.Serialize(new ProcessActionResult
+                            {
+                                Data = new { extraOptions = extraOptions.ToArray() },
+                                Status = true
+                            });
+                        break;
+                    }
+                #endregion
+                #region CreatePMPackageRequest
 
-				#region CreatePMPackageRequest
-
-				case PageAction.CreatePMPackageRequest:
+                case PageAction.CreatePMPackageRequest:
 				{
                         ProcessActionResult result = new ProcessActionResult { Status = false, Message = "Error Creating Property Marketing Package", Data = null };
                         try
                         {
                             var pmpRequestData = (Dictionary<string, object>)ActionParameters.GetJSONParsed("packageRequestData", typeof(Dictionary<string, object>));
-                            int assignee = Convert.ToInt32(pmpRequestData["IdAppUser"]);
+                            int assignee = Convert.ToInt32(pmpRequestData["designerId"]);
                             int packageId = Convert.ToInt32(pmpRequestData["packageId"]);
 
-                            string notes = Convert.ToString(pmpRequestData["notes"]);
+                            string notes = "";
+                            if (pmpRequestData.ContainsKey("notes"))
+                                notes = Convert.ToString(pmpRequestData["notes"]);
 
                             string idlisting = "";
                             if (pmpRequestData.ContainsKey("idListing"))
@@ -434,12 +448,12 @@ namespace LeadManagement.Includes.ajax
                                 colistingAgent = (Convert.ToString(pmpRequestData["colistingAgent"]) != "") ? 1 : 0;
 
                             string[] selectedImages = new string[] { };
-                            /*if (pmpRequestData.ContainsKey("selectedImages"))
+                            if (pmpRequestData.ContainsKey("selectedImages"))
                             {
-                                selectedImages = ((IEnumerable)pmpRequestData["selectedImages"]).Cast<KeyValuePair<int, string>>()
-                                 .Select(x => x.Value.ToString())
+                                selectedImages = ((IEnumerable)pmpRequestData["selectedImages"]).Cast<Object>()
+                                 .Select(x => x.ToString())
                                  .ToArray();
-                            }*/
+                            }
 
                             int[] extraoptions = new int[] { };
                             if (pmpRequestData.ContainsKey("extraOptions"))

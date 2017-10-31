@@ -9,6 +9,21 @@ using System.Transactions;
 
 namespace Gabriels.CRM.LeadManagement
 {
+    public class PMPExtraOption
+    {
+        int IdExtraOption { get; set; }
+        int IdPackage { get; set; }
+        string Name { get; set; }
+        decimal Price { get; set; }
+        public PMPExtraOption(DataRow Record)
+        {
+            IdExtraOption = Convert.ToInt32(Record["IdExtraOption"]);
+            IdPackage = Convert.ToInt32(Record["IdPackage"]);
+            Name = Convert.ToString(Record["Name"]);
+            Price = Convert.ToDecimal(Record["Price"]);
+
+        }
+    }
 
     public class PMPAvaialability
     {
@@ -262,9 +277,32 @@ namespace Gabriels.CRM.LeadManagement
         
     }
         #endregion
+        #region  PMP_ExtraOptions
+        public static List<PMPExtraOption> PMP_ExtraOptions(int IdAppUser) {
+            List<PMPExtraOption> opts = new List<PMPExtraOption>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                            };
+            try
+            {
+                DataSet dsoptions = DbHelperSQL.RunProcedure("usp_PMP_GetTaskStatuses", parameters, "options");
+                if (dsoptions != null)
+                {
+                    opts.AddRange(from DataRow record in dsoptions.Tables[0].Rows select new PMPExtraOption(record));
+                }
 
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM PMP_ExtraOptions for {0} user Error ", IdAppUser), ex));
 
-    
+            }
+            return opts;
+        }
+        #endregion
+
     }
 
 }

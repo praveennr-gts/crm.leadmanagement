@@ -273,7 +273,7 @@ namespace Gabriels.CRM.LeadManagement
         int AddPMPRequestTask(int PackageId, int Assignee, string IdListing, string Address, string Notes, string ExtraOptions, string selectedImages, string customUrl, int ColistingAgent, int BrochurePrice);
         List<int> AddProjectTasks(List<ProjectTask> Tasks);
         List<KeyValuePair<int, string>> GetAllAssistants();
-
+        List<PMPExtraOption> GetPackageExtraOptions();
 
         bool DeleteLeadRecordAssociation(int IdLead);
 
