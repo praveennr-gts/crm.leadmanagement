@@ -372,7 +372,8 @@
         PMPGetDesigners,
         PMPGetAvailabilityStatuses,
         PMPGetServices,
-        GetPackageExtraOptions
+        GetPackageExtraOptions,
+        GetPMPackages
     }
 
     public enum ListingFilterType

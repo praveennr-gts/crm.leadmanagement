@@ -25,6 +25,23 @@ namespace Gabriels.CRM.LeadManagement
         }
     }
 
+    public class PMPackage
+    {
+        public int IdPackage { get; set; }
+        public string  PackageName { get; set; }
+        public string ServiceName { get; set; }
+        public decimal Price { get; set; }
+        public string Notes { get; set; }
+        public PMPackage(DataRow Record)
+        {
+            IdPackage = Convert.ToInt32(Record["IdPackage"]);
+            PackageName = Convert.ToString(Record["PackageName"]);
+            ServiceName = Convert.ToString(Record["ServiceName"]);
+            Price = Convert.ToDecimal(Record["Price"]);
+            Notes = (!Record.Table.Columns.Contains("Notes") || Record["Notes"] is DBNull) ? null : Convert.ToString(Record["Notes"]);
+        }
+    }
+
     public class PMPAvaialability
     {
         public int IdStatus { get; set; }
@@ -302,7 +319,32 @@ namespace Gabriels.CRM.LeadManagement
             return opts;
         }
         #endregion
+        #region  PMP_GetPackages
+        public static List<PMPackage> PMP_GetPackages(int IdAppUser)
+        {
+            List<PMPackage> packages = new List<PMPackage>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                            };
+            try
+            {
+                DataSet dspackages = DbHelperSQL.RunProcedure("usp_PMP_GetPackages", parameters, "packages");
+                if (dspackages != null)
+                {
+                    packages.AddRange(from DataRow record in dspackages.Tables[0].Rows select new PMPackage(record));
+                }
 
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM PMP_GetPackages for {0} user Error ", IdAppUser), ex));
+
+            }
+            return packages;
+        }
+        #endregion
     }
 
 }

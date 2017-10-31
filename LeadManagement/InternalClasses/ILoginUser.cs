@@ -274,7 +274,7 @@ namespace Gabriels.CRM.LeadManagement
         List<int> AddProjectTasks(List<ProjectTask> Tasks);
         List<KeyValuePair<int, string>> GetAllAssistants();
         List<PMPExtraOption> GetPackageExtraOptions();
-
+        List<PMPackage> GetPMPackages();
         bool DeleteLeadRecordAssociation(int IdLead);
 
     }

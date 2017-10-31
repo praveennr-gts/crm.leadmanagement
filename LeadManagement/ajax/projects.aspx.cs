@@ -408,6 +408,19 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region GetPMPackages
+                case PageAction.GetPMPackages:
+                    {
+                        List<PMPackage> pkgs = curLoginUser.GetPMPackages();
+                        returnValue =
+                            LeadManagementHelper.Serialize(new ProcessActionResult
+                            {
+                                Data = new { packages = pkgs.ToArray() },
+                                Status = true
+                            });
+                        break;
+                    }
+                #endregion
                 #region CreatePMPackageRequest
 
                 case PageAction.CreatePMPackageRequest:
@@ -447,10 +460,10 @@ namespace LeadManagement.Includes.ajax
                             if (pmpRequestData.ContainsKey("colistingAgent"))
                                 colistingAgent = (Convert.ToString(pmpRequestData["colistingAgent"]) != "") ? 1 : 0;
 
-                            string[] selectedImages = new string[] { };
-                            if (pmpRequestData.ContainsKey("selectedImages"))
+                            string[] photos = new string[] { };
+                            if (pmpRequestData.ContainsKey("photos"))
                             {
-                                selectedImages = ((IEnumerable)pmpRequestData["selectedImages"]).Cast<Object>()
+                                photos = ((IEnumerable)pmpRequestData["photos"]).Cast<Object>()
                                  .Select(x => x.ToString())
                                  .ToArray();
                             }
@@ -464,7 +477,7 @@ namespace LeadManagement.Includes.ajax
                             }
 
 
-                            int parentTask = curLoginUser.AddPMPRequestTask(packageId, assignee, idlisting, address, notes, String.Join(",", extraoptions), string.Join(",", selectedImages), customUrl, colistingAgent, brochurePrice);
+                            int parentTask = curLoginUser.AddPMPRequestTask(packageId, assignee, idlisting, address, notes, String.Join(",", extraoptions), string.Join(",", photos), customUrl, colistingAgent, brochurePrice);
                             if (parentTask > 0)
                             {
                                 result.Status = true;
