@@ -11,10 +11,10 @@ namespace Gabriels.CRM.LeadManagement
 {
     public class PMPExtraOption
     {
-        int IdExtraOption { get; set; }
-        int IdPackage { get; set; }
-        string Name { get; set; }
-        decimal Price { get; set; }
+        public int IdExtraOption { get; set; }
+        public int IdPackage { get; set; }
+        public string Name { get; set; }
+        public decimal Price { get; set; }
         public PMPExtraOption(DataRow Record)
         {
             IdExtraOption = Convert.ToInt32(Record["IdExtraOption"]);
@@ -286,7 +286,7 @@ namespace Gabriels.CRM.LeadManagement
                                             };
             try
             {
-                DataSet dsoptions = DbHelperSQL.RunProcedure("usp_PMP_GetTaskStatuses", parameters, "options");
+                DataSet dsoptions = DbHelperSQL.RunProcedure("usp_PMP_GetPackageExtraOptions", parameters, "options");
                 if (dsoptions != null)
                 {
                     opts.AddRange(from DataRow record in dsoptions.Tables[0].Rows select new PMPExtraOption(record));

@@ -398,11 +398,11 @@ namespace LeadManagement.Includes.ajax
                 #region GetPackageExtraOptions
                 case PageAction.GetPackageExtraOptions:
                     {
-                        var extraOptions = curLoginUser.GetPackageExtraOptions();
+                        List<PMPExtraOption> opts = curLoginUser.GetPackageExtraOptions();
                         returnValue =
                             LeadManagementHelper.Serialize(new ProcessActionResult
                             {
-                                Data = new { extraOptions = extraOptions.ToArray() },
+                                Data = new { extraOptions = opts.ToArray() },
                                 Status = true
                             });
                         break;
