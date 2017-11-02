@@ -247,7 +247,6 @@ namespace Gabriels.CRM.LeadManagement
         #region PMP_AddPackageRequest
         public static int PMP_AddPackageRequest(string IdListing,
                                             string Address,
-                                            int IdWebsite,
                                             string Notes,
                                             int CreatedBy,
                                             int IdPackage,
@@ -260,29 +259,27 @@ namespace Gabriels.CRM.LeadManagement
            
             List<SqlParameter> parameters = new List<SqlParameter>
                                        {
-                                            
-                                            new SqlParameter("@IdListing", IdListing),
-                                            new SqlParameter("@Address", Address),                                          
-                                            new SqlParameter("@Notes", Notes),
-                                            new SqlParameter("@Assignee", Assignee),                                           
                                             new SqlParameter("@CreatedBy", CreatedBy),
+                                            new SqlParameter("@Assignee", Assignee),
                                             new SqlParameter("@IdPackage", IdPackage),
-                                            new SqlParameter("@IdWebsite", IdWebsite),
-                                            new SqlParameter("@Subtasks", ExtraOptions),
-                                            new SqlParameter("@CustomUrl", CustomUrl)
-
+                                            new SqlParameter("@ExtraOptions", ExtraOptions),
+                                            new SqlParameter("@IdListing", IdListing),
+                                            new SqlParameter("@Address", Address),
+                                            new SqlParameter("@CustomUrl", CustomUrl),
+                                            new SqlParameter("@ImagesList", SelectedImages),
+                                            new SqlParameter("@Notes", Notes)
                                        };
                       
-            parameters.Add(new SqlParameter { SqlDbType = SqlDbType.Bit, Value = BrochurePrice,  ParameterName = "@BrochurePrice" });
-            parameters.Add(new SqlParameter { SqlDbType = SqlDbType.Bit, Value = ColistingAgent, ParameterName = "@ColistingAgent" });
+            parameters.Add(new SqlParameter { SqlDbType = SqlDbType.Bit, Value = BrochurePrice,  ParameterName = "@IncludePriceOnBrochure" });
+            parameters.Add(new SqlParameter { SqlDbType = SqlDbType.Bit, Value = ColistingAgent, ParameterName = "@IncludeCoListingAgent" });
 
-            string strSqlProcedureLog = "PROCEDURE NAME " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogException(new CRMException("--- PROCEDURE --- " + strSqlProcedureLog));
-            return 123;
-            /*
+            string strSqlProcedureLog = "usp_PMP_CreatePackageRequest " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+            
+            
             try
             {
-                DataSet ds = DbHelperSQL.RunProcedure("PROCEDURE", parameters.ToArray(), "ds");
+                DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_CreatePackageRequest", parameters.ToArray(), "ds");
                 return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]));
             }
             catch (Exception ex)
@@ -290,7 +287,7 @@ namespace Gabriels.CRM.LeadManagement
                 ExceptionLogger.LogException(new CRMException("Error adding PMP task", ex));
             }
             return -1;
-            */
+            
         
     }
         #endregion

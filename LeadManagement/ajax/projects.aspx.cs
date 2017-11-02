@@ -20,10 +20,11 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.ViewAll:
 				{
-                    bool arewegettingmarketingPackagesTasks = (ActionParameters.Exists("IdTaskType") && ActionParameters.GetInt("IdTaskType") == 3);                      
-					List<ProjectTask> projects = arewegettingmarketingPackagesTasks
-                            ? curLoginUser.GetProjectTasks(ActionParameters.GetString("IdTaskType"), ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"))
-                            : curLoginUser.GetPMPTasks(ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"));
+                    bool arewegettingmarketingPackagesTasks = (ActionParameters.Exists("IdTaskType") && ActionParameters.GetInt("IdTaskType") == 3);
+                        List<ProjectTask> projects = arewegettingmarketingPackagesTasks
+                                ? curLoginUser.GetPMPTasks(ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"))
+                                : curLoginUser.GetProjectTasks(ActionParameters.GetString("IdTaskType"), ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"));
+                            
 
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {projects}, Status = true});
 					break;
@@ -477,7 +478,16 @@ namespace LeadManagement.Includes.ajax
                             }
 
 
-                            int parentTask = curLoginUser.AddPMPRequestTask(packageId, assignee, idlisting, address, notes, String.Join(",", extraoptions), string.Join(",", photos), customUrl, colistingAgent, brochurePrice);
+                            int parentTask = curLoginUser.AddPMPRequestTask(packageId, 
+                                assignee, 
+                                idlisting, 
+                                address, 
+                                notes, String.Join(",", extraoptions), 
+                                string.Join(",", photos), 
+                                customUrl, 
+                                colistingAgent, 
+                                brochurePrice);
+
                             if (parentTask > 0)
                             {
                                 result.Status = true;
