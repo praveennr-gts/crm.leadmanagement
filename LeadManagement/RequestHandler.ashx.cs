@@ -75,7 +75,7 @@ namespace LeadManagement
                         }
                         else if (redirectUrl == "ListingManager/SoldListings")
                         {
-                            redirectUrl = "RecentlySoldListingManager";
+                            redirectUrl = "SoldListingManager";
                         }
                         else if (redirectUrl == "ListingManager/CompanyListings")
                         {
