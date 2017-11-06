@@ -179,7 +179,9 @@ namespace LeadManagement.Includes.ajax
                                 onlyleads = true;
                                 orderBy = "IdLead";
                             }
-                        var contactsResult = curLoginUser.GetContacts(SearchTerm: ActionParameters.GetString("searchTerm"), OrderBy:orderBy);
+                            string searchterm = String.IsNullOrEmpty(ActionParameters.GetString("searchTerm")) ? null : ActionParameters.GetString("searchTerm");
+                            string idagent = String.IsNullOrEmpty(ActionParameters.GetString("IdAgent")) ? null : ActionParameters.GetString("IdAgent");
+                        var contactsResult = curLoginUser.GetContacts(SearchTerm: searchterm, OrderBy:orderBy, IdAgent: idagent);
 				        var allContacts = ((List<BaseContact>) contactsResult.Data).AsEnumerable();
 
 				        // if only contacts that are leads, filter non-lead contacts

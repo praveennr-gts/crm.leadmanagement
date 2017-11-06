@@ -137,14 +137,16 @@ namespace LeadManagement.Includes.ajax
                         }
                         string auth_token = curLoginUser.Token;
 
-                        if (String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
+                       
+
+                        if (
+                            //String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&    //-->passing selected agent as a creator of the drip for individual contacts as well 
                             !String.IsNullOrEmpty(ActionParameters.GetString("idagent")) &&
                             curLoginUser.UserType == UserType.Broker)
-                        {
-                            AgentInfo agentSelected =
-                                curLoginUser.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == ActionParameters.GetString("idagent"));
-                            //ask Brian
-
+                             {
+                                AgentInfo agentSelected =
+                                    curLoginUser.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == ActionParameters.GetString("idagent"));
+                            
                             if (agentSelected != null)
                             {
                                 auth_token = agentSelected.Token;

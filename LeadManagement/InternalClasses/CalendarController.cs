@@ -89,6 +89,7 @@ namespace Gabriels.CRM.LeadManagement
            try
            {
                 parametersValues = String.Join(",", parameters.Where(P => P.Value != null).Select(P => String.Format(" {0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+                ExceptionLogger.LogException(new CRMException(parametersValues));
                 DataSet newEvent = DbHelperSQL.RunProcedure("usp_CRM_CreateCalendarEvent", parameters, "Event");
                 if (newEvent != null)
                 {
@@ -217,7 +218,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region CreateCalendarRecurringEvent
-        public static int CreateCalendarRecurringEvent(int IdAccountGroup,
+        public static int CreateCalendarRecurringEvent(int IdAppUser, int IdAccountGroup,
                                     int IdAccount,
                                     string Title,
                                     string Description,
@@ -237,6 +238,7 @@ namespace Gabriels.CRM.LeadManagement
             
             SqlParameter[] parameters = new SqlParameter[]
                                             {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAccount", IdAccount),
                                                 new SqlParameter("@IdAgent", IdAgent),
@@ -256,6 +258,8 @@ namespace Gabriels.CRM.LeadManagement
                                             };
             try
             {
+                string parametersValues = String.Join(",", parameters.Where(P => P.Value != null).Select(P => String.Format(" {0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+                ExceptionLogger.LogException(new CRMException(parametersValues));
                 DataSet newRecurringEvent = DbHelperSQL.RunProcedure("usp_CRM_CreateCalendarRecurringEvent", parameters, "RecurringEvent");
                 if (newRecurringEvent != null)
                 {
