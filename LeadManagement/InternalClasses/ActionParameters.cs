@@ -88,7 +88,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             try
             {
-                return Convert.ToString(parameters[Key.ToLower()]);
+                return Convert.ToString(parameters[Key.ToLower()]).Trim();
             }
             catch (Exception ex)
             {

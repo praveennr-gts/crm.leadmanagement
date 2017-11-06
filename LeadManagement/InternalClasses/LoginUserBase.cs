@@ -457,8 +457,14 @@ namespace Gabriels.CRM.LeadManagement
 
                 List<string> arrIds = ListingIdAgents.Contains("^") ? ListingIdAgents.Split('^').ToList() : new List<string>{ListingIdAgents};
                 arrIds = arrIds.Select(A => A.Split(new string[] { "-a-" }, StringSplitOptions.None)[1]).ToList();
-                contactListingAgents =
-                    agents.Where(C => arrIds.Contains(C.AgentId.ToString())).ToList();
+                foreach (string id in arrIds)
+                {
+                    var info = agents.FirstOrDefault(C => (C.AgentId.ToString() == id));
+                    if (info != null)
+                    {
+                        contactListingAgents.Add(info);
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -2918,6 +2924,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     case PageAction.AddRecurringEvent:
                         Int32 idRecurringEvent = CalendarController.CreateCalendarRecurringEvent(
+                                                                            IdAppUser,
                                                                             IdAccountGroup,
                                                                             IdAccount,
                                                                             Parameters.GetString("title"),
