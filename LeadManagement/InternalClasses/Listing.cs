@@ -159,20 +159,20 @@ namespace Gabriels.CRM.LeadManagement
             }
             set { }
         }
-        public Double MonthlyCCMaintainenceUnformatted
+        public Double MonthlyCCMaintenanceUnformatted
         {
             get
             {
-                return (!_EneListing.ContainsKey("MonthlyCCMaintainence") || String.IsNullOrEmpty(Convert.ToString(_EneListing["MonthlyCCMaintainence"]))) ? 0 : Convert.ToDouble(_EneListing["MonthlyCCMaintainence"]);
+                return (!_EneListing.ContainsKey("MonthlyCCMaintenance") || String.IsNullOrEmpty(Convert.ToString(_EneListing["MonthlyCCMaintenance"]))) ? 0 : Convert.ToDouble(_EneListing["MonthlyCCMaintenance"]);
             }
             set { }
         }
-        public string MonthlyCCMaintainence
+        public string MonthlyCCMaintenance
         {
             get
             {
-                return _EneListing.ContainsKey("MonthlyCCMaintainence")
-                           ? String.Format("{0:C}", Convert.ToDouble(_EneListing["MonthlyCCMaintainence"]))
+                return _EneListing.ContainsKey("MonthlyCCMaintenance")
+                           ? String.Format("{0:C}", Convert.ToDouble(_EneListing["MonthlyCCMaintenance"]))
                            : "";
             }
             set { }
