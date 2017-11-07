@@ -277,6 +277,7 @@ namespace Gabriels.CRM.LeadManagement
         List<PMPExtraOption> GetPackageExtraOptions();
         List<PMPackage> GetPMPackages();
         bool DeleteLeadRecordAssociation(int IdLead);
+        bool GetListingHasPackageRequest(string IdListing);
 
     }
 

@@ -424,6 +424,19 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region GetListingHasPackageRequest
+                case PageAction.GetListingHasPackageRequest:
+                    {
+                        bool hasPackage = curLoginUser.GetListingHasPackageRequest(ActionParameters.GetString("IdListing"));
+                        returnValue =
+                            LeadManagementHelper.Serialize(new ProcessActionResult
+                            {
+                                Data = new { hasPackage },
+                                Status = true
+                            });
+                        break;
+                    }
+                #endregion
 
                 #region CreateALaCarteRequest
                 case PageAction.CreateALaCarteRequest:

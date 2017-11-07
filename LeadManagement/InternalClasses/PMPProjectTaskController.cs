@@ -379,6 +379,72 @@ namespace Gabriels.CRM.LeadManagement
             return packages;
         }
         #endregion
+
+        #region PMP_GetListingHasPackageRequest
+        public static bool PMP_GetListingHasPackageRequest(string IdListing,int IdAppUser )
+        {
+
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                       {
+                                            
+                                            new SqlParameter("@IdListing", IdListing),
+                                            new SqlParameter("@IdAppUser", IdAppUser)
+                                       };
+
+            string strSqlProcedureLog = "usp_PMP_getListingHasPackageRequest " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+            
+            try
+            {
+                DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_getListingHasPackageRequest", parameters.ToArray(), "ds");
+                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"])) > 0;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Error getting if listing has package {0}, user {1}", IdListing, IdAppUser), ex));
+            }
+            return false;
+
+
+        }
+        #endregion
+
+        #region AcceptRequestPM
+        public static bool AcceptRequestPM(int IdTask, int IdAppUser, int IdTransition)
+        {
+            string strSqlProcedureLog = "";
+            try
+            {
+                using (TransactionScope tran = new TransactionScope())
+                {
+
+                    List<SqlParameter> parameters = new List<SqlParameter>()
+                                               {
+                                                   new SqlParameter("@IdTask", IdTask),
+                                                   new SqlParameter("@IdAppUser", IdAppUser)
+
+                                               };
+                    strSqlProcedureLog = "usp_PMP_acceptRequest " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                    ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+
+                    DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_acceptRequest", parameters.ToArray(), "ds");
+                    if (TransitionTask(IdAppUser, IdTask, IdTransition))
+                    {
+                        tran.Complete();
+                        return true;
+                    }
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_acceptRequest   Error [{1}]", strSqlProcedureLog), ex));
+
+            }
+            return false;
+        }
+        #endregion
     }
 
 }
