@@ -271,7 +271,7 @@ namespace Gabriels.CRM.LeadManagement
 
         List<ProjectTask> GetPMPTasks(string IdListing = null, int? Status = null);
         int AddPMPRequestTask(int PackageId, int Assignee, string IdListing, string Address, string Notes, string ExtraOptions, string selectedImages, string customUrl, int ColistingAgent, int BrochurePrice);
-        int AddPMPServicesRequest(string IdListing, string Address, int Assignee, string Services);
+        int CreateALaCarteRequest(string IdListing, string Address, int Assignee, string Services);
         List<int> AddProjectTasks(List<ProjectTask> Tasks);
         List<KeyValuePair<int, string>> GetAllAssistants();
         List<PMPExtraOption> GetPackageExtraOptions();

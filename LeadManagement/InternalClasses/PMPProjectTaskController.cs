@@ -292,7 +292,7 @@ namespace Gabriels.CRM.LeadManagement
     }
         #endregion
         #region PMP_AddServicesRequest
-        public static int PMP_AddServicesRequest(string IdListing,
+        public static int PMP_CreateALaCarteRequest(string IdListing,
                                             string Address,
                                             int CreatedBy,
                                             int Assignee,
@@ -309,21 +309,21 @@ namespace Gabriels.CRM.LeadManagement
                                        };
 
           
-            string strSqlProcedureLog = "usp_PMP_CreateServicesRequest " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            string strSqlProcedureLog = "usp_PMP_CreateALaCarteRequest " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
             ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
-            return 123;
+            
 
-            /*try
+            try
             {
-                DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_CreateServicesRequest", parameters.ToArray(), "ds");
+                DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_CreateALaCarteRequest", parameters.ToArray(), "ds");
                 return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]));
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Error adding PMP Services task", ex));
+                ExceptionLogger.LogException(new CRMException("Error adding ALaCarte task", ex));
             }
             return -1;
-            */
+            
 
 
         }
