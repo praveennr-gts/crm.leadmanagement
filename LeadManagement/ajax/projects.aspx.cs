@@ -92,7 +92,9 @@ namespace LeadManagement.Includes.ajax
 				case PageAction.AddAssistantAvailability:
 				case PageAction.AddProjectTask:
 				case PageAction.RejectAODTask:
-				{
+                case PageAction.AcceptRequestPM:
+
+                {
 					actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
 					returnValue = LeadManagementHelper.Serialize(actionResult);
 					break;
@@ -561,10 +563,10 @@ namespace LeadManagement.Includes.ajax
 
 				}
 
-				#endregion
-			}
+                #endregion
+            }
 
-			if (!Response.IsClientConnected) 
+            if (!Response.IsClientConnected) 
 				return;
 			
 			// TODO: enable for loader testing and then remove it!

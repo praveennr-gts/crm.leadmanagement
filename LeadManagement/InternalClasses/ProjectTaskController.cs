@@ -629,6 +629,41 @@ namespace Gabriels.CRM.LeadManagement
             return false;
 
         }
+
+        public static bool AcceptRequestPM(int IdTask, int IdAppUser, int IdTransition)
+        {
+            string strSqlProcedureLog = "";
+            try
+            {
+                using (TransactionScope tran = new TransactionScope())
+                {
+
+                    List<SqlParameter> parameters = new List<SqlParameter>()
+                                               {
+                                                   new SqlParameter("@IdTask", IdTask),
+                                                   new SqlParameter("@IdAppUser", IdAppUser)
+
+                                               };
+                    strSqlProcedureLog = "usp_PMP_acceptRequest " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                    ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+
+                    DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_acceptRequest", parameters.ToArray(), "ds");
+                    if (TransitionTask(IdAppUser, IdTask, IdTransition))
+                    {
+                        tran.Complete();
+                        return true;
+                    }
+                   
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_acceptRequest   Error [{1}]", strSqlProcedureLog), ex));
+
+            }
+            return false;
+        }
         #endregion
 
         #region ProcessReviewNotificationEmail

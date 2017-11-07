@@ -374,7 +374,8 @@
         PMPGetServices,
         GetPackageExtraOptions,
         GetPMPackages,
-        CreateALaCarteRequest
+        CreateALaCarteRequest,
+        AcceptRequestPM
     }
 
     public enum ListingFilterType
