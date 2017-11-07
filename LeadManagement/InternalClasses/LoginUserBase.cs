@@ -666,6 +666,11 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ProjectTaskController.PMP_AddPackageRequest(IdListing, Address, Notes, this.IdAppUser, PackageId, Assignee, ExtraOptions, SelectedImages, CustomUrl, BrochurePrice, ColistingAgent);
         }
+        public int AddPMPServicesRequest(string IdListing, string Address,  int Assignee, string Services)
+        {
+            return ProjectTaskController.PMP_AddServicesRequest(IdListing, Address, this.IdAppUser, Assignee, Services);
+        }
+        
         public List<PMPExtraOption> GetPackageExtraOptions() {
             return ProjectTaskController.PMP_ExtraOptions(IdAppUser);
         }

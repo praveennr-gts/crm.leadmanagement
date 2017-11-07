@@ -422,6 +422,62 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+
+                #region CreatePMPServicesRequest
+                case PageAction.CreatePMPServicesRequest:
+                    {
+                        ProcessActionResult result = new ProcessActionResult { Status = false, Message = "Error Creating Property Marketing Services Request", Data = null };
+                        try
+                        {
+                            var servicesRequestData = (Dictionary<string, object>)ActionParameters.GetJSONParsed("servicesRequestData", typeof(Dictionary<string, object>));
+                            int assignee = Convert.ToInt32(servicesRequestData["designerId"]);
+                          
+                            string idlisting = "";
+                            if (servicesRequestData.ContainsKey("idListing"))
+                                idlisting = Convert.ToString(servicesRequestData["idListing"]);
+
+                            string address = "";
+                            if (servicesRequestData.ContainsKey("address"))
+                                address = Convert.ToString(servicesRequestData["address"]);
+                            
+                            string price = "";
+                            if (servicesRequestData.ContainsKey("price"))
+                                price = Convert.ToString(servicesRequestData["price"]);
+
+                           
+
+                            int[] services = new int[] { };
+                            if (servicesRequestData.ContainsKey("servicesArray"))
+                            {
+                                services = ((IEnumerable)servicesRequestData["servicesArray"]).Cast<object>()
+                                 .Select(x => Convert.ToInt32(x))
+                                 .ToArray();
+                            }
+
+
+                            int parentTask = curLoginUser.AddPMPServicesRequest(
+                                idlisting,
+                                address,
+                                assignee,
+                                String.Join(",", services)
+                                );
+
+                            if (parentTask > 0)
+                            {
+                                result.Status = true;
+                                result.Message = "Success Creating Property Marketing Services Request";
+                                result.Data = new { idTask = parentTask };
+                            }
+
+                        }
+                        catch (Exception ex)
+                        {
+                            //error parsing the 
+                        }
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
+                #endregion
                 #region CreatePMPackageRequest
 
                 case PageAction.CreatePMPackageRequest:

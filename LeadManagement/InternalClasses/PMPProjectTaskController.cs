@@ -291,6 +291,43 @@ namespace Gabriels.CRM.LeadManagement
         
     }
         #endregion
+        #region PMP_AddServicesRequest
+        public static int PMP_AddServicesRequest(string IdListing,
+                                            string Address,
+                                            int CreatedBy,
+                                            int Assignee,
+                                            string Services)
+        {
+
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                       {
+                                            new SqlParameter("@CreatedBy", CreatedBy),
+                                            new SqlParameter("@Assignee", Assignee),
+                                            new SqlParameter("@Services", Services),
+                                            new SqlParameter("@IdListing", IdListing),
+                                            new SqlParameter("@Address", Address)
+                                       };
+
+          
+            string strSqlProcedureLog = "usp_PMP_CreateServicesRequest " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+            return 123;
+
+            /*try
+            {
+                DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_CreateServicesRequest", parameters.ToArray(), "ds");
+                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]));
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Error adding PMP Services task", ex));
+            }
+            return -1;
+            */
+
+
+        }
+        #endregion
         #region  PMP_ExtraOptions
         public static List<PMPExtraOption> PMP_ExtraOptions(int IdAppUser) {
             List<PMPExtraOption> opts = new List<PMPExtraOption>();
