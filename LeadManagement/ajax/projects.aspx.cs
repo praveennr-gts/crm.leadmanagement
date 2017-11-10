@@ -105,6 +105,7 @@ namespace LeadManagement.Includes.ajax
 				#region Reassign
 
 				case PageAction.Reassign:
+                case PageAction.ReassignPM:
 				{
 					// validate assignee
 					actionResult = ActionParameters.GetInt("Assignee") > 0 
@@ -157,11 +158,23 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.Detail:
 				{
-					ProjectTask project = curLoginUser.GetProjectTaskDetail(ActionParameters.GetInt("IdTask"));
-					List<ProjectSubmission> submissions = curLoginUser.GetProjectSubmissions(ActionParameters.GetInt("IdTask"));
-					List<TaskTransition> transitions = curLoginUser.GetTaskTransitions(ActionParameters.GetInt("IdTask"));
+                   
+                    List<ProjectSubmission> submissions = new List<Gabriels.CRM.LeadManagement.ProjectSubmission>();
+                    List<TaskTransition> transitions = new List<Gabriels.CRM.LeadManagement.TaskTransition>();
 
-					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+                    ProjectTask project = curLoginUser.GetProjectTaskDetail(ActionParameters.GetInt("IdTask"));
+                    //we get transitions and submissions only for enabled or parent project
+                    if (project.IdParentTask == 0 || project.Enabled)
+                    {
+                        transitions = curLoginUser.GetTaskTransitions(ActionParameters.GetInt("IdTask"));                           
+                        
+                    }
+                    if (project.Enabled)
+                    {
+                        submissions = curLoginUser.GetProjectSubmissions(ActionParameters.GetInt("IdTask"));                        
+                    }                  
+
+                    returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
 					{
 						Data = new
 						{

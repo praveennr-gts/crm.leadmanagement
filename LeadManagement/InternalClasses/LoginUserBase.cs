@@ -4089,6 +4089,18 @@ namespace Gabriels.CRM.LeadManagement
                         };
                     #endregion
 
+                    #region Case ReassignPM
+
+                    case PageAction.ReassignPM:
+                        {
+
+                            status = ProjectTaskController.ReAssignPMTask(Parameters.GetInt("IdTask"), Parameters.GetInt("Assignee"), this.IdAppUser);
+
+                            message = (!status) ? "Reassign Error" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        };
+                    #endregion
+
 
                     #region Case PushCustomFormSubmission
 

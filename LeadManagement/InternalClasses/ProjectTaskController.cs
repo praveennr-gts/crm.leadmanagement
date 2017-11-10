@@ -1137,8 +1137,37 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
-        
 
+        #region ReAssignPMTask 
+        //ALEX  - need new procedure to reassign task
+        public static bool ReAssignPMTask(int IdTask, int NewAssigneeId, int IdAppUser)
+        {
+            string strSqlProcedureLog = "";
+            try
+            {
+
+                List<SqlParameter> parameters = new List<SqlParameter>()
+                                               {
+                                                   new SqlParameter("@IdTask", IdTask),
+                                                   new SqlParameter("@IdAppUser", IdAppUser),
+                                                   new SqlParameter("@NewAssigneeId", NewAssigneeId)
+
+                                               };
+                strSqlProcedureLog = "usp_Project_ReAssignTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+
+                DataSet ds = DbHelperSQL.RunProcedure("usp_Project_ReAssignTask", parameters.ToArray(), "ds");
+                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("usp_Project_ReAssignTask   Error [{1}]", strSqlProcedureLog), ex));
+
+            }
+            return false;
+        }
+        #endregion
         #region AutomaticReassign  
         public static bool RejectAODTask(int IdTask, int IdAppUser)
         {

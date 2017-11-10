@@ -61,7 +61,7 @@ namespace Gabriels.CRM.LeadManagement
         public string ProjectTaskType { get; set; }
 
         public int Logged { get; set; }
-        
+        public bool Enabled { get; set; }
         #endregion
         #region Constructor
         public ProjectTask() {
@@ -115,6 +115,7 @@ namespace Gabriels.CRM.LeadManagement
             IsAutoCreated = (Record.Table.Columns.Contains("IsAutoCreated")) ? Convert.ToBoolean(Record["IsAutoCreated"]) : false;
 
             Logged = (!Record.Table.Columns.Contains("Logged") || Record["Logged"] is DBNull) ? 0 : Convert.ToInt32(Record["Logged"]);
+            Enabled = (!Record.Table.Columns.Contains("Enabled") || Record["Enabled"] is DBNull) ? true : (Convert.ToInt32(Record["Enabled"])==1);
         }
 
         #endregion
