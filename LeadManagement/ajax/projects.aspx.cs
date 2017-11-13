@@ -164,12 +164,12 @@ namespace LeadManagement.Includes.ajax
 
                     ProjectTask project = curLoginUser.GetProjectTaskDetail(ActionParameters.GetInt("IdTask"));
                     //we get transitions and submissions only for enabled or parent project
-                    if (project.IdParentTask == 0 || project.Enabled)
+                    if (project.IdParentTask == 0 || project.Active)
                     {
                         transitions = curLoginUser.GetTaskTransitions(ActionParameters.GetInt("IdTask"));                           
                         
                     }
-                    if (project.Enabled)
+                    if (project.Active)
                     {
                         submissions = curLoginUser.GetProjectSubmissions(ActionParameters.GetInt("IdTask"));                        
                     }                  
