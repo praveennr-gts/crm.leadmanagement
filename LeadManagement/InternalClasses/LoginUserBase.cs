@@ -4063,31 +4063,42 @@ namespace Gabriels.CRM.LeadManagement
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
                         };
                     #endregion
+
                     #region Case RejectAODTask
 
                     case PageAction.RejectAODTask:
                         {
-
                             status = ProjectTaskController.RejectAODTask(Parameters.GetInt("IdTask"),this.IdAppUser);
-
                             message = (!status) ? "Error Rejecting AODTask" : "";
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
                         };
                     #endregion
+
                     #region Case AcceptRequestPM
 
                     case PageAction.AcceptRequestPM:
                         {
-
                             status = ProjectTaskController.AcceptRequestPM(Parameters.GetInt("IdTask"), this.IdAppUser, Parameters.GetInt("IdTransition"));
                             message = (!status) ? "Error Accepting PM Request" : "";
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
                         };
-                        #endregion
-                        
-                    #region Case Reassign
 
-                    case PageAction.Reassign:
+					#endregion
+
+					#region Case RejectRequestPM
+
+					case PageAction.RejectRequestPM:
+						{
+							status = ProjectTaskController.RejectRequestPM(Parameters.GetInt("IdTask"), this.IdAppUser);
+							message = (!status) ? "Error Rejecting PM Request" : "";
+							return new ProcessActionResult() { Status = status, Message = message, Data = null };
+						};
+
+					#endregion
+
+					#region Case Reassign
+
+					case PageAction.Reassign:
                         {
                            
                             status = ProjectTaskController.ReAssignTask(Parameters.GetInt("IdTask"), Parameters.GetInt("Assignee"), this.IdAppUser);

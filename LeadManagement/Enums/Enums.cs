@@ -376,6 +376,7 @@
         GetPMPackages,
         CreateALaCarteRequest,
         AcceptRequestPM,
+		RejectRequestPM,
         GetListingHasPackageRequest,
         ReassignPM,
 		PMPGetDesignerAvailabilityStatus,

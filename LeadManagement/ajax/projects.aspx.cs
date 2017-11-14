@@ -117,8 +117,8 @@ namespace LeadManagement.Includes.ajax
 				case PageAction.AddProjectTask:
 				case PageAction.RejectAODTask:
                 case PageAction.AcceptRequestPM:
-
-                {
+				case PageAction.RejectRequestPM:
+				{
 					actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
 					returnValue = LeadManagementHelper.Serialize(actionResult);
 					break;

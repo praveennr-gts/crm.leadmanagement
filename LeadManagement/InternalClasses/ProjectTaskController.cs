@@ -1167,10 +1167,10 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-        #endregion
+		#endregion
 
-        #region AutomaticReassign  
-        public static bool RejectAODTask(int IdTask, int IdAppUser)
+		#region RejectAODTask  
+		public static bool RejectAODTask(int IdTask, int IdAppUser)
         {
             string strSqlProcedureLog = "";
             try

@@ -503,7 +503,38 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-        #endregion
-    }
+		#endregion
+
+		#region RejectRequestPM
+
+		public static bool RejectRequestPM(int IdTask, int IdAppUser)
+		{
+			string strSqlProcedureLog = "";
+			try
+			{
+
+				var parameters = new [] {
+										(IDataParameter) new SqlParameter("@IdTask", IdTask),
+										(IDataParameter) new SqlParameter("@IdAppUser", IdAppUser)
+									};
+
+				strSqlProcedureLog = "usp_PMP_AutomaticReassign " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+				ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+
+				DbHelperSQL.RunProcedure("usp_PMP_AutomaticReassign", parameters);
+
+				return true;
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_AutomaticReassign   Error [{1}]", strSqlProcedureLog), ex));
+
+			}
+
+			return false;
+		}
+
+		#endregion
+	}
 
 }
