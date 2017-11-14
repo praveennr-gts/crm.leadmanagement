@@ -132,6 +132,7 @@ namespace Gabriels.CRM.LeadManagement
             return projectStatus;
         }
         #endregion
+
         #region PMP_GetAvailabilityStatuses
         public static List<PMPAvaialability> PMPGetAvailabilityStatuses(int IdAppUser)
         {
@@ -160,6 +161,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
+
         #region PMP_GetServices
         public static List<PMPService> PMPGetServices(int IdAppUser)
         {
@@ -187,6 +189,7 @@ namespace Gabriels.CRM.LeadManagement
             return pm_services;
         }
         #endregion
+
         #region PMP_GetDesigners
         public static List<PMPDesigner> PMPGetDesigners(int IdAppUser)
         {
@@ -208,9 +211,61 @@ namespace Gabriels.CRM.LeadManagement
             }
             return pm_designers;
         }
-        #endregion
-        #region PMP_GetProjectTasks
-        public static List<ProjectTask> GetPMPTasks(int IdAppUser, string IdListing = null, int? Status = null)
+		#endregion
+
+		
+		#region PMP_GetDesignerAvailabilityStatus
+
+		public static int PMPGetDesignerAvailabilityStatus(int IdAppUser)
+		{
+			var parameters = new[] { (IDataParameter)new SqlParameter("@IdAppUser", IdAppUser) };
+
+			try
+			{
+				var odrAvailabilityStatus = DbHelperSQL.RunProcedure("usp_PMP_GetDesignerAvailabilityStatus", parameters);
+
+				if (odrAvailabilityStatus.Read())
+				{
+					return (int) odrAvailabilityStatus["IdStatus"];
+				}
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException("Error getting Designer's availability status:" + IdAppUser, ex));
+			}
+			
+			return -1;
+		}
+
+		#endregion
+		
+		#region PMP_SetDesignerAvailabilityStatus
+
+		public static bool PMPSetDesignerAvailabilityStatus(int IdAppUser, int IdAvailabilityStatus)
+		{
+			var parameters = new[]
+			{
+				new SqlParameter("@IdAppUser", IdAppUser),
+				new SqlParameter("@IdAvailabilityStatus", IdAvailabilityStatus)
+			};
+
+			try
+			{
+				return DbHelperSQL.ExecuteSql("usp_PMP_SetDesignerAvailabilityStatus", parameters) == 1;
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException("Error getting Designer's availability status:" + IdAppUser, ex));
+			}
+
+			return false;
+		}
+
+		#endregion
+
+
+		#region PMP_GetProjectTasks
+		public static List<ProjectTask> GetPMPTasks(int IdAppUser, string IdListing = null, int? Status = null)
         {
             List<ProjectTask> projectTasks = new List<ProjectTask>();
             List<SqlParameter> parameters = new List<SqlParameter>
@@ -244,6 +299,7 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #endregion
+
         #region PMP_AddPackageRequest
         public static int PMP_AddPackageRequest(string IdListing,
                                             string Address,
@@ -291,6 +347,7 @@ namespace Gabriels.CRM.LeadManagement
         
     }
         #endregion
+
         #region PMP_AddServicesRequest
         public static int PMP_CreateALaCarteRequest(string IdListing,
                                             string Address,
@@ -328,6 +385,7 @@ namespace Gabriels.CRM.LeadManagement
 
         }
         #endregion
+
         #region  PMP_ExtraOptions
         public static List<PMPExtraOption> PMP_ExtraOptions(int IdAppUser) {
             List<PMPExtraOption> opts = new List<PMPExtraOption>();
@@ -353,6 +411,7 @@ namespace Gabriels.CRM.LeadManagement
             return opts;
         }
         #endregion
+
         #region  PMP_GetPackages
         public static List<PMPackage> PMP_GetPackages(int IdAppUser)
         {

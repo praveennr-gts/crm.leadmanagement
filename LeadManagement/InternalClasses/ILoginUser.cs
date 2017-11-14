@@ -48,7 +48,11 @@ namespace Gabriels.CRM.LeadManagement
         string IdNotificationPreference { get; }
 
         List<PMPDesigner> PMPGetDesigners();
-        string DeleteProjectTask(int IdProjectTask);
+		
+		int PMPGetDesignerAvailabilityStatus();
+		bool PMPSetDesignerAvailabilityStatus(int IdAvailabilityStatus);
+		
+		string DeleteProjectTask(int IdProjectTask);
         bool TransitionTask(int IdTask, int IdTransition, int? IdAssistant = null);
 
 

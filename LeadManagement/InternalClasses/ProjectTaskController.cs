@@ -1168,6 +1168,7 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
+
         #region AutomaticReassign  
         public static bool RejectAODTask(int IdTask, int IdAppUser)
         {

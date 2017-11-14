@@ -1508,7 +1508,15 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ProjectTaskController.PMPGetDesigners(this.IdAppUser);
         }
-        public List<PMPService> PMPGetServices()
+		public int PMPGetDesignerAvailabilityStatus()
+		{
+			return ProjectTaskController.PMPGetDesignerAvailabilityStatus(this.IdAppUser);
+		}
+		public bool PMPSetDesignerAvailabilityStatus(int IdAvailabilityStatus)
+		{
+			return ProjectTaskController.PMPSetDesignerAvailabilityStatus(this.IdAppUser, IdAvailabilityStatus);
+		}
+		public List<PMPService> PMPGetServices()
         {
             return ProjectTaskController.PMPGetServices(this.IdAppUser);
         }

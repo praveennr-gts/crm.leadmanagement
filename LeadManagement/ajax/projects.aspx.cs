@@ -65,13 +65,37 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
 
-                #endregion
+				#endregion
 
 
+				#region PMPGetDesignerAvailabilityStatus             
 
-                #region GetProjectSubtasks             
+				case PageAction.PMPGetDesignerAvailabilityStatus:
+				{
+					var idAvailabilityStatus = curLoginUser.PMPGetDesignerAvailabilityStatus();
+					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { idAvailabilityStatus }, Status = true });
+					break;
+				}
 
-                case PageAction.GetProjectSubtasks:
+				#endregion
+
+				#region PMPSetDesignerAvailabilityStatus             
+
+				case PageAction.PMPSetDesignerAvailabilityStatus:
+				{
+					var newIdAvailabilityStatus = ActionParameters.GetInt("IdAvailabilityStatus");
+					var updated = curLoginUser.PMPSetDesignerAvailabilityStatus(newIdAvailabilityStatus);
+
+					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { newIdAvailabilityStatus }, Status = updated });
+					break;
+				}
+
+				#endregion
+
+
+				#region GetProjectSubtasks             
+
+				case PageAction.GetProjectSubtasks:
 				{
 					List<ProjectTask> subtasks = ProjectTaskController.GetProjectSubTasks(ActionParameters.GetInt("IdTask"),
 						curLoginUser.IdAppUser);

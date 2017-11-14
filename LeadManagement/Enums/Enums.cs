@@ -377,8 +377,10 @@
         CreateALaCarteRequest,
         AcceptRequestPM,
         GetListingHasPackageRequest,
-        ReassignPM
-    }
+        ReassignPM,
+		PMPGetDesignerAvailabilityStatus,
+		PMPSetDesignerAvailabilityStatus
+	}
 
     public enum ListingFilterType
     {
