@@ -4094,11 +4094,31 @@ namespace Gabriels.CRM.LeadManagement
 							return new ProcessActionResult() { Status = status, Message = message, Data = null };
 						};
 
-					#endregion
+                    #endregion
 
-					#region Case Reassign
+                    #region Case CancelPM
 
-					case PageAction.Reassign:
+                    case PageAction.CancelPM:
+                        {
+                            status = ProjectTaskController.CancelRequestPM(Parameters.GetInt("IdTask"), this.IdAppUser, Parameters.GetInt("IdTransition"));
+                            message = (!status) ? "Error Canceling PM Request" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        };
+
+                    #endregion
+                    #region Case ClosePM
+
+                    case PageAction.ClosePM:
+                        {
+                            status = ProjectTaskController.CloseRequestPM(Parameters.GetInt("IdTask"), this.IdAppUser, Parameters.GetInt("IdTransition"));
+                            message = (!status) ? "Error Closing PM Request" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        };
+
+                    #endregion
+                    #region Case Reassign
+
+                    case PageAction.Reassign:
                         {
                            
                             status = ProjectTaskController.ReAssignTask(Parameters.GetInt("IdTask"), Parameters.GetInt("Assignee"), this.IdAppUser);
@@ -4113,7 +4133,7 @@ namespace Gabriels.CRM.LeadManagement
                     case PageAction.ReassignPM:
                         {
 
-                            status = ProjectTaskController.ReAssignPMTask(Parameters.GetInt("IdTask"), Parameters.GetInt("Assignee"), this.IdAppUser);
+                            status = ProjectTaskController.ReAssignTaskPM(Parameters.GetInt("IdTask"), Parameters.GetInt("Assignee"));
 
                             message = (!status) ? "Reassign Error" : "";
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };

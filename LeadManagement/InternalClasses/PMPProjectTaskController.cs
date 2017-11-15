@@ -537,7 +537,134 @@ namespace Gabriels.CRM.LeadManagement
 			return false;
 		}
 
-		#endregion
-	}
+        #endregion
+
+        #region CloseRequestPM
+        public static bool CloseRequestPM(int IdTask, int IdAppUser, int IdTransition)
+        {
+            string strSqlProcedureLog = "";
+            try
+            {
+                using (TransactionScope tran = new TransactionScope())
+                {
+
+                    if (TransitionTask(IdAppUser, IdTask, IdTransition))
+                    {
+                        if (ProjectTaskController.CheckAndUpdateParentTaskStatus(IdTask, IdAppUser) == 0)
+                        {
+                            tran.Complete();
+                            return true;
+                        }
+
+                    }
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_acceptRequest   Error [{1}]", strSqlProcedureLog), ex));
+
+            }
+            return false;
+        }
+        #endregion
+        #region CancelRequestPM
+        public static bool CancelRequestPM(int IdTask, int IdAppUser, int IdTransition)
+        {
+            string strSqlProcedureLog = "";
+            try
+            {
+                using (TransactionScope tran = new TransactionScope())
+                {
+
+                    List<SqlParameter> parameters = new List<SqlParameter>()
+                                            {
+                                                new SqlParameter("@IdTask", IdTask),
+                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                            };
+                    strSqlProcedureLog = "usp_PMP_CancelParentTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                    ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+
+                    DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_CancelParentTask", parameters.ToArray(), "ds");
+
+                    if (TransitionTask(IdAppUser, IdTask, IdTransition))
+                    {
+
+                        if (ProjectTaskController.CheckAndUpdateParentTaskStatus(IdTask, IdAppUser) == 0)
+                        {
+                            tran.Complete();
+                            return true;
+                        }
+
+                    }
+                }
+
+
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_acceptRequest   Error [{1}]", strSqlProcedureLog), ex));
+
+            }
+            return false;
+        }
+        #endregion
+        #region ReAssignTaskPM 
+        public static bool ReAssignTaskPM(int IdTask, int NewAssigneeId)
+        {
+            string strSqlProcedureLog = "";
+            try
+            {
+
+                List<SqlParameter> parameters = new List<SqlParameter>()
+                                               {
+                                                   new SqlParameter("@IdTask", IdTask),
+                                                   new SqlParameter("@IdAppUser", NewAssigneeId)
+
+                                               };
+                strSqlProcedureLog = "usp_PMP_ReassignParentTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+
+                DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_ReassignParentTask", parameters.ToArray(), "ds");
+                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_ReassignParentTask   Error [{1}]", strSqlProcedureLog), ex));
+
+            }
+            return false;
+        }
+        #endregion
+        #region CheckAndUpdateParentTaskStatus 
+        public static int CheckAndUpdateParentTaskStatus(int IdTask, int IdAppUser)
+        {
+
+            SqlParameter[] parameters = new SqlParameter[]
+                                       {
+                                            new SqlParameter("@IdTask", IdTask),
+                                            new SqlParameter("@IdAppUser", IdAppUser)
+                                       };
+
+            try
+            {
+                string strSqlProcedureLog = "usp_PMP_CheckAndUpdateParentTaskStatus " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException("--- CheckAndUpdateParentTaskStatus --- " + strSqlProcedureLog));
+
+                DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_CheckAndUpdateParentTaskStatus", parameters, "ds");
+                return Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Error check and update parent task status project submission", ex));
+            }
+            return -1;
+        }
+
+        #endregion
+    }
 
 }

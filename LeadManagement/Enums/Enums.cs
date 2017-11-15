@@ -380,8 +380,10 @@
         GetListingHasPackageRequest,
         ReassignPM,
 		PMPGetDesignerAvailabilityStatus,
-		PMPSetDesignerAvailabilityStatus
-	}
+		PMPSetDesignerAvailabilityStatus,
+        ClosePM, 
+        CancelPM
+    }
 
     public enum ListingFilterType
     {
