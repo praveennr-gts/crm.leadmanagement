@@ -84,9 +84,9 @@ namespace LeadManagement.Includes.ajax
 				case PageAction.PMPSetDesignerAvailabilityStatus:
 				{
 					var newIdAvailabilityStatus = ActionParameters.GetInt("IdAvailabilityStatus");
-					var updated = curLoginUser.PMPSetDesignerAvailabilityStatus(newIdAvailabilityStatus);
+					var updatedIdAvailabilityStatus = curLoginUser.PMPSetDesignerAvailabilityStatus(newIdAvailabilityStatus);
 
-					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { newIdAvailabilityStatus }, Status = updated });
+					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { updatedIdAvailabilityStatus }, Status = true });
 					break;
 				}
 

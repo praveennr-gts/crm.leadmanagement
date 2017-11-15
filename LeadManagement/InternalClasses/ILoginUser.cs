@@ -50,7 +50,7 @@ namespace Gabriels.CRM.LeadManagement
         List<PMPDesigner> PMPGetDesigners();
 		
 		int PMPGetDesignerAvailabilityStatus();
-		bool PMPSetDesignerAvailabilityStatus(int IdAvailabilityStatus);
+		int PMPSetDesignerAvailabilityStatus(int IdAvailabilityStatus);
 		
 		string DeleteProjectTask(int IdProjectTask);
         bool TransitionTask(int IdTask, int IdTransition, int? IdAssistant = null);

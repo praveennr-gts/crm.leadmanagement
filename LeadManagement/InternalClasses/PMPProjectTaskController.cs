@@ -241,24 +241,27 @@ namespace Gabriels.CRM.LeadManagement
 		
 		#region PMP_SetDesignerAvailabilityStatus
 
-		public static bool PMPSetDesignerAvailabilityStatus(int IdAppUser, int IdAvailabilityStatus)
+		public static int PMPSetDesignerAvailabilityStatus(int IdAppUser, int IdAvailabilityStatus)
 		{
 			var parameters = new[]
 			{
-				new SqlParameter("@IdAppUser", IdAppUser),
+				(IDataParameter)new SqlParameter("@IdAppUser", IdAppUser),
 				new SqlParameter("@IdAvailabilityStatus", IdAvailabilityStatus)
 			};
 
 			try
 			{
-				return DbHelperSQL.ExecuteSql("usp_PMP_SetDesignerAvailabilityStatus", parameters) == 1;
+				var dataReader = DbHelperSQL.RunProcedure("usp_PMP_SetDesignerAvailabilityStatus", parameters.ToArray());
+
+				if (dataReader.Read())
+					return dataReader.GetInt32(0);
 			}
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(new CRMException("Error getting Designer's availability status:" + IdAppUser, ex));
 			}
 
-			return false;
+			return IdAvailabilityStatus;
 		}
 
 		#endregion
