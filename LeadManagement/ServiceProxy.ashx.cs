@@ -145,7 +145,7 @@ namespace LeadManagement
 
 				// send the response back to the client
 				httpResponse.StatusCode = beginProcessExecutionData.StatusCode ?? 500;
-				httpResponse.Write(beginProcessExecutionData.Exception?.Message ?? "There was an error with the request");
+				httpResponse.Write(beginProcessExecutionData.Exception == null ? "There was an error with the request" : beginProcessExecutionData.Exception.Message);
 				httpResponse.End();
 
 				return;
