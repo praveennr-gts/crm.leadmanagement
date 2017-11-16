@@ -382,7 +382,8 @@
 		PMPGetDesignerAvailabilityStatus,
 		PMPSetDesignerAvailabilityStatus,
         ClosePM, 
-        CancelPM
+        CancelPM,
+        AddProjectSubmissionPM
     }
 
     public enum ListingFilterType

@@ -640,6 +640,36 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
+
+        #region AddProjectSubmissionPM
+
+        public static int AddProjectSubmissionPM(int IdTask, int IdAppUser, int IdTransition, string Comments, string AttachmentUrl, string AttachmentName)
+        {
+
+            string strSqlProcedureLog = "";
+            try
+            {
+                using (TransactionScope tran = new TransactionScope())
+                {
+                    int IdSubmission = AddProjectSubmission(IdTask, Comments, AttachmentUrl, AttachmentName, IdAppUser);
+                    bool doContinue = IdSubmission > 1; //this one returns idsubmission that we dont use, maybe change it to 0?
+                    if (doContinue && TransitionTask(IdAppUser, IdTask, IdTransition))
+                    {
+                        tran.Complete();
+                        return IdSubmission;
+
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("usp_Project_CreateSubmission   Error [{1}]", strSqlProcedureLog), ex));
+
+            }
+            return -1;
+        }
+
+        #endregion
         #region CheckAndUpdateParentTaskStatus 
         public static int CheckAndUpdateParentTaskStatus(int IdTask, int IdAppUser)
         {

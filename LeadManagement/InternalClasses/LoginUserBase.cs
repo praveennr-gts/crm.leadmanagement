@@ -4004,10 +4004,24 @@ namespace Gabriels.CRM.LeadManagement
 
                     case PageAction.AddProjectSubmission:
                         {
-                            status = ProjectTaskController.AddProjectSubmission(Parameters.GetInt("IdTask"), Parameters.GetString("Comments"),
+                            status = ProjectTaskController.AddProjectSubmission(Parameters.GetInt("IdTask"),                                                                             
+                                                                            Parameters.GetString("Comments"),
                                                                             Parameters.GetString("AttachmentUrl"),
-                                                                            Parameters.GetString("AttachmentName"),                                                                            
-                                                                            this.IdAppUser) > 0;
+                                                                            Parameters.GetString("AttachmentName"), this.IdAppUser) > 0;
+
+                            message = (!status) ? "Error Adding Project Submission" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        };
+                    #endregion
+                    #region Case AddProjectSubmission
+
+                    case PageAction.AddProjectSubmissionPM:
+                        {
+                            status = ProjectTaskController.AddProjectSubmissionPM(Parameters.GetInt("IdTask"),
+                                                                            this.IdAppUser, Parameters.GetInt("IdTransition"),
+                                                                            Parameters.GetString("Comments"),
+                                                                            Parameters.GetString("AttachmentUrl"),
+                                                                            Parameters.GetString("AttachmentName")) > 0;
 
                             message = (!status) ? "Error Adding Project Submission" : "";
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };

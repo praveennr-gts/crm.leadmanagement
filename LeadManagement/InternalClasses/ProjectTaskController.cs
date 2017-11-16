@@ -352,32 +352,40 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
+      
         #region AddProjectSubmission
+
         public static int  AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl, string AttachmentName, int IdAppUser)
         {
+                      
+            string strSqlProcedureLog = "";
+            try
+            {
+               
 
-            SqlParameter[] parameters = new SqlParameter[]
-                                       {
+                List<SqlParameter> parameters = new List<SqlParameter>()
+                                        {
                                             new SqlParameter("@IdTask", IdTask),
                                             new SqlParameter("@Comments", Comments),
                                             new SqlParameter("@AttachmentUrl", AttachmentUrl),
-                                            new SqlParameter("@AttachmentName", AttachmentName),                                           
+                                            new SqlParameter("@AttachmentName", AttachmentName),
                                             new SqlParameter("@CreatedBy", IdAppUser)
-                                       };
-        
-            try
-            {
-                string strSqlProcedureLog = "usp_Project_CreateSubmission " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException("--- AddProjectSubmission --- " + strSqlProcedureLog));
+                                        };
+                strSqlProcedureLog = "usp_Project_CreateSubmission " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
 
-                DataSet ds = DbHelperSQL.RunProcedure("usp_Project_CreateSubmission", parameters, "ds");
-                return Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]);
+                DataSet ds = DbHelperSQL.RunProcedure("usp_Project_CreateSubmission", parameters.ToArray(), "ds");
+                return Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]);                    
+                
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Error adding project submission", ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("usp_Project_CreateSubmission   Error [{1}]", strSqlProcedureLog), ex));
+
             }
-            return -1;           
+            return -1;
+
+
         }
 
         #endregion

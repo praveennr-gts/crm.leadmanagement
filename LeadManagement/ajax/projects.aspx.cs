@@ -109,7 +109,8 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.AddAEProjectTask:
 				case PageAction.AddProjectSubmission:
-				case PageAction.UpdateProjectTask:
+                case PageAction.AddProjectSubmissionPM:
+                case PageAction.UpdateProjectTask:
 				case PageAction.UpdateProjectSubmission:
 				case PageAction.CompleteAEProject:
 				case PageAction.CompleteAODTask:
