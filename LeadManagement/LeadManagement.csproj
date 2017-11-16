@@ -405,6 +405,9 @@
     <Compile Include="RequestHandler.ashx.cs">
       <DependentUpon>RequestHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ServiceProxy.ashx.cs">
+      <DependentUpon>ServiceProxy.ashx</DependentUpon>
+    </Compile>
     <Compile Include="sso\auth.aspx.cs">
       <DependentUpon>auth.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -443,6 +446,7 @@
     <Content Include="packages.config" />
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
+    <Content Include="ServiceProxy.ashx" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\LeadCore\LeadCore.csproj">
