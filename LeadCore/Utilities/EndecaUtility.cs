@@ -1107,7 +1107,9 @@ namespace Gabriels.CRM.LeadCore.Utilities
         }
         private static string GetSuggestEQLExpression(String SearchTerm)
         {
-            const string suggestStub = @"Suggest{0}=""{1}""";
+            //const string suggestStub = @"Suggest{0}=""{1}""";
+            //the fix added for CLM-4016
+            const string suggestStub = @"(endeca:matches(., ""Suggest{0}"", ""{1}"", ""all""))";
             const int maxLength = 5;
             const char space = ' ';
 
@@ -1122,7 +1124,6 @@ namespace Gabriels.CRM.LeadCore.Utilities
             {
                 return String.Format(suggestStub, maxLength - 1, suggestTerm.Trim());
             }
-
 
             return String.Format(suggestStub, suggestIndex, suggestTerm);
         }

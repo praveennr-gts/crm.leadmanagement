@@ -399,7 +399,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "VideoTour",
                                                                      "VirtualTour",
                                                                      "RealEstateTaxAnnual",
-                                                                     "MonthlyCCMaintainence",
+                                                                     "MonthlyCCMaintenance",
                                                                      "GeoLatLng",
                                                                      "DateNewGTS","DateNewSource"
 
@@ -465,7 +465,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "VideoTour",
                                                                      "VirtualTour",
                                                                      "RealEstateTaxAnnual",
-                                                                     "MonthlyCCMaintainence",
+                                                                     "MonthlyCCMaintenance",
                                                                      "GeoLatLng",
                                                                      "DateNewGTS","DateNewSource"
 
@@ -836,7 +836,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "PropertyWebsiteURL",
                                                                      "Subdivision",
                                                                      "RealEstateTaxAnnual",
-                                                                     "MonthlyCCMaintainence",
+                                                                     "MonthlyCCMaintenance",
                                                                      "GeoLatLng",
                                                                     "DateNewGTS","DateNewSource"
                                                                  }, customFilters,
@@ -934,7 +934,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                      "PropertyWebsiteURL",
                                                                      "Subdivision",
                                                                      "RealEstateTaxAnnual",
-                                                                     "MonthlyCCMaintainence",
+                                                                     "MonthlyCCMaintenance",
                                                                      "GeoLatLng",
                                                                     "DateNewGTS","DateNewSource"
                                                                  });
