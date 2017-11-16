@@ -612,7 +612,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region ReAssignTaskPM 
-        public static bool ReAssignTaskPM(int IdTask, int NewAssigneeId)
+        public static bool ReAssignTaskPM(int IdTask, int IdAppUser, int NewAssigneeId)
         {
             string strSqlProcedureLog = "";
             try
@@ -621,7 +621,8 @@ namespace Gabriels.CRM.LeadManagement
                 List<SqlParameter> parameters = new List<SqlParameter>()
                                                {
                                                    new SqlParameter("@IdTask", IdTask),
-                                                   new SqlParameter("@IdAppUser", NewAssigneeId)
+                                                   new SqlParameter("@NewAssigneeId", NewAssigneeId),
+                                                   new SqlParameter("@IdAppUser", IdAppUser)
 
                                                };
                 strSqlProcedureLog = "usp_PMP_ReassignParentTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());

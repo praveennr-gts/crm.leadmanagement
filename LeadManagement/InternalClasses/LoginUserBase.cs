@@ -4133,7 +4133,7 @@ namespace Gabriels.CRM.LeadManagement
                     case PageAction.ReassignPM:
                         {
 
-                            status = ProjectTaskController.ReAssignTaskPM(Parameters.GetInt("IdTask"), Parameters.GetInt("Assignee"));
+                            status = ProjectTaskController.ReAssignTaskPM(Parameters.GetInt("IdTask"), this.IdAppUser, Parameters.GetInt("Assignee"));
 
                             message = (!status) ? "Reassign Error" : "";
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
