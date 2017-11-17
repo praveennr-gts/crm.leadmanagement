@@ -231,9 +231,14 @@ namespace Gabriels.CRM.LeadService
         {
             try
             {
+                string address = Rec.ContainsKey("Address") ? Convert.ToString(Rec["Address"]) : "";
+                if (!String.IsNullOrEmpty("address"))
+                {
+                   address = String.Format("{0} {1}", address, Rec.ContainsKey("UnitAptId") ? Convert.ToString(Rec["UnitAptId"]) : ""); 
+                }
                 List<string> titleParts = new List<string>
                                               {
-                                                  Rec.ContainsKey("Address") ? Convert.ToString(Rec["Address"]) : "",
+                                                  address.Trim(),
                                                   Rec.ContainsKey("AddrCity")
                                                       ? Convert.ToString(Rec["AddrCity"]).Split(':')[0]
                                                       : "",
