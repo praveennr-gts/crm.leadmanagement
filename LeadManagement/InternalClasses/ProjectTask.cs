@@ -136,12 +136,12 @@ namespace Gabriels.CRM.LeadManagement
         {
             IdSubmission = (!Record.Table.Columns.Contains("IdSubmission") || Record["IdSubmission"] is DBNull) ? 0 : Convert.ToInt32(Record["IdSubmission"]);
             Attachments = new List<Attachment>();
-
+            
             string[]  AttachmentUrl = (Record.Table.Columns.Contains("AttachmentUrl") && !String.IsNullOrEmpty(Convert.ToString(Record["AttachmentUrl"]))) ? Convert.ToString(Record["AttachmentUrl"]).Split(',') : new string[] { };
-            string[]  PreviewImageUrl = (Record.Table.Columns.Contains("PreviewImageUrl") && !String.IsNullOrEmpty(Convert.ToString(Record["PreviewImageUrl"]))) ? Convert.ToString(Record["PreviewImageUrl"]).Split(',') : new string[] { };
-            string[]  AttachmentName = (Record.Table.Columns.Contains("AttachmentName") && !String.IsNullOrEmpty(Convert.ToString(Record["AttachmentName"]))) ? Convert.ToString(Record["AttachmentName"]).Split(',') : new string[] { };
+            string[]  PreviewImageUrl = (Record.Table.Columns.Contains("PreviewImageUrl") && !String.IsNullOrEmpty(Convert.ToString(Record["PreviewImageUrl"]))) ? Convert.ToString(Record["PreviewImageUrl"]).Split(',') : new string[AttachmentUrl.Length] ;
+            var  AttachmentName = (Record.Table.Columns.Contains("AttachmentName") && !String.IsNullOrEmpty(Convert.ToString(Record["AttachmentName"]))) ? Convert.ToString(Record["AttachmentName"]).Split(',') : new string[AttachmentUrl.Length] ;
 
-            for(int i=0; i< AttachmentUrl.Length; i++)
+            for (int i=0; i< AttachmentUrl.Length; i++)
             {
                 Attachments.Add(new Attachment(AttachmentUrl[i], AttachmentName[i], PreviewImageUrl[i]));
             }
