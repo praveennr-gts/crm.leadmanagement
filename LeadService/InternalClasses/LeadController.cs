@@ -34,6 +34,7 @@ namespace Gabriels.CRM.LeadService
                                             new SqlParameter("@IdUser", Lead.IdUser),
                                             new SqlParameter("@SEOUrl", Lead.SEOUrl),
                                             new SqlParameter("@Title", Lead.Title),
+                                            new SqlParameter("@Address", Lead.Address),
                                             new SqlParameter("@PropertyThumbnail", Lead.PropertyThumbnail),
                                             new SqlParameter("@Channel", Lead.Channel),
                                             new SqlParameter("@RecordType", (int)Lead.RecordType),

@@ -80,6 +80,11 @@ namespace Gabriels.CRM.LeadService
         public string Title { get; set; }
 
         /// <summary>
+        /// Listing Address
+        /// </summary>
+        public string Address { get; set; }
+
+        /// <summary>
         /// ^ concat dates
         /// </summary>
         public string RequestDateTime { get; set; }
@@ -154,6 +159,7 @@ namespace Gabriels.CRM.LeadService
             if (RecordType == RecordType.Listing)
             {
                 Title = GetTitle(eneRecord);
+                Address = GetAddress(eneRecord);
                 PropertyThumbnail = GetPropertyThumbnail(eneRecord);
                 Channel = GetChannel(eneRecord);
                 EneContactId = ContactIdAgent = (data[RequestKeys.ContactAgentId].Contains("^")) ? data[RequestKeys.ContactAgentId].Split('^')[0] : data[RequestKeys.ContactAgentId];
@@ -163,12 +169,14 @@ namespace Gabriels.CRM.LeadService
             {
                 EneContactId = data[RequestKeys.IdRecord];
                 Title = eneRecord.ContainsKey("Agent1Name") ? Convert.ToString(eneRecord["Agent1Name"]) : "";
+                Address = "";
                 ContactIdAgent = RemoveSiteAndRecordTypePrefix(data[RequestKeys.IdRecord]);
                 Channel = "Associates";
             }
             else //RecordType == RecordType.Broker
             {
                 Title = eneRecord.ContainsKey("BrokerName") ? Convert.ToString(eneRecord["BrokerName"]) : "";
+                Address = "";
                 EneContactId = data[RequestKeys.IdRecord];
                 ContactIdAgent = "";
                 Channel = "Associates";
@@ -227,15 +235,31 @@ namespace Gabriels.CRM.LeadService
             }
             return recordType;
         }
-        private string GetTitle(Dictionary<string, string> Rec )
+        private string GetAddress(Dictionary<string, string> Rec)
         {
             try
             {
                 string address = Rec.ContainsKey("Address") ? Convert.ToString(Rec["Address"]) : "";
                 if (!String.IsNullOrEmpty("address"))
                 {
-                   address = String.Format("{0} {1}", address, Rec.ContainsKey("UnitAptId") ? Convert.ToString(Rec["UnitAptId"]) : ""); 
+                    address = String.Format("{0} {1}", address, Rec.ContainsKey("UnitAptId") ? Convert.ToString(Rec["UnitAptId"]) : "");
                 }
+
+                return address == null ? "" : address;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("GetTitle for [{0}]", LeadDataRaw), ex), true);
+            }
+
+            return "";
+
+        }
+        private string GetTitle(Dictionary<string, string> Rec )
+        {
+            try
+            {
+                string address = GetAddress(Rec);
                 List<string> titleParts = new List<string>
                                               {
                                                   address.Trim(),
