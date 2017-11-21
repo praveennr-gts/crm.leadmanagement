@@ -385,7 +385,8 @@
         CancelPM,
         AddProjectSubmissionPM,
         GetTaskAttachments,
-        GetTaskPropertyWebsiteDomain
+        GetTaskPropertyWebsiteDomain,
+        CompleteWithTimePM
     }
 
     public enum ListingFilterType

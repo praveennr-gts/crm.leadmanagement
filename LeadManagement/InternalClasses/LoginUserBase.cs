@@ -4025,12 +4025,28 @@ namespace Gabriels.CRM.LeadManagement
                                                                             this.IdAppUser, Parameters.GetInt("IdTransition"),
                                                                             Parameters.GetString("Comments"),
                                                                             Parameters.GetString("AttachmentUrl"),
-                                                                            Parameters.GetString("AttachmentName")) > 0;
+                                                                            Parameters.GetString("AttachmentName"),
+                                                                            Parameters.GetInt("TimeSpent")) > 0;
 
                             message = (!status) ? "Error Adding Project Submission" : "";
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
                         };
                     #endregion
+                    #region Case AddProjectSubmission
+
+                    case PageAction.CompleteWithTimePM:
+                        {
+                            status = ProjectTaskController.CompleteWithTimePM(Parameters.GetInt("IdTask"),
+                                                                            Parameters.GetInt("IdTransition"),
+                                                                            Parameters.GetString("Comments"),                                                                            
+                                                                            Parameters.GetInt("TimeSpent"),
+                                                                             this.IdAppUser);
+
+                            message = (!status) ? "Error Completing Project" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        };
+                        #endregion
+                        
 
                     #region Case UpdateProjectSubmission
 

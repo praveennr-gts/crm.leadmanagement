@@ -145,6 +145,7 @@ namespace LeadManagement.Includes.ajax
 				case PageAction.RejectRequestPM:
                 case PageAction.ClosePM:
                 case PageAction.CancelPM:
+                case PageAction.CompleteWithTimePM:
                     {
 					actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
 					returnValue = LeadManagementHelper.Serialize(actionResult);

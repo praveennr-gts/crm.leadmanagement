@@ -665,10 +665,60 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
+        #region CompleteWithTimePM
+        public static bool CompleteWithTimePM(int IdTask,
+            int IdTransition,
+            string Comments,
+            int TimeSpent,            
+            int IdAppUser)
+        {
+            try
+            {
+                using (TransactionScope tran = new TransactionScope())
+                {
 
+                    int? IdSubmission = null;
+                    bool doContinue = true;
+
+                    bool skipSubmission = String.IsNullOrEmpty(Comments);
+
+                    if (!skipSubmission)
+                    {
+                        //create submission
+                        IdSubmission = ProjectTaskController.AddProjectSubmission(IdTask, Comments, null, null, IdAppUser);
+                        doContinue = (IdSubmission > 0);
+                    }
+                    //log the reviews
+
+                    doContinue = doContinue &&
+                        LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments);
+
+                    if (doContinue)
+                    {
+
+                        if (TransitionTask(IdAppUser, IdTask, IdTransition))
+                        {
+                            tran.Complete();
+                            return true;
+                        }
+
+                    }
+
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Complete AEProject  error", ex));
+            }
+            return false;
+
+        }
+
+
+        #endregion
         #region AddProjectSubmissionPM
 
-        public static int AddProjectSubmissionPM(int IdTask, int IdAppUser, int IdTransition, string Comments, string AttachmentUrl, string AttachmentName)
+        public static int AddProjectSubmissionPM(int IdTask, int IdAppUser, int IdTransition, string Comments, string AttachmentUrl, string AttachmentName, int TimeSpent)
         {
 
             string strSqlProcedureLog = "";
@@ -677,7 +727,9 @@ namespace Gabriels.CRM.LeadManagement
                 using (TransactionScope tran = new TransactionScope())
                 {
                     int IdSubmission = AddProjectSubmission(IdTask, Comments, AttachmentUrl, AttachmentName, IdAppUser);
-                    bool doContinue = IdSubmission > 1; //this one returns idsubmission that we dont use, maybe change it to 0?
+                    bool doContinue = IdSubmission > 1;
+                    if(TimeSpent>0)
+                        doContinue = doContinue && LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments);
                     if (doContinue && TransitionTask(IdAppUser, IdTask, IdTransition))
                     {
                         tran.Complete();
