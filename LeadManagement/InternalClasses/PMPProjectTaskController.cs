@@ -189,7 +189,32 @@ namespace Gabriels.CRM.LeadManagement
             return pm_services;
         }
         #endregion
+        #region GetTaskPropertyWebsiteDomain 
+        public static string GetTaskPropertyWebsiteDomain(int IdTask, int IdAppUser)
+        {
+            try
+            {
+                List<SqlParameter> parameters = new List<SqlParameter>
+                                       {
+                                            new SqlParameter("@IdTask", IdTask),
+                                            new SqlParameter("@IdAppUser", IdAppUser)
+                                       };
+                DataSet pmDomain = DbHelperSQL.RunProcedure("usp_PMP_GetTaskPropertyWebsiteDomain ", parameters.ToArray(), "PMDomain");
 
+                if (pmDomain != null && pmDomain.Tables != null && pmDomain.Tables.Count > 0 && pmDomain.Tables[0].Rows.Count > 0)
+                {
+                    return Convert.ToString(pmDomain.Tables[0].Rows[0]["WebsiteDomain"]);
+
+                }
+            }
+
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Error in GetTaskPropertyWebsiteDomain " + IdAppUser, ex));
+            }
+            return null;
+        }
+        #endregion
         #region PMP_GetDesigners
         public static List<PMPDesigner> PMPGetDesigners(int IdAppUser)
         {

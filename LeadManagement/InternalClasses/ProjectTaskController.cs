@@ -74,7 +74,35 @@ namespace Gabriels.CRM.LeadManagement
             }
             return projectTasks;
         }
-        
+        #region  GetTaskAttachments
+        public static List<Attachment> GetTaskAttachments(int IdTask, int IdAppUser)
+        {
+          
+            List<Attachment> attachments = new List<Attachment>();
+            return attachments;
+            //waiting for Praveen procedures
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdTask", IdTask),
+                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                            };
+            try
+            {
+                DataSet dsattachments = DbHelperSQL.RunProcedure("usp_Project_GetTaskAttachment", parameters, "attachments");
+                if (dsattachments != null)
+                {
+                    attachments.AddRange(from DataRow record in dsattachments.Tables[0].Rows select new Attachment(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("GetTaskAttachments for {0} Error ", IdTask), ex));
+
+            }
+            return attachments;
+        }
+        #endregion
         #region  getsubtasks
         public static List<ProjectTask> GetProjectSubTasks(int IdParentTask, int IdAppUser)
         {

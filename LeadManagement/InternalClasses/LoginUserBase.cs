@@ -580,6 +580,10 @@ namespace Gabriels.CRM.LeadManagement
 
             return FormController.GetFormConfiguration(IdFormType, this.IdAccount, this.IdAccountGroup, UserType == UserType.Agent ? IdUser : null);
         }*/
+        public string GetTaskPropertyWebsiteDomain(int IdTask)
+        {
+            return ProjectTaskController.GetTaskPropertyWebsiteDomain(IdTask, IdAppUser);
+        }
         public KeyValuePair<string, string> PunchoutToPortalAndGetRedirectUrl(string useragent, string artworkUrl, string returnUrl, string idDocument, string supplierPartID, string buerSessionId)
         {
             return MyMarketingMattersController.PunchoutToPortalAndGetRedirectUrl(useragent, artworkUrl, returnUrl, idDocument, supplierPartID, buerSessionId,

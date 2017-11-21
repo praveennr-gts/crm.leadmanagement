@@ -32,6 +32,18 @@ namespace LeadManagement.Includes.ajax
 
                 #endregion
 
+                #region  GetTaskPropertyWebsiteDomain
+
+                case PageAction.GetTaskPropertyWebsiteDomain:
+                    {
+
+                        string DedicatedDomain = curLoginUser.GetTaskPropertyWebsiteDomain(ActionParameters.GetInt("IdTask"));
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { DedicatedDomain }, Status = true });
+                        break;                     
+                    }
+
+                #endregion
+
                 #region PMPGetDesigners             
 
                 case PageAction.PMPGetDesigners:
@@ -103,11 +115,23 @@ namespace LeadManagement.Includes.ajax
 					break;
 				}
 
-				#endregion
+                #endregion
+                #region GetTaskAttachments             
 
-				#region AddProjectTask,AddProjectSubmission,UpdateProjectTask,UpdateProjectSubmission,AddAssistantAvailability,AddAODProjectTask
+                case PageAction.GetTaskAttachments:
+                    {
+                        List<Attachment> attachments = ProjectTaskController.GetTaskAttachments(ActionParameters.GetInt("IdTask"),
+                            curLoginUser.IdAppUser);
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { attachments }, Status = true });
+                        break;
+                    }
 
-				case PageAction.AddAEProjectTask:
+                #endregion
+                    
+
+                #region AddProjectTask,AddProjectSubmission,UpdateProjectTask,UpdateProjectSubmission,AddAssistantAvailability,AddAODProjectTask
+
+                case PageAction.AddAEProjectTask:
 				case PageAction.AddProjectSubmission:
                 case PageAction.AddProjectSubmissionPM:
                 case PageAction.UpdateProjectTask:

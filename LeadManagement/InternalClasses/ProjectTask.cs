@@ -8,14 +8,29 @@ namespace Gabriels.CRM.LeadManagement
     
     
     public class Attachment {
+        public int Id { get; set; }
         public string Url { get; set; }
         public string Preview { get; set; }
         public string Name { get; set; }
-        public Attachment(string AttachmentUrl, string AttachmentName, string PreviewUrl)
+        public Attachment(int IdAttachement, string AttachmentUrl, string AttachmentName, string PreviewUrl)
         {
+            Id = IdAttachement;
             Url = AttachmentUrl;
             Name = AttachmentName;
             Preview = PreviewUrl;
+        }
+        public Attachment(DataRow Record)
+        {
+            Id = (!Record.Table.Columns.Contains("IdAttachment") || Record["IdAttachment"] is DBNull) ? 0 : Convert.ToInt32(Record["IdAttachment"]);
+            Url = (!Record.Table.Columns.Contains("FileUrl") || Record["FileUrl"] is DBNull) ? "" : Convert.ToString(Record["FileUrl"]);
+            Name = (!Record.Table.Columns.Contains("FileName") || Record["FileName"] is DBNull) ? "" : Convert.ToString(Record["FileName"]);
+            Preview = (!Record.Table.Columns.Contains("PreviewImageUrl") || Record["PreviewImageUrl"] is DBNull) ? "" : Convert.ToString(Record["PreviewImageUrl"]); 
+            //if name is empty use last part of url 
+            if(String.IsNullOrEmpty(Name))
+            {
+                Uri uri = new Uri(Url);
+                Name = System.IO.Path.GetFileName(uri.LocalPath);
+            }
         }
     }
     public class ProjectTask
@@ -143,7 +158,7 @@ namespace Gabriels.CRM.LeadManagement
 
             for (int i=0; i< AttachmentUrl.Length; i++)
             {
-                Attachments.Add(new Attachment(AttachmentUrl[i], AttachmentName[i], PreviewImageUrl[i]));
+                Attachments.Add(new Attachment(i, AttachmentUrl[i], AttachmentName[i], PreviewImageUrl[i]));
             }
             DateUpdated = (Record.Table.Columns.Contains("DateUpdated")) ? Convert.ToString(Record["DateUpdated"]) : "";
             Comments = (Record.Table.Columns.Contains("Comments")) ? Convert.ToString(Record["Comments"]) : "";

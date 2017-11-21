@@ -282,6 +282,7 @@ namespace Gabriels.CRM.LeadManagement
         List<PMPackage> GetPMPackages();
         bool DeleteLeadRecordAssociation(int IdLead);
         bool GetListingHasPackageRequest(string IdListing);
+        string GetTaskPropertyWebsiteDomain(int IdTask);
 
     }
 
