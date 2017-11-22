@@ -116,13 +116,13 @@ namespace LeadManagement.Includes.ajax
 				}
 
                 #endregion
-                #region GetTaskAttachments             
+                #region GetPackageUploadPdfs             
 
-                case PageAction.GetTaskAttachments:
+                case PageAction.GetPackageUploadPdfs:
                     {
-                        List<Attachment> attachments = ProjectTaskController.GetTaskAttachments(ActionParameters.GetInt("IdTask"),
+                        List<Attachment> uploads = ProjectTaskController.GetPackageUploadPdfs(ActionParameters.GetInt("IdTask"),
                             curLoginUser.IdAppUser);
-                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { attachments }, Status = true });
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { uploads }, Status = true });
                         break;
                     }
 
@@ -146,6 +146,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.ClosePM:
                 case PageAction.CancelPM:
                 case PageAction.CompleteWithTimePM:
+                case PageAction.ImportToListingDocumentsPM:
                     {
 					actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
 					returnValue = LeadManagementHelper.Serialize(actionResult);

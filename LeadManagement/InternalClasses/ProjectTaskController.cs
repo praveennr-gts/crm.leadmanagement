@@ -74,35 +74,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return projectTasks;
         }
-        #region  GetTaskAttachments
-        public static List<Attachment> GetTaskAttachments(int IdTask, int IdAppUser)
-        {
-          
-            List<Attachment> attachments = new List<Attachment>();
-            return attachments;
-            //waiting for Praveen procedures
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdTask", IdTask),
-                                                new SqlParameter("@IdAppUser", IdAppUser)
-                                            };
-            try
-            {
-                DataSet dsattachments = DbHelperSQL.RunProcedure("usp_Project_GetTaskAttachment", parameters, "attachments");
-                if (dsattachments != null)
-                {
-                    attachments.AddRange(from DataRow record in dsattachments.Tables[0].Rows select new Attachment(record));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("GetTaskAttachments for {0} Error ", IdTask), ex));
-
-            }
-            return attachments;
-        }
-        #endregion
+     
         #region  getsubtasks
         public static List<ProjectTask> GetProjectSubTasks(int IdParentTask, int IdAppUser)
         {
@@ -353,17 +325,23 @@ namespace Gabriels.CRM.LeadManagement
             return null;
             
         }
-        public static List<ProjectSubmission> GetProjectSubmissions(int IdTask, int IdAppUser)
+        public static List<ProjectSubmission> GetProjectSubmissions(int IdTask, int IdAppUser, int? IsFinal = null)
         {
             List<ProjectSubmission> submissions = new List<ProjectSubmission>();
-            SqlParameter[] parameters = new SqlParameter[]
+            List<SqlParameter> parameters = new List<SqlParameter>
                              {
                                  new SqlParameter("@IdTask", IdTask),
-                                 new SqlParameter("@IdAppUser", IdAppUser)
+                                 new SqlParameter("@IdAppUser", IdAppUser),
+
                              };
+            SqlParameter p = new SqlParameter();
+            p.SqlDbType = SqlDbType.Bit;
+            p.Value = IsFinal.HasValue && (int)IsFinal.Value > 0 ? 1 : 0;
+            p.ParameterName = "@IsFinal";
+            parameters.Add(p);
             try
             {
-                DataSet dSet = DbHelperSQL.RunProcedure("usp_Project_GetAllSubmissions", parameters, "projectsubmissions");
+                DataSet dSet = DbHelperSQL.RunProcedure("usp_Project_GetAllSubmissions", parameters.ToArray(), "projectsubmissions");
                 if (dSet != null)
                 {
                     submissions.AddRange(from DataRow record in dSet.Tables[0].Rows select new ProjectSubmission(record));
@@ -383,7 +361,7 @@ namespace Gabriels.CRM.LeadManagement
       
         #region AddProjectSubmission
 
-        public static int  AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl, string AttachmentName, int IdAppUser)
+        public static int  AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl, string AttachmentName, int IdAppUser, int? IsFinal = null)
         {
                       
             string strSqlProcedureLog = "";
@@ -399,6 +377,14 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@AttachmentName", AttachmentName),
                                             new SqlParameter("@CreatedBy", IdAppUser)
                                         };
+
+                
+                SqlParameter p = new SqlParameter();
+                p.SqlDbType = SqlDbType.Bit;
+                p.Value = IsFinal.HasValue && (int)IsFinal.Value > 0? 1 : 0;
+                p.ParameterName = "@IsFinal";
+                parameters.Add(p);
+
                 strSqlProcedureLog = "usp_Project_CreateSubmission " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
                 ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
 

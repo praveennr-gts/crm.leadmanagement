@@ -718,7 +718,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
         #region AddProjectSubmissionPM
 
-        public static int AddProjectSubmissionPM(int IdTask, int IdAppUser, int IdTransition, string Comments, string AttachmentUrl, string AttachmentName, int TimeSpent)
+        public static int AddProjectSubmissionPM(int IdTask, int IdAppUser, int IdTransition, string Comments, string AttachmentUrl, string AttachmentName, int TimeSpent, int? IsFinal)
         {
 
             string strSqlProcedureLog = "";
@@ -726,7 +726,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 using (TransactionScope tran = new TransactionScope())
                 {
-                    int IdSubmission = AddProjectSubmission(IdTask, Comments, AttachmentUrl, AttachmentName, IdAppUser);
+                    int IdSubmission = AddProjectSubmission(IdTask, Comments, AttachmentUrl, AttachmentName, IdAppUser, IsFinal);
                     bool doContinue = IdSubmission > 1;
                     if(TimeSpent>0)
                         doContinue = doContinue && LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments);
@@ -773,6 +773,120 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
+
+        #region  GetPackageUploadPdfs
+        public static List<Attachment> GetPackageUploadPdfs(int IdTask, int IdAppUser)
+        {
+            List<Attachment> attachments = new List<Attachment>();               
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdTask", IdTask),
+                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                            };
+            try
+            {
+                string strSqlProcedureLog = "usp_PMP_GetPackageUploadPdfs " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+
+                DataSet dsattachments = DbHelperSQL.RunProcedure("usp_PMP_GetPackageUploadPdfs", parameters, "attachments");
+                if (dsattachments != null)
+                {
+                    attachments.AddRange(from DataRow record in dsattachments.Tables[0].Rows select new Attachment(record));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Get Package Upload Pdfs for {0} Error ", IdTask), ex));
+
+            }
+            return attachments;
+        }
+        #endregion
+
+
+       
+
+        #region ImportToListingDocumentsPM
+        public static int ImportToListingDocumentsPM(int IdTask, int IdTransition, int IdAppUser)
+        {
+            //we will get final submission
+            //and then call createlisting document
+
+            string strSqlProcedureLog = "";
+            try
+            {
+                using (TransactionScope tran = new TransactionScope())
+                {
+                    bool doContinue = true;
+                    List<ProjectSubmission> finalSubmission = GetProjectSubmissions(IdTask, IdAppUser, 1);
+                    if(finalSubmission.Count > 0)
+                    {
+                        List<Attachment> attachments = finalSubmission[0].Attachments;
+                        if (attachments.Count > 0)
+                        {
+                            foreach(Attachment atch in attachments)
+                            {
+                                if (CreateListingDocument(IdTask, IdAppUser, atch.Name, atch.Url) < 0)
+                                    doContinue = false;
+                            }
+                            
+                            
+                        }
+
+                    }else
+                    {
+                        doContinue = false;
+                    }                
+                    
+                    if (doContinue && TransitionTask(IdAppUser, IdTask, IdTransition))
+                    {
+                        tran.Complete();
+                        return 1;
+
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("usp_Project_CreateSubmission   Error [{1}]", strSqlProcedureLog), ex));
+
+            }
+            return -1;
+        }
+        #endregion
+
+        #region CreateListingDocument
+
+        public static int CreateListingDocument(int IdTask, int IdAppUser, string DocumentName, string DocumentUrl)
+        {
+           List <SqlParameter> parameters = new List<SqlParameter>
+                                       {
+                                            new SqlParameter("@IdTask", IdTask),
+                                            new SqlParameter("@DocumentName", DocumentName),
+                                            new SqlParameter("@DocumentUrl", DocumentUrl),
+                                            new SqlParameter("@IdAppUser", IdAppUser)
+                                       };
+          
+
+            string strSqlProcedureLog = "usp_PMP_CreateListingDocuments " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            ExceptionLogger.LogException(new CRMException("--- usp_PMP_CreateListingDocuments --- " + strSqlProcedureLog));
+
+            try
+            {
+
+                DbHelperSQL.RunProcedure("usp_PMP_CreateListingDocuments", parameters.ToArray(), "ds");
+                return 1; 
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Error Creating Listing Documents", ex));
+            }
+            return -1;
+        }
+
+        #endregion
+
     }
 
 }

@@ -4026,9 +4026,22 @@ namespace Gabriels.CRM.LeadManagement
                                                                             Parameters.GetString("Comments"),
                                                                             Parameters.GetString("AttachmentUrl"),
                                                                             Parameters.GetString("AttachmentName"),
-                                                                            Parameters.GetInt("TimeSpent")) > 0;
+                                                                            Parameters.GetInt("TimeSpent"),
+                                                                            Parameters.GetIntOrNull("IsFinal")) > 0;
 
                             message = (!status) ? "Error Adding Project Submission" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        };
+                    #endregion
+                    #region Case ImportToListingDocumentsPM
+
+                    case PageAction.ImportToListingDocumentsPM:
+                        {
+                            status = ProjectTaskController.ImportToListingDocumentsPM(Parameters.GetInt("IdTask"),
+                                                                            Parameters.GetInt("IdTransition"),
+                                                                            this.IdAppUser) > 0;
+
+                            message = (!status) ? "Error Importing to Listing Documents" : "";
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
                         };
                     #endregion

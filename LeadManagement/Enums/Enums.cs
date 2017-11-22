@@ -383,10 +383,11 @@
 		PMPSetDesignerAvailabilityStatus,
         ClosePM, 
         CancelPM,
-        AddProjectSubmissionPM,
-        GetTaskAttachments,
+        AddProjectSubmissionPM,        
         GetTaskPropertyWebsiteDomain,
-        CompleteWithTimePM
+        CompleteWithTimePM,
+        GetPackageUploadPdfs,
+        ImportToListingDocumentsPM
     }
 
     public enum ListingFilterType
