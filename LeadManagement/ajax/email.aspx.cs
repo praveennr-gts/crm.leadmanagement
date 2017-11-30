@@ -32,7 +32,7 @@ namespace LeadManagement.Includes.ajax
                             Template dbtemplate = TemplateController.GetNotificationTemplate(30);
                             string body = dbtemplate.Body.Replace("@XcelerateConnectUrl@", connectUrl);
 
-                            PushDripCampaignQueue(
+                            PushDripCampaignQueue(curLoginUser.IdAppUser,
                                  Convert.ToString(lead.IdContact),
                                  30,
                                  "",
@@ -152,7 +152,7 @@ namespace LeadManagement.Includes.ajax
                                 auth_token = agentSelected.Token;
                             }
                         }
-                        PushDripCampaignQueue(
+                        PushDripCampaignQueue(curLoginUser.IdAppUser,
                                    ActionParameters.GetString("idcontacts", ""),
                                    idtemplate,
                                     ActionParameters.GetString("idstatusgroups", ""),
@@ -212,7 +212,7 @@ namespace LeadManagement.Includes.ajax
 
                         Template surveyTemplate = curLoginUser.GetTemplate(188); //SPECIAL 
                         Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
-                        PushDripCampaignQueue(ActionParameters.GetString("IdContact"),
+                        PushDripCampaignQueue(curLoginUser.IdAppUser, ActionParameters.GetString("IdContact"),
                                                 188,
                                                 "",
                                                 "",
@@ -254,7 +254,8 @@ namespace LeadManagement.Includes.ajax
             }
 
         }
-        private void PushDripCampaignQueue(string IdContacts,
+        private void PushDripCampaignQueue(int IdAppUser, 
+                                            string IdContacts,
                                             int IdEmailTemplate,
                                             string IdStatusGroups,
                                             string IdContactGroups,
@@ -288,6 +289,7 @@ namespace LeadManagement.Includes.ajax
 
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
                                                 new SqlParameter("@IdContacts", IdContacts),
                                                 new SqlParameter("@IdStatusGroups", IdStatusGroups),
                                                 new SqlParameter("@IdContactGroups", IdContactGroups),
