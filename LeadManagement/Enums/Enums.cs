@@ -368,7 +368,26 @@
         ConnectToMyMarketingMattersPrintPortal,
         TempStorePdfBrochure,
         CreatePMPackageRequest,
-        DeleteLeadRecordAssociation
+        DeleteLeadRecordAssociation,
+        PMPGetDesigners,
+        PMPGetAvailabilityStatuses,
+        PMPGetServices,
+        GetPackageExtraOptions,
+        GetPMPackages,
+        CreateALaCarteRequest,
+        AcceptRequestPM,
+		RejectRequestPM,
+        GetListingHasPackageRequest,
+        ReassignPM,
+		PMPGetDesignerAvailabilityStatus,
+		PMPSetDesignerAvailabilityStatus,
+        ClosePM, 
+        CancelPM,
+        AddProjectSubmissionPM,        
+        GetTaskPropertyWebsiteDomain,
+        CompleteWithTimePM,
+        GetPackageUploadPdfs,
+        ImportToListingDocumentsPM
     }
 
     public enum ListingFilterType

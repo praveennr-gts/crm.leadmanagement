@@ -300,6 +300,7 @@
     <Compile Include="InternalClasses\LeadReferralInfo.cs" />
     <Compile Include="InternalClasses\MarketingRequest.cs" />
     <Compile Include="InternalClasses\MyMarketingMattersController.cs" />
+    <Compile Include="InternalClasses\PMPProjectTaskController.cs" />
     <Compile Include="InternalClasses\ProjectTask.cs" />
     <Compile Include="InternalClasses\ProjectTaskController.cs" />
     <Compile Include="InternalClasses\SamlRequestHandler.cs" />

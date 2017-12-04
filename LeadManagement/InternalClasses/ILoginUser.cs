@@ -47,12 +47,18 @@ namespace Gabriels.CRM.LeadManagement
 
         string IdNotificationPreference { get; }
 
-        string DeleteProjectTask(int IdProjectTask);
+        List<PMPDesigner> PMPGetDesigners();
+		
+		int PMPGetDesignerAvailabilityStatus();
+		int PMPSetDesignerAvailabilityStatus(int IdAvailabilityStatus);
+		
+		string DeleteProjectTask(int IdProjectTask);
         bool TransitionTask(int IdTask, int IdTransition, int? IdAssistant = null);
 
 
         //List<AODAssistant> GetAvalableAssistants(string StartDate, string EndDate);
         List<AODAssistant> GetAvalableAssistants(List<AODTaskRequest> AODTaskRequests);
+        List<PMPAvaialability> PMPGetAvailabilityStatuses();
         List<AODTaskType> GetAODTaskType();
         Website Website { get; }
         string HeaderLogo { get; }
@@ -63,7 +69,9 @@ namespace Gabriels.CRM.LeadManagement
         ProjectTask GetProjectTaskDetail(int IdTask);
         List<ProjectSubmission> GetProjectSubmissions(int IdTask);
         List<TaskTransition> GetTaskTransitions(int IdTask, string View ="full");
-        List<KeyValuePair<int, string>>GetProjectStatus();
+        List<PMPService> PMPGetServices();
+        List<KeyValuePair<int, string>>GetProjectStatus(string IdTaskType = null);
+        List<KeyValuePair<int, string>> GetPMPProjectStatus();
         string PropertyWebsiteURL { get; }
 
         bool Exists();
@@ -184,7 +192,7 @@ namespace Gabriels.CRM.LeadManagement
         int ConvertPortfolioUserToLead(int IdUser);
         int AddMassEmailCampaign(string Name, int IdEmailTemplate, string PreviewEmailHTML = null, string PreviewEmailSubject = null );
 
-        List<WidgetConfig> GetWidgetsConfigurations();
+        List<WidgetConfig> GetWidgetsConfigurations(string Type=null);
         List<KeyValuePair<string, int>> GetWidgetData(ActionParams Parameters);
         List<KeyValuePair<string, int>> GetCustomerDocumentTypes();
 
@@ -262,12 +270,19 @@ namespace Gabriels.CRM.LeadManagement
         List<QuickSearchResult> GetQuickSearchResult(string term);
         bool DeleteListingNote(int IdNote);
         List<Theme> GetThemes(string Section);
-        List<ProjectTask> GetProjectTasks(int? IdTaskType, string IdListing = null, int? Status = null);
 
+        List<ProjectTask> GetProjectTasks(string IdTaskType, string IdListing = null, int? Status = null);
+
+        List<ProjectTask> GetPMPTasks(string IdListing = null, int? Status = null);
+        int AddPMPRequestTask(int PackageId, int Assignee, string IdListing, string Address, string Notes, string ExtraOptions, string selectedImages, string customUrl, int ColistingAgent, int BrochurePrice);
+        int CreateALaCarteRequest(string IdListing, string Address, int Assignee, string Services);
         List<int> AddProjectTasks(List<ProjectTask> Tasks);
         List<KeyValuePair<int, string>> GetAllAssistants();
-
+        List<PMPExtraOption> GetPackageExtraOptions();
+        List<PMPackage> GetPMPackages();
         bool DeleteLeadRecordAssociation(int IdLead);
+        bool GetListingHasPackageRequest(string IdListing);
+        string GetTaskPropertyWebsiteDomain(int IdTask);
 
     }
 

@@ -580,6 +580,10 @@ namespace Gabriels.CRM.LeadManagement
 
             return FormController.GetFormConfiguration(IdFormType, this.IdAccount, this.IdAccountGroup, UserType == UserType.Agent ? IdUser : null);
         }*/
+        public string GetTaskPropertyWebsiteDomain(int IdTask)
+        {
+            return ProjectTaskController.GetTaskPropertyWebsiteDomain(IdTask, IdAppUser);
+        }
         public KeyValuePair<string, string> PunchoutToPortalAndGetRedirectUrl(string useragent, string artworkUrl, string returnUrl, string idDocument, string supplierPartID, string buerSessionId)
         {
             return MyMarketingMattersController.PunchoutToPortalAndGetRedirectUrl(useragent, artworkUrl, returnUrl, idDocument, supplierPartID, buerSessionId,
@@ -662,6 +666,25 @@ namespace Gabriels.CRM.LeadManagement
         public List<int> AddProjectTasks(List<ProjectTask> tasks) {
             return ProjectTaskController.AddProjectTasks(tasks, this.IdAppUser, this.Website.IdWebsite);
         }
+        public int AddPMPRequestTask(int PackageId, int Assignee, string IdListing, string Address, string Notes, string ExtraOptions, string SelectedImages, string CustomUrl, int ColistingAgent, int BrochurePrice)
+        {
+            return ProjectTaskController.PMP_AddPackageRequest(IdListing, Address, Notes, this.IdAppUser, PackageId, Assignee, ExtraOptions, SelectedImages, CustomUrl, BrochurePrice, ColistingAgent);
+        }
+        public bool GetListingHasPackageRequest(string IdListing) {
+            return ProjectTaskController.PMP_GetListingHasPackageRequest(IdListing, this.IdAppUser);
+        }
+        public int CreateALaCarteRequest(string IdListing, string Address,  int Assignee, string Services)
+        {
+            return ProjectTaskController.PMP_CreateALaCarteRequest(IdListing, Address, this.IdAppUser, Assignee, Services);
+        }
+        
+        public List<PMPExtraOption> GetPackageExtraOptions() {
+            return ProjectTaskController.PMP_ExtraOptions(IdAppUser);
+        }
+
+        public List<PMPackage> GetPMPackages() {
+            return ProjectTaskController.PMP_GetPackages(IdAppUser);
+        }
 
         public ProjectTask GetProjectTaskDetail(int IdTask) {
             return ProjectTaskController.GetProjectTaskDetail(IdTask, this.IdAppUser);
@@ -674,8 +697,12 @@ namespace Gabriels.CRM.LeadManagement
         public List<TaskTransition> GetTaskTransitions(int IdTask, string View = "full") {
             return ProjectTaskController.GetTaskTransitions (IdTask, this.IdAppUser, View);
         }
-        public List<KeyValuePair<int, string>> GetProjectStatus() {
-            return ProjectTaskController.GetProjectStatus(this.IdAppUser);
+        public List<KeyValuePair<int, string>> GetProjectStatus(string IdTaskType = null) {
+            return ProjectTaskController.GetProjectStatus(this.IdAppUser, IdTaskType);
+        }
+        public List<KeyValuePair<int, string>> GetPMPProjectStatus()
+        {
+            return ProjectTaskController.PMP_GetProjectStatus(this.IdAppUser);
         }
         public List<AEProject> GetAEProjectConfig() {
 
@@ -1173,10 +1200,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             return CampaignController.AddMassEmailCampaign(IdAppUser,IdAccount, IdAccountGroup, IdEmailTemplate, CampaignName, PreviewEmailHTML, PreviewEmailSubject, IdUser );
         }
-        public List<WidgetConfig> GetWidgetsConfigurations()
+        public List<WidgetConfig> GetWidgetsConfigurations(string Type = null)
         {
             return ReportController.GetWidgetsConfigurations(IdAccount, IdAccountGroup,
-                                                             UserType == UserType.Broker ? null : IdUser);
+                                                             UserType == UserType.Broker ? null : IdUser, Type);
         }
         public List<KeyValuePair<string, int>> GetWidgetData(ActionParams Parameters)
         {
@@ -1473,9 +1500,35 @@ namespace Gabriels.CRM.LeadManagement
             return ProjectTaskController.GetAssistantAvailabilityCalendarAdminView(this.IdAppUser);
         }
 
-        public List<ProjectTask> GetProjectTasks(int? IdTaskType = null, string IdListing = null, int? Status = null) {
+        public List<ProjectTask> GetProjectTasks(string IdTaskType = null, string IdListing = null, int? Status = null) {
             return ProjectTaskController.GetProjectTasks(this.IdAppUser, IdTaskType, IdListing, Status);
         }
+
+        public List<ProjectTask> GetPMPTasks(string IdListing = null, int? Status = null)
+        {
+            return ProjectTaskController.GetPMPTasks(this.IdAppUser, IdListing, Status);
+        }
+        public List<PMPDesigner> PMPGetDesigners()
+        {
+            return ProjectTaskController.PMPGetDesigners(this.IdAppUser);
+        }
+		public int PMPGetDesignerAvailabilityStatus()
+		{
+			return ProjectTaskController.PMPGetDesignerAvailabilityStatus(this.IdAppUser);
+		}
+		public int PMPSetDesignerAvailabilityStatus(int IdAvailabilityStatus)
+		{
+			return ProjectTaskController.PMPSetDesignerAvailabilityStatus(this.IdAppUser, IdAvailabilityStatus);
+		}
+		public List<PMPService> PMPGetServices()
+        {
+            return ProjectTaskController.PMPGetServices(this.IdAppUser);
+        }
+        public List<PMPAvaialability> PMPGetAvailabilityStatuses()
+        {
+            return ProjectTaskController.PMPGetAvailabilityStatuses(this.IdAppUser);
+        }
+
         public string DeleteProjectTask(int IdTask)
         {
             return ProjectTaskController.DeleteProjectTask(this.IdAppUser, IdTask);
@@ -3955,15 +4008,58 @@ namespace Gabriels.CRM.LeadManagement
 
                     case PageAction.AddProjectSubmission:
                         {
-                            status = ProjectTaskController.AddProjectSubmission(Parameters.GetInt("IdTask"), Parameters.GetString("Comments"),
+                            status = ProjectTaskController.AddProjectSubmission(Parameters.GetInt("IdTask"),                                                                             
+                                                                            Parameters.GetString("Comments"),
                                                                             Parameters.GetString("AttachmentUrl"),
-                                                                            Parameters.GetString("AttachmentName"),                                                                            
-                                                                            this.IdAppUser) > 0;
+                                                                            Parameters.GetString("AttachmentName"), this.IdAppUser) > 0;
 
                             message = (!status) ? "Error Adding Project Submission" : "";
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
                         };
                     #endregion
+                    #region Case AddProjectSubmission
+
+                    case PageAction.AddProjectSubmissionPM:
+                        {
+                            status = ProjectTaskController.AddProjectSubmissionPM(Parameters.GetInt("IdTask"),
+                                                                            this.IdAppUser, Parameters.GetInt("IdTransition"),
+                                                                            Parameters.GetString("Comments"),
+                                                                            Parameters.GetString("AttachmentUrl"),
+                                                                            Parameters.GetString("AttachmentName"),
+                                                                            Parameters.GetInt("TimeSpent"),
+                                                                            Parameters.GetIntOrNull("IsFinal")) > 0;
+
+                            message = (!status) ? "Error Adding Project Submission" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        };
+                    #endregion
+                    #region Case ImportToListingDocumentsPM
+
+                    case PageAction.ImportToListingDocumentsPM:
+                        {
+                            status = ProjectTaskController.ImportToListingDocumentsPM(Parameters.GetInt("IdTask"),
+                                                                            Parameters.GetInt("IdTransition"),
+                                                                            this.IdAppUser) > 0;
+
+                            message = (!status) ? "Error Importing to Listing Documents" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        };
+                    #endregion
+                    #region Case AddProjectSubmission
+
+                    case PageAction.CompleteWithTimePM:
+                        {
+                            status = ProjectTaskController.CompleteWithTimePM(Parameters.GetInt("IdTask"),
+                                                                            Parameters.GetInt("IdTransition"),
+                                                                            Parameters.GetString("Comments"),                                                                            
+                                                                            Parameters.GetInt("TimeSpent"),
+                                                                             this.IdAppUser);
+
+                            message = (!status) ? "Error Completing Project" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        };
+                        #endregion
+                        
 
                     #region Case UpdateProjectSubmission
 
@@ -4014,24 +4110,77 @@ namespace Gabriels.CRM.LeadManagement
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
                         };
                     #endregion
+
                     #region Case RejectAODTask
 
                     case PageAction.RejectAODTask:
                         {
-
                             status = ProjectTaskController.RejectAODTask(Parameters.GetInt("IdTask"),this.IdAppUser);
-
                             message = (!status) ? "Error Rejecting AODTask" : "";
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
                         };
                     #endregion
 
+                    #region Case AcceptRequestPM
+
+                    case PageAction.AcceptRequestPM:
+                        {
+                            status = ProjectTaskController.AcceptRequestPM(Parameters.GetInt("IdTask"), this.IdAppUser, Parameters.GetInt("IdTransition"));
+                            message = (!status) ? "Error Accepting PM Request" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        };
+
+					#endregion
+
+					#region Case RejectRequestPM
+
+					case PageAction.RejectRequestPM:
+						{
+							status = ProjectTaskController.RejectRequestPM(Parameters.GetInt("IdTask"), this.IdAppUser);
+							message = (!status) ? "Error Rejecting PM Request" : "";
+							return new ProcessActionResult() { Status = status, Message = message, Data = null };
+						};
+
+                    #endregion
+
+                    #region Case CancelPM
+
+                    case PageAction.CancelPM:
+                        {
+                            status = ProjectTaskController.CancelRequestPM(Parameters.GetInt("IdTask"), this.IdAppUser, Parameters.GetInt("IdTransition"));
+                            message = (!status) ? "Error Canceling PM Request" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        };
+
+                    #endregion
+                    #region Case ClosePM
+
+                    case PageAction.ClosePM:
+                        {
+                            status = ProjectTaskController.CloseRequestPM(Parameters.GetInt("IdTask"), this.IdAppUser, Parameters.GetInt("IdTransition"));
+                            message = (!status) ? "Error Closing PM Request" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        };
+
+                    #endregion
                     #region Case Reassign
 
                     case PageAction.Reassign:
                         {
                            
                             status = ProjectTaskController.ReAssignTask(Parameters.GetInt("IdTask"), Parameters.GetInt("Assignee"), this.IdAppUser);
+
+                            message = (!status) ? "Reassign Error" : "";
+                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                        };
+                    #endregion
+
+                    #region Case ReassignPM
+
+                    case PageAction.ReassignPM:
+                        {
+
+                            status = ProjectTaskController.ReAssignTaskPM(Parameters.GetInt("IdTask"), this.IdAppUser, Parameters.GetInt("Assignee"));
 
                             message = (!status) ? "Reassign Error" : "";
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
