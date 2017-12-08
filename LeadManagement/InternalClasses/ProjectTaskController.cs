@@ -42,7 +42,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region GetProjectTasks
-        public static List<ProjectTask> GetProjectTasks(int IdAppUser, string IdTaskType = null, string IdListing = null, int? Status = null)
+        public static List<ProjectTask> GetProjectTasks(int IdAppUser, string IdTaskType = null, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
         {
             List<ProjectTask> projectTasks = new List<ProjectTask>();
             List<SqlParameter> parameters = new List<SqlParameter>
@@ -50,8 +50,9 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdAppUser", IdAppUser),
                                                 new SqlParameter("@IdListing", IdListing),
                                                 new SqlParameter("@Status", Status),
-                                                new SqlParameter("@IdTaskType", IdTaskType)
-                                            };
+                                                new SqlParameter("@IdTaskType", IdTaskType),
+												new SqlParameter("@ExcludeClosedTasks", ExcludeClosedTasks)
+											};
             try
             {
                 string strSqlProcedureLog = "usp_Project_GetTasks " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());

@@ -293,14 +293,15 @@ namespace Gabriels.CRM.LeadManagement
 
 
 		#region PMP_GetProjectTasks
-		public static List<ProjectTask> GetPMPTasks(int IdAppUser, string IdListing = null, int? Status = null)
+		public static List<ProjectTask> GetPMPTasks(int IdAppUser, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
         {
             List<ProjectTask> projectTasks = new List<ProjectTask>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@IdAppUser", IdAppUser),
                                                 new SqlParameter("@IdListing", IdListing),
-                                                new SqlParameter("@Status", Status)
+                                                new SqlParameter("@Status", Status),
+												new SqlParameter("@ExcludeClosedTasks", ExcludeClosedTasks)
                                             };
             try
             {

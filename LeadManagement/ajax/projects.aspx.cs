@@ -21,9 +21,12 @@ namespace LeadManagement.Includes.ajax
 				case PageAction.ViewAll:
 				{
                     bool arewegettingmarketingPackagesTasks = (ActionParameters.Exists("IdTaskType") && ActionParameters.GetInt("IdTaskType") == 3);
-                        List<ProjectTask> projects = arewegettingmarketingPackagesTasks
-                                ? curLoginUser.GetPMPTasks(ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"))
-                                : curLoginUser.GetProjectTasks(ActionParameters.GetString("IdTaskType"), ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"));
+					bool excludeClosedTasks = ActionParameters.GetBoolorNull("excludeClosedTasks").GetValueOrDefault();
+
+					List<ProjectTask> projects = arewegettingmarketingPackagesTasks
+						? curLoginUser.GetPMPTasks(ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"), excludeClosedTasks)
+						: curLoginUser.GetProjectTasks(ActionParameters.GetString("IdTaskType"), ActionParameters.GetString("IdListing"),
+							ActionParameters.GetIntOrNull("Status"), excludeClosedTasks);
                             
 
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {projects}, Status = true});
