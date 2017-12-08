@@ -350,7 +350,6 @@
         ViewAllEvents,
         AddAssistantAvailability,
         GetAODCalendar,
-        UpdateLeadReferralInfo,
         GetLeadReferralInfo,
         GetAETaskType,
         AddAEProjectTask,        
@@ -368,7 +367,10 @@
         ConnectToMyMarketingMattersPrintPortal,
         TempStorePdfBrochure,
         CreatePMPackageRequest,
-        DeleteLeadRecordAssociation
+        DeleteLeadRecordAssociation,
+        GetLeadReferrals,
+        DeleteLeadReferral,
+        AddLeadReferralInfo
     }
 
     public enum ListingFilterType

@@ -560,6 +560,7 @@ namespace LeadManagement.Includes.ajax
 
                     }
                 case PageAction.DeleteLeads:
+                case PageAction.AddLeadReferralInfo:
                     {
                         actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -788,17 +789,31 @@ namespace LeadManagement.Includes.ajax
                     break;
                 #endregion
 
+                #region DeleteLeadReferral
+                case PageAction.DeleteLeadReferral:
+                     bool deleteSuccess = curLoginUser.DeleteLeadReferral(ActionParameters.GetInt("idreferral"));
+                    actionResult = new ProcessActionResult { Status = deleteSuccess };
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
+                    break;
+                #endregion
+               
                 #region GetLeadReferralInfo
                 case PageAction.GetLeadReferralInfo:
-                    LeadReferralInfo lrinfo = curLoginUser.GetLeadReferralInfo(ActionParameters.GetInt("idlead"));
+                    LeadReferralInfo lrinfo = curLoginUser.GetLeadReferralInfo(ActionParameters.GetInt("idreferral"));
                     actionResult = new ProcessActionResult { Status = true, Data = new { learReferralInfo = lrinfo } };
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
+                    break;
+                #endregion
+                #region GetLeadReferrals
+                case PageAction.GetLeadReferrals:
+                    List<LeadReferralInfo> referrals = curLoginUser.GetLeadReferrals(ActionParameters.GetInt("referraltype"));
+                    actionResult = new ProcessActionResult { Status = true, Data = new { learReferrals = referrals } };
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 #endregion
 
                 #region UpdateCustomerInfo
-                case PageAction.UpdateCustomerInfo:
-                case PageAction.UpdateLeadReferralInfo:
+                case PageAction.UpdateCustomerInfo:                
                     returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(Action, ActionParameters));
                     break;
                 #endregion
