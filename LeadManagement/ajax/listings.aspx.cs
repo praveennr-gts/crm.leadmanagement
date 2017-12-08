@@ -312,6 +312,7 @@ namespace LeadManagement.Includes.ajax
                 #region Detail
                 case PageAction.GetContactListingAgentInfo:
                     {
+                       
                         try
                         {
                             var selectedlistings = (List<Dictionary<string, object>>)LeadManagementHelper.Deserialize(ActionParameters.GetString("listings"), typeof(List<Dictionary<string, object>>));
@@ -333,7 +334,7 @@ namespace LeadManagement.Includes.ajax
                         }
                         catch (Exception ex)
                         {
-                            result = new ProcessActionResult { Status = false, Data = null, Message = "Error deserializing selected listings" };
+                            result = new ProcessActionResult { Status = false, Data = ActionParameters.GetString("listings"), Message = "Error deserializing selected listings" };
                         }
                         
                         returnValue = LeadManagementHelper.Serialize(result);
