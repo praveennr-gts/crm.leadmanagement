@@ -856,10 +856,10 @@ namespace Gabriels.CRM.LeadCore.Utilities
                         break;
                 }
                 //TODO: ask Brian if we should validate... 
-                if (Keyword.Length >= 6 && Keyword.All(char.IsDigit))
+                /*if (Keyword.Length >= 6 && Keyword.All(char.IsDigit))
                 {
                     SearchInterface = "IdMLS";
-                }
+                }*/
                 
                 erecSearchList.Add(i, new ERecSearch(SearchInterface, Keyword));
                 i++;
