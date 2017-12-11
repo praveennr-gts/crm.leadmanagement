@@ -440,7 +440,6 @@
     </Compile>
     <Compile Include="Utilities\AuthenticationManager.cs" />
     <Compile Include="Utilities\LeadManagementHelper.cs" />
-    <Compile Include="Utilities\LocalImageReader.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Uploads\" />
