@@ -1397,15 +1397,15 @@ namespace Gabriels.CRM.LeadManagement
         }
         public LeadReferralInfo GetLeadReferralInfo(int IdReferall)
         {
-            return LeadController.GetLeadReferralInfo(IdReferall);
+            return LeadController.GetLeadReferralInfo(IdReferall, IdAppUser);
         }
         public bool DeleteLeadReferral(int IdReferall)
         {
-            return LeadController.DeleteLeadReferral(IdReferall);
+            return LeadController.DeleteLeadReferral(IdReferall, IdAppUser);
         }        
         public List<LeadReferralInfo> GetLeadReferrals(int ReferralType)
         {
-            return LeadController.GetLeadReferrals(ReferralType);
+            return LeadController.GetLeadReferrals(ReferralType, IdAppUser);
         }
         public List<Showing> GetAllShowings()
         {

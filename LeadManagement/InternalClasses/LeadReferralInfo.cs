@@ -84,4 +84,21 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
     }
+    public class LeadReferralBroker {
+        #region Fields and Properties
+        public int IdAccount { get; set; }
+        public int IdAccountGroup { get; set; }        
+        public string AccountName { get; set; }
+        #endregion
+
+        #region Constructors
+        public LeadReferralBroker() { }
+        public LeadReferralBroker(DataRow Record)
+        {
+            IdAccount = (!Record.Table.Columns.Contains("IdAccount") || Record["IdAccount"] is DBNull) ? -1 : Convert.ToInt32(Record["IdAccount"]);
+            IdAccountGroup = (!Record.Table.Columns.Contains("IdAccountGroup") || Record["IdAccountGroup"] is DBNull) ? -1 : Convert.ToInt32(Record["IdAccountGroup"]);
+            AccountName = (!Record.Table.Columns.Contains("AccountName") || Record["AccountName"] is DBNull) ? "" : Convert.ToString(Record["AccountName"]);
+        }
+        #endregion
+    }
 }

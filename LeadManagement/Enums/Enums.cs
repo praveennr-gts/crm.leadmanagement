@@ -370,7 +370,8 @@
         DeleteLeadRecordAssociation,
         GetLeadReferrals,
         DeleteLeadReferral,
-        AddLeadReferralInfo
+        AddLeadReferralInfo,
+        GetLeadReferral_Sources_Brokers_Statuses
     }
 
     public enum ListingFilterType

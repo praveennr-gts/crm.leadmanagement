@@ -1312,12 +1312,89 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #region Lead ReferallInfo related calls
-       
 
-         public static bool DeleteLeadReferral(int IdReferral) {            
+        public static List<KeyValuePair<int, string>> GetLeadReferralSource() {
+            List<KeyValuePair<int, string>> sources = new List<KeyValuePair<int, string>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@Type", 1)
+                                        };
+            try
+            {
+                DataSet leadtype = DbHelperSQL.RunProcedure("usp_CRM_GetLeadReferral_Sources_Brokers_Statuses", parameters, "source");
+                if (leadtype.Tables.Count > 0)
+                {
+                    DataRowCollection rows = leadtype.Tables[0].Rows;
+                    //the id is unique identifier we should have one lead
+                    if (rows.Count > 0)
+                    {
+                        sources.AddRange(from DataRow record in rows select new KeyValuePair<int, string>(Convert.ToInt16(record["IdLeadType"]), Convert.ToString(record["Name"])));
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Getting GetLeadReferralSource error", ex));
+            }
+            return sources;
+        }
+        public static List<KeyValuePair<int, string>> GetLeadReferralStatus()
+        {
+            List<KeyValuePair<int, string>> status = new List<KeyValuePair<int, string>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@Type", 3)
+                                        };
+            try
+            {
+                DataSet leadtype = DbHelperSQL.RunProcedure("usp_CRM_GetLeadReferral_Sources_Brokers_Statuses", parameters, "status");
+                if (leadtype.Tables.Count > 0)
+                {
+                    DataRowCollection rows = leadtype.Tables[0].Rows;
+                    //the id is unique identifier we should have one lead
+                    if (rows.Count > 0)
+                    {
+                        status.AddRange(from DataRow record in rows select new KeyValuePair<int, string>(Convert.ToInt16(record["IdLeadStatus"]), Convert.ToString(record["Name"])));
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Getting GetLeadReferralStatus error", ex));
+            }
+            return status;
+        }
+        public static List<LeadReferralBroker> GetLeadReferralBrokers()
+        {
+            List<LeadReferralBroker> status = new List<LeadReferralBroker>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@Type", 2)
+                                        };
+            try
+            {
+                DataSet leadtype = DbHelperSQL.RunProcedure("usp_CRM_GetLeadReferral_Sources_Brokers_Statuses", parameters, "brokers");
+                if (leadtype.Tables.Count > 0)
+                {
+                    DataRowCollection rows = leadtype.Tables[0].Rows;
+                    //the id is unique identifier we should have one lead
+                    if (rows.Count > 0)
+                    {
+                        status.AddRange(from DataRow record in rows select new LeadReferralBroker(record));
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Getting GetLeadReferralStatus error", ex));
+            }
+            return status;
+        }
+        public static bool DeleteLeadReferral(int IdReferral, int IdAppUser) {            
             List<SqlParameter> parameters = new List<SqlParameter>
                                         {
-                                            new SqlParameter("@IdReferral", IdReferral)
+                                            new SqlParameter("@IdReferral", IdReferral),
+                                            new SqlParameter("@IdAppUser", IdAppUser)
                                         };
             try
             {
@@ -1331,12 +1408,13 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-        public static List<LeadReferralInfo> GetLeadReferrals(int ReferralType)
+        public static List<LeadReferralInfo> GetLeadReferrals(int ReferralType, int IdAppUser)
         {
             List<LeadReferralInfo> referrals = new List<LeadReferralInfo>();
             SqlParameter[] parameters = new SqlParameter[]
                                         {
-                                            new SqlParameter("@ReferralType", ReferralType)
+                                            new SqlParameter("@ReferralType", ReferralType),
+                                            new SqlParameter("@IdAppUser", IdAppUser)
                                         };
             try
             {
@@ -1357,11 +1435,12 @@ namespace Gabriels.CRM.LeadManagement
             }
             return referrals;
         }
-        public static LeadReferralInfo GetLeadReferralInfo(int IdReferral)
+        public static LeadReferralInfo GetLeadReferralInfo(int IdReferral, int IdAppUser)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                         {
-                                            new SqlParameter("@IdReferral", IdReferral)
+                                            new SqlParameter("@IdReferral", IdReferral),
+                                            new SqlParameter("@IdAppUser", IdAppUser)
                                         };
             try
             {
@@ -1418,6 +1497,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             SqlParameter[] parameters = new SqlParameter[]
                                         {
+                                            new SqlParameter("@IdAppUser", IdAppUser),
                                             new SqlParameter("@IdLead", IdLead),
                                             new SqlParameter("@Date", Date),
                                             new SqlParameter("@ReferralSource", ReferralSource),

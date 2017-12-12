@@ -789,6 +789,18 @@ namespace LeadManagement.Includes.ajax
                     break;
                 #endregion
 
+                #region GetLeadReferral_Sources_Brokers_Statuses
+                case PageAction.GetLeadReferral_Sources_Brokers_Statuses:
+                    {
+                        List<LeadReferralBroker> leadReferralBrokers = LeadController.GetLeadReferralBrokers();
+                        List<KeyValuePair<int, string>> leadReferralStatus = LeadController.GetLeadReferralStatus();
+                        List<KeyValuePair<int, string>> leadReferralSource = LeadController.GetLeadReferralSource();
+                        actionResult = new ProcessActionResult { Status = true, Data = new { leadReferralBrokers , leadReferralStatus, leadReferralSource } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                   
+                #endregion
                 #region DeleteLeadReferral
                 case PageAction.DeleteLeadReferral:
                      bool deleteSuccess = curLoginUser.DeleteLeadReferral(ActionParameters.GetInt("idreferral"));
