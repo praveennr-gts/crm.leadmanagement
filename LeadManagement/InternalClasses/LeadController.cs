@@ -1312,7 +1312,32 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #region Lead ReferallInfo related calls
-
+        public static List<KeyValuePair<int, string>> GetLeadReferralCategory()
+        {
+            List<KeyValuePair<int, string>> categories = new List<KeyValuePair<int, string>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@Type", 4)
+                                        };
+            try
+            {
+                DataSet leadtype = DbHelperSQL.RunProcedure("usp_CRM_GetLeadReferral_Sources_Brokers_Statuses", parameters, "category");
+                if (leadtype.Tables.Count > 0)
+                {
+                    DataRowCollection rows = leadtype.Tables[0].Rows;
+                    //the id is unique identifier we should have one lead
+                    if (rows.Count > 0)
+                    {
+                        categories.AddRange(from DataRow record in rows select new KeyValuePair<int, string>(Convert.ToInt16(record["IdCategory"]), Convert.ToString(record["Name"])));
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Getting GetLeadReferralCategory error", ex));
+            }
+            return categories;
+        }
         public static List<KeyValuePair<int, string>> GetLeadReferralSource() {
             List<KeyValuePair<int, string>> sources = new List<KeyValuePair<int, string>>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -1408,13 +1433,28 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-        public static List<LeadReferralInfo> GetLeadReferrals(int ReferralType, int IdAppUser)
+
+
+        public static List<LeadReferralInfo> GetLeadReferrals(int ReferralType, int IdAppUser, 
+            DateTime? start = null, 
+            DateTime? end = null, 
+            string service = null, 
+            int RecordsFrom = 0, 
+            int? RecordsTo = null,
+            string SearchTerm = null, 
+            string OrderBy = "ClientName", 
+            bool OrderAscending = true)
         {
             List<LeadReferralInfo> referrals = new List<LeadReferralInfo>();
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@ReferralType", ReferralType),
-                                            new SqlParameter("@IdAppUser", IdAppUser)
+                                            new SqlParameter("@IdAppUser", IdAppUser),
+                                            new SqlParameter("@RecordsFrom", RecordsFrom + 1),
+                                            new SqlParameter("@RecordsTo", RecordsTo.HasValue ? (object) RecordsTo.Value : null),
+                                            new SqlParameter("@SearchTerm", string.IsNullOrEmpty(SearchTerm) ? null : SearchTerm),
+                                            new SqlParameter("@OrderBy", string.IsNullOrEmpty(OrderBy) ? null : OrderBy),
+                                            new SqlParameter("@OrderAscending", OrderAscending)
                                         };
             try
             {

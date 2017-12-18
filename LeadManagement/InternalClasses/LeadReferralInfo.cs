@@ -30,6 +30,7 @@ namespace Gabriels.CRM.LeadManagement
         public string ClosingDate { get; set; }
         public double SalePrice { get; set; }
         public decimal ActionCommission { get; set; }
+        public double ReferralReceived { get; set; }
         public double ReferralPaidOut { get; set; }
 	    public string Property { get; set; }
         public decimal PaidToCartus { get; set; }
@@ -68,6 +69,7 @@ namespace Gabriels.CRM.LeadManagement
             ClosingDate = (!Record.Table.Columns.Contains("ClosingDate") || Record["ClosingDate"] is DBNull) ? "" : Convert.ToDateTime(Record["ClosingDate"]).ToShortDateString();
             SalePrice = (!Record.Table.Columns.Contains("SalePrice") || Record["SalePrice"] is DBNull) ? 0 : Convert.ToDouble(Record["SalePrice"]);
             ActionCommission = (!Record.Table.Columns.Contains("ActionCommission") || Record["ActionCommission"] is DBNull) ? 0 : Convert.ToDecimal(Record["ActionCommission"]);
+            ReferralReceived = (!Record.Table.Columns.Contains("ReferralReceived") || Record["ReferralReceived"] is DBNull) ? 0 : Convert.ToDouble(Record["ReferralReceived"]);
             ReferralPaidOut = (!Record.Table.Columns.Contains("ReferralPaidOut") || Record["ReferralPaidOut"] is DBNull) ? 0 : Convert.ToDouble(Record["ReferralPaidOut"]);
             Property = (!Record.Table.Columns.Contains("Property") || Record["Property"] is DBNull) ? "" : Convert.ToString(Record["Property"]);
             PaidToCartus = (!Record.Table.Columns.Contains("PaidToCartus") || Record["PaidToCartus"] is DBNull) ? 0 : Convert.ToDecimal(Record["PaidToCartus"]);

@@ -1403,9 +1403,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.DeleteLeadReferral(IdReferall, IdAppUser);
         }        
-        public List<LeadReferralInfo> GetLeadReferrals(int ReferralType)
+        public List<LeadReferralInfo> GetLeadReferrals(int ReferralType, DateTime? start = null, DateTime? end = null, string service = null,  int RecordsFrom = 0, int? RecordsTo = null, string SearchTerm = null, string OrderBy = "ClientName", bool OrderAscending = true)
         {
-            return LeadController.GetLeadReferrals(ReferralType, IdAppUser);
+            return LeadController.GetLeadReferrals(ReferralType, IdAppUser, start, end, service, RecordsFrom, RecordsTo, SearchTerm, OrderBy, OrderAscending);
         }
         public List<Showing> GetAllShowings()
         {

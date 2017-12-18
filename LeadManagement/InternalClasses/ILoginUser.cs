@@ -181,7 +181,15 @@ namespace Gabriels.CRM.LeadManagement
 
         LeadReferralInfo GetLeadReferralInfo(int IdReferral);
         bool DeleteLeadReferral(int IdReferral);
-        List<LeadReferralInfo> GetLeadReferrals(int ReferralType);
+        List<LeadReferralInfo> GetLeadReferrals(int ReferralType, 
+            DateTime? start = null,
+            DateTime? end = null,
+            string service = null,
+            int RecordsFrom = 0,
+            int? RecordsTo = null,
+            string SearchTerm = null,
+            string OrderBy = "ClientName",
+            bool OrderAscending = true);
 
         ReportConfig GetReportConfigById(int IdReport);
         int ConvertPortfolioUserToLead(int IdUser);

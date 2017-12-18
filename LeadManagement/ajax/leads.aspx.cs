@@ -795,7 +795,8 @@ namespace LeadManagement.Includes.ajax
                         List<LeadReferralBroker> leadReferralBrokers = LeadController.GetLeadReferralBrokers();
                         List<KeyValuePair<int, string>> leadReferralStatus = LeadController.GetLeadReferralStatus();
                         List<KeyValuePair<int, string>> leadReferralSource = LeadController.GetLeadReferralSource();
-                        actionResult = new ProcessActionResult { Status = true, Data = new { leadReferralBrokers , leadReferralStatus, leadReferralSource } };
+                        List<KeyValuePair<int, string>> leadReferralCategory = LeadController.GetLeadReferralCategory();
+                        actionResult = new ProcessActionResult { Status = true, Data = new { leadReferralBrokers , leadReferralStatus, leadReferralSource, leadReferralCategory } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
@@ -818,8 +819,18 @@ namespace LeadManagement.Includes.ajax
                 #endregion
                 #region GetLeadReferrals
                 case PageAction.GetLeadReferrals:
-                    List<LeadReferralInfo> referrals = curLoginUser.GetLeadReferrals(ActionParameters.GetInt("referraltype"));
-                    actionResult = new ProcessActionResult { Status = true, Data = new { learReferrals = referrals } };
+                    
+                    List<LeadReferralInfo> referrals = curLoginUser.GetLeadReferrals(
+                                                ActionParameters.GetInt("referraltype")
+                                           , ActionParameters.GetDateTimeOrNull("start")
+                                           , ActionParameters.GetDateTimeOrNull("end")
+                                           , ActionParameters.GetString("service")
+                                           , RecordsFrom: ActionParameters.GetInt("from")
+                                           , RecordsTo: ActionParameters.GetIntOrNull("to")
+                                           , OrderBy: ActionParameters.GetString("orderBy")
+                                           , OrderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
+                                           , SearchTerm: ActionParameters.GetString("searchTerm"));
+                    actionResult = new ProcessActionResult { Status = true, Data = new { leadReferrals = referrals } };
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 #endregion
