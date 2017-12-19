@@ -1442,7 +1442,7 @@ namespace Gabriels.CRM.LeadManagement
             int RecordsFrom = 0, 
             int? RecordsTo = null,
             string SearchTerm = null, 
-            string OrderBy = "ClientName", 
+            string OrderBy = "Date", 
             bool OrderAscending = true)
         {
             List<LeadReferralInfo> referrals = new List<LeadReferralInfo>();
