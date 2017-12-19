@@ -369,7 +369,8 @@
         TempStorePdfBrochure,
         CreatePMPackageRequest,
 		GetContactListingAgentInfo,
-		DeleteLeadRecordAssociation
+		DeleteLeadRecordAssociation,
+        GetListingsByIds
     }
 
     public enum ListingFilterType
