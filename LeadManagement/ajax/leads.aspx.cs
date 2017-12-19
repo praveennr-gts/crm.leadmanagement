@@ -792,11 +792,14 @@ namespace LeadManagement.Includes.ajax
                 #region GetLeadReferral_Sources_Brokers_Statuses
                 case PageAction.GetLeadReferral_Sources_Brokers_Statuses:
                     {
+                        //TODO: must figure out what data is returned by 
+                        //CLM-4253
+                        //The Spreadsheet -Backend - API calls
                         List<LeadReferralBroker> leadReferralBrokers = LeadController.GetLeadReferralBrokers();
-                        List<KeyValuePair<int, string>> leadReferralStatus = LeadController.GetLeadReferralStatus();
-                        List<KeyValuePair<int, string>> leadReferralSource = LeadController.GetLeadReferralSource();
+                        List<KeyValuePair<int, string>> leadReferralStatus = LeadController.GetLeadReferralStatus();                        
                         List<KeyValuePair<int, string>> leadReferralCategory = LeadController.GetLeadReferralCategory();
-                        actionResult = new ProcessActionResult { Status = true, Data = new { leadReferralBrokers , leadReferralStatus, leadReferralSource, leadReferralCategory } };
+                        List<KeyValuePair<int, string>> leadReferralSources = LeadController.GetLeadReferralCategory();
+                        actionResult = new ProcessActionResult { Status = true, Data = new { leadReferralBrokers , leadReferralStatus, leadReferralCategory, leadReferralSources } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
@@ -819,8 +822,8 @@ namespace LeadManagement.Includes.ajax
                 #endregion
                 #region GetLeadReferrals
                 case PageAction.GetLeadReferrals:
-                    
-                    List<LeadReferralInfo> referrals = curLoginUser.GetLeadReferrals(
+
+                    FilteredTableSearchResult leadReferralResult =  curLoginUser.GetLeadReferrals(
                                                 ActionParameters.GetInt("referraltype")
                                            , ActionParameters.GetDateTimeOrNull("start")
                                            , ActionParameters.GetDateTimeOrNull("end")
@@ -830,7 +833,19 @@ namespace LeadManagement.Includes.ajax
                                            , OrderBy: ActionParameters.GetString("orderBy")
                                            , OrderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
                                            , SearchTerm: ActionParameters.GetString("searchTerm"));
-                    actionResult = new ProcessActionResult { Status = true, Data = new { leadReferrals = referrals } };
+
+                    actionResult = new ProcessActionResult
+                    {
+                        Message = "",
+                        Status = true,
+                        Data = new
+                        {
+                            leadReferrals = (List<LeadReferralInfo>)leadReferralResult.Data,
+                            totalResults = leadReferralResult.TotalResults,
+                            draw = ActionParameters.GetInt("draw")
+                        }
+                    };
+
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 #endregion

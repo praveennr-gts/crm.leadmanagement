@@ -28,10 +28,10 @@ namespace Gabriels.CRM.LeadManagement
         public string Status { get; set; }
         public decimal ContractPrice { get; set; }
         public string ClosingDate { get; set; }
-        public double SalePrice { get; set; }
+        public decimal SalePrice { get; set; }
         public decimal ActionCommission { get; set; }
-        public double ReferralReceived { get; set; }
-        public double ReferralPaidOut { get; set; }
+        public decimal ReferralReceived { get; set; }
+        public decimal ReferralPaidOut { get; set; }
 	    public string Property { get; set; }
         public decimal PaidToCartus { get; set; }
         public decimal PaidToAgent { get; set; }
@@ -50,12 +50,13 @@ namespace Gabriels.CRM.LeadManagement
             IdReferral = (!Record.Table.Columns.Contains("IdReferral") || Record["IdReferral"] is DBNull) ? -1 : Convert.ToInt32(Record["IdReferral"]);
             Date = (!Record.Table.Columns.Contains("Date") || Record["Date"] is DBNull) ? "" : Convert.ToDateTime(Record["Date"]).ToShortDateString();
             ReferralSource = (!Record.Table.Columns.Contains("ReferralSource") || Record["ReferralSource"] is DBNull) ? "" : Convert.ToString(Record["ReferralSource"]);
-            ReferringAgent = ReferralSource = (!Record.Table.Columns.Contains("ReferringAgent") || Record["ReferringAgent"] is DBNull) ? "" : Convert.ToString(Record["ReferringAgent"]);
+            ReferringAgent =  (!Record.Table.Columns.Contains("ReferringAgent") || Record["ReferringAgent"] is DBNull) ? "" : Convert.ToString(Record["ReferringAgent"]);
             ReceivingBroker = (!Record.Table.Columns.Contains("ReceivingBroker") || Record["ReceivingBroker"] is DBNull) ? "" : Convert.ToString(Record["ReceivingBroker"]);
             BrokerContact = (!Record.Table.Columns.Contains("BrokerContact") || Record["BrokerContact"] is DBNull) ? "" : Convert.ToString(Record["BrokerContact"]);
             PhoneNo = (!Record.Table.Columns.Contains("PhoneNo") || Record["PhoneNo"] is DBNull) ? "" : Convert.ToString(Record["PhoneNo"]);
             ClientPhoneNo = (!Record.Table.Columns.Contains("ClientPhoneNo") || Record["ClientPhoneNo"] is DBNull) ? "" : Convert.ToString(Record["ClientPhoneNo"]);
-            
+            ClientName  = (!Record.Table.Columns.Contains("ClientName") || Record["ClientName"] is DBNull) ? "" : Convert.ToString(Record["ClientName"]);
+
             Service = (!Record.Table.Columns.Contains("Service")) ? "" : Convert.ToString(Record["Service"]);
             Address = (!Record.Table.Columns.Contains("Address") || Record["Address"] is DBNull) ? "" : Convert.ToString(Record["Address"]);
             Category = (!Record.Table.Columns.Contains("Category") || Record["Category"] is DBNull) ? "" : Convert.ToString(Record["Category"]);
@@ -67,10 +68,10 @@ namespace Gabriels.CRM.LeadManagement
             ContractPrice = (!Record.Table.Columns.Contains("ContractPrice") || Record["ContractPrice"] is DBNull) ? 0 : Convert.ToDecimal(Record["ContractPrice"]);
 
             ClosingDate = (!Record.Table.Columns.Contains("ClosingDate") || Record["ClosingDate"] is DBNull) ? "" : Convert.ToDateTime(Record["ClosingDate"]).ToShortDateString();
-            SalePrice = (!Record.Table.Columns.Contains("SalePrice") || Record["SalePrice"] is DBNull) ? 0 : Convert.ToDouble(Record["SalePrice"]);
+            SalePrice = (!Record.Table.Columns.Contains("SalePrice") || Record["SalePrice"] is DBNull) ? 0 : Convert.ToDecimal(Record["SalePrice"]);
             ActionCommission = (!Record.Table.Columns.Contains("ActionCommission") || Record["ActionCommission"] is DBNull) ? 0 : Convert.ToDecimal(Record["ActionCommission"]);
-            ReferralReceived = (!Record.Table.Columns.Contains("ReferralReceived") || Record["ReferralReceived"] is DBNull) ? 0 : Convert.ToDouble(Record["ReferralReceived"]);
-            ReferralPaidOut = (!Record.Table.Columns.Contains("ReferralPaidOut") || Record["ReferralPaidOut"] is DBNull) ? 0 : Convert.ToDouble(Record["ReferralPaidOut"]);
+            ReferralReceived = (!Record.Table.Columns.Contains("ReferralReceived") || Record["ReferralReceived"] is DBNull) ? 0 : Convert.ToDecimal(Record["ReferralReceived"]);
+            ReferralPaidOut = (!Record.Table.Columns.Contains("ReferralPaidOut") || Record["ReferralPaidOut"] is DBNull) ? 0 : Convert.ToDecimal(Record["ReferralPaidOut"]);
             Property = (!Record.Table.Columns.Contains("Property") || Record["Property"] is DBNull) ? "" : Convert.ToString(Record["Property"]);
             PaidToCartus = (!Record.Table.Columns.Contains("PaidToCartus") || Record["PaidToCartus"] is DBNull) ? 0 : Convert.ToDecimal(Record["PaidToCartus"]);
             PaidToAgent = (!Record.Table.Columns.Contains("PaidToAgent") || Record["PaidToAgent"] is DBNull) ? 0 : Convert.ToDecimal(Record["PaidToAgent"]);

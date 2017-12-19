@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement.InternalClasses;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -1317,7 +1318,7 @@ namespace Gabriels.CRM.LeadManagement
             List<KeyValuePair<int, string>> categories = new List<KeyValuePair<int, string>>();
             SqlParameter[] parameters = new SqlParameter[]
                                         {
-                                            new SqlParameter("@Type", 4)
+                                            new SqlParameter("@Type", 1)
                                         };
             try
             {
@@ -1337,31 +1338,6 @@ namespace Gabriels.CRM.LeadManagement
                 ExceptionLogger.LogException(new CRMException("Getting GetLeadReferralCategory error", ex));
             }
             return categories;
-        }
-        public static List<KeyValuePair<int, string>> GetLeadReferralSource() {
-            List<KeyValuePair<int, string>> sources = new List<KeyValuePair<int, string>>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                        {
-                                            new SqlParameter("@Type", 1)
-                                        };
-            try
-            {
-                DataSet leadtype = DbHelperSQL.RunProcedure("usp_CRM_GetLeadReferral_Sources_Brokers_Statuses", parameters, "source");
-                if (leadtype.Tables.Count > 0)
-                {
-                    DataRowCollection rows = leadtype.Tables[0].Rows;
-                    //the id is unique identifier we should have one lead
-                    if (rows.Count > 0)
-                    {
-                        sources.AddRange(from DataRow record in rows select new KeyValuePair<int, string>(Convert.ToInt16(record["IdLeadType"]), Convert.ToString(record["Name"])));
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException("Getting GetLeadReferralSource error", ex));
-            }
-            return sources;
         }
         public static List<KeyValuePair<int, string>> GetLeadReferralStatus()
         {
@@ -1435,7 +1411,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
 
-        public static List<LeadReferralInfo> GetLeadReferrals(int ReferralType, int IdAppUser, 
+        public static FilteredTableSearchResult GetLeadReferrals(int ReferralType, int IdAppUser, 
             DateTime? start = null, 
             DateTime? end = null, 
             string service = null, 
@@ -1445,7 +1421,8 @@ namespace Gabriels.CRM.LeadManagement
             string OrderBy = "Date", 
             bool OrderAscending = true)
         {
-            List<LeadReferralInfo> referrals = new List<LeadReferralInfo>();
+            List<LeadReferralInfo> referrals = new List<LeadReferralInfo>();            
+            var totalResults = 0;
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@ReferralType", ReferralType),
@@ -1465,7 +1442,8 @@ namespace Gabriels.CRM.LeadManagement
                     //the id is unique identifier we should have one lead
                     if (rows.Count > 0)
                     {
-                       referrals.AddRange(from DataRow record in rows select new LeadReferralInfo(record)); 
+                       referrals.AddRange(from DataRow record in rows select new LeadReferralInfo(record));
+                       totalResults = (int)rows[0]["TotalResults"];
                     }
                 }
             }
@@ -1473,7 +1451,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("Getting Lead Referrals  for  {0} type", ReferralType), ex));
             }
-            return referrals;
+            return new FilteredTableSearchResult { Data = referrals, TotalResults = totalResults };
         }
         public static LeadReferralInfo GetLeadReferralInfo(int IdReferral, int IdAppUser)
         {
@@ -1507,7 +1485,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 int IdLead,
                                                 string Date,
                                                 string ReferralSource ,
-                                                string ReferralAgent, 
+                                                string ReferringAgent, 
                                                 string ReceivingBroker,
                                                 string BrokerContact ,
                                                 string PhoneNo,
@@ -1541,7 +1519,7 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@IdLead", IdLead),
                                             new SqlParameter("@Date", Date),
                                             new SqlParameter("@ReferralSource", ReferralSource),
-                                            new SqlParameter("@ReferralAgent", ReferralAgent),
+                                            new SqlParameter("@ReferringAgent", ReferringAgent),
                                             new SqlParameter("@ReceivingBroker", ReceivingBroker ),
                                             new SqlParameter("@BrokerContact", BrokerContact),
                                             new SqlParameter("@PhoneNo", PhoneNo),
