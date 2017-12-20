@@ -1313,12 +1313,38 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #region Lead ReferallInfo related calls
-        public static List<KeyValuePair<int, string>> GetLeadReferralCategory()
+        public static List<KeyValuePair<int, string>> GetLeadReferralSources()
         {
             List<KeyValuePair<int, string>> categories = new List<KeyValuePair<int, string>>();
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@Type", 1)
+                                        };
+            try
+            {
+                DataSet leadtype = DbHelperSQL.RunProcedure("usp_CRM_GetLeadReferral_Sources_Brokers_Statuses", parameters, "category");
+                if (leadtype.Tables.Count > 0)
+                {
+                    DataRowCollection rows = leadtype.Tables[0].Rows;
+                    //the id is unique identifier we should have one lead
+                    if (rows.Count > 0)
+                    {
+                        categories.AddRange(from DataRow record in rows select new KeyValuePair<int, string>(Convert.ToInt16(record["IdSource"]), Convert.ToString(record["Name"])));
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Getting GetLeadReferralCategory error", ex));
+            }
+            return categories;
+        }
+        public static List<KeyValuePair<int, string>> GetLeadReferralCategory()
+        {
+            List<KeyValuePair<int, string>> categories = new List<KeyValuePair<int, string>>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                        {
+                                            new SqlParameter("@Type", 4)
                                         };
             try
             {
@@ -1365,9 +1391,9 @@ namespace Gabriels.CRM.LeadManagement
             }
             return status;
         }
-        public static List<LeadReferralBroker> GetLeadReferralBrokers()
+        public static List<KeyValuePair<string, string>> GetLeadReferralBrokers()
         {
-            List<LeadReferralBroker> status = new List<LeadReferralBroker>();
+            List<KeyValuePair<string, string>> status = new List<KeyValuePair<string, string>>();
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@Type", 2)
@@ -1381,13 +1407,13 @@ namespace Gabriels.CRM.LeadManagement
                     //the id is unique identifier we should have one lead
                     if (rows.Count > 0)
                     {
-                        status.AddRange(from DataRow record in rows select new LeadReferralBroker(record));
+                        status.AddRange(from DataRow record in rows select new KeyValuePair<string, string>(Convert.ToString(record["Idagent"]), Convert.ToString(record["Name"])));
                     }
                 }
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Getting GetLeadReferralStatus error", ex));
+                ExceptionLogger.LogException(new CRMException("Getting GetLeadReferralBroker error", ex));
             }
             return status;
         }
