@@ -5,7 +5,7 @@ using System.Globalization;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadCore.Exceptions;
-
+using System.Web;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -763,42 +763,25 @@ namespace Gabriels.CRM.LeadManagement
         {
             get
             {
-                List<KeyValuePair<int, string>> _photos = new List<KeyValuePair<int, string>>();
-                if (_EneListing.ContainsKey("Photos"))
-                {
-                    string[] tempPhotos = Convert.ToString(_EneListing["Photos"]).Split('^');
-                    _photos.AddRange(tempPhotos.Select((T, J) => new KeyValuePair<int, string>(J + 1, T)));
-                }
-
-                if (_NumberOfPhotos == int.MaxValue) //overriding the photos only when passign unlimitted photos 
-                {
-                    List<TypeMultimedia> photos = this._Multimedia.Where(M => M.Type == 1).ToList();
-                                if(photos.Count>0)
-                                {
-                                    _photos =  new List<KeyValuePair<int, string>>();
-                                    for (int i = 1; i < photos.Count + 1; i++)
-                                    {
-                                        int ind = photos[i-1].OrderNo ?? i;
-                                        _photos.Add(
-                                            new KeyValuePair<int, string>(ind, photos[i-1].Path));
-                                    }
-                                }
-                    if (_EneListing.ContainsKey("FloorPlans") )//add only for brochure generated image...
-                    {
-                        string[]  tempFloorPlans = Convert.ToString(_EneListing["FloorPlans"]).Split('^');
-                        _photos.AddRange(tempFloorPlans.Select((T, J) => new KeyValuePair<int, string>(J + 1, T)));
-                    }
-                }
-                if (_photos.Count >= _NumberOfPhotos)
-                {
-                    _photos = _photos.Take(_NumberOfPhotos).ToList();
-                }
-                
-               
-                return _photos;
+            
+                string photos = _EneListing.ContainsKey("Photos") ? Convert.ToString(_EneListing["Photos"]) : null;
+                string floorplans = _EneListing.ContainsKey("FloorPlans") ? Convert.ToString(_EneListing["FloorPlans"]) : null;
+                return GetPhotos(photos, floorplans);
 
             }
             set { } 
+        }
+        public List<KeyValuePair<int, string>> PhotosUrlEncoded
+        {
+            get
+            {
+
+                string photos = _EneListing.ContainsKey("Photos") ? Convert.ToString(_EneListing["Photos"]) : null;
+                string floorplans = _EneListing.ContainsKey("FloorPlans") ? Convert.ToString(_EneListing["FloorPlans"]) : null;
+                return GetPhotos(photos, floorplans, true);
+
+            }
+            set { }
         }
 
         public string Channel {
@@ -999,6 +982,40 @@ namespace Gabriels.CRM.LeadManagement
             culture.NumberFormat.CurrencyPositivePattern = 2;
             return string.Format(culture, "{0:C0}", Amount);
 
+        }
+        private List<KeyValuePair<int, string>> GetPhotos(string Photos, string FloorPlans, bool UrlEncode = false) {
+            
+            List<KeyValuePair<int, string>> _photos = new List<KeyValuePair<int, string>>();
+            if (!String.IsNullOrEmpty(Photos))
+            {
+                string[] tempPhotos = Photos.Split('^');
+                _photos.AddRange(tempPhotos.Select((T, J) => new KeyValuePair<int, string>(J + 1, UrlEncode ? HttpUtility.UrlEncode(T):T)));
+            }
+
+            if (_NumberOfPhotos == int.MaxValue) //overriding the photos only when passign unlimitted photos 
+            {
+                List<TypeMultimedia> photos = this._Multimedia.Where(M => M.Type == 1).ToList();
+                if (photos.Count > 0)
+                {
+                    _photos = new List<KeyValuePair<int, string>>();
+                    for (int i = 1; i < photos.Count + 1; i++)
+                    {
+                        int ind = photos[i - 1].OrderNo ?? i;
+                        _photos.Add(
+                            new KeyValuePair<int, string>(ind, UrlEncode ? HttpUtility.UrlEncode(photos[i - 1].Path) : photos[i - 1].Path));
+                    }
+                }
+                if (!String.IsNullOrEmpty(FloorPlans))//add only for brochure generated image...
+                {
+                    string[] tempFloorPlans = FloorPlans.Split('^');
+                    _photos.AddRange(tempFloorPlans.Select((T, J) => new KeyValuePair<int, string>(J + 1, UrlEncode ? HttpUtility.UrlEncode(T) : T)));
+                }
+            }
+            if (_photos.Count >= _NumberOfPhotos)
+            {
+                _photos = _photos.Take(_NumberOfPhotos).ToList();
+            }
+            return _photos;
         }
         #endregion
     }
