@@ -1322,7 +1322,7 @@ namespace Gabriels.CRM.LeadManagement
                                         };
             try
             {
-                DataSet leadtype = DbHelperSQL.RunProcedure("usp_CRM_GetLeadReferral_Sources_Brokers_Statuses", parameters, "category");
+                DataSet leadtype = DbHelperSQL.RunProcedure("usp_CRM_GetLeadReferral_Sources_Agents_Statuses_Categories", parameters, "category");
                 if (leadtype.Tables.Count > 0)
                 {
                     DataRowCollection rows = leadtype.Tables[0].Rows;
@@ -1348,7 +1348,7 @@ namespace Gabriels.CRM.LeadManagement
                                         };
             try
             {
-                DataSet leadtype = DbHelperSQL.RunProcedure("usp_CRM_GetLeadReferral_Sources_Brokers_Statuses", parameters, "category");
+                DataSet leadtype = DbHelperSQL.RunProcedure("usp_CRM_GetLeadReferral_Sources_Agents_Statuses_Categories", parameters, "category");
                 if (leadtype.Tables.Count > 0)
                 {
                     DataRowCollection rows = leadtype.Tables[0].Rows;
@@ -1374,7 +1374,7 @@ namespace Gabriels.CRM.LeadManagement
                                         };
             try
             {
-                DataSet leadtype = DbHelperSQL.RunProcedure("usp_CRM_GetLeadReferral_Sources_Brokers_Statuses", parameters, "status");
+                DataSet leadtype = DbHelperSQL.RunProcedure("usp_CRM_GetLeadReferral_Sources_Agents_Statuses_Categories", parameters, "status");
                 if (leadtype.Tables.Count > 0)
                 {
                     DataRowCollection rows = leadtype.Tables[0].Rows;
@@ -1391,7 +1391,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return status;
         }
-        public static List<KeyValuePair<string, string>> GetLeadReferralBrokers()
+        public static List<KeyValuePair<string, string>> GetLeadReferralAgents()
         {
             List<KeyValuePair<string, string>> status = new List<KeyValuePair<string, string>>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -1400,7 +1400,7 @@ namespace Gabriels.CRM.LeadManagement
                                         };
             try
             {
-                DataSet leadtype = DbHelperSQL.RunProcedure("usp_CRM_GetLeadReferral_Sources_Brokers_Statuses", parameters, "brokers");
+                DataSet leadtype = DbHelperSQL.RunProcedure("usp_CRM_GetLeadReferral_Sources_Agents_Statuses_Categories", parameters, "brokers");
                 if (leadtype.Tables.Count > 0)
                 {
                     DataRowCollection rows = leadtype.Tables[0].Rows;
@@ -1413,7 +1413,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Getting GetLeadReferralBroker error", ex));
+                ExceptionLogger.LogException(new CRMException("Getting usp_CRM_GetLeadReferral_Sources_Agents_Statuses_Categories error", ex));
             }
             return status;
         }

@@ -795,11 +795,11 @@ namespace LeadManagement.Includes.ajax
                         //TODO: must figure out what data is returned by 
                         //CLM-4253
                         //The Spreadsheet -Backend - API calls
-                        List<KeyValuePair<string, string>> leadReferralBrokers = LeadController.GetLeadReferralBrokers();
+                        List<KeyValuePair<string, string>> leadReferralAgents = LeadController.GetLeadReferralAgents();
                         List<KeyValuePair<int, string>> leadReferralStatuses = LeadController.GetLeadReferralStatus();                        
                         List<KeyValuePair<int, string>> leadReferralCategories = LeadController.GetLeadReferralCategory();
                         List<KeyValuePair<int, string>> leadReferralSources = LeadController.GetLeadReferralSources();
-                        actionResult = new ProcessActionResult { Status = true, Data = new { leadReferralBrokers , leadReferralStatuses, leadReferralCategories, leadReferralSources } };
+                        actionResult = new ProcessActionResult { Status = true, Data = new { leadReferralAgents, leadReferralStatuses, leadReferralCategories, leadReferralSources } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
