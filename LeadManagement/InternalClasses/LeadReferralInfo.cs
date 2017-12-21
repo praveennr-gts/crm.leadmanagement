@@ -42,6 +42,7 @@ namespace Gabriels.CRM.LeadManagement
         public string Comments { get; set; }        
 	    public string IdAgent { get; set; }
         public string AgentName { get; set; }
+        public string Registered { get; set; }
 
         #endregion
         #region Constructors
@@ -83,6 +84,7 @@ namespace Gabriels.CRM.LeadManagement
             Comments = (!Record.Table.Columns.Contains("Comments") || Record["Comments"] is DBNull) ? "" : Convert.ToString(Record["Comments"]);
             IdAgent = (!Record.Table.Columns.Contains("IdAgent") || Record["IdAgent"] is DBNull) ? "" : Convert.ToString(Record["IdAgent"]);
             AgentName = (!Record.Table.Columns.Contains("AgentName") || Record["AgentName"] is DBNull) ? "" : Convert.ToString(Record["AgentName"]);
+            Registered = (!Record.Table.Columns.Contains("Registered") || Record["Registered"] is DBNull) ? null : Convert.ToString(Record["Registered"]);
         }
         #endregion
 

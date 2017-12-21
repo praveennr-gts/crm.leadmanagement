@@ -1538,10 +1538,11 @@ namespace Gabriels.CRM.LeadManagement
                                                 decimal? PaidToAgent,                                                
                                                 string CheckMailed,
                                                 int? ReferralType,                                                
-                                                string IdAgent 
+                                                string IdAgent,
+                                                int? Registered 
                                                 )
         {
-            SqlParameter[] parameters = new SqlParameter[]
+            List<SqlParameter> parameters = new List<SqlParameter>
                                         {
                                             new SqlParameter("@IdAppUser", IdAppUser),
                                             new SqlParameter("@IdLead", IdLead),
@@ -1576,11 +1577,17 @@ namespace Gabriels.CRM.LeadManagement
                                         };
             try
             {
+                SqlParameter p = new SqlParameter();
+                p.SqlDbType = SqlDbType.Bit;
+                p.Value = Registered;
+                p.ParameterName = "@Registered";
+                parameters.Add(p);
+
                 string strSqlProcedureLog = "usp_CRM_AddLeadReferral " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
                 ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
 
                 int RowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_AddLeadReferral", parameters, out RowsAffected);
+                DbHelperSQL.RunProcedure("usp_CRM_AddLeadReferral", parameters.ToArray(), out RowsAffected);
                 return true;
             }
             catch (Exception ex)
@@ -1588,6 +1595,31 @@ namespace Gabriels.CRM.LeadManagement
                 ExceptionLogger.LogException(new CRMException(String.Format("Add/Update Lead Referral Info Error {0}", IdLead), ex));
             }
             return false;
+        }
+
+        public  static bool AddLeadReferralSources(int IdAppUser, string SourceNames)
+        {
+            {
+                List<SqlParameter> parameters = new List<SqlParameter>
+                                        {
+                                            new SqlParameter("@IdAppUser", IdAppUser),
+                                            new SqlParameter("@SourceNames", SourceNames)
+                                        };
+                try
+                {
+                    string strSqlProcedureLog = "usp_CRM_AddLeadReferralSources " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                    ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+
+                    int RowsAffected = 0;
+                    DbHelperSQL.RunProcedure("usp_CRM_AddLeadReferralSource", parameters.ToArray(), out RowsAffected);
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    ExceptionLogger.LogException(new CRMException(String.Format("Add/Update Lead Referral Sources Error {0}", SourceNames), ex));
+                }
+                return false;
+            }
         }
         #endregion
     }

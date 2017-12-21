@@ -371,7 +371,8 @@
         GetLeadReferrals,
         DeleteLeadReferral,
         AddLeadReferralInfo,
-        GetLeadReferral_Sources_Brokers_Statuses
+        GetLeadReferral_Sources_Agents_Statuses_Categories,
+        AddLeadReferralSources
     }
 
     public enum ListingFilterType

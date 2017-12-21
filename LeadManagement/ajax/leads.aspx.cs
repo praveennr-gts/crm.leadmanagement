@@ -561,6 +561,7 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.DeleteLeads:
                 case PageAction.AddLeadReferralInfo:
+                case PageAction.AddLeadReferralSources:
                     {
                         actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -789,8 +790,9 @@ namespace LeadManagement.Includes.ajax
                     break;
                 #endregion
 
-                #region GetLeadReferral_Sources_Brokers_Statuses
-                case PageAction.GetLeadReferral_Sources_Brokers_Statuses:
+                #region GetLeadReferral_Sources_Agents_Statuses_Categories
+
+                case PageAction.GetLeadReferral_Sources_Agents_Statuses_Categories:
                     {
                         //TODO: must figure out what data is returned by 
                         //CLM-4253

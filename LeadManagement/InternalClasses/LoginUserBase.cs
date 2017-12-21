@@ -2727,6 +2727,17 @@ namespace Gabriels.CRM.LeadManagement
                     #endregion
                     #region Case Add LeadReferrals
 
+                    case PageAction.AddLeadReferralSources:
+                        status = LeadController.AddLeadReferralSources(this.IdAppUser,                                                                    
+                                                                    Parameters.GetString("Sources"));
+
+                        message = status ? "" : "Error Adding Lead Referral Sources";
+                        return new ProcessActionResult() { Status = status, Message = message };
+
+
+                    #endregion
+                    #region Case Add LeadReferrals
+
                     case PageAction.AddLeadReferralInfo:
                         status = LeadController.AddLeadReferralInfo(this.IdAppUser,
                                                                     Parameters.GetInt("IdLead"),
@@ -2757,7 +2768,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                     Parameters.GetDecimalOrNull("PaidToAgent"),
                                                                     Parameters.GetString("CheckMailed"),
                                                                     Parameters.GetIntOrNull("ReferralType"),
-                                                                    Parameters.GetString("IdAgent"));                        
+                                                                    Parameters.GetString("IdAgent"),
+                                                                    Parameters.GetIntOrNull("Registered"));                        
 
                         message = status ? "" : "Error Adding Lead Referral Info";                        
                         return new ProcessActionResult() { Status = status, Message = message};
