@@ -368,11 +368,30 @@
         TempStorePdfBrochure,
         CreatePMPackageRequest,
         DeleteLeadRecordAssociation,
+        PMPGetDesigners,
+        PMPGetAvailabilityStatuses,
+        PMPGetServices,
+        GetPackageExtraOptions,
+        GetPMPackages,
+        CreateALaCarteRequest,
+        AcceptRequestPM,
+		RejectRequestPM,
+        GetListingHasPackageRequest,
+        ReassignPM,
+		PMPGetDesignerAvailabilityStatus,
+		PMPSetDesignerAvailabilityStatus,
+        ClosePM, 
+        CancelPM,
+        AddProjectSubmissionPM,        
+        GetTaskPropertyWebsiteDomain,
+        CompleteWithTimePM,
+        GetPackageUploadPdfs,
+        ImportToListingDocumentsPM,
         GetLeadReferrals,
         DeleteLeadReferral,
         AddLeadReferralInfo,
         GetLeadReferral_Sources_Agents_Statuses_Categories,
-        AddLeadReferralSources
+        AddLeadReferralSources		
     }
 
     public enum ListingFilterType

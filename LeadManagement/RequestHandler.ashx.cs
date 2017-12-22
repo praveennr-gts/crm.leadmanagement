@@ -57,7 +57,12 @@ namespace LeadManagement
                         {
                             redirectUrl = "AdminAvailabilityCalendar";
 
-                        }else if (redirectUrl == "ProjectManager/2")
+                        }
+                        else if (redirectUrl == "ProjectManager/3")
+                        {
+                            redirectUrl = "PMPTaskManager";
+                        }
+                        else if (redirectUrl == "ProjectManager/2")
                         {
                             redirectUrl = "AODTaskManager";
                         }
@@ -199,6 +204,7 @@ namespace LeadManagement
                         break;
                     case 279:
                         title = "Bloom — TTR Sotheby’s International Realty";
+                        theme = "bloom";
                         break;
                     case 514:
                     case 530:

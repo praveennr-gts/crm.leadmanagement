@@ -2,11 +2,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using Gabriels.CRM.LeadManagement;
-
+using System.Collections;
 
 namespace LeadManagement.Includes.ajax
 {
-	public class Projects : BaseAjaxPage
+	public  class Projects : BaseAjaxPage
 	{
 		protected override void OnLoad(EventArgs e)
 		{
@@ -20,14 +20,95 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.ViewAll:
 				{
-					List<ProjectTask> projects = curLoginUser.GetProjectTasks(ActionParameters.GetIntOrNull("IdTaskType"), ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"));
-					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {projects}, Status = true});
+                    bool arewegettingmarketingPackagesTasks = (ActionParameters.Exists("IdTaskType") && ActionParameters.GetInt("IdTaskType") == 3);
+					bool excludeClosedTasks = ActionParameters.GetBoolorNull("excludeClosedTasks").GetValueOrDefault();
+
+					List<ProjectTask> projects = arewegettingmarketingPackagesTasks
+						? curLoginUser.GetPMPTasks(ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"), excludeClosedTasks)
+						: curLoginUser.GetProjectTasks(ActionParameters.GetString("IdTaskType"), ActionParameters.GetString("IdListing"),
+							ActionParameters.GetIntOrNull("Status"), excludeClosedTasks);
+                            
+
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {projects}, Status = true});
+					break;
+				}
+
+                #endregion
+
+                #region  GetTaskPropertyWebsiteDomain
+
+                case PageAction.GetTaskPropertyWebsiteDomain:
+                    {
+
+                        string DedicatedDomain = curLoginUser.GetTaskPropertyWebsiteDomain(ActionParameters.GetInt("IdTask"));
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { DedicatedDomain }, Status = true });
+                        break;                     
+                    }
+
+                #endregion
+
+                #region PMPGetDesigners             
+
+                case PageAction.PMPGetDesigners:
+                    {
+                        
+                        List<PMPDesigner> designers = curLoginUser.PMPGetDesigners();
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { designers }, Status = true });
+                        break;
+                    }
+
+                #endregion
+
+                #region PMPGetAvailabilityStatuses             
+
+                case PageAction.PMPGetAvailabilityStatuses:
+                    {
+                        
+                        List<PMPAvaialability> availabilityStatus = curLoginUser.PMPGetAvailabilityStatuses();
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { availabilityStatus }, Status = true });
+                        break;
+                    }
+
+                #endregion
+
+                #region PMPGetServices             
+
+                case PageAction.PMPGetServices :
+                    {
+                        List<PMPService> pmpServices = curLoginUser.PMPGetServices();
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { pmpServices }, Status = true });
+                        break;
+                    }
+
+				#endregion
+
+
+				#region PMPGetDesignerAvailabilityStatus             
+
+				case PageAction.PMPGetDesignerAvailabilityStatus:
+				{
+					var idAvailabilityStatus = curLoginUser.PMPGetDesignerAvailabilityStatus();
+					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { idAvailabilityStatus }, Status = true });
 					break;
 				}
 
 				#endregion
 
-				#region ViewAll, GetProjectSubtasks             
+				#region PMPSetDesignerAvailabilityStatus             
+
+				case PageAction.PMPSetDesignerAvailabilityStatus:
+				{
+					var newIdAvailabilityStatus = ActionParameters.GetInt("IdAvailabilityStatus");
+					var updatedIdAvailabilityStatus = curLoginUser.PMPSetDesignerAvailabilityStatus(newIdAvailabilityStatus);
+
+					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { updatedIdAvailabilityStatus }, Status = true });
+					break;
+				}
+
+				#endregion
+
+
+				#region GetProjectSubtasks             
 
 				case PageAction.GetProjectSubtasks:
 				{
@@ -37,20 +118,39 @@ namespace LeadManagement.Includes.ajax
 					break;
 				}
 
-				#endregion
+                #endregion
+                #region GetPackageUploadPdfs             
 
-				#region AddProjectTask,AddProjectSubmission,UpdateProjectTask,UpdateProjectSubmission,AddAssistantAvailability,AddAODProjectTask
+                case PageAction.GetPackageUploadPdfs:
+                    {
+                        List<Attachment> uploads = ProjectTaskController.GetPackageUploadPdfs(ActionParameters.GetInt("IdTask"),
+                            curLoginUser.IdAppUser);
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { uploads }, Status = true });
+                        break;
+                    }
 
-				case PageAction.AddAEProjectTask:
+                #endregion
+                    
+
+                #region AddProjectTask,AddProjectSubmission,UpdateProjectTask,UpdateProjectSubmission,AddAssistantAvailability,AddAODProjectTask
+
+                case PageAction.AddAEProjectTask:
 				case PageAction.AddProjectSubmission:
-				case PageAction.UpdateProjectTask:
+                case PageAction.AddProjectSubmissionPM:
+                case PageAction.UpdateProjectTask:
 				case PageAction.UpdateProjectSubmission:
 				case PageAction.CompleteAEProject:
 				case PageAction.CompleteAODTask:
 				case PageAction.AddAssistantAvailability:
 				case PageAction.AddProjectTask:
 				case PageAction.RejectAODTask:
-				{
+                case PageAction.AcceptRequestPM:
+				case PageAction.RejectRequestPM:
+                case PageAction.ClosePM:
+                case PageAction.CancelPM:
+                case PageAction.CompleteWithTimePM:
+                case PageAction.ImportToListingDocumentsPM:
+                    {
 					actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
 					returnValue = LeadManagementHelper.Serialize(actionResult);
 					break;
@@ -61,6 +161,7 @@ namespace LeadManagement.Includes.ajax
 				#region Reassign
 
 				case PageAction.Reassign:
+                case PageAction.ReassignPM:
 				{
 					// validate assignee
 					actionResult = ActionParameters.GetInt("Assignee") > 0 
@@ -113,11 +214,23 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.Detail:
 				{
-					ProjectTask project = curLoginUser.GetProjectTaskDetail(ActionParameters.GetInt("IdTask"));
-					List<ProjectSubmission> submissions = curLoginUser.GetProjectSubmissions(ActionParameters.GetInt("IdTask"));
-					List<TaskTransition> transitions = curLoginUser.GetTaskTransitions(ActionParameters.GetInt("IdTask"));
+                   
+                    List<ProjectSubmission> submissions = new List<Gabriels.CRM.LeadManagement.ProjectSubmission>();
+                    List<TaskTransition> transitions = new List<Gabriels.CRM.LeadManagement.TaskTransition>();
 
-					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+                    ProjectTask project = curLoginUser.GetProjectTaskDetail(ActionParameters.GetInt("IdTask"));
+                    //we get transitions and submissions only for enabled or parent project
+                    if (project.IdParentTask == 0 || project.Active)
+                    {
+                        transitions = curLoginUser.GetTaskTransitions(ActionParameters.GetInt("IdTask"));                           
+                        
+                    }
+                    if (project.Active)
+                    {
+                        submissions = curLoginUser.GetProjectSubmissions(ActionParameters.GetInt("IdTask"));                        
+                    }                  
+
+                    returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
 					{
 						Data = new
 						{
@@ -161,7 +274,16 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.GetProjectStatus:
 				{
-					List<KeyValuePair<int, string>> projectStatus = curLoginUser.GetProjectStatus();
+                        List<KeyValuePair<int, string>> projectStatus = new List<KeyValuePair<int, string>>();
+                    string IdTaskType = String.IsNullOrEmpty(ActionParameters.GetString("IdTaskType")) ? null : ActionParameters.GetString("IdTaskType");
+                        if (IdTaskType != null && Convert.ToInt16(IdTaskType)==3)//pmp
+                        {
+                            projectStatus = curLoginUser.GetPMPProjectStatus();
+                        }else
+                        {
+                           projectStatus = curLoginUser.GetProjectStatus(IdTaskType);
+                        }
+                   
 					returnValue =
 						LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { projectStatus}, Status = true });
 					break;
@@ -196,11 +318,12 @@ namespace LeadManagement.Includes.ajax
 					break;
 				}
 
-				#endregion
+                #endregion
 
-				#region AddProjectTasks
 
-				case PageAction.AddProjectTasks:
+                #region AddProjectTasks
+
+                case PageAction.AddProjectTasks:
 				{
 					// TODO: move it to projecttaskcontroller and change the call to transactional
 					var allstatus = false;
@@ -343,27 +466,189 @@ namespace LeadManagement.Includes.ajax
 					break;
 				}
 
-				#endregion
+                #endregion
+                #region GetPackageExtraOptions
+                case PageAction.GetPackageExtraOptions:
+                    {
+                        List<PMPExtraOption> opts = curLoginUser.GetPackageExtraOptions();
+                        returnValue =
+                            LeadManagementHelper.Serialize(new ProcessActionResult
+                            {
+                                Data = new { extraOptions = opts.ToArray() },
+                                Status = true
+                            });
+                        break;
+                    }
+                #endregion
+                #region GetPMPackages
+                case PageAction.GetPMPackages:
+                    {
+                        List<PMPackage> pkgs = curLoginUser.GetPMPackages();
+                        returnValue =
+                            LeadManagementHelper.Serialize(new ProcessActionResult
+                            {
+                                Data = new { packages = pkgs.ToArray() },
+                                Status = true
+                            });
+                        break;
+                    }
+                #endregion
+                #region GetListingHasPackageRequest
+                case PageAction.GetListingHasPackageRequest:
+                    {
+                        bool hasPackage = curLoginUser.GetListingHasPackageRequest(ActionParameters.GetString("IdListing"));
+                        returnValue =
+                            LeadManagementHelper.Serialize(new ProcessActionResult
+                            {
+                                Data = new { hasPackage },
+                                Status = true
+                            });
+                        break;
+                    }
+                #endregion
 
-				#region CreatePMPackageRequest
+                #region CreateALaCarteRequest
+                case PageAction.CreateALaCarteRequest:
+                    {
+                        ProcessActionResult result = new ProcessActionResult { Status = false, Message = "Error Creating Property Marketing Services Request", Data = null };
+                        try
+                        {
+                            var servicesRequestData = (Dictionary<string, object>)ActionParameters.GetJSONParsed("servicesRequestData", typeof(Dictionary<string, object>));
+                            int assignee = Convert.ToInt32(servicesRequestData["designerId"]);
+                          
+                            string idlisting = "";
+                            if (servicesRequestData.ContainsKey("idListing"))
+                                idlisting = Convert.ToString(servicesRequestData["idListing"]);
 
-				case PageAction.CreatePMPackageRequest:
+                            string address = "";
+                            if (servicesRequestData.ContainsKey("address"))
+                                address = Convert.ToString(servicesRequestData["address"]);
+                            
+                            string price = "";
+                            if (servicesRequestData.ContainsKey("price"))
+                                price = Convert.ToString(servicesRequestData["price"]);
+
+                           
+
+                            int[] services = new int[] { };
+                            if (servicesRequestData.ContainsKey("servicesArray"))
+                            {
+                                services = ((IEnumerable)servicesRequestData["servicesArray"]).Cast<object>()
+                                 .Select(x => Convert.ToInt32(x))
+                                 .ToArray();
+                            }
+
+
+                            int parentTask = curLoginUser.CreateALaCarteRequest(
+                                idlisting,
+                                address,
+                                assignee,
+                                String.Join(",", services)
+                                );
+
+                            if (parentTask > 0)
+                            {
+                                result.Status = true;
+                                result.Message = "Success Creating Property Marketing Services Request";
+                                result.Data = new { idTask = parentTask };
+                            }
+
+                        }
+                        catch (Exception ex)
+                        {
+                            //error parsing the 
+                        }
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
+                #endregion
+                #region CreatePMPackageRequest
+
+                case PageAction.CreatePMPackageRequest:
 				{
-					returnValue =
-						LeadManagementHelper.Serialize(new ProcessActionResult
-						{
-							Status = true,
-							Message = "Success Creating Property Marketing Package",
-							Data = new {idPMPackage = 123}
-						});
-					break;
+                        ProcessActionResult result = new ProcessActionResult { Status = false, Message = "Error Creating Property Marketing Package", Data = null };
+                        try
+                        {
+                            var pmpRequestData = (Dictionary<string, object>)ActionParameters.GetJSONParsed("packageRequestData", typeof(Dictionary<string, object>));
+                            int assignee = Convert.ToInt32(pmpRequestData["designerId"]);
+                            int packageId = Convert.ToInt32(pmpRequestData["packageId"]);
+
+                            string notes = "";
+                            if (pmpRequestData.ContainsKey("notes"))
+                                notes = Convert.ToString(pmpRequestData["notes"]);
+
+                            string idlisting = "";
+                            if (pmpRequestData.ContainsKey("idListing"))
+                                idlisting = Convert.ToString(pmpRequestData["idListing"]);
+
+                            string address = "";
+                            if (pmpRequestData.ContainsKey("address"))
+                                address = Convert.ToString(pmpRequestData["address"]);
+
+                            string customUrl = "";
+                            if (pmpRequestData.ContainsKey("customUrl"))
+                                customUrl = Convert.ToString(pmpRequestData["customUrl"]);
+
+                            string price = "";
+                            if (pmpRequestData.ContainsKey("price"))
+                                price = Convert.ToString(pmpRequestData["price"]);
+
+                            int brochurePrice = 0;
+                            if (pmpRequestData.ContainsKey("brochurePrice"))
+                                brochurePrice = (Convert.ToString(pmpRequestData["brochurePrice"]) !="" )? 1:0 ;
+
+                            int colistingAgent = 0;
+                            if (pmpRequestData.ContainsKey("colistingAgent"))
+                                colistingAgent = (Convert.ToString(pmpRequestData["colistingAgent"]) != "") ? 1 : 0;
+
+                            string[] photos = new string[] { };
+                            if (pmpRequestData.ContainsKey("photos"))
+                            {
+                                photos = ((IEnumerable)pmpRequestData["photos"]).Cast<Object>()
+                                 .Select(x => x.ToString())
+                                 .ToArray();
+                            }
+
+                            int[] extraoptions = new int[] { };
+                            if (pmpRequestData.ContainsKey("extraOptions"))
+                            {
+                                extraoptions = ((IEnumerable)pmpRequestData["extraOptions"]).Cast<object>()
+                                 .Select(x => Convert.ToInt32(x))
+                                 .ToArray();
+                            }
+
+
+                            int parentTask = curLoginUser.AddPMPRequestTask(packageId, 
+                                assignee, 
+                                idlisting, 
+                                address, 
+                                notes, String.Join(",", extraoptions), 
+                                string.Join(",", photos), 
+                                customUrl, 
+                                colistingAgent, 
+                                brochurePrice);
+
+                            if (parentTask > 0)
+                            {
+                                result.Status = true;
+                                result.Message = "Success Creating Property Marketing Package";
+                                result.Data = new { idTask = parentTask };
+                            }                          
+                          
+                        }
+                        catch(Exception ex)
+                        {
+                           //error parsing the 
+                        }
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
 
 				}
 
-				#endregion
-			}
+                #endregion
+            }
 
-			if (!Response.IsClientConnected) 
+            if (!Response.IsClientConnected) 
 				return;
 			
 			// TODO: enable for loader testing and then remove it!

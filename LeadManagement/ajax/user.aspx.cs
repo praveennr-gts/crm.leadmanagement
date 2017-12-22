@@ -353,52 +353,21 @@ namespace LeadManagement.Includes.ajax
                             try
                             {
                                 Dictionary<string, object> renderData = new Dictionary<string, object>();
-                                renderData.Add("Feedback", true);
                                 renderData.Add("User", curLoginUser.IdUser);
                                 renderData.Add("Email",  curLoginUser.Email);
-
-                                renderData.Add("Comments", ActionParameters.GetString("comments"));
                                 renderData.Add("Name", ActionParameters.GetString("name"));
-                                renderData.Add("UserProvidedEmail", ActionParameters.GetString("email"));                                
-                            
-                            
-                                //3 for Support
-                                Template dbtemplate = TemplateController.GetNotificationTemplate(3);
-                                string message =
-                                Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
+                                renderData.Add("UserProvidedEmail", ActionParameters.GetString("email"));
 
-                                    SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                                //TEMPORARY Fix to add CC to support ticket for Warburg REalty so their helpdesk also recieves a copy of the issue - CLM-2615
-                                string cc = "";
-                                if (!LeadManagementHelper.IsDebugEnabled)
-                                {
-                                    switch (curLoginUser.Website.IdWebsite)
-                                    {
-                                        case 533:
-                                            cc = "helpdesk@warburgrealty.com";
-                                            break;
-                                        case 258:
-                                            cc = "ashleym@atlantafinehomes.com";
-                                            break;
-                                        default:
-                                            break;
-                                    }
-                                }
-                                
-                                    MailMessage mailMessage = MailUtility.GetMailMessage(BaseConfiguration.GTSSupportEmail,
-                                                                                     dbtemplate.Subject, message,
-                                                                                     ReplyTo:(!String.IsNullOrEmpty(ActionParameters.GetString("email"))? ActionParameters.GetString("email"): ""),
-                                                                                     EmailAddressFrom:ActionParameters.GetString("email"),
-                                                                                     EmailAddressFromDisplayName:ActionParameters.GetString("name"),
-                                                                                     EmailAddressCC:cc);
-                                                                                    
-                                smtpClient.Send(mailMessage);
+                                string notificationdata = LeadManagementHelper.Serialize<Dictionary<string, object>>(renderData);
+                                bool notificationSent = NotificationController.AddEmailNotification(3, ActionParameters.GetString("comments"), curLoginUser.IdAppUser, notificationdata);
+
+
                                 returnValue =
                                     LeadManagementHelper.Serialize(new ProcessActionResult()
-                                                                       {
-                                                                           Status = true,
-                                                                           Message = "Your feedback has been sent."
-                                                                       });
+                                    {
+                                        Status = notificationSent,
+                                        Message = notificationSent ? "Your feedback has been sent." : "We could not sent the feedback at this time. Please, contact tech support"
+                                    });
 
                             }
                             catch (Exception ex)
@@ -424,36 +393,27 @@ namespace LeadManagement.Includes.ajax
                         
                         //lets send the email with either fileurl or/and comments
                         string ssotype = ActionParameters.GetString("ssotype");
+                        string userProvidedEmail = ActionParameters.GetString("email"); 
                         try
                         {
-                           
+
                             Dictionary<string, object> renderData = new Dictionary<string, object>();
                             renderData.Add("User", curLoginUser.IdUser);
                             renderData.Add("Email", curLoginUser.Email);
-                         
-                            renderData.Add("Comments", ActionParameters.GetString("comments"));
                             renderData.Add("Name", ActionParameters.GetString("name"));
-                            renderData.Add("UserProvidedEmail", ActionParameters.GetString("email"));
+                            renderData.Add("UserProvidedEmail", userProvidedEmail);
                             renderData.Add("OfficeName", ActionParameters.GetString("officename"));
-                            
-                            renderData.Add("Feedback", true);
-                            //0 For Reassign, 1/2 for Sign Up/Register, 3 for Support
-                            Template dbtemplate = TemplateController.GetNotificationTemplate(3);
-                            string message =
-                            Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
+                            renderData.Add("ssotype", ssotype);
 
-                            SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                            MailMessage mailMessage = MailUtility.GetMailMessage(BaseConfiguration.GTSSupportEmail, "Request " + ssotype + " Login Support", message, ReplyTo: ActionParameters.GetString("email"));
-                            smtpClient.Send(mailMessage);
+                            string notificationdata = LeadManagementHelper.Serialize<Dictionary<string, object>>(renderData);
+                            bool notificationSent = NotificationController.AddEmailNotification(4, ActionParameters.GetString("comments"), curLoginUser.IdAppUser, notificationdata);
                             returnValue =
                                 LeadManagementHelper.Serialize(new ProcessActionResult()
                                 {
-                                    Status = true,
-                                    Message = "Your " + ssotype + " login request has been sent!"
+                                    Status = notificationSent,
+                                    Message = notificationSent ? "Your " + ssotype + " login request has been sent!" : "Your " + ssotype + " login request cannot be sent at this time. Please contact tech support!"
                                 });
-
-                        }
-                        catch (Exception ex)
+                        }catch (Exception ex)
                         {
                             ExceptionLogger.LogException(new CRMException(String.Format("Send toolkit/xpressdoc login data account: {0} user:{1}, comments:{2}", curLoginUser.IdAccount, curLoginUser.UserType == UserType.Agent ? curLoginUser.IdUser : "", ActionParameters.GetString("comments")), ex));
                             returnValue =

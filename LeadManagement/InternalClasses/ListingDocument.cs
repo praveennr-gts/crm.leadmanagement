@@ -25,17 +25,17 @@ namespace Gabriels.CRM.LeadManagement
         #region constructor
         public ListingDocument(DataRow Record)
         {
-            IdDocument = (Record.Table.Columns.Contains("IdDocument")) ? Convert.ToInt32(Record["IdDocument"]) : 0;
-            IdAppUser = (Record.Table.Columns.Contains("IdAppUser")) ? Convert.ToInt32(Record["IdAppUser"]) : 0;
-            IdListing = (Record.Table.Columns.Contains("IdListing")) ? Convert.ToString(Record["IdListing"]) : "";
-            IdDocumentTemplate = (Record.Table.Columns.Contains("IdDocumentTemplate")) ? Convert.ToString(Record["IdDocumentTemplate"]) : "";
-            IdDocumentType = (Record.Table.Columns.Contains("IdDocumentType")) ? Convert.ToInt32(Record["IdDocumentType"]) : 0;
-            DocumentName = (Record.Table.Columns.Contains("DocumentName")) ? Convert.ToString(Record["DocumentName"]) : "";
-            DocumentContent = (Record.Table.Columns.Contains("DocumentContent")) ? Convert.ToString(Record["DocumentContent"]) : "";
-            DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
-            DateModified = (Record.Table.Columns.Contains("DateModified")) ? Convert.ToString(Record["DateModified"]) : "";
-            DocumentMetaData = (Record.Table.Columns.Contains("DocumentMetaData")) ? Convert.ToString(Record["DocumentMetaData"]) : "";
-            PrintApprovalStatus = (Record.Table.Columns.Contains("PrintApprovalStatus")) ? Convert.ToInt32(Record["PrintApprovalStatus"]) : 0;
+            IdDocument = (!Record.Table.Columns.Contains("IdDocument") || Record["IdDocument"] is DBNull) ?0 : Convert.ToInt32(Record["IdDocument"]) ;
+            IdAppUser = (!Record.Table.Columns.Contains("IdAppUser") || Record["IdAppUser"] is DBNull) ?  0 :Convert.ToInt32(Record["IdAppUser"]) ;
+            IdListing = (!Record.Table.Columns.Contains("IdListing") || Record["IdListing"] is DBNull) ? "": Convert.ToString(Record["IdListing"]) ;
+            IdDocumentTemplate = (!Record.Table.Columns.Contains("IdDocumentTemplate") || Record["IdDocumentTemplate"] is DBNull) ? "" : Convert.ToString(Record["IdDocumentTemplate"]);
+            IdDocumentType = (!Record.Table.Columns.Contains("IdDocumentType") || Record["IdDocumentType"] is DBNull) ? 0 : Convert.ToInt32(Record["IdDocumentType"]);
+            DocumentName = (!Record.Table.Columns.Contains("DocumentName") || Record["DocumentName"] is DBNull) ? "" : Convert.ToString(Record["DocumentName"]);
+            DocumentContent = (!Record.Table.Columns.Contains("DocumentContent") || Record["DocumentContent"] is DBNull) ? "" : Convert.ToString(Record["DocumentContent"]);
+            DateCreated = (!Record.Table.Columns.Contains("DateCreated") || Record["DateCreated"] is DBNull) ? "" : Convert.ToString(Record["DateCreated"]);
+            DateModified = (!Record.Table.Columns.Contains("DateModified") || Record["DateModified"] is DBNull) ? "" : Convert.ToString(Record["DateModified"]);
+            DocumentMetaData = (!Record.Table.Columns.Contains("DocumentMetaData") || Record["DocumentMetaData"] is DBNull) ? "": Convert.ToString(Record["DocumentMetaData"]);
+            PrintApprovalStatus = (!Record.Table.Columns.Contains("PrintApprovalStatus") || Record["PrintApprovalStatus"] is DBNull) ? 0 : Convert.ToInt32(Record["PrintApprovalStatus"]);
         }
 
         #endregion
