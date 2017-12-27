@@ -385,21 +385,12 @@ namespace Gabriels.CRM.LeadManagement
             }
             set { }
         }
-        public string[] AgentDirectoryNames
+        public string AgentDirectoryNames
         {
             get
             {
-                string name = ((!_EneListing.ContainsKey("AgentDirectoryNames")) ? null : Convert.ToString(_EneListing["AgentDirectoryNames"]));
-                if(!String.IsNullOrEmpty(name))
-                {
-                    return (!name.Contains("^")) ? new string[]{name}: name.Split('^');
-                }
-                else
-                {
-                    return null;
-                }
-               
-
+                string name = ((!_EneListing.ContainsKey("AgentDirectoryNames")) ? "" : Convert.ToString(_EneListing["AgentDirectoryNames"]));
+                return name; 
 
             }
             set { }
@@ -413,24 +404,16 @@ namespace Gabriels.CRM.LeadManagement
             get
             {
                 string name = ((!_EneListing.ContainsKey("AgentDirectoryEmails")) ? "" : Convert.ToString(_EneListing["AgentDirectoryEmails"]));
-                return name;
-                //return (!name.Contains("^")) ? name : name.Split('^')[0];
+                return (!name.Contains("^")) ? name : name.Split('^')[0];
             }
             set { }
         }
-        public string[] AgentDirectoryEmails
+        public string AgentDirectoryEmails
         {
             get
             {
                 string email = ((!_EneListing.ContainsKey("AgentDirectoryEmails")) ? null : Convert.ToString(_EneListing["AgentDirectoryEmails"]));
-                if (!String.IsNullOrEmpty(email))
-                {
-                    return (!email.Contains("^")) ? new string[] { email } : email.Split('^');
-                }
-                else
-                {
-                    return null;
-                }
+                return email;
             }
             set { }
         }
