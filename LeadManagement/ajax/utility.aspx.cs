@@ -549,7 +549,9 @@ namespace LeadManagement.Includes.ajax
         private ProcessActionResult GetUtilityActionResult(string URL, string PostData)
         {
             string token = curLoginUser.Token;
+            int idAppUser = curLoginUser.IdAppUser;
             PostData += "&token=" + token;
+            PostData += "&IdAppUser=" + idAppUser;
 
             HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(URL);
             httpWReq.Timeout = 300000;
