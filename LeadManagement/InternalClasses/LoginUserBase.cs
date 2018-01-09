@@ -394,7 +394,11 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
-        
+        public virtual List<AgentInfo> GetActiveAgents()
+        {
+            throw new NotImplementedException();
+        }
+
         public  virtual bool RemoveContactsTag(string Tag)
         {
             throw new NotImplementedException();            
@@ -920,7 +924,7 @@ namespace Gabriels.CRM.LeadManagement
             return offices;
 
         }
-        protected List<AgentInfo> GetDBAgents(string IdAgent = null, bool SetToken = false)
+        protected List<AgentInfo> GetDBAgents(string IdAgent = null, bool SetToken = false, int mode = 10)
         {
             ExceptionLogger.LogException(new CRMException("start getting agents "));
             List<AgentInfo> agents = new List<AgentInfo>();
@@ -928,7 +932,8 @@ namespace Gabriels.CRM.LeadManagement
                                             {
                                                 new SqlParameter("@IdAgent", IdAgent),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter("@IdAccount", IdAccount)
+                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@Mode", mode)
                                             };
             try
             {
@@ -3887,7 +3892,12 @@ namespace Gabriels.CRM.LeadManagement
                                             nameparts.RemoveAll(N => String.IsNullOrEmpty(N));
                                             string agentName = String.Join(" ", nameparts.ToArray());
                                             AuthenticationManager.SendUserConfirmationEmail(Convert.ToInt32(record["IdAppUser"]), agentName, record["Email"].ToString(), password, false, record["TemplateHeaderLogo"].ToString());
-                                        }                                  
+                                        }
+                                        //this will reset the agents and broker agents and update the permissions as well as active /inactive properties
+
+                                        _Agents = null;
+                                        _BrokerAgents = null;
+                                                                         
                                         return new ProcessActionResult { Status = true, Message = "Success updating appuser", Data = new {appUser = new AppUserInfo(record)} };
                                         
                                     }

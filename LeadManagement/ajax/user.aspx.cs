@@ -119,7 +119,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.ViewAll: 
                     {
                         //gets the agent registred...
-                        actionResult = new ProcessActionResult {Status = true, Data = new {agents = curLoginUser.Agents.Select(A => new {Key=A.AgentId, Value=A.AgentName, IdTeam=A.IdTeam}).ToArray()}};
+                        actionResult = new ProcessActionResult {Status = true, Data = new {agents = curLoginUser.Agents.Select(A => new {Key=A.AgentId, Value=A.AgentName, IdTeam=A.IdTeam, Active = A.Active}).ToArray()}};
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
@@ -131,7 +131,7 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.GetBrokerAgents:
                     {
-                        List<KeyValuePair<string, string>> myagents = curLoginUser.BrokerAgents.Select(A => new KeyValuePair<string, string>(A.AgentId, A.AgentName)).ToList();
+                        var myagents = curLoginUser.BrokerAgents.Select(A => new { Key = A.AgentId, Value = A.AgentName, Active = A.Active }).ToList();
                         actionResult = new ProcessActionResult { Status = true, Data = new { brokerAgents = myagents.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -146,7 +146,7 @@ namespace LeadManagement.Includes.ajax
                     actionResult = new ProcessActionResult { Status = true, Data = new { allowSiteSetup = (lead.LeadStatus == 1200 && ((a != null) || (curLoginUser.UserType == UserType.Broker)) )} };
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
-
+                    
                 case PageAction.GetTeamAgentsByTeamId:
                     var idTeam = ActionParameters.GetInt("idTeam");
                     List<AgentInfo> teamAgents = curLoginUser.GetTeamAgentsByTeamId(idTeam);
