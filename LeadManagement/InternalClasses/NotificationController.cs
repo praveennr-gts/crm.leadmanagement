@@ -80,6 +80,39 @@ namespace Gabriels.CRM.LeadManagement
             return -1;
         }
         #endregion
-        
+
+        #region AddEmailNotification
+        public static bool AddEmailNotification(int IdNotificationType, string Comments, int IdAppUser, string NotificationData) {
+                     
+            try
+            {
+                int rowsAffected = 0;
+
+                SqlParameter[] parameters = new SqlParameter[]
+                                               {
+                                                   new SqlParameter("@IdNotificationType", IdNotificationType),
+                                                   new SqlParameter("@Comments", Comments),
+                                                   new SqlParameter("@IdAppUser", IdAppUser),
+                                                   new SqlParameter("@NotificationData", NotificationData)
+                                               };
+
+                rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_AddEmailNotification", parameters, out rowsAffected);
+                return true;
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("NotificationController AddEmailNotification  Error adding notification record [NotificationData]  {0} [IdAppUser] {1}", NotificationData, IdAppUser), ex));
+
+            }
+            return false;
+
+        }
+
+
+   
+        #endregion
+
     }
 }

@@ -86,7 +86,14 @@ namespace LeadManagement.Includes.ajax
                 #region GetWidgetsConfigurations
                 case PageAction.GetWidgetsConfigurations:
                     {
-                        List<WidgetConfig> configs = curLoginUser.GetWidgetsConfigurations();
+                        string IdTaskType = String.IsNullOrEmpty(ActionParameters.GetString("IdTaskType")) ? null : ActionParameters.GetString("IdTaskType");
+                        string Type = null;
+                        if (IdTaskType != null && Convert.ToInt16(IdTaskType) == 3)//pmp
+                        {
+                            Type = "PropertyMarketingPackages";
+                        }
+                       
+                        List<WidgetConfig> configs = curLoginUser.GetWidgetsConfigurations(Type);
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult{Status=true, Data=new {widgetConfigs = configs.ToArray()}});
                         break;
                     }

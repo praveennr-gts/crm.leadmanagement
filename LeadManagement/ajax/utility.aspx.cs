@@ -430,7 +430,7 @@ namespace LeadManagement.Includes.ajax
                                                 bool status = curLoginUser.UpdatePropertyWebsite(idPropertyWebsite, obj.Status ? 1 : -1, responseString, obj.WebsiteUrl, null, obj.Username, obj.Password);
                                                 bool createPropertyWebsiteStatus = status && obj.Status;
                                                 string messageCreateDomain = "";
-                                                if (createPropertyWebsiteStatus && (createDedicatedDomain || processStatus == 1))
+                                                if (createPropertyWebsiteStatus && createDedicatedDomain && processStatus == 1)
                                                 {
                                                     url = LeadManagementHelper.FileServiceUrl + (processStatus == 1? "/resetDomain" : "/createDomainName");
                                                     postData = "domain=" + domainName;
@@ -549,7 +549,9 @@ namespace LeadManagement.Includes.ajax
         private ProcessActionResult GetUtilityActionResult(string URL, string PostData)
         {
             string token = curLoginUser.Token;
+            int idAppUser = curLoginUser.IdAppUser;
             PostData += "&token=" + token;
+            PostData += "&IdAppUser=" + idAppUser;
 
             HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(URL);
             httpWReq.Timeout = 300000;

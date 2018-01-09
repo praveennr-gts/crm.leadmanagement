@@ -146,7 +146,7 @@ namespace Gabriels.CRM.LeadManagement
 
             if (record != null)
             {
-                SendUserConfirmationEmail(record["AgentName"].ToString(), email, tempPwd, false, record["TemplateHeaderLogo"].ToString());
+                SendUserConfirmationEmail(Convert.ToInt32(record["IdAppUser"]), record["AgentName"].ToString(), email, tempPwd, false, record["TemplateHeaderLogo"].ToString());
                 return new KeyValuePair<bool, string>(true, "");
             }
 
@@ -248,6 +248,7 @@ namespace Gabriels.CRM.LeadManagement
             
             Dictionary<string, string> eneAgent = foundAgents[0];
              */
+            
 
             Dictionary<string, string> eneAgent = GetAgentByIdWebsite(idWebsite, username, email);
             if (eneAgent == null) return new KeyValuePair<int, string>(-1, "User not found");
@@ -265,7 +266,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                          idAccountGroup);
             if (appUserCreateStatus.Keys.Count > 0)
             {
-                SendUserConfirmationEmail(username, email, tempPwd, true, appUserCreateStatus["TemplateHeaderLogo"].ToString(), websiteurl);
+                SendUserConfirmationEmail(Convert.ToInt32(appUserCreateStatus["IdAppUser"]), username, email, tempPwd, true, appUserCreateStatus["TemplateHeaderLogo"].ToString(), websiteurl);
             }
 
             return new KeyValuePair<int, string>((int)appUserCreateStatus["IdAppUser"], "Sign Up Succeeded.");
@@ -426,7 +427,7 @@ namespace Gabriels.CRM.LeadManagement
         }
        
         
-        internal static void SendUserConfirmationEmail(String Username, string UserEmail, string UserPassword, bool IsSignUp = true, string TemplateHeaderLogo = "", string HostName = "")
+        internal static void SendUserConfirmationEmail(int IdAppUser , String Username, string UserEmail, string UserPassword, bool IsSignUp = true, string TemplateHeaderLogo = "", string HostName = "")
         {
             var userSignUpData = new
             {
@@ -440,25 +441,11 @@ namespace Gabriels.CRM.LeadManagement
             Dictionary<string, object> renderData = new Dictionary<string, object>();
             renderData.Add("Message", userSignUpData);
             renderData.Add("TemplateHeaderLogo", TemplateHeaderLogo);
-
-            // 0 For Reassign, 1 for Sign Up, 2 for Password Reset, 3 for Support
+            string notificationdata = LeadManagementHelper.Serialize<Dictionary<string, object>>(renderData);
             int idNotificationType = (IsSignUp) ? 1 : 2;
 
-
-            Template dbtemplate = TemplateController.GetNotificationTemplate(idNotificationType);
-            string message =
-                Nustache.Core.Render.StringToString(dbtemplate.Body, renderData);
-
-            try
-            {
-                SmtpClient smtpClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-                MailMessage mailMessage = MailUtility.GetMailMessage(UserEmail, dbtemplate.Subject, message, LocalTestEmail: BaseConfiguration.LocalTestEmail);
-                smtpClient.Send(mailMessage);
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(string.Format("AuthenticationManager.SendSignUpConfirmationEmail  {0}-{1}", Username, UserEmail), ex));
-            }
+            bool notificationSent = NotificationController.AddEmailNotification(idNotificationType, "", IdAppUser, notificationdata);
+            
 
         }
     }

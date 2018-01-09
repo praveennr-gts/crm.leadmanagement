@@ -138,15 +138,16 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
 
-        public static List<WidgetConfig> GetWidgetsConfigurations(int IdAccount, int IdAccountGroup, string IdAgent = null)
+        public static List<WidgetConfig> GetWidgetsConfigurations(int IdAccount, int IdAccountGroup, string IdAgent = null, string Type = null)
         {
             List<WidgetConfig> widgets = new List<WidgetConfig>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAccount", IdAccount),
                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               new SqlParameter("@IdAgent", IdAgent) 
-                                               
+                                               new SqlParameter("@IdAgent", IdAgent),
+                                               new SqlParameter("@Type", Type)
+
                                            };
             try
             {
@@ -172,6 +173,7 @@ namespace Gabriels.CRM.LeadManagement
             List<KeyValuePair<string, int>> widgetData = new List<KeyValuePair<string, int>>();
             
             int idChartWidget = Parameters.GetInt("IdChartWidget");
+
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdChartWidget", idChartWidget)
