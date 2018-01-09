@@ -766,6 +766,10 @@ namespace Gabriels.CRM.LeadCore.Utilities
             TotalRecords = 0;
             string eqlMatchSelectedIds = "";
             string eqlRecordType = "RecordType=\"L\"";
+            string eqlMatchSelectedIdAccounts = String.IsNullOrEmpty(IdOffice)? "": String.Format(" and ({0})", String.Join(" or ", IdOffice.Split(',').Select(S => String.Format("IdAccount={0}", S)).ToList()));
+            string eqlMatchKeyword = "";
+            
+
             if (!String.IsNullOrEmpty(Ids))
             {
                 eqlMatchSelectedIds = String.Format(" and endeca:matches(., \"IdSearch\", \"{0}\" , \"any\")", Ids);
@@ -777,7 +781,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             ENEQuery eneQuery = new ENEQuery
             {
 
-                NavRecordStructureExpr = String.Format("collection()/record[{0} and IdClient={1} {2} ]", eqlRecordType, OverrideIdWebsite(IdWebsite).ToString(), eqlMatchSelectedIds),
+                NavRecordStructureExpr = "", //String.Format("collection()/record[{0} and IdClient={1} {2}]", eqlRecordType, OverrideIdWebsite(IdWebsite).ToString(), eqlMatchSelectedIds),
                 NavDescriptors = new DimValIdList(),
                 NavRangeFilters = new RangeFilterList(),
                 NavERecSearches = new ERecSearchList(),
@@ -837,39 +841,41 @@ namespace Gabriels.CRM.LeadCore.Utilities
             }
             ERecSearchList erecSearchList = new ERecSearchList();
             int i = 0;
+            //let's keep an exact search if search interface is passed
+            List<string> si_lookup = new List<string> { "address", "idmls", "keyword" };
+
             if (!string.IsNullOrEmpty(Keyword))
             {
-                
-                switch (SearchInterface)
+                if (si_lookup.Contains(SearchInterface))
                 {
-                    case "address":
-                        SearchInterface = "SI_AddressFullSearch";
-                        break;
-                    case "idmls":
-                        SearchInterface = "IdMLS";
-                        break;
-                    case "keyword":
-                        SearchInterface = "SI_Keyword";
-                        break;
-                    default:
-                        SearchInterface = "SI_AddressFullSearch";
-                        break;
-                }
-                //TODO: ask Brian if we should validate... 
-                if (Keyword.Length >= 6 && Keyword.All(char.IsDigit))
+                    switch (SearchInterface)
+                    {
+                        case "address":
+                            SearchInterface = "SI_AddressFullSearch";
+                            break;
+                        case "idmls":
+                            SearchInterface = "IdMLS";
+                            break;
+                        case "keyword":
+                            SearchInterface = "SI_Keyword";
+                            break;
+                        default:                            
+                            break;
+                    }
+
+                    erecSearchList.Add(i, new ERecSearch(SearchInterface, Keyword));
+                    i++;
+                }else
                 {
-                    SearchInterface = "IdMLS";
+                    eqlMatchKeyword = String.Format(" and (endeca:matches(., \"SI_AddressFullSearch\", \"{0}\" , \"any\") or endeca:matches(., \"IdMLS\", \"{0}\" , \"any\") or endeca:matches(., \"SI_Keyword\", \"{0}\" , \"any\"))", Keyword);
                 }
-                
-                erecSearchList.Add(i, new ERecSearch(SearchInterface, Keyword));
-                i++;
-                
+                              
             }
-            if (!string.IsNullOrEmpty(IdOffice))
+            /*if (!string.IsNullOrEmpty(IdOffice))
             {
                 erecSearchList.Add(i, new ERecSearch("IdAccount", IdOffice));
                 i++;
-            }
+            }*/
 
             if (!String.IsNullOrEmpty(CustomNeighborhood))
             {
@@ -903,6 +909,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
             eneQuery.NavERecSearches = erecSearchList;
             //last step - custom filters
+            eneQuery.NavRecordStructureExpr = String.Format("collection()/record[{0} and IdClient={1} {2} {3} {4}]", eqlRecordType, OverrideIdWebsite(IdWebsite).ToString(), eqlMatchSelectedIds, eqlMatchSelectedIdAccounts, eqlMatchKeyword);
             eneQuery = CustomFilterHelper.SetCustomFiltersToENEQuery(CustomFilters, eneQuery);
 
             try
