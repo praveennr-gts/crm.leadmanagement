@@ -1422,9 +1422,17 @@ namespace Gabriels.CRM.LeadManagement
         {
             return LeadController.GetCustomerInfo(IdLead);
         }
-        public LeadReferralInfo GetLeadReferralInfo(int IdLead)
+        public LeadReferralInfo GetLeadReferralInfo(int IdReferall)
         {
-            return LeadController.GetLeadReferralInfo(IdLead);
+            return LeadController.GetLeadReferralInfo(IdReferall, IdAppUser);
+        }
+        public bool DeleteLeadReferral(int IdReferall)
+        {
+            return LeadController.DeleteLeadReferral(IdReferall, IdAppUser);
+        }        
+        public FilteredTableSearchResult GetLeadReferrals(int ReferralType, DateTime? start = null, DateTime? end = null, string service = null,  int RecordsFrom = 0, int? RecordsTo = null, string SearchTerm = null, string OrderBy = "Date", bool OrderAscending = true)
+        {
+            return LeadController.GetLeadReferrals(ReferralType, IdAppUser, start, end, service, RecordsFrom, RecordsTo, SearchTerm, OrderBy, OrderAscending);
         }
         public List<Showing> GetAllShowings()
         {
@@ -2770,7 +2778,57 @@ namespace Gabriels.CRM.LeadManagement
                         };
 
                     #endregion
+                    #region Case Add LeadReferrals
 
+                    case PageAction.AddLeadReferralSources:
+                        status = LeadController.AddLeadReferralSources(this.IdAppUser,                                                                    
+                                                                    Parameters.GetString("Sources"));
+
+                        message = status ? "" : "Error Adding Lead Referral Sources";
+                        return new ProcessActionResult() { Status = status, Message = message };
+
+
+                    #endregion
+                    #region Case Add LeadReferrals
+
+                    case PageAction.AddLeadReferralInfo:
+                        status = LeadController.AddLeadReferralInfo(this.IdAppUser,
+                                                                    Parameters.GetInt("IdLead"),
+                                                                    Parameters.GetString("Date"),
+                                                                    Parameters.GetString("ReferralSource"),
+                                                                    Parameters.GetString("ReferralAgent"),
+                                                                    Parameters.GetString("ReceivingBroker"),
+                                                                    Parameters.GetString("BrokerContact"),
+                                                                    Parameters.GetString("PhoneNo"),
+                                                                    Parameters.GetString("ClientName"),
+                                                                    Parameters.GetString("ClientPhoneNo"),
+                                                                    Parameters.GetString("Service"),
+                                                                    Parameters.GetString("Address"),
+                                                                    Parameters.GetString("Category"),
+                                                                    Parameters.GetDecimalOrNull("AgentFee"),
+                                                                    Parameters.GetString("FollowUp"),
+                                                                    Parameters.GetDecimalOrNull("ReferralDueOut"),
+                                                                    Parameters.GetString("Notes"),
+                                                                    Parameters.GetString("Status"),
+                                                                    Parameters.GetDecimalOrNull("ContractPrice"),
+                                                                    Parameters.GetString("ClosingDate"),                                                                    
+                                                                    Parameters.GetDecimalOrNull("SalePrice"),
+                                                                    Parameters.GetDecimalOrNull("ActionCommission"),
+                                                                    Parameters.GetDecimalOrNull("ReferralReceived"),
+                                                                    Parameters.GetDecimalOrNull("ReferralPaidOut"),
+                                                                    Parameters.GetString("Property"),
+                                                                    Parameters.GetDecimalOrNull("PaidToCartus"),
+                                                                    Parameters.GetDecimalOrNull("PaidToAgent"),
+                                                                    Parameters.GetString("CheckMailed"),
+                                                                    Parameters.GetIntOrNull("ReferralType"),
+                                                                    Parameters.GetString("IdAgent"),
+                                                                    Parameters.GetIntOrNull("Registered"));                        
+
+                        message = status ? "" : "Error Adding Lead Referral Info";                        
+                        return new ProcessActionResult() { Status = status, Message = message};
+
+
+                    #endregion
                     #region Case AddContactGroup
 
                     case PageAction.AddContactGroup:
@@ -3722,36 +3780,7 @@ namespace Gabriels.CRM.LeadManagement
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error saving customer info", Data = null };
                     #endregion
 
-                    #region Save/Update LeadReferralInfo
-                    case PageAction.UpdateLeadReferralInfo:
-
-                        //TODO validate Date, closingdate, checkmailed
-                      
-                        status = LeadController.UpdateLeadReferralInfo(Parameters.GetInt("IdLead"),
-                            Parameters.GetString("Date"),
-                            Parameters.GetString("ReferralSource"),
-                            Parameters.GetString("ReceivingBroker"),
-                            Parameters.GetString("OutsideBrokerContact"),
-                            Parameters.GetString("Phone"),
-                            Parameters.GetString("Service"),
-                            Parameters.GetString("Address"),
-                            Parameters.GetString("Category"),
-                            Parameters.GetDecimalOrNull("AgentFee"),
-                            Parameters.GetString("FollowUp"),
-                            Parameters.GetDecimalOrNull("ReferralDueOut"),
-                            Parameters.GetString("Notes"),
-                            Parameters.GetString("Status"),
-                            Parameters.GetString("ClosingDate"),
-                            Parameters.GetDoubleOrNull("SalePrice"),
-                            Parameters.GetDecimalOrNull("ActionCommission"),
-                            Parameters.GetDoubleOrNull("ReferralPaidOut"),
-                            Parameters.GetString("Property"),
-                            Parameters.GetString("CheckMailed"),
-                            Parameters.GetString("Comments"),
-                            Parameters.GetString("IdAgent"));
-
-                        return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error saving lead referral info", Data = null };
-                    #endregion
+                   
 
                     #region ConvertContactToLead
                     case PageAction.ConvertContactToLead:

@@ -186,7 +186,18 @@ namespace Gabriels.CRM.LeadManagement
         KeyValuePair<Int64, List<Listing>> GetOpenHouseListings();
         List<Contact> GetShowingAgents();
         CustomerInfo GetCustomerInfo(int IdLead);
-        LeadReferralInfo GetLeadReferralInfo(int IdLead);
+
+        LeadReferralInfo GetLeadReferralInfo(int IdReferral);
+        bool DeleteLeadReferral(int IdReferral);
+        FilteredTableSearchResult GetLeadReferrals(int ReferralType, 
+            DateTime? start = null,
+            DateTime? end = null,
+            string service = null,
+            int RecordsFrom = 0,
+            int? RecordsTo = null,
+            string SearchTerm = null,
+            string OrderBy = "Date",
+            bool OrderAscending = true);
 
         ReportConfig GetReportConfigById(int IdReport);
         int ConvertPortfolioUserToLead(int IdUser);

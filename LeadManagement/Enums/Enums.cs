@@ -350,7 +350,6 @@
         ViewAllEvents,
         AddAssistantAvailability,
         GetAODCalendar,
-        UpdateLeadReferralInfo,
         GetLeadReferralInfo,
         GetAETaskType,
         AddAEProjectTask,        
@@ -387,7 +386,12 @@
         GetTaskPropertyWebsiteDomain,
         CompleteWithTimePM,
         GetPackageUploadPdfs,
-        ImportToListingDocumentsPM
+        ImportToListingDocumentsPM,
+        GetLeadReferrals,
+        DeleteLeadReferral,
+        AddLeadReferralInfo,
+        GetLeadReferral_Sources_Agents_Statuses_Categories,
+        AddLeadReferralSources		
     }
 
     public enum ListingFilterType
