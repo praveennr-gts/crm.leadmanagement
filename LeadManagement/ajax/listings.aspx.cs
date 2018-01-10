@@ -161,13 +161,13 @@ namespace LeadManagement.Includes.ajax
                     {
                         string Ids = ActionParameters.GetString("Ids");
                         List<Listing> mylistings = curLoginUser.GetListingsByIds(Ids);
-                        List<string> arrIds = String.Join("^", mylistings.Select(L => L.IdAgents).ToArray()).Split('^').ToList();
+                        List<string> arrIds = String.Join("^", mylistings.Select(L => L.IdAgents).ToArray()).Split(new [] { "^" }, StringSplitOptions.RemoveEmptyEntries).ToList();
                         arrIds = arrIds.Select(A => A.Split(new string[] { "-a-" }, StringSplitOptions.None)[1]).ToList();
                         List<ListingAgent> agents = curLoginUser.GetContactListingAgentInfo(arrIds.ToArray());
 
                         foreach (Listing listing in mylistings)
                         {
-                            string[] temp = listing.IdAgents.Contains("^") ? listing.IdAgents.Split('^') : new string[] { listing.IdAgents };
+                            string[] temp = listing.IdAgents.Contains("^") ? listing.IdAgents.Split(new[] { "^" }, StringSplitOptions.RemoveEmptyEntries) : new string[] { listing.IdAgents };
                             temp = temp.ToList().Select(A => A.Split(new string[] { "-a-" }, StringSplitOptions.None)[1]).ToArray();
                             listing.ContactListingAgentInfo = agents.Where(C => temp.Contains(C.AgentId.ToString())).ToList();
                         }
