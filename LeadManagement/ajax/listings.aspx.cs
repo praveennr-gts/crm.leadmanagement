@@ -22,6 +22,7 @@ namespace LeadManagement.Includes.ajax
             {
                 //ajax/listings.aspx?action=ToCSV&filters=location=&pricemin=0&pricemax=500000&keyword=&beds=2&baths=3&channel=119604&openhouse=&datasourcetype=119212
                 //The list of agents for filtered listings - if listings are to be downloaded as CSV then we will need more spec. page action definitions
+                
                 #region FilteredAgents and FilteredAgentsToCSV
                 //case PageAction.FilteredAgentsToCSV :
                 //case PageAction.FilteredAgents:
@@ -151,6 +152,26 @@ namespace LeadManagement.Includes.ajax
                             mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
 
                         result = new ProcessActionResult { Status = true, Data = new { totalListingCount = totalListingCount, listings = mylistings.ToArray() } };
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
+                #endregion
+                #region GetListingsByIds
+                case PageAction.GetListingsByIds:
+                    {
+                        string Ids = ActionParameters.GetString("Ids");
+                        List<Listing> mylistings = curLoginUser.GetListingsByIds(Ids);
+                        List<string> arrIds = String.Join("^", mylistings.Select(L => L.IdAgents).ToArray()).Split(new [] { "^" }, StringSplitOptions.RemoveEmptyEntries).ToList();
+                        arrIds = arrIds.Select(A => A.Split(new string[] { "-a-" }, StringSplitOptions.None)[1]).ToList();
+                        List<ListingAgent> agents = curLoginUser.GetContactListingAgentInfo(arrIds.ToArray());
+
+                        foreach (Listing listing in mylistings)
+                        {
+                            string[] temp = listing.IdAgents.Contains("^") ? listing.IdAgents.Split(new[] { "^" }, StringSplitOptions.RemoveEmptyEntries) : new string[] { listing.IdAgents };
+                            temp = temp.ToList().Select(A => A.Split(new string[] { "-a-" }, StringSplitOptions.None)[1]).ToArray();
+                            listing.ContactListingAgentInfo = agents.Where(C => temp.Contains(C.AgentId.ToString())).ToList();
+                        }
+                        result = new ProcessActionResult { Status = true, Data = new {listings = mylistings.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
@@ -308,8 +329,39 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                
-                #region Detail
+
+                #region Detail, GetContactListingAgentInfo
+                case PageAction.GetContactListingAgentInfo:
+                    {
+                       
+                        try
+                        {
+                            var selectedlistings = (List<Dictionary<string, object>>)LeadManagementHelper.Deserialize(ActionParameters.GetString("listings"), typeof(List<Dictionary<string, object>>));
+
+                            List<string> arrIds = String.Join("^", selectedlistings.Select(L => Convert.ToString(L["IdAgents"])).ToArray()).Split('^').ToList();
+                            arrIds = arrIds.Select(A => A.Split(new string[] { "-a-" }, StringSplitOptions.None)[1]).ToList();                                                       
+                            List<ListingAgent> agents = curLoginUser.GetContactListingAgentInfo(arrIds.ToArray());
+                            
+                            foreach (Dictionary<string, object> listing in selectedlistings)
+                            {
+                                string[] temp = Convert.ToString(listing["IdAgents"]).Contains("^") ? Convert.ToString(listing["IdAgents"]).Split('^') : new string[] { Convert.ToString(listing["IdAgents"]) };
+                                temp = temp.ToList().Select(A => A.Split(new string[] { "-a-" }, StringSplitOptions.None)[1]).ToArray();
+                                listing["ContactListingAgentInfo"] = agents.Where(C => temp.Contains(C.AgentId.ToString())).ToList();
+                               
+                            }
+                            //string test = LeadManagementHelper.Serialize<List<Dictionary<string, object>>>(selectedlistings);
+                            result = new ProcessActionResult { Status = true, Data = new { listings = selectedlistings }, Message="" };                           
+
+                        }
+                        catch (Exception ex)
+                        {
+                            result = new ProcessActionResult { Status = false, Data = ActionParameters.GetString("listings"), Message = "Error deserializing selected listings" };
+                        }
+                        
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+
+                    }
                 case PageAction.Detail:
                     {
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("idlisting"))){

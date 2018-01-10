@@ -478,8 +478,33 @@ namespace Gabriels.CRM.LeadManagement
             }
             return contactListingAgents;
         }
+        List<ListingAgent>  ILoginUser.GetContactListingAgentInfo(string[] ListingsIdAgents)
+        {
+            List<ListingAgent> agents = new List<ListingAgent>();
+            List<ListingAgent> contactListingAgents = new List<ListingAgent>();
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAgent", String.Join(",", ListingsIdAgents))
+                                            };
+            try
+            {
+                DataSet agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
+                if (agentslist != null)
+                {
+                    agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new ListingAgent(record, false));
+                }
+                
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetDBAgents  {0} - {1} Error ", IdAccount, String.Join(",", ListingsIdAgents)), ex));
 
-       
+            }
+            return agents;
+        }
+
+
         public virtual List<AgentInfo> GetRegisteredAgents()
         {
             throw new NotImplementedException();
