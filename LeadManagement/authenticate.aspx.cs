@@ -57,11 +57,11 @@ namespace LeadManagement
                             GoogleSyncResponse obj = (GoogleSyncResponse)LeadManagementHelper.Deserialize(responseString, typeof(GoogleSyncResponse));
                             if (!obj.Equals(default(GoogleSyncResponse)))
                             {
-                                DataRow record = AuthenticationManager.UpdateAppUser(AuthenticationToken: curLoginUser.Token,
-                                                                    GoogleSyncEnabled:"Y",
-                                                                    GoogleSyncAccessToken:obj.access_token,
-                                                                    GoogleSyncExpirationDate:DateTime.Now.AddSeconds(obj.expires_in).ToString(),
-                                                                    GoogleSyncRefreshToken: String.IsNullOrEmpty(obj.refresh_token) ? null : obj.refresh_token);
+                                DataRow record = AuthenticationManager.UpdateAppUser(authenticationToken: curLoginUser.Token,
+                                                                    googleSyncEnabled:"Y",
+                                                                    googleSyncAccessToken:obj.access_token,
+                                                                    googleSyncExpirationDate:DateTime.Now.AddSeconds(obj.expires_in).ToString(),
+                                                                    googleSyncRefreshToken: String.IsNullOrEmpty(obj.refresh_token) ? null : obj.refresh_token);
 
                                 if (record != null)
                                 {

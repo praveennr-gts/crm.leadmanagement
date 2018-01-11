@@ -2626,12 +2626,12 @@ namespace Gabriels.CRM.LeadManagement
                                                                               Parameters.GetString("IdNotificationPreference"),
                                                                               Parameters.GetString("linkedinurl"),
                                                                               Parameters.GetString("RealtorProfileUrl"),
-                                                                              LeadRoutingEnabled: Parameters.GetString("LeadRoutingEnabled"),
-                                                                              ContactEmail: Parameters.GetString("ContactEmail"),
-                                                                              ContactMobile: Parameters.GetString("ContactMobile"),
-                                                                              ContactWebsite: Parameters.GetString("ContactWebsite"),
-                                                                              InstagramUrl: Parameters.GetString("InstagramUrl"),
-                                                                              ProfileImageUrl: Parameters.GetString("ProfileImageUrl"));
+                                                                              leadRoutingEnabled: Parameters.GetString("LeadRoutingEnabled"),
+                                                                              contactEmail: Parameters.GetString("ContactEmail"),
+                                                                              contactMobile: Parameters.GetString("ContactMobile"),
+                                                                              contactWebsite: Parameters.GetString("ContactWebsite"),
+                                                                              instagramUrl: Parameters.GetString("InstagramUrl"),
+                                                                              profileImageUrl: Parameters.GetString("ProfileImageUrl"));
                         if (appUser != null)
                         {
                             status = true;

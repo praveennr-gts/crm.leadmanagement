@@ -3,146 +3,187 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using System.Net.Mail;
 using System.Security.Cryptography;
 using System.Text;
-using System.Web;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
-using LeadManagement.Includes.ajax;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace Gabriels.CRM.LeadManagement
 {
    
     public static class AuthenticationManager
     {   
-        private static List<ILoginUser> _loginUsers = new List<ILoginUser>();
+        private static readonly List<ILoginUser> LoginUsers = new List<ILoginUser>();
 
-        public static ILoginUser GetLoginUser(string Token)
+        public static ILoginUser GetLoginUser(string token)
         {       
-            return _loginUsers.FirstOrDefault(User => User.Token == Token);                 
+            return LoginUsers.FirstOrDefault(user => user.Token == token);                 
         }
 
-        public static ILoginUser SetLoginUser(ActionParams ActionParameters, string AuthenticationToken = null )
+        public static ILoginUser SetLoginUser(ActionParams actionParameters, string authenticationToken = null )
         {
             ILoginUser user = null;
-            string emailUser = ActionParameters.GetString("email") == null
+
+            var emailUser = actionParameters.GetString("email") == null
                         ? null
-                        : ActionParameters.GetString("email").ToLower().Trim();
-            string password = ActionParameters.GetString("password") == null ? null : ActionParameters.GetString("password").Trim();
-            string hashedPwd = password==null?null:GenerateMD5Hash(password);
+                        : actionParameters.GetString("email").ToLower().Trim();
+
+            var password = actionParameters.GetString("password") == null ? null : actionParameters.GetString("password").Trim();
+
+            var hashedPwd = password == null 
+						? null 
+						: GenerateMD5Hash(password);
             
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@Email", emailUser),
-                                               new SqlParameter("@Password", hashedPwd),
-                                               new SqlParameter("@AuthenticationToken", AuthenticationToken)
-                                           }; 
+            IDataParameter[] parameters = {
+                                        new SqlParameter("@Email", emailUser),
+                                        new SqlParameter("@Password", hashedPwd),
+                                        new SqlParameter("@AuthenticationToken", authenticationToken)
+                                    }; 
             
             try
             {
-
-                DataSet appUser = DbHelperSQL.RunProcedure("usp_CRM_GetAppUser", parameters, "appuser");
+                var appUser = DbHelperSQL.RunProcedure("usp_CRM_GetAppUser", parameters, "appuser");
                 if (appUser != null && appUser.Tables[0] != null)
                 {
                     foreach(DataRow record in appUser.Tables[0].Rows)
                     {
-       
-                        //Email, FirstName, LastName, IdAccount, IdRecord, RecordType, FacebookUrl, TwitterUrl , LinkedInUrl
-                        int idAppUser = Convert.ToInt32(record["IdAppUser"]); 
-                        int idAccountGroup = Convert.ToInt32(record["idAccountGroup"]);                        
-                        int idAccount = Convert.ToInt32(record["IdAccount"]);
-                        string idRecord = Convert.ToString(record["idRecord"]);
-                        string facebookUrl = Convert.ToString(record["FacebookUrl"]);
-                        string twitterUrl = Convert.ToString(record["TwitterUrl"]);
-                        string linkedInUrl = Convert.ToString(record["LinkedInUrl"]);
-                        string realtorProfileUrl = Convert.ToString(record["RealtorProfileUrl"]);
+                        var idAppUser = Convert.ToInt32(record["IdAppUser"]); 
+                        var idAccountGroup = Convert.ToInt32(record["idAccountGroup"]);                        
+                        var idAccount = Convert.ToInt32(record["IdAccount"]);
+                        var idRecord = Convert.ToString(record["idRecord"]);
+                        var facebookUrl = Convert.ToString(record["FacebookUrl"]);
+                        var twitterUrl = Convert.ToString(record["TwitterUrl"]);
+                        var linkedInUrl = Convert.ToString(record["LinkedInUrl"]);
+                        var realtorProfileUrl = Convert.ToString(record["RealtorProfileUrl"]);
                                                 
+                        var contactEmail = Convert.ToString(record["ContactEmail"]);
+                        var contactMobile = Convert.ToString(record["ContactMobile"]);
+                        var contactWebsite = Convert.ToString(record["ContactWebsite"]);
+                        var instagramUrl = Convert.ToString(record["InstagramUrl"]);
 
-                        string contactEmail = Convert.ToString(record["ContactEmail"]);
-                        string contactMobile = Convert.ToString(record["ContactMobile"]);
-                        string contactWebsite = Convert.ToString(record["ContactWebsite"]);
-                        string instagramUrl = Convert.ToString(record["InstagramUrl"]);
+                        var accountFeatureConfigurationJson = Convert.ToString(record["FeatureConfiguration"]);
+						var userFeatureConfigurationJson = Convert.ToString(record["UserFeatures"]);
+	                    var featureConfiguration = GetUserFeatureConfiguration(idAppUser, accountFeatureConfigurationJson, userFeatureConfigurationJson);
 
-                        string featureConfiguration = Convert.ToString(record["FeatureConfiguration"]);
-                        string token = Convert.ToString(record["AuthenticationToken"]);
-                        string email = Convert.ToString(record["Email"]);
-                        string leadRoutingEnabled = Convert.ToString(record["LeadRoutingEnabled"]);
-                        string templateHeaderLogo = Convert.ToString(record["TemplateHeaderLogo"]);
-                        bool googleSyncEnabled = Convert.ToString(record["GoogleSyncEnabled"]) == "Y";
-                        int idPermissionGroup = Convert.ToInt32(record["IdPermissionGroup"]);
-                        string restrictedViews = Convert.ToString(record["RestrictedViews"]);
-                        string idNotificationPreference = Convert.ToString(record["IdNotificationPreference"]);
+						var token = Convert.ToString(record["AuthenticationToken"]);
+                        var email = Convert.ToString(record["Email"]);
+                        var leadRoutingEnabled = Convert.ToString(record["LeadRoutingEnabled"]);
+                        var templateHeaderLogo = Convert.ToString(record["TemplateHeaderLogo"]);
+                        var googleSyncEnabled = Convert.ToString(record["GoogleSyncEnabled"]) == "Y";
+                        var idPermissionGroup = Convert.ToInt32(record["IdPermissionGroup"]);
+                        var restrictedViews = Convert.ToString(record["RestrictedViews"]);
+                        var idNotificationPreference = Convert.ToString(record["IdNotificationPreference"]);
 
-                        Website website = LeadManagementHelper.GetAccountWebsite(idAccountGroup, idAccount);
-                        string AppUserName = Convert.ToString(record["FirstName"]) + " " + Convert.ToString(record["LastName"]);
-                        string AppUserFirstName = Convert.ToString(record["FirstName"]);
-                        string AppUserLastName = Convert.ToString(record["LastName"]);
-                       
-                        if (website != null)
-                        {
-                            RecordType recordType = (RecordType) (Convert.ToInt32(record["RecordType"]));
-                            
-                            switch(recordType)
-                            {
-                                case RecordType.Broker:
-                                case RecordType.Virtual :
-                                    {
-                                        user =
-                                            (ILoginUser)
-                                            new Broker(idAppUser, AppUserName,  AppUserFirstName, AppUserLastName, idAccountGroup, idAccount, email, token, idPermissionGroup, restrictedViews, facebookUrl, twitterUrl,
-                                                       linkedInUrl, realtorProfileUrl, leadRoutingEnabled, website, recordType, featureConfiguration, googleSyncEnabled, templateHeaderLogo, 
-                                                       idNotificationPreference, contactEmail, contactMobile, contactWebsite, instagramUrl);
-                                     break; 
-                                    }
-                                   
-                                case RecordType.Agent:
-                                    user = (ILoginUser)new Agent(idAppUser, AppUserName, AppUserFirstName, AppUserLastName, idAccountGroup, idRecord, idAccount, token, idPermissionGroup, restrictedViews, email, 
-                                        facebookUrl, twitterUrl, linkedInUrl, realtorProfileUrl,
-                                        leadRoutingEnabled, website, featureConfiguration, googleSyncEnabled, templateHeaderLogo, idNotificationPreference,
-                                        contactEmail, contactMobile, contactWebsite, instagramUrl);
-                                    break;                              
+                        var website = LeadManagementHelper.GetAccountWebsite(idAccountGroup, idAccount);
+                        var appUserName = Convert.ToString(record["FirstName"]) + " " + Convert.ToString(record["LastName"]);
+                        var appUserFirstName = Convert.ToString(record["FirstName"]);
+                        var appUserLastName = Convert.ToString(record["LastName"]);
 
+	                    if (website != null)
+	                    {
+		                    var recordType = (RecordType) (Convert.ToInt32(record["RecordType"]));
 
-                            }
-                           if (user.Exists())
-                            {
-                               _loginUsers.Add(user);
-                            }
-                        }
+		                    switch (recordType)
+		                    {
+			                    case RecordType.Broker:
+			                    case RecordType.Virtual:
+				                    user = new Broker(idAppUser, appUserName, appUserFirstName, appUserLastName, idAccountGroup,
+					                    idAccount, email, token, idPermissionGroup, restrictedViews, facebookUrl, twitterUrl,
+					                    linkedInUrl, realtorProfileUrl, leadRoutingEnabled, website, recordType, featureConfiguration,
+					                    googleSyncEnabled, templateHeaderLogo,
+					                    idNotificationPreference, contactEmail, contactMobile, contactWebsite, instagramUrl);
+				                    break;
+
+			                    case RecordType.Agent:
+				                    user = new Agent(idAppUser, appUserName, appUserFirstName, appUserLastName, idAccountGroup,
+					                    idRecord, idAccount, token, idPermissionGroup, restrictedViews, email,
+					                    facebookUrl, twitterUrl, linkedInUrl, realtorProfileUrl,
+					                    leadRoutingEnabled, website, featureConfiguration, googleSyncEnabled, templateHeaderLogo,
+					                    idNotificationPreference,
+					                    contactEmail, contactMobile, contactWebsite, instagramUrl);
+				                    break;
+		                    }
+
+		                    if (user != null && user.Exists())
+		                    {
+			                    LoginUsers.Add(user);
+		                    }
+	                    }
                     }
-                    
-                    
                 }
-                
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("DB Get AppUser "), ex));
-
+                ExceptionLogger.LogException(new CRMException("DB Get AppUser ", ex));
             }
             
             return user;
         }
 
-        public static void Remove(string Token)
+	    private static string GetUserFeatureConfiguration(int idAppUser, string accountFeatureConfigurationJson, string userFeatureConfigurationJson)
+	    {
+		    var mergedUserFeatureConfigurationJSON = "{}";
+
+			if (string.IsNullOrEmpty(accountFeatureConfigurationJson))
+				accountFeatureConfigurationJson = "{}";
+			if (string.IsNullOrEmpty(userFeatureConfigurationJson))
+				userFeatureConfigurationJson = "{}";
+
+		    JObject accountFeatureConfiguration;
+		    try
+		    {
+			    // deserialize account feature configuration JSON
+			    accountFeatureConfiguration = JObject.Parse(accountFeatureConfigurationJson);
+		    }
+		    catch (Exception ex)
+		    {
+				ExceptionLogger.LogException(new CRMException(string.Format("Could not deserialize JSON with account feature configuration for user {0}. JSON is: {1}", idAppUser, accountFeatureConfigurationJson), ex));
+			    return mergedUserFeatureConfigurationJSON;
+		    }
+
+		    JObject userFeatureConfiguration;
+			try
+			{
+				// deserialize account feature configuration JSON
+				userFeatureConfiguration = JObject.Parse(userFeatureConfigurationJson);
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(string.Format("Could not deserialize JSON with user feature configuration for user {0}. JSON is: {1}", idAppUser, userFeatureConfigurationJson), ex));
+				return mergedUserFeatureConfigurationJSON;
+			}
+
+			var mergeSettings = new JsonMergeSettings
+			{
+				MergeArrayHandling = MergeArrayHandling.Union
+			};
+
+			// merge account features with user features
+			accountFeatureConfiguration.Merge(userFeatureConfiguration, mergeSettings);
+
+			return JsonConvert.SerializeObject(accountFeatureConfiguration);
+	    }
+
+		public static void Remove(string token)
         {
-            _loginUsers.RemoveAll(user => user.Token == Token);
+            LoginUsers.RemoveAll(user => user.Token == token);
         }
 
         
-        public static KeyValuePair< bool, string> ResetPasswordByEmail(ActionParams ActionParameters)
+        public static KeyValuePair< bool, string> ResetPasswordByEmail(ActionParams actionParameters)
         {
-            string email = ActionParameters.GetString("email").Trim().ToLower();
+            var email = actionParameters.GetString("email").Trim().ToLower();
             //try to find user - reset his password to a new one and email the same password to user
             //IF WE CANNOT FIND USER - error
             if (!GetUserCountByEmail(email))
                 return new KeyValuePair<bool, string>(false, "The account with the provided email does not exists. Please try again. ");
 
-            string tempPwd = Guid.NewGuid().ToString("d").Substring(1, 7);
+            var tempPwd = Guid.NewGuid().ToString("d").Substring(1, 7);
 
-            DataRow record = UpdateAppUser(email, tempPwd);
+            var record = UpdateAppUser(email, tempPwd);
 
             if (record != null)
             {
@@ -153,62 +194,53 @@ namespace Gabriels.CRM.LeadManagement
             return new KeyValuePair<bool, string>(false, "Error updating the profile.");
         }
 
-
-        private static Dictionary<string, string> GetAgentByIdWebsite(int IdWebsite, string AgentName, string AgentEmail)
+        private static Dictionary<string, string> GetAgentByIdWebsite(int idWebsite, string agentName, string agentEmail)
         {
-            Dictionary<string, string> record = new Dictionary<string, string>();
-            List<Dictionary<string, string>> agents = new List<Dictionary<string, string>>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdWebsite", IdWebsite)                
-                                           };
+	        var agents = new List<Dictionary<string, string>>();
+            IDataParameter[] parameters = { new SqlParameter("@IdWebsite", idWebsite) };
 
             try
             {
-                DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_GetAgentsByIdWebsite", parameters, "agents");
+                var ds = DbHelperSQL.RunProcedure("usp_CRM_GetAgentsByIdWebsite", parameters, "agents");
                 if(ds != null && ds.Tables.Count > 0)
                 {
                     foreach(DataRow row in ds.Tables[0].Rows)
                     {
-                        Dictionary<string, string> temp = new Dictionary<string, string>();
-                        temp.Add("IdAccount", Convert.ToString(row["IdAccount"]));
-                        temp.Add("IdAccountGroup", Convert.ToString(row["IdAccountGroup"]));
-                        temp.Add("IdAgent", Convert.ToString(row["IdAgent"]));
-                        temp.Add("AgentEmail", Convert.ToString(row["AgentEmail"]));
-                        temp.Add("AgentName", String.Format("{0} {1}", Convert.ToString(row["AgentNameFirst"]), Convert.ToString(row["AgentNameLast"])));
-                        agents.Add(temp);
-
+	                    var temp = new Dictionary<string, string>
+	                    {
+		                    {"IdAccount", Convert.ToString(row["IdAccount"])},
+		                    {"IdAccountGroup", Convert.ToString(row["IdAccountGroup"])},
+		                    {"IdAgent", Convert.ToString(row["IdAgent"])},
+		                    {"AgentEmail", Convert.ToString(row["AgentEmail"])},
+		                    { "AgentName", string.Format("{0} {1}", Convert.ToString(row["AgentNameFirst"]), Convert.ToString(row["AgentNameLast"])) }
+	                    };
+	                    agents.Add(temp);
                     }
-                    record = agents.FirstOrDefault(A => A["AgentName"] == AgentName && A["AgentEmail"] == AgentEmail);
-                    return record;
 
+                    var record = agents.FirstOrDefault(agent => agent["AgentName"] == agentName && agent["AgentEmail"] == agentEmail);
+                    return record;
                 }
-                
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("DB GetAgentByIdWebsite "), ex));
+                ExceptionLogger.LogException(new CRMException("DB GetAgentByIdWebsite", ex));
             }
+
             return null;
         }
-        //returns the success and the reason (if sign up fails)
-        public static KeyValuePair<int, string> CreateAppUser(ActionParams ActionParameters)
-        {
-            string username = string.Format("{0} {1}", ActionParameters.GetString("firstname").Trim(), ActionParameters.GetString("lastname").Trim());
-            string email = ActionParameters.GetString("email").Trim().ToLower();
-            string websiteurl = ActionParameters.GetString("hostname");
-            int idWebsite = -1;
-            //GET IDWEBSITE for endeca connection
 
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@WebsiteUrl", websiteurl)
-                  
-                                           };
+        //returns the success and the reason (if sign up fails)
+        public static KeyValuePair<int, string> CreateAppUser(ActionParams actionParameters)
+        {
+            var username = string.Format("{0} {1}", actionParameters.GetString("firstname").Trim(), actionParameters.GetString("lastname").Trim());
+            var email = actionParameters.GetString("email").Trim().ToLower();
+            var websiteurl = actionParameters.GetString("hostname");
+            var idWebsite = -1;
+            IDataParameter[] parameters = { new SqlParameter("@WebsiteUrl", websiteurl) };
+
             try
             {
-
-                DataSet website = DbHelperSQL.RunProcedure("usp_CRM_GetIdWebsiteByUrl", parameters, "website");
+                var website = DbHelperSQL.RunProcedure("usp_CRM_GetIdWebsiteByUrl", parameters, "website");
                 if (website != null && website.Tables[0] != null)
                 {
                     foreach (DataRow record in website.Tables[0].Rows)
@@ -221,47 +253,26 @@ namespace Gabriels.CRM.LeadManagement
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("DB Get Website by Website URL {0}", websiteurl), ex));
             }
-            //FOR DEV environement hardcode the IdWebsite here 
-            //IF ALREADY REGISTERED
-            //TODO - use hardcoded value for idWebsite = 533; if testing locally.
-            
+
             if (GetUserCountByEmail(email))
                 return new KeyValuePair<int, string>(-1, "User has been already registered.");
-            
-            int idAccount = 0;
-            int idAccountGroup = 0;
-            string idRecord = "";
-            string tempPwd = Guid.NewGuid().ToString("d").Substring(1, 7);
-            string tempPwdEncrypted = GenerateMD5Hash(tempPwd);
+
+	        var tempPwd = Guid.NewGuid().ToString("d").Substring(1, 7);
+            var tempPwdEncrypted = GenerateMD5Hash(tempPwd);
 
 
-            /*
-            List<Dictionary<string, string>> foundAgents = EndecaUtility.GetRecordsBySearchTerm(idWebsite, username, "SI_AgentName", RecordType.Agent,
-                                                    new List<string>
-                                                     {
-                                                         "IdClient, IdListing, Agent1Email, Agent1Email2, Agent1Name, Agent1NameLast"
-                                                     });
-
-
-            //IF NOT FOUND IN ENDECA
-            if(foundAgents.Count == 0) return new KeyValuePair<int, string>(-1, "User not found");
-            
-            Dictionary<string, string> eneAgent = foundAgents[0];
-             */
-            
-
-            Dictionary<string, string> eneAgent = GetAgentByIdWebsite(idWebsite, username, email);
+            var eneAgent = GetAgentByIdWebsite(idWebsite, username, email);
             if (eneAgent == null) return new KeyValuePair<int, string>(-1, "User not found");
 
-            idAccount = Convert.ToInt32(eneAgent["IdAccount"]);
-            idAccountGroup = Convert.ToInt32(eneAgent["IdAccountGroup"]);
-            idRecord = eneAgent["IdAgent"];
+            var idAccount = Convert.ToInt32(eneAgent["IdAccount"]);
+            var idAccountGroup = Convert.ToInt32(eneAgent["IdAccountGroup"]);
+            var idRecord = eneAgent["IdAgent"];
 
             //IF PROVIDED EMAIL IS NOT MATCHING WITH THE ONE ON THE ENDECA RECORD FOUND BY A NAME
             if(string.IsNullOrEmpty( idRecord)) return new KeyValuePair<int, string>(-1, "Email does not match");
             
-            var appUserCreateStatus = SaveAppUser(email, ActionParameters.GetString("firstname"),
-                                                                         ActionParameters.GetString("lastname"),
+            var appUserCreateStatus = SaveAppUser(email, actionParameters.GetString("firstname"),
+                                                                         actionParameters.GetString("lastname"),
                                                                          tempPwdEncrypted, idRecord, idAccount,
                                                                          idAccountGroup);
             if (appUserCreateStatus.Keys.Count > 0)
@@ -273,144 +284,137 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         public static DataRow UpdateAppUser(
-            string Email = null, 
-            string Password = null, 
-            string FacebookUrl = null, 
-            string TwitterUrl = null,
-            string IdNotificationPreference = null,
-            string LinkedInUrl = null,
-            string RealtorProfileUrl = null,
-            string AuthenticationToken = null,
-            string GoogleSyncEnabled = null, 
-            string GoogleSyncAccessToken = null,
-            string GoogleSyncExpirationDate = null,
-            string GoogleSyncRefreshToken = null,
-            string LeadRoutingEnabled = null,
-            string InstagramUrl = null,
-            string ContactEmail = null,
-            string ContactMobile = null,
-            string ContactWebsite = null,
-            string ProfileImageUrl = null)
+            string email = null, 
+            string password = null, 
+            string facebookUrl = null, 
+            string twitterUrl = null,
+            string idNotificationPreference = null,
+            string linkedInUrl = null,
+            string realtorProfileUrl = null,
+            string authenticationToken = null,
+            string googleSyncEnabled = null, 
+            string googleSyncAccessToken = null,
+            string googleSyncExpirationDate = null,
+            string googleSyncRefreshToken = null,
+            string leadRoutingEnabled = null,
+            string instagramUrl = null,
+            string contactEmail = null,
+            string contactMobile = null,
+            string contactWebsite = null,
+            string profileImageUrl = null)
         {
 
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@Email", Email),
-                                                new SqlParameter("@Password",
-                                                                 !string.IsNullOrEmpty(Password)
-                                                                     ? GenerateMD5Hash(Password)
-                                                                     : null),
-                                                new SqlParameter("@FacebookUrl", FacebookUrl),
-                                                new SqlParameter("@TwitterUrl", TwitterUrl),
-                                                new SqlParameter("@IdNotificationPreference" , IdNotificationPreference),
-                                                new SqlParameter("@LinkedInUrl", LinkedInUrl),
-                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
-                                                new SqlParameter("@GoogleSyncEnabled", GoogleSyncEnabled),
-                                                new SqlParameter("@GoogleSyncAccessToken", GoogleSyncAccessToken),
-                                                new SqlParameter("@GoogleSyncExpirationDate", GoogleSyncExpirationDate),
-                                                new SqlParameter("@GoogleSyncRefreshToken", GoogleSyncRefreshToken),
-                                                new SqlParameter("@LeadRoutingEnabled", LeadRoutingEnabled),
-                                                new SqlParameter("@InstagramUrl", InstagramUrl),
-                                                new SqlParameter("@ContactEmail", ContactEmail),
-                                                new SqlParameter("@ContactMobile", ContactMobile),
-                                                new SqlParameter("@ContactWebsite", ContactWebsite),
-                                                new SqlParameter("@RealtorProfileUrl", RealtorProfileUrl),
-                                                new SqlParameter("@ProfileImageUrl", ProfileImageUrl)
-                                            };
+            IDataParameter[] parameters = {
+                                    new SqlParameter("@Email", email),
+                                    new SqlParameter("@Password", string.IsNullOrEmpty(password) ? null : GenerateMD5Hash(password)),
+                                    new SqlParameter("@FacebookUrl", facebookUrl),
+                                    new SqlParameter("@TwitterUrl", twitterUrl),
+                                    new SqlParameter("@IdNotificationPreference" , idNotificationPreference),
+                                    new SqlParameter("@LinkedInUrl", linkedInUrl),
+                                    new SqlParameter("@AuthenticationToken", authenticationToken),
+                                    new SqlParameter("@GoogleSyncEnabled", googleSyncEnabled),
+                                    new SqlParameter("@GoogleSyncAccessToken", googleSyncAccessToken),
+                                    new SqlParameter("@GoogleSyncExpirationDate", googleSyncExpirationDate),
+                                    new SqlParameter("@GoogleSyncRefreshToken", googleSyncRefreshToken),
+                                    new SqlParameter("@LeadRoutingEnabled", leadRoutingEnabled),
+                                    new SqlParameter("@InstagramUrl", instagramUrl),
+                                    new SqlParameter("@ContactEmail", contactEmail),
+                                    new SqlParameter("@ContactMobile", contactMobile),
+                                    new SqlParameter("@ContactWebsite", contactWebsite),
+                                    new SqlParameter("@RealtorProfileUrl", realtorProfileUrl),
+                                    new SqlParameter("@ProfileImageUrl", profileImageUrl)
+                                };
 
 
-            string strSqlProcedureLog = "usp_CRM_UpdateAppUser " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            var strSqlProcedureLog = "usp_CRM_UpdateAppUser " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
             ExceptionLogger.LogException(new CRMException("--- usp_CRM_UpdateAppUser --- " + strSqlProcedureLog));
 
             try
             {
-                DataSet appUser = DbHelperSQL.RunProcedure("usp_CRM_UpdateAppUser", parameters, "appuser");
+                var appUser = DbHelperSQL.RunProcedure("usp_CRM_UpdateAppUser", parameters, "appuser");
                 return appUser.Tables[0].Rows[0];
-
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("DB Update AppUser User[{0}] AccessToken[{1}] Expires [{2}] Refresh[{3}] ", AuthenticationToken ?? "", GoogleSyncAccessToken?? "", GoogleSyncExpirationDate ?? "", GoogleSyncRefreshToken ?? ""), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("DB Update AppUser User[{0}] AccessToken[{1}] Expires [{2}] Refresh[{3}] ", authenticationToken ?? "", googleSyncAccessToken?? "", googleSyncExpirationDate ?? "", googleSyncRefreshToken ?? ""), ex));
             }
 
             return null;
         }
 
-        public static string GenerateMD5Hash(string Input)
+        public static string GenerateMD5Hash(string input)
         {
             // Create a new instance of the MD5CryptoServiceProvider object.
-            MD5 md5Hasher = MD5.Create();
+            var md5Hasher = MD5.Create();
             // Convert the input string to a byte array and compute the hash.
-            byte[] data = md5Hasher.ComputeHash(Encoding.Default.GetBytes(Input));
+            var data = md5Hasher.ComputeHash(Encoding.Default.GetBytes(input));
 
-            // Create a new Stringbuilder to collect the bytes
+            // Create a new string builder to collect the bytes
             // and create a string.
-            StringBuilder sBuilder = new StringBuilder();
+            var sBuilder = new StringBuilder();
 
             // Loop through each byte of the hashed data 
             // and format each one as a hexadecimal string.
-            for (int i = 0; i < data.Length; i++)
+            foreach (byte t in data)
             {
-                sBuilder.Append(data[i].ToString("x2"));
+	            sBuilder.Append(t.ToString("x2"));
             }
-            // Return the hexadecimal string.
+	        // Return the hexadecimal string.
             return sBuilder.ToString();
 
         }
+
         #region Helper Methods
-        private static bool GetUserCountByEmail(string Email)
+        
+		private static bool GetUserCountByEmail(string email)
         {
 
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@Email", Email)                
-                                           };
-
+            IDataParameter[] parameters = { new SqlParameter("@Email", email) };
             try
             {
-                DataSet ds = DbHelperSQL.RunProcedure("usp_Utility_GetAppUserCountByEmail", parameters, "Count");
+                var ds = DbHelperSQL.RunProcedure("usp_Utility_GetAppUserCountByEmail", parameters, "Count");
                 return Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) > 0;
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("DB GetEmailCountByEmail "), ex));
+                ExceptionLogger.LogException(new CRMException("DB GetEmailCountByEmail", ex));
 
             }
+
             return false;
         }
 
-        private static Dictionary<string, object> SaveAppUser(string Email, 
-            string FirstName, 
-            string LastName, 
-            string PwdEnc, 
-            string IdRecord, 
-            int IdAccount, 
-            int IdAccountGroup,
-            string ContactEmail = null,
-            string ContactMobile = null,
-            string ContactWebsite = null,
-            string InstagramUrl = null,
-            string RealtorProfileUrl = null)
+        private static Dictionary<string, object> SaveAppUser(string email, 
+            string firstName, 
+            string lastName, 
+            string pwdEnc, 
+            string idRecord, 
+            int idAccount, 
+            int idAccountGroup,
+            string contactEmail = null,
+            string contactMobile = null,
+            string contactWebsite = null,
+            string instagramUrl = null,
+            string realtorProfileUrl = null)
         {
-            Dictionary<string, object> result = new Dictionary<string, object>();
+            var result = new Dictionary<string, object>();
 
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@Email", Email),
-                                               new SqlParameter("@FirstName", FirstName),
-                                               new SqlParameter("@LastName", LastName), 
-                                               new SqlParameter("@Password", PwdEnc ),
-                                               new SqlParameter("@IdRecord", IdRecord ),
-                                               new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               new SqlParameter("@ContactEmail", ContactEmail ),
-                                               new SqlParameter("@ContactMobile", ContactMobile ),
-                                               new SqlParameter("@ContactWebsite", ContactWebsite),
-                                               new SqlParameter("@InstagramUrl", InstagramUrl),
-                                               new SqlParameter("@RealtorProfileUrl", RealtorProfileUrl)
+            IDataParameter[] parameters = {
+                                               new SqlParameter("@Email", email),
+                                               new SqlParameter("@FirstName", firstName),
+                                               new SqlParameter("@LastName", lastName), 
+                                               new SqlParameter("@Password", pwdEnc ),
+                                               new SqlParameter("@IdRecord", idRecord ),
+                                               new SqlParameter("@IdAccount", idAccount),
+                                               new SqlParameter("@IdAccountGroup", idAccountGroup),
+                                               new SqlParameter("@ContactEmail", contactEmail ),
+                                               new SqlParameter("@ContactMobile", contactMobile ),
+                                               new SqlParameter("@ContactWebsite", contactWebsite),
+                                               new SqlParameter("@InstagramUrl", instagramUrl),
+                                               new SqlParameter("@RealtorProfileUrl", realtorProfileUrl)
                                            };
 
-            DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_CreateAppUser", parameters, "user");
+            var ds = DbHelperSQL.RunProcedure("usp_CRM_CreateAppUser", parameters, "user");
 
             try
             {
@@ -419,7 +423,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Error SaveAppUser"), ex));
+                ExceptionLogger.LogException(new CRMException("Error SaveAppUser", ex));
 
             }
 
@@ -427,26 +431,26 @@ namespace Gabriels.CRM.LeadManagement
         }
        
         
-        internal static void SendUserConfirmationEmail(int IdAppUser , String Username, string UserEmail, string UserPassword, bool IsSignUp = true, string TemplateHeaderLogo = "", string HostName = "")
+        internal static void SendUserConfirmationEmail(int idAppUser , string username, string userEmail, string userPassword, bool isSignUp = true, string templateHeaderLogo = "", string hostName = "")
         {
             var userSignUpData = new
             {
-                Name = Username,
-                Email = UserEmail,
-                Password = UserPassword,
-                HostName = HostName,
-                isSignUpConfirmation = IsSignUp
+                Name = username,
+                Email = userEmail,
+                Password = userPassword,
+                HostName = hostName,
+                isSignUpConfirmation = isSignUp
             };
 
-            Dictionary<string, object> renderData = new Dictionary<string, object>();
-            renderData.Add("Message", userSignUpData);
-            renderData.Add("TemplateHeaderLogo", TemplateHeaderLogo);
-            string notificationdata = LeadManagementHelper.Serialize<Dictionary<string, object>>(renderData);
-            int idNotificationType = (IsSignUp) ? 1 : 2;
+	        var renderData = new Dictionary<string, object>
+	        {
+		        {"Message", userSignUpData},
+		        {"TemplateHeaderLogo", templateHeaderLogo}
+	        };
+	        var notificationdata = LeadManagementHelper.Serialize(renderData);
+            var idNotificationType = (isSignUp) ? 1 : 2;
 
-            bool notificationSent = NotificationController.AddEmailNotification(idNotificationType, "", IdAppUser, notificationdata);
-            
-
+            NotificationController.AddEmailNotification(idNotificationType, "", idAppUser, notificationdata);
         }
     }
     #endregion
