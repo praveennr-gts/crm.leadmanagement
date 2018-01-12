@@ -292,7 +292,7 @@ namespace LeadManagement.Includes.ajax
                         {
                             int idPropertyWebsite = ActionParameters.GetInt("IdPropertyWebsite") > 0 ?
                                 ActionParameters.GetInt("IdPropertyWebsite") :
-                                curLoginUser.CreatePropertyWebsite(idListing);
+                                curLoginUser.CreatePropertyWebsite(idListing, null);
 
                             if (idPropertyWebsite > 0)
                             {
@@ -382,7 +382,7 @@ namespace LeadManagement.Includes.ajax
                         {
                             int idPropertyWebsite = ActionParameters.GetInt("IdPropertyWebsite") > 0 ?
                                 ActionParameters.GetInt("IdPropertyWebsite") :
-                                curLoginUser.CreatePropertyWebsite(idListing);
+                                curLoginUser.CreatePropertyWebsite(idListing, idTemplate);
                             //IdPropertyWebsite
 
                             if (idPropertyWebsite > 0)
