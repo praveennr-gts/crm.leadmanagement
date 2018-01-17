@@ -292,7 +292,7 @@ namespace LeadManagement.Includes.ajax
                         {
                             int idPropertyWebsite = ActionParameters.GetInt("IdPropertyWebsite") > 0 ?
                                 ActionParameters.GetInt("IdPropertyWebsite") :
-                                curLoginUser.CreatePropertyWebsite(idListing);
+                                curLoginUser.CreatePropertyWebsite(idListing, null);
 
                             if (idPropertyWebsite > 0)
                             {
@@ -384,10 +384,13 @@ namespace LeadManagement.Includes.ajax
                         }
 
                         PropertyWebsite siteData = curLoginUser.GetPropertyWebsite(idListing);
-                    
+                        int idTemplate = ActionParameters.Exists("IdTemplate")
+                                           ? ActionParameters.GetInt("IdTemplate")
+                                           : -1;
+
                         int idPropertyWebsite = siteData.IdPropertyWebsite > 0 ?
                             siteData.IdPropertyWebsite :
-                            curLoginUser.CreatePropertyWebsite(idListing);
+                            curLoginUser.CreatePropertyWebsite(idListing, idTemplate);
 
                         if (idPropertyWebsite <= 0)
                         {
@@ -397,9 +400,7 @@ namespace LeadManagement.Includes.ajax
                         }
                         string serviceurl = propertyWebsiteUrl + idListing;
                         int processStatus = siteData.ProcessStatus; 
-                        int idTemplate = ActionParameters.Exists("IdTemplate")
-                                            ? ActionParameters.GetInt("IdTemplate")
-                                            : -1;
+                       
                         if (idTemplate > 0)
                         {
                             serviceurl += "&IdTemplate=" + idTemplate;
@@ -453,9 +454,7 @@ namespace LeadManagement.Includes.ajax
 
                                     //2. recreate property website with and without custom domain
                                     //3. recreate property webisite with new custom domain
-                                    System.Diagnostics.Debugger.Break();
-                                    break;
-                                    
+                                                                        
                                     if (createPropertyWebsiteStatus && createOrResetCustomDomain)
                                     {
                                         //we will create when we dont have siteData.DedicatedDomain
