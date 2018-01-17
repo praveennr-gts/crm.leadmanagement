@@ -358,133 +358,148 @@ namespace LeadManagement.Includes.ajax
                 #region CreatePropertyWebsite
                 case PageAction.CreatePropertyWebsite:
                     {
+
+                        //create webrequest http://.../GeneratePropertyWebsite?IdListing=[IdListing]&recreate=1
+                        //TODO: get the url base on a client
+                        //----------------------------------------------------------------------------------------------------
+                        // 1. call internal service to create property website url(gabriels domain)
+                        // 2. if gabriels url is created -> if custom domain WAS requested call utility to CREATE (setDefault, setHosts)
+                        // 3. RETURN Status=true if gabriels url is created
+                        //    return Message="" if NO custom domain was requested
+                        //    return custom domain create status in Message ... ="CreateDedicatedDomainSuccess" or ... ="CreateDedicatedDomainError[ErrorDetailsFromUtility]"
+                        //    if custom domain WAS requested
+                        //----------------------------------------------------------------------------------------------------
+
                         string idListing = ActionParameters.GetString("idlisting");
+                        if (String.IsNullOrEmpty(idListing))
+                        {
+                            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = "IdListing is expected", Status = false });
+                            break;
+                        }
+                        string propertyWebsiteUrl = curLoginUser.PropertyWebsiteURL;
+                        if (String.IsNullOrEmpty(propertyWebsiteUrl))
+                        {
+                            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = "Error retriving Property Website api url ", Status = false });
+                            break;
+                        }
+
+                        PropertyWebsite siteData = curLoginUser.GetPropertyWebsite(idListing);
+                    
+                        int idPropertyWebsite = siteData.IdPropertyWebsite > 0 ?
+                            siteData.IdPropertyWebsite :
+                            curLoginUser.CreatePropertyWebsite(idListing);
+
+                        if (idPropertyWebsite <= 0)
+                        {
+                            returnValue =
+                                LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = "Service Error Setting Up Website", Status = false });
+                            break;
+                        }
+                        string serviceurl = propertyWebsiteUrl + idListing;
+                        int processStatus = siteData.ProcessStatus; 
+                        int idTemplate = ActionParameters.Exists("IdTemplate")
+                                            ? ActionParameters.GetInt("IdTemplate")
+                                            : -1;
+                        if (idTemplate > 0)
+                        {
+                            serviceurl += "&IdTemplate=" + idTemplate;
+                        }
+
+                        bool createDedicatedDomain = ActionParameters.GetBool("createDedicatedDomain");
+                        string domainName = ActionParameters.GetString("domainName");
+                       
+                        bool createOrResetCustomDomain = ! (String.IsNullOrEmpty(domainName) && String.IsNullOrEmpty(siteData.DedicatedDomain));
+
                         int listingType = ActionParameters.GetInt("listingtype"); //var ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3, OFFLINE:4 };
                         if (listingType == 4) //offline listing
                         {
                             idListing = idListing + "-offline";
-                        }else if(listingType == 3)
+                        }
+                        else if (listingType == 3)
                         {
                             idListing = idListing + "-pocket";
-                        }else if(listingType == 2) //do we support the expired listings property website?
+                        }
+                        else if (listingType == 2) //do we support the expired listings property website?
                         {
                             idListing = idListing + "-expired";
                         }
-
-                        int processStatus = ActionParameters.GetInt("ProcessStatus");
-                       
-                        bool createDedicatedDomain = ActionParameters.GetBool("createDedicatedDomain");
-                        string domainName = ActionParameters.GetString("domainName");
-                        int idTemplate = ActionParameters.Exists("IdTemplate")
-                                             ? ActionParameters.GetInt("IdTemplate")
-                                             : -1;
-                        if (!String.IsNullOrEmpty(idListing))
+                        
+                        if (processStatus == 1) //already exists and no error status allow recreate...
                         {
-                            int idPropertyWebsite = ActionParameters.GetInt("IdPropertyWebsite") > 0 ?
-                                ActionParameters.GetInt("IdPropertyWebsite") :
-                                curLoginUser.CreatePropertyWebsite(idListing);
-                            //IdPropertyWebsite
+                            serviceurl += "&recreate=1";
+                        }
+                       
+                        HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(serviceurl);
+                        httpWReq.Timeout = 300000;
+                        httpWReq.Method = "GET";
+                        try
+                        {
 
-                            if (idPropertyWebsite > 0)
+                            HttpWebResponse response = (HttpWebResponse)httpWReq.GetResponse();
+                            Stream streamTxt = response.GetResponseStream();
+
+                            if (streamTxt != null)
                             {
-                                //create webrequest http://172.20.5.50:13000/GeneratePropertyWebsite?IdListing=[IdListing]&recreate=1
-                                //TODO: get the url base on a client
-                                //----------------------------------------------------------------------------------------------------
-                                // 1. call internal service to create property website url(gabriels domain)
-                                // 2. if gabriels url is created -> if custom domain WAS requested call utility to CREATE (setDefault, setHosts)
-                                // 3. RETURN Status=true if gabriels url is created
-                                //    return Message="" if NO custom domain was requested
-                                //    return custom domain create status in Message ... ="CreateDedicatedDomainSuccess" or ... ="CreateDedicatedDomainError[ErrorDetailsFromUtility]"
-                                //    if custom domain WAS requested
-                                //----------------------------------------------------------------------------------------------------
-                                string propertyWebsiteUrl = curLoginUser.PropertyWebsiteURL;
-                                string serviceurl = propertyWebsiteUrl + idListing;
-
-                                if (idTemplate > 0)
+                                string responseString = new StreamReader(streamTxt).ReadToEnd();
+                                GenerateWebsiteStatusResponse obj = (GenerateWebsiteStatusResponse)LeadManagementHelper.Deserialize(responseString, typeof(GenerateWebsiteStatusResponse));
+                                if (!obj.Equals(default(GenerateWebsiteStatusResponse)))
                                 {
-                                    serviceurl += "&IdTemplate=" + idTemplate;
-                                }
+                                    bool status = curLoginUser.UpdatePropertyWebsite(idPropertyWebsite, obj.Status ? 1 : -1, responseString, obj.WebsiteUrl, null, obj.Username, obj.Password);
+                                    bool createPropertyWebsiteStatus = status && obj.Status;
+                                    string messageCreateDomain = "";
 
-                                if (!string.IsNullOrEmpty(propertyWebsiteUrl))
-                                {
-                                    if (processStatus == 1) //already exists and no error status allow recreate...
+                                    //1. create property website with custom domain
+                                    //2. create property webiste without custom domain
+
+                                    //2. recreate property website with and without custom domain
+                                    //3. recreate property webisite with new custom domain
+                                    System.Diagnostics.Debugger.Break();
+                                    break;
+                                    
+                                    if (createPropertyWebsiteStatus && createOrResetCustomDomain)
                                     {
-                                        serviceurl += "&recreate=1";
-                                    }
-
-                                    HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(serviceurl);
-                                    httpWReq.Timeout = 300000;
-                                    httpWReq.Method = "GET";
-                                    try
-                                    {
-
-                                        HttpWebResponse response = (HttpWebResponse)httpWReq.GetResponse();
-                                        Stream streamTxt = response.GetResponseStream();
-
-                                        if (streamTxt != null)
+                                        //we will create when we dont have siteData.DedicatedDomain
+                                        //or when we have domainName that is different from  siteData.DedicatedDomain  
+                                        if (processStatus == 1 && String.IsNullOrEmpty(domainName))
                                         {
-                                            string responseString = new StreamReader(streamTxt).ReadToEnd();
-                                            GenerateWebsiteStatusResponse obj = (GenerateWebsiteStatusResponse)LeadManagementHelper.Deserialize(responseString, typeof(GenerateWebsiteStatusResponse));
-                                            if (!obj.Equals(default(GenerateWebsiteStatusResponse)))
-                                            {
-                                                bool status = curLoginUser.UpdatePropertyWebsite(idPropertyWebsite, obj.Status ? 1 : -1, responseString, obj.WebsiteUrl, null, obj.Username, obj.Password);
-                                                bool createPropertyWebsiteStatus = status && obj.Status;
-                                                string messageCreateDomain = "";
-                                                if (createPropertyWebsiteStatus && createDedicatedDomain && processStatus == 1)
-                                                {
-                                                    url = LeadManagementHelper.FileServiceUrl + (processStatus == 1? "/resetDomain" : "/createDomainName");
-                                                    postData = "domain=" + domainName;
-                                                    postData += "&url=" + obj.WebsiteUrl;
+                                            url = LeadManagementHelper.FileServiceUrl + "/resetDomain";
+                                            domainName = siteData.DedicatedDomain;
+                                        }                                            
+                                        else
+                                            url = LeadManagementHelper.FileServiceUrl + "/createDomainName";
 
-                                                    postData += "&redirectRecordType=FRAME";
-                                                    postData += "&idpropertywebsite=" + idPropertyWebsite;
+                                        postData = "domain=" + domainName;
+                                        postData += "&url=" + obj.WebsiteUrl;
 
-                                                    ProcessActionResult result = GetUtilityActionResult(url, postData);
+                                        postData += "&redirectRecordType=FRAME";
+                                        postData += "&idpropertywebsite=" + idPropertyWebsite;
 
-                                                    //ExceptionLogger.LogException(new CRMException(String.Format("CRM Create Dedicated Domain Utility Response {0}", LeadManagementHelper.Serialize(result)), null));
-                                                    if (result.Status)
-                                                    {
-                                                        curLoginUser.UpdatePropertyWebsite(idPropertyWebsite, 1, DomainName: domainName);
-                                                        messageCreateDomain = "CreateDedicatedDomainSuccess";
-                                                    }
-                                                    else
-                                                    {
-                                                        messageCreateDomain = String.Format("CreateDedicatedDomainError[{0}]", result.Message);
-                                                    }
-
-                                                }
-                                                returnValue = LeadManagementHelper.Serialize(createPropertyWebsiteStatus ?
-                                                    new ProcessActionResult { Data = new { propertyWebsite = curLoginUser.GetPropertyWebsite(idListing) }, Message = messageCreateDomain, Status = true } :
-                                                    new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = obj.Message + "[" + obj.TimeStamp + "]", Status = false });
-                                            }
+                                        ProcessActionResult result = GetUtilityActionResult(url, postData);
+                                        if (result.Status)
+                                        {
+                                            curLoginUser.UpdatePropertyWebsite(idPropertyWebsite, 1, DomainName: domainName);
+                                            messageCreateDomain = "CreateDedicatedDomainSuccess";
+                                        }
+                                        else
+                                        {
+                                            messageCreateDomain = String.Format("CreateDedicatedDomainError[{0}]", result.Message);
                                         }
 
                                     }
-                                    catch (Exception ex)
-                                    {
-                                        ExceptionLogger.LogException(new CRMException(String.Format("CRM GetHTTPResponse to generate PropertyWebsite  IdListing[ {0} ] Error ", idListing), ex));
-                                        returnValue =
-                                        LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = "Service Error Setting Up Website", Status = false });
-                                    }
+                                    returnValue = LeadManagementHelper.Serialize(createPropertyWebsiteStatus ?
+                                        new ProcessActionResult { Data = new { propertyWebsite = curLoginUser.GetPropertyWebsite(idListing) }, Message = messageCreateDomain, Status = true } :
+                                        new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = obj.Message + "[" + obj.TimeStamp + "]", Status = false });
                                 }
-                                else
-                                {
-                                    returnValue =
-                                    LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = "Error retriving Property Website api url ", Status = false });
-                                }
-
-
                             }
-                            else
-                            {
-                                returnValue =
-                                   LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = "Service Error Setting Up Website", Status = false });
-                            }
+
                         }
-                        else
+                        catch (Exception ex)
+                        {
+                            ExceptionLogger.LogException(new CRMException(String.Format("CRM GetHTTPResponse to generate PropertyWebsite  IdListing[ {0} ] Error ", idListing), ex));
                             returnValue =
-                                       LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = "IdListing is expected", Status = false });
-
+                            LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = "Service Error Setting Up Website", Status = false });
+                        }
+                            
                         break;
                     }
                 #endregion
