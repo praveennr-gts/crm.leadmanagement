@@ -116,6 +116,7 @@ namespace Gabriels.CRM.LeadManagement
             get
             {
                 string addr = !String.IsNullOrEmpty(Address)? Address : AddrDisplay;
+                addr = String.Format("{0} {1}", addr, (_EneListing.ContainsKey("UnitAptId") ? ", apt." + Convert.ToString(_EneListing["UnitAptId"]) : ""));
                 List<string> parts = new List<string> { addr, AddrCity, AddrStateAbbr, AddrZip };
                 return String.Join( ", ", parts.Where(Part => !string.IsNullOrWhiteSpace(Part)).Distinct().ToArray());
                 
