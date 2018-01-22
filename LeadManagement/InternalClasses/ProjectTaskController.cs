@@ -50,7 +50,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdAppUser", IdAppUser),
                                                 new SqlParameter("@IdListing", IdListing),
                                                 new SqlParameter("@Status", Status),
-                                                new SqlParameter("@IdTaskType", IdTaskType),
+                                                new SqlParameter("@IdTaskType", String.IsNullOrEmpty(IdTaskType) ? null:IdTaskType),
 												new SqlParameter("@ExcludeClosedTasks", ExcludeClosedTasks)
 											};
             try
