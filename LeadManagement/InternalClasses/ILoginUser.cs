@@ -209,7 +209,7 @@ namespace Gabriels.CRM.LeadManagement
         List<KeyValuePair<string, int>> GetCustomerDocumentTypes();
 
         PropertyWebsite GetPropertyWebsite(string IdListing);
-        int CreatePropertyWebsite(string IdListing);
+        int CreatePropertyWebsite(string IdListing, int? IdTemplate);
 
         bool UpdatePropertyWebsite(int IdPropertyWebsite, int ProcessStatus, string ResponseLog = null,
                                    string WebsiteUrl = null, string DomainName = null, string Username = null, string Password = null);
