@@ -1266,9 +1266,9 @@ namespace Gabriels.CRM.LeadManagement
         }
 
        
-        public int CreatePropertyWebsite(string IdListing)
+        public int CreatePropertyWebsite(string IdListing, int? IdTemplate)
         {
-            return ListingController.CreatePropertyWebsite(IdListing);
+            return ListingController.CreatePropertyWebsite(IdListing, IdTemplate);
         }
         public bool UpdatePropertyWebsite(int IdPropertyWebsite, int ProcessStatus, string ResponseLog = null, string WebsiteUrl = null, string DomainName = null, string UserName = null, string Password = null)
         {

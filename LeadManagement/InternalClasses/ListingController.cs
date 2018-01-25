@@ -1327,11 +1327,12 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
         #region Property Website Methods
 
-        public static int CreatePropertyWebsite(string IdListing)
+        public static int CreatePropertyWebsite(string IdListing, int? IdTemplate)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdListing", IdListing )
+                                                new SqlParameter("@IdListing", IdListing ),
+                                                new SqlParameter("@IdTemplate", IdTemplate )
                                             };
 
             try
