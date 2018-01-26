@@ -867,7 +867,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
                     i++;
                 }else
                 {
-                    eqlMatchKeyword = String.Format(" and (endeca:matches(., \"SI_AddressFullSearch\", \"{0}\" , \"any\") or endeca:matches(., \"IdMLS\", \"{0}\" , \"any\") or endeca:matches(., \"SI_Keyword\", \"{0}\" , \"any\"))", Keyword);
+                    eqlMatchKeyword = String.Format(" and (endeca:matches(., \"SI_AddressFullSearch\", \"{0}\" , \"all\") or endeca:matches(., \"IdMLS\", \"{0}\" , \"all\") or endeca:matches(., \"SI_Keyword\", \"{0}\" , \"all\"))", Keyword);
                 }
                               
             }
