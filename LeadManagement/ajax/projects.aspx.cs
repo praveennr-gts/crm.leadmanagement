@@ -274,18 +274,22 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.GetProjectStatus:
 				{
-                        List<KeyValuePair<int, string>> projectStatus = new List<KeyValuePair<int, string>>();
-                    string IdTaskType = String.IsNullOrEmpty(ActionParameters.GetString("IdTaskType")) ? null : ActionParameters.GetString("IdTaskType");
-                        if (IdTaskType != null && Convert.ToInt16(IdTaskType)==3)//pmp
-                        {
-                            projectStatus = curLoginUser.GetPMPProjectStatus();
-                        }else
-                        {
-                           projectStatus = curLoginUser.GetProjectStatus(IdTaskType);
-                        }
-                   
-					returnValue =
-						LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { projectStatus}, Status = true });
+					List<KeyValuePair<int, string>> projectStatus = new List<KeyValuePair<int, string>>();
+					string IdTaskType = String.IsNullOrEmpty(ActionParameters.GetString("IdTaskType"))
+						? null
+						: ActionParameters.GetString("IdTaskType");
+
+					if (IdTaskType != null && Convert.ToInt16(IdTaskType) == 3) //pmp
+					{
+						projectStatus = curLoginUser.GetPMPProjectStatus();
+					}
+					else
+					{
+						projectStatus = curLoginUser.GetProjectStatus(IdTaskType);
+					}
+
+					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {projectStatus}, Status = true});
+
 					break;
 				}
 

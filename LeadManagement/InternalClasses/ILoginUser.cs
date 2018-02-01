@@ -14,7 +14,6 @@ namespace Gabriels.CRM.LeadManagement
         string ProfileImageUrl { get; set; }        
         string FirstName { get; }
         string LastName { get; }
-        string DisplayTeams { get; }
         string AgentDecodeSpokenLanguages { get; }        
        
         List<FormConfig> GetFormConfigurations();
@@ -74,7 +73,7 @@ namespace Gabriels.CRM.LeadManagement
         List<KeyValuePair<int, string>> GetPMPProjectStatus();
         string PropertyWebsiteURL { get; }
 
-        bool Exists();
+        bool Exists { get; }
         Configuration Configuration { get; }
         bool GoogleSyncEnabled { get; set; }
 
