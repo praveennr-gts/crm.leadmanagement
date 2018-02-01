@@ -376,6 +376,19 @@ namespace LeadManagement.Includes.ajax
                             returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = "IdListing is expected", Status = false });
                             break;
                         }
+                        int listingType = ActionParameters.GetInt("listingtype"); //var ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3, OFFLINE:4 };
+                        if (listingType == 4) //offline listing
+                        {
+                            idListing = idListing + "-offline";
+                        }
+                        else if (listingType == 3)
+                        {
+                            idListing = idListing + "-pocket";
+                        }
+                        else if (listingType == 2) //do we support the expired listings property website?
+                        {
+                            idListing = idListing + "-expired";
+                        }
                         string propertyWebsiteUrl = curLoginUser.PropertyWebsiteURL;
                         if (String.IsNullOrEmpty(propertyWebsiteUrl))
                         {
@@ -398,6 +411,7 @@ namespace LeadManagement.Includes.ajax
                                 LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = "Service Error Setting Up Website", Status = false });
                             break;
                         }
+                       
                         string serviceurl = propertyWebsiteUrl + idListing;
                         int processStatus = siteData.ProcessStatus; 
                        
@@ -411,20 +425,7 @@ namespace LeadManagement.Includes.ajax
                        
                         bool createOrResetCustomDomain = ! (String.IsNullOrEmpty(domainName) && String.IsNullOrEmpty(siteData.DedicatedDomain));
 
-                        int listingType = ActionParameters.GetInt("listingtype"); //var ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3, OFFLINE:4 };
-                        if (listingType == 4) //offline listing
-                        {
-                            idListing = idListing + "-offline";
-                        }
-                        else if (listingType == 3)
-                        {
-                            idListing = idListing + "-pocket";
-                        }
-                        else if (listingType == 2) //do we support the expired listings property website?
-                        {
-                            idListing = idListing + "-expired";
-                        }
-                        
+                       
                         if (processStatus == 1) //already exists and no error status allow recreate...
                         {
                             serviceurl += "&recreate=1";
