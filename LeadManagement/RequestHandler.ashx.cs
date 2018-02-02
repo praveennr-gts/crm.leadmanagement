@@ -56,15 +56,15 @@ namespace LeadManagement
 						{
 							redirectUrl = "AdminAvailabilityCalendar";
 						}
-						else if (redirectUrl == "ProjectManager-PMP")
+						else if (redirectUrl == "ProjectManager/3")
 						{
 							redirectUrl = "PMPTaskManager";
 						}
-						else if (redirectUrl == "ProjectManager-AOD")
+						else if (redirectUrl == "ProjectManager/2")
 						{
 							redirectUrl = "AODTaskManager";
 						}
-						else if (redirectUrl == "ProjectManager-AE")
+						else if (redirectUrl == "ProjectManager/1")
 						{
 							redirectUrl = "AEProjectManager";
 						}
