@@ -393,7 +393,7 @@
         DeleteLeadReferral,
         AddLeadReferralInfo,
         GetLeadReferral_Sources_Agents_Statuses_Categories,
-        AddLeadReferralSources		
+        AddLeadReferralSources
     }
 
     public enum ListingFilterType

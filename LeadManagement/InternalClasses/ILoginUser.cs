@@ -47,6 +47,7 @@ namespace Gabriels.CRM.LeadManagement
 
         string IdNotificationPreference { get; }
 
+        
         List<PMPDesigner> PMPGetDesigners();
 		
 		int PMPGetDesignerAvailabilityStatus();
@@ -286,6 +287,8 @@ namespace Gabriels.CRM.LeadManagement
         List<ProjectTask> GetProjectTasks(string IdTaskType, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false);
 
         List<ProjectTask> GetPMPTasks(string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false);
+        List<ProjectTask> GetAQTasks(string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false);
+
         int AddPMPRequestTask(int PackageId, int Assignee, string IdListing, string Address, string Notes, string ExtraOptions, string selectedImages, string customUrl, int ColistingAgent, int BrochurePrice);
         int CreateALaCarteRequest(string IdListing, string Address, int Assignee, string Services);
         List<int> AddProjectTasks(List<ProjectTask> Tasks);

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Gabriels.CRM.LeadManagement;
 using System.Collections;
+using System.Net;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -16,20 +17,32 @@ namespace LeadManagement.Includes.ajax
 
 			switch (Action)
 			{
-				#region ViewAll             
+                #region ViewAll             
 
-				case PageAction.ViewAll:
-				{
-                    bool arewegettingmarketingPackagesTasks = (ActionParameters.Exists("IdTaskType") && ActionParameters.GetInt("IdTaskType") == 3);
-					bool excludeClosedTasks = ActionParameters.GetBoolorNull("excludeClosedTasks").GetValueOrDefault();
-
-					List<ProjectTask> projects = arewegettingmarketingPackagesTasks
-						? curLoginUser.GetPMPTasks(ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"), excludeClosedTasks)
-						: curLoginUser.GetProjectTasks(ActionParameters.GetString("IdTaskType"), ActionParameters.GetString("IdListing"),
-							ActionParameters.GetIntOrNull("Status"), excludeClosedTasks);
-                            
-
-                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {projects}, Status = true});
+                case PageAction.ViewAll: 
+				{   
+                    //we should not allow render projectmanager without idtasktype passed
+                    if (!ActionParameters.Exists("IdTaskType") || ActionParameters.GetInt("IdTaskType") <= 0)
+                    {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Request - IdTaskType is not valid");
+                    }
+                    int idtasktype = ActionParameters.GetInt("IdTaskType");
+                    List<ProjectTask> projects = new List<ProjectTask>();
+                    bool excludeClosedTasks = ActionParameters.GetBoolorNull("excludeClosedTasks").GetValueOrDefault();
+                    if (idtasktype == 3) //pmp
+                    {
+                        projects = curLoginUser.GetPMPTasks(ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"), excludeClosedTasks);
+                    }
+                    else if(idtasktype == 4)
+                    {
+                        projects = curLoginUser.GetAQTasks(ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"), excludeClosedTasks);
+                    }
+                    else
+                    {
+                        curLoginUser.GetProjectTasks(ActionParameters.GetString("IdTaskType"), ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"), excludeClosedTasks);
+                    }
+                    
+                    returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {projects}, Status = true});
 					break;
 				}
 
@@ -277,7 +290,7 @@ namespace LeadManagement.Includes.ajax
 				{
                         List<KeyValuePair<int, string>> projectStatus = new List<KeyValuePair<int, string>>();
                     string IdTaskType = String.IsNullOrEmpty(ActionParameters.GetString("IdTaskType")) ? null : ActionParameters.GetString("IdTaskType");
-                        if (IdTaskType != null && Convert.ToInt16(IdTaskType)==3)//pmp
+                        if (IdTaskType != null && Convert.ToInt16(IdTaskType)==3) //pmp
                         {
                             projectStatus = curLoginUser.GetPMPProjectStatus();
                         }else
@@ -318,6 +331,8 @@ namespace LeadManagement.Includes.ajax
 						LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {aodTaskType = aodTaskType}, Status = true});
 					break;
 				}
+                
+
 
                 #endregion
 

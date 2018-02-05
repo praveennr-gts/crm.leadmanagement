@@ -1546,6 +1546,11 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ProjectTaskController.GetPMPTasks(this.IdAppUser, IdListing, Status, ExcludeClosedTasks);
         }
+
+        public List<ProjectTask> GetAQTasks(string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
+        {
+            return ProjectTaskController.GetAQTasks(this.IdAppUser, IdListing, Status, ExcludeClosedTasks);
+        }
         public List<PMPDesigner> PMPGetDesigners()
         {
             return ProjectTaskController.PMPGetDesigners(this.IdAppUser);
