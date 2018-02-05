@@ -326,6 +326,7 @@
     <Compile Include="InternalClasses\ProjectTask.cs" />
     <Compile Include="InternalClasses\ProjectTaskController.cs" />
     <Compile Include="InternalClasses\SamlRequestHandler.cs" />
+    <Compile Include="InternalClasses\ListingAlertSearchParameters.cs" />
     <Compile Include="InternalClasses\SmsTemplate.cs" />
     <Compile Include="InternalClasses\MyMarketingMattersPunchoutData.cs" />
     <Compile Include="InternalClasses\TestimonialController.cs" />
