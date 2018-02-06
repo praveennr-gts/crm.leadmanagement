@@ -1538,19 +1538,11 @@ namespace Gabriels.CRM.LeadManagement
             return ProjectTaskController.GetAssistantAvailabilityCalendarAdminView(this.IdAppUser);
         }
 
-        public List<ProjectTask> GetProjectTasks(string IdTaskType = null, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false) {
-            return ProjectTaskController.GetProjectTasks(this.IdAppUser, IdTaskType, IdListing, Status, ExcludeClosedTasks);
+        public List<ProjectTask> GetProjectTasks(int? IdTaskTypeGroup,  string IdTaskType = null, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false) {
+            return ProjectTaskController.GetProjectTasks(this.IdAppUser, IdTaskTypeGroup, IdTaskType, IdListing, Status, ExcludeClosedTasks);
         }
 
-        public List<ProjectTask> GetPMPTasks(string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
-        {
-            return ProjectTaskController.GetPMPTasks(this.IdAppUser, IdListing, Status, ExcludeClosedTasks);
-        }
-
-        public List<ProjectTask> GetAQTasks(string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
-        {
-            return ProjectTaskController.GetAQTasks(this.IdAppUser, IdListing, Status, ExcludeClosedTasks);
-        }
+        
         public List<PMPDesigner> PMPGetDesigners()
         {
             return ProjectTaskController.PMPGetDesigners(this.IdAppUser);

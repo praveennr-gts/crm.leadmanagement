@@ -21,28 +21,19 @@ namespace LeadManagement.Includes.ajax
 
                 case PageAction.ViewAll: 
 				{   
-                    //we should not allow render projectmanager without idtasktype passed
-                    if (!ActionParameters.Exists("IdTaskType") || ActionParameters.GetInt("IdTaskType") <= 0)
+                    //we should not allow render projectmanager without idtasktype or tasktypegroup passed
+                    if ((!ActionParameters.Exists("IdTaskTypeGroup") || ActionParameters.GetInt("IdTaskTypeGroup") <= 0) &&
+                        (!ActionParameters.Exists("IdTaskType") || ActionParameters.GetInt("IdTaskType") <= 0) &&
+                        (!ActionParameters.Exists("IdListing") || ActionParameters.GetString("IdListing") == String.Empty ))
                     {
                             HandleError((int)HttpStatusCode.InternalServerError, "Bad Request - IdTaskType is not valid");
                     }
-                    int idtasktype = ActionParameters.GetInt("IdTaskType");
-                    List<ProjectTask> projects = new List<ProjectTask>();
+                    int? idtasktypegroup = ActionParameters.GetIntOrNull("IdTaskTypeGroup");
                     bool excludeClosedTasks = ActionParameters.GetBoolorNull("excludeClosedTasks").GetValueOrDefault();
-                    if (idtasktype == 3) //pmp
-                    {
-                        projects = curLoginUser.GetPMPTasks(ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"), excludeClosedTasks);
-                    }
-                    else if(idtasktype == 4)
-                    {
-                        projects = curLoginUser.GetAQTasks(ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"), excludeClosedTasks);
-                    }
-                    else
-                    {
-                        curLoginUser.GetProjectTasks(ActionParameters.GetString("IdTaskType"), ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"), excludeClosedTasks);
-                    }
-                    
+
+                    List<ProjectTask> projects = curLoginUser.GetProjectTasks(idtasktypegroup, ActionParameters.GetString("IdTaskType"), ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"), excludeClosedTasks);
                     returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {projects}, Status = true});
+
 					break;
 				}
 

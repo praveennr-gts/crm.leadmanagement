@@ -284,10 +284,7 @@ namespace Gabriels.CRM.LeadManagement
         bool DeleteListingNote(int IdNote);
         List<Theme> GetThemes(string Section);
 
-        List<ProjectTask> GetProjectTasks(string IdTaskType, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false);
-
-        List<ProjectTask> GetPMPTasks(string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false);
-        List<ProjectTask> GetAQTasks(string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false);
+        List<ProjectTask> GetProjectTasks(int? IdTaskTypeGroup, string IdTaskType, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false);
 
         int AddPMPRequestTask(int PackageId, int Assignee, string IdListing, string Address, string Notes, string ExtraOptions, string selectedImages, string customUrl, int ColistingAgent, int BrochurePrice);
         int CreateALaCarteRequest(string IdListing, string Address, int Assignee, string Services);
