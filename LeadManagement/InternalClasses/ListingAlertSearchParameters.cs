@@ -7,14 +7,17 @@ using System.IO;
 using System.Linq;
 using System.Xml;
 using System.Xml.Serialization;
+using System.Runtime.Serialization;
 
 namespace Gabriels.CRM.LeadManagement
 {
 
     /// <remarks/>
-    [System.SerializableAttribute()]
-    [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true)]
-    [System.Xml.Serialization.XmlRootAttribute("searchParameters", Namespace = "", IsNullable = false)]
+
+
+    [Serializable]
+    [DataContract(Name = "searchParameters", Namespace = "")]
+    [XmlRoot("searchParameters", Namespace = "")]
     public partial class ListingAlertSearchParameters
     {
         
@@ -42,7 +45,8 @@ namespace Gabriels.CRM.LeadManagement
         private searchParking[] parkingsField;
 
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form = System.Xml.Schema.XmlSchemaForm.Unqualified)]
+        [XmlElement(ElementName = "keyword")]
+        [DataMember(Name = "keyword")]
         public string keyword
         {
             get
@@ -56,7 +60,8 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form = System.Xml.Schema.XmlSchemaForm.Unqualified)]
+        [XmlElement(ElementName = "si")]
+        [DataMember(Name = "si")]
         public string si
         {
             get
@@ -70,7 +75,9 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form = System.Xml.Schema.XmlSchemaForm.Unqualified)]
+        /// <remarks/>
+        [XmlElement(ElementName = "pricemin")]
+        [DataMember(Name = "pricemin")]
         public string priceMin
         {
             get
@@ -84,7 +91,8 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form = System.Xml.Schema.XmlSchemaForm.Unqualified)]
+        [XmlElement(ElementName = "pricemax")]
+        [DataMember(Name = "pricemax")]
         public string priceMax
         {
             get
@@ -98,7 +106,9 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form = System.Xml.Schema.XmlSchemaForm.Unqualified)]
+        /// <remarks/>
+        [XmlElement(ElementName = "sizemin")]
+        [DataMember(Name = "sizemin")]
         public string sizeMin
         {
             get
@@ -112,7 +122,8 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form = System.Xml.Schema.XmlSchemaForm.Unqualified)]
+        [XmlElement(ElementName = "sizemax")]
+        [DataMember(Name = "sizemax")]
         public string sizeMax
         {
             get
@@ -126,7 +137,8 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute("channel", Form = System.Xml.Schema.XmlSchemaForm.Unqualified)]
+        [XmlElement(ElementName = "channel")]
+        [DataMember(Name = "channel")]
         public nameValueField channel
         {
             get
@@ -299,7 +311,7 @@ namespace Gabriels.CRM.LeadManagement
     }
 
     /// <remarks/>   
-    [System.SerializableAttribute()]
+    [Serializable]
     public partial class nameValueField
     {
 
@@ -308,7 +320,8 @@ namespace Gabriels.CRM.LeadManagement
         private string valueField;
 
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form = System.Xml.Schema.XmlSchemaForm.Unqualified)]
+        [XmlElement(ElementName = "name")]
+        [DataMember(Name = "name")]
         public string name
         {
             get
@@ -322,7 +335,8 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form = System.Xml.Schema.XmlSchemaForm.Unqualified)]
+        [XmlElement(ElementName = "value")]
+        [DataMember(Name = "value")]
         public string value
         {
             get
@@ -337,16 +351,16 @@ namespace Gabriels.CRM.LeadManagement
     }
 
     /// <remarks/>
-    [System.SerializableAttribute()]   
+    [Serializable]
     public partial class searchLocation
     {
 
         private string nameField;
-
         private string idField;
 
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form = System.Xml.Schema.XmlSchemaForm.Unqualified)]
+        [XmlElement(ElementName = "name")]
+        [DataMember(Name = "name")]
         public string name
         {
             get
@@ -360,7 +374,8 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form = System.Xml.Schema.XmlSchemaForm.Unqualified)]
+        [XmlElement(ElementName = "id")]
+        [DataMember(Name = "id")]
         public string id
         {
             get
