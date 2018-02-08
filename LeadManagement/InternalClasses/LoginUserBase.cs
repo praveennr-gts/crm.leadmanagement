@@ -1450,7 +1450,10 @@ namespace Gabriels.CRM.LeadManagement
 
 						return new ProcessActionResult
 						{
-							Data = new {idTeam = idTeam},
+							Data = new
+							{
+								idTeam = idTeam
+							},
 							Status = true
 						};
 					}
@@ -1610,7 +1613,7 @@ namespace Gabriels.CRM.LeadManagement
 					{
 						status = ListingController.UpdatePocketListing(actionParameters.GetInt("idlisting"), Token,
 							actionParameters.GetString("listinginfo"), actionParameters.GetString("active"));
-						;
+
 						return new ProcessActionResult
 						{
 							Status = status,
@@ -1969,7 +1972,6 @@ namespace Gabriels.CRM.LeadManagement
 						var channel = "";
 						var idregion = "";
 						var idregioncounty = "";
-						var sInterface = "";
 						var sKeyword = "";
 						var sAddress = "";
 						var priceMax = string.IsNullOrEmpty(actionParameters.GetString("pricemax"))
@@ -1990,7 +1992,7 @@ namespace Gabriels.CRM.LeadManagement
 
 						if (!string.IsNullOrEmpty(keyword))
 						{
-							sInterface = string.IsNullOrEmpty(actionParameters.GetString("si"))
+							var sInterface = string.IsNullOrEmpty(actionParameters.GetString("si"))
 								? "address"
 								: actionParameters.GetString("si");
 							if (sInterface == "address")
@@ -3024,6 +3026,7 @@ namespace Gabriels.CRM.LeadManagement
 								? actionParameters.GetInt("IdEmailTemplateType")
 								: 20,
 							actionParameters.GetString("IdListing"));
+
 						return new ProcessActionResult
 						{
 							Status = idEmailTemlate > 0,
@@ -3198,7 +3201,7 @@ namespace Gabriels.CRM.LeadManagement
 					case PageAction.UpdateShowing:
 					{
 						var idContct = actionParameters.GetInt("agentName");
-						var errMsg = "";
+
 						if (idContct == -1)
 						{
 							//create a new contact first and pass the id of a new contact 
@@ -3208,9 +3211,6 @@ namespace Gabriels.CRM.LeadManagement
 								actionParameters.GetString("Phone"),
 								actionParameters.GetString("extrainfo"), "Showing Agent");
 							idContct = kvpIdErrorMessage.Key;
-							errMsg = kvpIdErrorMessage.Value;
-
-
 						}
 
 						if (idContct > -1)
@@ -3552,8 +3552,8 @@ namespace Gabriels.CRM.LeadManagement
 							actionParameters.GetString("IdAgentList"),
 							actionParameters.GetDoubleOrNull("CommissionBuy"),
 							actionParameters.GetDoubleOrNull("CommissionList"),
-                                                           Parameters.GetIntOrNull("IdDealType")
-                                                           Parameters.GetString("PaidDate")
+							actionParameters.GetIntOrNull("IdDealType"),
+							actionParameters.GetString("PaidDate")
 						);
 
 						return new ProcessActionResult
