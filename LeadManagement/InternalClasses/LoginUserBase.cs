@@ -1631,12 +1631,11 @@ namespace Gabriels.CRM.LeadManagement
         public KeyValuePair<Int64, List<Listing>> GetExpiredListings(ActionParams Parameters)
         {
             string addressDisplay = Parameters.GetString("addressDisplay");
-
+            List<Listing> listings = new List<Listing>();
             if (String.IsNullOrEmpty(addressDisplay) && !this.Configuration.GetBool("enableExpiredListingsOnLoad"))
             {
-                return new KeyValuePair<Int64, List<Listing>>();
+                return new KeyValuePair<Int64, List<Listing>>( 0, listings );
             }
-
             string IdOffice = null;
             string IdAgent = null;
             int loadedDaysAgo = 7;
