@@ -29,6 +29,7 @@ namespace Gabriels.CRM.LeadManagement
        public double CommissionBuy { get; set; }
        public double CommissionList { get; set; }
        public string DateCreated { get; set; }
+       public string PaidDate { get; set; }
        public string CreatedBy { get; set; }
        public string Channel { get; set; }
        public string PropertyThumbnail { get; set; }
@@ -82,8 +83,11 @@ namespace Gabriels.CRM.LeadManagement
 
                CommissionBuy = (Record.Table.Columns.Contains("CommissionBuy")) ? Convert.ToDouble(Record["CommissionBuy"]) : 0;
                CommissionList = (Record.Table.Columns.Contains("CommissionList")) ? Convert.ToDouble(Record["CommissionList"]) : 0;
-               
-           }
+
+               //gts commission new parameter
+               PaidDate = (!Record.Table.Columns.Contains("PaidDate") || Record["PaidDate"] is DBNull || String.IsNullOrEmpty(Convert.ToString(Record["PaidDate"]))) ? null : Convert.ToDateTime(Record["PaidDate"]).ToShortDateString();
+
+        }
 
        #endregion
     }

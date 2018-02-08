@@ -3776,7 +3776,8 @@ namespace Gabriels.CRM.LeadManagement
                                                            Parameters.GetString("IdAgentList"),
                                                            Parameters.GetDoubleOrNull("CommissionBuy"),
                                                            Parameters.GetDoubleOrNull("CommissionList"),
-                                                           Parameters.GetIntOrNull("IdDealType")
+                                                           Parameters.GetIntOrNull("IdDealType"),
+                                                           Parameters.GetString("PaidDate")
                             );
                         return new ProcessActionResult
                                    {
