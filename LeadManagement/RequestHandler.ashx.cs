@@ -58,19 +58,19 @@ namespace LeadManagement
                             redirectUrl = "AdminAvailabilityCalendar";
 
                         }
-                        else if (redirectUrl == "ProjectManager/3")
-                        {
-                            redirectUrl = "PMPTaskManager";
-                        }
-                        else if (redirectUrl == "ProjectManager/2")
-                        {
-                            redirectUrl = "AODTaskManager";
-                        }
-                        else if (redirectUrl == "ProjectManager/1")
-                        {
-                            redirectUrl = "AEProjectManager";
-                        }
-                        else if (redirectUrl=="ListingManager/AgentListings")
+						else if (redirectUrl == "ProjectManager-PMP")
+						{
+							redirectUrl = "PMPTaskManager";
+						}
+						else if (redirectUrl == "ProjectManager-AOD")
+						{
+							redirectUrl = "AODTaskManager";
+						}
+						else if (redirectUrl == "ProjectManager-AE")
+						{
+							redirectUrl = "AEProjectManager";
+						}
+						else if (redirectUrl=="ListingManager/AgentListings")
                         {
                             redirectUrl = "MyListingManager";
                         }

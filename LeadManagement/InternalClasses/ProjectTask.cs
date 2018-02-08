@@ -38,9 +38,10 @@ namespace Gabriels.CRM.LeadManagement
         #region Fields and Properties
         public int IdTask { get; set; }
         public int IdTaskType { get; set; }
-        
-       
-        public string IdTaskRef { get; set; }
+		public int IdTaskTypeGroup { get; set; }
+
+
+		public string IdTaskRef { get; set; }
         public string IdParentTaskRef { get; set; }        
         public string Watchers { get; set; }
         public int IdWebsite { get; set; }
@@ -77,9 +78,10 @@ namespace Gabriels.CRM.LeadManagement
 
         public int Logged { get; set; }
         public bool Active { get; set; }
-        #endregion
-        #region Constructor
-        public ProjectTask() {
+		public bool IsClosed { get; set; }
+		#endregion
+		#region Constructor
+		public ProjectTask() {
 
         }
 
@@ -87,7 +89,8 @@ namespace Gabriels.CRM.LeadManagement
         {
             IdTask = (!Record.Table.Columns.Contains("IdTask") || Record["IdTask"] is DBNull) ? 0: Convert.ToInt32(Record["IdTask"]);
             IdTaskType = (!Record.Table.Columns.Contains("IdTaskType") || Record["IdTaskType"] is DBNull) ? 0 : Convert.ToInt32(Record["IdTaskType"]);
-            IdType = (!Record.Table.Columns.Contains("IdType") || Record["IdType"] is DBNull) ? 0 :  Convert.ToInt32(Record["IdType"]);
+			IdTaskTypeGroup = (!Record.Table.Columns.Contains("IdTaskTypeGroup") || Record["IdTaskTypeGroup"] is DBNull) ? 0 : Convert.ToInt32(Record["IdTaskTypeGroup"]);
+			IdType = (!Record.Table.Columns.Contains("IdType") || Record["IdType"] is DBNull) ? 0 :  Convert.ToInt32(Record["IdType"]);
             Type = (!Record.Table.Columns.Contains("Type") || Record["Type"] is DBNull) ? "" : Convert.ToString(Record["IdType"]);
             Category = (!Record.Table.Columns.Contains("Category") || Record["Category"] is DBNull) ? "" : Convert.ToString(Record["Category"]);
             ProjectTaskType = (!Record.Table.Columns.Contains("ProjectTaskType") || Record["ProjectTaskType"] is DBNull) ? "" : Convert.ToString(Record["ProjectTaskType"]);
@@ -129,9 +132,10 @@ namespace Gabriels.CRM.LeadManagement
             
             IsAutoCreated = (Record.Table.Columns.Contains("IsAutoCreated")) ? Convert.ToBoolean(Record["IsAutoCreated"]) : false;
 
-            Logged = (!Record.Table.Columns.Contains("Logged") || Record["Logged"] is DBNull) ? 0 : Convert.ToInt32(Record["Logged"]);
-            Active = (!Record.Table.Columns.Contains("Active") || Record["Active"] is DBNull) ? true : (Convert.ToInt32(Record["Active"])==1);
-        }
+            Logged = !Record.Table.Columns.Contains("Logged") || Record["Logged"] is DBNull ? 0 : Convert.ToInt32(Record["Logged"]);
+            Active = !Record.Table.Columns.Contains("Active") || Record["Active"] is DBNull || (Convert.ToInt32(Record["Active"])==1);
+			IsClosed = !Record.Table.Columns.Contains("IsClosed") || Record["IsClosed"] is DBNull || (Convert.ToInt32(Record["IsClosed"]) == 1);
+		}
 
         #endregion
     }
