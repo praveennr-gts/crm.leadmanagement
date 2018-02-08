@@ -181,7 +181,7 @@ namespace LeadManagement.Includes.ajax
                             }
                             string searchterm = String.IsNullOrEmpty(ActionParameters.GetString("searchTerm")) ? null : ActionParameters.GetString("searchTerm");
                             string idagent = String.IsNullOrEmpty(ActionParameters.GetString("IdAgent")) ? null : ActionParameters.GetString("IdAgent");
-                        var contactsResult = curLoginUser.GetContacts(SearchTerm: searchterm, OrderBy:orderBy, IdAgent: idagent);
+                        var contactsResult = curLoginUser.GetContacts(searchTerm: searchterm, orderBy:orderBy, idAgent: idagent);
 				        var allContacts = ((List<BaseContact>) contactsResult.Data).AsEnumerable();
 
 				        // if only contacts that are leads, filter non-lead contacts
@@ -607,8 +607,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetSmsTemplates
                 case PageAction.GetSmsTemplates:
                     {
-                        //
-                        List<SmsTemplate> smsTemplates = curLoginUser.GetSmsTemplates();
+                        // TODO: remove API calls to this
                         break;
                     }
                 #endregion
@@ -830,11 +829,11 @@ namespace LeadManagement.Includes.ajax
                                            , ActionParameters.GetDateTimeOrNull("start")
                                            , ActionParameters.GetDateTimeOrNull("end")
                                            , ActionParameters.GetString("service")
-                                           , RecordsFrom: ActionParameters.GetInt("from")
-                                           , RecordsTo: ActionParameters.GetIntOrNull("to")
-                                           , OrderBy: ActionParameters.GetString("orderBy")
-                                           , OrderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
-                                           , SearchTerm: ActionParameters.GetString("searchTerm"));
+                                           , recordsFrom: ActionParameters.GetInt("from")
+                                           , recordsTo: ActionParameters.GetIntOrNull("to")
+                                           , orderBy: ActionParameters.GetString("orderBy")
+                                           , orderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
+                                           , searchTerm: ActionParameters.GetString("searchTerm"));
 
                     actionResult = new ProcessActionResult
                     {

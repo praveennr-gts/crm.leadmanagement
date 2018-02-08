@@ -301,7 +301,7 @@ namespace LeadManagement.Includes.ajax
 				case PageAction.GetAETaskType:
 				{
 
-					List<AETaskType> aeconfig = curLoginUser.GetAETaskType();
+					List<AETaskType> aeconfig = AEProjectController.GetAETaskType();
 					var result = aeconfig.GroupBy(p => p.GroupName,
 						p => new {Key = p.Name, Value = p.IdTaskType},
 						(key, g) => new

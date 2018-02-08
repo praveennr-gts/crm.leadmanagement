@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 
@@ -84,19 +85,19 @@ namespace LeadManagement.Includes.ajax
                 #endregion
                 #region AEConfiguration
                 case PageAction.AEConfiguration:
-                    {
-                        List<AEProject> aeconfig = curLoginUser.GetAEProjectConfig();
-                        var result = aeconfig.GroupBy(p => p.GroupName,
-                                p => new { Key = p.Name, Value = p.IDAEProject },
-                                (key, g) => new {
-                                    group = key,
-                                    type = g.ToList()
-                                }
-                               );
-                        actionResult = new ProcessActionResult { Status = true, Data = new { config = result } };
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-                    }
+	            {
+		            var aeconfig = AEProjectController.GetAEProjectConfig();
+					var result = aeconfig.GroupBy(p => p.GroupName,
+                            p => new { Key = p.Name, Value = p.IdaeProject },
+                            (key, g) => new {
+                                group = key,
+                                type = g.ToList()
+                            }
+                            );
+                    actionResult = new ProcessActionResult { Status = true, Data = new { config = result } };
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
+                    break;
+                }
                 #endregion
                 #region AppendAEProjectLog
                 case PageAction.AppendAEProjectLog:

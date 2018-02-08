@@ -11,6 +11,7 @@ using System.Text;
 using LeadManagement.InternalClasses;
 using LeadManagement.Utilities;
 
+// ReSharper disable once CheckNamespace
 namespace Gabriels.CRM.LeadManagement
 {
     public class LoginUserBase: ApplicationUser, ILoginUser
@@ -49,74 +50,60 @@ namespace Gabriels.CRM.LeadManagement
         public string AgentDecodeSpokenLanguages { get; protected set; }
         public string ProfileImageUrl { get; set; }
 
-        public Dictionary<string, object> RenderContext { get; private set; } = new Dictionary<string, object>();
+        public Dictionary<string, object> RenderContext { get; private set; }
 
 	    #endregion
 
         #region Constructor
 
-        protected LoginUserBase(int IdAppUser,
-			string AppUserName,
-			string FirstName,
-			string LastName,
-			int IdAccountGroup,
-			string IdUser,
-			int IdAccount,
-			string UserEmail,
-			string Token,
-			int IdPermissionGroup,
-			string RestrictedViews,
-			string UserFacebookUrl,
-			string UserTwitterUrl,
-			string UserLinkedInUrl,
-			string UserRealtorProfileUrl,
-			Website Website,
-			RecordType RecordType,
-			string Configuration = null,
-			bool GoogleSyncEnabled = false,
-			string TemplateHeaderLogo = "",
-			string IdNotificationPreference = "1",
-			string UserContactEmail = null,
-			string UserContactMobile = null,
-			string UserContactWebsite = null,
-			string UserInstagramUrl = null)
+        protected LoginUserBase(int idAppUser, string appUserName, string firstName, string lastName, int idAccountGroup, string idUser, int idAccount, string userEmail, string token,
+			int idPermissionGroup, string restrictedViews, string userFacebookUrl, string userTwitterUrl, string userLinkedInUrl, string userRealtorProfileUrl,
+			Website website, RecordType recordType, string configuration = null, bool googleSyncEnabled = false, string templateHeaderLogo = "", string idNotificationPreference = "1",
+			string userContactEmail = null, string userContactMobile = null, string userContactWebsite = null, string userInstagramUrl = null)
 		{
-            this.IdAccount = IdAccount;
-            this.IdAccountGroup = IdAccountGroup;
-            this.IdAppUser = IdAppUser;
-			this.AppUserName = AppUserName;
-			this.FirstName = FirstName;
-			this.LastName = LastName;
-			this.RecordType = RecordType;
-			this.Token = Token;
+            IdAccount = idAccount;
+            IdAccountGroup = idAccountGroup;
+            IdAppUser = idAppUser;
+			AppUserName = appUserName;
+			FirstName = firstName;
+			LastName = lastName;
+			RecordType = recordType;
+			Token = token;
+			Email = userEmail;
 
-			this.Website = Website;
-            this.IdPermissionGroup = IdPermissionGroup;
-            this.RestrictedViews = string.IsNullOrEmpty(RestrictedViews) ? new List<string>() : RestrictedViews.Split(',').ToList();
+			ContactEmail = userContactEmail;
+			ContactMobile = userContactMobile;
+			ContactWebsite = userContactWebsite;
 
-			var userRecordData = new Dictionary<string, string>();
+			Website = website;
+            IdPermissionGroup = idPermissionGroup;
+            RestrictedViews = string.IsNullOrEmpty(restrictedViews) ? new List<string>() : restrictedViews.Split(',').ToList();
 
-			switch (RecordType)
+			FacebookUrl = userFacebookUrl;
+			TwitterUrl = userTwitterUrl;
+			LinkedInUrl = userLinkedInUrl;
+			RealtorProfileUrl = userRealtorProfileUrl;
+			InstagramUrl = userInstagramUrl;
+			IdNotificationPreference = idNotificationPreference;
+			Configuration = new Configuration(configuration, website, idAccountGroup, idAccount);
+
+			HeaderLogo = templateHeaderLogo;
+			GoogleSyncEnabled = googleSyncEnabled;
+			RenderContext = GetRenderContext();
+			Teams = GetAgentTeams();
+			PropertyWebsiteURL = GetPropertyWebsiteUrl();
+
+			switch (recordType)
             {
                 case RecordType.Virtual:
                     {
-                        IDataParameter[] parameters = {
-                                                            new SqlParameter("@IdAccount", IdAccount),
-                                                            new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                        };
+                        IDataParameter[] parameters = { new SqlParameter("@IdAccount", idAccount), new SqlParameter("@IdAccountGroup", idAccountGroup) };
 
                         try
                         {
                             var ds = DbHelperSQL.RunProcedure("usp_CRM_GetVirtualAccount", parameters, "record");
                             if (ds.Tables[0].Rows.Count > 0)
                             {
-                                userRecordData.Add("BrokerName", ds.Tables[0].Rows[0]["BrokerName"].ToString());
-                                userRecordData.Add("Agent1Name", ds.Tables[0].Rows[0]["BrokerName"].ToString());
-                                userRecordData.Add("Agent1Phone2", ds.Tables[0].Rows[0]["Agent1Phone2"].ToString());
-                                userRecordData.Add("BrokerPhonePrimary", ds.Tables[0].Rows[0]["BrokerPhonePrimary"].ToString());
-                                userRecordData.Add("AddrCountry", ds.Tables[0].Rows[0]["AddrCountry"].ToString());
-                                userRecordData.Add("IdAccountGroup", ds.Tables[0].Rows[0]["IdAccountGroup"].ToString());
-                                userRecordData.Add("Agent1Photo", ds.Tables[0].Rows[0]["Agent1Photo"].ToString());                               
                                 ProfileImageUrl = ds.Tables[0].Rows[0]["ProfileImageUrl"].ToString();
                             }
                         }
@@ -125,40 +112,16 @@ namespace Gabriels.CRM.LeadManagement
                             //log the error
                         }
 
-                        this.IdUser = string.Format("{0}-{1}", IdUser, "virtual");
+                        IdUser = string.Format("{0}-{1}", idUser, "virtual");
                         break;
                     }
             }
-
-            Email = UserEmail;            
-            FacebookUrl = UserFacebookUrl;
-            TwitterUrl = UserTwitterUrl;
-            LinkedInUrl = UserLinkedInUrl;
-            RealtorProfileUrl = UserRealtorProfileUrl;
-            ContactEmail = UserContactEmail;
-            ContactMobile = UserContactMobile;
-            ContactWebsite = UserContactWebsite;
-            InstagramUrl = UserInstagramUrl;
-            this.IdNotificationPreference = IdNotificationPreference;
-            this.Configuration = new Configuration(Configuration, Website, IdAccountGroup, IdAccount);
-            
-            HeaderLogo = TemplateHeaderLogo;
-            this.GoogleSyncEnabled = GoogleSyncEnabled;
-            RenderContext = GetRenderContext();
-            Teams = GetAgentTeams();
-            PropertyWebsiteURL = GetPropertyWebsiteURL();
         }
 
 		#endregion
 
-
-		public List<AgentInfo> GetTeamAgentsByTeamId(int IdTeam)
-		{
-			return TeamController.GetTeamAgentsByTeamId(IdTeam);
-		}
-
-
 		#region Virtual Members - Must be overridden in inherited class
+
 		public virtual UserType UserType { get; set; }
 
         public  virtual QueueDripEmailPending GetQueueDripEmailPending(int id) {
@@ -168,12 +131,8 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
-        public virtual List<AgentInfo> GetActiveAgents()
-        {
-            throw new NotImplementedException();
-        }
 
-        public  virtual bool RemoveContactsTag(string Tag)
+        public  virtual bool RemoveContactsTag(string tag)
         {
             throw new NotImplementedException();            
         }
@@ -182,18 +141,18 @@ namespace Gabriels.CRM.LeadManagement
         {
             throw new NotImplementedException();
         }
-        public virtual AgentBlog GetAgentBlog(int Id)
+        public virtual AgentBlog GetAgentBlog(int id)
         {
             throw new NotImplementedException();
         }
 
-        public bool AppendAgentBlogLog(string IdAgent, string WebsiteUrl, string Username, string Password)
+        public bool AppendAgentBlogLog(string idAgent, string websiteUrl, string username, string password)
         {
             IDataParameter[] parameters = {
-                                                new SqlParameter("@IdAgent", IdAgent),
-                                                new SqlParameter("@AgentBlogUrl", WebsiteUrl),
-                                                new SqlParameter("@Username", Username),
-                                                new SqlParameter("@Password", Password)
+                                                new SqlParameter("@IdAgent", idAgent),
+                                                new SqlParameter("@AgentBlogUrl", websiteUrl),
+                                                new SqlParameter("@Username", username),
+                                                new SqlParameter("@Password", password)
                                             };
             try
             {
@@ -205,34 +164,34 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(string.Format("CRM AppendAgentBlogLog  {0},{1},{2},{3} Error ", IdAgent, WebsiteUrl, Username, Password), ex));
+                    new CRMException(string.Format("CRM AppendAgentBlogLog {0},{1},{2},{3} Error ", idAgent, websiteUrl, username, password), ex));
 
             }
             return false;
         }
 
-        List<ListingAgent> ILoginUser.GetContactListingAgentInfo(string ListingIdAgents, int IdAccountListing = 0)
+        List<ListingAgent> ILoginUser.GetContactListingAgentInfo(string listingIdAgents, int idAccountListing)
         {
             var agents = new List<ListingAgent>();
             var contactListingAgents = new List<ListingAgent>();
-            var parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter("@IdAccount", IdAccountListing)
-                                            };
+			IDataParameter[] parameters = {
+                                        new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                                        new SqlParameter("@IdAccount", idAccountListing)
+                                    };
             try
             {
                 var agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
                 if (agentslist != null)
                 {
-                    agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new ListingAgent(record, false));
+                    agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new ListingAgent(record));
                 }
 
-                var arrIds = ListingIdAgents.Contains("^") ? ListingIdAgents.Split('^').ToList() : new List<string>{ListingIdAgents};
-                arrIds = arrIds.Select(A => A.Split(new string[] { "-a-" }, StringSplitOptions.None)[1]).ToList();
-                foreach (var id in arrIds)
+                var arrIds = listingIdAgents.Contains("^") ? listingIdAgents.Split('^').ToList() : new List<string>{listingIdAgents};
+                arrIds = arrIds.Select(a => a.Split(new[] { "-a-" }, StringSplitOptions.None)[1]).ToList();
+                
+				foreach (var id in arrIds)
                 {
-                    var info = agents.FirstOrDefault(C => (C.AgentId.ToString() == id));
+                    var info = agents.FirstOrDefault(c => (c.AgentId.ToString() == id));
                     if (info != null)
                     {
                         contactListingAgents.Add(info);
@@ -242,58 +201,61 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM GetDBAgents  {0} - {1} Error ", IdAccount, ListingIdAgents), ex));
+                    new CRMException(string.Format("CRM GetDBAgents  {0} - {1} Error ", IdAccount, listingIdAgents), ex));
 
             }
             return contactListingAgents;
         }
-        List<ListingAgent>  ILoginUser.GetContactListingAgentInfo(string[] ListingsIdAgents)
+
+        List<ListingAgent> ILoginUser.GetContactListingAgentInfo(string[] listingsIdAgents)
         {
             var agents = new List<ListingAgent>();
-            var contactListingAgents = new List<ListingAgent>();
-            var parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdAgent", String.Join(",", ListingsIdAgents))
+            IDataParameter[] parameters = {
+                                                new SqlParameter("@IdAgent", string.Join(",", listingsIdAgents))
                                             };
             try
             {
                 var agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
                 if (agentslist != null)
                 {
-                    agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new ListingAgent(record, false));
+                    agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new ListingAgent(record));
                 }
                 
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM GetDBAgents  {0} - {1} Error ", IdAccount, String.Join(",", ListingsIdAgents)), ex));
+                    new CRMException(string.Format("CRM GetDBAgents  {0} - {1} Error ", IdAccount, string.Join(",", listingsIdAgents)), ex));
 
             }
             return agents;
         }
 
-
         public virtual List<AgentInfo> GetRegisteredAgents()
         {
             throw new NotImplementedException();
         }
-        public virtual Lead GetLead(int IdLead)
+
+        public virtual Lead GetLead(int idLead)
         {
             throw new NotImplementedException();
         }
-        public virtual List<Lead> GetLeads(int Mode = 1, string IdLeads = null, string IdAgent = null)
+
+        public virtual List<Lead> GetLeads(int mode = 1, string idLeads = null, string idAgent = null)
         {
             throw new NotImplementedException();
         }
-        public virtual FilteredTableSearchResult GetContacts(string IdContacts = null, string IdAgent = null, int? IdContactGroup = null, string Tag = null, int RecordsFrom = 0, int? RecordsTo = null, string SearchTerm = null, string OrderBy = "name", bool OrderAscending = true)
+
+        public virtual FilteredTableSearchResult GetContacts(string idContacts = null, string idAgent = null, int? idContactGroup = null, string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name", bool orderAscending = true)
         {
             throw new NotImplementedException();
         }
+
         public virtual List<MyPortfolioUser> GetPortfolioUsers()
         {
             throw new NotSupportedException();
         }
+
         public virtual Notification GetLeadRoutingList()
         {
             throw new NotImplementedException();
@@ -309,541 +271,435 @@ namespace Gabriels.CRM.LeadManagement
 
         #region HelperMethods
 
-        private Dictionary<string, object>  GetRenderContext()
+	    private Dictionary<string, object> GetRenderContext()
+	    {
+		    var renderContext = new Dictionary<string, object>();
+		    IDataParameter[] parameters =
+		    {
+			    new SqlParameter("@AuthenticationToken", Token)
+		    };
+
+		    try
+		    {
+			    var result = DbHelperSQL.RunProcedure("usp_Utility_GetAgentByAuthenticationToken", parameters, "record");
+
+
+			    if (result != null && result.Tables.Count > 0)
+			    {
+				    renderContext =
+					    result.Tables[0].Rows[0].Table.Columns.Cast<DataColumn>()
+						    .ToDictionary(column => column.ColumnName, column => result.Tables[0].Rows[0][column.ColumnName]);
+			    }
+		    }
+		    catch (Exception ex)
+		    {
+			    ExceptionLogger.LogException(
+				    new CRMException(string.Format("CRM Get render context for logged in user {0} [authentication token {1}] Error ", IdUser, Token), ex));
+		    }
+
+		    return renderContext;
+	    }
+
+	    private string GetPropertyWebsiteUrl()
+	    {
+		    var url = "";
+
+		    IDataParameter[] parameters =
+		    {
+			    new SqlParameter("@IdAccountGroup", IdAccountGroup),
+			    new SqlParameter("@IdAccount", IdAccount)
+		    };
+
+		    try
+		    {
+			    var result = DbHelperSQL.RunProcedure("usp_Configuration_PropertyWebsite", parameters, "record");
+
+			    if (result != null && result.Tables[0] != null)
+			    {
+				    url = Convert.ToString(result.Tables[0].Rows[0]["GeneratePropertyWebsiteAPI"]);
+			    }
+		    }
+		    catch (Exception ex)
+		    {
+			    ExceptionLogger.LogException(
+				    new CRMException(string.Format("CRM GetPropertyWebsiteURL for logged in user {0} Error ", IdUser), ex));
+		    }
+
+		    return url;
+	    }
+
+		#endregion
+
+		#region Methods
+
+		public List<AgentInfo> GetTeamAgentsByTeamId(int idTeam)
+		{
+			return TeamController.GetTeamAgentsByTeamId(idTeam);
+		}
+
+		public string GetTaskPropertyWebsiteDomain(int idTask)
         {
-            var renderContext = new Dictionary<string, object>();
-            var parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@AuthenticationToken", this.Token)
-                                           };
-
-            try
-            {
-                var result = DbHelperSQL.RunProcedure("usp_Utility_GetAgentByAuthenticationToken", parameters, "record");
-
-
-                if (result != null && result.Tables.Count > 0)
-                {
-                    renderContext = (result.Tables[0].Rows[0].Table.Columns.Cast<DataColumn>().ToDictionary<DataColumn, string, object>(Column => Column.ColumnName, Column => result.Tables[0].Rows[0][Column.ColumnName]));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM Get render context for logged in user {0} [athentication token {1}] Error ", IdUser, this.Token), ex));
-
-            }
-            return renderContext;
-
-
+            return ProjectTaskController.GetTaskPropertyWebsiteDomain(idTask, IdAppUser);
         }
-        private string GetPropertyWebsiteURL()
+
+        public KeyValuePair<string, string> PunchoutToPortalAndGetRedirectUrl(string userAgent, string artworkUrl, string returnUrl, string idDocument, string supplierPartId, string buerSessionId)
         {
-            var url = "";
-
-            var parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdAccountGroup", this.IdAccountGroup),
-                                                new SqlParameter("@IdAccount", this.IdAccount)
-                                           };
-
-            try
-            {
-                var result = DbHelperSQL.RunProcedure("usp_Configuration_PropertyWebsite", parameters, "record");
-
-
-                if (result != null && result.Tables[0] != null)
-                {
-                    url = Convert.ToString(result.Tables[0].Rows[0]["GeneratePropertyWebsiteAPI"]);
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM GetPropertyWebsiteURL for logged in user {0} Error ", IdUser), ex));
-
-            }
-            return url;
+            return MyMarketingMattersController.PunchoutToPortalAndGetRedirectUrl(userAgent, artworkUrl, returnUrl, idDocument, supplierPartId, buerSessionId,
+                                                                                                            Email,
+                                                                                                            FirstName,
+                                                                                                            LastName,
+                                                                                                            IdAppUser,
+                                                                                                            IdAccount,
+                                                                                                            IdAccountGroup,
+                                                                                                            UserType == UserType.Agent ? "Agent" : "Admin");
         }
-        #endregion
 
-        #region Methods
-        /*public FormConfig GetFormConfiguration(int IdFormType) {
+        public List<KeyValuePair<int, string>> GetAllAssistants() 
+		{
+            return ProjectTaskController.GetAllAssistants(IdAppUser);
+        }
 
-            return FormController.GetFormConfiguration(IdFormType, this.IdAccount, this.IdAccountGroup, UserType == UserType.Agent ? IdUser : null);
-        }*/
-        public string GetTaskPropertyWebsiteDomain(int IdTask)
+        public List<FormConfig> GetFormConfigurations()
+		{
+            return FormController.GetFormConfigurations(IdAccount, IdAccountGroup);
+        }
+
+        public bool DeleteListingNote(int idNote)
         {
-            return ProjectTaskController.GetTaskPropertyWebsiteDomain(IdTask, IdAppUser);
-        }
-        public KeyValuePair<string, string> PunchoutToPortalAndGetRedirectUrl(string useragent, string artworkUrl, string returnUrl, string idDocument, string supplierPartID, string buerSessionId)
-        {
-            return MyMarketingMattersController.PunchoutToPortalAndGetRedirectUrl(useragent, artworkUrl, returnUrl, idDocument, supplierPartID, buerSessionId,
-                                                                                                            this.Email,
-                                                                                                            this.FirstName,
-                                                                                                            this.LastName,
-                                                                                                            this.IdAppUser,
-                                                                                                            this.IdAccount,
-                                                                                                            this.IdAccountGroup,
-                                                                                                            (this.UserType == UserType.Agent ? "Agent" : "Admin"));
+            return ListingController.DeleteListingNote(idNote, Token);
         }
 
-        public List<KeyValuePair<int, string>> GetAllAssistants() {
-            return ProjectTaskController.GetAllAssistants(this.IdAppUser);
-        }
-        public List<SmsTemplate> GetSmsTemplates() {
-            //add later procedure call pass idaccount... 
-            return new List<SmsTemplate>();
-        }
-        public MarketingRequest GetListingMarketingRequest(string IdListing)
+        public List<QuickSearchResult> GetQuickSearchResult(string term)
         {
-            return ListingController.GetListingMarketingRequest(IdListing);
-        }
-        public List<FormConfig> GetFormConfigurations() {
-            return FormController.GetFormConfigurations(this.IdAccount, this.IdAccountGroup);
-        }
-        public bool DeleteRsvpEvent(int IdRsvpEvent)
-        {
-            return CalendarController.DeleteRsvpEvent(IdRsvpEvent);
-        }
-        public bool DeleteListingNote(int IdNote)
-        {
-            return ListingController.DeleteListingNote(IdNote, Token);
-        }
-        public List<QuickSearchResult> GetQuickSearchResult(string Term)
-        {
-            return ContactController.GetQuickSearchResult(Token, Term);
-        }
-        public string GetPageContent(int idPage)
-        {
-            /*SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                                new SqlParameter("@IdPage", Id),
-                                                new SqlParameter("@AuthenticationToken", Token)
-                                           };
-            AgentBlog ab = new AgentBlog(-1);
-            try
-            {
-                DataSet pagecontent = DbHelperSQL.RunProcedure("PROCEDURE", parameters, "content");
-                if (pagecontent != null && pagecontent.Tables.Count > 0 && pagecontent.Tables[0].Rows.Count > 0)
-                {
-                    return Convert.ToString(pagecontent.Tables[0].Rows[0]["PageContent"]);
-                }
-                else
-                {
-                    return "";
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM GetPageContent  {0} Error ", idPage), ex));
-
-            }*/
-            return "<h1>Marketing Guide</h1>";
-        }
-        public bool TagContacts(string IdContacts, string Tag)
-        {
-            return ContactController.TagContacts(this.Token, IdContacts, Tag);
+            return ContactController.GetQuickSearchResult(Token, term);
         }
 
-        public Dictionary<string, object> GetContactContext(string IdContact)
+        public bool TagContacts(string idContacts, string tag)
         {
-            return ContactController.GetContactContext(this.UserType == UserType.Agent ? IdUser : null, IdAccount, IdAccountGroup, IdContact);
+            return ContactController.TagContacts(Token, idContacts, tag);
+        }
+
+        public Dictionary<string, object> GetContactContext(string idContact)
+        {
+            return ContactController.GetContactContext(UserType == UserType.Agent ? IdUser : null, IdAccount, IdAccountGroup, idContact);
         }
 
         //TODO: AE_Project_Notes ..REMOVE IT 
+        public List<int> AddProjectTasks(List<ProjectTask> tasks) 
+		{
+            return ProjectTaskController.AddProjectTasks(tasks, IdAppUser, Website.IdWebsite);
+        }
 
-        public List<int> AddProjectTasks(List<ProjectTask> tasks) {
-            return ProjectTaskController.AddProjectTasks(tasks, this.IdAppUser, this.Website.IdWebsite);
-        }
-        public int AddPMPRequestTask(int PackageId, int Assignee, string IdListing, string Address, string Notes, string ExtraOptions, string SelectedImages, string CustomUrl, int ColistingAgent, int BrochurePrice)
+        public int AddPMPRequestTask(int packageId, int assignee, string idListing, string address, string notes, string extraOptions, string selectedImages, string customUrl, int colistingAgent, int brochurePrice)
         {
-            return ProjectTaskController.PMP_AddPackageRequest(IdListing, Address, Notes, this.IdAppUser, PackageId, Assignee, ExtraOptions, SelectedImages, CustomUrl, BrochurePrice, ColistingAgent);
+            return ProjectTaskController.PMP_AddPackageRequest(idListing, address, notes, IdAppUser, packageId, assignee, extraOptions, selectedImages, customUrl, brochurePrice, colistingAgent);
         }
-        public bool GetListingHasPackageRequest(string IdListing) {
-            return ProjectTaskController.PMP_GetListingHasPackageRequest(IdListing, this.IdAppUser);
+
+        public bool GetListingHasPackageRequest(string idListing)
+		{
+            return ProjectTaskController.PMP_GetListingHasPackageRequest(idListing, IdAppUser);
         }
-        public int CreateALaCarteRequest(string IdListing, string Address,  int Assignee, string Services)
+
+        public int CreateALaCarteRequest(string idListing, string address,  int assignee, string services)
         {
-            return ProjectTaskController.PMP_CreateALaCarteRequest(IdListing, Address, this.IdAppUser, Assignee, Services);
+            return ProjectTaskController.PMP_CreateALaCarteRequest(idListing, address, IdAppUser, assignee, services);
         }
         
-        public List<PMPExtraOption> GetPackageExtraOptions() {
+        public List<PMPExtraOption> GetPackageExtraOptions()
+		{
             return ProjectTaskController.PMP_ExtraOptions(IdAppUser);
         }
 
-        public List<PMPackage> GetPMPackages() {
+        public List<PMPackage> GetPMPackages()
+		{
             return ProjectTaskController.PMP_GetPackages(IdAppUser);
         }
 
-        public ProjectTask GetProjectTaskDetail(int IdTask) {
-            return ProjectTaskController.GetProjectTaskDetail(IdTask, this.IdAppUser);
+        public ProjectTask GetProjectTaskDetail(int idTask)
+		{
+            return ProjectTaskController.GetProjectTaskDetail(idTask, IdAppUser);
         }
 
-        public List<ProjectSubmission> GetProjectSubmissions(int IdTask) {
-            return ProjectTaskController.GetProjectSubmissions(IdTask, this.IdAppUser);
+        public List<ProjectSubmission> GetProjectSubmissions(int idTask)
+		{
+            return ProjectTaskController.GetProjectSubmissions(idTask, IdAppUser);
         }
 
-        public List<TaskTransition> GetTaskTransitions(int IdTask, string View = "full") {
-            return ProjectTaskController.GetTaskTransitions (IdTask, this.IdAppUser, View);
+        public List<TaskTransition> GetTaskTransitions(int idTask, string view = "full") 
+		{
+            return ProjectTaskController.GetTaskTransitions (idTask, IdAppUser, view);
         }
-        public List<KeyValuePair<int, string>> GetProjectStatus(string IdTaskType = null) {
-            return ProjectTaskController.GetProjectStatus(this.IdAppUser, IdTaskType);
+        
+		public List<KeyValuePair<int, string>> GetProjectStatus(string idTaskType = null) 
+		{
+            return ProjectTaskController.GetProjectStatus(IdAppUser, idTaskType);
         }
-        public List<KeyValuePair<int, string>> GetPMPProjectStatus()
+        
+		public List<KeyValuePair<int, string>> GetPMPProjectStatus()
         {
-            return ProjectTaskController.PMP_GetProjectStatus(this.IdAppUser);
-        }
-        public List<AEProject> GetAEProjectConfig() {
-
-            var config = new List<AEProject>();
-            var parameters = new SqlParameter[]{};
-            try
-            {
-                var configurationData = DbHelperSQL.RunProcedure("usp_Configuration_KuperSIR_AEProject", parameters, "agents");
-                if (configurationData != null && configurationData.Tables.Count >0 && configurationData.Tables[0].Rows.Count>0)
-                {
-                    config.AddRange(from DataRow record in configurationData.Tables[0].Rows select new AEProject(record));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException("usp_Configuration_KuperSIR_AEProject  {0} Error ", ex));
-
-            }
-            return config;          
+            return ProjectTaskController.PMP_GetProjectStatus(IdAppUser);
         }
 
-        public List<AETaskType> GetAETaskType()
+        public bool TransitionTask(int idTask, int idTransition, int? idAssistant = null)
+		{
+            return ProjectTaskController.TransitionTask(IdAppUser, idTask, idTransition, idAssistant);
+        }
+
+        public bool ForwardLead(int idLead, string email)
         {
-            //should we move it to AETaskController?
-            var types = new List<AETaskType>();
-            var parameters = new SqlParameter[] { };
-            try
-            {
-                var configurationData = DbHelperSQL.RunProcedure("usp_Configuration_KuperSIR_AEProject", parameters, "aetasktype");
-                if (configurationData != null && configurationData.Tables.Count > 0 && configurationData.Tables[0].Rows.Count > 0)
-                {
-                    types.AddRange(from DataRow record in configurationData.Tables[0].Rows select new AETaskType(record));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException("usp_Configuration_KuperSIR_AEProject  {0} Error ", ex));
-
-            }
-            return types;
-        }
-
-        public bool TransitionTask(int IdTask, int IdTransition, int? IdAssistant = null) {
-            return ProjectTaskController.TransitionTask(this.IdAppUser, IdTask, IdTransition, IdAssistant);
-        }
-
-        public bool ForwardLead(int IdLead, string Email)
-        {
-           return LeadController.ForwardLead(IdLead, Email, this.Token);
+           return LeadController.ForwardLead(idLead, email, Token);
         }
 
         public List<RsvpEvent> GetRsvpEvents()
         {
-            return CalendarController.GetRsvpEvents(IdAppUser, this.IdAccountGroup, this.IdAccount, this.UserType==UserType.Agent?IdUser:null);
+            return CalendarController.GetRsvpEvents(IdAppUser, IdAccountGroup, IdAccount, UserType==UserType.Agent?IdUser:null);
         }
-        public  bool AcknowledgeRsvpEvent(int IdRsvpEvent)
+        public  bool AcknowledgeRsvpEvent(int idRsvpEvent)
         {
-            return CalendarController.AcknowledgeRsvpEvent(IdAppUser, IdAccountGroup, IdAccount, UserType == UserType.Agent?IdUser:null, IdRsvpEvent);
+            return CalendarController.AcknowledgeRsvpEvent(IdAppUser, IdAccountGroup, IdAccount, UserType == UserType.Agent?IdUser:null, idRsvpEvent);
         }
 
-        public RsvpEvent GetRsvpEventById(int IdRsvpEvent)
+        public RsvpEvent GetRsvpEventById(int idRsvpEvent)
         {
-            return CalendarController.GetRsvpEventById(IdRsvpEvent, this.Token);
+            return CalendarController.GetRsvpEventById(idRsvpEvent, Token);
         }
 
+		// TODO: review if this is actually used anywhere
+	    protected AgentBlog GetAgentBlogById(int id)
+	    {
+		    IDataParameter[] parameters =
+		    {
+			    new SqlParameter("@IdAppUser", id)
+		    };
 
-        protected AgentBlog GetAgentBlogById(int Id)
-        {
+		    var ab = new AgentBlog(-1);
+		    try
+		    {
+			    var agentBlog = DbHelperSQL.RunProcedure("usp_TMP_BHHSNJ_GetAgentBlogByIdAppUser", parameters, "blog");
+			    if (agentBlog != null && agentBlog.Tables.Count > 0 && agentBlog.Tables[0].Rows.Count > 0)
+			    {
+				    ab = new AgentBlog(agentBlog.Tables[0].Rows[0]);
+			    }
+			    else
+			    {
+				    ab = new AgentBlog(-10);
+			    }
 
-            var parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdAppUser", Id)
-                                            };
-            var ab = new AgentBlog(-1);
-            try
-            {
-                var agentBlog = DbHelperSQL.RunProcedure("usp_TMP_BHHSNJ_GetAgentBlogByIdAppUser", parameters, "blog");
-                if (agentBlog != null && agentBlog.Tables.Count > 0 && agentBlog.Tables[0].Rows.Count > 0)
-                {
-                    ab =  new AgentBlog(agentBlog.Tables[0].Rows[0]);
-                }else
-                {
-                     ab = new AgentBlog(-10);
-                }
+		    }
+		    catch (Exception ex)
+		    {
+			    ExceptionLogger.LogException(
+				    new CRMException(string.Format("CRM GetAgentBlog  {0} Error ", id), ex));
+		    }
+		    return ab;
+	    }
 
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM GetAgentBlog  {0} Error ", Id), ex));
-
-            }
-            return ab;
-        }
-
-        public virtual LeadRouting GetLeadRouting()
+	    public virtual LeadRouting GetLeadRouting()
         {
             var lRouting = LeadController.GetLeadRouting(IdAccount, IdAccountGroup);
             return lRouting;
         }
-        public List<FloorDuty> GetFloorDutySchedule(string StartDate = null, string EndDate = null)
+
+        public List<FloorDuty> GetFloorDutySchedule(string startDate = null, string endDate = null)
         {
-            return LeadController.GetFloorDutySchedule(IdAccount, IdAccountGroup, StartDate, EndDate);
+            return LeadController.GetFloorDutySchedule(IdAccount, IdAccountGroup, startDate, endDate);
         }
+
         public List<Team> GetAgentTeams()
         {
             return TeamController.GetAgentTeams(IdAccountGroup, IdAccount, UserType == UserType.Agent ? IdUser : null);
         }
+
         public List<KeyValuePair<int, string>> GetLeadRoutingType()
         {
             return LeadController.GetLeadRoutingType(IdAccountGroup, IdAccount);
         }
-        public List<ServiceProvider> GetServiceProviders(int? IdServiceProviderCategory = null)
+
+        public List<ServiceProvider> GetServiceProviders(int? idServiceProviderCategory = null)
         {
-            return ServiceProviderController.GetServiceProviders(IdAccount, IdAccountGroup, IdServiceProviderCategory);
+            return ServiceProviderController.GetServiceProviders(IdAccount, IdAccountGroup, idServiceProviderCategory);
         }
-        public List<ServiceProviderReview> GetServiceProviderReviews(int IdServiceProvider)
-        {
-            return ServiceProviderController.GetServiceProviderReviews(IdServiceProvider);
-        }
+
         public List<KeyValuePair<int, string>> GetServiceProviderCategories()
-         {
-             return ServiceProviderController.GetServiceProviderCategories(IdAccount, IdAccountGroup);
-         }
-        protected string GetCMSWebsiteUrl() {
-            var parameters = new SqlParameter[] { new SqlParameter("@AuthenticationToken", this.Token) };
+		{
+			return ServiceProviderController.GetServiceProviderCategories(IdAccount, IdAccountGroup);
+		}
+
+        protected string GetCmsWebsiteUrl() {
+            IDataParameter[] parameters = { new SqlParameter("@AuthenticationToken", Token) };
             try
             {
                 var website = DbHelperSQL.RunProcedure("usp_CRM_Kuper_GetAgentWebsite", parameters, "agentwebsite");
                 if (website != null && website.Tables.Count > 0 && website.Tables[0].Rows.Count > 0)
                 {
-                    var websiteURL = Convert.ToString(website.Tables[0].Rows[0]["WebsiteURL"]);
-                    var _secretKey = "ILkaserHLzposyhelAAsTLSDTtreiSZxMUyr";
-                    var _urlFormat = "{0}/authenticate?idagent={1}-a-{2}&time={3}&passcode={4}";
+                    var websiteUrl = Convert.ToString(website.Tables[0].Rows[0]["WebsiteURL"]);
+                    var secretKey = "ILkaserHLzposyhelAAsTLSDTtreiSZxMUyr";
+                    var urlFormat = "{0}/authenticate?idagent={1}-a-{2}&time={3}&passcode={4}";
                     var timestamp = DateTime.Now.ToString("yyyy:MM:dd:HH:mm");
-                    var s = String.Format("{0}-a-{1}|{2}|{3}", this.Website.IdWebsite, IdUser, timestamp, _secretKey);
+                    var s = string.Format("{0}-a-{1}|{2}|{3}", Website.IdWebsite, IdUser, timestamp, secretKey);
 
                     var md5Hasher = MD5.Create();
                     // Convert the input string to a byte array and compute the hash.
                     var hashBytes = md5Hasher.ComputeHash(Encoding.Default.GetBytes(s));
-                    // Create a new Stringbuilder to collect the bytes
-                    // and create a string.
-                    var sBuilder = new StringBuilder();
+					// Create a new StringBuilder to collect the bytes
+					// and create a string.
+					var sBuilder = new StringBuilder();
                     // Loop through each byte of the hashed data 
                     // and format each one as a hexadecimal string.
                     foreach (var b in hashBytes)
                     {
                         sBuilder.Append(b.ToString("x2"));
                     }
+
                     // Return the hexadecimal string.
                     var hash = sBuilder.ToString();
-                    return String.Format(_urlFormat, websiteURL, this.Website.IdWebsite, IdUser, timestamp, hash);
+                    return string.Format(urlFormat, websiteUrl, Website.IdWebsite, IdUser, timestamp, hash);
                 }
-
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("GetAgentCMSWebsiteUrl  {0} Error ", Token), ex));
-
+                    new CRMException(string.Format("GetAgentCMSWebsiteUrl  {0} Error ", Token), ex));
             }
             return null;
         }
-        protected QueueDripEmailPending GetQueueDripEmail(int Id)
+
+	    protected QueueDripEmailPending GetQueueDripEmail(int id)
+	    {
+		    IDataParameter[] parameters =
+		    {
+			    new SqlParameter("@IdCampaign", id)
+		    };
+
+		    try
+		    {
+			    var dripEmail = DbHelperSQL.RunProcedure("usp_CRM_GetQueueDripEmailPending", parameters, "DripEmail");
+			    if (dripEmail != null && dripEmail.Tables.Count > 0 && dripEmail.Tables[0].Rows.Count > 0)
+			    {
+				    return new QueueDripEmailPending(dripEmail.Tables[0].Rows[0]);
+			    }
+
+		    }
+		    catch (Exception ex)
+		    {
+			    ExceptionLogger.LogException(
+				    new CRMException(string.Format("Retrieving GetQueueDrip IdDripEmail {0} Error", id), ex));
+		    }
+		    return null;
+	    }
+
+	    protected List<OfficeInfo> GetOffices()
+	    {
+		    var offices = new List<OfficeInfo>();
+		    IDataParameter[] parameters =
+		    {
+			    new SqlParameter("@IdWebsite", Website.IdWebsite)
+		    };
+
+		    try
+		    {
+			    var officeslist = DbHelperSQL.RunProcedure("usp_CRM_GetClientOffice", parameters, "offices");
+			    if (officeslist != null)
+			    {
+				    offices.AddRange(from DataRow record in officeslist.Tables[0].Rows select new OfficeInfo(record));
+			    }
+		    }
+		    catch (Exception ex)
+		    {
+			    ExceptionLogger.LogException(
+				    new CRMException(string.Format("CRM GetOffices {0} Error ", Website.IdWebsite), ex));
+		    }
+
+		    return offices;
+	    }
+
+	    protected List<AgentInfo> GetDbAgents(string idAgent = null, bool setToken = false, int mode = 10)
+	    {
+		    var agents = new List<AgentInfo>();
+		    IDataParameter[] parameters =
+		    {
+			    new SqlParameter("@IdAgent", idAgent),
+			    new SqlParameter("@IdAccountGroup", IdAccountGroup),
+			    new SqlParameter("@IdAccount", IdAccount),
+			    new SqlParameter("@Mode", mode)
+		    };
+
+		    try
+		    {
+			    var agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
+			    if (agentslist != null)
+			    {
+				    agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new AgentInfo(record, setToken));
+			    }
+		    }
+		    catch (Exception ex)
+		    {
+			    ExceptionLogger.LogException(
+				    new CRMException(string.Format("CRM GetDBAgents  {0} Error ", IdAccount), ex));
+		    }
+		    
+		    return agents;
+	    }
+
+	    public List<Dictionary<string, object>> GetDBAgentsAllFields()
+	    {
+		    var agents = new List<Dictionary<string, object>>();
+		    IDataParameter[] parameters =
+		    {
+			    new SqlParameter("@IdAgent", UserType == UserType.Broker ? null : IdUser),
+			    new SqlParameter("@IdAccountGroup", IdAccountGroup),
+			    new SqlParameter("@IdAccount", IdAccount)
+		    };
+
+		    try
+		    {
+			    var agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
+			    if (agentslist != null)
+			    {
+				    var dt = agentslist.Tables[0];
+				    var columns = dt.Columns.Cast<DataColumn>()
+					    .Select(x => x.ColumnName)
+					    .ToList();
+
+				    agents.AddRange(from DataRow record in dt.Rows select columns.ToDictionary(c => c, c => record[c]));
+			    }
+
+		    }
+		    catch (Exception ex)
+		    {
+			    ExceptionLogger.LogException(
+				    new CRMException(string.Format("CRM GetDBAgentsAllFields  {0} Error ", IdAccount), ex));
+
+		    }
+
+		    return agents;
+	    }
+
+	    public bool PushLeadSMSMessage(int idLead, string body, string toPhoneNumber)
         {
-            
-            var parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdCampaign", Id)
-                                           };
-
-            try
-            {
-                var dripEmail = DbHelperSQL.RunProcedure("usp_CRM_GetQueueDripEmailPending", parameters, "DripEmail");
-                if (dripEmail != null && dripEmail.Tables.Count > 0 && dripEmail.Tables[0].Rows.Count > 0)
-                {
-                    return new QueueDripEmailPending(dripEmail.Tables[0].Rows[0]);
-    }
-
-}
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving GetQueueDrip IdDripEmail {0} Error ", Id.ToString()), ex));
-            }
-            return null;
-            }
-        protected List<OfficeInfo> GetOffices()
-        {
-            
-            var offices = new List<OfficeInfo>();
-            var parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdWebsite", this.Website.IdWebsite)
-                                            };
-            try
-            {
-                var officeslist = DbHelperSQL.RunProcedure("usp_CRM_GetClientOffice", parameters, "offices");
-                if (officeslist != null)
-                {
-                    offices.AddRange(from DataRow record in officeslist.Tables[0].Rows select new OfficeInfo(record));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM GetOffices  {0} Error ", this.Website.IdWebsite), ex));
-
-            }
-            
-            return offices;
-
-        }
-        protected List<AgentInfo> GetDBAgents(string IdAgent = null, bool SetToken = false, int mode = 10)
-        {
-            ExceptionLogger.LogException(new CRMException("start getting agents "));
-            var agents = new List<AgentInfo>();
-            var parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdAgent", IdAgent),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter("@IdAccount", IdAccount),
-                                                new SqlParameter("@Mode", mode)
-                                            };
-            try
-            {
-                var agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
-                if (agentslist != null)
-                {
-                    agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new AgentInfo(record, SetToken));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM GetDBAgents  {0} Error ", IdAccount), ex));
-
-            }
-            ExceptionLogger.LogException(new CRMException("end getting agents "));
-            return agents;
-
-        }
-        public List<Dictionary<string, object>> GetDBAgentsAllFields()
-        {
-            var agents = new List<Dictionary<string, object>>();
-            var parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdAgent", this.UserType==UserType.Broker ? null : this.IdUser),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter("@IdAccount", IdAccount)
-                                            };
-            try
-            {
-                var agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
-                if (agentslist != null)
-                {
-                    var dt = agentslist.Tables[0];
-                    var columns = dt.Columns.Cast<DataColumn>()
-                                  .Select(X => X.ColumnName)
-                                  .ToList();
-
-                    agents.AddRange(from DataRow record in dt.Rows select columns.ToDictionary(C => C, C => record[C]));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM GetDBAgentsAllFields  {0} Error ", IdAccount), ex));
-
-            }
-            return agents;
-
-        }
-        public bool PushLeadSMSMessage(int IdLead, string Body, string ToPhoneNumber)
-        {
-            //should we check the office and insert IdAgents coma- separated ? or should we add logic in utility?
-            var status = MessageCenterController.PushLeadSMSMessageQueue(this.IdAccountGroup, this.IdAccount, ToPhoneNumber, Body, IdLead, this.IdAppUser);
-            return status;
-
-        }
-        public bool PushMessage(string IdAgents, string Body, int MessageVia)
-        {
-            //should we check the office and insert IdAgents coma- separated ? or should we add logic in utility?
-
-            if (MessageVia == 30)
-            {
-                var status = MessageCenterController.PushMessageQueue(this.Token, IdAgents, Body, 10);
-                status = MessageCenterController.PushMessageQueue(this.Token, IdAgents, Body, 20);
-                return status;
-            }
-            else
-            {
-                return MessageCenterController.PushMessageQueue(this.Token, IdAgents, Body, MessageVia);
-            }
-            
+            // should we check the office and insert IdAgents comma - separated ? or should we add logic in utility?
+            return MessageCenterController.PushLeadSMSMessageQueue(IdAccountGroup, IdAccount, toPhoneNumber, body, idLead, IdAppUser);
         }
 
-        public List<MessageQueueItem> GetAllMessageQueueItem(int FilterMonthLimit = 2)
+        public bool PushMessage(string idAgents, string body, int messageVia)
         {
-            return MessageCenterController.GetAllMessageQueueItem(IdAccount, IdAccountGroup, FilterMonthLimit);
-        }
-
-        public bool EnhanceListing(string IdListing, string IpAddress,  ActionParams Parameters)
-        {
-            return ListingController.EnhanceListing(IpAddress,IdAccountGroup,IdAccount,IdListing, Parameters);
-        }
-
-        public List<TypeMultimedia> GetListingMultimedia(string IdListing)
-        {
-            return ListingController.GetListingMultimedia(IdListing, this.Website.IdWebsite);
-        }
-
-        public List<KeyValuePair<string, string>> GetReferralAgents()
-        {
-            var agents = new List<KeyValuePair<string, string>>();
-            var parameters = new SqlParameter[]
-                                            {
-                                               
-                                            };
-            try
+            // should we check the office and insert IdAgents comma - separated ? or should we add logic in utility?
+            if (messageVia == 30)
             {
-                var agentslist = DbHelperSQL.RunProcedure("usp_Custom_Mauritius_GetReferralAgentList", parameters, "referralAgents");
-                if (agentslist != null)
-                {
-                    agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new KeyValuePair<string, string>(Convert.ToString(record["Name"]), Convert.ToString(record["IdContact"])));
-                }
-
-               
+                return MessageCenterController.PushMessageQueue(Token, idAgents, body) && MessageCenterController.PushMessageQueue(Token, idAgents, body, 20);
             }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException("CRM GetReferralAgents  {0} Error ", ex));
 
-            }
-            return agents;
+            return MessageCenterController.PushMessageQueue(Token, idAgents, body, messageVia);
         }
 
-        public List<ListingDocument> GetListingDocuments(string Idlisting)
+        public List<MessageQueueItem> GetAllMessageQueueItem(int filterMonthLimit = 2)
         {
-            return ListingDocumentController.GetListingDocuments(Idlisting);
+            return MessageCenterController.GetAllMessageQueueItem(IdAccount, IdAccountGroup, filterMonthLimit);
+        }
+
+        public bool EnhanceListing(string idListing, string ipAddress, ActionParams parameters)
+        {
+            return ListingController.EnhanceListing(ipAddress, IdAccountGroup, IdAccount, idListing, parameters);
         }
 
         public List<PrintOrder> GetPrintOrders()
@@ -851,213 +707,86 @@ namespace Gabriels.CRM.LeadManagement
             return PrintController.GetPrintOrders(IdAccount, IdAccountGroup, UserType == UserType.Agent ? IdUser : null);
         }
 
-        public List<KeyValuePair<int, string>> GetPropertyWebsiteThemes()
+	    public List<KeyValuePair<int, string>> GetPropertyWebsiteThemes()
+	    {
+		    var themes = new List<KeyValuePair<int, string>>();
+		    IDataParameter[] parameters =
+		    {
+			    new SqlParameter("@IdWebsite", Website.IdWebsite)
+		    };
+		    try
+		    {
+			    var dsThemes = DbHelperSQL.RunProcedure("usp_Listing_GetPropertyWebsiteTheme", parameters, "themes");
+			    if (dsThemes != null && dsThemes.Tables.Count > 0 && dsThemes.Tables[0].Rows.Count > 0)
+			    {
+				    themes.AddRange(from DataRow record in dsThemes.Tables[0].Rows
+					    select new KeyValuePair<int, string>(Convert.ToInt32(record["IdPropertyWebsiteTheme"]),
+						    Convert.ToString(record["ThemeName"].ToString())));
+			    }
+		    }
+		    catch (Exception ex)
+		    {
+			    ExceptionLogger.LogException(
+				    new CRMException(string.Format("LeadController GetPropertyWebsiteThemes  Error IdWebsit {0} ", Website.IdWebsite), ex));
+		    }
+
+		    return themes;
+	    }
+
+	    public DripMarketingWorkflow GetDripMarketingWorkflowById(int idDripMarketingWorkflow)
         {
-            var themes = new List<KeyValuePair<int, string>>();
-            var parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdWebsite", this.Website.IdWebsite)
-                                           };
-            try
-            {
-                var dsThemes = DbHelperSQL.RunProcedure("usp_Listing_GetPropertyWebsiteTheme", parameters, "themes");
-                if (dsThemes != null  && dsThemes.Tables.Count > 0 && dsThemes.Tables[0].Rows.Count > 0)
-                {
-
-                    themes.AddRange(from DataRow record in dsThemes.Tables[0].Rows
-                                    select new KeyValuePair<int, string>(Convert.ToInt32(record["IdPropertyWebsiteTheme"]),
-                                                              Convert.ToString(record["ThemeName"].ToString())));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetPropertyWebsiteThemes  Error IdWebsit {0} ", this.Website.IdWebsite), ex));
-
-            }
-
-            return themes;
+            return CampaignController.GetDripMarketingWorkflowById(idDripMarketingWorkflow, Token);
         }
-
-        public DripMarketingWorkflow GetDripMarketingWorkflowById(int IDDripMarketingWorkflow)
-        {
-            return CampaignController.GetDripMarketingWorkflowById(IDDripMarketingWorkflow, this.Token);
-        }
-
-
-        #region "Not used"
-        //protected List<AgentInfo> GetAgentsByBrokerEndecaId(string BrokerEndecaId)
-        //{
-
-        //    List<AgentInfo> agents = new List<AgentInfo>();
-        //    if (this.Exists())
-        //    {
-        //        List<string> eneProperties = new List<string>
-        //                                         {
-        //                                             //"AdvertiserListingURL", -- Not available on 172.20.55.38:10980
-        //                                             "AdvertiserName",
-        //                                             "Agent1Email",
-        //                                             "Agent1Email2",
-        //                                             "Agent1Name",
-        //                                             "Agent1Phone1",
-        //                                             "Agent1Phone2",
-        //                                             "Agent1Photo",
-        //                                             "AgentActiveListingsCount",
-        //                                             "IdAccount",
-        //                                             "IdAccountGroup",
-        //                                             "IdAgentForeignKey",
-        //                                             "IdBroker",
-        //                                             "IdClient",
-        //                                             "IdListing"
-        //                                         };
-
-        //        //TODO:ClientId
-        //        IEnumerable<Dictionary<string, string>> eneResult =
-        //            Configuration.GetBool("enableSingleAccount") ?
-        //            EndecaUtility.GetWebsiteAgents(this.Website.IdWebsite, eneProperties) :
-        //            EndecaUtility.GetBrokerAgents(Website.IdWebsite, BrokerEndecaId, eneProperties);
-
-        //        foreach (Dictionary<string, string> record in eneResult)
-        //        {
-        //            try
-        //            {
-        //                string idAgent = Convert.ToString(record["IdListing"]);
-        //                if (!String.IsNullOrEmpty(idAgent))
-        //                {
-        //                    string[] parts = idAgent.Split('-');
-        //                    idAgent = (parts.Length > 3) ? String.Format("{0}-{1}", parts[2], parts[3]) : idAgent;
-        //                }
-        //                string emailkey = "Agent1Email";
-        //                if (!record.ContainsKey(emailkey))
-        //                {
-        //                    emailkey = "Agent1Email2";
-        //                }
-        //                //agents.Add(new KeyValuePair<string, string>(idAgent, Convert.ToString(record["Agent1Name"])));
-        //                agents.Add(new AgentInfo
-        //                {
-        //                    AgentName = Convert.ToString(record["Agent1Name"]),
-        //                    Email = Convert.ToString(record[emailkey]),
-        //                    AgentId = idAgent
-        //                });
-        //            }
-        //            catch (Exception ex)
-        //            {
-        //                ExceptionLogger.LogException(new CRMException("GetAgents " + LeadManagementHelper.Serialize(record), ex));
-        //            }
-
-        //        }
-        //        agents = agents.OrderBy(A => A.AgentName).ToList();
-        //    }
-        //    return agents;
-
-        //}
-        #endregion
 
         public Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters()
         {
-            var filters =
-                EndecaUtility.GetWebsiteFilters(Website.IdWebsite, IdAccount, IdAccountGroup);
-            
-            return filters;
+            return EndecaUtility.GetWebsiteFilters(Website.IdWebsite, IdAccount, IdAccountGroup);
         }
-        public List<KeyValuePair<string, string>> GetConfigurationServiceUrls()
-        {
-            var urls = new List<KeyValuePair<string, string>>();
-            var parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup)
-                                           };
-            try
-            {
-                var serviceurls = DbHelperSQL.RunProcedure("usp_Configuration_ServiceUrl", parameters, "ServiceUrls");
-                if (serviceurls != null)
-                {
-                    var record = serviceurls.Tables[0].Rows[0];
-                    urls.Add(new KeyValuePair<string, string>("FileServiceUrl",
-                                                              record["FileServiceUrl"].ToString()));
-                }
 
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetConfigurationServiceUrls  Error {0} {1} ", IdAccount, IdAccountGroup), ex));
+        public int AddMassEmailCampaign(string campaignName, int idEmailTemplate, string previewEmailHtml = null, string previewEmailSubject = null)
+        {
+            return CampaignController.AddMassEmailCampaign(IdAppUser, IdAccount, IdAccountGroup, idEmailTemplate, campaignName, previewEmailHtml, previewEmailSubject, IdUser);
+        }
 
-            }
+        public List<WidgetConfig> GetWidgetsConfigurations(string type = null)
+        {
+            return ReportController.GetWidgetsConfigurations(IdAccount, IdAccountGroup, UserType == UserType.Broker ? null : IdUser, type);
+        }
 
-            return urls;
-        }
-        public Instructions GetInstructions(string IdListing)
+        public List<KeyValuePair<string, int>> GetWidgetData(ActionParams parameters)
         {
-            return ListingController.GetInstructions(IdListing);
+            return ReportController.GetWidgetData(parameters, IdAppUser, IdAccount, IdAccountGroup, UserType == UserType.Broker?null:IdUser);
         }
-        public int AddMassEmailCampaign(string CampaignName, int IdEmailTemplate, string PreviewEmailHTML = null, string PreviewEmailSubject = null)
-        {
-            return CampaignController.AddMassEmailCampaign(IdAppUser,IdAccount, IdAccountGroup, IdEmailTemplate, CampaignName, PreviewEmailHTML, PreviewEmailSubject, IdUser );
-        }
-        public List<WidgetConfig> GetWidgetsConfigurations(string Type = null)
-        {
-            return ReportController.GetWidgetsConfigurations(IdAccount, IdAccountGroup,
-                                                             UserType == UserType.Broker ? null : IdUser, Type);
-        }
-        public List<KeyValuePair<string, int>> GetWidgetData(ActionParams Parameters)
-        {
-            return ReportController.GetWidgetData(Parameters, IdAppUser, IdAccount, IdAccountGroup, UserType == UserType.Broker?null:IdUser);
-        }
+
         public List<KeyValuePair<string, int>> GetCustomerDocumentTypes()
         {
             var types = new List<KeyValuePair<string, int>>();
-            var parameters = new SqlParameter[]{};
+
             try
             {
-                var typeList = DbHelperSQL.RunProcedure("usp_GTS_GetCustomerDocumentType", parameters, "types");
+                var typeList = DbHelperSQL.RunProcedure("usp_GTS_GetCustomerDocumentType", new IDataParameter[] { }, "types");
                 if (typeList != null)
                 {
                     types.AddRange(from DataRow record in typeList.Tables[0].Rows select new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt16(record["IdDocumentType"])));
                 }
-
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("GTS Get Customer Document Type  {0} Error ", IdAccount), ex));
+                    new CRMException(string.Format("GTS Get Customer Document Type  {0} Error ", IdAccount), ex));
 
             }
             return types;
         }
-        public PropertyWebsite GetPropertyWebsite(string IdListing)
-        {
-            return ListingController.GetPropertyWebsite(IdListing);
-        }
-
        
-        public int CreatePropertyWebsite(string IdListing, int? IdTemplate)
-        {
-            return ListingController.CreatePropertyWebsite(IdListing, IdTemplate);
-        }
-        public bool UpdatePropertyWebsite(int IdPropertyWebsite, int ProcessStatus, string ResponseLog = null, string WebsiteUrl = null, string DomainName = null, string UserName = null, string Password = null)
-        {
-            return ListingController.UpdatePropertyWebsite(IdPropertyWebsite, ProcessStatus, ResponseLog, WebsiteUrl, DomainName, UserName, Password);
-        }
-
-        //public bool UpdatePropertyWebsite(int IdPropertyWebsite, int ProcessStatus, string ResponseLog = null, string WebsiteUrl = null, string UserName = null, string Password = null)
-        //{
-        //    return ListingController.UpdatePropertyWebsite(IdPropertyWebsite, ProcessStatus, ResponseLog, WebsiteUrl, UserName, Password);
-        //}
-
         public List<KeyValuePair<string, int>> GetDealStatus()
         {
            return  DealController.GetAllDealStatus(IdAccountGroup, IdAccount);
         }
 
-        public List<KeyValuePair<string, string>> GetLeadFlag()
+        public ListingImpressionsReportData GetListingImpressions(string idListing, int mode)
         {
-            return LeadController.GetLeadFlag(IdAccountGroup, IdAccount);
-        }
-
-        public ListingImpressionsReportData GetListingImpressions(string IdListing, int Mode)
-        {
-            return ListingController.GetListingImpressions(this.IdAccountGroup, this.IdAccount, IdListing, Mode);
+            return ListingController.GetListingImpressions(IdAccountGroup, IdAccount, idListing, mode);
         }
 
         public List<KeyValuePair<string, int>> GetContactTags()
@@ -1071,51 +800,51 @@ namespace Gabriels.CRM.LeadManagement
             return UserType == UserType.Agent ? null : CustomWidgetController.GetCustomWidgetConfigurations(IdAccount, IdAccountGroup);
         }
 
-        public CustomWidgetConfig GetCustomWidgetByIdWidgetTemplate(int IdCustomWidget)
+        public CustomWidgetConfig GetCustomWidgetByIdWidgetTemplate(int idCustomWidget)
         {
-            return CustomWidgetController.GetCustomWidgetByIdWidgetTemplate(IdCustomWidget, IdAccount, IdAccountGroup);
+            return CustomWidgetController.GetCustomWidgetByIdWidgetTemplate(idCustomWidget, IdAccount, IdAccountGroup);
         }
-        public CampaignReciepientGroups GetMassEmailReciepientGroups(int IdCampaign)
+        public CampaignReciepientGroups GetMassEmailReciepientGroups(int idCampaign)
         {
-            return CampaignController.GetMassEmailReciepientGroups(IdCampaign);
+            return CampaignController.GetMassEmailReciepientGroups(idCampaign);
         }
 
         
 
-        public SsoCredentials GetSSOLoginCredentials(SSOProvider SsoProvider)
+        public SsoCredentials GetSSOLoginCredentials(SSOProvider ssoProvider)
         {
-            if (SsoProvider == SSOProvider.CloudCMA)
-                return new SsoCredentials(this.Email);
+            if (ssoProvider == SSOProvider.CloudCMA)
+                return new SsoCredentials(Email);
 
-            var parameters = new SqlParameter[] { new SqlParameter("@AuthenticationToken", this.Token),
-                                                            new SqlParameter("@IdSSOProvider", (int)SsoProvider)};
+            var parameters = new[] { new SqlParameter("@AuthenticationToken", Token),
+                                                            new SqlParameter("@IdSSOProvider", (int)ssoProvider)};
             try
             {
                 var loginData = DbHelperSQL.RunProcedure("usp_Utility_GetSSOMetaDataByAuthenticationToken", parameters, "ssologincredentials");
                 if (loginData != null && loginData.Tables.Count > 0 && loginData.Tables[0].Rows.Count > 0)
                 {
-                    return new SsoCredentials(loginData.Tables[0].Rows[0], SsoProvider);
+                    return new SsoCredentials(loginData.Tables[0].Rows[0], ssoProvider);
                 }
 
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("GetToolkitCmaLoginCredentials  {0} Error ", Token), ex));
+                    new CRMException(string.Format("GetToolkitCmaLoginCredentials  {0} Error ", Token), ex));
 
             }
             return new SsoCredentials();
         }
 
-        public List<RecommendedListing> GetRecommendedListings(string RecommendedLeadToken)
+        public List<RecommendedListing> GetRecommendedListings(string recommendedLeadToken)
         {
-            return ListingController.GetRecommendedListings(RecommendedLeadToken, this.Website);
+            return ListingController.GetRecommendedListings(recommendedLeadToken, Website);
         }
 
         public List<AppUserInfo> GetAppUsers()
         {
             var users = new List<AppUserInfo>();
-            var parameters = new SqlParameter[]
+            var parameters = new[]
                                             {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAccount", IdAccount)
@@ -1132,7 +861,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM usp_Admin_GetUsers  {0} Error ", IdAccount), ex));
+                    new CRMException(string.Format("CRM usp_Admin_GetUsers  {0} Error ", IdAccount), ex));
 
             }
             return users;
@@ -1143,7 +872,7 @@ namespace Gabriels.CRM.LeadManagement
             var groups = new List<KeyValuePair<int, string>>();
             try
             {
-                var parameters = new SqlParameter[]
+                var parameters = new[]
                                            {
                                               new SqlParameter("@IdAccount", IdAccount),
                                                new SqlParameter("@IdAccountGroup", IdAccountGroup)
@@ -1164,15 +893,15 @@ namespace Gabriels.CRM.LeadManagement
             return groups;
         }
 
-        public bool DeleteLeadRecordAssociation(int IdLeadRecordAssociation) {
-            return LeadController.DeleteLeadRecordAssociation(IdLeadRecordAssociation, this.Token);
+        public bool DeleteLeadRecordAssociation(int idLeadRecordAssociation) {
+            return LeadController.DeleteLeadRecordAssociation(idLeadRecordAssociation, Token);
         }
-        public string GetTempAuthenticationToken(int IdAppUser)
+        public string GetTempAuthenticationToken(int idAppUser)
         {
            
-            var parameters = new SqlParameter[]
+            var parameters = new[]
                                             {
-                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@IdAppUser", idAppUser),
                                                 new SqlParameter("@AuthenticationToken", Token)
                                             };
             try
@@ -1187,7 +916,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM GetTempAuthenticationToken  {0} Error ", IdAppUser), ex));
+                    new CRMException(string.Format("CRM GetTempAuthenticationToken  {0} Error ", idAppUser), ex));
 
             }
             return null;
@@ -1195,17 +924,17 @@ namespace Gabriels.CRM.LeadManagement
 
         public List<MassEmailCampaign> GetMassEmails()
         {
-            return CampaignController.GetMassEmailCampaign(IdAccountGroup, IdAccount, this.UserType == UserType.Broker? null : this.IdUser);
+            return CampaignController.GetMassEmailCampaign(IdAccountGroup, IdAccount, UserType == UserType.Broker? null : IdUser);
         }
         public List<DripMarketingCampaign> GetDripMarketingCampaigns()
         {
-            return CampaignController.GetDripMarketingCampaigns(IdAccountGroup, IdAccount, this.UserType == UserType.Broker? null : this.IdUser);
+            return CampaignController.GetDripMarketingCampaigns(IdAccountGroup, IdAccount, UserType == UserType.Broker? null : IdUser);
         }
-        public List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign)
+        public List<CampaignStats> GetMassEmailUserStatusDetail(int idCampaign)
         {
-            return CampaignController.GetMassEmailUserStatusDetail(IdCampaign, Token);
+            return CampaignController.GetMassEmailUserStatusDetail(idCampaign, Token);
         }
-        public KeyValuePair<Int64, List<Listing>> GetOpenHouseListings()
+        public KeyValuePair<long, List<Listing>> GetOpenHouseListings()
         {
             return ListingController.GetOpenHouseListings(Website, IdAccount, IdAccountGroup);
         }
@@ -1213,66 +942,66 @@ namespace Gabriels.CRM.LeadManagement
         {
             return ContactController.GetShowingAgents(IdAccount, IdAccountGroup);
         }
-        public CustomerInfo GetCustomerInfo(int IdLead)
+        public CustomerInfo GetCustomerInfo(int idLead)
         {
-            return LeadController.GetCustomerInfo(IdLead);
+            return LeadController.GetCustomerInfo(idLead);
         }
-        public LeadReferralInfo GetLeadReferralInfo(int IdReferall)
+        public LeadReferralInfo GetLeadReferralInfo(int idReferall)
         {
-            return LeadController.GetLeadReferralInfo(IdReferall, IdAppUser);
+            return LeadController.GetLeadReferralInfo(idReferall, IdAppUser);
         }
-        public bool DeleteLeadReferral(int IdReferall)
+        public bool DeleteLeadReferral(int idReferall)
         {
-            return LeadController.DeleteLeadReferral(IdReferall, IdAppUser);
+            return LeadController.DeleteLeadReferral(idReferall, IdAppUser);
         }        
-        public FilteredTableSearchResult GetLeadReferrals(int ReferralType, DateTime? start = null, DateTime? end = null, string service = null,  int RecordsFrom = 0, int? RecordsTo = null, string SearchTerm = null, string OrderBy = "Date", bool OrderAscending = true)
+        public FilteredTableSearchResult GetLeadReferrals(int referralType, DateTime? start = null, DateTime? end = null, string service = null,  int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "Date", bool orderAscending = true)
         {
-            return LeadController.GetLeadReferrals(ReferralType, IdAppUser, start, end, service, RecordsFrom, RecordsTo, SearchTerm, OrderBy, OrderAscending);
+            return LeadController.GetLeadReferrals(referralType, IdAppUser, start, end, service, recordsFrom, recordsTo, searchTerm, orderBy, orderAscending);
         }
         public List<Showing> GetAllShowings()
         {
-            return ListingController.GetAllShowings(this.IdAccount, this.IdAccountGroup, (this.UserType==UserType.Agent)? IdUser:null);
+            return ListingController.GetAllShowings(IdAccount, IdAccountGroup, (UserType==UserType.Agent)? IdUser:null);
         }
-        public List<Showing> GetShowings(string IdListing)
+        public List<Showing> GetShowings(string idListing)
         {
-            return ListingController.GetShowings(IdListing);
+            return ListingController.GetShowings(idListing);
         }
-        public List<UploadedFile> GetFiles(int IdFileType, string Tag = null)
+        public List<UploadedFile> GetFiles(int idFileType, string tag = null)
         {
-            return FileController.GetFiles(IdFileType, Tag, this.IdAccount, this.IdAccountGroup, this.UserType == UserType.Agent  ? IdUser : null);
+            return FileController.GetFiles(idFileType, tag, IdAccount, IdAccountGroup, UserType == UserType.Agent  ? IdUser : null);
         }
-        public List<String> GetFileTag(int IdFileType)
+        public List<string> GetFileTag(int idFileType)
         {
-            return FileController.GetFileTag(IdFileType, this.IdAccount, this.IdAccountGroup, this.UserType == UserType.Agent ? IdUser : null);
+            return FileController.GetFileTag(idFileType, IdAccount, IdAccountGroup, UserType == UserType.Agent ? IdUser : null);
         }
         public List<ReportConfig> GetReports()
         {
-            return ReportController.GetReports(this.Token);
+            return ReportController.GetReports(Token);
         }
-        public ReportConfig GetReportConfigById(int IdReport)
+        public ReportConfig GetReportConfigById(int idReport)
         {
-            return ReportController.GetReportConfigById(IdReport);
+            return ReportController.GetReportConfigById(idReport);
         }
-        public List<UploadedProtectedFile> GetProtectedFiles(string IdSource, int IdFileType)
+        public List<UploadedProtectedFile> GetProtectedFiles(string idSource, int idFileType)
         {
-            return FileController.GetProtectedFiles(this.Token , IdSource, IdFileType);
+            return FileController.GetProtectedFiles(Token , idSource, idFileType);
         }
         //public List<CSVAgentInfo> GetFitleredAgents(string Filters)
         //{
         //    return ListingController.GetFitleredAgents(Website, Filters);
         //}
-        public List<CalendarEvent> GetCalendarEvents(string IdListing = null)
+        public List<CalendarEvent> GetCalendarEvents(string idListing = null)
         {
-            return CalendarController.GetEvents(IdAppUser, IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null, IdListing);
+            return CalendarController.GetEvents(IdAppUser, IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null, idListing);
         }
 
         public List<RecurringEvent> GetRecurringEvents()
         {
             return CalendarController.GetRecurringEvents(IdAccountGroup, IdAccount, (UserType == UserType.Agent) ? IdUser : null);
         }
-        public RecurringEvent GetRecurringEventById(int IdRecurringEvent)
+        public RecurringEvent GetRecurringEventById(int idRecurringEvent)
         {
-            return CalendarController.GetRecurringEventById(IdRecurringEvent, this.Token);
+            return CalendarController.GetRecurringEventById(idRecurringEvent, Token);
         }
 
 
@@ -1284,151 +1013,151 @@ namespace Gabriels.CRM.LeadManagement
 
       
         public List<AODAssistantAvailability> AODAssistantAvailabilityCalendar() {
-            return ProjectTaskController.AODAssistantAvailabilityCalendar(this.IdAppUser);
+            return ProjectTaskController.AODAssistantAvailabilityCalendar(IdAppUser);
         }
         
         public List<AODAssistant> GetAvalableAssistants(List<AODTaskRequest> taskRequests) {
            
-            return ProjectTaskController.GetAvailableAssistants(taskRequests,this.IdAppUser);
+            return ProjectTaskController.GetAvailableAssistants(taskRequests,IdAppUser);
         }
         public List<AODTaskType> GetAODTaskType() {
-            return ProjectTaskController.GetAODTaskType(this.Token);
+            return ProjectTaskController.GetAODTaskType(Token);
         }
 
         public List<AppUserInfo> GetAEProjectUsers()
         {
-            return ProjectTaskController.GetAEAppUsers(this.IdAccount, this.IdAccountGroup);
+            return ProjectTaskController.GetAEAppUsers(IdAccount, IdAccountGroup);
         }
         public List<AODAssistantAvailability> GetAssistantAvailabilityCalendarAdminView() {
-            return ProjectTaskController.GetAssistantAvailabilityCalendarAdminView(this.IdAppUser);
+            return ProjectTaskController.GetAssistantAvailabilityCalendarAdminView(IdAppUser);
         }
 
-        public List<ProjectTask> GetProjectTasks(string IdTaskType = null, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false) {
-            return ProjectTaskController.GetProjectTasks(this.IdAppUser, IdTaskType, IdListing, Status, ExcludeClosedTasks);
+        public List<ProjectTask> GetProjectTasks(string idTaskType = null, string idListing = null, int? status = null, bool? excludeClosedTasks = false) {
+            return ProjectTaskController.GetProjectTasks(IdAppUser, idTaskType, idListing, status, excludeClosedTasks);
         }
 
-        public List<ProjectTask> GetPMPTasks(string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
+        public List<ProjectTask> GetPMPTasks(string idListing = null, int? status = null, bool? excludeClosedTasks = false)
         {
-            return ProjectTaskController.GetPMPTasks(this.IdAppUser, IdListing, Status, ExcludeClosedTasks);
+            return ProjectTaskController.GetPMPTasks(IdAppUser, idListing, status, excludeClosedTasks);
         }
         public List<PMPDesigner> PMPGetDesigners()
         {
-            return ProjectTaskController.PMPGetDesigners(this.IdAppUser);
+            return ProjectTaskController.PMPGetDesigners(IdAppUser);
         }
 		public int PMPGetDesignerAvailabilityStatus()
 		{
-			return ProjectTaskController.PMPGetDesignerAvailabilityStatus(this.IdAppUser);
+			return ProjectTaskController.PMPGetDesignerAvailabilityStatus(IdAppUser);
 		}
-		public int PMPSetDesignerAvailabilityStatus(int IdAvailabilityStatus)
+		public int PMPSetDesignerAvailabilityStatus(int idAvailabilityStatus)
 		{
-			return ProjectTaskController.PMPSetDesignerAvailabilityStatus(this.IdAppUser, IdAvailabilityStatus);
+			return ProjectTaskController.PMPSetDesignerAvailabilityStatus(IdAppUser, idAvailabilityStatus);
 		}
 		public List<PMPService> PMPGetServices()
         {
-            return ProjectTaskController.PMPGetServices(this.IdAppUser);
+            return ProjectTaskController.PMPGetServices(IdAppUser);
         }
         public List<PMPAvaialability> PMPGetAvailabilityStatuses()
         {
-            return ProjectTaskController.PMPGetAvailabilityStatuses(this.IdAppUser);
+            return ProjectTaskController.PMPGetAvailabilityStatuses(IdAppUser);
         }
 
-        public string DeleteProjectTask(int IdTask)
+        public string DeleteProjectTask(int idTask)
         {
-            return ProjectTaskController.DeleteProjectTask(this.IdAppUser, IdTask);
+            return ProjectTaskController.DeleteProjectTask(IdAppUser, idTask);
         }
         
 
-        public List<Template> GetTemplates(int IdType = 20)
+        public List<Template> GetTemplates(int idType = 20)
         {
-            return TemplateController.GetTemplates(this.IdAccount, this.IdAccountGroup, IdType, this.UserType == UserType.Agent? this.IdUser:null);
+            return TemplateController.GetTemplates(IdAccount, IdAccountGroup, idType, UserType == UserType.Agent? IdUser:null);
         }
         public List<KeyValuePair<string, int>> GetEmailTemplateGroups()
         {
-            return TemplateController.GetEmailTemplateGroups(IdAccount, IdAccountGroup, this.UserType == UserType.Agent ? this.IdUser : null);
+            return TemplateController.GetEmailTemplateGroups(IdAccount, IdAccountGroup, UserType == UserType.Agent ? IdUser : null);
         }
-        public Template GetTemplate(int ID)
+        public Template GetTemplate(int id)
         {
-            return TemplateController.GetTemplate(ID, Token);
+            return TemplateController.GetTemplate(id, Token);
         }
-        public KeyValuePair<Int64, List<Listing>> GetOfflineListings()
+        public KeyValuePair<long, List<Listing>> GetOfflineListings()
         {
-            return ListingController.GetOfflineListings(this.Website, UsePriceLocal: Configuration.GetBool("enableLocalCurrency"));
+            return ListingController.GetOfflineListings(Website, UsePriceLocal: Configuration.GetBool("enableLocalCurrency"));
         }
 
-        public KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams Parameters, 
+        public KeyValuePair<long, List<Listing>> GetFilteredListings(ActionParams parameters, 
            ListingFilterType filterType = ListingFilterType.All, 
-           Pipeline Pipeline = Pipeline.ActiveListings)
+           Pipeline pipeline = Pipeline.ActiveListings)
         {
             var usePriceLocal = Configuration.GetBool("enableLocalCurrency");
             if (filterType == ListingFilterType.AgentListings)
             {
-                return ListingController.GetFilteredListings(this.IdAccount, 
-                    this.IdAccountGroup, 
-                    this.Website, 
-                    Parameters,
+                return ListingController.GetFilteredListings(IdAccount, 
+                    IdAccountGroup, 
+                    Website, 
+                    parameters,
                     UserType == UserType.Agent ? IdUser : null, 
                     (UserType == UserType.Broker),
                     IncludeRecentSales: false,
                     UsePriceLocal: usePriceLocal, 
-                    Pipeline: Pipeline);
+                    Pipeline: pipeline);
             }
             if (filterType == ListingFilterType.AgentSoldListings)
             {
-                return ListingController.GetFilteredListings(this.IdAccount,
-                    this.IdAccountGroup,
-                    this.Website,
-                    Parameters,
+                return ListingController.GetFilteredListings(IdAccount,
+                    IdAccountGroup,
+                    Website,
+                    parameters,
                     UserType == UserType.Agent ? IdUser : null,
                     (UserType == UserType.Broker),
                     IncludeRecentSales: true,
                     UsePriceLocal: usePriceLocal,
-                    Pipeline: Pipeline);
+                    Pipeline: pipeline);
             }
             if (filterType == ListingFilterType.CompanyListings)
             {
-                return ListingController.GetFilteredListings(this.IdAccount, this.IdAccountGroup, this.Website, Parameters, null, true, UsePriceLocal: usePriceLocal, Pipeline: Pipeline);
+                return ListingController.GetFilteredListings(IdAccount, IdAccountGroup, Website, parameters, null, true, UsePriceLocal: usePriceLocal, Pipeline: pipeline);
             }
 
-            return ListingController.GetFilteredListings(this.IdAccount, this.IdAccountGroup, this.Website, Parameters, UsePriceLocal: usePriceLocal, Pipeline: Pipeline);
+            return ListingController.GetFilteredListings(IdAccount, IdAccountGroup, Website, parameters, UsePriceLocal: usePriceLocal, Pipeline: pipeline);
           
         }
 
-        public List<Listing> GetExpiredListings(ActionParams Parameters)
+        public List<Listing> GetExpiredListings(ActionParams parameters)
         {
-            var addressDisplay = Parameters.GetString("addressDisplay");
+            var addressDisplay = parameters.GetString("addressDisplay");
 
-            if (String.IsNullOrEmpty(addressDisplay) && !this.Configuration.GetBool("enableExpiredListingsOnLoad"))
+            if (string.IsNullOrEmpty(addressDisplay) && !Configuration.GetBool("enableExpiredListingsOnLoad"))
             {
                 return new List<Listing>();
             }
-            return ListingController.GetExpiredListings(this.Website, addressDisplay, UsePriceLocal: Configuration.GetBool("enableLocalCurrency"));            
+            return ListingController.GetExpiredListings(Website, addressDisplay, UsePriceLocal: Configuration.GetBool("enableLocalCurrency"));            
         }
         public List<Listing> GetPocketListings()
         {
            return ListingController.GetPocketListings(IdAccountGroup, IdAccount);
         }
         
-        public int ConvertPortfolioUserToLead(int IdUser)
+        public int ConvertPortfolioUserToLead(int idUser)
         {
-            return LeadController.ConvertPortfolioUserToLead(IdUser, Website, IdAccount, IdAccountGroup);
+            return LeadController.ConvertPortfolioUserToLead(idUser, Website, IdAccount, IdAccountGroup);
         }
-        public List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode, string IdAgent = null)
+        public List<KeyValuePair<string, int>> GetLatestLeadCount(int mode, string idAgent = null)
         {
-            var id = (IdAgent ?? ((UserType == UserType.Agent) ? IdUser : null));
-            return LeadController.GetLatestLeadCount(IdAccount, IdAccountGroup, Mode, id);
+            var id = (idAgent ?? ((UserType == UserType.Agent) ? IdUser : null));
+            return LeadController.GetLatestLeadCount(IdAccount, IdAccountGroup, mode, id);
         }
-        public List<KeyValuePair<string, int>> GetLatestActivityCount(int Mode, int IdActivityType, string IdAgent = null)
+        public List<KeyValuePair<string, int>> GetLatestActivityCount(int mode, int idActivityType, string idAgent = null)
         {
-            var id = (IdAgent ?? ((UserType == UserType.Agent) ? IdUser : null));
-            return LeadController.GetLatestActivityCount(IdAccount, IdAccountGroup, Mode, IdActivityType, id);
+            var id = (idAgent ?? ((UserType == UserType.Agent) ? IdUser : null));
+            return LeadController.GetLatestActivityCount(IdAccount, IdAccountGroup, mode, idActivityType, id);
         }
-        public List<ActivitySummary> GetAgentActivitySummary(int TimeUnit, string IdTeam, int IdLeadStatus)
+        public List<ActivitySummary> GetAgentActivitySummary(int timeUnit, string idTeam, int idLeadStatus)
         {
-            return LeadController.GetAgentActivitySummary(IdAccountGroup, IdAccount,(UserType==UserType.Broker)?null:IdUser, TimeUnit, IdTeam, IdLeadStatus);
+            return LeadController.GetAgentActivitySummary(IdAccountGroup, IdAccount,(UserType==UserType.Broker)?null:IdUser, timeUnit, idTeam, idLeadStatus);
         }
-        public List<KeyValuePair<string, int>> GetLeadStatusCount(string IdAgent = null)
+        public List<KeyValuePair<string, int>> GetLeadStatusCount(string idAgent = null)
         {
-            var id = (IdAgent ?? ((UserType == UserType.Agent) ? IdUser : null));
+            var id = (idAgent ?? ((UserType == UserType.Agent) ? IdUser : null));
             return LeadController.GetLeadStatusCount(IdAccountGroup, IdAccount, id);
         }
 
@@ -1449,123 +1178,127 @@ namespace Gabriels.CRM.LeadManagement
         {
             var allActivities = LeadController.GetAllActivityType(IdAccountGroup, IdAccount, UserType == UserType.Broker ? null : IdUser);
             return
-                allActivities.Where(A => A.AllowLogActivity).Select(
-                    A => new KeyValuePair<string, int>(A.Description, A.Type)).ToList();
+                allActivities.Where(a => a.AllowLogActivity).Select(
+                    a => new KeyValuePair<string, int>(a.Description, a.Type)).ToList();
         }
-        public List<ActivityType> GetAllActivityType(int? IdTeam = null)
+        public List<ActivityType> GetAllActivityType(int? idTeam = null)
         {
-            return LeadController.GetAllActivityType(IdAccountGroup, IdAccount, UserType == UserType.Broker ? null : IdUser, IdTeam);
+            return LeadController.GetAllActivityType(IdAccountGroup, IdAccount, UserType == UserType.Broker ? null : IdUser, idTeam);
 
         }
         public List<KeyValuePair<string, int>> GetCustomerAllStatus()
         {
            return LeadController.GetCustomerAllStatus();
         }
-        public List<GTSCustomerLaunchStatus> GetCustomerStatusById(int IdLead)
+        public List<GTSCustomerLaunchStatus> GetCustomerStatusById(int idLead)
         {
-            return LeadController.GetCustomerStatusById(IdLead);
+            return LeadController.GetCustomerStatusById(idLead);
         }
         public List<Deal> GetDeals()
         {
-            return DealController.GetDeals(IdAccount, IdAccountGroup, (this.UserType == UserType.Agent ? IdUser : null), this.Website);
+            return DealController.GetDeals(IdAccount, IdAccountGroup, (UserType == UserType.Agent ? IdUser : null), Website);
         }
        
-        public Deal GetDeal(int IdDeal)
+        public Deal GetDeal(int idDeal)
         {
-            return DealController.GetDeal(IdDeal, this.Website, Token);
+            return DealController.GetDeal(idDeal, Website, Token);
         }
-        public ProcessActionResult GetLatestLeadMessage(int RecordCount)
+        public ProcessActionResult GetLatestLeadMessage(int recordCount)
         {
-            return LeadController.GetLatestLeadMessage(IdAccountGroup, Website, IdAccount, RecordCount, (UserType == UserType.Agent) ? IdUser : null);
+            return LeadController.GetLatestLeadMessage(IdAccountGroup, Website, IdAccount, recordCount, (UserType == UserType.Agent) ? IdUser : null);
 
         }
-        public Listing GetExpiredListing(string IdListing)
+        public Listing GetExpiredListing(string idListing)
         {
-            return ListingController.GetExpiredListing(IdListing, this.Website, UsePriceLocal: this.Configuration.GetBool("enableLocalCurrency"));
+            return ListingController.GetExpiredListing(idListing, Website, UsePriceLocal: Configuration.GetBool("enableLocalCurrency"));
 
         }
-        public Listing GetListing(string IdListing)
+        public Listing GetListing(string idListing)
         {
             
-                return ListingController.GetListing(IdListing, this.Website, UsePriceLocal:this.Configuration.GetBool("enableLocalCurrency"));
+                return ListingController.GetListing(idListing, Website, UsePriceLocal:Configuration.GetBool("enableLocalCurrency"));
             
             
         }
-        public Listing GetOfflineListing(string IdListing)
+        public Listing GetOfflineListing(string idListing)
         {
-            return ListingController.GetOfflineListing(IdListing, this.Website, UsePriceLocal: this.Configuration.GetBool("enableLocalCurrency"));
+            return ListingController.GetOfflineListing(idListing, Website, UsePriceLocal: Configuration.GetBool("enableLocalCurrency"));
         }
-        public Listing GetListingByIdMLS(string IdMLS, Pipeline PipelineInfo = Pipeline.ActiveListings)
+        public Listing GetListingByIdMLS(string idMls, Pipeline pipelineInfo = Pipeline.ActiveListings)
         {
-            return ListingController.GetListingByIdMLS(IdMLS, this.Website, PipelineInfo);
+            return ListingController.GetListingByIdMLS(idMls, Website, pipelineInfo);
         }
-        public Listing GetPocketListing(int IdListing)
+        public Listing GetPocketListing(int idListing)
         {
             
-           return ListingController.GetPocketListing(IdListing, Token);
+           return ListingController.GetPocketListing(idListing, Token);
         }
-        public List<Listing> GetListingsByIds(string Ids)
+        public List<Listing> GetListingsByIds(string ids)
         {
-            return ListingController.GetListingsByIds(Ids, this.Website);
+            return ListingController.GetListingsByIds(ids, Website);
         }
 
        
 
-        public List<WorkflowTask> GetDripMarketingWorkflowTasks(int IdDripMarketingWorkflow)
+        public List<WorkflowTask> GetDripMarketingWorkflowTasks(int idDripMarketingWorkflow)
         {
-            return CampaignController.GetDripMarketingWorkflowTasks(IdDripMarketingWorkflow);
+            return CampaignController.GetDripMarketingWorkflowTasks(idDripMarketingWorkflow);
         }
 
         public List<ListingSearchCampaign> GetListingSearches()
         {
             return CampaignController.GetListingSearches(IdAccount, IdAccountGroup, (UserType == UserType.Agent) ? IdUser : null);
         }
-        //public Campaign GetCampaign(int ID)
-        //{
-        //    Campaign campaign = CampaignController.GetCampaignById(ID, Token);
-        //    return campaign; 
-        //}
-        public ListingSearchCampaign GetListingSearch(int ID)
+
+        public ListingSearchCampaign GetListingSearch(int id)
         {
-            var lSearch = CampaignController.GetListingSearchById(ID, Token);
+            var lSearch = CampaignController.GetListingSearchById(id, Token);
             return lSearch;
         }
-        public List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdCampaignType = (int)CampaignType.DripMarketing)
+
+        public List<DripMarketingWorkflow> GetDripMarketingWorkflows(int idCampaignType = (int)CampaignType.DripMarketing)
         {
-            return CampaignController.GetDripMarketingWorkflows(IdCampaignType, IdAccount, IdAccountGroup, UserType == UserType.Agent ? IdUser : null);
+            return CampaignController.GetDripMarketingWorkflows(idCampaignType, IdAccount, IdAccountGroup, UserType == UserType.Agent ? IdUser : null);
         }
+
         public List<EventTemplateAssociation> GetEventTemplateAssociations()
         {
             return TemplateController.GetEventTemplateAssociations(IdAccount, IdAccountGroup);
         }
-       public Contact GetContact(int IdContact)
+
+		public Contact GetContact(int idContact)
         {
-            return ContactController.GetContact(IdContact, Token, Configuration.GetBool("allowAgentAccessBrokerContacts") ? "Y" : "N");
+            return ContactController.GetContact(idContact, Token, Configuration.GetBool("allowAgentAccessBrokerContacts") ? "Y" : "N");
         }
-        public ServiceProvider GetServiceProvider(int IdServiceProvider)
+
+        public ServiceProvider GetServiceProvider(int idServiceProvider)
         {
-            return ServiceProviderController.GetServiceProvider(IdServiceProvider, Token);
+            return ServiceProviderController.GetServiceProvider(idServiceProvider, Token);
         }
+
         public List<string> GetPredefinedTagValues()
         {
-            return ContactController.GetPredefinedTagValues(this.IdAccount, this.IdAccountGroup);
+            return ContactController.GetPredefinedTagValues(IdAccount, IdAccountGroup);
         }
+
         public List<ContactGroup> GetContactGroups()
-            {
-                return ContactController.GetContactGroups(this.UserType, this.IdUser, this.IdAccount, this.IdAccountGroup);
-            }
-        public LogMPSEmail GetMPSEmailById(int IdEmail)
         {
-            return LeadController.GetMPSEmailById(IdEmail);
+			return ContactController.GetContactGroups(UserType, IdUser, IdAccount, IdAccountGroup);
         }
-        public List<Theme> GetThemes(string Section)
+
+        public LogMPSEmail GetMPSEmailById(int idEmail)
         {
-            return TemplateController.GetThemes(IdAccount, IdAccountGroup, Section);
+            return LeadController.GetMPSEmailById(idEmail);
+        }
+
+        public List<Theme> GetThemes(string section)
+        {
+            return TemplateController.GetThemes(IdAccount, IdAccountGroup, section);
         }
         #endregion
 
         #region ProcessAction
-        public ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters)
+        public ProcessActionResult ProcessAction(PageAction action, ActionParams Parameters)
         {
             try
             {
@@ -1582,10 +1315,8 @@ namespace Gabriels.CRM.LeadManagement
                     //let type be listingsearch
                 }
 
-                switch (Action)
+                switch (action)
                 {
-
-
                     #region AppendAEProjectLog
                     case PageAction.AppendAEProjectLog:
 
@@ -1667,8 +1398,8 @@ namespace Gabriels.CRM.LeadManagement
                     #region Case CreateTeam
                     case PageAction.CreateTeam:
                         //int IdAccountGroup, int IdAccount, string Name, string Description, string IdAgentList
-                        var idTeam = TeamController.CreateTeam(this.IdAccountGroup,
-                                                              this.IdAccount,
+                        var idTeam = TeamController.CreateTeam(IdAccountGroup,
+                                                              IdAccount,
                                                               Parameters.GetString("Name"),
                                                               Parameters.GetString("Description"),
                                                               Parameters.GetString("IdAgentList"), 
@@ -1727,8 +1458,8 @@ namespace Gabriels.CRM.LeadManagement
                     case PageAction.AddServiceProvider:
                         var strerror = "";
                         var kvpStatus = ServiceProviderController.AddServiceProvider(Parameters.GetInt("IdServiceProviderCategory"),
-                                                              this.IdAccount,
-                                                              this.IdAccountGroup,
+                                                              IdAccount,
+                                                              IdAccountGroup,
                                                               Parameters.GetString("Name"),
                                                               Parameters.GetString("Email"),
                                                               Parameters.GetString("Phone"),
@@ -1768,7 +1499,7 @@ namespace Gabriels.CRM.LeadManagement
                     #endregion
                     #region Case UpdateServiceProvider
                     case PageAction.UpdateServiceProvider:
-                        status = ServiceProviderController.UpdateServiceProvider(this.IdAppUser,Parameters.GetInt("IdServiceProvider"),Parameters.GetInt("IdServiceProviderCategory"),
+                        status = ServiceProviderController.UpdateServiceProvider(IdAppUser,Parameters.GetInt("IdServiceProvider"),Parameters.GetInt("IdServiceProviderCategory"),
                                                               Parameters.GetString("Name"),
                                                               Parameters.GetString("Email"),
                                                               Parameters.GetString("Phone"),
@@ -1815,7 +1546,7 @@ namespace Gabriels.CRM.LeadManagement
                     #region Case UpdatePocketListing
 
                     case PageAction.UpdatePocketListing:
-                        status = ListingController.UpdatePocketListing(Parameters.GetInt("idlisting"), this.Token , Parameters.GetString("listinginfo"), Parameters.GetString("active"));;
+                        status = ListingController.UpdatePocketListing(Parameters.GetInt("idlisting"), Token , Parameters.GetString("listinginfo"), Parameters.GetString("active"));;
                         return new ProcessActionResult
                         {
                             Status = status,
@@ -1954,22 +1685,22 @@ namespace Gabriels.CRM.LeadManagement
                         var searchKeyword = "";
                         var searchAddress = "";
 
-                        var searchPriceMax = String.IsNullOrEmpty(Parameters.GetString("pricemax"))
+                        var searchPriceMax = string.IsNullOrEmpty(Parameters.GetString("pricemax"))
                                                     ? "999000000"
                                                     : Parameters.GetString("pricemax");
-                        var searchPriceMin = String.IsNullOrEmpty(Parameters.GetString("pricemin"))
+                        var searchPriceMin = string.IsNullOrEmpty(Parameters.GetString("pricemin"))
                                                     ? "0"
                                                     : Parameters.GetString("pricemin");
-                        var searchBeds = String.IsNullOrEmpty(Parameters.GetString("beds"))
+                        var searchBeds = string.IsNullOrEmpty(Parameters.GetString("beds"))
                                                 ? ""
                                                 : Parameters.GetString("beds");
-                        var searchBaths = String.IsNullOrEmpty(Parameters.GetString("baths"))
+                        var searchBaths = string.IsNullOrEmpty(Parameters.GetString("baths"))
                                                  ? ""
                                                  : Parameters.GetString("baths");
                         
-                        if(!String.IsNullOrEmpty(Parameters.GetString("keyword")))
+                        if(!string.IsNullOrEmpty(Parameters.GetString("keyword")))
                         {
-                            searchInterface = String.IsNullOrEmpty(Parameters.GetString("si"))
+                            searchInterface = string.IsNullOrEmpty(Parameters.GetString("si"))
                                                   ? "address"
                                                   : Parameters.GetString("si");
                             if(searchInterface=="address")
@@ -1982,32 +1713,32 @@ namespace Gabriels.CRM.LeadManagement
                             }
                         }
                                                    
-                        var searchFilters = String.IsNullOrEmpty(Parameters.GetString("filters"))
+                        var searchFilters = string.IsNullOrEmpty(Parameters.GetString("filters"))
                                                    ? "{}"
                                                    : Parameters.GetString("filters");
 
-                        if (!String.IsNullOrEmpty(Parameters.GetString("openhouse")))
+                        if (!string.IsNullOrEmpty(Parameters.GetString("openhouse")))
                         {
                             //lookup for selected values
                             var openhouse = searchlookup["Open_House"];
                             var kvOpenHouse =
                                 openhouse.FirstOrDefault(
-                                    Kvp => Kvp.Value.Split('|')[0] == Parameters.GetString("openhouse"));
+                                    kvp => kvp.Value.Split('|')[0] == Parameters.GetString("openhouse"));
                             openHouse = (kvOpenHouse.Equals(default(KeyValuePair<string, string>)))
                                             ? ""
                                             : kvOpenHouse.Key;
                         }
-                        if (!String.IsNullOrEmpty(Parameters.GetString("datasourcetype")))
+                        if (!string.IsNullOrEmpty(Parameters.GetString("datasourcetype")))
                         {
                             //lookup for selected values
                             var dstype = searchlookup["DataSourceType"];
                             var kvDsType =
                                 dstype.FirstOrDefault(
-                                    Kvp => Kvp.Value.Split('|')[0] == Parameters.GetString("datasourcetype"));
+                                    kvp => kvp.Value.Split('|')[0] == Parameters.GetString("datasourcetype"));
                             datasource = (kvDsType.Equals(default(KeyValuePair<string, string>))) ? "" : kvDsType.Key;
                         }
 
-                        if (!String.IsNullOrEmpty(Parameters.GetString("lotacreage")))
+                        if (!string.IsNullOrEmpty(Parameters.GetString("lotacreage")))
                         {
                             //lookup for selected values
                             var dsLa = searchlookup["Lot_Acreage"];
@@ -2016,7 +1747,7 @@ namespace Gabriels.CRM.LeadManagement
                                     kvp => kvp.Value.Split('|')[0] == Parameters.GetString("lotacreage"));
                             searchlotacreage = (kvLotAcreage.Equals(default(KeyValuePair<string, string>))) ? "" : kvLotAcreage.Key;
                         }
-                        if (!String.IsNullOrEmpty(Parameters.GetString("parking")))
+                        if (!string.IsNullOrEmpty(Parameters.GetString("parking")))
                         {
                             //lookup for selected values
                             var arrParking = Parameters.GetString("parking").Split(',');
@@ -2027,7 +1758,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                   Select(kvp => kvp.Key).Distinct().ToArray());
                         }
 
-                        if (!String.IsNullOrEmpty(Parameters.GetString("propertytype")))
+                        if (!string.IsNullOrEmpty(Parameters.GetString("propertytype")))
                         {
                             //lookup for selected values
                             var arrTypes = Parameters.GetString("propertytype").Split(',');
@@ -2037,35 +1768,35 @@ namespace Gabriels.CRM.LeadManagement
                                                                   kvp => arrTypes.Contains(kvp.Value.Split('|')[0])).
                                                                   Select(kvp => kvp.Key).Distinct().ToArray());
                         }
-                        if (!String.IsNullOrEmpty(Parameters.GetString("lifestyle")))
+                        if (!string.IsNullOrEmpty(Parameters.GetString("lifestyle")))
                         {
                             //lookup for selected values
                             var arrStyles = Parameters.GetString("lifestyle").Split(',');
                             var lifestyles = searchlookup["LifeStyle"];
                             searchLifeStyles = string.Join(",",
                                                            lifestyles.Where(
-                                                               Kvp => arrStyles.Contains(Kvp.Value.Split('|')[0])).
-                                                               Select(Kvp => Kvp.Key).Distinct().ToArray());
+                                                               kvp => arrStyles.Contains(kvp.Value.Split('|')[0])).
+                                                               Select(kvp => kvp.Key).Distinct().ToArray());
                         }
-                        if (!String.IsNullOrEmpty(Parameters.GetString("channel")))
+                        if (!string.IsNullOrEmpty(Parameters.GetString("channel")))
                         {
                             //lookup for selected values
                             var channels = searchlookup["Channel"];
                             var kvChannel =
                                 channels.FirstOrDefault(
-                                    Kvp => Kvp.Value.Split('|')[0] == Parameters.GetString("channel"));
+                                    kvp => kvp.Value.Split('|')[0] == Parameters.GetString("channel"));
                             searchChannel = (kvChannel.Equals(default(KeyValuePair<string, string>)))
                                                 ? ""
                                                 : kvChannel.Key;
                         }
-                        if (!String.IsNullOrEmpty(Parameters.GetString("location")))
+                        if (!string.IsNullOrEmpty(Parameters.GetString("location")))
                         {
                             var loc = Parameters.GetString("location");
                             if(loc.Contains(","))
                             {
                                 var locations = Parameters.GetString("location").Split(',');
-                                var locs = locations.Select(L => L.Split(':')[1]).ToArray();
-                                searchIdregion = String.Join(",", locs);
+                                var locs = locations.Select(l => l.Split(':')[1]).ToArray();
+                                searchIdregion = string.Join(",", locs);
                             }
                             else
                             {
@@ -2074,14 +1805,14 @@ namespace Gabriels.CRM.LeadManagement
                             }
                             
                         }
-                        if (!String.IsNullOrEmpty(Parameters.GetString("areas")))
+                        if (!string.IsNullOrEmpty(Parameters.GetString("areas")))
                         {
                             var county = Parameters.GetString("areas");
                             if (county.Contains(","))
                             {
                                 var counties = Parameters.GetString("areas").Split(',');
-                                var c = counties.Select(L => L.Split(':')[1]).ToArray();
-                                searchIdRegionCounty = String.Join(",", c);
+                                var c = counties.Select(l => l.Split(':')[1]).ToArray();
+                                searchIdRegionCounty = string.Join(",", c);
                             }
                             else
                             {
@@ -2090,7 +1821,7 @@ namespace Gabriels.CRM.LeadManagement
                         }
 
                         var searchregions = new List<string> {searchIdregion, searchIdRegionCounty};
-                        searchIdregion = String.Join(",", searchregions.Where(S => !string.IsNullOrWhiteSpace(S)).Distinct().ToArray());
+                        searchIdregion = string.Join(",", searchregions.Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().ToArray());
                         
 
                         status = CampaignController.UpdateFilters(Parameters.GetInt("idcampaign"), searchIdregion, searchAddress,
@@ -2128,24 +1859,24 @@ namespace Gabriels.CRM.LeadManagement
                         var sInterface = "";
                         var sKeyword = "";
                         var sAddress = "";
-                        var priceMax = String.IsNullOrEmpty(Parameters.GetString("pricemax"))
+                        var priceMax = string.IsNullOrEmpty(Parameters.GetString("pricemax"))
                                               ? ""
                                               : Parameters.GetString("pricemax");
-                        var priceMin = String.IsNullOrEmpty(Parameters.GetString("pricemin"))
+                        var priceMin = string.IsNullOrEmpty(Parameters.GetString("pricemin"))
                                               ? ""
                                               : Parameters.GetString("pricemin");
-                        var beds = String.IsNullOrEmpty(Parameters.GetString("beds"))
+                        var beds = string.IsNullOrEmpty(Parameters.GetString("beds"))
                                           ? ""
                                           : Parameters.GetString("beds");
-                        var baths = String.IsNullOrEmpty(Parameters.GetString("baths"))
+                        var baths = string.IsNullOrEmpty(Parameters.GetString("baths"))
                                            ? ""
                                            : Parameters.GetString("baths");
-                        var keyword = String.IsNullOrEmpty(Parameters.GetString("keyword"))
+                        var keyword = string.IsNullOrEmpty(Parameters.GetString("keyword"))
                                              ? ""
                                              : Parameters.GetString("keyword");
-                        if(!String.IsNullOrEmpty(keyword))
+                        if(!string.IsNullOrEmpty(keyword))
                         {
-                            sInterface = String.IsNullOrEmpty(Parameters.GetString("si"))
+                            sInterface = string.IsNullOrEmpty(Parameters.GetString("si"))
                                                   ? "address"
                                                   : Parameters.GetString("si");
                             if(sInterface=="address")
@@ -2157,21 +1888,21 @@ namespace Gabriels.CRM.LeadManagement
                                 sKeyword = keyword;
                             }
                         }
-                        var serializedFilters = String.IsNullOrEmpty(Parameters.GetString("filters"))
+                        var serializedFilters = string.IsNullOrEmpty(Parameters.GetString("filters"))
                                                        ? "{}"
                                                        : Parameters.GetString("filters");
 
 
-                        if (!String.IsNullOrEmpty(Parameters.GetString("openhouse")))
+                        if (!string.IsNullOrEmpty(Parameters.GetString("openhouse")))
                         {
                             //lookup for selected values
                             var openhouse = lookup["Open_House"];
                             var kvOpenHouse =
                                 openhouse.FirstOrDefault(
-                                    Kvp => Kvp.Value.Split('|')[0] == Parameters.GetString("openhouse"));
+                                    kvp => kvp.Value.Split('|')[0] == Parameters.GetString("openhouse"));
                             oHouse = (kvOpenHouse.Equals(default(KeyValuePair<string, string>))) ? "" : kvOpenHouse.Key;
                         }
-                        if (!String.IsNullOrEmpty(Parameters.GetString("lotacreage")))
+                        if (!string.IsNullOrEmpty(Parameters.GetString("lotacreage")))
                         {
                             //lookup for selected values
                             var dsLa = lookup["Lot_Acreage"];
@@ -2180,7 +1911,7 @@ namespace Gabriels.CRM.LeadManagement
                                     kvp => kvp.Value.Split('|')[0] == Parameters.GetString("lotacreage"));
                             lotacreage = (kvLotAcreage.Equals(default(KeyValuePair<string, string>))) ? "" : kvLotAcreage.Key;
                         }
-                        if (!String.IsNullOrEmpty(Parameters.GetString("parking")))
+                        if (!string.IsNullOrEmpty(Parameters.GetString("parking")))
                         {
                             var arrParking = Parameters.GetString("parking").Split(',');
                             var parkings = lookup["Parking"];
@@ -2189,49 +1920,49 @@ namespace Gabriels.CRM.LeadManagement
                                                                   kvp => arrParking.Contains(kvp.Value.Split('|')[0])).
                                                                   Select(kvp => kvp.Key).Distinct().ToArray());
                         }
-                        if (!String.IsNullOrEmpty(Parameters.GetString("datasourcetype")))
+                        if (!string.IsNullOrEmpty(Parameters.GetString("datasourcetype")))
                         {
                             //lookup for selected values
                             var dataSource = lookup["DataSourceType"];
                             var kvDataSource =
                                 dataSource.FirstOrDefault(
-                                    Kvp => Kvp.Value.Split('|')[0] == Parameters.GetString("datasourcetype"));
+                                    kvp => kvp.Value.Split('|')[0] == Parameters.GetString("datasourcetype"));
                             datasourcetype = (kvDataSource.Equals(default(KeyValuePair<string, string>)))
                                                  ? ""
                                                  : kvDataSource.Key;
                         }
 
-                        if (!String.IsNullOrEmpty(Parameters.GetString("propertytype")))
+                        if (!string.IsNullOrEmpty(Parameters.GetString("propertytype")))
                         {
                             //lookup for selected values
                             var arrTypes = Parameters.GetString("propertytype").Split(',');
                             var proptypes = lookup["PropertyType"];
                             propertyTypes = string.Join(",",
                                                         proptypes.Where(
-                                                            Kvp => arrTypes.Contains(Kvp.Value.Split('|')[0])).Select(
-                                                                Kvp => Kvp.Key).Distinct().ToArray());
+                                                            kvp => arrTypes.Contains(kvp.Value.Split('|')[0])).Select(
+                                                                kvp => kvp.Key).Distinct().ToArray());
                         }
                        
-                        if (!String.IsNullOrEmpty(Parameters.GetString("lifestyle")))
+                        if (!string.IsNullOrEmpty(Parameters.GetString("lifestyle")))
                         {
                             //lookup for selected values
                             var arrStyles = Parameters.GetString("lifestyle").Split(',');
                             var lifestyles = lookup["LifeStyle"];
                             lifeStyles = string.Join(",",
-                                                     lifestyles.Where(Kvp => arrStyles.Contains(Kvp.Value.Split('|')[0]))
-                                                         .Select(Kvp => Kvp.Key).Distinct().ToArray());
+                                                     lifestyles.Where(kvp => arrStyles.Contains(kvp.Value.Split('|')[0]))
+                                                         .Select(kvp => kvp.Key).Distinct().ToArray());
                         }
-                        if (!String.IsNullOrEmpty(Parameters.GetString("channel")))
+                        if (!string.IsNullOrEmpty(Parameters.GetString("channel")))
                         {
                             //lookup for selected values
                             var channels = lookup["Channel"];
                             var kvChannel =
                                 channels.FirstOrDefault(
-                                    Kvp => Kvp.Value.Split('|')[0] == Parameters.GetString("channel"));
+                                    kvp => kvp.Value.Split('|')[0] == Parameters.GetString("channel"));
                             channel = (kvChannel.Equals(default(KeyValuePair<string, string>))) ? "" : kvChannel.Key;
                         }
                         
-                        if (!String.IsNullOrEmpty(Parameters.GetString("location")))
+                        if (!string.IsNullOrEmpty(Parameters.GetString("location")))
                         {
                             //idregion = Parameters.GetString("location").Split(':')[1];
 
@@ -2239,22 +1970,22 @@ namespace Gabriels.CRM.LeadManagement
                             if (loc.Contains(","))
                             {
                                 var locations = Parameters.GetString("location").Split(',');
-                                var locs = locations.Select(L => L.Split(':')[1]).ToArray();
-                                idregion = String.Join(",", locs);
+                                var locs = locations.Select(l => l.Split(':')[1]).ToArray();
+                                idregion = string.Join(",", locs);
                             }
                             else
                             {
                                 idregion = loc.Split(':')[1];
                             }
                         }
-                        if (!String.IsNullOrEmpty(Parameters.GetString("areas")))
+                        if (!string.IsNullOrEmpty(Parameters.GetString("areas")))
                         {
                             var county = Parameters.GetString("areas");
                             if (county.Contains(","))
                             {
                                 var counties = Parameters.GetString("areas").Split(',');
-                                var c = counties.Select(L => L.Split(':')[1]).ToArray();
-                                idregioncounty = String.Join(",", c);
+                                var c = counties.Select(l => l.Split(':')[1]).ToArray();
+                                idregioncounty = string.Join(",", c);
                             }
                             else
                             {
@@ -2263,9 +1994,9 @@ namespace Gabriels.CRM.LeadManagement
                         }
 
                         var regions = new List<string> {idregion, idregioncounty};
-                        idregion = String.Join(",", regions.Where(S => !string.IsNullOrWhiteSpace(S)).Distinct().ToArray());
+                        idregion = string.Join(",", regions.Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().ToArray());
                         
-                        var IdCampaign = CampaignController.AddLeadCompaign(IdAccount, IdAccountGroup,Parameters.GetInt("idlead"), IdUser,
+                        var idCampaign = CampaignController.AddLeadCompaign(IdAccount, IdAccountGroup,Parameters.GetInt("idlead"), IdUser,
                                                                     Parameters.GetString("name"),
                                                                     Parameters.GetInt("mode"), propertyTypes, lifeStyles,
                                                                     channel, oHouse, datasourcetype,
@@ -2273,13 +2004,13 @@ namespace Gabriels.CRM.LeadManagement
                                                                     sKeyword,
                                                                     parking, lotacreage,
                                                                     serializedFilters);
-                        status = (IdCampaign > 0);
+                        status = (idCampaign > 0);
                         return new ProcessActionResult
                                    {
                                        Status = status,
                                        Message =
                                            (status) ? "" : "Error Adding Campaign",
-                                           Data = new {IdCampaign = IdCampaign}
+                                           Data = new {IdCampaign = idCampaign}
                                    };
 
                         #endregion
@@ -2307,9 +2038,9 @@ namespace Gabriels.CRM.LeadManagement
                                         ? Parameters.GetInt("type")
                                         : (int)CampaignType.DripMarketing);
                         var idleads = Parameters.GetString("idleads");
-                        if (!String.IsNullOrEmpty(idleads))
+                        if (!string.IsNullOrEmpty(idleads))
                         {
-                            var leads = idleads.Split(new char[]{','},StringSplitOptions.RemoveEmptyEntries);
+                            var leads = idleads.Split(new[]{','},StringSplitOptions.RemoveEmptyEntries);
                             foreach (var idlead in leads)
                             {
                                 status = CampaignController.AddDripMarketingCampaign(IdAppUser, Convert.ToInt32(idlead),
@@ -2361,13 +2092,13 @@ namespace Gabriels.CRM.LeadManagement
                         {
                             if (driptype == (int)CampaignType.DripMarketing)
                             {
-                                dripMarketing = CampaignController.GetDripMarketingCampaignsByIdLead(Parameters.GetInt("idlead"), this.Token);
+                                dripMarketing = CampaignController.GetDripMarketingCampaignsByIdLead(Parameters.GetInt("idlead"), Token);
                             }
                             else if (driptype == (int)CampaignType.ListingDripWorkflow)
                             {
                                 dripMarketing =
                                 CampaignController.GetDripMarketingCampaignsByIdListing(
-                                    Parameters.GetString("IdListing"), this.Token);
+                                    Parameters.GetString("IdListing"), Token);
                             }
                         }
                         
@@ -2421,7 +2152,7 @@ namespace Gabriels.CRM.LeadManagement
                     #region Case CreateLead - No IdUser is passed for Broker
                         
                         case PageAction.CreateLead:
-                        var idLead = LeadController.CreateLead(this.Token, IdAccount, IdAccountGroup, Parameters.GetString("name"),
+                        var idLead = LeadController.CreateLead(Token, IdAccount, IdAccountGroup, Parameters.GetString("name"),
                                                                Parameters.GetString("email"),
                                                                Parameters.GetString("phone"),
                                                                (UserType == UserType.Agent)
@@ -2485,7 +2216,7 @@ namespace Gabriels.CRM.LeadManagement
                     #region Case Update
 
                     case PageAction.Update:
-                        status = LeadController.UpdateLead(this.Token, Parameters.GetInt("idlead"), Parameters.GetString("name"),
+                        status = LeadController.UpdateLead(Token, Parameters.GetInt("idlead"), Parameters.GetString("name"),
                                                            Parameters.GetString("email"), Parameters.GetString("phone"),
                                                            Parameters.GetString("comments"),
                                                            Parameters.GetInt("leadstatus"),
@@ -2499,7 +2230,7 @@ namespace Gabriels.CRM.LeadManagement
                     #region UpdateLeadStatus (Converts GTSLead To Customer, Converts GTSLead to Lost)
                         case PageAction.UpdateLeadStatus:
 
-                        status = LeadController.UpdateLeadStatus(this.Token, Parameters.GetInt("IdLead"),
+                        status = LeadController.UpdateLeadStatus(Token, Parameters.GetInt("IdLead"),
                                                               Parameters.GetInt("leadstatus"),
                                                               Parameters.GetString("Reason"),
                                                               Parameters.GetString("Competitor"),
@@ -2510,13 +2241,13 @@ namespace Gabriels.CRM.LeadManagement
                     #region Case ReassignLead - agent is not authorized
 
                     case PageAction.ReassignLead:
-                        if (UserType == UserType.Agent && this.Teams.Count == 0 && !Configuration.GetBool("enableGTS"))
+                        if (UserType == UserType.Agent && Teams.Count == 0 && !Configuration.GetBool("enableGTS"))
                             return new ProcessActionResult() {Status = false, Message = "ErrorAuthorizingAction"};
 
-                        status = LeadController.ReassignAgentLead(this.IdAppUser, Parameters.GetInt("idlead"),
+                        status = LeadController.ReassignAgentLead(IdAppUser, Parameters.GetInt("idlead"),
                                                                   Parameters.GetString("idagent"),                                                                  
                                                                   Parameters.GetString("comments"),
-                                                                  String.IsNullOrEmpty(Parameters.GetString("ShouldNotifyAgentByEmail")) ? "Y" : Parameters.GetString("ShouldNotifyAgentByEmail"));
+                                                                  string.IsNullOrEmpty(Parameters.GetString("ShouldNotifyAgentByEmail")) ? "Y" : Parameters.GetString("ShouldNotifyAgentByEmail"));
                         return new ProcessActionResult
                                    {Status = status, Message = "", Data = new {lead = GetLead(Parameters.GetInt("idlead"))}};
 
@@ -2525,10 +2256,10 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case AddLeadActivity
 
                         case PageAction.AddLeadActivity:
-                        status = LeadController.AddLeadActivity(this.IdAppUser, Parameters.GetInt("idlead"),
+                        status = LeadController.AddLeadActivity(IdAppUser, Parameters.GetInt("idlead"),
                                                                 Parameters.GetInt("activitytype"),
                                                                 UserType == UserType.Agent? IdUser : null,
-                                                                String.IsNullOrEmpty(Parameters.GetString("comments"))
+                                                                string.IsNullOrEmpty(Parameters.GetString("comments"))
                                                                     ? ""
                                                                     : Parameters.GetString("comments"),
                                                                 Parameters.Exists("idcontact")
@@ -2544,7 +2275,7 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case Delete Lead
 
                     case PageAction.DeleteLead:
-                        var markAsSpam = String.IsNullOrEmpty(Parameters.GetString("markAsSpam")) ? false : Parameters.GetString("markAsSpam")=="Yes";
+                        var markAsSpam = string.IsNullOrEmpty(Parameters.GetString("markAsSpam")) ? false : Parameters.GetString("markAsSpam")=="Yes";
                         status = LeadController.DeleteLead(Parameters.GetInt("idlead") , Parameters.GetInt("idcontact"),markAsSpam );
                         return new ProcessActionResult
                                    {
@@ -2559,12 +2290,12 @@ namespace Gabriels.CRM.LeadManagement
 
                     case PageAction.DeleteLeads:
                         var leadstodelete = Parameters.GetString("idleads").Contains(",") ?
-                            Parameters.GetString("idleads").Split(new string[] { "," }, StringSplitOptions.RemoveEmptyEntries) :
-                            new string[] { Parameters.GetString("idleads") };
+                            Parameters.GetString("idleads").Split(new[] { "," }, StringSplitOptions.RemoveEmptyEntries) :
+                            new[] { Parameters.GetString("idleads") };
                         var statusDeleteLeads = true;
                         foreach (var l in leadstodelete)
                         {
-                            statusDeleteLeads = LeadController.DeleteLead(Convert.ToInt32(l), 0, false);
+                            statusDeleteLeads = LeadController.DeleteLead(Convert.ToInt32(l), 0);
                         }
                         return new ProcessActionResult
                         {
@@ -2576,7 +2307,7 @@ namespace Gabriels.CRM.LeadManagement
                     #region Case Add LeadReferrals
 
                     case PageAction.AddLeadReferralSources:
-                        status = LeadController.AddLeadReferralSources(this.IdAppUser,                                                                    
+                        status = LeadController.AddLeadReferralSources(IdAppUser,                                                                    
                                                                     Parameters.GetString("Sources"));
 
                         message = status ? "" : "Error Adding Lead Referral Sources";
@@ -2587,7 +2318,7 @@ namespace Gabriels.CRM.LeadManagement
                     #region Case Add LeadReferrals
 
                     case PageAction.AddLeadReferralInfo:
-                        status = LeadController.AddLeadReferralInfo(this.IdAppUser,
+                        status = LeadController.AddLeadReferralInfo(IdAppUser,
                                                                     Parameters.GetInt("IdLead"),
                                                                     Parameters.GetString("Date"),
                                                                     Parameters.GetString("ReferralSource"),
@@ -2627,7 +2358,7 @@ namespace Gabriels.CRM.LeadManagement
                     #region Case AddContactGroup
 
                     case PageAction.AddContactGroup:
-                        var idContactGroup = ContactController.AddContactGroup(this.IdAccount, this.IdAccountGroup,
+                        var idContactGroup = ContactController.AddContactGroup(IdAccount, IdAccountGroup,
                                                                                Parameters.GetString("Name"),
                                                                                Parameters.GetString("Description"),
                                                                                Parameters.GetString("IsShared"),
@@ -2670,8 +2401,8 @@ namespace Gabriels.CRM.LeadManagement
                         var errMessage = "";
                         var autoConvertToLead = Parameters.Exists("LeadMode") && Parameters.GetBool("LeadMode"); 
                         var kvpResult = ContactController.AddContact(Parameters.GetInt("IdContactGroup"),
-                                                              this.IdAccount,
-                                                              this.IdAccountGroup,
+                                                              IdAccount,
+                                                              IdAccountGroup,
                                                               Parameters.GetString("Name"),
                                                               Parameters.GetString("Email"),
                                                               Parameters.GetString("Phone"),
@@ -2735,7 +2466,7 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case UpdatedContact
 
                     case PageAction.UpdateContact:
-                        status = ContactController.UpdateContact(this.Token, 
+                        status = ContactController.UpdateContact(Token, 
                                                                  Parameters.GetInt("IdContact"),
                                                                  Parameters.GetInt("IdContactGroup"),
                                                                  Parameters.GetString("Name"),
@@ -2786,8 +2517,8 @@ namespace Gabriels.CRM.LeadManagement
 
                     case PageAction.DeleteContacts:
                         var contacts = Parameters.GetString("idcontacts").Contains(",") ? 
-                            Parameters.GetString("idcontacts").Split(new string[] { "," }, StringSplitOptions.RemoveEmptyEntries) :
-                            new string[] { Parameters.GetString("idcontacts")};
+                            Parameters.GetString("idcontacts").Split(new[] { "," }, StringSplitOptions.RemoveEmptyEntries) :
+                            new[] { Parameters.GetString("idcontacts")};
                         var statusDeleteContacts = true;
                         foreach(var c in contacts)
                         {
@@ -2901,7 +2632,7 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case Update Calendar Event
 
                     case PageAction.UpdateEvent:
-                        status = CalendarController.UpdateEvent(this.Token,
+                        status = CalendarController.UpdateEvent(Token,
                                                                 Parameters.GetInt("idevent"),
                                                                 Parameters.GetString("title"),
                                                                 Parameters.GetString("description"),
@@ -2933,7 +2664,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     case PageAction.UpdateRecurringEvent:
                         status = CalendarController.UpdateRecurringEvent(
-                                                                this.Token,
+                                                                Token,
                                                                 Parameters.GetInt("idrecurringevent"),
                                                                 Parameters.GetString("title"),
                                                                 Parameters.GetString("description"),
@@ -2980,7 +2711,7 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case Delete Calendar Event
 
                     case PageAction.DeleteEvent:
-                        status = CalendarController.UpdateEventStatus(this.Token, Parameters.GetInt("idevent"), EventStatus.Deleted);
+                        status = CalendarController.UpdateEventStatus(Token, Parameters.GetInt("idevent"), EventStatus.Deleted);
                         return new ProcessActionResult
                                    {
                                        Status = status,
@@ -2992,7 +2723,7 @@ namespace Gabriels.CRM.LeadManagement
                     #region Case Delete Recurring Event
 
                     case PageAction.DeleteRecurringEvent:
-                        status = CalendarController.DeleteRecurringEvent(this.Token, 
+                        status = CalendarController.DeleteRecurringEvent(Token, 
                                                                             Parameters.GetInt("idrecurringevent"), 
                                                                             (Parameters.Exists("forceupdate")
                                                                             ? (Parameters.GetString("forceupdate") ==
@@ -3011,7 +2742,7 @@ namespace Gabriels.CRM.LeadManagement
                         #region Case MarkAsCompleted Calendar Event
 
                     case PageAction.MarkAsCompleted:
-                        status = CalendarController.UpdateEventStatus(this.Token, Parameters.GetInt("idevent"),
+                        status = CalendarController.UpdateEventStatus(Token, Parameters.GetInt("idevent"),
                                                                       EventStatus.Completed);
                         return new ProcessActionResult
                                    {
@@ -3041,8 +2772,8 @@ namespace Gabriels.CRM.LeadManagement
 
                     case PageAction.AddTemplate:
 
-                        var idEmailTemlate = TemplateController.AddTemplate(this.IdAccount,
-                                                                            this.IdAccountGroup,
+                        var idEmailTemlate = TemplateController.AddTemplate(IdAccount,
+                                                                            IdAccountGroup,
                                                                             UserType==UserType.Agent?IdUser:"", 
                                                                             Parameters.GetString("Name"),
                                                                             (Parameters.Exists("IdEmailTemplateGroup")
@@ -3092,7 +2823,7 @@ namespace Gabriels.CRM.LeadManagement
                             
                         }
                                                    
-                      status = TemplateController.UpdateTemplate(this.Token, Parameters.GetInt("IdEmailTemplate"),
+                      status = TemplateController.UpdateTemplate(Token, Parameters.GetInt("IdEmailTemplate"),
                                                                    (Parameters.Exists("Name")
                                                                         ? Parameters.GetString("Name")
                                                                         : null),
@@ -3144,16 +2875,16 @@ namespace Gabriels.CRM.LeadManagement
                         #region UpdateLeadRouting
 
                     case PageAction.UpdateLeadRouting:
-                        if (this.UserType == UserType.Broker)
+                        if (UserType == UserType.Broker)
                         {
                             var listIds = new List<string>(Parameters.GetString("RoutingAgentList").Split(','));
                             if (listIds.Count > 0)
                             {
-                                status = LeadController.UpdateLeadRouting(this.IdAccountGroup, this.IdAccount,
+                                status = LeadController.UpdateLeadRouting(IdAccountGroup, IdAccount,
                                                                           (Parameters.Exists("Active") &&
                                                                            Parameters.GetBool("Active")),
                                                                           Parameters.GetInt("RoutingMode"),
-                                                                          String.Join(",", listIds), DateTime.Now);
+                                                                          string.Join(",", listIds), DateTime.Now);
                             }
                         }
                         return new ProcessActionResult
@@ -3168,9 +2899,9 @@ namespace Gabriels.CRM.LeadManagement
                     #region RequestFloorDuty
 
                     case PageAction.RequestFloorDuty:
-                        if (this.UserType == UserType.Agent)
+                        if (UserType == UserType.Agent)
                         {
-                           status = LeadController.UpdateLeadRouting(this.IdAccountGroup, this.IdAccount, true, 2, this.IdUser, DateTime.Now, this.Token);                           
+                           status = LeadController.UpdateLeadRouting(IdAccountGroup, IdAccount, true, 2, IdUser, DateTime.Now, Token);                           
                         }
                         return new ProcessActionResult
                         {
@@ -3298,7 +3029,7 @@ namespace Gabriels.CRM.LeadManagement
 
                         status = ListingController.CreateListingMarketingRequest(Parameters.GetString("IdListing"),                                                                                     
                                                                                      Parameters.GetString("MarketingRequestData"),
-                                                                                     this.IdAppUser,
+                                                                                     IdAppUser,
                                                                                      Parameters.GetInt("Designer"),
                                                                                      Parameters.GetString("Comments"));
                         return new ProcessActionResult
@@ -3360,7 +3091,7 @@ namespace Gabriels.CRM.LeadManagement
                             var sqlParams = new List<SqlParameter>();
                             var prm =
                                 config.StoredProcedureParams.Where(
-                                    S => ( S != "" || S != "IdAccount" || S != "IdAccountGroup" || S != "IdUser")).
+                                    s => ( s != "" || s != "IdAccount" || s != "IdAccountGroup" || s != "IdUser")).
                                     ToArray();
                             if(prm.Length > 0)
                             {
@@ -3368,9 +3099,9 @@ namespace Gabriels.CRM.LeadManagement
                                                    select new SqlParameter(param, Parameters.GetObjectOrNull(param)));
                             }
                             
-                            sqlParams.Add(new SqlParameter("IdAccount", this.IdAccount));
-                            sqlParams.Add(new SqlParameter("IdAccountGroup", this.IdAccountGroup));
-                            sqlParams.Add(new SqlParameter("IdUser", this.IdAppUser));
+                            sqlParams.Add(new SqlParameter("IdAccount", IdAccount));
+                            sqlParams.Add(new SqlParameter("IdAccountGroup", IdAccountGroup));
+                            sqlParams.Add(new SqlParameter("IdUser", IdAppUser));
                             
 
                             var rd = ReportController.RunReport(Website.IdWebsite, procedure, sqlParams);
@@ -3539,7 +3270,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     #region Case RemoveWorkflowTask
                     case PageAction.RemoveWorkflowTask:
-                        status = CampaignController.RemoveWorkflowTask(this.Token,Parameters.GetInt("idTask"),Parameters.GetInt("idWorkflow"));
+                        status = CampaignController.RemoveWorkflowTask(Token,Parameters.GetInt("idTask"),Parameters.GetInt("idWorkflow"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error removing task", Data = null };
                     #endregion
                     #region Case UpdateQueueDripEmail
@@ -3549,7 +3280,7 @@ namespace Gabriels.CRM.LeadManagement
                     #endregion
                     #region Case RemoveWorkflow
                     case PageAction.RemoveWorkflow:
-                        status = CampaignController.RemoveWorkflow(this.Token, Parameters.GetInt("idWorkflow"));
+                        status = CampaignController.RemoveWorkflow(Token, Parameters.GetInt("idWorkflow"));
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : "Error removing workflow", Data = null };
                     #endregion
 
@@ -3580,7 +3311,7 @@ namespace Gabriels.CRM.LeadManagement
                     #region ConvertContactToLead
                     case PageAction.ConvertContactToLead:
 
-                        var convertResult = ContactController.ConvertContactToLead(this.Token, Parameters.GetInt("IdContact"));
+                        var convertResult = ContactController.ConvertContactToLead(Token, Parameters.GetInt("IdContact"));
                         status = convertResult.Key > -1;
                         return new ProcessActionResult { Status = status, Message = (status) ? "" : convertResult.Value, Data = new { idLead = convertResult.Key } };
                        
@@ -3644,123 +3375,123 @@ namespace Gabriels.CRM.LeadManagement
                         #endregion
 
                         //UpdateWidget
-                        #region UpdateWidget
-                        case PageAction.UpdateWidget:
-                        status = CustomWidgetController.UpdateCustomWidgetbyId(Parameters.GetInt("IdCustomWidget"),
-                            Parameters.GetString("WidgetConfiguration"));
-                        return new ProcessActionResult { Status = status, Message = (status) ? "" : "Success updating widget configuration", Data = null };
+					#region UpdateWidget
+					case PageAction.UpdateWidget:
+					status = CustomWidgetController.UpdateCustomWidgetbyId(Parameters.GetInt("IdCustomWidget"),
+						Parameters.GetString("WidgetConfiguration"));
+					return new ProcessActionResult { Status = status, Message = (status) ? "" : "Success updating widget configuration", Data = null };
 
-                        #endregion
+					#endregion
 
-                        #region UpdateAppUser
-                        case PageAction.UpdateAppUser:
-                        {
+					#region UpdateAppUser
+					case PageAction.UpdateAppUser:
+					{
 
-                            var password = Parameters.GetString("password") == null ? null : Parameters.GetString("password").Trim();                           
-                            var hashedPwd = password == null ? null : AuthenticationManager.GenerateMD5Hash(password);
-                            var sendNotification = Parameters.Exists("ShouldNotifyAgentByEmail") ? (Parameters.GetString("ShouldNotifyAgentByEmail") == "Y"): false;
-                            var parameters = new SqlParameter[]
-                                        {
-                                            new SqlParameter("@IdAppUser", Parameters.GetInt("IdAppUser")),
-                                            new SqlParameter("@Password", hashedPwd),
-                                            new SqlParameter("@IdPermissionGroup",  Parameters.Exists("IdPermissionGroup") ? Parameters.GetIntOrNull("IdPermissionGroup"):null),
-                                            new SqlParameter("@Active",  Parameters.GetBool("Active")==true ? "Y" : "N")
-                                        };
-                            try
-                            {
-                                var aUser = DbHelperSQL.RunProcedure("usp_Admin_UpdateUser", parameters, "AppUser");
-                                if (aUser.Tables.Count > 0)
-                                {
-                                    var rows = aUser.Tables[0].Rows;
-                                    //the id is unique identifier we should have one contact
-                                    if (rows.Count > 0)
-                                    {
-                                        var record = rows[0];
-                                        if (sendNotification)
-                                        {
-                                            var nameparts = new List<string> { record["FirstName"].ToString(), record["LastName"].ToString() };
-                                            nameparts.RemoveAll(N => String.IsNullOrEmpty(N));
-                                            var agentName = String.Join(" ", nameparts.ToArray());
-                                            AuthenticationManager.SendUserConfirmationEmail(Convert.ToInt32(record["IdAppUser"]), agentName, record["Email"].ToString(), password, false, record["TemplateHeaderLogo"].ToString());
-                                        }
-                                        //this will reset the agents and broker agents and update the permissions as well as active /inactive properties
+						var password = Parameters.GetString("password") == null ? null : Parameters.GetString("password").Trim();                           
+						var hashedPwd = password == null ? null : AuthenticationManager.GenerateMD5Hash(password);
+						var sendNotification = Parameters.Exists("ShouldNotifyAgentByEmail") ? (Parameters.GetString("ShouldNotifyAgentByEmail") == "Y"): false;
+						var parameters = new[]
+									{
+										new SqlParameter("@IdAppUser", Parameters.GetInt("IdAppUser")),
+										new SqlParameter("@Password", hashedPwd),
+										new SqlParameter("@IdPermissionGroup",  Parameters.Exists("IdPermissionGroup") ? Parameters.GetIntOrNull("IdPermissionGroup"):null),
+										new SqlParameter("@Active",  Parameters.GetBool("Active")==true ? "Y" : "N")
+									};
+						try
+						{
+							var aUser = DbHelperSQL.RunProcedure("usp_Admin_UpdateUser", parameters, "AppUser");
+							if (aUser.Tables.Count > 0)
+							{
+								var rows = aUser.Tables[0].Rows;
+								//the id is unique identifier we should have one contact
+								if (rows.Count > 0)
+								{
+									var record = rows[0];
+									if (sendNotification)
+									{
+										var nameparts = new List<string> { record["FirstName"].ToString(), record["LastName"].ToString() };
+										nameparts.RemoveAll(n => string.IsNullOrEmpty(n));
+										var agentName = string.Join(" ", nameparts.ToArray());
+										AuthenticationManager.SendUserConfirmationEmail(Convert.ToInt32(record["IdAppUser"]), agentName, record["Email"].ToString(), password, false, record["TemplateHeaderLogo"].ToString());
+									}
+									//this will reset the agents and broker agents and update the permissions as well as active /inactive properties
 
-                                        _agents = null;
-                                        _brokerAgents = null;
+									_agents = null;
+									_brokerAgents = null;
                                                                          
-                                        return new ProcessActionResult { Status = true, Message = "Success updating appuser", Data = new {appUser = new AppUserInfo(record)} };
+									return new ProcessActionResult { Status = true, Message = "Success updating appuser", Data = new {appUser = new AppUserInfo(record)} };
                                         
-                                    }
-                                }
-                            }
-                            catch (Exception ex)
-                            {
-                                ExceptionLogger.LogException(new CRMException(String.Format("usp_Admin_UpdateUser {0}", IdUser), ex));
-                            }
-                            return new ProcessActionResult { Status = false, Message = "Error", Data = null };
-                        }
+								}
+							}
+						}
+						catch (Exception ex)
+						{
+							ExceptionLogger.LogException(new CRMException(string.Format("usp_Admin_UpdateUser {0}", IdUser), ex));
+						}
+						return new ProcessActionResult { Status = false, Message = "Error", Data = null };
+					}
                         
-                        #endregion
+					#endregion
 
-                        #region Case Update Listing Document 
+					#region Case Update Listing Document 
 
-                        case PageAction.UpdateListingDocument:
-                        status = ListingDocumentController.UpdateListingDocument(
-                                                                Parameters.GetInt("IdDocument"),
-                                                                this.Token,
-                                                                Parameters.GetString("IdDocumentTemplate"),
-                                                                Parameters.GetInt("IdDocumentType"),
-                                                                Parameters.GetString("DocumentName"),
-                                                                Parameters.GetString("DocumentContent"),
-                                                                Parameters.GetString("DocumentMetaData"));
+					case PageAction.UpdateListingDocument:
+						status = ListingDocumentController.UpdateListingDocument(
+															Parameters.GetInt("IdDocument"),
+															Token,
+															Parameters.GetString("IdDocumentTemplate"),
+															Parameters.GetInt("IdDocumentType"),
+															Parameters.GetString("DocumentName"),
+															Parameters.GetString("DocumentContent"),
+															Parameters.GetString("DocumentMetaData"));
 
-                        return new ProcessActionResult
-                        {
-                            Status = status,
-                            Message =
-                                (status) ? "Success updating listing document" : "Error updating listing document"
-                        };
+						return new ProcessActionResult
+						{
+							Status = status,
+							Message =
+								(status) ? "Success updating listing document" : "Error updating listing document"
+						};
 
-                        #endregion
+					#endregion
 
-                        #region Case Add Listing Document 
-                        case PageAction.AddListingDocument:
-                        var idlistingdocument = ListingDocumentController.AddListingDocument(
-                                                                Parameters.GetString("IdListing"),
-                                                                this.IdAppUser,
-                                                                Parameters.GetString("IdDocumentTemplate"),
-                                                                Parameters.GetInt("IdDocumentType"),
-                                                                Parameters.GetString("DocumentName"),
-                                                                Parameters.GetString("DocumentContent"),
-                                                                Parameters.GetString("DocumentMetaData"));
+					#region Case Add Listing Document
 
+					case PageAction.AddListingDocument:
+						var idlistingdocument = ListingDocumentController.AddListingDocument(
+															Parameters.GetString("IdListing"),
+															IdAppUser,
+															Parameters.GetString("IdDocumentTemplate"),
+															Parameters.GetInt("IdDocumentType"),
+															Parameters.GetString("DocumentName"),
+															Parameters.GetString("DocumentContent"),
+															Parameters.GetString("DocumentMetaData"));
 
-                        if (idlistingdocument > 0)
-                            {
-                                status = true;
-                            }
+						if (idlistingdocument > 0)
+						{
+							status = true;
+						}
 
-                            return new ProcessActionResult
-                                       {
-                                           Status = status,
-                                           Message = (status) ? "New listing document is added" : "Error adding new listing document",
-                                           Data = new { IdDocument = idlistingdocument }
-                                       };
+						return new ProcessActionResult
+									{
+										Status = status,
+										Message = (status) ? "New listing document is added" : "Error adding new listing document",
+										Data = new { IdDocument = idlistingdocument }
+									};
                    
-                        #endregion
+					#endregion
 
-                        #region Case Delete Listing Document
+					#region Case Delete Listing Document
 
-                        case PageAction.DeleteListingDocument:
-                        status = ListingDocumentController.DeleteListingDocument(Parameters.GetInt("IdDocument"), this.Token );
-                        return new ProcessActionResult
-                        {
-                            Status = status,
-                            Message =
-                                (status) ? "Success deleting listing document" : "Error deleting listing document"
-                        };
+					case PageAction.DeleteListingDocument:
+					status = ListingDocumentController.DeleteListingDocument(Parameters.GetInt("IdDocument"), Token );
+					return new ProcessActionResult
+					{
+						Status = status,
+						Message =
+							(status) ? "Success deleting listing document" : "Error deleting listing document"
+					};
 
-                    #endregion
+					#endregion
 
 
                     #region Case UpdateProjectTask
@@ -3774,7 +3505,7 @@ namespace Gabriels.CRM.LeadManagement
                                                                             Parameters.GetString("Description"),
                                                                             Parameters.GetInt("Status"),
                                                                             Parameters.GetString("DueDate"),
-                                                                            this.IdAppUser,
+                                                                            IdAppUser,
                                                                             Parameters.GetString("Watchers"),
                                                                             Parameters.GetIntOrNull("Assignee") > 0 ? Parameters.GetIntOrNull("Assignee") : null
                                                                             );
@@ -3789,16 +3520,16 @@ namespace Gabriels.CRM.LeadManagement
                     case PageAction.AddAEProjectTask:
                         {
 
-                            var IdTask = ProjectTaskController.AddAEProjectTask(Parameters.GetString("IdAgent"), 
+                            var idTask = ProjectTaskController.AddAEProjectTask(Parameters.GetString("IdAgent"), 
                                                                         Parameters.GetString("IdListing"),
                                                                         Parameters.GetString("Address"),
-                                                                        this.Website.IdWebsite,
+                                                                        Website.IdWebsite,
                                                                         Parameters.GetString("Title"),                                                                        
                                                                         Parameters.GetString("Description"),
                                                                         Parameters.GetString("Notes"),
                                                                         Parameters.GetString("DueDate"),
                                                                         Parameters.GetString("StartDate"),
-                                                                        this.IdAppUser,
+                                                                        IdAppUser,
                                                                         Parameters.GetInt("IdType"),
                                                                         Parameters.GetIntOrNull("IdTaskType"),
                                                                         Parameters.Exists("Reporter") && Parameters.GetIntOrNull("Reporter") > 0 ? Parameters.GetIntOrNull("Reporter") : null,
@@ -3806,21 +3537,21 @@ namespace Gabriels.CRM.LeadManagement
                                                                         Parameters.Exists("IdParentTask") && Parameters.GetIntOrNull("IdParentTask") > 0 ? Parameters.GetIntOrNull("IdParentTask") : null
                                                                         );
 
-                            message = (IdTask < 0) ? "Error Adding AE Project Task" : "";
-                            return new ProcessActionResult() { Status = (IdTask > 0), Message = message, Data = new { IdTask = IdTask } };
+                            message = (idTask < 0) ? "Error Adding AE Project Task" : "";
+                            return new ProcessActionResult() { Status = (idTask > 0), Message = message, Data = new { IdTask = idTask } };
                         };
                     case PageAction.AddProjectTask:
                         {
                            
-                            var IdTask = ProjectTaskController.AddProjectTask(Parameters.GetString("IdListing"),
+                            var idTask = ProjectTaskController.AddProjectTask(Parameters.GetString("IdListing"),
                                                                         Parameters.GetString("Address"),
-                                                                        this.Website.IdWebsite,
+                                                                        Website.IdWebsite,
                                                                         Parameters.GetString("Title"),
                                                                         Parameters.GetString("Description"),
                                                                         Parameters.GetString("Notes"),
                                                                         Parameters.GetString("DueDate"),
                                                                         Parameters.GetString("StartDate"),
-                                                                        this.IdAppUser,                                                                        
+                                                                        IdAppUser,                                                                        
                                                                         Parameters.GetInt("IdType"),
                                                                         Parameters.GetInt("IdTaskType"),
                                                                         Parameters.Exists("Reporter") && Parameters.GetIntOrNull("Reporter") > 0 ? Parameters.GetIntOrNull("Reporter") : null,
@@ -3828,8 +3559,8 @@ namespace Gabriels.CRM.LeadManagement
                                                                         Parameters.Exists("IdParentTask") && Parameters.GetIntOrNull("IdParentTask") > 0  ? Parameters.GetIntOrNull("IdParentTask") : null
                                                                         );
 
-                            message = (IdTask < 0) ? "Error Adding Project Task" : "";
-                            return new ProcessActionResult() { Status = (IdTask>0), Message = message, Data = new {IdTask = IdTask } }; 
+                            message = (idTask < 0) ? "Error Adding Project Task" : "";
+                            return new ProcessActionResult() { Status = (idTask>0), Message = message, Data = new {IdTask = idTask } }; 
                         };
                     #endregion
 
@@ -3840,180 +3571,191 @@ namespace Gabriels.CRM.LeadManagement
                             status = ProjectTaskController.AddProjectSubmission(Parameters.GetInt("IdTask"),                                                                             
                                                                             Parameters.GetString("Comments"),
                                                                             Parameters.GetString("AttachmentUrl"),
-                                                                            Parameters.GetString("AttachmentName"), this.IdAppUser) > 0;
+                                                                            Parameters.GetString("AttachmentName"), IdAppUser) > 0;
 
                             message = (!status) ? "Error Adding Project Submission" : "";
                             return new ProcessActionResult() { Status = status, Message = message, Data = null };
                         };
                     #endregion
+
                     #region Case AddProjectSubmission
 
                     case PageAction.AddProjectSubmissionPM:
-                        {
-                            status = ProjectTaskController.AddProjectSubmissionPM(Parameters.GetInt("IdTask"),
-                                                                            this.IdAppUser, Parameters.GetInt("IdTransition"),
-                                                                            Parameters.GetString("Comments"),
-                                                                            Parameters.GetString("AttachmentUrl"),
-                                                                            Parameters.GetString("AttachmentName"),
-                                                                            Parameters.GetInt("TimeSpent"),
-                                                                            Parameters.GetIntOrNull("IsFinal")) > 0;
+                    {
+                        status = ProjectTaskController.AddProjectSubmissionPM(Parameters.GetInt("IdTask"),
+                                                                        IdAppUser, Parameters.GetInt("IdTransition"),
+                                                                        Parameters.GetString("Comments"),
+                                                                        Parameters.GetString("AttachmentUrl"),
+                                                                        Parameters.GetString("AttachmentName"),
+                                                                        Parameters.GetInt("TimeSpent"),
+                                                                        Parameters.GetIntOrNull("IsFinal")) > 0;
 
-                            message = (!status) ? "Error Adding Project Submission" : "";
-                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
-                        };
+                        message = (!status) ? "Error Adding Project Submission" : "";
+                        return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                    }
+
                     #endregion
+
                     #region Case ImportToListingDocumentsPM
 
                     case PageAction.ImportToListingDocumentsPM:
-                        {
-                            status = ProjectTaskController.ImportToListingDocumentsPM(Parameters.GetInt("IdTask"),
-                                                                            Parameters.GetInt("IdTransition"),
-                                                                            this.IdAppUser) > 0;
+                    {
+                        status = ProjectTaskController.ImportToListingDocumentsPM(Parameters.GetInt("IdTask"),
+                                                                        Parameters.GetInt("IdTransition"),
+                                                                        IdAppUser) > 0;
 
-                            message = (!status) ? "Error Importing to Listing Documents" : "";
-                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
-                        };
+                        message = (!status) ? "Error Importing to Listing Documents" : "";
+                        return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                    }
+
                     #endregion
+
                     #region Case AddProjectSubmission
 
                     case PageAction.CompleteWithTimePM:
-                        {
-                            status = ProjectTaskController.CompleteWithTimePM(Parameters.GetInt("IdTask"),
-                                                                            Parameters.GetInt("IdTransition"),
-                                                                            Parameters.GetString("Comments"),                                                                            
-                                                                            Parameters.GetInt("TimeSpent"),
-                                                                             this.IdAppUser);
+                    {
+                        status = ProjectTaskController.CompleteWithTimePM(Parameters.GetInt("IdTask"),
+                                                                        Parameters.GetInt("IdTransition"),
+                                                                        Parameters.GetString("Comments"),                                                                            
+                                                                        Parameters.GetInt("TimeSpent"),
+                                                                            IdAppUser);
 
-                            message = (!status) ? "Error Completing Project" : "";
-                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
-                        };
-                        #endregion
+                        message = (!status) ? "Error Completing Project" : "";
+                        return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                    }
+
+                    #endregion
                         
 
                     #region Case UpdateProjectSubmission
 
                     case PageAction.UpdateProjectSubmission:
-                        {
-                            status = ProjectTaskController.UpdateProjectSubmission(Parameters.GetInt("IdSubmission"), Parameters.GetString("Comments"),this.IdAppUser);
-                            message = (!status) ? "Error Adding Project Submission" : "";
-                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
-                        };
+                    {
+                        status = ProjectTaskController.UpdateProjectSubmission(Parameters.GetInt("IdSubmission"), Parameters.GetString("Comments"),IdAppUser);
+                        message = (!status) ? "Error Adding Project Submission" : "";
+                        return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                    }
+
                     #endregion
                     
                     #region Case CompleteAEProject
 
                     case PageAction.CompleteAEProject:
-                        {
-                            //{"IdTask":"110","IdTransition":10,"InteractionVia":"","TimeSpent":"60","ProjectValue":"700","IsCharged":"Y","ShowOnListingReport":"Y","comments":"adding comments for complete task test","rating":"4","AttachmentUrl":"https://s3.amazonaws.com/gtsmedia/[98eccc11-feb1-49f0-bae6-3d41aa2a34cb]Koala.jpg","AttachmentName":"Koala.jpg"}
+                    {
+                        status = ProjectTaskController.CompleteAEProject(Parameters.GetInt("IdTask"),
+                            Parameters.GetInt("IdTransition"),
+                            Parameters.GetString("Comments"),
+                            Parameters.GetInt("TimeSpent"),
+                            Parameters.GetInt("ProjectValue"),
+                            Parameters.GetString("InteractionVia"),
+                            Parameters.Exists("IsCharged")&& Parameters.GetString("IsCharged") == "Y" ? 1:0,
+                            Parameters.Exists("ShowOnListingReport") && Parameters.GetString("ShowOnListingReport") == "Y" ? 1 : 0,
+                            Parameters.GetInt("Rating"),
+                            Parameters.GetString("AttachmentUrl"),
+                            Parameters.GetString("AttachmentName"),
+                            IdAppUser);
 
-                            status = ProjectTaskController.CompleteAEProject(Parameters.GetInt("IdTask"),
-                                Parameters.GetInt("IdTransition"),
-                                Parameters.GetString("Comments"),
-                                Parameters.GetInt("TimeSpent"),
-                                Parameters.GetInt("ProjectValue"),
-                                Parameters.GetString("InteractionVia"),
-                                Parameters.Exists("IsCharged")&& Parameters.GetString("IsCharged") == "Y" ? 1:0,
-                                Parameters.Exists("ShowOnListingReport") && Parameters.GetString("ShowOnListingReport") == "Y" ? 1 : 0,
-                                Parameters.GetInt("Rating"),
-                                Parameters.GetString("AttachmentUrl"),
-                                Parameters.GetString("AttachmentName"),
-                                this.IdAppUser);
+                        message = (!status) ? "Error Completing AE Project Task" : "";
+                        return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                    }
 
-                            message = (!status) ? "Error Completing AE Project Task" : "";
-                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
-                        };
                     #endregion
 
                     #region Case CompleteAODTask
 
                     case PageAction.CompleteAODTask:
-                        {
+                    {
                             
-                            status = ProjectTaskController.CompleteAODTask(Parameters.GetInt("IdTask"),
-                                Parameters.GetInt("IdTransition"),
-                                Parameters.GetString("Comments"),
-                                Parameters.GetInt("TimeSpent"),                      
-                                this.IdAppUser);
+                        status = ProjectTaskController.CompleteAODTask(Parameters.GetInt("IdTask"),
+                            Parameters.GetInt("IdTransition"),
+                            Parameters.GetString("Comments"),
+                            Parameters.GetInt("TimeSpent"),                      
+                            IdAppUser);
 
-                            message = (!status) ? "Error Completing AOD Task" : "";
-                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
-                        };
+                        message = (!status) ? "Error Completing AOD Task" : "";
+                        return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                    }
+
                     #endregion
 
                     #region Case RejectAODTask
 
                     case PageAction.RejectAODTask:
-                        {
-                            status = ProjectTaskController.RejectAODTask(Parameters.GetInt("IdTask"),this.IdAppUser);
-                            message = (!status) ? "Error Rejecting AODTask" : "";
-                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
-                        };
+                    {
+                        status = ProjectTaskController.RejectAODTask(Parameters.GetInt("IdTask"),IdAppUser);
+                        message = (!status) ? "Error Rejecting AODTask" : "";
+                        return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                    }
+
                     #endregion
 
                     #region Case AcceptRequestPM
 
                     case PageAction.AcceptRequestPM:
-                        {
-                            status = ProjectTaskController.AcceptRequestPM(Parameters.GetInt("IdTask"), this.IdAppUser, Parameters.GetInt("IdTransition"));
-                            message = (!status) ? "Error Accepting PM Request" : "";
-                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
-                        };
+                    {
+                        status = ProjectTaskController.AcceptRequestPM(Parameters.GetInt("IdTask"), IdAppUser, Parameters.GetInt("IdTransition"));
+                        message = (!status) ? "Error Accepting PM Request" : "";
+                        return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                    }
 
 					#endregion
 
 					#region Case RejectRequestPM
 
 					case PageAction.RejectRequestPM:
-						{
-							status = ProjectTaskController.RejectRequestPM(Parameters.GetInt("IdTask"), this.IdAppUser);
-							message = (!status) ? "Error Rejecting PM Request" : "";
-							return new ProcessActionResult() { Status = status, Message = message, Data = null };
-						};
+					{
+						status = ProjectTaskController.RejectRequestPM(Parameters.GetInt("IdTask"), IdAppUser);
+						message = (!status) ? "Error Rejecting PM Request" : "";
+						return new ProcessActionResult() { Status = status, Message = message, Data = null };
+					}
 
                     #endregion
 
                     #region Case CancelPM
 
                     case PageAction.CancelPM:
-                        {
-                            status = ProjectTaskController.CancelRequestPM(Parameters.GetInt("IdTask"), this.IdAppUser, Parameters.GetInt("IdTransition"));
-                            message = (!status) ? "Error Canceling PM Request" : "";
-                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
-                        };
+                    {
+                        status = ProjectTaskController.CancelRequestPM(Parameters.GetInt("IdTask"), IdAppUser, Parameters.GetInt("IdTransition"));
+                        message = (!status) ? "Error Canceling PM Request" : "";
+                        return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                    }
 
                     #endregion
+
                     #region Case ClosePM
 
                     case PageAction.ClosePM:
-                        {
-                            status = ProjectTaskController.CloseRequestPM(Parameters.GetInt("IdTask"), this.IdAppUser, Parameters.GetInt("IdTransition"));
-                            message = (!status) ? "Error Closing PM Request" : "";
-                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
-                        };
+                    {
+                        status = ProjectTaskController.CloseRequestPM(Parameters.GetInt("IdTask"), IdAppUser, Parameters.GetInt("IdTransition"));
+                        message = (!status) ? "Error Closing PM Request" : "";
+                        return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                    }
 
                     #endregion
+
                     #region Case Reassign
 
                     case PageAction.Reassign:
-                        {
-                           
-                            status = ProjectTaskController.ReAssignTask(Parameters.GetInt("IdTask"), Parameters.GetInt("Assignee"), this.IdAppUser);
+                    {
+                        status = ProjectTaskController.ReAssignTask(Parameters.GetInt("IdTask"), Parameters.GetInt("Assignee"), IdAppUser);
 
-                            message = (!status) ? "Reassign Error" : "";
-                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
-                        };
+                        message = (!status) ? "Reassign Error" : "";
+                        return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                    }
+
                     #endregion
 
                     #region Case ReassignPM
 
-                    case PageAction.ReassignPM:
-                        {
+					case PageAction.ReassignPM:
+                    {
 
-                            status = ProjectTaskController.ReAssignTaskPM(Parameters.GetInt("IdTask"), this.IdAppUser, Parameters.GetInt("Assignee"));
+                        status = ProjectTaskController.ReAssignTaskPM(Parameters.GetInt("IdTask"), IdAppUser, Parameters.GetInt("Assignee"));
 
-                            message = (!status) ? "Reassign Error" : "";
-                            return new ProcessActionResult() { Status = status, Message = message, Data = null };
-                        };
+                        message = (!status) ? "Reassign Error" : "";
+                        return new ProcessActionResult() { Status = status, Message = message, Data = null };
+                    }
+
                     #endregion
 
 
@@ -4021,7 +3763,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     case PageAction.PushCustomFormSubmission:
                     {
-                        status = FormController.PushCustomFormSubmission(Parameters.GetInt("IdCustomForm"), Parameters.GetString("SubmissionData"), this.Token);
+                        status = FormController.PushCustomFormSubmission(Parameters.GetInt("IdCustomForm"), Parameters.GetString("SubmissionData"), Token);
                         message = (!status) ? "Error Processing Custom Form " : "";
                         return new ProcessActionResult() { Status = status, Message = message, Data = null };
                     };
@@ -4029,32 +3771,30 @@ namespace Gabriels.CRM.LeadManagement
                     #endregion
 
                     #region AddAssistantAvailability
+
                     case PageAction.AddAssistantAvailability:
-                        {
-                            status = ProjectTaskController.AddAssistantAvailability(Token,
-                                                           Parameters.GetInt("IsRepeating"),
-                                                           Parameters.GetInt("RepeatType"),
-                                                           Parameters.GetString("StartDate"),
-                                                           Parameters.GetString("EndDate"),
-                                                           Parameters.Exists("IdAvailabilityType") ? Parameters.GetInt("IdAvailabilityType") :0);
+                    {
+                        status = ProjectTaskController.AddAssistantAvailability(Token,
+                                                        Parameters.GetInt("IsRepeating"),
+                                                        Parameters.GetInt("RepeatType"),
+                                                        Parameters.GetString("StartDate"),
+                                                        Parameters.GetString("EndDate"),
+                                                        Parameters.Exists("IdAvailabilityType") ? Parameters.GetInt("IdAvailabilityType") :0);
                            
-                            return new ProcessActionResult
-                            {
-                                Status = status,
-                                Message = (status) ? "Availability has been set" : "Error setting availability"
-                            };
-                        }
+                        return new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = (status) ? "Availability has been set" : "Error setting availability"
+                        };
+                    }
 
                     #endregion                    
-                    
-
-
                 }
 
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("ProcessAction [{0}] - Parameters [{1}]", Enum.GetName(typeof(PageAction), Action), LeadManagementHelper.Serialize(Parameters)), ex));
+                ExceptionLogger.LogException(new CRMException(string.Format("ProcessAction [{0}] - Parameters [{1}]", Enum.GetName(typeof(PageAction), action), LeadManagementHelper.Serialize(Parameters)), ex));
                 return new ProcessActionResult() { Status = false, Message = "ErrorProcessingAction" };
             }
             return new ProcessActionResult() { Status = false, Message = "ErrorProcessingAction" };

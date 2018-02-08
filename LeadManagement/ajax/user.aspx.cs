@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Mail;
-using System.Text;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
@@ -24,9 +23,9 @@ namespace LeadManagement.Includes.ajax
                 #region Users
                 case PageAction.GetStaticPage:
                     {
-                        int IdPage = ActionParameters.GetInt("id");
-                        string content = curLoginUser.GetPageContent(IdPage);
-                        actionResult = new ProcessActionResult { Status = (content != null), Data = new { PageContent = content } };
+                        // int IdPage = ActionParameters.GetInt("id");
+                        string content = "<h1>Marketing Guide</h1>";
+                        actionResult = new ProcessActionResult { Status = content != null, Data = new { PageContent = content } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
@@ -118,14 +117,8 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.ViewAll: 
                     {
-                        //gets the agent registred...
+                        //gets the agent registered...
                         actionResult = new ProcessActionResult {Status = true, Data = new {agents = curLoginUser.Agents.Select(A => new {Key=A.AgentId, Value=A.AgentName, IdTeam=A.IdTeam, Active = A.Active}).ToArray()}};
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-                    }
-                case PageAction.GetReferralAgents:
-                    {
-                        actionResult = new ProcessActionResult { Status = true, Data = new { referralAgents = curLoginUser.GetReferralAgents().ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }

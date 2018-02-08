@@ -42,7 +42,7 @@ namespace LeadManagement.Includes.ajax
                 #region ViewAllReviews
                 case PageAction.ViewAllReviews:
                 {
-                    List<ServiceProviderReview> reviews = curLoginUser.GetServiceProviderReviews(ActionParameters.GetInt("IdServiceProvider"));
+                    List<ServiceProviderReview> reviews = ServiceProviderController.GetServiceProviderReviews(ActionParameters.GetInt("IdServiceProvider"));
                     foreach (ServiceProviderReview review in reviews)
                     {
                         List<AgentInfo> myagents = curLoginUser.BrokerAgents;
