@@ -11,6 +11,7 @@ namespace Gabriels.CRM.LeadManagement
         public String Description { get; set; }
         public String ContactName { get; set; }
         public string IdAgent { get; set; }
+        public string ActivityDoneBy { get; set; }
         public string AgentName { get; set; }
         public string DateCreated { get; set; }
         public string Comments { get; set; }
@@ -34,6 +35,7 @@ namespace Gabriels.CRM.LeadManagement
             DisplayType = "";
             Description = "";
             this.IdAgent = Convert.ToString(Record["IdAgent"]);
+             
             this.AgentName = ""; //we will lookup the agent name from the currLoginUserAgents session lookup
             this.DateCreated = Convert.ToString(Record["DateCreated"]);
             this.Comments = Convert.ToString(Record["Comments"]);
@@ -44,6 +46,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                this.IdCampaignEmail =  Convert.ToInt32(Record["IdCampaignEmail"]);
             }
+            ActivityDoneBy = (!Record.Table.Columns.Contains("ActivityDoneBy") || Record["ActivityDoneBy"] is DBNull) ? "" : Convert.ToString(Record["ActivityDoneBy"]);
         }
     }
 
