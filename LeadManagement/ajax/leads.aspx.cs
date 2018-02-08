@@ -531,7 +531,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetMPSEmailById
                 case PageAction.GetMPSEmailById:
                     {
-                        LogMPSEmail email = curLoginUser.GetMPSEmailById(ActionParameters.GetInt("idEmail"));
+                        LogMPSEmail email = LeadController.GetMPSEmailById(ActionParameters.GetInt("idEmail"));
                        
                         actionResult = new ProcessActionResult { Status = (email != null), Data = new { logMPSEmail = email } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -783,7 +783,7 @@ namespace LeadManagement.Includes.ajax
 
                 #region GetCustomerInfo
                 case PageAction.GetCustomerInfo:
-                    CustomerInfo info = curLoginUser.GetCustomerInfo(ActionParameters.GetInt("idlead"));
+                    CustomerInfo info = LeadController.GetCustomerInfo(ActionParameters.GetInt("idlead"));
                     actionResult = new ProcessActionResult {Status = true, Data = new {customerInfo = info}};
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;

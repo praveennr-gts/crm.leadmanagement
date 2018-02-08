@@ -164,7 +164,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetLaunchAllStatus
                 case PageAction.GetLaunchAllStatus:
                     {
-                        List<KeyValuePair<string, int>> customerAllStatus = curLoginUser.GetCustomerAllStatus();
+                        List<KeyValuePair<string, int>> customerAllStatus = LeadController.GetCustomerAllStatus();
                         actionResult = new ProcessActionResult { Status = true, Data = new { lauchAllStatus = customerAllStatus.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         
@@ -173,9 +173,9 @@ namespace LeadManagement.Includes.ajax
                 #endregion
                 #region GetLaunchStatusById
                 case PageAction.GetLaunchStatusById:
-                    {
-                        List<GTSCustomerLaunchStatus> customerstatus =
-                        curLoginUser.GetCustomerStatusById(ActionParameters.GetInt("IdLead"));
+	            {
+		            List<GTSCustomerLaunchStatus> customerstatus =
+			            LeadController.GetCustomerStatusById(ActionParameters.GetInt("IdLead"));
                         actionResult = new ProcessActionResult { Status = true, Data = new { customerStatus = customerstatus.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;

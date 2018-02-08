@@ -452,7 +452,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetShowings
                 case PageAction.GetShowings:
                     {
-                        List<Showing> listingShowings = curLoginUser.GetShowings(ActionParameters.GetString("idlisting"));
+                        List<Showing> listingShowings = ListingController.GetShowings(ActionParameters.GetString("idlisting"));
                         result = new ProcessActionResult {Status = true, Data = new {showings = listingShowings}};
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;

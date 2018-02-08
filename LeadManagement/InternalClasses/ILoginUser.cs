@@ -106,8 +106,6 @@ namespace Gabriels.CRM.LeadManagement
         List<DripMarketingWorkflow> GetDripMarketingWorkflows(int idCampaignType = 50);
 
         
-        List<WorkflowTask> GetDripMarketingWorkflowTasks(int idDripMarketingWorkflow);
-
         List<ListingSearchCampaign> GetListingSearches();
         //Campaign GetCampaign(int ID);
         ListingSearchCampaign GetListingSearch(int id);
@@ -147,8 +145,6 @@ namespace Gabriels.CRM.LeadManagement
         List<KeyValuePair<string, int>> GetLeadType();
         List<KeyValuePair<string, int>> GetActivityType();
         List<ActivityType> GetAllActivityType(int? idTeam = null);
-        List<KeyValuePair<string, int>> GetCustomerAllStatus();
-        List<GTSCustomerLaunchStatus> GetCustomerStatusById(int idLead);
         List<Listing> GetListingsByIds(string ids);
 
         List<CalendarEvent> GetCalendarEvents(string idListing = null);
@@ -156,14 +152,13 @@ namespace Gabriels.CRM.LeadManagement
         RecurringEvent GetRecurringEventById(int idRecurringEvent);
         List<FollowUpLead> GetFollowUpLeads();
 
-        ProcessActionResult ProcessAction(PageAction action, ActionParams Parameters);
+        ProcessActionResult ProcessAction(PageAction action, ActionParams actionParameters);
 
         List<Team> GetAgentTeams();
         LeadRouting GetLeadRouting();
 
         List<KeyValuePair<int, string>> GetLeadRoutingType();
         Notification GetLeadRoutingList();
-        List<Showing> GetShowings(string idListing);
         List<UploadedProtectedFile> GetProtectedFiles(string idSource, int idFileType);
         List<UploadedFile> GetFiles(int idFileType, string tag = null);
         List<String> GetFileTag(int idFileType);
@@ -174,8 +169,6 @@ namespace Gabriels.CRM.LeadManagement
         List<CampaignStats> GetMassEmailUserStatusDetail(int idCampaign);
         KeyValuePair<Int64, List<Listing>> GetOpenHouseListings();
         List<Contact> GetShowingAgents();
-        CustomerInfo GetCustomerInfo(int idLead);
-
         LeadReferralInfo GetLeadReferralInfo(int idReferall);
         bool DeleteLeadReferral(int idReferall);
         FilteredTableSearchResult GetLeadReferrals(int referralType, 
@@ -188,7 +181,6 @@ namespace Gabriels.CRM.LeadManagement
             string orderBy = "Date",
             bool orderAscending = true);
 
-        ReportConfig GetReportConfigById(int idReport);
         int ConvertPortfolioUserToLead(int idUser);
         int AddMassEmailCampaign(string campaignName, int idEmailTemplate, string previewEmailHtml = null, string previewEmailSubject = null );
 
@@ -206,8 +198,7 @@ namespace Gabriels.CRM.LeadManagement
         List<CustomWidgetConfig> GetCustomWidgets();
 
         CustomWidgetConfig GetCustomWidgetByIdWidgetTemplate(int idCustomWidget);
-        CampaignReciepientGroups GetMassEmailReciepientGroups(int idCampaign);
-
+        
         SsoCredentials GetSSOLoginCredentials(SSOProvider ssoProvider);
         string GetAgentCMSWebsiteUrl();
 
@@ -250,7 +241,6 @@ namespace Gabriels.CRM.LeadManagement
         List<RsvpEvent> GetRsvpEvents();
         bool AcknowledgeRsvpEvent(int idRsvpEvent);
         RsvpEvent GetRsvpEventById(int idRsvpEvent);
-        LogMPSEmail GetMPSEmailById(int idEmail);
         List<QuickSearchResult> GetQuickSearchResult(string term);
         bool DeleteListingNote(int idNote);
         List<Theme> GetThemes(string section);
