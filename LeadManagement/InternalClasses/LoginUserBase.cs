@@ -1150,16 +1150,38 @@ namespace Gabriels.CRM.LeadManagement
 				UsePriceLocal: usePriceLocal, Pipeline: pipeline);
 		}
 
-		public List<Listing> GetExpiredListings(ActionParams parameters)
+        public KeyValuePair<long, List<Listing>> GetExpiredListings(ActionParams parameters)
 		{
-			var addressDisplay = parameters.GetString("addressDisplay");
+            var addressDisplay = parameters.GetString("addressDisplay");
+            if (string.IsNullOrEmpty(addressDisplay) && !Configuration.GetBool("enableExpiredListingsOnLoad"))
+            {
+                return new KeyValuePair<long, List<Listing>>(0, new List<Listing>());
+            }
 
-			if (string.IsNullOrEmpty(addressDisplay) && !Configuration.GetBool("enableExpiredListingsOnLoad"))
-			{
-				return new List<Listing>();
-			}
+            string idOffice = null;
+            string idAgent = null;
+            var loadedDaysAgo = 7;
 
-			return ListingController.GetExpiredListings(Website, addressDisplay, Configuration.GetBool("enableLocalCurrency"));
+            if(parameters.Exists("loadedDaysAgo") && parameters.GetInt("loadedDaysAgo") >= 0)
+            {
+                loadedDaysAgo = parameters.GetInt("loadedDaysAgo");
+            }
+
+            if (parameters.Exists("showExclusive") && parameters.GetBool("showExclusive"))
+            {
+                if (UserType == UserType.Agent) 
+				{
+                    idAgent = IdUser;
+                    idOffice = IdAccount.ToString();
+                } 
+				else 
+				{
+                    // broker or virtual
+                    idOffice = IdAccount == 0 ? string.Join(",", Offices.Select(officeInfo => officeInfo.IdAccount).ToArray()) : IdAccount.ToString();
+                }
+            }            
+           
+            return ListingController.GetExpiredListings(Website, addressDisplay, idOffice, idAgent, loadedDaysAgo, Configuration.GetBool("enableLocalCurrency"));            
 		}
 
 		public List<Listing> GetPocketListings()
