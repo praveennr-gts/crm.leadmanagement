@@ -129,7 +129,7 @@ namespace Gabriels.CRM.LeadManagement
         KeyValuePair<Int64, List<Listing>> GetOfflineListings();
         bool TagContacts(string contacts, string tag);
         bool RemoveContactsTag(string tag);
-        List<Listing> GetExpiredListings(ActionParams Parameters);
+        KeyValuePair<Int64, List<Listing>> GetExpiredListings(ActionParams Parameters);
         
         Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters();
         Lead GetLead(int IdLead);

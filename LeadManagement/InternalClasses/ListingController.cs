@@ -950,9 +950,15 @@ namespace Gabriels.CRM.LeadManagement
             return new KeyValuePair<long, List<Listing>>(totalRecords, listings);
 
         }
-        public static List<Listing> GetExpiredListings(Website Website, string AddressDisplay, bool UsePriceLocal = false)
+        public static KeyValuePair<long, List<Listing>> GetExpiredListings(Website Website, 
+            string AddressDisplay, 
+            string IdOffice, 
+            string IdAgent, 
+            int loadedDaysAgo,
+            bool UsePriceLocal = false)
         {
             List<Listing> listings = new List<Listing>();
+            long totalRecords = 0;
             //Basically we need to 
             //DateTime twoDaysAgo = DateTime.Now.AddDays(-2);
             //double twoDaysAgoLoaded = twoDaysAgo.ToUniversalTime().Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
@@ -961,7 +967,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 //TODO: switch back to private - temp solution
                 IEnumerable<Dictionary<string, string>> eneResult =
-                EndecaUtility.GetExpiredListingsBySearchTerm(Website.IdWebsite, AddressDisplay, "Address");
+                EndecaUtility.GetExpiredListingsBySearchTerm(Website.IdWebsite, AddressDisplay, "Address", IdOffice, IdAgent, out totalRecords, loadedDaysAgo);
                 //listings.AddRange(eneResult.Where(ENERecord => Convert.ToDouble(ENERecord["DateLastLoaded"]) <= twoDaysAgoLoaded).Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
                 listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal, Pipeline:Pipeline.ExpiredListings)));
 
@@ -972,7 +978,7 @@ namespace Gabriels.CRM.LeadManagement
                     new CRMException(String.Format("ListingController GetFitleredListings {0}", Website.IdWebsite.ToString()), ex));
             }
 
-            return listings;
+            return new KeyValuePair<long, List<Listing>>(totalRecords, listings);
 
         }
         public static List<Listing> GetListingsByIds(string IDs, Website Website, Pipeline PipelineType = Pipeline.ActiveListings)

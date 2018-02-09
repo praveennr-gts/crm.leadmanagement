@@ -51,11 +51,12 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.ViewAll:
                     {
                         int type = ActionParameters.GetInt("type");
+                        KeyValuePair<Int64, List<Listing>> listingWithCount = new KeyValuePair<long, List<Listing>>();
                         List<Listing> mylistings = new List<Listing>();
                         Int64 totalListingCount = 0;
                         if (type == 1) //active listing
                         {
-                            KeyValuePair<Int64, List<Listing>> listingWithCount = curLoginUser.GetFilteredListings(ActionParameters);
+                            listingWithCount = curLoginUser.GetFilteredListings(ActionParameters);
                             
                             mylistings = listingWithCount.Value;
                             totalListingCount = listingWithCount.Key;
@@ -68,8 +69,10 @@ namespace LeadManagement.Includes.ajax
                         }
                         else if(type == 2) //expired listings
                         {
-                            mylistings = curLoginUser.GetExpiredListings(ActionParameters);
-                            
+                            listingWithCount = curLoginUser.GetExpiredListings(ActionParameters);
+                            mylistings = listingWithCount.Value;
+                            totalListingCount = listingWithCount.Key;
+
                         }
                         else if(type==3) //pocket listings
                         {

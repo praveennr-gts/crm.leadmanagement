@@ -1628,15 +1628,36 @@ namespace Gabriels.CRM.LeadManagement
           
         }
 
-        public List<Listing> GetExpiredListings(ActionParams Parameters)
+        public KeyValuePair<Int64, List<Listing>> GetExpiredListings(ActionParams Parameters)
         {
             string addressDisplay = Parameters.GetString("addressDisplay");
-
+            List<Listing> listings = new List<Listing>();
             if (String.IsNullOrEmpty(addressDisplay) && !this.Configuration.GetBool("enableExpiredListingsOnLoad"))
             {
-                return new List<Listing>();
+                return new KeyValuePair<Int64, List<Listing>>( 0, listings );
             }
-            return ListingController.GetExpiredListings(this.Website, addressDisplay, UsePriceLocal: Configuration.GetBool("enableLocalCurrency"));            
+            string IdOffice = null;
+            string IdAgent = null;
+            int loadedDaysAgo = 7;
+            if(Parameters.Exists("loadedDaysAgo") && Parameters.GetInt("loadedDaysAgo") >= 0)
+            {
+                loadedDaysAgo = Parameters.GetInt("loadedDaysAgo");
+            }
+            if (Parameters.Exists("showExclusive") && Parameters.GetBool("showExclusive"))
+            {
+              
+                if (this.UserType == UserType.Agent) {
+                    IdAgent = this.IdUser;
+                    IdOffice = this.IdAccount.ToString();
+                } else {
+                    //broker or virtual
+                    IdOffice = this.IdAccount == 0 ? String.Join(",", this.Offices.Select(O => O.IdAccount).ToArray()) : this.IdAccount.ToString();
+                    IdAgent = null;
+                }
+                
+            }            
+           
+            return ListingController.GetExpiredListings(this.Website, addressDisplay, IdOffice, IdAgent, loadedDaysAgo, UsePriceLocal: Configuration.GetBool("enableLocalCurrency"));            
         }
         public List<Listing> GetPocketListings()
         {
