@@ -393,7 +393,9 @@
         DeleteLeadReferral,
         AddLeadReferralInfo,
         GetLeadReferral_Sources_Agents_Statuses_Categories,
-        AddLeadReferralSources
+        AddLeadReferralSources,
+        AddApprovalTaskEmail,
+        AddApprovalTaskPrint
     }
 
     public enum ListingFilterType

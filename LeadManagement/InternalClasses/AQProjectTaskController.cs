@@ -9,20 +9,54 @@ using System.Transactions;
 
 namespace Gabriels.CRM.LeadManagement
 {
- 
+
+   
+    public class AQTask
+    {
+
+        public int IdOrder { get; set; }
+        public string TemplateName { get; set; }
+        public int Status { get; set; }
+        public string StatusName { get; set; }
+        public int IdOffice { get; set; }
+        public string OfficeName { get; set; }
+        public string OfficeState { get; set; }
+        public string ReporterName { get; set; }
+        public string  CreatedDate  { get; set; }
+        public AQTask(DataRow Record)
+        {
+            IdOrder = (!Record.Table.Columns.Contains("IdOrder") || Record["IdOrder"] is DBNull) ? 0 : Convert.ToInt32(Record["IdOrder"]);
+            TemplateName = (!Record.Table.Columns.Contains("TemplateName") || Record["TemplateName"] is DBNull) ? "" : Convert.ToString(Record["TemplateName"]);
+            Status = (Record.Table.Columns.Contains("IdStatus")) ? Convert.ToInt32(Record["IdStatus"]) : 0;
+            StatusName = (!Record.Table.Columns.Contains("StatusName") || Record["StatusName"] is DBNull) ? "" : Convert.ToString(Record["StatusName"]);
+
+            IdOffice = (!Record.Table.Columns.Contains("IdOffice") || Record["IdOffice"] is DBNull) ? 0 : Convert.ToInt32(Record["IdOffice"]);
+            OfficeName = (!Record.Table.Columns.Contains("OfficeName") || Record["OfficeName"] is DBNull) ? "" : Convert.ToString(Record["OfficeName"]);
+            OfficeState = (!Record.Table.Columns.Contains("OfficeState") || Record["OfficeState"] is DBNull) ? "" : Convert.ToString(Record["OfficeState"]);
+            ReporterName = (!Record.Table.Columns.Contains("ReporterName") || Record["ReporterName"] is DBNull) ? "" : Convert.ToString(Record["ReporterName"]);
+
+            CreatedDate = (!Record.Table.Columns.Contains("CreatedDate") || Record["CreatedDate"] is DBNull) ? "" : String.Format("{0:MM/dd/yyyy hh:mm tt}", Convert.ToDateTime(Record["CreatedDate"]));
+            
+
+        }
+    }
     public static partial class ProjectTaskController
     {
     
         #region AQ_GetProjectTasks
-        public static List<ProjectTask> GetAQTasks(int IdAppUser, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
+        public static List<AQTask> GetAQTasks(int IdAppUser, 
+            int IdDocumentType, 
+            int? IdOffice, 
+            int? Status = null, 
+            bool? ExcludeApprovedTasks = false)
         {
-            List<ProjectTask> projectTasks = new List<ProjectTask>();
+            List<AQTask> tasks = new List<AQTask>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@IdAppUser", IdAppUser),
-                                                new SqlParameter("@IdListing", IdListing),
-                                                new SqlParameter("@Status", Status),
-                                                new SqlParameter("@ExcludeClosedTasks", ExcludeClosedTasks)
+                                                new SqlParameter("@IdDocumentType", IdDocumentType),
+                                                new SqlParameter("@IdStatus", Status),
+                                                new SqlParameter("@ExcludeApprovedTasks", ExcludeApprovedTasks)
                                             };
             try
             {
@@ -32,7 +66,7 @@ namespace Gabriels.CRM.LeadManagement
 
                 if (projects != null)
                 {
-                    projectTasks.AddRange(from DataRow record in projects.Tables[0].Rows select new ProjectTask(record));
+                    tasks.AddRange(from DataRow record in projects.Tables[0].Rows select new AQTask(record));
                 }
 
             }
@@ -44,12 +78,66 @@ namespace Gabriels.CRM.LeadManagement
                 }
 
             }
-            return projectTasks;
+            return tasks;
+        }
+        #endregion
+
+
+        #region AddApprovalTaskPrint
+        public static int AddApprovalTaskPrint(int IdAppUser, 
+                string IdListing,
+                string OrderTitle,
+                string OrderDescription,
+                string FileType,
+                int NumberOfPages,
+                string DueDate,
+                int IdDocumentTemplate,
+                int IdDocumentType,
+                string DocumentName,
+                string DocumentContent,
+                string DocumentMetaData,
+                string Address
+            )
+        {
+
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@IdListing", IdListing),
+                                                new SqlParameter("@OrderTitle", OrderTitle),
+                                                new SqlParameter("@FileType", FileType),
+                                                new SqlParameter("@NumberOfPages", NumberOfPages),
+                                                new SqlParameter("@DueDate", DueDate),
+                                                new SqlParameter("@IdDocumentTemplate", IdDocumentTemplate),
+                                                new SqlParameter("@IdDocumentType", IdDocumentType),
+                                                new SqlParameter("@DocumentName", DocumentName),
+                                                new SqlParameter("@DocumentContent", DocumentContent),
+                                                new SqlParameter("@DocumentMetaData", DocumentMetaData),
+                                                new SqlParameter("@Address", Address),
+                                            };
+            try
+            {
+                string strSqlProcedureLog = "usp_AQ_AddApprovalTask_PrintDocument " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                DataSet aqtask = DbHelperSQL.RunProcedure("usp_AQ_AddApprovalTask_PrintDocument", parameters.ToArray(), "aqprojecttask");
+                if (aqtask != null && aqtask.Tables != null && aqtask.Tables.Count > 0)
+                {
+                    return Convert.ToInt32(aqtask.Tables[0].Rows[0]["IdTask"]);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                if (ex.Message != "No Task found!") //raised by dbdev
+                {
+                    ExceptionLogger.LogException(new CRMException(String.Format("CRM User Retrieving approval queue requests for {0} Error ", IdAppUser), ex));
+                }
+
+            }
+            return -1;
         }
 
-
         #endregion
-        
 
     }
 
