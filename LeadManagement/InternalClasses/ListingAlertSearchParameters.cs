@@ -1,11 +1,12 @@
-﻿using Gabriels.CRM.LeadCore.Exceptions;
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Xml;
 using System.Runtime.Serialization;
+using Gabriels.CRM.LeadCore.Exceptions;
+
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -16,7 +17,7 @@ namespace Gabriels.CRM.LeadManagement
     [DataContract(Name = "searchParameters", Namespace = "")]
     public partial class ListingAlertSearchParameters
     {
-        
+
         private string priceMinField;
         private string priceMaxField;
         private string sizeMinField;
@@ -32,17 +33,19 @@ namespace Gabriels.CRM.LeadManagement
         private nameValueField officeField;
         private nameValueField lotacreageField;
 
-        private searchLocation[] locationsField;
-        private searchLocation[] neighborhoodsField;
-        private searchLocation[] areasField;
+        private List<location> locationsField;
+        private List<neighborhood> neighborhoodsField;
+        private List<area> areasField;
 
-        private nameIdField[] propertyTypesField;
-        private nameIdField[] lifeStylesField;
-        private nameIdField[] petPoliciesField;
-        private nameIdField[] parkingsField;
+        private List<propertyType> propertyTypesField;
+
+        private List<lifeStyle> lifeStylesField;
+        private List<petPolicy> petPoliciesField;
+        private List<parking> parkingsField;
+
 
         /// <remarks/>
-        [DataMember(Name = "keyword")]
+        [DataMember(Name = "keyword", IsRequired = false, EmitDefaultValue = false)]
         public string keyword
         {
             get
@@ -56,7 +59,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>
-        [DataMember(Name = "si")]
+        [DataMember(Name = "si", IsRequired = false, EmitDefaultValue = false)]
         public string si
         {
             get
@@ -70,7 +73,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>  
-        [DataMember(Name = "pricemin")]
+        [DataMember(Name = "pricemin", IsRequired = false, EmitDefaultValue = false)]
         public string priceMin
         {
             get
@@ -84,7 +87,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>        
-        [DataMember(Name = "pricemax")]
+        [DataMember(Name = "pricemax", IsRequired = false, EmitDefaultValue = false)]
         public string priceMax
         {
             get
@@ -97,9 +100,9 @@ namespace Gabriels.CRM.LeadManagement
             }
         }
 
-     
+
         /// <remarks/>        
-        [DataMember(Name = "sizemin")]
+        [DataMember(Name = "sizemin", IsRequired = false, EmitDefaultValue = false)]
         public string sizeMin
         {
             get
@@ -113,7 +116,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>       
-        [DataMember(Name = "sizemax")]
+        [DataMember(Name = "sizemax", IsRequired = false, EmitDefaultValue = false)]
         public string sizeMax
         {
             get
@@ -127,7 +130,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>        
-        [DataMember(Name = "channel")]
+        [DataMember(Name = "channel", IsRequired = false, EmitDefaultValue = false)]
         public nameValueField channel
         {
             get
@@ -141,7 +144,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>       
-        [DataMember(Name = "datasourcetype")]
+        [DataMember(Name = "datasourcetype", IsRequired = false, EmitDefaultValue = false)]
         public nameValueField datasourcetype
         {
             get
@@ -155,7 +158,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>        
-        [DataMember(Name = "office")]
+        [DataMember(Name = "office", IsRequired = false, EmitDefaultValue = false)]
         public nameValueField office
         {
             get
@@ -168,7 +171,7 @@ namespace Gabriels.CRM.LeadManagement
             }
         }
         /// <remarks/>       
-        [DataMember(Name = "lotacreage")]
+        [DataMember(Name = "lotacreage", IsRequired = false, EmitDefaultValue = false)]
         public nameValueField lotacreage
         {
             get
@@ -182,8 +185,8 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>
-        [DataMember(Name = "location")]
-        public searchLocation[] locations
+        [DataMember(Name = "locations", IsRequired = false, EmitDefaultValue = false)]
+        public List<location> locations
         {
             get
             {
@@ -196,8 +199,8 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>        
-        [DataMember(Name = "neighborhood")]
-        public searchLocation[] neighborhoods
+        [DataMember(Name = "neighborhoods", IsRequired = false, EmitDefaultValue = false)]
+        public List<neighborhood> neighborhoods
         {
             get
             {
@@ -209,9 +212,9 @@ namespace Gabriels.CRM.LeadManagement
             }
         }
 
-         /// <remarks/>        
-        [DataMember(Name = "areas")]
-        public searchLocation[] areas
+        /// <remarks/>        
+        [DataMember(Name = "areas", IsRequired = false, EmitDefaultValue = false)]
+        public List<area> areas
         {
             get
             {
@@ -224,7 +227,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>        
-        [DataMember(Name = "bedrooms")]
+        [DataMember(Name = "bedrooms", IsRequired = false, EmitDefaultValue = false)]
         public nameValueField bedrooms
         {
             get
@@ -238,7 +241,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>        
-        [DataMember(Name = "bathrooms")]
+        [DataMember(Name = "bathrooms", IsRequired = false, EmitDefaultValue = false)]
         public nameValueField bathrooms
         {
             get
@@ -252,8 +255,9 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>       
-        [DataMember(Name = "propertyType")]
-        public nameIdField[] propertyTypes
+
+        [DataMember(Name = "propertyTypes", IsRequired = false, EmitDefaultValue = false)]
+        public List<propertyType> propertyTypes
         {
             get
             {
@@ -266,8 +270,8 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>        
-        [DataMember(Name = "lifeStyle")]
-        public nameIdField[] lifeStyles
+        [DataMember(Name = "lifeStyles", IsRequired = false, EmitDefaultValue = false)]
+        public List<lifeStyle> lifeStyles
         {
             get
             {
@@ -280,8 +284,8 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>        
-        [DataMember(Name = "petPolicy")]
-        public nameIdField[] petPolicies
+        [DataMember(Name = "petPolicies", IsRequired = false, EmitDefaultValue = false)]
+        public List<petPolicy> petPolicies
         {
             get
             {
@@ -292,10 +296,10 @@ namespace Gabriels.CRM.LeadManagement
                 this.petPoliciesField = value;
             }
         }
-        
+
         /// <remarks/>        
-        [DataMember(Name = "parking")]
-        public nameIdField[] parkings
+        [DataMember(Name = "parkings", IsRequired = false, EmitDefaultValue = false)]
+        public List<parking> parkings
         {
             get
             {
@@ -310,17 +314,106 @@ namespace Gabriels.CRM.LeadManagement
     #endregion
 
     #region serializable types
+    /// <remarks/>
+    [Serializable]
+    [DataContract(Name = "location", Namespace = "")]
+    public class location : searchLocation { }
+
+    /// <remarks/>
+    [Serializable]
+    [DataContract(Name = "area", Namespace = "")]
+    public class area : searchLocation { }
+
+    /// <remarks/>
+    [Serializable]
+    [DataContract(Name = "neighborhood", Namespace = "")]
+    public class neighborhood : searchLocation { }
+
     /// <remarks/>   
     [Serializable]
-    public partial class nameValueField
+    [DataContract(Namespace = "")]
+    public partial class searchLocation
+    {
+        private string nameField;
+        private string idField;
+        private string regionFilterValueField;
+
+        /// <remarks/>        
+        [DataMember(Name = "name", IsRequired = false, EmitDefaultValue = false)]
+        public string name
+        {
+            get
+            {
+                return this.nameField;
+            }
+            set
+            {
+                this.nameField = value;
+            }
+        }
+
+        /// <remarks/>
+
+        [DataMember(Name = "id", IsRequired = false, EmitDefaultValue = false)]
+        public string id
+        {
+            get
+            {
+                return this.idField;
+            }
+            set
+            {
+                this.idField = value;
+            }
+        }
+        /// <remarks/>
+
+        [DataMember(Name = "regionFilterValue", IsRequired = false, EmitDefaultValue = false)]
+        public string regionFilterValue
+        {
+            get
+            {
+                return this.regionFilterValueField;
+            }
+            set
+            {
+                this.regionFilterValueField = value;
+            }
+        }
+
+    }
+
+    /// <remarks/>
+    [Serializable]
+    [DataContract(Name = "propertyType", Namespace = "")]
+    public class propertyType : nameIdField { }
+
+    /// <remarks/>
+    [Serializable]
+    [DataContract(Name = "lifeStyle", Namespace = "")]
+    public class lifeStyle : nameIdField { }
+
+    /// <remarks/>
+    [Serializable]
+    [DataContract(Name = "petPolicy", Namespace = "")]
+    public class petPolicy : nameIdField { }
+
+    /// <remarks/>
+    [Serializable]
+    [DataContract(Name = "parking", Namespace = "")]
+    public class parking : nameIdField { }
+
+    /// <remarks/>
+    [Serializable]
+    [DataContract(Namespace = "")]
+    public class nameValueField
     {
 
         private string nameField;
-
         private string valueField;
 
         /// <remarks/>
-        
+
         [DataMember(Name = "name")]
         public string name
         {
@@ -335,7 +428,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         /// <remarks/>
-        
+
         [DataMember(Name = "value")]
         public string value
         {
@@ -352,65 +445,12 @@ namespace Gabriels.CRM.LeadManagement
 
     /// <remarks/>
     [Serializable]
-    public partial class searchLocation
-    {
-
-        private string nameField;
-        private string idField;
-        private string regionFilterValueField; 
-
-        /// <remarks/>        
-        [DataMember(Name = "name")]
-        public string name
-        {
-            get
-            {
-                return this.nameField;
-            }
-            set
-            {
-                this.nameField = value;
-            }
-        }
-
-        /// <remarks/>
-       
-        [DataMember(Name = "id")]
-        public string id
-        {
-            get
-            {
-                return this.idField;
-            }
-            set
-            {
-                this.idField = value;
-            }
-        }
-        /// <remarks/>
-        
-        [DataMember(Name = "regionFilterValue")]
-        public string regionFilterValue
-        {
-            get
-            {
-                return this.regionFilterValueField;
-            }
-            set
-            {
-                this.regionFilterValueField = value;
-            }
-        }
-        
-    }
-
-    /// <remarks/>
-    [Serializable]
+    [DataContract(Namespace = "")]
     public partial class nameIdField
     {
 
         private string nameField;
-        private string idField;        
+        private string idField;
         /// <remarks/>       
         [DataMember(Name = "name")]
         public string name
@@ -442,9 +482,11 @@ namespace Gabriels.CRM.LeadManagement
     #endregion
 
 
-    public static class ListingAlertSearchParametersConverter {
+    public static class ListingAlertSearchParametersConverter
+    {
 
-        public static string ToXml(string JSONFilters) {
+        public static string ToXml(string JSONFilters)
+        {
             try
             {
                 ListingAlertSearchParameters result = new ListingAlertSearchParameters();
@@ -452,7 +494,7 @@ namespace Gabriels.CRM.LeadManagement
                 foreach (KeyValuePair<string, object> kvp in filters)
                 {
                     List<string> tempValue = new List<string>();
-                    string temp = kvp.Value as string;                    
+                    string temp = kvp.Value as string;
                     if (temp != null)
                     {
                         if (temp.Trim() == "") continue;
@@ -461,56 +503,56 @@ namespace Gabriels.CRM.LeadManagement
                     else
                     {
                         tempValue = ((Newtonsoft.Json.Linq.JArray)kvp.Value).ToObject<List<String>>();
-
+                        tempValue.RemoveAll(item => item == null);
                     }
 
                     if (tempValue != null && tempValue.Count > 0)
                     {
-                       
+
                         switch (kvp.Key)
                         {
                             case "location":
                                 {
                                     result.locations = tempValue
                                         .Where(s => s.Contains("|"))
-                                        .Select(s => new searchLocation {
-                                                        name = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[1].Trim(),
-                                                        id = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0].Trim()
-                                                    })
-                                        .ToArray();
+                                        .Select(s => new location
+                                        {
+                                            name = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[1].Trim(),
+                                            id = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0].Trim()
+                                        })
+                                        .ToList();
                                     break;
                                 }
                             case "areas":
                                 {
                                     result.areas = tempValue
                                         .Where(s => s.Contains("|"))
-                                        .Select(s => new searchLocation
+                                        .Select(s => new area
                                         {
                                             name = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[1].Trim(),
                                             id = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0].Trim()
                                         })
-                                        .ToArray();
+                                        .ToList();
                                     break;
                                 }
                             case "neighborhood":
                                 {
                                     result.neighborhoods = tempValue
                                         .Where(s => s.Contains("|"))
-                                        .Select(s => new searchLocation
+                                        .Select(s => new neighborhood
                                         {
                                             name = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[1].Trim(),
                                             id = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0].Trim()
                                         })
-                                        .ToArray();
+                                        .ToList();
                                     break;
                                 }
                             case "propertytype":
                                 {
-
                                     result.propertyTypes = tempValue
                                         .Where(s => s.Contains("|"))
-                                        .Select(s => new nameIdField { name = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[1].Trim(), id = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0].Trim() })
-                                        .ToArray();
+                                        .Select(s => new propertyType { name = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[1].Trim(), id = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0].Trim() })
+                                        .ToList();
                                     break;
                                 }
                             case "lifestyle":
@@ -518,8 +560,8 @@ namespace Gabriels.CRM.LeadManagement
 
                                     result.lifeStyles = tempValue
                                         .Where(s => s.Contains("|"))
-                                        .Select(s => new nameIdField { name = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[1].Trim(), id = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0].Trim() })
-                                        .ToArray();
+                                        .Select(s => new lifeStyle { name = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[1].Trim(), id = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0].Trim() })
+                                        .ToList();
                                     break;
                                 }
                             case "petpolicy":
@@ -527,16 +569,16 @@ namespace Gabriels.CRM.LeadManagement
 
                                     result.petPolicies = tempValue
                                         .Where(s => s.Contains("|"))
-                                        .Select(s => new nameIdField { name = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[1].Trim(), id = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0].Trim() })
-                                        .ToArray();
+                                        .Select(s => new petPolicy { name = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[1].Trim(), id = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0].Trim() })
+                                        .ToList();
                                     break;
                                 }
                             case "parking":
                                 {
                                     result.parkings = tempValue
                                         .Where(s => s.Contains("|"))
-                                        .Select(s => new nameIdField { name = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[1], id = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0] })
-                                        .ToArray();
+                                        .Select(s => new parking { name = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[1], id = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0] })
+                                        .ToList();
                                     break;
                                 }
                             case "baths":
@@ -612,7 +654,7 @@ namespace Gabriels.CRM.LeadManagement
                             case "keyword":
                                 {
                                     result.keyword = tempValue[0];
-                                      
+
                                     break;
                                 }
                             case "si":
@@ -624,7 +666,7 @@ namespace Gabriels.CRM.LeadManagement
                         }
                     }
                 }
-              
+
 
                 using (var output = new StringWriter())
                 {
@@ -632,9 +674,9 @@ namespace Gabriels.CRM.LeadManagement
                     using (var writer = new XmlTextWriter(output) { Formatting = System.Xml.Formatting.Indented })
                     {
                         List<Type> types = new List<Type> { typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) };
-                        var dataContractSerializer = new DataContractSerializer(typeof(ListingAlertSearchParameters), new List<Type> { typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) }, int.MaxValue, true, true, null);
+                        var dataContractSerializer = new DataContractSerializer(typeof(ListingAlertSearchParameters), "searchParameters", "", new List<Type> { typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) }, int.MaxValue, true, false, null);
                         dataContractSerializer.WriteObject(writer, result);
-                        return output.GetStringBuilder().ToString();
+                        return output.GetStringBuilder().ToString();                        
 
                     }
 
@@ -644,18 +686,19 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("ListingAlertSearchParameters:ToXml[{0}]", JSONFilters), ex));
                 return "";
-            } 
+                
+            }
 
         }
-        
+
         public static string ToJSON(string XMLFilters)
         {
             Dictionary<string, object> tempJson = new Dictionary<string, object>();
             try
             {
-                DataContractSerializer serializer = new DataContractSerializer(typeof(ListingAlertSearchParameters));                
+                DataContractSerializer serializer = new DataContractSerializer(typeof(ListingAlertSearchParameters));
                 using (Stream stream = new MemoryStream())
                 {
 
@@ -663,31 +706,40 @@ namespace Gabriels.CRM.LeadManagement
                     stream.Write(data, 0, data.Length);
                     stream.Position = 0;
 
-                    var dataContractSerializer = new DataContractSerializer(typeof(ListingAlertSearchParameters), new List<Type> { typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) }, int.MaxValue, true, true, null);
+                    var dataContractSerializer = new DataContractSerializer(typeof(ListingAlertSearchParameters), "searchParameters", "", new List<Type> { typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) }, int.MaxValue, true, false, null);
                     ListingAlertSearchParameters searchFilters = (ListingAlertSearchParameters)dataContractSerializer.ReadObject(stream);
 
-                    if (searchFilters.locations != null && searchFilters.locations.Length > 0)
+                    if (searchFilters.locations != null && searchFilters.locations.Count > 0)
                     {
                         tempJson.Add("location", searchFilters.locations.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
                     }
-                    if (searchFilters.areas != null && searchFilters.areas.Length > 0)
+                    if (searchFilters.areas != null && searchFilters.areas.Count > 0)
                     {
                         tempJson.Add("areas", searchFilters.areas.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
                     }
-                    if (searchFilters.neighborhoods != null && searchFilters.neighborhoods.Length > 0)
+                    if (searchFilters.neighborhoods != null && searchFilters.neighborhoods.Count > 0)
                     {
 
                         tempJson.Add("neighborhood", searchFilters.neighborhoods.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
                     }
 
-                    if (searchFilters.lifeStyles != null && searchFilters.lifeStyles.Length > 0)
+                    if (searchFilters.parkings != null && searchFilters.parkings.Count > 0)
+                    {
+                        tempJson.Add("parking", searchFilters.lifeStyles.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
+                    }
+                    if (searchFilters.lifeStyles != null && searchFilters.lifeStyles.Count > 0)
                     {
                         tempJson.Add("lifestyle", searchFilters.lifeStyles.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
                     }
 
-                    if (searchFilters.propertyTypes != null && searchFilters.propertyTypes.Length > 0)
+                    if (searchFilters.propertyTypes != null && searchFilters.propertyTypes.Count > 0)
                     {
                         tempJson.Add("propertytype", searchFilters.propertyTypes.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
+                    }
+
+                    if (searchFilters.petPolicies != null && searchFilters.propertyTypes.Count > 0)
+                    {
+                        tempJson.Add("petpolicy", searchFilters.petPolicies.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
                     }
 
                     if (searchFilters.bathrooms != null)
@@ -743,23 +795,25 @@ namespace Gabriels.CRM.LeadManagement
                     {
                         tempJson.Add("si", searchFilters.si);
                     }
-
-
                 }
-                               
-            }
-            catch(Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(ex));
+                return JsonConvert.SerializeObject(tempJson, Newtonsoft.Json.Formatting.None);
+
+
 
             }
-            return JsonConvert.SerializeObject(tempJson, Newtonsoft.Json.Formatting.None);
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("ListingAlertSearchParameters:ToXML[{0}]", XMLFilters), ex));
+                return "";
+                
+            }
+
 
 
         }
 
     }
-    
-    
+
+
 
 }
