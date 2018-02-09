@@ -279,18 +279,22 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.GetProjectStatus:
 				{
-                        List<KeyValuePair<int, string>> projectStatus = new List<KeyValuePair<int, string>>();
-                    string IdTaskType = String.IsNullOrEmpty(ActionParameters.GetString("IdTaskType")) ? null : ActionParameters.GetString("IdTaskType");
-                        if (IdTaskType != null && Convert.ToInt16(IdTaskType)==3) //pmp
-                        {
-                            projectStatus = curLoginUser.GetPMPProjectStatus();
-                        }else
-                        {
-                           projectStatus = curLoginUser.GetProjectStatus(IdTaskType);
-                        }
-                   
-					returnValue =
-						LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { projectStatus}, Status = true });
+					List<KeyValuePair<int, string>> projectStatus = new List<KeyValuePair<int, string>>();
+					string IdTaskType = String.IsNullOrEmpty(ActionParameters.GetString("IdTaskType"))
+						? null
+						: ActionParameters.GetString("IdTaskType");
+
+					if (IdTaskType != null && Convert.ToInt16(IdTaskType) == 3) //pmp
+					{
+						projectStatus = curLoginUser.GetPMPProjectStatus();
+					}
+					else
+					{
+						projectStatus = curLoginUser.GetProjectStatus(IdTaskType);
+					}
+
+					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {projectStatus}, Status = true});
+
 					break;
 				}
 
@@ -301,7 +305,7 @@ namespace LeadManagement.Includes.ajax
 				case PageAction.GetAETaskType:
 				{
 
-					List<AETaskType> aeconfig = curLoginUser.GetAETaskType();
+					List<AETaskType> aeconfig = AEProjectController.GetAETaskType();
 					var result = aeconfig.GroupBy(p => p.GroupName,
 						p => new {Key = p.Name, Value = p.IdTaskType},
 						(key, g) => new
@@ -322,8 +326,6 @@ namespace LeadManagement.Includes.ajax
 						LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {aodTaskType = aodTaskType}, Status = true});
 					break;
 				}
-                
-
 
                 #endregion
 

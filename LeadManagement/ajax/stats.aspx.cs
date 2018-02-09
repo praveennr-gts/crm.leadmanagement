@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 
@@ -84,19 +85,19 @@ namespace LeadManagement.Includes.ajax
                 #endregion
                 #region AEConfiguration
                 case PageAction.AEConfiguration:
-                    {
-                        List<AEProject> aeconfig = curLoginUser.GetAEProjectConfig();
-                        var result = aeconfig.GroupBy(p => p.GroupName,
-                                p => new { Key = p.Name, Value = p.IDAEProject },
-                                (key, g) => new {
-                                    group = key,
-                                    type = g.ToList()
-                                }
-                               );
-                        actionResult = new ProcessActionResult { Status = true, Data = new { config = result } };
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-                    }
+	            {
+		            var aeconfig = AEProjectController.GetAEProjectConfig();
+					var result = aeconfig.GroupBy(p => p.GroupName,
+                            p => new { Key = p.Name, Value = p.IdaeProject },
+                            (key, g) => new {
+                                group = key,
+                                type = g.ToList()
+                            }
+                            );
+                    actionResult = new ProcessActionResult { Status = true, Data = new { config = result } };
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
+                    break;
+                }
                 #endregion
                 #region AppendAEProjectLog
                 case PageAction.AppendAEProjectLog:
@@ -163,7 +164,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetLaunchAllStatus
                 case PageAction.GetLaunchAllStatus:
                     {
-                        List<KeyValuePair<string, int>> customerAllStatus = curLoginUser.GetCustomerAllStatus();
+                        List<KeyValuePair<string, int>> customerAllStatus = LeadController.GetCustomerAllStatus();
                         actionResult = new ProcessActionResult { Status = true, Data = new { lauchAllStatus = customerAllStatus.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         
@@ -172,9 +173,9 @@ namespace LeadManagement.Includes.ajax
                 #endregion
                 #region GetLaunchStatusById
                 case PageAction.GetLaunchStatusById:
-                    {
-                        List<GTSCustomerLaunchStatus> customerstatus =
-                        curLoginUser.GetCustomerStatusById(ActionParameters.GetInt("IdLead"));
+	            {
+		            List<GTSCustomerLaunchStatus> customerstatus =
+			            LeadController.GetCustomerStatusById(ActionParameters.GetInt("IdLead"));
                         actionResult = new ProcessActionResult { Status = true, Data = new { customerStatus = customerstatus.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;

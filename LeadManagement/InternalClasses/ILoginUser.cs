@@ -14,7 +14,6 @@ namespace Gabriels.CRM.LeadManagement
         string ProfileImageUrl { get; set; }        
         string FirstName { get; }
         string LastName { get; }
-        string DisplayTeams { get; }
         string AgentDecodeSpokenLanguages { get; }        
        
         List<FormConfig> GetFormConfigurations();
@@ -31,8 +30,6 @@ namespace Gabriels.CRM.LeadManagement
         string Phone { get; }
         string LeadRoutingEnabled { get; }
 
-        string GetPageContent(int idPage);
-
         string OfficePhone { get; }
         string PhotoUrl { get; }
         string Email { get;  }
@@ -47,14 +44,13 @@ namespace Gabriels.CRM.LeadManagement
 
         string IdNotificationPreference { get; }
 
-        
         List<PMPDesigner> PMPGetDesigners();
 		
 		int PMPGetDesignerAvailabilityStatus();
-		int PMPSetDesignerAvailabilityStatus(int IdAvailabilityStatus);
+		int PMPSetDesignerAvailabilityStatus(int idAvailabilityStatus);
 		
-		string DeleteProjectTask(int IdProjectTask);
-        bool TransitionTask(int IdTask, int IdTransition, int? IdAssistant = null);
+		string DeleteProjectTask(int idTask);
+        bool TransitionTask(int idTask, int idTransition, int? idAssistant = null);
 
 
         //List<AODAssistant> GetAvalableAssistants(string StartDate, string EndDate);
@@ -67,24 +63,22 @@ namespace Gabriels.CRM.LeadManagement
         Dictionary<string, object> GetContactContext(string idContact);
 
 
-        ProjectTask GetProjectTaskDetail(int IdTask);
-        List<ProjectSubmission> GetProjectSubmissions(int IdTask);
-        List<TaskTransition> GetTaskTransitions(int IdTask, string View ="full");
+        ProjectTask GetProjectTaskDetail(int idTask);
+        List<ProjectSubmission> GetProjectSubmissions(int idTask);
+        List<TaskTransition> GetTaskTransitions(int idTask, string view ="full");
         List<PMPService> PMPGetServices();
-        List<KeyValuePair<int, string>>GetProjectStatus(string IdTaskType = null);
+        List<KeyValuePair<int, string>>GetProjectStatus(string idTaskType = null);
         List<KeyValuePair<int, string>> GetPMPProjectStatus();
         string PropertyWebsiteURL { get; }
 
-        bool Exists();
+        bool Exists { get; }
         Configuration Configuration { get; }
         bool GoogleSyncEnabled { get; set; }
 
-        bool PushLeadSMSMessage(int IdLead, string Body, string ToPhoneNumber);
-        List<AgentInfo> GetTeamAgentsByTeamId(int IdTeam);
+        bool PushLeadSMSMessage(int idLead, string body, string toPhoneNumber);
+        List<AgentInfo> GetTeamAgentsByTeamId(int idTeam);
         QueueDripEmailPending GetQueueDripEmailPending(int id);
-        MarketingRequest GetListingMarketingRequest(string IdListing);
         Dictionary<string, object> RenderContext { get; }
-        List<SmsTemplate> GetSmsTemplates();
         List<OfficeInfo> Offices { get; }
         //we can return BrokerOffices for Agent login - 
 
@@ -92,147 +86,123 @@ namespace Gabriels.CRM.LeadManagement
         List<AgentInfo> BrokerAgents { get; }
         List<ListingAgent> GetContactListingAgentInfo(string ListingIdAgents, int IdAccountListing=0);
         List<ListingAgent> GetContactListingAgentInfo(string[] ListingsIdAgents);
-        KeyValuePair<string, string> PunchoutToPortalAndGetRedirectUrl(string useragent, string artworkUrl, string returnUrl, string idDocument, string supplierPartID, string byerSessionId);
+        KeyValuePair<string, string> PunchoutToPortalAndGetRedirectUrl(string userAgent, string artworkUrl, string returnUrl, string idDocument, string supplierPartId, string byerSessionId);
         List<AgentInfo> GetRegisteredAgents();
-        List<FloorDuty> GetFloorDutySchedule(string StartDate = null, string EndDate = null);
+        List<FloorDuty> GetFloorDutySchedule(string startDate = null, string endDate = null);
         List<MyPortfolioUser> GetPortfolioUsers();
 
-        List<Lead> GetLeads(int Mode = 1, string IdLeads = null, string IdAgent = null);
-		FilteredTableSearchResult GetContacts(string IdContacts = null, string IdAgent = null, int? IdContactGroup = null, string Tag = null, int RecordsFrom = 0, int? RecordsTo = null, string SearchTerm = null, string OrderBy = "name", bool OrderAscending = true);
+        List<Lead> GetLeads(int mode = 1, string idLeads = null, string idAgent = null);
+		FilteredTableSearchResult GetContacts(string idContacts = null, string idAgent = null, int? idContactGroup = null, string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name", bool orderAscending = true);
 
-        List<ServiceProvider> GetServiceProviders(int? IdServiceProviderCategory = null);
+        List<ServiceProvider> GetServiceProviders(int? idServiceProviderCategory = null);
 
-        List<ServiceProviderReview> GetServiceProviderReviews(int IdServiceProvider);
         List<EventTemplateAssociation> GetEventTemplateAssociations();
-        Contact GetContact(int IdContact);
+        Contact GetContact(int idContact);
 
-        ServiceProvider GetServiceProvider(int IdServiceProvider);
+        ServiceProvider GetServiceProvider(int idServiceProvider);
         List<string> GetPredefinedTagValues();
         List<ContactGroup> GetContactGroups();
         List<KeyValuePair<int, string>> GetServiceProviderCategories();
-        List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdCampaignType = 50);
+        List<DripMarketingWorkflow> GetDripMarketingWorkflows(int idCampaignType = 50);
 
         
-        List<WorkflowTask> GetDripMarketingWorkflowTasks(int IdDripMarketingWorkflow);
-
         List<ListingSearchCampaign> GetListingSearches();
         //Campaign GetCampaign(int ID);
-        ListingSearchCampaign GetListingSearch(int ID);
+        ListingSearchCampaign GetListingSearch(int id);
 
-        List<Template> GetTemplates(int Type = (int)EmailTemplateType.Customized);
+        List<Template> GetTemplates(int type = (int)EmailTemplateType.Customized);
 
         List<KeyValuePair<string, int>> GetEmailTemplateGroups();
-        Template GetTemplate(int ID);
-        KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams Parameters, 
+        Template GetTemplate(int id);
+        KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams parameters, 
            ListingFilterType filterType = ListingFilterType.All, 
-            Pipeline Pipeline = Pipeline.ActiveListings);
+            Pipeline pipeline = Pipeline.ActiveListings);
         List<Listing> GetPocketListings();
         KeyValuePair<Int64, List<Listing>> GetOfflineListings();
-        bool TagContacts(string contacts, string tag);
+        bool TagContacts(string idContacts, string tag);
         bool RemoveContactsTag(string tag);
-        List<Listing> GetExpiredListings(ActionParams Parameters);
+        KeyValuePair<Int64, List<Listing>> GetExpiredListings(ActionParams parameters);
         
         Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters();
-        Lead GetLead(int IdLead);
+        Lead GetLead(int idLead);
 
-        Listing GetListing(string IdListing);
-        Listing GetExpiredListing(string IdListing);
-        Listing GetOfflineListing(string IdListing);
-        Listing GetListingByIdMLS(string IdMls, Pipeline PipelineInfo = Pipeline.ActiveListings);
-        Listing GetPocketListing(int IdListing);
+        Listing GetListing(string idListing);
+        Listing GetExpiredListing(string idListing);
+        Listing GetOfflineListing(string idListing);
+        Listing GetListingByIdMLS(string idMls, Pipeline pipelineInfo = Pipeline.ActiveListings);
+        Listing GetPocketListing(int idListing);
         List<Deal> GetDeals();
-        Deal GetDeal(int IdDeal);
+        Deal GetDeal(int idDeal);
 
 
-        ProcessActionResult GetLatestLeadMessage(int RecordCount);
-        List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode, string IdAgent = null);
-        List<KeyValuePair<string, int>> GetLatestActivityCount(int Mode, int IdActivityType, string IdAgent = null);
-        List<ActivitySummary> GetAgentActivitySummary(int TimeUnit, string IdTeam, int IdLeadStatus = 0);
-        List<KeyValuePair<string, int>> GetLeadStatusCount(string IdAgent = null);
+        ProcessActionResult GetLatestLeadMessage(int recordCount);
+        List<KeyValuePair<string, int>> GetLatestLeadCount(int mode, string idAgent = null);
+        List<KeyValuePair<string, int>> GetLatestActivityCount(int mode, int idActivityType, string idAgent = null);
+        List<ActivitySummary> GetAgentActivitySummary(int timeUnit, string idTeam, int idLeadStatus = 0);
+        List<KeyValuePair<string, int>> GetLeadStatusCount(string idAgent = null);
         List<KeyValuePair<string, int>> GetTagCount();
         List<KeyValuePair<string, int>> GetLeadStatus();
         List<KeyValuePair<string, int>> GetLeadType();
         List<KeyValuePair<string, int>> GetActivityType();
-        List<ActivityType> GetAllActivityType(int? IdTeam = null);
-        List<KeyValuePair<string, int>> GetCustomerAllStatus();
-        List<GTSCustomerLaunchStatus> GetCustomerStatusById(int IdLead);
-        List<Listing> GetListingsByIds(string Ids);
+        List<ActivityType> GetAllActivityType(int? idTeam = null);
+        List<Listing> GetListingsByIds(string ids);
 
-        //TODO: AE_Project_Notes ..REMOVE IT 
-        List<AEProject> GetAEProjectConfig();
-
-        List<AETaskType> GetAETaskType();
-
-        List<CalendarEvent> GetCalendarEvents(string IdListing = null);
+        List<CalendarEvent> GetCalendarEvents(string idListing = null);
         List<RecurringEvent> GetRecurringEvents();
-        RecurringEvent GetRecurringEventById(int Id);
+        RecurringEvent GetRecurringEventById(int idRecurringEvent);
         List<FollowUpLead> GetFollowUpLeads();
 
-        ProcessActionResult ProcessAction(PageAction Action, ActionParams Parameters);
+        ProcessActionResult ProcessAction(PageAction action, ActionParams actionParameters);
 
         List<Team> GetAgentTeams();
         LeadRouting GetLeadRouting();
 
         List<KeyValuePair<int, string>> GetLeadRoutingType();
         Notification GetLeadRoutingList();
-        Instructions GetInstructions(string IdListing);
-        List<Showing> GetShowings(string IdListing);
-        List<UploadedProtectedFile> GetProtectedFiles(string IdSource, int IdFileType);
-        List<UploadedFile> GetFiles(int IdFileType, string Tag = null);
-        List<String> GetFileTag(int IdFileType);
+        List<UploadedProtectedFile> GetProtectedFiles(string idSource, int idFileType);
+        List<UploadedFile> GetFiles(int idFileType, string tag = null);
+        List<String> GetFileTag(int idFileType);
         List<ReportConfig> GetReports();
         
         List<MassEmailCampaign> GetMassEmails();
         List<DripMarketingCampaign> GetDripMarketingCampaigns();
-        List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign);
+        List<CampaignStats> GetMassEmailUserStatusDetail(int idCampaign);
         KeyValuePair<Int64, List<Listing>> GetOpenHouseListings();
         List<Contact> GetShowingAgents();
-        CustomerInfo GetCustomerInfo(int IdLead);
-
-        LeadReferralInfo GetLeadReferralInfo(int IdReferral);
-        bool DeleteLeadReferral(int IdReferral);
-        FilteredTableSearchResult GetLeadReferrals(int ReferralType, 
+        LeadReferralInfo GetLeadReferralInfo(int idReferall);
+        bool DeleteLeadReferral(int idReferall);
+        FilteredTableSearchResult GetLeadReferrals(int referralType, 
             DateTime? start = null,
             DateTime? end = null,
             string service = null,
-            int RecordsFrom = 0,
-            int? RecordsTo = null,
-            string SearchTerm = null,
-            string OrderBy = "Date",
-            bool OrderAscending = true);
+            int recordsFrom = 0,
+            int? recordsTo = null,
+            string searchTerm = null,
+            string orderBy = "Date",
+            bool orderAscending = true);
 
-        ReportConfig GetReportConfigById(int IdReport);
-        int ConvertPortfolioUserToLead(int IdUser);
-        int AddMassEmailCampaign(string Name, int IdEmailTemplate, string PreviewEmailHTML = null, string PreviewEmailSubject = null );
+        int ConvertPortfolioUserToLead(int idUser);
+        int AddMassEmailCampaign(string campaignName, int idEmailTemplate, string previewEmailHtml = null, string previewEmailSubject = null );
 
-        List<WidgetConfig> GetWidgetsConfigurations(string Type=null);
-        List<KeyValuePair<string, int>> GetWidgetData(ActionParams Parameters);
+        List<WidgetConfig> GetWidgetsConfigurations(string type=null);
+        List<KeyValuePair<string, int>> GetWidgetData(ActionParams parameters);
         List<KeyValuePair<string, int>> GetCustomerDocumentTypes();
 
-        PropertyWebsite GetPropertyWebsite(string IdListing);
-        int CreatePropertyWebsite(string IdListing, int? IdTemplate);
-
-        bool UpdatePropertyWebsite(int IdPropertyWebsite, int ProcessStatus, string ResponseLog = null,
-                                   string WebsiteUrl = null, string DomainName = null, string Username = null, string Password = null);
-
         List<KeyValuePair<string, int>> GetDealStatus();
-        List<KeyValuePair<string, string>> GetLeadFlag();
 
-
-        ListingImpressionsReportData GetListingImpressions(string IdListing, int Mode);
+        ListingImpressionsReportData GetListingImpressions(string idListing, int mode);
 
 
         List<KeyValuePair<string, int>> GetContactTags();
 
         List<CustomWidgetConfig> GetCustomWidgets();
 
-        CustomWidgetConfig GetCustomWidgetByIdWidgetTemplate(int IdCustomWidgetTemplate);
-        CampaignReciepientGroups GetMassEmailReciepientGroups(int GetInt);
-
-        SsoCredentials GetSSOLoginCredentials(SSOProvider SsoProvider);
+        CustomWidgetConfig GetCustomWidgetByIdWidgetTemplate(int idCustomWidget);
+        
+        SsoCredentials GetSSOLoginCredentials(SSOProvider ssoProvider);
         string GetAgentCMSWebsiteUrl();
 
-        List<RecommendedListing> GetRecommendedListings(string RecommendedLeadToken);
+        List<RecommendedListing> GetRecommendedListings(string recommendedLeadToken);
 
         List<AppUserInfo> GetAppUsers();
 
@@ -244,57 +214,49 @@ namespace Gabriels.CRM.LeadManagement
 
        List< KeyValuePair<int, string>> GetPermissionGroupsLookup();
 
-        string GetTempAuthenticationToken(int IdAppUser);
+        string GetTempAuthenticationToken(int id);
 
         List<Showing> GetAllShowings();
 
         List<Dictionary<string, object>> GetDBAgentsAllFields();
 
-        bool PushMessage(string IdAgents, string Body, int MessageVia);
+        bool PushMessage(string idAgents, string body, int messageVia);
 
-        List<MessageQueueItem> GetAllMessageQueueItem(int FilterMonthLimit = 2);
+        List<MessageQueueItem> GetAllMessageQueueItem(int filterMonthLimit = 2);
 
-        bool EnhanceListing(string IdListing, string IpAddress, ActionParams Parameters);
-
-        List<TypeMultimedia> GetListingMultimedia(string IdListing);
-
-        List<KeyValuePair<string, string>> GetReferralAgents();
-
-        List<ListingDocument> GetListingDocuments(string Idlisting);
+        bool EnhanceListing(string idListing, string ipAddress, ActionParams parameters);
 
         List<PrintOrder> GetPrintOrders();
 
         List<KeyValuePair<int, string>> GetPropertyWebsiteThemes();
 
-        DripMarketingWorkflow GetDripMarketingWorkflowById(int IDDripMarketingWorkflow);
+        DripMarketingWorkflow GetDripMarketingWorkflowById(int idDripMarketingWorkflow);
 
-        AgentBlog GetAgentBlog(int IdAppUser);
+        AgentBlog GetAgentBlog(int id);
 
-        bool AppendAgentBlogLog(string IdAgent, string WebsiteUrl, string Username, string Password);
+        bool AppendAgentBlogLog(string idAgent, string websiteUrl, string username, string password);
 
-        bool ForwardLead(int IdLead, string Email);
+        bool ForwardLead(int idLead, string email);
        
         List<RsvpEvent> GetRsvpEvents();
-        bool DeleteRsvpEvent(int IdRsvpEvent);
-
-        bool AcknowledgeRsvpEvent(int IdRsvpEvent);
-        RsvpEvent GetRsvpEventById(int IdRsvpEvent);
-        LogMPSEmail GetMPSEmailById(int IdEmail);
+        bool AcknowledgeRsvpEvent(int idRsvpEvent);
+        RsvpEvent GetRsvpEventById(int idRsvpEvent);
         List<QuickSearchResult> GetQuickSearchResult(string term);
-        bool DeleteListingNote(int IdNote);
-        List<Theme> GetThemes(string Section);
+        bool DeleteListingNote(int idNote);
+        List<Theme> GetThemes(string section);
 
-        List<ProjectTask> GetProjectTasks(int? IdTaskTypeGroup, string IdTaskType, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false);
+        List<ProjectTask> GetProjectTasks(int? idTaskTypeGroup, string idTaskType, string idListing = null, int? status = null, bool? excludeClosedTasks = false);
 
-        int AddPMPRequestTask(int PackageId, int Assignee, string IdListing, string Address, string Notes, string ExtraOptions, string selectedImages, string customUrl, int ColistingAgent, int BrochurePrice);
-        int CreateALaCarteRequest(string IdListing, string Address, int Assignee, string Services);
+        List<ProjectTask> GetPMPTasks(string idListing = null, int? status = null, bool? excludeClosedTasks = false);
+        int AddPMPRequestTask(int packageId, int assignee, string idListing, string address, string notes, string extraOptions, string selectedImages, string customUrl, int colistingAgent, int brochurePrice);
+        int CreateALaCarteRequest(string idListing, string address, int assignee, string services);
         List<int> AddProjectTasks(List<ProjectTask> Tasks);
         List<KeyValuePair<int, string>> GetAllAssistants();
         List<PMPExtraOption> GetPackageExtraOptions();
         List<PMPackage> GetPMPackages();
-        bool DeleteLeadRecordAssociation(int IdLead);
-        bool GetListingHasPackageRequest(string IdListing);
-        string GetTaskPropertyWebsiteDomain(int IdTask);
+        bool DeleteLeadRecordAssociation(int idLead);
+        bool GetListingHasPackageRequest(string idListing);
+        string GetTaskPropertyWebsiteDomain(int idTask);
 
     }
 

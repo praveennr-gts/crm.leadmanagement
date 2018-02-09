@@ -81,7 +81,8 @@ namespace Gabriels.CRM.LeadManagement
                             string IdAgentList,
                             double? CommissionBuy,
                             double? CommissionList,
-                            int? IdDealType
+                            int? IdDealType,
+                            string PaidDate
                             )
         {
 
@@ -120,10 +121,14 @@ namespace Gabriels.CRM.LeadManagement
                                                new SqlParameter("@IdAgentBuy ", IdAgentBuy),
                                                new SqlParameter("@IdAgentList", IdAgentList),
                                                new SqlParameter("@CommissionBuy", CommissionBuy),
-                                               new SqlParameter("@CommissionList ", CommissionList)
+                                               new SqlParameter("@CommissionList", CommissionList),
+                                               new SqlParameter("@PaidDate", String.IsNullOrEmpty(PaidDate)? null : PaidDate)
                                            };
             try
             {
+                string strSqlProcedureLog = "usp_CRM_UpdateDeal" + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+
                 int rowsAffected = 0;
                 DbHelperSQL.RunProcedure("usp_CRM_UpdateDeal", parameters, out rowsAffected);
                 return (rowsAffected > 0);

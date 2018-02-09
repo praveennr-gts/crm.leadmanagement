@@ -71,7 +71,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 case PageAction.DeleteRsvpEvent:
-                    bool stat = curLoginUser.DeleteRsvpEvent(ActionParameters.GetInt("IdRsvpEvent"));
+					var stat = CalendarController.DeleteRsvpEvent(ActionParameters.GetInt("IdRsvpEvent"));
                     returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = stat});
                     break;
                 case PageAction.ViewAllEvents:
