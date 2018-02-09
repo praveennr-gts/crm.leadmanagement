@@ -1,109 +1,108 @@
 ﻿using System;
 using System.IO.Compression;
 using System.Net;
-using System.Web;
 using Gabriels.CRM.LeadCore.Exceptions;
-
+using LeadManagement.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
     public class BasePage : System.Web.UI.Page
     {
-        protected PageAction Action { get; set; }
-        protected ActionParams ActionParameters { get; set; }
+        protected PageAction Action { get; private set; }
+        protected ActionParams ActionParameters { get; private set; }
        
 
         protected ILoginUser curLoginUser
         {
             get
             {
-                string token = Request["token"];
-                return (!String.IsNullOrEmpty(token)) ?
-                    AuthenticationManager.GetLoginUser(token)
-                    : ((Session["CRM_LoginUser"] != null) ? (ILoginUser)(Session["CRM_LoginUser"]) : null);
-            }
-            set
-            {
-                Session["CRM_LoginUser"] = value;
-            }
+				/*
+				 * Discontinue using token parameter for page requests
+	            string token = Request["token"];
 
+				// override token
+	            if (!string.IsNullOrEmpty(token))
+		            return AuthenticationManager.GetLoginUser(token);
+				*/
+
+	            return ApplicationUser.Current;
+            }
         }
+
         protected override void OnInit(EventArgs e)
         {
             base.OnInit(e);
 
-            Action = PageAction.Undefined;
-            try
-            {
-                if (Request["action"] != null)
-                {
-                    Action = (PageAction)Enum.Parse(typeof(PageAction), Request["action"], true);
-                }
-                else
-                {
-                    Action = PageAction.ViewAll;
-                }
-            }
-            catch (Exception ex)
-            {
-                //ExceptionLogger.LogException(new CRMException("Invalid Action agentleads", ex));
-            }
+			// get page action
+		    PageAction action;
+	        if (!Enum.TryParse(Request["action"], true, out action))
+	        {
+				HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action");
+		        return;
+	        }
+		    Action = action;
 
-            if (Action == PageAction.Undefined)
-            {
-                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action");
-            }
-            //Parse the json parameters for defined action
+            // parse the JSON parameters for defined action
             ActionParameters = new ActionParams();
             try
             {
                 ActionParameters.Deserialize(Request["params"]);
-                //ActionParameters = (ActionParams)
-                //LeadManagementHelper.Deserialize(Convert.ToString(Request["params"]), typeof (ActionParams));
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException("Casting ActionParams", ex));
             }
-            //editable will not give much flexibility to control the ajax parameters
-            //linq to add the rest of the parameters excluding params 
-                if (Request["pk"] != null)
-                    ActionParameters.Add("pk", Request["pk"]);
-                if (Request["value"] != null)
-                    ActionParameters.Add("value", Request["value"]);
-                if (Request["campaigntype"] != null)
-                    ActionParameters.Add("campaigntype", Request["campaigntype"]);
-                if(Request["mode"] != null) //used in toCSV on leads and customers
-                    ActionParameters.Add("mode", Request["mode"]);
-                if (Request["verificationcode"] != null) //used to acknoledge lead
-                    ActionParameters.Add("verificationcode", Request["verificationcode"]);
-                if (Request["agentfilter"] != null) //used to acknoledge lead
-                    ActionParameters.Add("agentfilter", Request["agentfilter"]);
-
-                if (Action!= PageAction.Undefined && Action != PageAction.ToCSV)
-                {
-                    Response.Filter = new GZipStream(Response.Filter, CompressionMode.Compress);
-                    Response.AddHeader("Content-Encoding", "gzip");
-                }
 
 
+            // editable will not give much flexibility to control the AJAX parameters
+            // LINQ to add the rest of the parameters excluding params
 
+            if (Request["pk"] != null)
+                ActionParameters.Add("pk", Request["pk"]);
+
+            if (Request["value"] != null)
+                ActionParameters.Add("value", Request["value"]);
+
+            if (Request["campaigntype"] != null)
+                ActionParameters.Add("campaigntype", Request["campaigntype"]);
+			
+			// used in toCSV on leads and customers
+			if (Request["mode"] != null) 
+                ActionParameters.Add("mode", Request["mode"]);
+
+			// used to acknowledge lead
+			if (Request["verificationcode"] != null)
+                ActionParameters.Add("verificationcode", Request["verificationcode"]);
+
+			// used to acknowledge lead
+			if (Request["agentfilter"] != null)
+                ActionParameters.Add("agentfilter", Request["agentfilter"]);
+
+			// GZip all except CSV download
+            if (Action != PageAction.ToCSV)
+            {
+                Response.Filter = new GZipStream(Response.Filter, CompressionMode.Compress);
+                Response.AddHeader("Content-Encoding", "gzip");
+            }
         }
 
-        protected void HandleError(int StatusCode, string Message)
+        protected void HandleError(int statusCode, string message)
         {
-            Response.ContentType = "application/json";
             Response.Clear();
             Response.ClearContent();
             Response.ClearHeaders();
            
-            Response.StatusCode = StatusCode;
+            Response.StatusCode = statusCode;
 
-            //Context.Response.Write(Convert.ToString(String.Format("Error{0}:{1}", StatusCode,  Message)));
-            ProcessActionResult actionResult = new ProcessActionResult(){Status = false, Message = Message};
-            Response.Write(LeadManagementHelper.Serialize(actionResult));
+            var actionResult = new ProcessActionResult
+            {
+	            Status = false, 
+				Message = message
+            };
+
+			Response.ContentType = "application/json";
+			Response.Write(LeadManagementHelper.Serialize(actionResult));
             Response.End();
         }
-
     }
 }

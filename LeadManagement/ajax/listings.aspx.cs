@@ -81,7 +81,7 @@ namespace LeadManagement.Includes.ajax
                         }
                         else if(type==4)
                         {
-                            KeyValuePair<Int64, List<Listing>> offlinelistingsResult = curLoginUser.GetFilteredListings(ActionParameters, Pipeline:Pipeline.OfflineListings);
+                            KeyValuePair<Int64, List<Listing>> offlinelistingsResult = curLoginUser.GetFilteredListings(ActionParameters, pipeline:Pipeline.OfflineListings);
                             totalListingCount = offlinelistingsResult.Key;
                             mylistings = offlinelistingsResult.Value;
                         }
@@ -446,7 +446,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetInstructions
                 case PageAction.GetInstructions:
                     {
-                        Instructions instruct = curLoginUser.GetInstructions(ActionParameters.GetString("idlisting"));
+                        Instructions instruct = ListingController.GetInstructions(ActionParameters.GetString("idlisting"));
                         result = new ProcessActionResult {Status = true, Data = new {instructions = instruct}};
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
@@ -455,7 +455,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetShowings
                 case PageAction.GetShowings:
                     {
-                        List<Showing> listingShowings = curLoginUser.GetShowings(ActionParameters.GetString("idlisting"));
+                        List<Showing> listingShowings = ListingController.GetShowings(ActionParameters.GetString("idlisting"));
                         result = new ProcessActionResult {Status = true, Data = new {showings = listingShowings}};
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
@@ -491,7 +491,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("IdListing")))
                         {
-                            MarketingRequest marketingrequest = curLoginUser.GetListingMarketingRequest(ActionParameters.GetString("IdListing"));
+							MarketingRequest marketingrequest = ListingController.GetListingMarketingRequest(ActionParameters.GetString("IdListing"));
                             result = new ProcessActionResult { Status = (marketingrequest != null), Data = new { marketingRequest = marketingrequest } };
                             returnValue = LeadManagementHelper.Serialize(result);
                         }
@@ -522,7 +522,7 @@ namespace LeadManagement.Includes.ajax
                         if (!String.IsNullOrEmpty(idListing))
                         {
                             //idListing = idListing.Replace("-offline", "").Replace("-expired", "");
-                            PropertyWebsite propertWebsite = curLoginUser.GetPropertyWebsite(idListing);
+                            PropertyWebsite propertWebsite = ListingController.GetPropertyWebsite(idListing);
                             List<KeyValuePair<int, string>> themes = curLoginUser.GetPropertyWebsiteThemes();
                                 returnValue =
                             LeadManagementHelper.Serialize(new ProcessActionResult { Data = new {themes=themes.ToArray(),  propertyWebsite = propertWebsite }, Message = "", Status = (propertWebsite.ProcessStatus != -1) });
