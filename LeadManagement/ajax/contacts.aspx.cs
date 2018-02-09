@@ -18,14 +18,14 @@ namespace LeadManagement.Includes.ajax{
                 case PageAction.ViewAll:
 	            {
 		            var contactsResult = curLoginUser.GetContacts(
-											  IdAgent: ActionParameters.GetString("agentId")
-											, IdContactGroup: ActionParameters.GetIntOrNull("contactGroupId")
-											, Tag: ActionParameters.GetString("tag")
-											, RecordsFrom: ActionParameters.GetInt("from")
-											, RecordsTo: ActionParameters.GetIntOrNull("to")
-											, OrderBy: ActionParameters.GetString("orderBy")
-											, OrderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
-											, SearchTerm: ActionParameters.GetString("searchTerm")
+											  idAgent: ActionParameters.GetString("agentId")
+											, idContactGroup: ActionParameters.GetIntOrNull("contactGroupId")
+											, tag: ActionParameters.GetString("tag")
+											, recordsFrom: ActionParameters.GetInt("from")
+											, recordsTo: ActionParameters.GetIntOrNull("to")
+											, orderBy: ActionParameters.GetString("orderBy")
+											, orderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
+											, searchTerm: ActionParameters.GetString("searchTerm")
 										);
 
 		            // remove extra info from results page

@@ -292,7 +292,7 @@ namespace LeadManagement.Includes.ajax
                         {
                             int idPropertyWebsite = ActionParameters.GetInt("IdPropertyWebsite") > 0 ?
                                 ActionParameters.GetInt("IdPropertyWebsite") :
-                                curLoginUser.CreatePropertyWebsite(idListing, null);
+								ListingController.CreatePropertyWebsite(idListing, null);
 
                             if (idPropertyWebsite > 0)
                             {
@@ -308,17 +308,16 @@ namespace LeadManagement.Includes.ajax
 
                                     ProcessActionResult result = GetUtilityActionResult(url, postData);
 
-                                    bool status = curLoginUser.UpdatePropertyWebsite(idPropertyWebsite, result.Status ? 1 : -1, "", result.Status? websiteUrl:"", null, "", "");
+									bool status = ListingController.UpdatePropertyWebsite(idPropertyWebsite, result.Status ? 1 : -1, "", result.Status? websiteUrl:"", null, "", "");
 
                                     string messageCreateDomain = "";
                                     if (result.Status)
                                     {
-                                        curLoginUser.UpdatePropertyWebsite(idPropertyWebsite, 1,
-                                                                            DomainName: domainName);
+										ListingController.UpdatePropertyWebsite(idPropertyWebsite, 1, DomainName: domainName);
                                             
                                         messageCreateDomain = "CreateDedicatedDomainSuccess";
                                         returnValue =
-                                            LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = curLoginUser.GetPropertyWebsite(idListing), Message = messageCreateDomain, Status = true } });
+                                            LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = ListingController.GetPropertyWebsite(idListing), Message = messageCreateDomain, Status = true } });
                                     }
                                     else
                                     {
@@ -396,14 +395,14 @@ namespace LeadManagement.Includes.ajax
                             break;
                         }
 
-                        PropertyWebsite siteData = curLoginUser.GetPropertyWebsite(idListing);
+                        PropertyWebsite siteData = ListingController.GetPropertyWebsite(idListing);
                         int idTemplate = ActionParameters.Exists("IdTemplate")
                                            ? ActionParameters.GetInt("IdTemplate")
                                            : -1;
 
                         int idPropertyWebsite = siteData.IdPropertyWebsite > 0 ?
                             siteData.IdPropertyWebsite :
-                            curLoginUser.CreatePropertyWebsite(idListing, idTemplate);
+							ListingController.CreatePropertyWebsite(idListing, idTemplate);
 
                         if (idPropertyWebsite <= 0)
                         {
@@ -446,7 +445,7 @@ namespace LeadManagement.Includes.ajax
                                 GenerateWebsiteStatusResponse obj = (GenerateWebsiteStatusResponse)LeadManagementHelper.Deserialize(responseString, typeof(GenerateWebsiteStatusResponse));
                                 if (!obj.Equals(default(GenerateWebsiteStatusResponse)))
                                 {
-                                    bool status = curLoginUser.UpdatePropertyWebsite(idPropertyWebsite, obj.Status ? 1 : -1, responseString, obj.WebsiteUrl, null, obj.Username, obj.Password);
+                                    bool status = ListingController.UpdatePropertyWebsite(idPropertyWebsite, obj.Status ? 1 : -1, responseString, obj.WebsiteUrl, null, obj.Username, obj.Password);
                                     bool createPropertyWebsiteStatus = status && obj.Status;
                                     string messageCreateDomain = "";
 
@@ -477,7 +476,7 @@ namespace LeadManagement.Includes.ajax
                                         ProcessActionResult result = GetUtilityActionResult(url, postData);
                                         if (result.Status)
                                         {
-                                            curLoginUser.UpdatePropertyWebsite(idPropertyWebsite, 1, DomainName: domainName);
+											ListingController.UpdatePropertyWebsite(idPropertyWebsite, 1, DomainName: domainName);
                                             messageCreateDomain = "CreateDedicatedDomainSuccess";
                                         }
                                         else
@@ -487,7 +486,7 @@ namespace LeadManagement.Includes.ajax
 
                                     }
                                     returnValue = LeadManagementHelper.Serialize(createPropertyWebsiteStatus ?
-                                        new ProcessActionResult { Data = new { propertyWebsite = curLoginUser.GetPropertyWebsite(idListing) }, Message = messageCreateDomain, Status = true } :
+                                        new ProcessActionResult { Data = new { propertyWebsite = ListingController.GetPropertyWebsite(idListing) }, Message = messageCreateDomain, Status = true } :
                                         new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = obj.Message + "[" + obj.TimeStamp + "]", Status = false });
                                 }
                             }
