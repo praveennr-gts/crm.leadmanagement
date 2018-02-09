@@ -107,7 +107,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetWorkflowTasks:
                     {
                         int idDripMarketingWorkflow = ActionParameters.GetInt("id");
-                        List<WorkflowTask> workflowTasks = curLoginUser.GetDripMarketingWorkflowTasks(idDripMarketingWorkflow);
+                        List<WorkflowTask> workflowTasks = CampaignController.GetDripMarketingWorkflowTasks(idDripMarketingWorkflow);
                         actionResult = new ProcessActionResult { Status = true, Data = new { workflowTasks = workflowTasks } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -132,13 +132,13 @@ namespace LeadManagement.Includes.ajax
                 #region GetMassEmailReciepientGroups
                 case PageAction.GetMassEmailReciepientGroups:
                     {
-                        CampaignReciepientGroups campaign = curLoginUser.GetMassEmailReciepientGroups(ActionParameters.GetInt("idcampaign"));
+                        CampaignReciepientGroups campaign = CampaignController.GetMassEmailReciepientGroups(ActionParameters.GetInt("idcampaign"));
                         List<KeyValuePair<int, string>> contactsInfo = new List<KeyValuePair<int, string>>();
                         if (campaign != null){
                             
                             if(!String.IsNullOrEmpty(campaign.IdContacts) )
                             {
-                                var contactsResult = curLoginUser.GetContacts(IdContacts:campaign.IdContacts);
+                                var contactsResult = curLoginUser.GetContacts(idContacts:campaign.IdContacts);
                                 List<BaseContact> contacts = (List<BaseContact>)contactsResult.Data;
                                 contactsInfo = contacts.Where(
                                     A => campaign.IdContacts.Split(',').Contains(Convert.ToString(A.IdContact))).Select(

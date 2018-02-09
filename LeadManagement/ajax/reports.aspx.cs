@@ -35,7 +35,7 @@ namespace LeadManagement.Includes.ajax
                 #region Detail
                 case PageAction.Detail:
                     {
-                        ReportConfig reportData = curLoginUser.GetReportConfigById(ActionParameters.GetInt("IdReport"));
+                        ReportConfig reportData = ReportController.GetReportConfigById(ActionParameters.GetInt("IdReport"));
                         result = new ProcessActionResult { Status = true, Data = new { report = reportData } };
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;

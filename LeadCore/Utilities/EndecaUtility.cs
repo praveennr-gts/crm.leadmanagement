@@ -610,42 +610,57 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="Term"></param>
         /// <param name="RecordAttributes"></param>
         /// <returns></returns>
-        public static List<Dictionary<string, string>> GetExpiredListingsBySearchTerm(int IdWebsite, string SearchId, string Term, List<string> RecordAttributes = null)
+        public static List<Dictionary<string, string>> GetExpiredListingsBySearchTerm(
+            int IdWebsite, 
+            string SearchId, 
+            string Term, 
+            string IdOffice,            
+            string IdAgent,
+            out Int64 TotalRecords,
+            int loadedDaysAgo, 
+            List<string> RecordAttributes = null)
         {
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
             IdWebsite = OverrideIdWebsite(IdWebsite);
+            string eqlMatchSelectedIdAccounts = String.IsNullOrEmpty(IdOffice) ? "" : String.Format(" and ({0})", String.Join(" or ", IdOffice.Split(',').Select(S => String.Format("IdAccount={0}", S)).ToList()));
+
+            TotalRecords = 0;
             ENEQuery eneQuery = new ENEQuery
             {
+                NavRecordStructureExpr = "",
                 NavDescriptors = new DimValIdList(),
                 NavRangeFilters = new RangeFilterList(),
                 NavNumERecs = 500
+
             };
             //that will create a navigation query?
             eneQuery.NavDescriptors.AddDimValueId(0);
-            ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch("IdWebsite", IdWebsite.ToString()) } };;
-           
+            ERecSortKeyList sort = new ERecSortKeyList();
+            sort.Add(0, new ERecSortKey("DateLastLoaded", false));
+            eneQuery.SetNavActiveSortKeys(sort);
+
+            ERecSearchList erecSearchList = new ERecSearchList ();
+            int i = 0;
+            if (!String.IsNullOrEmpty(IdAgent))
+            {
+                erecSearchList.Add(i, new ERecSearch("IdAgent", IdAgent));
+                i++;
+            }
+
             if (!String.IsNullOrEmpty(SearchId))
             {
-                erecSearchList.Add(1, new ERecSearch(Term, SearchId ));
-
+                erecSearchList.Add(i, new ERecSearch(Term, SearchId ));
             }
-            
-            if(IdWebsite == 530)
+
+            if (loadedDaysAgo > 0 )
             {
-                DateTime date1 = DateTime.Now.AddDays(-3);
-                DateTime date2 = DateTime.Now.AddDays(-8);
-                double date1Loaded = date1.ToUniversalTime().Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
-                double date2Loaded = date2.ToUniversalTime().Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
-                string filter = String.Format("DateLastLoaded|BTWN {0} {1}", Math.Round(date2Loaded).ToString(), Math.Round(date1Loaded).ToString());
-                eneQuery.NavRangeFilters.Add(0, new RangeFilter(filter));
-               
-            }else
-            {
-                DateTime sevenDaysAgo = DateTime.Now.AddDays(-7);
-                double sevenDaysAgoLoaded = sevenDaysAgo.ToUniversalTime().Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+                DateTime DaysAgo = DateTime.Now.AddDays(loadedDaysAgo * -1);
+                double sevenDaysAgoLoaded = DaysAgo.ToUniversalTime().Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
                 eneQuery.NavRangeFilters.Add(0, new RangeFilter(String.Format("DateLastLoaded|LTEQ {0}", Math.Round(sevenDaysAgoLoaded).ToString())));
             }
-             
+                
+            
+            eneQuery.NavRecordStructureExpr = String.Format("collection()/record[IdWebsite={0} {1}]", IdWebsite.ToString(), eqlMatchSelectedIdAccounts);
             eneQuery.NavERecSearches = erecSearchList;
             try
             {
@@ -665,6 +680,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 }
                 if (eneQueryResults.Navigation.ERecs == null) { return recList; }
                 ERecList records = eneQueryResults.Navigation.ERecs;
+                TotalRecords = eneQueryResults.Navigation.TotalNumERecs;
                 recList.AddRange(from ERec rec in records
                                  select
                                      rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString()));

@@ -1,27 +1,36 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.IdentityModel.Services;
+using System.IdentityModel.Tokens;
 using System.Linq;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using System.Web;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement.Utilities;
+using Microsoft.AspNet.SignalR;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace Gabriels.CRM.LeadManagement
 {
-   
     public static class AuthenticationManager
-    {   
-        private static readonly List<ILoginUser> LoginUsers = new List<ILoginUser>();
+    {
+		public const string DefaultLoginPage = "/Home";
+		public const string DefaultLandingPage = "/Dashboard";
 
-        public static ILoginUser GetLoginUser(string token)
-        {       
-            return LoginUsers.FirstOrDefault(user => user.Token == token);                 
-        }
+		private static readonly ConcurrentDictionary<string, ILoginUser> AuthenticatedUsers = new ConcurrentDictionary<string, ILoginUser>();
+
+		public static ILoginUser GetLoginUser(string token)
+		{
+			return AuthenticatedUsers.ContainsKey(token) ? AuthenticatedUsers[token] : null;
+		}
 
         public static ILoginUser SetLoginUser(ActionParams actionParameters, string authenticationToken = null )
         {
@@ -45,82 +54,105 @@ namespace Gabriels.CRM.LeadManagement
             
             try
             {
+				// call the SP to authenticate user
                 var appUser = DbHelperSQL.RunProcedure("usp_CRM_GetAppUser", parameters, "appuser");
-                if (appUser != null && appUser.Tables[0] != null)
+				// if a user was found
+                if (appUser != null && appUser.Tables[0] != null && appUser.Tables[0].Rows.Count > 0)
                 {
-                    foreach(DataRow record in appUser.Tables[0].Rows)
-                    {
-                        var idAppUser = Convert.ToInt32(record["IdAppUser"]); 
-                        var idAccountGroup = Convert.ToInt32(record["idAccountGroup"]);                        
-                        var idAccount = Convert.ToInt32(record["IdAccount"]);
-                        var idRecord = Convert.ToString(record["idRecord"]);
-                        var facebookUrl = Convert.ToString(record["FacebookUrl"]);
-                        var twitterUrl = Convert.ToString(record["TwitterUrl"]);
-                        var linkedInUrl = Convert.ToString(record["LinkedInUrl"]);
-                        var realtorProfileUrl = Convert.ToString(record["RealtorProfileUrl"]);
+					// get the user record
+	                var record = appUser.Tables[0].Rows[0];
+
+                    var idAppUser = Convert.ToInt32(record["IdAppUser"]); 
+                    var idAccountGroup = Convert.ToInt32(record["idAccountGroup"]);                        
+                    var idAccount = Convert.ToInt32(record["IdAccount"]);
+                    var idRecord = Convert.ToString(record["idRecord"]);
+                    var facebookUrl = Convert.ToString(record["FacebookUrl"]);
+                    var twitterUrl = Convert.ToString(record["TwitterUrl"]);
+                    var linkedInUrl = Convert.ToString(record["LinkedInUrl"]);
+                    var realtorProfileUrl = Convert.ToString(record["RealtorProfileUrl"]);
                                                 
-                        var contactEmail = Convert.ToString(record["ContactEmail"]);
-                        var contactMobile = Convert.ToString(record["ContactMobile"]);
-                        var contactWebsite = Convert.ToString(record["ContactWebsite"]);
-                        var instagramUrl = Convert.ToString(record["InstagramUrl"]);
+                    var contactEmail = Convert.ToString(record["ContactEmail"]);
+                    var contactMobile = Convert.ToString(record["ContactMobile"]);
+                    var contactWebsite = Convert.ToString(record["ContactWebsite"]);
+                    var instagramUrl = Convert.ToString(record["InstagramUrl"]);
 
-                        var accountFeatureConfigurationJson = Convert.ToString(record["FeatureConfiguration"]);
-						var userFeatureConfigurationJson = Convert.ToString(record["UserFeatures"]);
-	                    var featureConfiguration = GetUserFeatureConfiguration(idAppUser, accountFeatureConfigurationJson, userFeatureConfigurationJson);
+                    var accountFeatureConfigurationJson = Convert.ToString(record["FeatureConfiguration"]);
+					var userFeatureConfigurationJson = Convert.ToString(record["UserFeatures"]);
+	                var featureConfiguration = GetUserFeatureConfiguration(idAppUser, accountFeatureConfigurationJson, userFeatureConfigurationJson);
 
-						var token = Convert.ToString(record["AuthenticationToken"]);
-                        var email = Convert.ToString(record["Email"]);
-                        var leadRoutingEnabled = Convert.ToString(record["LeadRoutingEnabled"]);
-                        var templateHeaderLogo = Convert.ToString(record["TemplateHeaderLogo"]);
-                        var googleSyncEnabled = Convert.ToString(record["GoogleSyncEnabled"]) == "Y";
-                        var idPermissionGroup = Convert.ToInt32(record["IdPermissionGroup"]);
-                        var restrictedViews = Convert.ToString(record["RestrictedViews"]);
-                        var idNotificationPreference = Convert.ToString(record["IdNotificationPreference"]);
+					var token = Convert.ToString(record["AuthenticationToken"]);
+                    var email = Convert.ToString(record["Email"]);
+                    var templateHeaderLogo = Convert.ToString(record["TemplateHeaderLogo"]);
+                    var googleSyncEnabled = Convert.ToString(record["GoogleSyncEnabled"]) == "Y";
+                    var idPermissionGroup = Convert.ToInt32(record["IdPermissionGroup"]);
+                    var restrictedViews = Convert.ToString(record["RestrictedViews"]);
+                    var idNotificationPreference = Convert.ToString(record["IdNotificationPreference"]);
 
-                        var website = LeadManagementHelper.GetAccountWebsite(idAccountGroup, idAccount);
-                        var appUserName = Convert.ToString(record["FirstName"]) + " " + Convert.ToString(record["LastName"]);
-                        var appUserFirstName = Convert.ToString(record["FirstName"]);
-                        var appUserLastName = Convert.ToString(record["LastName"]);
+                    var website = LeadManagementHelper.GetAccountWebsite(idAccountGroup, idAccount);
+                    var appUserName = Convert.ToString(record["FirstName"]) + " " + Convert.ToString(record["LastName"]);
+                    var appUserFirstName = Convert.ToString(record["FirstName"]);
+                    var appUserLastName = Convert.ToString(record["LastName"]);
 
-	                    if (website != null)
-	                    {
-		                    var recordType = (RecordType) (Convert.ToInt32(record["RecordType"]));
+	                if (website == null)
+		                return null;
 
-		                    switch (recordType)
-		                    {
-			                    case RecordType.Broker:
-			                    case RecordType.Virtual:
-				                    user = new Broker(idAppUser, appUserName, appUserFirstName, appUserLastName, idAccountGroup,
-					                    idAccount, email, token, idPermissionGroup, restrictedViews, facebookUrl, twitterUrl,
-					                    linkedInUrl, realtorProfileUrl, leadRoutingEnabled, website, recordType, featureConfiguration,
-					                    googleSyncEnabled, templateHeaderLogo,
-					                    idNotificationPreference, contactEmail, contactMobile, contactWebsite, instagramUrl);
-				                    break;
+		            var recordType = (RecordType) Convert.ToInt32(record["RecordType"]);
 
-			                    case RecordType.Agent:
-				                    user = new Agent(idAppUser, appUserName, appUserFirstName, appUserLastName, idAccountGroup,
-					                    idRecord, idAccount, token, idPermissionGroup, restrictedViews, email,
-					                    facebookUrl, twitterUrl, linkedInUrl, realtorProfileUrl,
-					                    leadRoutingEnabled, website, featureConfiguration, googleSyncEnabled, templateHeaderLogo,
-					                    idNotificationPreference,
-					                    contactEmail, contactMobile, contactWebsite, instagramUrl);
-				                    break;
-		                    }
+		            switch (recordType)
+		            {
+			            case RecordType.Broker:
+			            case RecordType.Virtual:
+				            user = new Broker(idAppUser, appUserName, appUserFirstName, appUserLastName, idAccountGroup,
+								idAccount, email, token, idPermissionGroup, restrictedViews, facebookUrl, twitterUrl,
+								linkedInUrl, realtorProfileUrl, website, recordType, featureConfiguration, googleSyncEnabled,
+								templateHeaderLogo, idNotificationPreference,
+								contactEmail, contactMobile, contactWebsite, instagramUrl);
+				            break;
 
-		                    if (user != null && user.Exists())
-		                    {
-			                    LoginUsers.Add(user);
-		                    }
-	                    }
-                    }
-                }
-            }
+			            case RecordType.Agent:
+				            user = new Agent(idAppUser, appUserName, appUserFirstName, appUserLastName, idAccountGroup,
+								idRecord, idAccount, token, idPermissionGroup, restrictedViews, email,
+								facebookUrl, twitterUrl, linkedInUrl, realtorProfileUrl,
+								website, featureConfiguration, googleSyncEnabled, templateHeaderLogo, idNotificationPreference,
+								contactEmail,
+								contactMobile, contactWebsite, instagramUrl);
+				            break;
+
+			            default:
+				            return null;
+		            }
+
+					// add user to the login users collection
+					AuthenticatedUsers.AddOrUpdate(user.Token, user, (userToken, oldLoginUserValue) => user);
+
+					// create claims
+					var claims = new[]
+					{
+						new Claim(ClaimTypes.Name, user.AppUserName),
+						new Claim(ClaimTypes.NameIdentifier, user.Name),
+						new Claim(ClaimTypes.Hash, user.IdAppUser.ToString()),
+						new Claim(ClaimTypes.Sid, user.Token),
+						new Claim(ClaimTypes.UserData, string.Format("IdAccountGroup:{0}", user.IdAccountGroup)),
+						new Claim(ClaimTypes.UserData, string.Format("IdAccount:{0}", user.IdAccount))
+					};
+
+					// generate identity
+					var identity = new ClaimsIdentity(claims, "Forms");
+					var principal = new ClaimsPrincipal(identity);
+
+					// write cookie
+					var ticket = new SessionSecurityToken(principal);
+					FederatedAuthentication.SessionAuthenticationModule.WriteSessionTokenToCookie(ticket);
+
+					GlobalHost.ConnectionManager.GetHubContext<NotificationsHub>().Clients.All.Notify("new user login: " + user.AppUserName);
+				}
+			}
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException("DB Get AppUser ", ex));
             }
-            
-            return user;
+
+			return user;
         }
 
 	    private static string GetUserFeatureConfiguration(int idAppUser, string accountFeatureConfigurationJson, string userFeatureConfigurationJson)
@@ -167,15 +199,25 @@ namespace Gabriels.CRM.LeadManagement
 			return JsonConvert.SerializeObject(accountFeatureConfiguration);
 	    }
 
-		public static void Remove(string token)
-        {
-            LoginUsers.RemoveAll(user => user.Token == token);
-        }
+	    public static void SignOutCurrentUser()
+	    {
+		    var currentUser = ApplicationUser.Current;
+		    if (currentUser != null)
+		    {
+				AuthenticatedUsers.TryRemove(currentUser.Token, out currentUser);
+		    }
 
-        
-        public static KeyValuePair< bool, string> ResetPasswordByEmail(ActionParams actionParameters)
+		    if (HttpContext.Current.Session != null)
+				HttpContext.Current.Session.Clear();
+
+			FederatedAuthentication.SessionAuthenticationModule.SignOut();
+		}
+
+
+		public static KeyValuePair< bool, string> ResetPasswordByEmail(ActionParams actionParameters)
         {
             var email = actionParameters.GetString("email").Trim().ToLower();
+
             //try to find user - reset his password to a new one and email the same password to user
             //IF WE CANNOT FIND USER - error
             if (!GetUserCountByEmail(email))
@@ -229,7 +271,7 @@ namespace Gabriels.CRM.LeadManagement
             return null;
         }
 
-        //returns the success and the reason (if sign up fails)
+        // returns the success and the reason (if sign up fails)
         public static KeyValuePair<int, string> CreateAppUser(ActionParams actionParameters)
         {
             var username = string.Format("{0} {1}", actionParameters.GetString("firstname").Trim(), actionParameters.GetString("lastname").Trim());
@@ -251,7 +293,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("DB Get Website by Website URL {0}", websiteurl), ex));
+                ExceptionLogger.LogException(new CRMException(string.Format("DB Get Website by Website URL {0}", websiteurl), ex));
             }
 
             if (GetUserCountByEmail(email))
@@ -429,7 +471,6 @@ namespace Gabriels.CRM.LeadManagement
 
             return result;
         }
-       
         
         internal static void SendUserConfirmationEmail(int idAppUser , string username, string userEmail, string userPassword, bool isSignUp = true, string templateHeaderLogo = "", string hostName = "")
         {

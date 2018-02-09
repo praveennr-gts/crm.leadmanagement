@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Linq;
+using System.Data.SqlClient;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
@@ -10,7 +10,7 @@ using LeadManagement.InternalClasses;
 
 namespace Gabriels.CRM.LeadManagement
 {
-    public class Broker : LoginUserBase, ILoginUser
+    public class Broker : LoginUserBase
     {
         #region Fields and Properties
         public override UserType UserType
@@ -22,75 +22,96 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Constructor
-        public Broker(int IdAppUser, string AppUserName,  string AppUserFirstName, string AppUserLastName, int IdAccountGroup, 
-            int IdAccount, 
-            string UserEmail, 
-            string Token, 
-            int IdPermissionGroup, 
-            string RestrictedViews, 
-            string UserFacebookUrl, 
-            string UserTwitterUrl, 
-            string UserLinkedInUrl,
-            string UserRealtorProfileUrl,
-            string UserLeadRoutingEnabled, 
-            Website Website, 
-            RecordType RecordType, 
-            string FeatureConfiguration, 
-            bool GoogleSyncEnabled, 
-            string TemplateHeaderLogo, 
-            string IdNotificationPreference,
-            string ContactEmail,string ContactMobile, string ContactWebsite, string InstagramUrl)
-            : base(IdAppUser, AppUserName,  AppUserFirstName, AppUserLastName,IdAccountGroup, 
-            IdAccount.ToString(), 
-            IdAccount, 
-            UserEmail, 
-            Token, 
-            IdPermissionGroup, 
-            RestrictedViews, 
-            UserFacebookUrl, 
-            UserTwitterUrl,
-            UserRealtorProfileUrl,
-            UserLinkedInUrl, 
-            UserLeadRoutingEnabled, 
-            Website, 
-            RecordType, 
-            FeatureConfiguration, 
-            GoogleSyncEnabled, 
-            TemplateHeaderLogo, 
-            IdNotificationPreference,ContactEmail, ContactMobile, ContactWebsite, InstagramUrl)
-        {
-        }
-        #endregion
+        public Broker(int IdAppUser, string AppUserName, string AppUserFirstName, string AppUserLastName, int IdAccountGroup,
+			int IdAccount,
+			string UserEmail,
+			string Token,
+			int IdPermissionGroup,
+			string RestrictedViews,
+			string UserFacebookUrl,
+			string UserTwitterUrl,
+			string UserLinkedInUrl,
+			string UserRealtorProfileUrl,
+			Website Website,
+			RecordType RecordType,
+			string FeatureConfiguration,
+			bool GoogleSyncEnabled,
+			string TemplateHeaderLogo,
+			string IdNotificationPreference,
+			string ContactEmail,
+			string ContactMobile, string ContactWebsite, string InstagramUrl)
+			: base(IdAppUser, AppUserName, AppUserFirstName, AppUserLastName, IdAccountGroup,
+				IdAccount.ToString(),
+				IdAccount,
+				UserEmail,
+				Token,
+				IdPermissionGroup,
+				RestrictedViews,
+				UserFacebookUrl,
+				UserTwitterUrl,
+				UserRealtorProfileUrl,
+				UserLinkedInUrl,
+				Website,
+				RecordType,
+				FeatureConfiguration,
+				GoogleSyncEnabled,
+				TemplateHeaderLogo,
+				IdNotificationPreference,
+				ContactEmail, ContactMobile, ContactWebsite, InstagramUrl)
+		{
+			IdUser = RecordType == RecordType.Broker ? string.Format("{0}-{1}", IdUser, "admin") : IdUser;
 
-        #region Overrides
-        public override QueueDripEmailPending GetQueueDripEmailPending(int Id)
+			var ds = DbHelperSQL.RunProcedure("usp_Utility_GetAgentByAuthenticationToken", new IDataParameter[] { new SqlParameter("@AuthenticationToken", Token) }, "record");
+
+			if (ds.Tables[0].Rows.Count > 0)
+			{
+				var row = ds.Tables[0].Rows[0];
+
+				Name = row["AgentName"].ToString();
+				Phone = row["AgentPhonePrimary"].ToString();
+				OfficePhone = row["AgentPhoneOffice"].ToString();
+				PhotoUrl = string.IsNullOrEmpty(row["AgentPhoto"].ToString()) ? "http://npgimages.gabriels.net/CRM/emails/profile.png" : row["AgentPhoto"].ToString();
+				AgentDecodeSpokenLanguages = row.Table.Columns.Contains("AgentDecodeSpokenLanguages") ? row["AgentDecodeSpokenLanguages"].ToString() : "";
+				ProfileImageUrl = row["ProfileImageUrl"].ToString();
+
+				Exists = true;
+			}
+			else
+			{
+				ExceptionLogger.LogException(new CRMException(string.Format("Broker initialization: no record returned for WebsiteId [{0}], CRM UserId [{1}], Token [{2}] ", Website.IdWebsite, IdUser, Token)));
+			}
+		}
+		#endregion
+
+		#region Overrides
+		public override QueueDripEmailPending GetQueueDripEmailPending(int Id)
         {
             return GetQueueDripEmail(Id);
         }
-        public override AgentBlog GetAgentBlog(int Id)
+        public override AgentBlog GetAgentBlog(int idRecurringEvent)
         {
             //should we check if id is under the broker account?
 
-            return GetAgentBlogById(Id);
+            return GetAgentBlogById(idRecurringEvent);
         }
-        public override List<Lead> GetLeads(int Mode, string IdLeads, string IdAgent)
+        public override List<Lead> GetLeads(int mode, string idLeads, string idAgent)
         {
-            if(string.IsNullOrEmpty(IdAgent))
+            if(string.IsNullOrEmpty(idAgent))
             {
                 //getting all broker leads
-                return LeadController.GetLeads(null, this.IdAccount, this.IdAccountGroup, Mode, IdLeads);
+                return LeadController.GetLeads(null, this.IdAccount, this.IdAccountGroup, mode, idLeads);
             }
             else
             {
                 //returning selected agent's leads
-                return LeadController.GetLeads(IdAgent, this.IdAccount, this.IdAccountGroup, Mode, IdLeads);
+                return LeadController.GetLeads(idAgent, this.IdAccount, this.IdAccountGroup, mode, idLeads);
             }
             
         }
 
-        public override FilteredTableSearchResult GetContacts(string IdContacts = null, string IdAgent = null, int? IdContactGroup = null, string Tag = null, int RecordsFrom = 0, int? RecordsTo = null, string SearchTerm = null, string OrderBy = "name", bool OrderAscending = true)
+        public override FilteredTableSearchResult GetContacts(string idContacts = null, string idAgent = null, int? idContactGroup = null, string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name", bool orderAscending = true)
         {
-            return ContactController.GetContacts(Configuration.GetBool("enableAgentContactGroup"), IdAgent, IdAccount, IdAccountGroup, IdContacts, IdContactGroup, Tag, RecordsFrom, RecordsTo, SearchTerm, OrderBy, OrderAscending);
+            return ContactController.GetContacts(Configuration.GetBool("enableAgentContactGroup"), idAgent, IdAccount, IdAccountGroup, idContacts, idContactGroup, tag, recordsFrom, recordsTo, searchTerm, orderBy, orderAscending);
         }
 
         public override List<MyPortfolioUser> GetPortfolioUsers()
@@ -100,10 +121,10 @@ namespace Gabriels.CRM.LeadManagement
 
       
         
-        public override Lead GetLead(int IdLead)
+        public override Lead GetLead(int idLead)
         {
             bool createSickOfficeEnvironment = Configuration.GetBool("allowAgentAccessBrokerContacts");
-            Lead lead = LeadController.GetLead(IdLead, this.Token, createSickOfficeEnvironment ? "Y":"N") ;
+            Lead lead = LeadController.GetLead(idLead, this.Token, createSickOfficeEnvironment ? "Y":"N") ;
             if(lead!=null)
             {
                 AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(this.Agents, lead.IdAgent);
@@ -118,19 +139,16 @@ namespace Gabriels.CRM.LeadManagement
         }
         protected override List<AgentInfo> GetAgents()
         {
-            return GetDBAgents();
-            //return GetAgentsByBrokerEndecaId(this.LoginUserEndecaId);
+            return GetDbAgents();
         }
 
         protected override List<AgentInfo> GetBrokerAgents()
         {
-            return GetDBAgents();
-            //return GetAgentsByBrokerEndecaId(this.LoginUserEndecaId);
+            return GetDbAgents();
         }
         public override List<AgentInfo> GetRegisteredAgents()
         {
-            return GetDBAgents(null, true);
-            //return GetAgentsByBrokerEndecaId(this.LoginUserEndecaId);
+            return GetDbAgents(null, true);
         }
         
         public override string GetAgentCMSWebsiteUrl()
