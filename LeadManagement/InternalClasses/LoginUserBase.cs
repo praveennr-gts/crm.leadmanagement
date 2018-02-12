@@ -92,7 +92,7 @@ namespace Gabriels.CRM.LeadManagement
 			RenderContext = GetRenderContext();
 			Teams = GetAgentTeams();
 			PropertyWebsiteURL = GetPropertyWebsiteUrl();
-
+            IdUser = idUser;
 			switch (recordType)
 			{
 				case RecordType.Virtual:
@@ -3866,13 +3866,48 @@ namespace Gabriels.CRM.LeadManagement
 						};
 					}
 
-					#endregion
+                    #endregion
 
-					#region Add Listing Document
+                    #region AddApprovalTaskPrint
 
-					case PageAction.AddListingDocument:
+                    case PageAction.AddApprovalTaskPrint:
+                        {
+
+                            int idTask = ProjectTaskController.AddApprovalTaskPrint(
+                                IdAppUser,
+                                actionParameters.GetString("IdListing"),
+                                actionParameters.GetString("OrderTitle"),
+                                actionParameters.GetString("OrderDescription"),
+                                actionParameters.GetString("FileType"),
+                                actionParameters.GetInt("NumberOfPages"),
+                                actionParameters.GetString("DueDate"),
+                                actionParameters.GetInt("IdDocumentTemplate"),
+                                actionParameters.GetInt("IdDocumentType"),
+                                actionParameters.GetString("DocumentName"),
+                                actionParameters.GetString("DocumentContent"),
+                                actionParameters.GetString("DocumentMetaData"),
+                                actionParameters.GetString("Address"));
+
+                            if (idTask > 0)
+                            {
+                                status = true;
+                            }
+
+                            return new ProcessActionResult
+                            {
+                                Status = status,
+                                Message = status ? "New approval request is added in approval queue" : "Error adding new approval request",
+                                Data = new { idTask }
+                            };
+                        }
+
+                    #endregion
+                    #region Add Listing Document
+
+                    case PageAction.AddListingDocument:
 					{
-						var idlistingdocument = ListingDocumentController.AddListingDocument(
+                        
+                        var idlistingdocument = ListingDocumentController.AddListingDocument(
 							actionParameters.GetString("IdListing"),
 							IdAppUser,
 							actionParameters.GetString("IdDocumentTemplate"),

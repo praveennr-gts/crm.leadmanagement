@@ -66,7 +66,10 @@ namespace LeadManagement.Includes.ajax
                 #endregion
                 #region Email
                 case PageAction.Email:
+                case PageAction.AddApprovalTaskEmail:
                     {
+                        bool sendForApproval = (curLoginUser.UserType == UserType.Agent && curLoginUser.Configuration.GetBool("enableApprovalQueue")) || Action == PageAction.AddApprovalTaskEmail;
+
                         if ((String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
                                String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
                                String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
@@ -139,20 +142,22 @@ namespace LeadManagement.Includes.ajax
 
                        
 
-                        if (
-                            //String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&    //-->passing selected agent as a creator of the drip for individual contacts as well 
-                            !String.IsNullOrEmpty(ActionParameters.GetString("idagent")) &&
-                            curLoginUser.UserType == UserType.Broker)
-                             {
-                                AgentInfo agentSelected =
-                                    curLoginUser.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == ActionParameters.GetString("idagent"));
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idagent")) && curLoginUser.UserType == UserType.Broker)
+                        {
+                            AgentInfo agentSelected =
+                                curLoginUser.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == ActionParameters.GetString("idagent"));
                             
                             if (agentSelected != null)
                             {
                                 auth_token = agentSelected.Token;
                             }
                         }
-                        PushDripCampaignQueue(curLoginUser.IdAppUser,
+
+                        ProcessActionResult result = new ProcessActionResult(){ Status = false };
+                        //or should I as if ActionType is case PageAction.AddApprovalTaskEmail? 
+                        if (sendForApproval)
+                        {
+                            int idTask = ProjectTaskController.AddApprovalTaskEmail(curLoginUser.IdAppUser,
                                    ActionParameters.GetString("idcontacts", ""),
                                    idtemplate,
                                     ActionParameters.GetString("idstatusgroups", ""),
@@ -171,7 +176,41 @@ namespace LeadManagement.Includes.ajax
                                     scheduledDateTime,
                                     numberofrecipients,
                                     childContactsOnly);
-                        ProcessActionResult result = new ProcessActionResult() { Status = true };
+
+                            if(idTask > 0)
+                            {
+                                result.Status = true;
+                                result.Data = new { idTask };
+
+                            }
+
+                        }else
+                        {
+                            PushDripCampaignQueue(curLoginUser.IdAppUser,
+                                   ActionParameters.GetString("idcontacts", ""),
+                                   idtemplate,
+                                    ActionParameters.GetString("idstatusgroups", ""),
+                                    ActionParameters.GetString("idgroups", ""),
+                                    ActionParameters.GetString("idtaggroups", ""),
+                                    ActionParameters.GetString("idleadtypegroups", ""),
+                                    auth_token,
+                                    campaignId,
+                                    activityComments,
+                                    bodyNoContactRender,
+                                    subject,
+                                    from,
+                                    cc,
+                                    bcc,
+                                    idRecords,
+                                    scheduledDateTime,
+                                    numberofrecipients,
+                                    childContactsOnly);
+
+                            result.Status = true;
+                           
+                        }
+                        
+                        
                         Response.Write(LeadManagementHelper.Serialize(result));
 
                         break;

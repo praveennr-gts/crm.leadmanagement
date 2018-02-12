@@ -65,7 +65,7 @@ namespace Gabriels.CRM.LeadManagement
                     var idAppUser = Convert.ToInt32(record["IdAppUser"]); 
                     var idAccountGroup = Convert.ToInt32(record["idAccountGroup"]);                        
                     var idAccount = Convert.ToInt32(record["IdAccount"]);
-                    var idRecord = Convert.ToString(record["idRecord"]);
+                    var idRecord = Convert.ToString(record["IdRecord"]);
                     var facebookUrl = Convert.ToString(record["FacebookUrl"]);
                     var twitterUrl = Convert.ToString(record["TwitterUrl"]);
                     var linkedInUrl = Convert.ToString(record["LinkedInUrl"]);

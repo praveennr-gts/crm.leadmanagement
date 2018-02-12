@@ -28,13 +28,23 @@ namespace LeadManagement.Includes.ajax
                 #endregion
 
                 #region Delete, Add, Update
-
-                case PageAction.AddListingDocument:
-                case PageAction.UpdateListingDocument:
-                case PageAction.DeleteListingDocument:
-                {
-
-                    actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                
+               case PageAction.AddListingDocument:
+               case PageAction.UpdateListingDocument:
+               case PageAction.DeleteListingDocument:
+               case PageAction.AddApprovalTaskPrint:
+               {
+                    if((Action == PageAction.AddListingDocument && 
+                            curLoginUser.UserType == UserType.Agent && 
+                            curLoginUser.Configuration.GetBool("enableApprovalQueue")) || Action == PageAction.AddApprovalTaskPrint)
+                    {
+                            actionResult = curLoginUser.ProcessAction(PageAction.AddApprovalTaskPrint, ActionParameters);
+                    }
+                    else
+                    {
+                            actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                    }
+                    
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 }

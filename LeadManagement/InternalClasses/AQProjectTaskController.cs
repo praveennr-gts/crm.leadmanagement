@@ -105,6 +105,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdAppUser", IdAppUser),
                                                 new SqlParameter("@IdListing", IdListing),
                                                 new SqlParameter("@OrderTitle", OrderTitle),
+                                                new SqlParameter("@OrderDescription", OrderDescription),
                                                 new SqlParameter("@FileType", FileType),
                                                 new SqlParameter("@NumberOfPages", NumberOfPages),
                                                 new SqlParameter("@DueDate", DueDate),
@@ -137,6 +138,83 @@ namespace Gabriels.CRM.LeadManagement
             return -1;
         }
 
+        #endregion
+
+        #region AddApprovalTaskEmail
+        public static int AddApprovalTaskEmail(int IdAppUser,
+                                          string IdContacts,
+                                          int IdEmailTemplate,
+                                          string IdStatusGroups,
+                                          string IdContactGroups,
+                                          string IdTagGroups,
+                                          string IdLeadTypeGroups,
+                                          string AuthenticationToken,
+                                          int IdCampaign,
+                                          string ActivityComments,
+                                          string Body,
+                                          string Subject,
+                                          string From,
+                                          string CC,
+                                          string BCC,
+                                          string IdRecords,
+                                          string ScheduledDateTime,
+                                          int NumberOfReciepients,
+                                          bool IncludeChildrenContactsOnly = false)
+        {
+            if (!String.IsNullOrEmpty(ScheduledDateTime))
+            {
+                try
+                {
+                    DateTime scheduled = Convert.ToDateTime(ScheduledDateTime);
+                }
+                catch (Exception ex)
+                {
+                    ScheduledDateTime = null;
+                }
+            }
+
+
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@IdContacts", IdContacts),
+                                                new SqlParameter("@IdStatusGroups", IdStatusGroups),
+                                                new SqlParameter("@IdContactGroups", IdContactGroups),
+                                                new SqlParameter("@IdTagGroups", IdTagGroups),
+                                                new SqlParameter("@IdLeadTypeGroups", IdLeadTypeGroups),
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                                new SqlParameter("@IdCampaign", Convert.ToInt32(IdCampaign)),
+                                                new SqlParameter("@ActivityComments", ActivityComments),
+                                                new SqlParameter("@Body", Body),
+                                                new SqlParameter("@BCCAddress", BCC),
+                                                new SqlParameter("@Subject", Subject),
+                                                new SqlParameter("@FromAddress", From),
+                                                new SqlParameter("@CCAddress", CC ),
+                                                new SqlParameter("@IdRecords", IdRecords),
+                                                new SqlParameter("@IncludeChildrenContactsOnly", IncludeChildrenContactsOnly? "Y":"N")
+                                            };
+            //parameters.Add(new SqlParameter("@ProcessStatus", 100)); - what processstatus should we pass?
+            if (IdEmailTemplate > 0)
+            {
+                parameters.Add(new SqlParameter("@IdEmailTemplate", IdEmailTemplate));
+            }
+            string parametersValues = "usp_AQ_AddApprovalTask_Email " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            try
+            {
+                
+                ExceptionLogger.LogException(new CRMException(parametersValues));
+                DataSet aqtask = DbHelperSQL.RunProcedure("usp_AQ_AddApprovalTask_Email", parameters.ToArray(), "aqprojecttask");
+                if (aqtask != null && aqtask.Tables != null && aqtask.Tables.Count > 0)
+                {
+                    return Convert.ToInt32(aqtask.Tables[0].Rows[0]["IdTask"]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("QueueDripCampaignQueue [{0}] ", parametersValues), ex));
+            }
+            return -1;
+        }
         #endregion
 
     }
