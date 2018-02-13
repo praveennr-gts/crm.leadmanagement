@@ -398,7 +398,8 @@
         AddApprovalTaskPrint,
         AssignAQTaskForReview,
         CancelAQTask,
-        ApproveAQTask
+        ApproveAQTask,
+        GetListingDocumentTypes
     }
 
     public enum ListingFilterType

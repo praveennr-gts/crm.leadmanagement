@@ -4339,7 +4339,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     case PageAction.ApproveAQTask:
                         {
-                            status = ProjectTaskController.ApproveAQTask(IdAppUser, actionParameters.GetInt("IdTask"));
+                            status = ProjectTaskController.ApproveAQTask(IdAppUser, actionParameters.GetInt("IdTask"), actionParameters.GetInt("IdTransition"));
                             message = !status ? "Approve AQ Task Error" : "";
 
                             return new ProcessActionResult
@@ -4374,7 +4374,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     case PageAction.CancelAQTask:
                         {
-                            status = ProjectTaskController.CancelAQTask(IdAppUser, actionParameters.GetInt("IdTask"));
+                            status = ProjectTaskController.CancelAQTask(IdAppUser, actionParameters.GetInt("IdTask"), actionParameters.GetInt("IdTransition"));
                             message = !status ? "Cancel AQ Task Error" : "";
 
                             return new ProcessActionResult

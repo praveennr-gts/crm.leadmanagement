@@ -1,5 +1,6 @@
 ﻿using System;
 using Gabriels.CRM.LeadManagement;
+using System.Collections.Generic;
 
 // ReSharper disable once CheckNamespace
 namespace LeadManagement.Includes.ajax
@@ -71,9 +72,22 @@ namespace LeadManagement.Includes.ajax
                     break;
                 }
                 #endregion
+
+                #region GetListingDocumentTypes
+
+                case PageAction.GetListingDocumentTypes:
+                {
+                    List<KeyValuePair<int, string>> listingDocumentTypes = ListingDocumentController.GetListingDocumentTypes();
+                    actionResult = new ProcessActionResult { Status = true, Data = new { listingDocumentTypes } };
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
+                    break;
+                }
+                #endregion
+
+                  
             }
 
-	        if (!Response.IsClientConnected)
+            if (!Response.IsClientConnected)
 	        {
 		        return;
 	        }

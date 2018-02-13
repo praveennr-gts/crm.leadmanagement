@@ -212,23 +212,39 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #region ApproveAQTask
-        public static bool ApproveAQTask(int IdAppUser, int IdTask) {
-
-           List<SqlParameter> parameters = new List<SqlParameter>
-                                            {
-                                                new SqlParameter("@IdAppUser", IdAppUser),
-                                                new SqlParameter("@IdTasK", IdTask)
-                                            };
+        public static bool ApproveAQTask(int IdAppUser, int IdTask, int IdTransition) {
+           
+            string strSqlProcedureLog = "";
             try
             {
-                string strSqlProcedureLog = "usp_AQ_ApproveTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
-                DbHelperSQL.RunProcedure("usp_AQ_ApproveTask", parameters.ToArray(), "aqprojecttask");
-                return true;        
+                using (TransactionScope tran = new TransactionScope())
+                {
+
+                    List<SqlParameter> parameters = new List<SqlParameter>()
+                                            {
+                                                new SqlParameter("@IdTask", IdTask),
+                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                            };
+                    strSqlProcedureLog = "usp_AQ_ApproveTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                    ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+
+                    DataSet ds = DbHelperSQL.RunProcedure("usp_AQ_ApproveTask", parameters.ToArray(), "ds");
+
+                    if (TransitionTask(IdAppUser, IdTask, IdTransition))
+                    {
+                        tran.Complete();
+                        return true;
+
+
+                    }
+                }
+
+
+
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("ApproveAQTask Error ", IdAppUser), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_acceptRequest   Error [{1}]", strSqlProcedureLog), ex));
 
             }
             return false;
@@ -237,27 +253,46 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #region CancelAQTask
-        public static bool CancelAQTask(int IdAppUser, int IdTask)
+        public static bool CancelAQTask(int IdAppUser, int IdTask, int IdTransition)
         {
 
-            List<SqlParameter> parameters = new List<SqlParameter>
-                                            {
-                                                new SqlParameter("@IdAppUser", IdAppUser),
-                                                new SqlParameter("@IdTasK", IdTask)
-                                            };
+            string strSqlProcedureLog = "";
             try
             {
-                string strSqlProcedureLog = "usp_AQ_CancelTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
-                DbHelperSQL.RunProcedure("usp_AQ_CancelTask", parameters.ToArray(), "aqprojecttask");
-                return true;
+                using (TransactionScope tran = new TransactionScope())
+                {
+
+                    List<SqlParameter> parameters = new List<SqlParameter>()
+                                            {
+                                                new SqlParameter("@IdTask", IdTask),
+                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                            };
+                    strSqlProcedureLog = "usp_AQ_CancelTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                    ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+
+                    DataSet ds = DbHelperSQL.RunProcedure("usp_AQ_CancelTask", parameters.ToArray(), "ds");
+
+                    if (TransitionTask(IdAppUser, IdTask, IdTransition))
+                    {
+
+                       
+                            tran.Complete();
+                            return true;
+                       
+
+                    }
+                }
+
+
+
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CancelAQTask Error ", IdAppUser), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_acceptRequest   Error [{1}]", strSqlProcedureLog), ex));
 
             }
             return false;
+
         }
         #endregion
 
