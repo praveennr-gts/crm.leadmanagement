@@ -185,8 +185,11 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.ClosePM:
                 case PageAction.CancelPM:
                 case PageAction.CompleteWithTimePM:
-                case PageAction.ImportToListingDocumentsPM:                
-                    {
+                case PageAction.ImportToListingDocumentsPM:
+                case PageAction.ApproveAQTask:
+                case PageAction.CancelAQTask:
+                case PageAction.AssignAQTaskForReview:               
+                {
 					actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
 					returnValue = LeadManagementHelper.Serialize(actionResult);
 					break;

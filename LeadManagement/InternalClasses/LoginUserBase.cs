@@ -4279,6 +4279,8 @@ namespace Gabriels.CRM.LeadManagement
 
 					#endregion
 
+
+
 					#region ReassignPM
 
 					case PageAction.ReassignPM:
@@ -4330,9 +4332,61 @@ namespace Gabriels.CRM.LeadManagement
 						};
 					}
 
-					#endregion
-				}
-			}
+                    #endregion
+
+                    #region ApproveAQTask
+
+                    case PageAction.ApproveAQTask:
+                        {
+                            status = ProjectTaskController.ApproveAQTask(IdAppUser, actionParameters.GetInt("IdTask"));
+                            message = !status ? "Approve AQ Task Error" : "";
+
+                            return new ProcessActionResult
+                            {
+                                Status = status,
+                                Message = message,
+                                Data = null
+                            };
+                        }
+
+                    #endregion
+
+                    #region AssignAQTaskForReview
+
+                    case PageAction.AssignAQTaskForReview:
+                        {
+                            status = ProjectTaskController.AssignAQTaskForReview(IdAppUser, actionParameters.GetInt("IdTask"), actionParameters.GetInt("IdTransition"));
+
+                            message = !status ? "Assign AQ Task For Review Error" : "";
+
+                            return new ProcessActionResult
+                            {
+                                Status = status,
+                                Message = message,
+                                Data = null
+                            };
+                        }
+
+                    #endregion
+
+                    #region CancelAQTask
+
+                    case PageAction.CancelAQTask:
+                        {
+                            status = ProjectTaskController.CancelAQTask(IdAppUser, actionParameters.GetInt("IdTask"));
+                            message = !status ? "Cancel AQ Task Error" : "";
+
+                            return new ProcessActionResult
+                            {
+                                Status = status,
+                                Message = message,
+                                Data = null
+                            };
+                        }
+
+                        #endregion
+                }
+            }
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException( new CRMException(string.Format("ProcessAction [{0}] - actionParameters [{1}]", Enum.GetName(typeof(PageAction), action), LeadManagementHelper.Serialize(actionParameters)), ex));

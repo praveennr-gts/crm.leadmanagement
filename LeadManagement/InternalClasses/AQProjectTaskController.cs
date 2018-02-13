@@ -13,7 +13,7 @@ namespace Gabriels.CRM.LeadManagement
    
     public class AQTask
     {
-
+        public int IdTask { get; set; }
         public int IdOrder { get; set; }
         public string TemplateName { get; set; }
         public int Status { get; set; }
@@ -25,20 +25,17 @@ namespace Gabriels.CRM.LeadManagement
         public string  CreatedDate  { get; set; }
         public AQTask(DataRow Record)
         {
+            IdTask = (!Record.Table.Columns.Contains("IdTask") || Record["IdTask"] is DBNull) ? 0 : Convert.ToInt32(Record["IdTask"]);
             IdOrder = (!Record.Table.Columns.Contains("IdOrder") || Record["IdOrder"] is DBNull) ? 0 : Convert.ToInt32(Record["IdOrder"]);
             TemplateName = (!Record.Table.Columns.Contains("TemplateName") || Record["TemplateName"] is DBNull) ? "" : Convert.ToString(Record["TemplateName"]);
             Status = (Record.Table.Columns.Contains("IdStatus")) ? Convert.ToInt32(Record["IdStatus"]) : 0;
             StatusName = (!Record.Table.Columns.Contains("StatusName") || Record["StatusName"] is DBNull) ? "" : Convert.ToString(Record["StatusName"]);
-
             IdOffice = (!Record.Table.Columns.Contains("IdOffice") || Record["IdOffice"] is DBNull) ? 0 : Convert.ToInt32(Record["IdOffice"]);
             OfficeName = (!Record.Table.Columns.Contains("OfficeName") || Record["OfficeName"] is DBNull) ? "" : Convert.ToString(Record["OfficeName"]);
             OfficeState = (!Record.Table.Columns.Contains("OfficeState") || Record["OfficeState"] is DBNull) ? "" : Convert.ToString(Record["OfficeState"]);
             ReporterName = (!Record.Table.Columns.Contains("ReporterName") || Record["ReporterName"] is DBNull) ? "" : Convert.ToString(Record["ReporterName"]);
-
             CreatedDate = (!Record.Table.Columns.Contains("CreatedDate") || Record["CreatedDate"] is DBNull) ? "" : String.Format("{0:MM/dd/yyyy hh:mm tt}", Convert.ToDateTime(Record["CreatedDate"]));
-            
-
-        }
+         }
     }
     public static partial class ProjectTaskController
     {
@@ -72,11 +69,9 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                if (ex.Message != "No Task found!") //raised by dbdev
-                {
-                    ExceptionLogger.LogException(new CRMException(String.Format("CRM User Retrieving approval queue requests for {0} Error ", IdAppUser), ex));
-                }
-
+                
+               ExceptionLogger.LogException(new CRMException(String.Format("CRM User Retrieving approval queue requests for {0} Error ", IdAppUser), ex));
+               
             }
             return tasks;
         }
@@ -129,11 +124,9 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                if (ex.Message != "No Task found!") //raised by dbdev
-                {
-                    ExceptionLogger.LogException(new CRMException(String.Format("CRM User Retrieving approval queue requests for {0} Error ", IdAppUser), ex));
-                }
-
+               
+               ExceptionLogger.LogException(new CRMException(String.Format("CRM User Retrieving approval queue requests for {0} Error ", IdAppUser), ex));
+                
             }
             return -1;
         }
@@ -215,6 +208,86 @@ namespace Gabriels.CRM.LeadManagement
             }
             return -1;
         }
+        #endregion
+
+
+        #region ApproveAQTask
+        public static bool ApproveAQTask(int IdAppUser, int IdTask) {
+
+           List<SqlParameter> parameters = new List<SqlParameter>
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@IdTasK", IdTask)
+                                            };
+            try
+            {
+                string strSqlProcedureLog = "usp_AQ_ApproveTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                DbHelperSQL.RunProcedure("usp_AQ_ApproveTask", parameters.ToArray(), "aqprojecttask");
+                return true;        
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("ApproveAQTask Error ", IdAppUser), ex));
+
+            }
+            return false;
+        }
+        #endregion
+
+
+        #region CancelAQTask
+        public static bool CancelAQTask(int IdAppUser, int IdTask)
+        {
+
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@IdTasK", IdTask)
+                                            };
+            try
+            {
+                string strSqlProcedureLog = "usp_AQ_CancelTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                DbHelperSQL.RunProcedure("usp_AQ_CancelTask", parameters.ToArray(), "aqprojecttask");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("CancelAQTask Error ", IdAppUser), ex));
+
+            }
+            return false;
+        }
+        #endregion
+
+        #region AssignAQTaskForReview
+
+
+        public static bool AssignAQTaskForReview(int IdAppUser, int IdTask, int IdTransition)
+        {
+
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@IdTasK", IdTask),
+                                                new SqlParameter("@IdTransition", IdTransition)
+                                            };
+            try
+            {
+                string strSqlProcedureLog = "usp_AQ_AssignForReview " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                DbHelperSQL.RunProcedure("usp_AQ_AssignForReview", parameters.ToArray(), "aqprojecttask");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("AssignAQTaskForReview Error ", IdAppUser), ex));
+
+            }
+            return false;
+        }
+
         #endregion
 
     }
