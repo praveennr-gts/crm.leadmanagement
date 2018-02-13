@@ -1,4 +1,6 @@
 ﻿using System;
+using System.IdentityModel.Services;
+using System.Security.Cryptography;
 using System.Web;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
@@ -57,6 +59,14 @@ namespace Gabriels.CRM.LeadManagement
 		void Application_Error(object sender, EventArgs e)
 		{
 			// Code that runs when an unhandled error occurs
+
+			// handle cryptographic exception due to cookie machine key difference
+			if (Server.GetLastError() is CryptographicException)
+			{
+				// sign out user
+				FederatedAuthentication.SessionAuthenticationModule.SignOut();
+				Server.ClearError();
+			}
 		}
 
 		void Session_Start(object sender, EventArgs e)
