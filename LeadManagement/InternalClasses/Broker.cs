@@ -41,7 +41,7 @@ namespace Gabriels.CRM.LeadManagement
 			string ContactEmail,
 			string ContactMobile, string ContactWebsite, string InstagramUrl)
 			: base(IdAppUser, AppUserName, AppUserFirstName, AppUserLastName, IdAccountGroup,
-				IdAccount.ToString(),
+				RecordType == RecordType.Broker ? string.Format("{0}-{1}", IdAccount, "admin") : IdAccount.ToString(),
 				IdAccount,
 				UserEmail,
 				Token,
@@ -59,8 +59,6 @@ namespace Gabriels.CRM.LeadManagement
 				IdNotificationPreference,
 				ContactEmail, ContactMobile, ContactWebsite, InstagramUrl)
 		{
-			IdUser = RecordType == RecordType.Broker ? string.Format("{0}-{1}", IdUser, "admin") : IdUser;
-
 			var ds = DbHelperSQL.RunProcedure("usp_Utility_GetAgentByAuthenticationToken", new IDataParameter[] { new SqlParameter("@AuthenticationToken", Token) }, "record");
 
 			if (ds.Tables[0].Rows.Count > 0)

@@ -61,6 +61,7 @@ namespace Gabriels.CRM.LeadManagement
 			Website website, RecordType recordType, string configuration = null, bool googleSyncEnabled = false, string templateHeaderLogo = "", string idNotificationPreference = "1",
 			string userContactEmail = null, string userContactMobile = null, string userContactWebsite = null, string userInstagramUrl = null)
 		{
+			IdUser = idUser;
 			IdAccount = idAccount;
 			IdAccountGroup = idAccountGroup;
 			IdAppUser = idAppUser;
