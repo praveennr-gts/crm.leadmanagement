@@ -318,14 +318,18 @@ namespace LeadManagement.Includes.ajax
 						? null
 						: ActionParameters.GetString("IdTaskType");
 
-					if (IdTaskType != null && Convert.ToInt16(IdTaskType) == 3) //pmp
-					{
-						projectStatus = curLoginUser.GetPMPProjectStatus();
-					}
-					else
-					{
-						projectStatus = curLoginUser.GetProjectStatus(IdTaskType);
-					}
+                        if (IdTaskType != null && Convert.ToInt16(IdTaskType) == 3) //pmp
+                        {
+                            projectStatus = curLoginUser.GetPMPProjectStatus();
+                        }
+                        else if (IdTaskType != null && Convert.ToInt16(IdTaskType) == 4) //aq
+                        {
+                            projectStatus = ProjectTaskController.GetAQProjectStatus(curLoginUser.IdAppUser);
+                        }
+                        else
+                        {
+                            projectStatus = curLoginUser.GetProjectStatus(IdTaskType);
+                        }
 
 					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {projectStatus}, Status = true});
 

@@ -14,6 +14,7 @@ namespace Gabriels.CRM.LeadManagement
     public class AQTask
     {
         public int IdTask { get; set; }
+        public string IdTaskRef { get; set; }        
         public int IdOrder { get; set; }
         public string TemplateName { get; set; }
         public int Status { get; set; }
@@ -26,6 +27,7 @@ namespace Gabriels.CRM.LeadManagement
         public AQTask(DataRow Record)
         {
             IdTask = (!Record.Table.Columns.Contains("IdTask") || Record["IdTask"] is DBNull) ? 0 : Convert.ToInt32(Record["IdTask"]);
+            IdTaskRef = (!Record.Table.Columns.Contains("IdTask") || Record["IdTask"] is DBNull) ? "" : Convert.ToString(Record["IdTaskRef"]);
             IdOrder = (!Record.Table.Columns.Contains("IdOrder") || Record["IdOrder"] is DBNull) ? 0 : Convert.ToInt32(Record["IdOrder"]);
             TemplateName = (!Record.Table.Columns.Contains("TemplateName") || Record["TemplateName"] is DBNull) ? "" : Convert.ToString(Record["TemplateName"]);
             Status = (Record.Table.Columns.Contains("IdStatus")) ? Convert.ToInt32(Record["IdStatus"]) : 0;
@@ -323,6 +325,35 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
 
+        #endregion
+
+        #region GetAQProjectStatus
+        public static List<KeyValuePair<int, string>> GetAQProjectStatus(int IdAppUser)
+        {
+            List<KeyValuePair<int, string>> projectStatus = new List<KeyValuePair<int, string>>();
+
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                            };
+            try
+            {
+                DataSet statusDS = DbHelperSQL.RunProcedure("usp_AQ_GetTaskStatuses", parameters, "statusAQ");
+                if (statusDS != null)
+                {
+                    projectStatus.AddRange(from DataRow record in statusDS.Tables[0].Rows select new KeyValuePair<int, string>(Convert.ToInt32(record["IdStatus"]), Convert.ToString(record["Name"])));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM AQ Project Statuses for {0} user Error ", IdAppUser), ex));
+
+            }
+            return projectStatus;
+           
+        }
         #endregion
 
     }
