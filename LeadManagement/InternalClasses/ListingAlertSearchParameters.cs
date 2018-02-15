@@ -34,9 +34,6 @@ namespace Gabriels.CRM.LeadManagement
         private nameValueField lotacreageField;
 
         private List<location> locationsField;
-        private List<neighborhood> neighborhoodsField;
-        private List<area> areasField;
-
         private List<propertyType> propertyTypesField;
 
         private List<lifeStyle> lifeStylesField;
@@ -197,35 +194,7 @@ namespace Gabriels.CRM.LeadManagement
                 this.locationsField = value;
             }
         }
-
-        /// <remarks/>        
-        [DataMember(Name = "neighborhoods", IsRequired = false, EmitDefaultValue = false)]
-        public List<neighborhood> neighborhoods
-        {
-            get
-            {
-                return this.neighborhoodsField;
-            }
-            set
-            {
-                this.neighborhoodsField = value;
-            }
-        }
-
-        /// <remarks/>        
-        [DataMember(Name = "areas", IsRequired = false, EmitDefaultValue = false)]
-        public List<area> areas
-        {
-            get
-            {
-                return this.areasField;
-            }
-            set
-            {
-                this.areasField = value;
-            }
-        }
-
+        
         /// <remarks/>        
         [DataMember(Name = "bedrooms", IsRequired = false, EmitDefaultValue = false)]
         public nameValueField bedrooms
@@ -336,6 +305,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         private string nameField;
         private string idField;
+        private string typeField;
         private string regionFilterValueField;
 
         /// <remarks/>        
@@ -378,6 +348,19 @@ namespace Gabriels.CRM.LeadManagement
             set
             {
                 this.regionFilterValueField = value;
+            }
+        }
+
+        [DataMember(Name = "type", IsRequired = false, EmitDefaultValue = false)]
+        public string type
+        {
+            get
+            {
+                return this.typeField;
+            }
+            set
+            {
+                this.typeField = value;
             }
         }
 
@@ -491,6 +474,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 ListingAlertSearchParameters result = new ListingAlertSearchParameters();
                 Dictionary<string, object> filters = JsonConvert.DeserializeObject<Dictionary<string, object>>(JSONFilters);
+                List<location> tempLocations = new List<location>();
                 foreach (KeyValuePair<string, object> kvp in filters)
                 {
                     List<string> tempValue = new List<string>();
@@ -505,7 +489,7 @@ namespace Gabriels.CRM.LeadManagement
                         tempValue = ((Newtonsoft.Json.Linq.JArray)kvp.Value).ToObject<List<String>>();
                         tempValue.RemoveAll(item => item == null);
                     }
-
+                   
                     if (tempValue != null && tempValue.Count > 0)
                     {
 
@@ -513,38 +497,44 @@ namespace Gabriels.CRM.LeadManagement
                         {
                             case "location":
                                 {
-                                    result.locations = tempValue
+                                    //result.locations
+                                    tempLocations.AddRange(tempValue
                                         .Where(s => s.Contains("|"))
                                         .Select(s => new location
                                         {
                                             name = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[1].Trim(),
-                                            id = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0].Trim()
+                                            id = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0].Trim(),
+                                            type="region"
                                         })
-                                        .ToList();
+                                        .ToList());
                                     break;
                                 }
                             case "areas":
                                 {
-                                    result.areas = tempValue
+                                    //result.areas
+                                        tempLocations.AddRange(tempValue
                                         .Where(s => s.Contains("|"))
-                                        .Select(s => new area
+                                        .Select(s => new location
                                         {
                                             name = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[1].Trim(),
-                                            id = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0].Trim()
+                                            id = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0].Trim(),
+                                            type = "area"
                                         })
-                                        .ToList();
+                                        .ToList());
                                     break;
                                 }
                             case "neighborhood":
                                 {
-                                    result.neighborhoods = tempValue
+                                    //result.neighborhoods
+                                        tempLocations.AddRange(tempValue
                                         .Where(s => s.Contains("|"))
-                                        .Select(s => new neighborhood
+                                        .Select(s => new location
                                         {
                                             name = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[1].Trim(),
-                                            id = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0].Trim()
+                                            id = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0].Trim(),
+                                            type = "customneighborhood"
                                         })
-                                        .ToList();
+                                        .ToList());
                                     break;
                                 }
                             case "propertytype":
@@ -664,9 +654,16 @@ namespace Gabriels.CRM.LeadManagement
                                 }
 
                         }
+                        
+                       
+                        
                     }
                 }
 
+                if (tempLocations.Count > 0)
+                {
+                    result.locations = tempLocations;
+                }
 
                 using (var output = new StringWriter())
                 {
@@ -708,21 +705,13 @@ namespace Gabriels.CRM.LeadManagement
 
                     var dataContractSerializer = new DataContractSerializer(typeof(ListingAlertSearchParameters), "searchParameters", "", new List<Type> { typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) }, int.MaxValue, true, false, null);
                     ListingAlertSearchParameters searchFilters = (ListingAlertSearchParameters)dataContractSerializer.ReadObject(stream);
-
+                    
                     if (searchFilters.locations != null && searchFilters.locations.Count > 0)
                     {
-                        tempJson.Add("location", searchFilters.locations.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
-                    }
-                    if (searchFilters.areas != null && searchFilters.areas.Count > 0)
-                    {
-                        tempJson.Add("areas", searchFilters.areas.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
-                    }
-                    if (searchFilters.neighborhoods != null && searchFilters.neighborhoods.Count > 0)
-                    {
-
-                        tempJson.Add("neighborhood", searchFilters.neighborhoods.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
-                    }
-
+                       tempJson.Add("location", searchFilters.locations.Where(S => S.type == "region").Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
+                       tempJson.Add("areas", searchFilters.locations.Where(S => S.type == "area").Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
+                       tempJson.Add("neighborhood", searchFilters.locations.Where(S => S.type == "customneighborhood").Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
+                    }                   
                     if (searchFilters.parkings != null && searchFilters.parkings.Count > 0)
                     {
                         tempJson.Add("parking", searchFilters.lifeStyles.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
