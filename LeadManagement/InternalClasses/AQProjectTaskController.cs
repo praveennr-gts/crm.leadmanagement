@@ -210,8 +210,56 @@ namespace Gabriels.CRM.LeadManagement
             }
             return -1;
         }
+
+
         #endregion
 
+        #region UpdateApprovalTaskEmail
+        public static bool UpdateApprovalTaskEmail(int IdAppUser,
+                                          int IdTask,
+                                          string IdContacts,
+                                          string IdStatusGroups,
+                                          string IdContactGroups,
+                                          string IdTagGroups,
+                                          string IdLeadTypeGroups,
+                                          string Body,
+                                          string Subject,
+                                          string From,
+                                          string CC,
+                                          string BCC,
+                                          int NumberOfReciepients)
+        {
+
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@IdTask", IdTask),
+                                                new SqlParameter("@IdContacts", IdContacts),
+                                                new SqlParameter("@IdStatusGroups", IdStatusGroups),
+                                                new SqlParameter("@IdContactGroups", IdContactGroups),
+                                                new SqlParameter("@IdTagGroups", IdTagGroups),
+                                                new SqlParameter("@IdLeadTypeGroups", IdLeadTypeGroups),
+                                                new SqlParameter("@Body", Body),
+                                                new SqlParameter("@BCCAddress", BCC),
+                                                new SqlParameter("@Subject", Subject),
+                                                new SqlParameter("@FromAddress", From),
+                                                new SqlParameter("@CCAddress", CC )
+                                            };
+            string parametersValues = "usp_AQ_UpdateApprovalTask_Email " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            try
+            {
+                ExceptionLogger.LogException(new CRMException(parametersValues));
+                DbHelperSQL.RunProcedure("usp_AQ_UpdateApprovalTask_Email", parameters.ToArray(), "aqprojecttask");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("QueueDripCampaignQueue [{0}] ", parametersValues), ex));
+            }
+            return false;
+        }
+
+        #endregion
 
         #region ApproveAQTask
         public static bool ApproveAQTask(int IdAppUser, int IdTask, int IdTransition) {
@@ -356,6 +404,41 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
+
+
+
+        #region GetAQTaskDocument
+        public static Dictionary<string, object> GetAQTaskDocument(int IdTask)
+        {
+            Dictionary<string, object> document = new Dictionary<string, object>();
+
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdTask", IdTask)
+                                            };
+            try
+            {
+                DataSet dsTaskDocument = DbHelperSQL.RunProcedure("usp_AQ_GetSavedDocument", parameters, "aqtaskdocument");
+                if (dsTaskDocument != null && dsTaskDocument.Tables !=null && dsTaskDocument.Tables.Count > 0)
+                {
+                    DataRow row = dsTaskDocument.Tables[0].Rows[0];
+                    document = row.Table.Columns
+                                .Cast<DataColumn>()
+                                .ToDictionary(c => c.ColumnName, c => row[c]);
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM AQ Project Document for {0} user Error ", IdTask), ex));
+
+            }
+            return document;
+
+        }
+        #endregion
     }
 
 }

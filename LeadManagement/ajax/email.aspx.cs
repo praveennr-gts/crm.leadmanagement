@@ -69,7 +69,8 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.AddApprovalTaskEmail:
                     {
                         bool sendForApproval = (curLoginUser.UserType == UserType.Agent && curLoginUser.Configuration.GetBool("enableApprovalQueue")) || Action == PageAction.AddApprovalTaskEmail;
-
+                        bool updateApprovalRequest = (ActionParameters.GetInt("IdTask") > 0 && curLoginUser.Configuration.GetBool("enableApprovalQueue")) || Action == PageAction.UpdateApprovalTaskEmail;
+                        if (updateApprovalRequest) sendForApproval = false;
                         if ((String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
                                String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
                                String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
@@ -184,7 +185,26 @@ namespace LeadManagement.Includes.ajax
 
                             }
 
-                        }else
+                        }                        
+                        else if (updateApprovalRequest)
+                        {
+                            //call procedure to save existion approval request
+                            result.Status = ProjectTaskController.UpdateApprovalTaskEmail(
+                                    curLoginUser.IdAppUser,
+                                    ActionParameters.GetInt("idtask"),                                    
+                                    ActionParameters.GetString("idcontacts", ""),
+                                    ActionParameters.GetString("idstatusgroups", ""),
+                                    ActionParameters.GetString("idgroups", ""),
+                                    ActionParameters.GetString("idtaggroups", ""),
+                                    ActionParameters.GetString("idleadtypegroups", ""),
+                                    bodyNoContactRender,
+                                    subject,
+                                    from,
+                                    cc,
+                                    bcc,
+                                    numberofrecipients);
+                        }
+                        else
                         {
                             PushDripCampaignQueue(curLoginUser.IdAppUser,
                                    ActionParameters.GetString("idcontacts", ""),

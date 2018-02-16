@@ -101,7 +101,7 @@ namespace Gabriels.CRM.LeadManagement
 
         ServiceProvider GetServiceProvider(int idServiceProvider);
         List<string> GetPredefinedTagValues();
-        List<ContactGroup> GetContactGroups();
+        List<ContactGroup> GetContactGroups(string IdAgent = null);
         List<KeyValuePair<int, string>> GetServiceProviderCategories();
         List<DripMarketingWorkflow> GetDripMarketingWorkflows(int idCampaignType = 50);
 
@@ -193,7 +193,7 @@ namespace Gabriels.CRM.LeadManagement
         ListingImpressionsReportData GetListingImpressions(string idListing, int mode);
 
 
-        List<KeyValuePair<string, int>> GetContactTags();
+        List<KeyValuePair<string, int>> GetContactTags(string IdAgent = null);
 
         List<CustomWidgetConfig> GetCustomWidgets();
 

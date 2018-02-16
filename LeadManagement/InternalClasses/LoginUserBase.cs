@@ -815,9 +815,9 @@ namespace Gabriels.CRM.LeadManagement
 			return ListingController.GetListingImpressions(IdAccountGroup, IdAccount, idListing, mode);
 		}
 
-		public List<KeyValuePair<string, int>> GetContactTags()
+		public List<KeyValuePair<string, int>> GetContactTags(string IdAgent = null)
 		{
-			return ContactController.GetContactTags(IdAccount, IdAccountGroup, UserType == UserType.Broker ? null : IdUser);
+			return ContactController.GetContactTags(IdAccount, IdAccountGroup, UserType == UserType.Broker ? IdAgent : IdUser);
 		}
 
 		public List<CustomWidgetConfig> GetCustomWidgets()
@@ -1335,9 +1335,9 @@ namespace Gabriels.CRM.LeadManagement
 			return ContactController.GetPredefinedTagValues(IdAccount, IdAccountGroup);
 		}
 
-		public List<ContactGroup> GetContactGroups()
+		public List<ContactGroup> GetContactGroups(string IdAgent = null)
 		{
-			return ContactController.GetContactGroups(UserType, IdUser, IdAccount, IdAccountGroup);
+			return ContactController.GetContactGroups(UserType==UserType.Broker?IdAgent:IdUser, IdAccount, IdAccountGroup);
 		}
 
 		public List<Theme> GetThemes(string section)

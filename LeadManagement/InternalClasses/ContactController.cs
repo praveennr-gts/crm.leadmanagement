@@ -279,13 +279,13 @@ namespace LeadManagement.InternalClasses
 
 		#region GetContactGroups
 
-		public static List<ContactGroup> GetContactGroups(UserType UserType, string IdUser, int IdAccount, int IdAccountGroup)
+		public static List<ContactGroup> GetContactGroups(string IdUser, int IdAccount, int IdAccountGroup)
 		{
 			var contactGroups = new List<ContactGroup>();
 
 			IDataParameter[] parameters =
 			{
-				new SqlParameter("@IdAgent", (UserType == UserType.Agent) ? IdUser : null),
+				new SqlParameter("@IdAgent", IdUser),
 				new SqlParameter("@IdAccountGroup", IdAccountGroup),
 				new SqlParameter("@IdAccount", IdAccount)
 			};
@@ -315,7 +315,7 @@ namespace LeadManagement.InternalClasses
 			{
 				ExceptionLogger.LogException(
 					new CRMException(
-						string.Format("usp_CRM_GetContactGroup for {0}", UserType == UserType.Agent ? IdUser : IdAccount.ToString()), ex));
+						string.Format("usp_CRM_GetContactGroup for {0}", !String.IsNullOrEmpty(IdUser) ? IdUser : IdAccount.ToString()), ex));
 
 			}
 

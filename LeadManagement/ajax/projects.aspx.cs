@@ -698,10 +698,21 @@ namespace LeadManagement.Includes.ajax
 
                 #endregion
 
-                
+                #region GetAQTaskDocument
+                case PageAction.GetAQTaskDocument:
+                    {
+                        var document = ProjectTaskController.GetAQTaskDocument(ActionParameters.GetInt("IdTask"));
+                        returnValue =
+                            LeadManagementHelper.Serialize(new ProcessActionResult
+                            {
+                                Data = new { document  },
+                                Status = true
+                            });
+                        break;
+                    }
+                    #endregion
 
 
-                    
             }
 
             if (!Response.IsClientConnected) 
