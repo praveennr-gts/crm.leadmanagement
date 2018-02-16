@@ -9,7 +9,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public int Frequency { get; set; }
         public string SerializedFilters { get; set; }
-
+        public string OriginalSerializedFilters { get; set; }
         public int IdLead { get; set; }
         public string LeadName { get; set; }
 
@@ -32,10 +32,10 @@ namespace Gabriels.CRM.LeadManagement
             IdLead = Convert.ToInt32(Record["IdLead"]);
             LeadName = Convert.ToString(Record["LeadName"]);
             Frequency = Convert.ToInt32(Record["Frequency"]);
-            SerializedFilters = Convert.ToString(Record["SerializedFilters"]);
-            
+            SerializedFilters = Convert.ToString(Record["SerializedFilters"]);           
+
         }
 
-        #endregion
-    }
+    #endregion
+}
 }
