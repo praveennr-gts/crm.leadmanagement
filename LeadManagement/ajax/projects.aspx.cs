@@ -154,7 +154,7 @@ namespace LeadManagement.Includes.ajax
                             ActionParameters.GetString("FileType"),
                             ActionParameters.GetInt("NumberOfPages"),
                             ActionParameters.GetString("DueDate"),
-                            ActionParameters.GetInt("IdDocumentTemplate"),
+                            ActionParameters.GetString("IdDocumentTemplate"),
                             ActionParameters.GetInt("IdDocumentType"),
                             ActionParameters.GetString("DocumentName"),
                             ActionParameters.GetString("DocumentContent"),

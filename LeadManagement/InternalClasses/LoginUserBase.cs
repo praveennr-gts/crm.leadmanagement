@@ -3882,7 +3882,7 @@ namespace Gabriels.CRM.LeadManagement
                                 actionParameters.GetString("FileType"),
                                 actionParameters.GetInt("NumberOfPages"),
                                 actionParameters.GetString("DueDate"),
-                                actionParameters.GetInt("IdDocumentTemplate"),
+                                actionParameters.GetString("IdDocumentTemplate"),
                                 actionParameters.GetInt("IdDocumentType"),
                                 actionParameters.GetString("DocumentName"),
                                 actionParameters.GetString("DocumentContent"),

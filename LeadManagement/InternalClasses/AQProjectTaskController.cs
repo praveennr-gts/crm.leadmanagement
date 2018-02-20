@@ -23,12 +23,12 @@ namespace Gabriels.CRM.LeadManagement
         public string OfficeName { get; set; }
         public string OfficeState { get; set; }
         public string ReporterName { get; set; }
-        public string  CreatedDate  { get; set; }
+        public string  CreatedDate  { get; set; }        
         public AQTask(DataRow Record)
         {
             IdTask = (!Record.Table.Columns.Contains("IdTask") || Record["IdTask"] is DBNull) ? 0 : Convert.ToInt32(Record["IdTask"]);
             IdTaskRef = (!Record.Table.Columns.Contains("IdTask") || Record["IdTask"] is DBNull) ? "" : Convert.ToString(Record["IdTaskRef"]);
-            IdOrder = (!Record.Table.Columns.Contains("IdOrder") || Record["IdOrder"] is DBNull) ? 0 : Convert.ToInt32(Record["IdOrder"]);
+            IdOrder = (!Record.Table.Columns.Contains("IdOrder") || Record["IdOrder"] is DBNull) ? -1 : Convert.ToInt32(Record["IdOrder"]);
             TemplateName = (!Record.Table.Columns.Contains("TemplateName") || Record["TemplateName"] is DBNull) ? "" : Convert.ToString(Record["TemplateName"]);
             Status = (Record.Table.Columns.Contains("IdStatus")) ? Convert.ToInt32(Record["IdStatus"]) : 0;
             StatusName = (!Record.Table.Columns.Contains("StatusName") || Record["StatusName"] is DBNull) ? "" : Convert.ToString(Record["StatusName"]);
@@ -88,7 +88,7 @@ namespace Gabriels.CRM.LeadManagement
                 string FileType,
                 int NumberOfPages,
                 string DueDate,
-                int IdDocumentTemplate,
+                string IdDocumentTemplate,
                 int IdDocumentType,
                 string DocumentName,
                 string DocumentContent,
@@ -254,7 +254,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("QueueDripCampaignQueue [{0}] ", parametersValues), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("UpdateApprovalTaskEmail [{0}] ", parametersValues), ex));
             }
             return false;
         }

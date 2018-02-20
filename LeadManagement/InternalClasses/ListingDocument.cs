@@ -19,6 +19,7 @@ namespace Gabriels.CRM.LeadManagement
         public string DateModified { get; set;  }
         public string DocumentMetaData { get; set; }
         public int PrintApprovalStatus { get; set; }
+        public int IdTask { get; set;  }
         
 
         #endregion
@@ -36,6 +37,7 @@ namespace Gabriels.CRM.LeadManagement
             DateModified = (!Record.Table.Columns.Contains("DateModified") || Record["DateModified"] is DBNull) ? "" : Convert.ToString(Record["DateModified"]);
             DocumentMetaData = (!Record.Table.Columns.Contains("DocumentMetaData") || Record["DocumentMetaData"] is DBNull) ? "": Convert.ToString(Record["DocumentMetaData"]);
             PrintApprovalStatus = (!Record.Table.Columns.Contains("PrintApprovalStatus") || Record["PrintApprovalStatus"] is DBNull) ? 0 : Convert.ToInt32(Record["PrintApprovalStatus"]);
+            IdTask = (!Record.Table.Columns.Contains("IdTask") || Record["IdTask"] is DBNull) ? 0 : Convert.ToInt32(Record["IdTask"]);
         }
 
         #endregion
