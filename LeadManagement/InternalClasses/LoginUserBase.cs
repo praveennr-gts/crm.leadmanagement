@@ -3903,6 +3903,37 @@ namespace Gabriels.CRM.LeadManagement
                         }
 
                     #endregion
+
+                    #region UpdateApprovalTaskPrint
+
+                    case PageAction.UpdateApprovalTaskPrint:
+                        {
+
+                            status = ProjectTaskController.UpdateApprovalTaskPrint(
+                                IdAppUser,
+                                actionParameters.GetInt("IdTask"),
+                                actionParameters.GetString("IdListing"),
+                                actionParameters.GetString("OrderTitle"),
+                                actionParameters.GetString("OrderDescription"),
+                                actionParameters.GetString("FileType"),
+                                actionParameters.GetInt("NumberOfPages"),
+                                actionParameters.GetString("DueDate"),
+                                actionParameters.GetString("IdDocumentTemplate"),
+                                actionParameters.GetInt("IdDocumentType"),
+                                actionParameters.GetString("DocumentName"),
+                                actionParameters.GetString("DocumentContent"),
+                                actionParameters.GetString("DocumentMetaData"),
+                                actionParameters.GetString("Address"));
+
+                           
+                            return new ProcessActionResult
+                            {
+                                Status = status,
+                                Message = status ? "Approval request is updated " : "Error updating approval request"
+                            };
+                        }
+
+                    #endregion
                     #region Add Listing Document
 
                     case PageAction.AddListingDocument:

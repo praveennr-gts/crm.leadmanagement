@@ -55,6 +55,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdAppUser", IdAppUser),
                                                 new SqlParameter("@IdDocumentType", IdDocumentType),
                                                 new SqlParameter("@IdStatus", Status),
+                                                new SqlParameter("@IdOffice", IdOffice),
                                                 new SqlParameter("@ExcludeApprovedTasks", ExcludeApprovedTasks)
                                             };
             try
@@ -127,13 +128,68 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                
-               ExceptionLogger.LogException(new CRMException(String.Format("CRM User Retrieving approval queue requests for {0} Error ", IdAppUser), ex));
+               ExceptionLogger.LogException(new CRMException(String.Format("AddApprovalTaskPrint for {0} Error ", IdAppUser), ex));
                 
             }
             return -1;
         }
 
         #endregion
+
+        #region UpdateApprovalTaskPrint
+        public static bool UpdateApprovalTaskPrint(int IdAppUser,
+            int IdTask, 
+                string IdListing,
+                string OrderTitle,
+                string OrderDescription,
+                string FileType,
+                int NumberOfPages,
+                string DueDate,
+                string IdDocumentTemplate,
+                int IdDocumentType,
+                string DocumentName,
+                string DocumentContent,
+                string DocumentMetaData,
+                string Address
+            )
+        {
+
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@IdListing", IdListing),
+                                                new SqlParameter("@OrderTitle", OrderTitle),
+                                                new SqlParameter("@OrderDescription", OrderDescription),
+                                                new SqlParameter("@FileType", FileType),
+                                                new SqlParameter("@NumberOfPages", NumberOfPages),
+                                                new SqlParameter("@DueDate", DueDate),
+                                                new SqlParameter("@IdDocumentTemplate", IdDocumentTemplate),
+                                                new SqlParameter("@IdDocumentType", IdDocumentType),
+                                                new SqlParameter("@DocumentName", DocumentName),
+                                                new SqlParameter("@DocumentContent", DocumentContent),
+                                                new SqlParameter("@DocumentMetaData", DocumentMetaData),
+                                                new SqlParameter("@Address", Address),
+                                            };
+            try
+            {
+                string strSqlProcedureLog = "usp_AQ_UpdateApprovalTask_PrintDocument " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                DbHelperSQL.RunProcedure("usp_AQ_UpdateApprovalTask_PrintDocument", parameters.ToArray(), "aqprojecttask");
+                return true;
+               
+
+            }
+            catch (Exception ex)
+            {
+
+                ExceptionLogger.LogException(new CRMException(String.Format("UpdateApprovalTaskPrint {0} ", IdTask), ex));
+
+            }
+            return false;
+        }
+
+        #endregion
+
 
         #region AddApprovalTaskEmail
         public static int AddApprovalTaskEmail(int IdAppUser,

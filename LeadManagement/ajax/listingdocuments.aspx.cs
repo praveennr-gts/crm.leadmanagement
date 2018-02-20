@@ -34,21 +34,34 @@ namespace LeadManagement.Includes.ajax
                case PageAction.UpdateListingDocument:
                case PageAction.DeleteListingDocument:
                case PageAction.AddApprovalTaskPrint:
-               {
-                    if((Action == PageAction.AddListingDocument && 
-                            curLoginUser.UserType == UserType.Agent && 
-                            curLoginUser.Configuration.GetBool("enableApprovalQueue")) || Action == PageAction.AddApprovalTaskPrint)
+               case PageAction.UpdateApprovalTaskPrint:
                     {
-                            actionResult = curLoginUser.ProcessAction(PageAction.AddApprovalTaskPrint, ActionParameters);
-                    }
-                    else
-                    {
-                            actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
-                    }
+                        bool addApprovalTaskPrint = false;
+                        bool updateApprovalTaskPrint = false;
+
+                        addApprovalTaskPrint = (Action == PageAction.AddListingDocument &&
+                            curLoginUser.UserType == UserType.Agent &&
+                            curLoginUser.Configuration.GetBool("enableApprovalQueue")) || Action == PageAction.AddApprovalTaskPrint;
+
+                        updateApprovalTaskPrint = (Action == PageAction.AddListingDocument &&
+                            curLoginUser.Configuration.GetBool("enableApprovalQueue") &&
+                            ActionParameters.Exists("idtask") && ActionParameters.GetInt("idtask") > 0) || Action == PageAction.UpdateApprovalTaskPrint;
+                        if (addApprovalTaskPrint)
+                        {
+                                actionResult = curLoginUser.ProcessAction(PageAction.AddApprovalTaskPrint, ActionParameters);
+                        }
+                        else if (updateApprovalTaskPrint)
+                        {
+                                actionResult = curLoginUser.ProcessAction(PageAction.UpdateApprovalTaskPrint, ActionParameters);
+                        }
+                        else
+                        {
+                                actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        }
                     
-                    returnValue = LeadManagementHelper.Serialize(actionResult);
-                    break;
-                }
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
 
                 #endregion
 

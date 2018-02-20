@@ -401,7 +401,8 @@
         ApproveAQTask,
         GetListingDocumentTypes,
         GetAQTaskDocument,
-        UpdateApprovalTaskEmail
+        UpdateApprovalTaskEmail,
+        UpdateApprovalTaskPrint
     }
 
     public enum ListingFilterType

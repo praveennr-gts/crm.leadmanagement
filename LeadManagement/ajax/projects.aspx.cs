@@ -28,7 +28,11 @@ namespace LeadManagement.Includes.ajax
                         if (idtasktypegroup == 4)
                         {
                            
-                            List<AQTask> tasks = ProjectTaskController.GetAQTasks(curLoginUser.IdAppUser, ActionParameters.GetInt("IdDocumentType"), ActionParameters.GetIntOrNull("Status"), ActionParameters.GetIntOrNull("IdOffice"), excludeClosedTasks);
+                            List<AQTask> tasks = ProjectTaskController.GetAQTasks(curLoginUser.IdAppUser, 
+                                ActionParameters.GetInt("IdDocumentType"),
+                                ActionParameters.GetIntOrNull("IdOffice"),
+                                ActionParameters.GetIntOrNull("Status"), 
+                                excludeClosedTasks);
                             returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { projects = tasks }, Status = true });
                         }
                         else
