@@ -166,7 +166,6 @@
         AddPocketListing,
         PocketListingDetail,
         UpdatePocketListing,
-        SendFeedback,
         ToCSV,
         GetTeams,
         GetCustomerDocumentTypes,
