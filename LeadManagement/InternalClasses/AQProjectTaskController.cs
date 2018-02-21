@@ -156,7 +156,7 @@ namespace Gabriels.CRM.LeadManagement
 
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
-                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@UpdatedBy", IdAppUser),
                                                 new SqlParameter("@IdListing", IdListing),
                                                 new SqlParameter("@OrderTitle", OrderTitle),
                                                 new SqlParameter("@OrderDescription", OrderDescription),
@@ -288,7 +288,7 @@ namespace Gabriels.CRM.LeadManagement
 
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
-                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@UpdatedBy", IdAppUser),
                                                 new SqlParameter("@IdTask", IdTask),
                                                 new SqlParameter("@IdContacts", IdContacts),
                                                 new SqlParameter("@IdStatusGroups", IdStatusGroups),
