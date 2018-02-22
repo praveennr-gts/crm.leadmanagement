@@ -32,11 +32,9 @@ namespace Gabriels.CRM.LeadManagement
             IdLead = Convert.ToInt32(Record["IdLead"]);
             LeadName = Convert.ToString(Record["LeadName"]);
             Frequency = Convert.ToInt32(Record["Frequency"]);
+            Active = Convert.ToInt32(Record["Active"]) == 1? "Y":"N";
             //SerializedFilters = Convert.ToString(Record["SerializedFilters"]);
-
-            SerializedFilters = ListingAlertSearchParametersConverter.ToJSON(ListingAlertSearchParametersConverter.ToXml(Convert.ToString(Record["SerializedFilters"])));
-            OriginalSerializedFilters = Convert.ToString(Record["SerializedFilters"]);
-
+            SerializedFilters = ListingAlertSearchParametersConverter.ToJSON(Convert.ToString(Record["SerializedSearchParameters"]));
 
         }
 

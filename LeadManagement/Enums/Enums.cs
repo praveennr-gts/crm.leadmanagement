@@ -76,10 +76,7 @@
         UpdateContact,
         UpdateTemplate,
         Update,
-        UpdateCampaignFilters,
         UpdateCampaignStatus,
-        UpdateCampaignFrequency,
-        UpdateCampaignName,
         UpdateEvent,
         ConvertPortfolioUserToLead,
 
@@ -393,7 +390,9 @@
         DeleteLeadReferral,
         AddLeadReferralInfo,
         GetLeadReferral_Sources_Agents_Statuses_Categories,
-        AddLeadReferralSources		
+        AddLeadReferralSources,
+        UpdateListingSearchCampaign,
+        DeleteListingSearchCampaign
     }
 
     public enum ListingFilterType

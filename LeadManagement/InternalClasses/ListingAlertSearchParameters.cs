@@ -23,8 +23,12 @@ namespace Gabriels.CRM.LeadManagement
         private string sizeMinField;
         private string sizeMaxField;
 
-        private string siField;
+      
+
+        private string searchAddressField;
+        private string IdMLSField;
         private string keywordField;
+        
 
         private nameValueField channelField;
         private nameValueField bedroomsField;
@@ -32,6 +36,7 @@ namespace Gabriels.CRM.LeadManagement
         private nameValueField datasourcetypeField;
         private nameValueField officeField;
         private nameValueField lotacreageField;
+        private nameValueField openhouseField;
 
         private List<location> locationsField;
         private List<propertyType> propertyTypesField;
@@ -39,6 +44,34 @@ namespace Gabriels.CRM.LeadManagement
         private List<lifeStyle> lifeStylesField;
         private List<petPolicy> petPoliciesField;
         private List<parking> parkingsField;
+
+        /// <remarks/>
+        [DataMember(Name = "IdMLS", IsRequired = false, EmitDefaultValue = false)]
+        public string IdMLS
+        {
+            get
+            {
+                return this.IdMLSField;
+            }
+            set
+            {
+                this.IdMLSField = value;
+            }
+        }
+
+        /// <remarks/>
+        [DataMember(Name = "SearchAddress", IsRequired = false, EmitDefaultValue = false)]
+        public string searchAddress
+        {
+            get
+            {
+                return this.searchAddressField;
+            }
+            set
+            {
+                this.searchAddressField = value;
+            }
+        }
 
 
         /// <remarks/>
@@ -55,20 +88,7 @@ namespace Gabriels.CRM.LeadManagement
             }
         }
 
-        /// <remarks/>
-        [DataMember(Name = "si", IsRequired = false, EmitDefaultValue = false)]
-        public string si
-        {
-            get
-            {
-                return this.siField;
-            }
-            set
-            {
-                this.siField = value;
-            }
-        }
-
+        
         /// <remarks/>  
         [DataMember(Name = "pricemin", IsRequired = false, EmitDefaultValue = false)]
         public string priceMin
@@ -222,9 +242,22 @@ namespace Gabriels.CRM.LeadManagement
                 this.bathroomsField = value;
             }
         }
+        /// <remarks/>        
+        [DataMember(Name = "openHouse", IsRequired = false, EmitDefaultValue = false)]
+        public nameValueField openhouse
+        {
+            get
+            {
+                return this.openhouseField;
+            }
+            set
+            {
+                this.openhouseField = value;
+            }
+        }
 
-        /// <remarks/>       
 
+        /// <remarks/>
         [DataMember(Name = "propertyTypes", IsRequired = false, EmitDefaultValue = false)]
         public List<propertyType> propertyTypes
         {
@@ -468,13 +501,17 @@ namespace Gabriels.CRM.LeadManagement
     public static class ListingAlertSearchParametersConverter
     {
 
-        public static string ToXml(string JSONFilters)
+        public static new KeyValuePair<string, string> ToXml(string JSONFilters)
         {
+            string exception = "Error converting JSON Filters";
+            string xml_result = "";
             try
             {
                 ListingAlertSearchParameters result = new ListingAlertSearchParameters();
                 Dictionary<string, object> filters = JsonConvert.DeserializeObject<Dictionary<string, object>>(JSONFilters);
                 List<location> tempLocations = new List<location>();
+                string tempKeyword = "";
+                string tempSi = "";
                 foreach (KeyValuePair<string, object> kvp in filters)
                 {
                     List<string> tempValue = new List<string>();
@@ -492,7 +529,7 @@ namespace Gabriels.CRM.LeadManagement
                    
                     if (tempValue != null && tempValue.Count > 0)
                     {
-
+                        #region read keys
                         switch (kvp.Key)
                         {
                             case "location":
@@ -585,6 +622,13 @@ namespace Gabriels.CRM.LeadManagement
                                        .Select(s => new nameValueField { name = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[1], value = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0] }).FirstOrDefault();
                                     break;
                                 }
+                            case "openhouse":
+                                {
+                                    result.openhouse = tempValue
+                                       .Where(s => s.Contains("|"))
+                                       .Select(s => new nameValueField { name = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[1], value = s.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries)[0] }).FirstOrDefault();
+                                    break;
+                                }
                             case "channel":
                                 {
                                     result.channel = tempValue
@@ -643,26 +687,38 @@ namespace Gabriels.CRM.LeadManagement
                                 }
                             case "keyword":
                                 {
-                                    result.keyword = tempValue[0];
-
+                                    tempKeyword = tempValue[0];
                                     break;
                                 }
                             case "si":
                                 {
-                                    result.si = tempValue[0];
+                                    tempSi = tempValue[0];
                                     break;
                                 }
 
                         }
-                        
-                       
-                        
+
+                        #endregion
+
                     }
                 }
 
                 if (tempLocations.Count > 0)
                 {
                     result.locations = tempLocations;
+                }
+
+                switch (tempSi)
+                {
+                    case "keyword":
+                        result.keyword = tempKeyword;
+                        break;
+                    case "address":
+                        result.searchAddress = tempKeyword;
+                        break;
+                    case "idmls":
+                        result.IdMLS = tempKeyword;
+                        break;
                 }
 
                 using (var output = new StringWriter())
@@ -673,7 +729,8 @@ namespace Gabriels.CRM.LeadManagement
                         List<Type> types = new List<Type> { typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) };
                         var dataContractSerializer = new DataContractSerializer(typeof(ListingAlertSearchParameters), "searchParameters", "", new List<Type> { typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) }, int.MaxValue, true, false, null);
                         dataContractSerializer.WriteObject(writer, result);
-                        return output.GetStringBuilder().ToString();                        
+                        exception = "";
+                        xml_result = output.GetStringBuilder().ToString();                        
 
                     }
 
@@ -684,9 +741,10 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("ListingAlertSearchParameters:ToXml[{0}]", JSONFilters), ex));
-                return "";
-                
+                exception = ex.Message;
+                xml_result = "";
             }
+            return new KeyValuePair<string, string>(exception, xml_result);
 
         }
 
@@ -714,7 +772,7 @@ namespace Gabriels.CRM.LeadManagement
                     }                   
                     if (searchFilters.parkings != null && searchFilters.parkings.Count > 0)
                     {
-                        tempJson.Add("parking", searchFilters.lifeStyles.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
+                        tempJson.Add("parking", searchFilters.parkings.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
                     }
                     if (searchFilters.lifeStyles != null && searchFilters.lifeStyles.Count > 0)
                     {
@@ -726,7 +784,7 @@ namespace Gabriels.CRM.LeadManagement
                         tempJson.Add("propertytype", searchFilters.propertyTypes.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
                     }
 
-                    if (searchFilters.petPolicies != null && searchFilters.propertyTypes.Count > 0)
+                    if (searchFilters.petPolicies != null && searchFilters.petPolicies.Count > 0)
                     {
                         tempJson.Add("petpolicy", searchFilters.petPolicies.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
                     }
@@ -738,6 +796,10 @@ namespace Gabriels.CRM.LeadManagement
                     if (searchFilters.bedrooms != null)
                     {
                         tempJson.Add("beds", String.Format("{0}|{1}", searchFilters.bedrooms.value, searchFilters.bedrooms.name));
+                    }
+                    if (searchFilters.openhouse != null)
+                    {
+                        tempJson.Add("openhouse", String.Format("{0}|{1}", searchFilters.openhouse.value, searchFilters.openhouse.name));
                     }
                     if (searchFilters.channel != null)
                     {
@@ -774,16 +836,25 @@ namespace Gabriels.CRM.LeadManagement
                     {
                         tempJson.Add("sizemax", String.Format("{0}|{1}", searchFilters.sizeMax, searchFilters.sizeMax));
                     }
-
+                    tempJson.Add("keyword", "");
                     if (searchFilters.keyword != null)
                     {
-                        tempJson.Add("keyword", searchFilters.keyword);
+                        tempJson["keyword"] = searchFilters.keyword;
+                        tempJson.Add("si", "keyword");
                     }
 
-                    if (searchFilters.si != null)
+                    if (searchFilters.IdMLS != null)
                     {
-                        tempJson.Add("si", searchFilters.si);
+                        tempJson["keyword"] = searchFilters.IdMLS;
+                        tempJson.Add("si", "idmls");
                     }
+
+                    if (searchFilters.searchAddress != null)
+                    {
+                        tempJson["keyword"] = searchFilters.searchAddress;
+                        tempJson.Add("si", "address");
+                    }
+
                 }
                 return JsonConvert.SerializeObject(tempJson, Newtonsoft.Json.Formatting.None);
 
