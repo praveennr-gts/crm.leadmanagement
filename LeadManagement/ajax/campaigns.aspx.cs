@@ -359,7 +359,7 @@ namespace LeadManagement.Includes.ajax
                             ActionParameters.GetString("Name"),
                             ActionParameters.GetIntOrNull("Frequency"),
                             ActionParameters.GetBoolorNull("active"),
-                            ActionParameters.GetBoolorNull("reset"));
+                            ActionParameters.GetString("reset"));
 
                         actionResult = new ProcessActionResult
                         {

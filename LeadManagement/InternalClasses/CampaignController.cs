@@ -654,7 +654,7 @@ namespace Gabriels.CRM.LeadManagement
                 string Name,
                 int? Frequency,
                 bool? Active,
-                bool? Reset
+                string Reset
             )
 
         {
@@ -667,7 +667,8 @@ namespace Gabriels.CRM.LeadManagement
                                                     new SqlParameter("@SerializedSearchParameters", SerializedSearchParameters),
                                                     new SqlParameter("@IdAgent", IdAgent),
                                                     new SqlParameter("@Name", Name),
-                                                    new SqlParameter("@Active", Active) //,new SqlParameter("@Reset", Reset)
+                                                    new SqlParameter("@Active", Active),
+                                                    new SqlParameter("@Reset", Reset)
                                                 };
             if (Frequency != null)
             {
