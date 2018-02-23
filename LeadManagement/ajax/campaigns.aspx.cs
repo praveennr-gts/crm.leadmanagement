@@ -287,11 +287,12 @@ namespace LeadManagement.Includes.ajax
                             IdCampaign = CampaignController.AddLeadCampaign(
                             curLoginUser.IdAppUser,
                             curLoginUser.IdAccountGroup,
-                            String.IsNullOrEmpty(ActionParameters.GetString("CreatedBy")) ? curLoginUser.IdUser : ActionParameters.GetString("CreatedBy"),
+                            curLoginUser.IdUser,
                             ActionParameters.GetString("Name"),
                             ActionParameters.GetInt("IdLead"),
                             ActionParameters.GetInt("Frequency"),
-                            temp.Value);
+                            temp.Value,
+                            ActionParameters.GetBoolorNull("active"));
                         }
                         stat = IdCampaign > 0;
                         actionResult =  new ProcessActionResult
@@ -324,7 +325,7 @@ namespace LeadManagement.Includes.ajax
                         bool status = CampaignController.DeleteListingSearchCampaign(
                             curLoginUser.IdAppUser,
                             ActionParameters.GetInt("idcampaign"),
-                            null //question what is the meaning of IdAgent and CreatedBy???
+                            curLoginUser.IdUser //question what is the meaning of IdAgent and CreatedBy???
                             );
 
                         actionResult = new ProcessActionResult
@@ -354,7 +355,7 @@ namespace LeadManagement.Includes.ajax
                             curLoginUser.IdAccountGroup, 
                             ActionParameters.GetInt("idcampaign"),
                             filters,
-                            null, //question what is the meaning of IdAgent and CreatedBy???
+                            curLoginUser.IdUser, //question what is the meaning of IdAgent and CreatedBy???
                             ActionParameters.GetString("Name"),
                             ActionParameters.GetIntOrNull("Frequency"),
                             ActionParameters.GetBoolorNull("active"),

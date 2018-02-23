@@ -568,7 +568,8 @@ namespace Gabriels.CRM.LeadManagement
                                             string Name, 
                                             int IdLead,                                            
                                             int Frequency, 
-                                            string SerializedSearchParameters 
+                                            string SerializedSearchParameters,
+                                            bool? Active 
                                             )
         {
                       
@@ -580,7 +581,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdLead", IdLead),                                                                                        
                                                 new SqlParameter("@SerializedSearchParameters", SerializedSearchParameters),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter("@CreatedBy", CreatedBy )
+                                                new SqlParameter("@CreatedBy", CreatedBy ),
+                                                new SqlParameter("@Active", Active ),
                                             };
             SqlParameter p = new SqlParameter("@Frequency", SqlDbType.Int);
             p.Value = Frequency;
