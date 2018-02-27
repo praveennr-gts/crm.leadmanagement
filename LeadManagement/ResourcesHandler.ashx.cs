@@ -62,7 +62,10 @@ namespace LeadManagement
 			// set mime type based on file extension
 			context.Response.ContentType = GetMimeTypeFromExtension(Path.GetExtension(resourceFilePath));
 
-			// TODO: set cache headers
+			// set cache headers
+			context.Response.Cache.SetExpires(DateTime.Now.AddDays(30));
+			context.Response.Cache.SetCacheability(HttpCacheability.Public);
+			context.Response.Cache.SetValidUntilExpires(true);
 		}
 
 		/// <summary>
