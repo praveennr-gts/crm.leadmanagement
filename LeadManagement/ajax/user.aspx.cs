@@ -337,49 +337,6 @@ namespace LeadManagement.Includes.ajax
                     }
                 #endregion
 
-                #region SendFeedback
-                case PageAction.SendFeedback:
-                    {
-                        if (!String.IsNullOrEmpty(ActionParameters.GetString("comments")))
-                        {
-                            //lets send the email with either fileurl or/and comments
-                            try
-                            {
-                                Dictionary<string, object> renderData = new Dictionary<string, object>();
-                                renderData.Add("User", curLoginUser.IdUser);
-                                renderData.Add("Email",  curLoginUser.Email);
-                                renderData.Add("Name", ActionParameters.GetString("name"));
-                                renderData.Add("UserProvidedEmail", ActionParameters.GetString("email"));
-
-                                string notificationdata = LeadManagementHelper.Serialize<Dictionary<string, object>>(renderData);
-                                bool notificationSent = NotificationController.AddEmailNotification(3, ActionParameters.GetString("comments"), curLoginUser.IdAppUser, notificationdata);
-
-
-                                returnValue =
-                                    LeadManagementHelper.Serialize(new ProcessActionResult()
-                                    {
-                                        Status = notificationSent,
-                                        Message = notificationSent ? "Your feedback has been sent." : "We could not sent the feedback at this time. Please, contact tech support"
-                                    });
-
-                            }
-                            catch (Exception ex)
-                            {
-                                ExceptionLogger.LogException(new CRMException(String.Format("Send Feedback account: {0} user:{1}, comments:{2}", curLoginUser.IdAccount, curLoginUser.UserType==UserType.Agent?curLoginUser.IdUser:"", ActionParameters.GetString("comments")), ex));
-                                returnValue =
-                                    LeadManagementHelper.Serialize(new ProcessActionResult()
-                                    {
-                                        Status = false,
-                                        Message = "Error sending feedback."
-                                    });
-
-                            }
-                            
-                        }
-                        break;
-
-                    }
-                #endregion
                 #region SendSSOLoginData
                 case PageAction.SendSSOLoginData:
                     {
