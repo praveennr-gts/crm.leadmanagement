@@ -36,24 +36,42 @@ namespace LeadManagement
 		public override async Task ProcessRequestAsync(HttpContext context)
 		{
 			// get the path to the requested file
-			var filePath = context.Request.QueryString["file"];
+			var resourceFilePath = context.Request.QueryString["file"];
 
-			if (string.IsNullOrEmpty(filePath))
+			if (string.IsNullOrEmpty(resourceFilePath))
 			{
 				SendFileNotFoundResponse(context);
 				return;
 			}
 
 			// map the file to an actual path
-			filePath = context.Server.MapPath(filePath);
+			resourceFilePath = System.Web.Hosting.HostingEnvironment.MapPath(string.Format("~/{0}", resourceFilePath));
 
 			// if file doesn't exist
-			if (!File.Exists(filePath))
+			if (resourceFilePath == null || !File.Exists(resourceFilePath))
 			{
 				SendFileNotFoundResponse(context);
 				return;
 			}
 
+			// get the resource file contents
+			var resourceFileContents = await GetResourceFile(resourceFilePath);
+
+			// write the processed file contents
+			context.Response.Write(resourceFileContents);
+			// set mime type based on file extension
+			context.Response.ContentType = GetMimeTypeFromExtension(Path.GetExtension(resourceFilePath));
+
+			// TODO: set cache headers
+		}
+
+		/// <summary>
+		/// Helper method to get the processed resource file contents for the current user.
+		/// </summary>
+		/// <param name="resourceFilePath">The path to the resource file.</param>
+		/// <returns>A string containing the processed contents of the file.</returns>
+		public static async Task<string> GetResourceFile(string resourceFilePath)
+		{
 			// get the website for which we're processing the request
 			var idWebsite = 0;
 
@@ -65,15 +83,10 @@ namespace LeadManagement
 			}
 
 			// read the file
-			using (var reader = File.OpenText(filePath))
+			using (var reader = File.OpenText(resourceFilePath))
 			{
-				// get the file contents async
-				var fileContents = await reader.ReadToEndAsync();
-
-				// write the processed file contents
-				context.Response.Write(WebsiteTranslations.ProcessText(idWebsite, fileContents));
-				// set mime type based on file extension
-				context.Response.ContentType = GetMimeTypeFromExtension(Path.GetExtension(filePath));
+				// get the file contents async, process it, and return the result
+				return WebsiteTranslations.ProcessText(idWebsite, await reader.ReadToEndAsync());
 			}
 		}
 
