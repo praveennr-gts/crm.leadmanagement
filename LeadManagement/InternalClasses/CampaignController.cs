@@ -654,7 +654,7 @@ namespace Gabriels.CRM.LeadManagement
                 string Name,
                 int? Frequency,
                 bool? Active,
-                string Reset
+                bool? Reset
             )
 
         {
