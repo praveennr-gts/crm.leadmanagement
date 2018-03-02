@@ -1,11 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Web;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
+using Newtonsoft.Json;
+using Configuration = Gabriels.CRM.LeadManagement.Configuration;
 
 namespace LeadManagement
 {
@@ -21,7 +24,8 @@ namespace LeadManagement
 
 		public void ProcessRequest(HttpContext context)
 		{
-			var favicon = "/includes/favicon/" + context.Request.Url.Host + ".ico";
+			var currentSiteSettings = SiteSettings.Current;
+
 			var curLoginUser = ApplicationUser.Current;
 
 			var template = "";
@@ -165,6 +169,7 @@ namespace LeadManagement
 					config["action"] = context.Request["action"];
 				}
 
+				config["siteSettings"] = currentSiteSettings;
 				configuration = LeadManagementHelper.Serialize(config);
 				template = "~/includes/templates/index.txt";
 			}
@@ -176,60 +181,25 @@ namespace LeadManagement
 				context.Response.Cache.SetExpires(DateTime.UtcNow.AddHours(-1));
 
 				configuration = curLoginUser != null
-					? curLoginUser.Configuration.JSONConfiguration
-					: new Configuration().JSONConfiguration;
+					? curLoginUser.Configuration.JsonConfiguration
+					: new Configuration().JsonConfiguration;
 
 				template = "~/includes/templates/js/userconfig.txt";
 			}
-
-			// default theme is blue, add support for BHHS serials
-			var theme = "blue";
-			// partial title - we will prepend the page view to it on UIManager
-			var title = "Xcelerate";
-
-			if (curLoginUser != null)
-				switch (curLoginUser.Website.IdWebsite)
-				{
-					// Atlanta
-					case 258:
-						theme = "afh";
-						break;
-					case 279:
-						title = "Bloom — TTR Sotheby’s International Realty";
-						theme = "bloom";
-						break;
-					// BHHS
-					case 514:
-					case 530:
-						theme = "cabernet";
-						break;
-					// Warburg
-					case 533:
-						theme = "mandy";
-						break;
-					// CORE NYC
-					case 562:
-						theme = "frost";
-						break;
-					// TOWN
-					case 567:
-						theme = "town";
-						break;
-					default:
-						theme = "blue";
-						break;
-				}
 
 			var cacheObject = HttpContext.Current.Cache;
 			var version = LeadManagementHelper.GetRefreshVersion(cacheObject);
 
 			context.Response.Write(ProcessTemplate(template, new Dictionary<string, string>
 			{
-				{"options", configuration},
-				{"version", version},
-				{"theme", theme},
-				{"title", title},
-				{"favicon", favicon}
+				{ "options", configuration },
+				{ "version", version },
+				{ "theme", currentSiteSettings.Theme },
+				{ "title", currentSiteSettings.Name },
+				{ "title_as_string", JsonConvert.SerializeObject(currentSiteSettings.Name, Formatting.None) },
+				{ "favicon", currentSiteSettings.FavIconUrl },
+				{ "view", (context.Request["view"] ?? "").ToLower() },
+				{ "idWebsite", currentSiteSettings.IdWebsite.ToString() }
 			}, context));
 		}
 

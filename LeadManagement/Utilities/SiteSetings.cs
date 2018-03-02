@@ -1,0 +1,104 @@
+﻿using System;
+using System.Collections.Concurrent;
+using System.Data;
+using System.Data.SqlClient;
+using System.Net;
+using System.Web;
+using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.LeadCore.Utilities;
+
+namespace LeadManagement.Utilities
+{
+	public class SiteSettings
+	{
+		// collection of website domains
+		private static readonly ConcurrentDictionary<string, int> WebsiteDomains = new ConcurrentDictionary<string, int>(StringComparer.InvariantCultureIgnoreCase);
+		// collection of website settings per id website
+		private static readonly ConcurrentDictionary<int, SiteSettings> WebsiteSettings = new ConcurrentDictionary<int, SiteSettings>();
+
+		public static SiteSettings Current
+		{
+			get
+			{
+				// check if context is available
+				if (HttpContext.Current == null)
+					throw new Exception("Cannot identify website from request when not in a HTTP context");
+
+				// get default site settings
+				var defaultSiteSettings = WebsiteSettings.GetOrAdd(0, idWebsite => GetWebsiteFromDomain(null));
+
+				// get the host name from the request
+				var domainName = HttpContext.Current.Request.Headers[HttpRequestHeader.Host.ToString()];
+
+				// get the id website for the current request
+				var currentIdWebsite = WebsiteDomains.GetOrAdd(domainName, domain =>
+				{
+					// get the website with settings based on the current request domain
+					var currentSiteSettings = GetWebsiteFromDomain(domain);
+
+					// if not found, return default id website (0)
+					if (currentSiteSettings == null)
+						return 0;
+
+					// add the website settings to the collection of website settings
+					WebsiteSettings.AddOrUpdate(currentSiteSettings.IdWebsite, currentSiteSettings, (idWebsite, siteSettings) => siteSettings);
+
+					// return the identified id website
+					return currentSiteSettings.IdWebsite;
+				});
+
+				// get the website settings for the current id website, or return the default site settings if not found
+				return WebsiteSettings.GetOrAdd(currentIdWebsite, idWebsite => defaultSiteSettings);
+			}
+		}
+
+		public int IdWebsite { get; }
+		public int IdAccount { get; private set; }
+		public int IdAccountGroup { get; private set; }
+		public string Name { get; private set; }
+		public string Title { get; private set; }
+		public string Theme { get; private set; }
+		public string LogoUrl { get; private set; }
+		public string LoginBackgroundImageUrl { get; private set; }
+		public string LoginPageLayout { get; private set; }
+		public string FavIconUrl { get; private set; }
+
+		private SiteSettings(int idWebsite)
+		{
+			IdWebsite = idWebsite;
+		}
+
+		private static SiteSettings GetWebsiteFromDomain(string domainName)
+		{
+			try
+			{
+				// call the SP passing in the current request's domain
+				var websiteDataReader = DbHelperSQL.RunProcedure("usp_Configuration_GetWebsiteByDomain", new IDataParameter[] { new SqlParameter("@Domain", domainName) });
+
+				// if a website was identified
+				if (websiteDataReader.HasRows && websiteDataReader.Read())
+				{
+					// return the site settings
+					return new SiteSettings (Convert.ToInt32(websiteDataReader["IdWebsite"]))
+					{
+						Name = Convert.ToString(websiteDataReader["Name"]),
+						Title = Convert.ToString(websiteDataReader["Title"]),
+						IdAccount = Convert.ToInt32(websiteDataReader["IdAccount"]),
+						IdAccountGroup = Convert.ToInt32(websiteDataReader["IdAccountGroup"]),
+						Theme = Convert.ToString(websiteDataReader["ThemeName"]),
+						LogoUrl = Convert.ToString(websiteDataReader["LogoUrl"]),
+						LoginBackgroundImageUrl = Convert.ToString(websiteDataReader["LoginBackgroundImageUrl"]),
+						LoginPageLayout = Convert.ToString(websiteDataReader["LoginPageLayout"]),
+						FavIconUrl = Convert.ToString(websiteDataReader["FavIconUrl"])
+					};
+				}
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(string.Format("GetIdWebsiteFromRequest for '{0}' failed.", domainName), ex));
+			}
+
+			return null;
+		}
+	}
+}
