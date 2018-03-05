@@ -39,6 +39,12 @@ namespace LeadManagement.Utilities
 					// if not found, return default id website (0)
 					if (currentSiteSettings == null)
 						return 0;
+					
+					// extend site settings with defaults from the default website
+					if (string.IsNullOrEmpty(currentSiteSettings.Theme))
+					{
+						currentSiteSettings.Theme = defaultSiteSettings.Theme;
+					}
 
 					// add the website settings to the collection of website settings
 					WebsiteSettings.AddOrUpdate(currentSiteSettings.IdWebsite, currentSiteSettings, (idWebsite, siteSettings) => siteSettings);
