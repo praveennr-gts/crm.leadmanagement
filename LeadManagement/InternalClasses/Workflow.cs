@@ -96,7 +96,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             IdDripMarketingWorkflowTask = (Record.Table.Columns.Contains("IdDripMarketingWorkflowTask")) ? Convert.ToInt32(Record["IdDripMarketingWorkflowTask"]) : 0;
             IdDripMarketingWorkflow = (Record.Table.Columns.Contains("IdDripMarketingWorkflow")) ? Convert.ToInt32(Record["IdDripMarketingWorkflow"]) : 0;
-            IsTemplateStudio = (Record.Table.Columns.Contains("IsTemplateStudio")) ? Convert.ToBoolean(Record["IsTemplateStudio"]) : false;
+            IsTemplateStudio = (Record.Table.Columns.Contains("IsTemplateStudio") && Record["IsTemplateStudio"] != System.DBNull.Value) ? Convert.ToBoolean(Record["IsTemplateStudio"]) : false;
             Sequence = (Record.Table.Columns.Contains("Sequence")) ? Convert.ToInt32(Record["Sequence"]) : 0;
             TaskType = (Record.Table.Columns.Contains("TaskType")) ? Convert.ToInt32(Record["TaskType"]) : 0;
             DelayUnit = (Record.Table.Columns.Contains("DelayUnit")) ? Convert.ToInt32(Record["DelayUnit"]) : 10;
