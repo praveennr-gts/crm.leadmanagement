@@ -6,7 +6,7 @@
 - Clone the CRM Resources repository on your local machine https://git.gtsro.gabriels.net/CRM/CRM.git
 - Follow the steps listed here https://confluence.gabriels.net/display/TECH/CRM for compiling the SASS resources
 
-### Instalation
+### Installation
 - Create a new website in IIS(e.g. local.xcelerate.crm.gabriels.net) pointing to lead management .net application
 https://www.screencast.com/t/J7rqOHoqY
 - Create a virtual folder called "includes" that will point to the CRM resources folder that was cloned during the prerequisites step
