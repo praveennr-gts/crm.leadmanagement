@@ -60,6 +60,7 @@ namespace Gabriels.CRM.LeadManagement
         public string DateUpdated { get; set; }
         public int CreatedBy { get; set; }
         public string CreatedByName { get; set; }
+        public string OfficeName { get; set; }
         public int UpdatedBy { get; set; }
         public int? Assignee { get; set; }
         public string AssigneeName { get; set; }
@@ -123,6 +124,7 @@ namespace Gabriels.CRM.LeadManagement
             DateCreated = (!Record.Table.Columns.Contains("DateCreated") || Record["DateCreated"] is DBNull) ? "" : String.Format("{0:MM/dd/yyyy hh:mm tt}", Convert.ToDateTime(Record["DateCreated"]));
             CreatedBy = (Record.Table.Columns.Contains("CreatedBy")) ? Convert.ToInt32(Record["CreatedBy"]) : 0;
             CreatedByName = (Record.Table.Columns.Contains("CreatedBy_FullName")) ? Convert.ToString(Record["CreatedBy_FullName"]) : "";
+            OfficeName = (Record.Table.Columns.Contains("OfficeName")) ? Convert.ToString(Record["OfficeName"]) : "";
             Reporter = (Record.Table.Columns.Contains("Reporter")) ? (int?) Convert.ToInt32(Record["Reporter"]) : null;
             ReporterName = (Record.Table.Columns.Contains("ReporterName")) ? Convert.ToString(Record["ReporterName"]) : "";
             UpdatedBy = (Record.Table.Columns.Contains("UpdatedBy")) ? Convert.ToInt32(Record["UpdatedBy"]) : 0;
