@@ -124,7 +124,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #region AddTemplate
         public static int AddTemplate(int IdAccount, int IdAccountGroup, string IdAgent, string Name, int IdEmailTemplateGroup, string DefaultCC,
-            string DefaultBCC, string IsShared, string UseTemplateStudio, string Subject, string Body, int IdEmailTemplateType,  string IdListing = null)
+            string DefaultBCC, string IsShared, string UseTemplateStudio, string Subject, string Body, int IdEmailTemplateType,  int? NoOfPages, string IdListing = null)
         {
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -140,7 +140,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@useTemplateStudio", UseTemplateStudio ),
                                                 new SqlParameter("@Subject", Subject),
                                                 new SqlParameter("@Body", Body),
-                                                new SqlParameter("@IdListing", IdListing)
+                                                new SqlParameter("@IdListing", IdListing),
+                                                new SqlParameter("@NoOfPages", NoOfPages),
                                             };
 
             try

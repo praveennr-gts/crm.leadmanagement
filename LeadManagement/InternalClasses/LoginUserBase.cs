@@ -3048,7 +3048,8 @@ namespace Gabriels.CRM.LeadManagement
 							actionParameters.GetInt("IdEmailTemplateType") > 0
 								? actionParameters.GetInt("IdEmailTemplateType")
 								: 20,
-							actionParameters.GetString("IdListing"));
+                            actionParameters.GetIntOrNull("NoOfPages"),
+                            actionParameters.GetString("IdListing"));
 
 						return new ProcessActionResult
 						{
