@@ -5,6 +5,8 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement.Utilities;
+using Gabriels.CRM.LeadCore;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -20,9 +22,16 @@ namespace Gabriels.CRM.LeadManagement
     {
         #region Get LeadRouting List
 
-
-        public static Notification GetLeadRoutingList(int IdAccountGroup, int IdAccount, string IdAgent)
+        [RequiresAuthenticationAttribute]
+        public static Notification GetLeadRoutingList()
         {
+            var currentUser = ApplicationUser.Current;
+            if (currentUser.RecordType != RecordType.Agent)
+                throw new CRMException("Not Supported");
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
             List<object> notificationData = new List<object>();
             SqlParameter[] parameters = new SqlParameter[]
                                         {

@@ -6,6 +6,7 @@ using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Transactions;
+using LeadManagement.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -107,8 +108,11 @@ namespace Gabriels.CRM.LeadManagement
     public static partial class ProjectTaskController
     {
         #region PMP_GetProjectStatus
-        public static List<KeyValuePair<int, string>> PMP_GetProjectStatus(int IdAppUser)
+        [RequiresAuthenticationAttribute]
+        public static List<KeyValuePair<int, string>> PMP_GetProjectStatus()
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             List<KeyValuePair<int, string>> projectStatus = new List<KeyValuePair<int, string>>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -134,8 +138,11 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region PMP_GetAvailabilityStatuses
-        public static List<PMPAvaialability> PMPGetAvailabilityStatuses(int IdAppUser)
+        [RequiresAuthenticationAttribute]
+        public static List<PMPAvaialability> PMPGetAvailabilityStatuses()
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             List<PMPAvaialability> pm_availability_status = new List<PMPAvaialability>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
@@ -163,8 +170,11 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region PMP_GetServices
-        public static List<PMPService> PMPGetServices(int IdAppUser)
+        [RequiresAuthenticationAttribute]
+        public static List<PMPService> PMPGetServices()
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             List<PMPService> pm_services = new List<PMPService>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
@@ -190,8 +200,11 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region GetTaskPropertyWebsiteDomain 
-        public static string GetTaskPropertyWebsiteDomain(int IdTask, int IdAppUser)
+        [RequiresAuthenticationAttribute]
+        public static string GetTaskPropertyWebsiteDomain(int IdTask)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             try
             {
                 List<SqlParameter> parameters = new List<SqlParameter>
@@ -216,8 +229,11 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region PMP_GetDesigners
-        public static List<PMPDesigner> PMPGetDesigners(int IdAppUser)
+        [RequiresAuthenticationAttribute]
+        public static List<PMPDesigner> PMPGetDesigners()
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             List<PMPDesigner> pm_designers = new List<PMPDesigner>();
             List<SqlParameter> parameters = new List<SqlParameter> { new SqlParameter("@IdAppUser", IdAppUser) };
             try
@@ -236,14 +252,17 @@ namespace Gabriels.CRM.LeadManagement
             }
             return pm_designers;
         }
-		#endregion
+        #endregion
 
-		
-		#region PMP_GetDesignerAvailabilityStatus
 
-		public static int PMPGetDesignerAvailabilityStatus(int IdAppUser)
+        #region PMP_GetDesignerAvailabilityStatus
+        [RequiresAuthenticationAttribute]
+        public static int PMPGetDesignerAvailabilityStatus()
 		{
-			var parameters = new[] { (IDataParameter)new SqlParameter("@IdAppUser", IdAppUser) };
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
+            var parameters = new[] { (IDataParameter)new SqlParameter("@IdAppUser", IdAppUser) };
 
 			try
 			{
@@ -265,10 +284,13 @@ namespace Gabriels.CRM.LeadManagement
 		#endregion
 		
 		#region PMP_SetDesignerAvailabilityStatus
-
-		public static int PMPSetDesignerAvailabilityStatus(int IdAppUser, int IdAvailabilityStatus)
+     
+    [RequiresAuthenticationAttribute]
+    public static int PMPSetDesignerAvailabilityStatus(int IdAvailabilityStatus)
 		{
-			var parameters = new[]
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+            var parameters = new[]
 			{
 				(IDataParameter)new SqlParameter("@IdAppUser", IdAppUser),
 				new SqlParameter("@IdAvailabilityStatus", IdAvailabilityStatus)
@@ -330,10 +352,10 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region PMP_AddPackageRequest
+        [RequiresAuthenticationAttribute]
         public static int PMP_AddPackageRequest(string IdListing,
                                             string Address,
                                             string Notes,
-                                            int CreatedBy,
                                             int IdPackage,
                                             int Assignee, 
                                             string ExtraOptions,
@@ -341,7 +363,8 @@ namespace Gabriels.CRM.LeadManagement
                                             string CustomUrl,
                                             int BrochurePrice = 0, 
                                             int ColistingAgent = 0) {
-           
+            var currentUser = ApplicationUser.Current;
+            int CreatedBy = currentUser.IdAppUser;
             List<SqlParameter> parameters = new List<SqlParameter>
                                        {
                                             new SqlParameter("@CreatedBy", CreatedBy),
@@ -378,13 +401,14 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region PMP_AddServicesRequest
+        [RequiresAuthenticationAttribute]
         public static int PMP_CreateALaCarteRequest(string IdListing,
                                             string Address,
-                                            int CreatedBy,
                                             int Assignee,
                                             string Services)
         {
-
+            var currentUser = ApplicationUser.Current;
+            int CreatedBy = currentUser.IdAppUser;
             List<SqlParameter> parameters = new List<SqlParameter>
                                        {
                                             new SqlParameter("@CreatedBy", CreatedBy),
@@ -416,7 +440,10 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region  PMP_ExtraOptions
-        public static List<PMPExtraOption> PMP_ExtraOptions(int IdAppUser) {
+        [RequiresAuthenticationAttribute]
+        public static List<PMPExtraOption> PMP_ExtraOptions() {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             List<PMPExtraOption> opts = new List<PMPExtraOption>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -442,8 +469,12 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region  PMP_GetPackages
-        public static List<PMPackage> PMP_GetPackages(int IdAppUser)
+        [RequiresAuthenticationAttribute]
+        public static List<PMPackage> PMP_GetPackages()
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
             List<PMPackage> packages = new List<PMPackage>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -469,8 +500,11 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region PMP_GetListingHasPackageRequest
-        public static bool PMP_GetListingHasPackageRequest(string IdListing,int IdAppUser )
+        [RequiresAuthenticationAttribute]
+        public static bool PMP_GetListingHasPackageRequest(string IdListing )
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
 
             List<SqlParameter> parameters = new List<SqlParameter>
                                        {
@@ -820,7 +854,7 @@ namespace Gabriels.CRM.LeadManagement
                 using (TransactionScope tran = new TransactionScope())
                 {
                     bool doContinue = true;
-                    List<ProjectSubmission> finalSubmission = GetProjectSubmissions(IdTask, IdAppUser, 1);
+                    List<ProjectSubmission> finalSubmission = GetProjectSubmissions(IdTask, 1);
                     if(finalSubmission.Count > 0)
                     {
                         List<Attachment> attachments = finalSubmission[0].Attachments;

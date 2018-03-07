@@ -16,17 +16,17 @@ namespace LeadManagement.Includes.ajax{
             {
                 case PageAction.ViewAllNotifications:
                     {
-                        if (curLoginUser.UserType == UserType.Broker)
+                        if (curLoginUser.UserType != UserType.Agent)
                         {
                            HandleError((int)HttpStatusCode.InternalServerError, "Not supported");
                         }
-                        Notification notification = curLoginUser.GetLeadRoutingList();
+                        Notification notification = NotificationController.GetLeadRoutingList();
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult{Status=notification.Status, Message="", Data=new{notification=notification}});
                         break;
                     }
                case PageAction.AcknowledgeLeadRouting:
                     {
-                        if (curLoginUser.UserType == UserType.Broker)
+                        if (curLoginUser.UserType != UserType.Agent)
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Not supported");
                         }

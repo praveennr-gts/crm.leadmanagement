@@ -145,7 +145,7 @@ namespace LeadManagement.Includes.ajax
                             curLoginUser.UserType == UserType.Broker)
                              {
                                 AgentInfo agentSelected =
-                                    curLoginUser.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == ActionParameters.GetString("idagent"));
+                                    UserController.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == ActionParameters.GetString("idagent"));
                             
                             if (agentSelected != null)
                             {

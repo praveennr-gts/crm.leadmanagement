@@ -5,14 +5,20 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
     public static class ServiceProviderController
     {
         #region Get ServiceProviders/ ServiceProvider Categories
-        public static ServiceProvider GetServiceProvider(int IdServiceProvider, string AuthenticationToken)
+        [RequiresAuthenticationAttribute]
+        public static ServiceProvider GetServiceProvider(int IdServiceProvider)
         {
+
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                new SqlParameter("@IdServiceProvider", IdServiceProvider),
@@ -39,8 +45,13 @@ namespace Gabriels.CRM.LeadManagement
             }
             return null;
         }
-        public static List<ServiceProvider> GetServiceProviders(int IdAccount, int IdAccountGroup, int? IdServiceProviderCategory = null)
+
+        [RequiresAuthenticationAttribute]
+        public static List<ServiceProvider> GetServiceProviders(int? IdServiceProviderCategory = null)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
 
             List<ServiceProvider> providers = new List<ServiceProvider>();
             
@@ -69,8 +80,13 @@ namespace Gabriels.CRM.LeadManagement
             return providers;
 
         }
-        public static List<KeyValuePair<int, string>> GetServiceProviderCategories(int IdAccount, int IdAccountGroup)
+        [RequiresAuthenticationAttribute]
+
+        public static List<KeyValuePair<int, string>> GetServiceProviderCategories()
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
             List<KeyValuePair<int, string>> categories = new List<KeyValuePair<int, string>>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {

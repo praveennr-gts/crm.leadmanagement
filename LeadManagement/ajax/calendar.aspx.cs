@@ -17,7 +17,7 @@ namespace LeadManagement.Includes.ajax
             {
                 #region AcknowledgeRsvpEvent
                 case PageAction.AcknowledgeRsvpEvent:
-                    bool acknowledged = curLoginUser.AcknowledgeRsvpEvent(ActionParameters.GetInt("IdRsvpEvent"));
+                    bool acknowledged = CalendarController.AcknowledgeRsvpEvent(ActionParameters.GetInt("IdRsvpEvent"));
 
 
                     returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = acknowledged });
@@ -25,7 +25,7 @@ namespace LeadManagement.Includes.ajax
                 #endregion
                 #region ViewRsvpEventDetail
                 case PageAction.ViewRsvpEventDetail:
-                        RsvpEvent rsvpEvent = curLoginUser.GetRsvpEventById(ActionParameters.GetInt("id"));
+                        RsvpEvent rsvpEvent = CalendarController.GetRsvpEventById(ActionParameters.GetInt("id"));
                         if(rsvpEvent==null)
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized to view event");
@@ -40,7 +40,7 @@ namespace LeadManagement.Includes.ajax
                 #region ViewAllRsvpEvents
                 case PageAction.ViewAllRsvpEvents:
                     {
-                        List<RsvpEvent> rsvpEvents = curLoginUser.GetRsvpEvents();
+                        List<RsvpEvent> rsvpEvents = CalendarController.GetRsvpEvents();
                         actionResult = new ProcessActionResult { Status = true, Data = new { rsvpEvents = rsvpEvents } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -63,12 +63,71 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.DeleteEvent:
                 case PageAction.DeleteRecurringEvent:
                 case PageAction.MarkAsCompleted:
-                case PageAction.UpdateRsvpEvent:
-                case PageAction.CreateRsvpEvent:
+                               
                     {
+
+
+
                         actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
+                    }
+                case PageAction.UpdateRsvpEvent:
+
+                    {
+
+
+                        bool updateStatus = CalendarController.UpdateEvent(
+                            ActionParameters.GetInt("idevent"),
+                            ActionParameters.GetString("title"),
+                            ActionParameters.GetString("description"),
+                            ActionParameters.Exists("isprivate")
+                                ? (ActionParameters.GetString("isPrivate") == "Y"
+                                    ? "Y"
+                                    : "N")
+                                : null,
+                            ActionParameters.GetString("startdate"),
+                            ActionParameters.GetString("enddate"),
+                            ActionParameters.Exists("isallday")
+                                ? (ActionParameters.GetString("isallday") == "Y"
+                                    ? "Y"
+                                    : "N")
+                                : null,
+                            ActionParameters.GetString("ideventtype"),
+                            ActionParameters.GetString("idlead"));
+
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = updateStatus,
+                            Message =
+                                updateStatus ? "Success updating calendar event" : "Error updating calendar event"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                case PageAction.CreateRsvpEvent:
+                    {
+                        var idRsvpEvent = CalendarController.AddRsvpEvent(
+                            ActionParameters.GetString("Name"),
+                            ActionParameters.GetString("Description"),
+                            ActionParameters.GetString("startdate"),
+                            ActionParameters.GetString("enddate"),
+                            ActionParameters.Exists("isallday")
+                                ? (ActionParameters.GetString("isallday") == "Y" ? 'Y' : 'N')
+                                : 'N',
+                            !ActionParameters.Exists("ParticipantLimit")
+                                ? 0
+                                : ActionParameters.GetInt("ParticipantLimit"));
+
+
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = (idRsvpEvent > 0),
+                            Message = (idRsvpEvent > 0) ? "New RSVP Event is added" : "Error creating RSVP Event",
+                            Data = new { idRsvpEvent = idRsvpEvent }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;                        
                     }
                 case PageAction.DeleteRsvpEvent:
 					var stat = CalendarController.DeleteRsvpEvent(ActionParameters.GetInt("IdRsvpEvent"));

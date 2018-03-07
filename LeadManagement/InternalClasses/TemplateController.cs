@@ -5,6 +5,7 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -341,9 +342,14 @@ namespace Gabriels.CRM.LeadManagement
                 return false;
             }
         }
-
-        public static List<EventTemplateAssociation> GetEventTemplateAssociations(int IdAccount, int IdAccountGroup)
+        [RequiresAuthenticationAttribute]
+        public static List<EventTemplateAssociation> GetEventTemplateAssociations()
         {
+            
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
 
             List<EventTemplateAssociation> templates = new List<EventTemplateAssociation>();
             SqlParameter[] parameters = new SqlParameter[]

@@ -71,54 +71,7 @@ namespace Gabriels.CRM.LeadManagement
 		#endregion
 
 		#region Overrides
-		public override QueueDripEmailPending GetQueueDripEmailPending(int id)
-        {
-            return null;
-        }
-        public override List<Lead> GetLeads(int mode = 1, string idLeads = null, string idAgent = null)
-        {
-            return LeadController.GetLeads(Configuration.GetBool("allowAgentAccessBrokerContacts") ? null:this.IdUser, this.IdAccount, this.IdAccountGroup, mode, idLeads);
-        }
-
-        public override FilteredTableSearchResult GetContacts(string idContacts = null, string idAgent = null, int? idContactGroup = null, string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name", bool orderAscending = true)
-        {
-            return ContactController.GetContacts(Configuration.GetBool("enableAgentContactGroup"), Configuration.GetBool("allowAgentAccessBrokerContacts") ? null : IdUser, IdAccount, IdAccountGroup, idContacts, idContactGroup, tag, recordsFrom, recordsTo, searchTerm, orderBy, orderAscending);
-        }
-     
-
-        public override List<MyPortfolioUser> GetPortfolioUsers()
-        {
-            //no permissions
-            return new List<MyPortfolioUser>();
-        }
-
-        public override Notification GetLeadRoutingList()
-        {
-            return NotificationController.GetLeadRoutingList(IdAccountGroup, IdAccount, this.IdUser);
-        }
-        public override bool RemoveContactsTag(string Tag)
-        {
-            return ContactController.RemoveContactsTag(this.IdUser, IdAccount, IdAccountGroup, Tag);
-        }
-     
-        protected override List<AgentInfo> GetAgents()
-        {
-            //List<AgentInfo> _agents = new List<AgentInfo>();
-            //if (!this.Exists()) return _agents;
-            //_agents.Add(new AgentInfo{AgentId=this.IdUser, AgentName=this.Name, Email= this.Email});
-            //return _agents;
-            return GetDbAgents(this.IdUser);
-        }
-        protected override List<AgentInfo> GetBrokerAgents()
-        {
-            //return GetAgentsByBrokerEndecaId(String.Format("{0}-b-{1}", this.Website.IdWebsite, IdAccount)); 
-            return GetDbAgents();
-        }
-
-        public override List<AgentInfo> GetRegisteredAgents()
-        {
-            return GetDbAgents(this.IdUser);
-        }
+	
 
         public override Lead GetLead(int idLead)
         {
@@ -129,7 +82,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 if (this.Configuration.GetBool("enableGTS") || allowAgentMindOtherPeopleBusiness)
                 {
-                    AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(this.BrokerAgents, lead.IdAgent);
+                    AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(UserController.GetBrokerAgents(), lead.IdAgent);
                     lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
                 }
                 else
@@ -141,16 +94,6 @@ namespace Gabriels.CRM.LeadManagement
             return lead;
         }
 
-        public override AgentBlog GetAgentBlog(int idRecurringEvent)
-        {
-            //should agent be able to get his own agent blog?
-            return GetAgentBlogById(this.IdAppUser);
-        }
-
-        public override string GetAgentCMSWebsiteUrl()
-        {
-            return GetCmsWebsiteUrl();
-        }
         #endregion
 
     }

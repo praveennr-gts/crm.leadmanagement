@@ -5,6 +5,7 @@ using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
+using LeadManagement.InternalClasses;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -102,7 +103,27 @@ namespace LeadManagement.Includes.ajax
                 #region AppendAEProjectLog
                 case PageAction.AppendAEProjectLog:
                     {
-                        actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+
+                        var appended = AEProjectController.AppendAEProjectLog(ActionParameters.GetInt("IdAEProject"),
+                            ActionParameters.GetString("Description"),
+                            ActionParameters.GetInt("TimeSpent"),
+                            ActionParameters.GetString("InteractionVia"),
+                            ActionParameters.GetInt("ProjectValue"),
+                            ActionParameters.GetString("ProjectFiles"),
+                            ActionParameters.GetString("ProjectUrls"),
+                            ActionParameters.GetString("Category"),
+                            ActionParameters.GetString("IdAgents"),
+                            ActionParameters.GetString("IdListing"),
+                            ActionParameters.GetInt("Rating"),
+                            ActionParameters.GetString("Comments"),
+                            ActionParameters.Exists("IsCharged") ? "Y" : "N",
+                            ActionParameters.Exists("ShowOnListingReport") ? "Y" : "N");
+
+                        actionResult  =  new ProcessActionResult
+                        {
+                            Status = appended,
+                            Message = appended ? "AE Project Log Success" : "Error logging AE Project"
+                        };                        
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
@@ -247,11 +268,10 @@ namespace LeadManagement.Includes.ajax
                 #region GetPredefinedTagValues
                 case PageAction.GetPredefinedTagValues:
                     {
-                        actionResult = new ProcessActionResult { Status = true, Data = new { predefinedTags = curLoginUser.GetPredefinedTagValues().ToArray() } };
+                        actionResult = new ProcessActionResult { Status = true, Data = new { predefinedTags = ContactController.GetPredefinedTagValues().ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
-
                 #endregion                
                 #region GetFollowUps
                 case PageAction.GetFollowUps:

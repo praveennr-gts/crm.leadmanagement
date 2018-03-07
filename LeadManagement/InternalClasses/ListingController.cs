@@ -11,7 +11,7 @@ using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Newtonsoft.Json;
-
+using LeadManagement.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -260,11 +260,14 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-
-        public static bool DeleteListingNote(int IdNote, string AuthenticationToken)
+        [RequiresAuthenticationAttribute]
+        public static bool DeleteListingNote(int IdNote)
         {
             try
             {
+                var currentUser = ApplicationUser.Current;                
+                string AuthenticationToken = currentUser.Token;
+
                 SqlParameter[] parameters = new SqlParameter[]
                                                 {
                                                     new SqlParameter("@IdNote", IdNote),
@@ -950,25 +953,52 @@ namespace Gabriels.CRM.LeadManagement
             return new KeyValuePair<long, List<Listing>>(totalRecords, listings);
 
         }
-        public static KeyValuePair<long, List<Listing>> GetExpiredListings(Website Website, 
+        [RequiresAuthenticationAttribute]
+        public static KeyValuePair<long, List<Listing>> GetExpiredListings( 
             string AddressDisplay, 
-            string IdOffice, 
-            string IdAgent, 
+            bool ShowExclusive, 
             int loadedDaysAgo,
             bool UsePriceLocal = false)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            var Website = currentUser.Website;
+            var Configuration = currentUser.Configuration;
+
             List<Listing> listings = new List<Listing>();
             long totalRecords = 0;
-            //Basically we need to 
-            //DateTime twoDaysAgo = DateTime.Now.AddDays(-2);
-            //double twoDaysAgoLoaded = twoDaysAgo.ToUniversalTime().Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
 
+            if (string.IsNullOrEmpty(AddressDisplay) && !Configuration.GetBool("enableExpiredListingsOnLoad"))
+            {
+                return new KeyValuePair<long, List<Listing>>(0, new List<Listing>());
+            }
+
+            List<OfficeInfo> Offices = UserController.GetOffices();
+
+            string IdOffice = null;
+            string IdAgent = null;
+
+            if (ShowExclusive)
+            {
+                if (currentUser.RecordType == RecordType.Agent)
+                {
+                    IdAgent = currentUser.IdUser;
+                    IdOffice = IdAccount.ToString();
+                }
+                else
+                {
+                    // broker or virtual
+                    IdOffice = IdAccount == 0 ? string.Join(",", Offices.Select(officeInfo => officeInfo.IdAccount).ToArray()) : IdAccount.ToString();
+                }
+            }
+           
             try
             {
-                //TODO: switch back to private - temp solution
+                
                 IEnumerable<Dictionary<string, string>> eneResult =
                 EndecaUtility.GetExpiredListingsBySearchTerm(Website.IdWebsite, AddressDisplay, "Address", IdOffice, IdAgent, out totalRecords, loadedDaysAgo);
-                //listings.AddRange(eneResult.Where(ENERecord => Convert.ToDouble(ENERecord["DateLastLoaded"]) <= twoDaysAgoLoaded).Select(ENERecord => new Listing(ENERecord, Website.WebsiteUrl)));
                 listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal, Pipeline:Pipeline.ExpiredListings)));
 
             }

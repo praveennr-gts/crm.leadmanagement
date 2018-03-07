@@ -39,8 +39,8 @@ namespace LeadManagement.Includes.ajax
 
                 case PageAction.GetTaskPropertyWebsiteDomain:
                     {
-
-                        string DedicatedDomain = curLoginUser.GetTaskPropertyWebsiteDomain(ActionParameters.GetInt("IdTask"));
+                        
+                        string DedicatedDomain = ProjectTaskController.GetTaskPropertyWebsiteDomain(ActionParameters.GetInt("IdTask"));
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { DedicatedDomain }, Status = true });
                         break;                     
                     }
@@ -52,7 +52,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.PMPGetDesigners:
                     {
                         
-                        List<PMPDesigner> designers = curLoginUser.PMPGetDesigners();
+                        List<PMPDesigner> designers = ProjectTaskController.PMPGetDesigners();
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { designers }, Status = true });
                         break;
                     }
@@ -64,7 +64,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.PMPGetAvailabilityStatuses:
                     {
                         
-                        List<PMPAvaialability> availabilityStatus = curLoginUser.PMPGetAvailabilityStatuses();
+                        List<PMPAvaialability> availabilityStatus = ProjectTaskController.PMPGetAvailabilityStatuses();
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { availabilityStatus }, Status = true });
                         break;
                     }
@@ -75,7 +75,7 @@ namespace LeadManagement.Includes.ajax
 
                 case PageAction.PMPGetServices :
                     {
-                        List<PMPService> pmpServices = curLoginUser.PMPGetServices();
+                        List<PMPService> pmpServices = ProjectTaskController.PMPGetServices();
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { pmpServices }, Status = true });
                         break;
                     }
@@ -87,8 +87,8 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.PMPGetDesignerAvailabilityStatus:
 				{
-					var idAvailabilityStatus = curLoginUser.PMPGetDesignerAvailabilityStatus();
-					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { idAvailabilityStatus }, Status = true });
+					var idAvailabilityStatus = ProjectTaskController.PMPGetDesignerAvailabilityStatus();
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { idAvailabilityStatus }, Status = true });
 					break;
 				}
 
@@ -99,7 +99,7 @@ namespace LeadManagement.Includes.ajax
 				case PageAction.PMPSetDesignerAvailabilityStatus:
 				{
 					var newIdAvailabilityStatus = ActionParameters.GetInt("IdAvailabilityStatus");
-					var updatedIdAvailabilityStatus = curLoginUser.PMPSetDesignerAvailabilityStatus(newIdAvailabilityStatus);
+					var updatedIdAvailabilityStatus = ProjectTaskController.PMPSetDesignerAvailabilityStatus(newIdAvailabilityStatus); 
 
 					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { updatedIdAvailabilityStatus }, Status = true });
 					break;
@@ -179,7 +179,7 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.DeleteProjectTask:
 				{
-					string message = curLoginUser.DeleteProjectTask(ActionParameters.GetInt("IdTask"));
+					string message = ProjectTaskController.DeleteProjectTask(ActionParameters.GetInt("IdTask"));
 					returnValue =
 						LeadManagementHelper.Serialize(new ProcessActionResult { Status = message == "Success", Message = message });
 					break;
@@ -202,7 +202,7 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.GetTransitions:
 				{
-					List<TaskTransition> transitions = curLoginUser.GetTaskTransitions(ActionParameters.GetInt("IdTask"),
+					List<TaskTransition> transitions = ProjectTaskController.GetTaskTransitions(ActionParameters.GetInt("IdTask"),
 						ActionParameters.GetString("view"));
 					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { transitions }, Status = true });
 					break;
@@ -219,16 +219,16 @@ namespace LeadManagement.Includes.ajax
                     List<ProjectSubmission> submissions = new List<Gabriels.CRM.LeadManagement.ProjectSubmission>();
                     List<TaskTransition> transitions = new List<Gabriels.CRM.LeadManagement.TaskTransition>();
 
-                    ProjectTask project = curLoginUser.GetProjectTaskDetail(ActionParameters.GetInt("IdTask"));
+                    ProjectTask project = ProjectTaskController.GetProjectTaskDetail(ActionParameters.GetInt("IdTask"));
                     //we get transitions and submissions only for enabled or parent project
                     if (project.IdParentTask == 0 || project.Active)
                     {
-                        transitions = curLoginUser.GetTaskTransitions(ActionParameters.GetInt("IdTask"));                           
+                        transitions = ProjectTaskController.GetTaskTransitions(ActionParameters.GetInt("IdTask"), "full");                           
                         
                     }
                     if (project.Active)
                     {
-                        submissions = curLoginUser.GetProjectSubmissions(ActionParameters.GetInt("IdTask"));                        
+                        submissions = ProjectTaskController.GetProjectSubmissions(ActionParameters.GetInt("IdTask"));                        
                     }                  
 
                     returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
@@ -256,7 +256,7 @@ namespace LeadManagement.Includes.ajax
 					    ActionParameters.Exists("IdTransition") &&
 					    ActionParameters.GetInt("IdTransition") > 0)
 					{
-						stat = curLoginUser.TransitionTask(ActionParameters.GetInt("IdTask"), ActionParameters.GetInt("IdTransition"));
+						stat = ProjectTaskController.TransitionTask(ActionParameters.GetInt("IdTask"), ActionParameters.GetInt("IdTransition"));
 					}
 
 					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
@@ -282,11 +282,11 @@ namespace LeadManagement.Includes.ajax
 
 					if (IdTaskType != null && Convert.ToInt16(IdTaskType) == 3) //pmp
 					{
-						projectStatus = curLoginUser.GetPMPProjectStatus();
-					}
+						projectStatus = ProjectTaskController.PMP_GetProjectStatus();
+                        }
 					else
 					{
-						projectStatus = curLoginUser.GetProjectStatus(IdTaskType);
+						projectStatus = ProjectTaskController.GetProjectStatus(IdTaskType);
 					}
 
 					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {projectStatus}, Status = true});
@@ -317,7 +317,7 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.GetAODTaskType:
 				{
-					List<AODTaskType> aodTaskType = curLoginUser.GetAODTaskType();
+					List<AODTaskType> aodTaskType = ProjectTaskController.GetAODTaskType();
 					returnValue =
 						LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {aodTaskType = aodTaskType}, Status = true});
 					break;
@@ -337,7 +337,7 @@ namespace LeadManagement.Includes.ajax
 					// for aod task check if assignee is not provided
 					//if (tasks.All(T => T.Assignee != 0))
 					//{
-						List<int> createdTasks = curLoginUser.AddProjectTasks(tasks);
+						List<int> createdTasks = ProjectTaskController.AddProjectTasks(tasks);
 						if (createdTasks != null)
 						{
 							allstatus = true;
@@ -373,7 +373,7 @@ namespace LeadManagement.Includes.ajax
 				case PageAction.GetAvailableAssistants:
 				{
 					var taskRequests = (List<AODTaskRequest>)LeadManagementHelper.Deserialize(ActionParameters.GetString("aodRequests"), typeof(List<AODTaskRequest>));
-					var assistants = curLoginUser.GetAvalableAssistants(taskRequests);
+					var assistants = ProjectTaskController.GetAvailableAssistants(taskRequests);
 
 					returnValue =
 						LeadManagementHelper.Serialize(new ProcessActionResult
@@ -390,8 +390,8 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.GetAllAssistants:
 				{
-					var assistants = curLoginUser.GetAllAssistants();
-					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { assistants}, Status = true });
+                    var assistants = ProjectTaskController.GetAllAssistants();
+                    returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { assistants}, Status = true });
 					break;
 				}
 
@@ -402,9 +402,9 @@ namespace LeadManagement.Includes.ajax
 				case PageAction.GetAssistantAvailabilityCalendarAdminView:
 				{
 					var assistantAvailability = curLoginUser.GetAssistantAvailabilityCalendarAdminView();
-					var assistants = curLoginUser.GetAllAssistants();
-					
-					returnValue =
+                        var assistants = ProjectTaskController.GetAllAssistants();
+
+                    returnValue =
 						LeadManagementHelper.Serialize(new ProcessActionResult
 						{
 							Data = new { assistantAvailability, assistants },
@@ -476,7 +476,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetPackageExtraOptions
                 case PageAction.GetPackageExtraOptions:
                     {
-                        List<PMPExtraOption> opts = curLoginUser.GetPackageExtraOptions();
+                        List<PMPExtraOption> opts = ProjectTaskController.PMP_ExtraOptions();
                         returnValue =
                             LeadManagementHelper.Serialize(new ProcessActionResult
                             {
@@ -490,7 +490,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetPMPackages
                 case PageAction.GetPMPackages:
                     {
-                        List<PMPackage> pkgs = curLoginUser.GetPMPackages();
+                        List<PMPackage> pkgs = ProjectTaskController.PMP_GetPackages();
                         returnValue =
                             LeadManagementHelper.Serialize(new ProcessActionResult
                             {
@@ -504,7 +504,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetListingHasPackageRequest
                 case PageAction.GetListingHasPackageRequest:
                     {
-                        bool hasPackage = curLoginUser.GetListingHasPackageRequest(ActionParameters.GetString("IdListing"));
+                        bool hasPackage = ProjectTaskController.PMP_GetListingHasPackageRequest(ActionParameters.GetString("IdListing"));
                         returnValue =
                             LeadManagementHelper.Serialize(new ProcessActionResult
                             {
@@ -546,13 +546,7 @@ namespace LeadManagement.Includes.ajax
                                  .ToArray();
                             }
 
-
-                            int parentTask = curLoginUser.CreateALaCarteRequest(
-                                idlisting,
-                                address,
-                                assignee,
-                                String.Join(",", services)
-                                );
+                            int parentTask =  ProjectTaskController.PMP_CreateALaCarteRequest(idlisting, address, assignee, String.Join(",", services));
 
                             if (parentTask > 0)
                             {
@@ -626,16 +620,8 @@ namespace LeadManagement.Includes.ajax
                                  .ToArray();
                             }
 
-
-                            int parentTask = curLoginUser.AddPMPRequestTask(packageId, 
-                                assignee, 
-                                idlisting, 
-                                address, 
-                                notes, String.Join(",", extraoptions), 
-                                string.Join(",", photos), 
-                                customUrl, 
-                                colistingAgent, 
-                                brochurePrice);
+                            int parentTask = ProjectTaskController.PMP_AddPackageRequest(idlisting, address, notes, packageId, assignee,
+                String.Join(",", extraoptions), string.Join(",", photos), customUrl, brochurePrice, colistingAgent);
 
                             if (parentTask > 0)
                             {

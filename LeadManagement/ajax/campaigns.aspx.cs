@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using Gabriels.CRM.LeadManagement;
+using LeadManagement.InternalClasses;
 
 namespace LeadManagement.Includes.ajax
 
@@ -41,7 +42,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetQueueDripEmailPending:
                     {
                         int id = ActionParameters.GetInt("idcampaign");
-                        QueueDripEmailPending queueDripEmail = curLoginUser.GetQueueDripEmailPending(id);
+                        QueueDripEmailPending queueDripEmail = CampaignController.GetQueueDripEmailPending(id);
                         actionResult = new ProcessActionResult { Status = (queueDripEmail!=null), Data = new { queueDripEmail = queueDripEmail } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -53,7 +54,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         if(type == CampaignType.ListingSearch)
                         {
-                            List<ListingSearchCampaign> searches = curLoginUser.GetListingSearches();
+                            List<ListingSearchCampaign> searches = CampaignController.GetListingSearches();
                             actionResult = new ProcessActionResult
                                                {Status = true, Data = new  {campaigns = searches}};
                             returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -83,7 +84,7 @@ namespace LeadManagement.Includes.ajax
                         int idCampaignType = ActionParameters.GetInt("type") > 0
                                                               ? ActionParameters.GetInt("type")
                                                               : (int)CampaignType.DripMarketing;
-                        List<DripMarketingWorkflow> workflows = curLoginUser.GetDripMarketingWorkflows(idCampaignType);
+                        List<DripMarketingWorkflow> workflows = CampaignController.GetDripMarketingWorkflows(idCampaignType);
 
                         actionResult = new ProcessActionResult {Status = true, Data = new {workflows = workflows}};
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -138,7 +139,7 @@ namespace LeadManagement.Includes.ajax
                             
                             if(!String.IsNullOrEmpty(campaign.IdContacts) )
                             {
-                                var contactsResult = curLoginUser.GetContacts(idContacts:campaign.IdContacts);
+                                var contactsResult = ContactController.GetContacts(IdContacts:campaign.IdContacts);
                                 List<BaseContact> contacts = (List<BaseContact>)contactsResult.Data;
                                 contactsInfo = contacts.Where(
                                     A => campaign.IdContacts.Split(',').Contains(Convert.ToString(A.IdContact))).Select(

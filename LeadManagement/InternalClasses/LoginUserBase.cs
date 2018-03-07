@@ -19,27 +19,8 @@ namespace Gabriels.CRM.LeadManagement
 		#region Fields And Properties
 
 		public bool Exists { get; protected set; }
-
-		private List<AgentInfo> _agents;
-		public List<AgentInfo> Agents
-		{
-			get { return _agents ?? (_agents = GetAgents()); }
-		}
-
-		private List<OfficeInfo> _offices;
-		public List<OfficeInfo> Offices
-		{
-			get { return _offices ?? (_offices = GetOffices()); }
-		}
-
-		private List<AgentInfo> _brokerAgents;
-		public List<AgentInfo> BrokerAgents
-		{
-			get { return _brokerAgents ?? (_brokerAgents = GetBrokerAgents()); }
-		}
-
+        
 		public List<Team> Teams { get; }
-		public string PropertyWebsiteURL { get; }
 		public Website Website { get; }
 		public int IdPermissionGroup { get; }
 		public string IdUser { get; set; }
@@ -49,8 +30,7 @@ namespace Gabriels.CRM.LeadManagement
 		public string PhotoUrl { get; protected set; }
 		public string AgentDecodeSpokenLanguages { get; protected set; }
 		public string ProfileImageUrl { get; set; }
-
-		public Dictionary<string, object> RenderContext { get; private set; }
+		
 
 		#endregion
 
@@ -90,9 +70,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			HeaderLogo = templateHeaderLogo;
 			GoogleSyncEnabled = googleSyncEnabled;
-			RenderContext = GetRenderContext();
-			Teams = GetAgentTeams();
-			PropertyWebsiteURL = GetPropertyWebsiteUrl();
+            
 
 			switch (recordType)
 			{
@@ -119,161 +97,27 @@ namespace Gabriels.CRM.LeadManagement
 			}
 		}
 
-		#endregion
+        #endregion
 
-		#region Virtual Members - Must be overridden in inherited class
+        #region Virtual Members - Must be overridden in inherited class
+        //once done refactoring the rest will safely remove
+        //the referenc to user type should be changed everywhere to recordtype
 
-		public virtual UserType UserType { get; set; }
+        public virtual UserType UserType { get; set; }  
 
-		public  virtual QueueDripEmailPending GetQueueDripEmailPending(int id) {
-			throw new NotImplementedException();
-		}
-		protected virtual List<AgentInfo> GetAgents()
-		{
-			throw new NotImplementedException();
-		}
-
-		public  virtual bool RemoveContactsTag(string tag)
-		{
-			throw new NotImplementedException();			
-		}
-
-		protected virtual List<AgentInfo> GetBrokerAgents()
-		{
-			throw new NotImplementedException();
-		}
-		public virtual AgentBlog GetAgentBlog(int id)
-		{
-			throw new NotImplementedException();
-		}
-
-		public bool AppendAgentBlogLog(string idAgent, string websiteUrl, string username, string password)
-		{
-			IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdAgent", idAgent),
-				new SqlParameter("@AgentBlogUrl", websiteUrl),
-				new SqlParameter("@Username", username),
-				new SqlParameter("@Password", password)
-			};
-
-			try
-			{
-				int rowsAffected;
-				DbHelperSQL.RunProcedure("usp_TMP_BHHSNJ_AppendAgentBlogLog", parameters, out rowsAffected);
-				return rowsAffected > 0;
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(
-						string.Format("CRM AppendAgentBlogLog {0},{1},{2},{3} Error ", idAgent, websiteUrl, username, password), ex));
-
-			}
-
-			return false;
-		}
-
-		List<ListingAgent> ILoginUser.GetContactListingAgentInfo(string listingIdAgents, int idAccountListing)
-		{
-			var agents = new List<ListingAgent>();
-			var contactListingAgents = new List<ListingAgent>();
-
-			IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdAccountGroup", IdAccountGroup),
-				new SqlParameter("@IdAccount", idAccountListing)
-			};
-
-			try
-			{
-				var agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
-				if (agentslist != null)
-				{
-					agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new ListingAgent(record));
-				}
-
-				var arrIds = listingIdAgents.Contains("^")
-					? listingIdAgents.Split('^').ToList()
-					: new List<string> {listingIdAgents};
-				arrIds = arrIds.Select(a => a.Split(new[] {"-a-"}, StringSplitOptions.None)[1]).ToList();
-
-				foreach (var id in arrIds)
-				{
-					var info = agents.FirstOrDefault(c => c.AgentId.ToString() == id);
-					if (info != null)
-					{
-						contactListingAgents.Add(info);
-					}
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(string.Format("CRM GetDBAgents {0} - {1} Error ", IdAccount, listingIdAgents), ex));
-			}
-
-			return contactListingAgents;
-		}
-
-		List<ListingAgent> ILoginUser.GetContactListingAgentInfo(string[] listingsIdAgents)
-		{
-			var agents = new List<ListingAgent>();
-
-			IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdAgent", string.Join(",", listingsIdAgents))
-			};
-
-			try
-			{
-				var agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
-				if (agentslist != null)
-				{
-					agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new ListingAgent(record));
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(
-						string.Format("CRM GetDBAgents {0} - {1} Error ", IdAccount, string.Join(",", listingsIdAgents)), ex));
-
-			}
-
-			return agents;
-		}
-
-		public virtual List<AgentInfo> GetRegisteredAgents()
-		{
-			throw new NotImplementedException();
-		}
-
+		
 		public virtual Lead GetLead(int idLead)
 		{
 			throw new NotImplementedException();
 		}
 
-		public virtual List<Lead> GetLeads(int mode = 1, string idLeads = null, string idAgent = null)
-		{
-			throw new NotImplementedException();
-		}
-
-		public virtual FilteredTableSearchResult GetContacts(string idContacts = null, string idAgent = null, int? idContactGroup = null, string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name", bool orderAscending = true)
-		{
-			throw new NotImplementedException();
-		}
-
+		
 		public virtual List<MyPortfolioUser> GetPortfolioUsers()
 		{
 			throw new NotSupportedException();
 		}
 
-		public virtual Notification GetLeadRoutingList()
-		{
-			throw new NotImplementedException();
-		}
-
+		
 		public virtual string GetAgentCMSWebsiteUrl()
 		{
 			throw new NotImplementedException();
@@ -341,370 +185,10 @@ namespace Gabriels.CRM.LeadManagement
 			return url;
 		}
 
-		#endregion
+        #endregion
 
-		#region Methods
-
-		public List<AgentInfo> GetTeamAgentsByTeamId(int idTeam)
-		{
-			return TeamController.GetTeamAgentsByTeamId(idTeam);
-		}
-
-		public string GetTaskPropertyWebsiteDomain(int idTask)
-		{
-			return ProjectTaskController.GetTaskPropertyWebsiteDomain(idTask, IdAppUser);
-		}
-
-		public KeyValuePair<string, string> PunchoutToPortalAndGetRedirectUrl(string userAgent, string artworkUrl,
-			string returnUrl, string idDocument, string supplierPartId, string buerSessionId)
-		{
-			return MyMarketingMattersController.PunchoutToPortalAndGetRedirectUrl(userAgent, artworkUrl, returnUrl, idDocument,
-				supplierPartId, buerSessionId,
-				Email,
-				FirstName,
-				LastName,
-				IdAppUser,
-				IdAccount,
-				IdAccountGroup,
-				UserType == UserType.Agent ? "Agent" : "Admin");
-		}
-
-		public List<KeyValuePair<int, string>> GetAllAssistants() 
-		{
-			return ProjectTaskController.GetAllAssistants(IdAppUser);
-		}
-
-		public List<FormConfig> GetFormConfigurations()
-		{
-			return FormController.GetFormConfigurations(IdAccount, IdAccountGroup);
-		}
-
-		public bool DeleteListingNote(int idNote)
-		{
-			return ListingController.DeleteListingNote(idNote, Token);
-		}
-
-		public List<QuickSearchResult> GetQuickSearchResult(string term)
-		{
-			return ContactController.GetQuickSearchResult(Token, term);
-		}
-
-		public bool TagContacts(string idContacts, string tag)
-		{
-			return ContactController.TagContacts(Token, idContacts, tag);
-		}
-
-		public Dictionary<string, object> GetContactContext(string idContact)
-		{
-			return ContactController.GetContactContext(UserType == UserType.Agent ? IdUser : null, IdAccount, IdAccountGroup, idContact);
-		}
-
-		//TODO: AE_Project_Notes ..REMOVE IT 
-		public List<int> AddProjectTasks(List<ProjectTask> tasks) 
-		{
-			return ProjectTaskController.AddProjectTasks(tasks, IdAppUser, Website.IdWebsite);
-		}
-
-		public int AddPMPRequestTask(int packageId, int assignee, string idListing, string address, string notes,
-			string extraOptions, string selectedImages, string customUrl, int colistingAgent, int brochurePrice)
-		{
-			return ProjectTaskController.PMP_AddPackageRequest(idListing, address, notes, IdAppUser, packageId, assignee,
-				extraOptions, selectedImages, customUrl, brochurePrice, colistingAgent);
-		}
-
-		public bool GetListingHasPackageRequest(string idListing)
-		{
-			return ProjectTaskController.PMP_GetListingHasPackageRequest(idListing, IdAppUser);
-		}
-
-		public int CreateALaCarteRequest(string idListing, string address,  int assignee, string services)
-		{
-			return ProjectTaskController.PMP_CreateALaCarteRequest(idListing, address, IdAppUser, assignee, services);
-		}
-		
-		public List<PMPExtraOption> GetPackageExtraOptions()
-		{
-			return ProjectTaskController.PMP_ExtraOptions(IdAppUser);
-		}
-
-		public List<PMPackage> GetPMPackages()
-		{
-			return ProjectTaskController.PMP_GetPackages(IdAppUser);
-		}
-
-		public ProjectTask GetProjectTaskDetail(int idTask)
-		{
-			return ProjectTaskController.GetProjectTaskDetail(idTask, IdAppUser);
-		}
-
-		public List<ProjectSubmission> GetProjectSubmissions(int idTask)
-		{
-			return ProjectTaskController.GetProjectSubmissions(idTask, IdAppUser);
-		}
-
-		public List<TaskTransition> GetTaskTransitions(int idTask, string view = "full") 
-		{
-			return ProjectTaskController.GetTaskTransitions (idTask, IdAppUser, view);
-		}
-		
-		public List<KeyValuePair<int, string>> GetProjectStatus(string idTaskType = null) 
-		{
-			return ProjectTaskController.GetProjectStatus(IdAppUser, idTaskType);
-		}
-		
-		public List<KeyValuePair<int, string>> GetPMPProjectStatus()
-		{
-			return ProjectTaskController.PMP_GetProjectStatus(IdAppUser);
-		}
-
-		public bool TransitionTask(int idTask, int idTransition, int? idAssistant = null)
-		{
-			return ProjectTaskController.TransitionTask(IdAppUser, idTask, idTransition, idAssistant);
-		}
-
-		public bool ForwardLead(int idLead, string email)
-		{
-		   return LeadController.ForwardLead(idLead, email, Token);
-		}
-
-		public List<RsvpEvent> GetRsvpEvents()
-		{
-			return CalendarController.GetRsvpEvents(IdAppUser, IdAccountGroup, IdAccount, UserType==UserType.Agent?IdUser:null);
-		}
-
-		public bool AcknowledgeRsvpEvent(int idRsvpEvent)
-		{
-			return CalendarController.AcknowledgeRsvpEvent(IdAppUser, IdAccountGroup, IdAccount,
-				UserType == UserType.Agent ? IdUser : null, idRsvpEvent);
-		}
-
-		public RsvpEvent GetRsvpEventById(int idRsvpEvent)
-		{
-			return CalendarController.GetRsvpEventById(idRsvpEvent, Token);
-		}
-
-		// TODO: review if this is actually used anywhere
-		protected AgentBlog GetAgentBlogById(int id)
-		{
-			IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdAppUser", id)
-			};
-
-			var ab = new AgentBlog(-1);
-			try
-			{
-				var agentBlog = DbHelperSQL.RunProcedure("usp_TMP_BHHSNJ_GetAgentBlogByIdAppUser", parameters, "blog");
-				if (agentBlog != null && agentBlog.Tables.Count > 0 && agentBlog.Tables[0].Rows.Count > 0)
-				{
-					ab = new AgentBlog(agentBlog.Tables[0].Rows[0]);
-				}
-				else
-				{
-					ab = new AgentBlog(-10);
-				}
-
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(string.Format("CRM GetAgentBlog {0} Error", id), ex));
-			}
-
-			return ab;
-		}
-
-		public virtual LeadRouting GetLeadRouting()
-		{
-			return LeadController.GetLeadRouting(IdAccount, IdAccountGroup);
-		}
-
-		public List<FloorDuty> GetFloorDutySchedule(string startDate = null, string endDate = null)
-		{
-			return LeadController.GetFloorDutySchedule(IdAccount, IdAccountGroup, startDate, endDate);
-		}
-
-		public List<Team> GetAgentTeams()
-		{
-			return TeamController.GetAgentTeams(IdAccountGroup, IdAccount, UserType == UserType.Agent ? IdUser : null);
-		}
-
-		public List<KeyValuePair<int, string>> GetLeadRoutingType()
-		{
-			return LeadController.GetLeadRoutingType(IdAccountGroup, IdAccount);
-		}
-
-		public List<ServiceProvider> GetServiceProviders(int? idServiceProviderCategory = null)
-		{
-			return ServiceProviderController.GetServiceProviders(IdAccount, IdAccountGroup, idServiceProviderCategory);
-		}
-
-		public List<KeyValuePair<int, string>> GetServiceProviderCategories()
-		{
-			return ServiceProviderController.GetServiceProviderCategories(IdAccount, IdAccountGroup);
-		}
-
-		protected string GetCmsWebsiteUrl()
-		{
-			IDataParameter[] parameters = {new SqlParameter("@AuthenticationToken", Token)};
-
-			try
-			{
-				var website = DbHelperSQL.RunProcedure("usp_CRM_Kuper_GetAgentWebsite", parameters, "agentwebsite");
-				if (website != null && website.Tables.Count > 0 && website.Tables[0].Rows.Count > 0)
-				{
-					var websiteUrl = Convert.ToString(website.Tables[0].Rows[0]["WebsiteURL"]);
-					var secretKey = "ILkaserHLzposyhelAAsTLSDTtreiSZxMUyr";
-					var urlFormat = "{0}/authenticate?idagent={1}-a-{2}&time={3}&passcode={4}";
-					var timestamp = DateTime.Now.ToString("yyyy:MM:dd:HH:mm");
-					var s = string.Format("{0}-a-{1}|{2}|{3}", Website.IdWebsite, IdUser, timestamp, secretKey);
-
-					var md5Hasher = MD5.Create();
-					// Convert the input string to a byte array and compute the hash.
-					var hashBytes = md5Hasher.ComputeHash(Encoding.Default.GetBytes(s));
-					// Create a new StringBuilder to collect the bytes
-					// and create a string.
-					var sBuilder = new StringBuilder();
-					// Loop through each byte of the hashed data 
-					// and format each one as a hexadecimal string.
-					foreach (var b in hashBytes)
-					{
-						sBuilder.Append(b.ToString("x2"));
-					}
-
-					// Return the hexadecimal string.
-					var hash = sBuilder.ToString();
-					return string.Format(urlFormat, websiteUrl, Website.IdWebsite, IdUser, timestamp, hash);
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(string.Format("GetAgentCMSWebsiteUrl {0} Error", Token), ex));
-			}
-
-			return null;
-		}
-
-		protected QueueDripEmailPending GetQueueDripEmail(int id)
-		{
-			IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdCampaign", id)
-			};
-
-			try
-			{
-				var dripEmail = DbHelperSQL.RunProcedure("usp_CRM_GetQueueDripEmailPending", parameters, "DripEmail");
-				if (dripEmail != null && dripEmail.Tables.Count > 0 && dripEmail.Tables[0].Rows.Count > 0)
-				{
-					return new QueueDripEmailPending(dripEmail.Tables[0].Rows[0]);
-				}
-
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(string.Format("Retrieving GetQueueDrip IdDripEmail {0} Error", id), ex));
-			}
-			return null;
-		}
-
-		protected List<OfficeInfo> GetOffices()
-		{
-			var offices = new List<OfficeInfo>();
-
-			IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdWebsite", Website.IdWebsite)
-			};
-
-			try
-			{
-				var officeslist = DbHelperSQL.RunProcedure("usp_CRM_GetClientOffice", parameters, "offices");
-				if (officeslist != null)
-				{
-					offices.AddRange(from DataRow record in officeslist.Tables[0].Rows select new OfficeInfo(record));
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(string.Format("CRM GetOffices {0} Error", Website.IdWebsite), ex));
-			}
-
-			return offices;
-		}
-
-		protected List<AgentInfo> GetDbAgents(string idAgent = null, bool setToken = false, int mode = 10)
-		{
-			var agents = new List<AgentInfo>();
-
-			IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdAgent", idAgent),
-				new SqlParameter("@IdAccountGroup", IdAccountGroup),
-				new SqlParameter("@IdAccount", IdAccount),
-				new SqlParameter("@Mode", mode)
-			};
-
-			try
-			{
-				var agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
-				if (agentslist != null)
-				{
-					agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new AgentInfo(record, setToken));
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(string.Format("CRM GetDBAgents {0} Error", IdAccount), ex));
-			}
-			
-			return agents;
-		}
-
-		public List<Dictionary<string, object>> GetDBAgentsAllFields()
-		{
-			var agents = new List<Dictionary<string, object>>();
-
-			IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdAgent", UserType == UserType.Broker ? null : IdUser),
-				new SqlParameter("@IdAccountGroup", IdAccountGroup),
-				new SqlParameter("@IdAccount", IdAccount)
-			};
-
-			try
-			{
-				var agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
-				if (agentslist != null)
-				{
-					var dt = agentslist.Tables[0];
-					var columns = dt.Columns.Cast<DataColumn>()
-						.Select(x => x.ColumnName)
-						.ToList();
-
-					agents.AddRange(from DataRow record in dt.Rows select columns.ToDictionary(c => c, c => record[c]));
-				}
-
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(string.Format("CRM GetDBAgentsAllFields {0} Error", IdAccount), ex));
-
-			}
-
-			return agents;
-		}
-
-		public bool PushLeadSMSMessage(int idLead, string body, string toPhoneNumber)
-		{
-			// should we check the office and insert IdAgents comma - separated ? or should we add logic in utility?
-			return MessageCenterController.PushLeadSMSMessageQueue(IdAccountGroup, IdAccount, toPhoneNumber, body, idLead, IdAppUser);
-		}
+        #region Methods
+      
 
 		public bool PushMessage(string idAgents, string body, int messageVia)
 		{
@@ -1044,15 +528,7 @@ namespace Gabriels.CRM.LeadManagement
 			return ProjectTaskController.AODAssistantAvailabilityCalendar(IdAppUser);
 		}
 		
-		public List<AODAssistant> GetAvalableAssistants(List<AODTaskRequest> taskRequests) 
-		{
-			return ProjectTaskController.GetAvailableAssistants(taskRequests, IdAppUser);
-		}
-		public List<AODTaskType> GetAODTaskType() 
-		{
-			return ProjectTaskController.GetAODTaskType(Token);
-		}
-
+	
 		public List<AppUserInfo> GetAEProjectUsers()
 		{
 			return ProjectTaskController.GetAEAppUsers(IdAccount, IdAccountGroup);
@@ -1074,36 +550,7 @@ namespace Gabriels.CRM.LeadManagement
 			return ProjectTaskController.GetPMPTasks(IdAppUser, idListing, status, excludeClosedTasks);
 		}
 
-		public List<PMPDesigner> PMPGetDesigners()
-		{
-			return ProjectTaskController.PMPGetDesigners(IdAppUser);
-		}
-
-		public int PMPGetDesignerAvailabilityStatus()
-		{
-			return ProjectTaskController.PMPGetDesignerAvailabilityStatus(IdAppUser);
-		}
-
-		public int PMPSetDesignerAvailabilityStatus(int idAvailabilityStatus)
-		{
-			return ProjectTaskController.PMPSetDesignerAvailabilityStatus(IdAppUser, idAvailabilityStatus);
-		}
-
-		public List<PMPService> PMPGetServices()
-		{
-			return ProjectTaskController.PMPGetServices(IdAppUser);
-		}
-
-		public List<PMPAvaialability> PMPGetAvailabilityStatuses()
-		{
-			return ProjectTaskController.PMPGetAvailabilityStatuses(IdAppUser);
-		}
-
-		public string DeleteProjectTask(int idTask)
-		{
-			return ProjectTaskController.DeleteProjectTask(IdAppUser, idTask);
-		}	  
-
+		
 		public List<Template> GetTemplates(int idType = 20)
 		{
 			return TemplateController.GetTemplates(IdAccount, IdAccountGroup, idType, UserType == UserType.Agent? IdUser:null);
@@ -1149,40 +596,6 @@ namespace Gabriels.CRM.LeadManagement
 
 			return ListingController.GetFilteredListings(IdAccount, IdAccountGroup, Website, parameters,
 				UsePriceLocal: usePriceLocal, Pipeline: pipeline);
-		}
-
-        public KeyValuePair<long, List<Listing>> GetExpiredListings(ActionParams parameters)
-		{
-            var addressDisplay = parameters.GetString("addressDisplay");
-            if (string.IsNullOrEmpty(addressDisplay) && !Configuration.GetBool("enableExpiredListingsOnLoad"))
-            {
-                return new KeyValuePair<long, List<Listing>>(0, new List<Listing>());
-            }
-
-            string idOffice = null;
-            string idAgent = null;
-            var loadedDaysAgo = 7;
-
-            if(parameters.Exists("loadedDaysAgo") && parameters.GetInt("loadedDaysAgo") >= 0)
-            {
-                loadedDaysAgo = parameters.GetInt("loadedDaysAgo");
-            }
-
-            if (parameters.Exists("showExclusive") && parameters.GetBool("showExclusive"))
-            {
-                if (UserType == UserType.Agent) 
-				{
-                    idAgent = IdUser;
-                    idOffice = IdAccount.ToString();
-                } 
-				else 
-				{
-                    // broker or virtual
-                    idOffice = IdAccount == 0 ? string.Join(",", Offices.Select(officeInfo => officeInfo.IdAccount).ToArray()) : IdAccount.ToString();
-                }
-            }            
-           
-            return ListingController.GetExpiredListings(Website, addressDisplay, idOffice, idAgent, loadedDaysAgo, Configuration.GetBool("enableLocalCurrency"));            
 		}
 
 		public List<Listing> GetPocketListings()
@@ -1298,47 +711,14 @@ namespace Gabriels.CRM.LeadManagement
 			return ListingController.GetListingsByIds(ids, Website);
 		}
 
-		public List<ListingSearchCampaign> GetListingSearches()
-		{
-			return CampaignController.GetListingSearches(IdAccount, IdAccountGroup, UserType == UserType.Agent ? IdUser : null);
-		}
-
+		
 		public ListingSearchCampaign GetListingSearch(int id)
 		{
 			return CampaignController.GetListingSearchById(id, Token);
 		}
 
-		public List<DripMarketingWorkflow> GetDripMarketingWorkflows(int idCampaignType = (int) CampaignType.DripMarketing)
-		{
-			return CampaignController.GetDripMarketingWorkflows(idCampaignType, IdAccount, IdAccountGroup,
-				UserType == UserType.Agent ? IdUser : null);
-		}
-
-		public List<EventTemplateAssociation> GetEventTemplateAssociations()
-		{
-			return TemplateController.GetEventTemplateAssociations(IdAccount, IdAccountGroup);
-		}
-
-		public Contact GetContact(int idContact)
-		{
-			return ContactController.GetContact(idContact, Token,
-				Configuration.GetBool("allowAgentAccessBrokerContacts") ? "Y" : "N");
-		}
-
-		public ServiceProvider GetServiceProvider(int idServiceProvider)
-		{
-			return ServiceProviderController.GetServiceProvider(idServiceProvider, Token);
-		}
-
-		public List<string> GetPredefinedTagValues()
-		{
-			return ContactController.GetPredefinedTagValues(IdAccount, IdAccountGroup);
-		}
-
-		public List<ContactGroup> GetContactGroups()
-		{
-			return ContactController.GetContactGroups(UserType, IdUser, IdAccount, IdAccountGroup);
-		}
+		
+        
 
 		public List<Theme> GetThemes(string section)
 		{
@@ -1362,65 +742,7 @@ namespace Gabriels.CRM.LeadManagement
 
 				switch (action)
 				{
-					#region AppendAEProjectLog
-
-					case PageAction.AppendAEProjectLog:
-					{
-						var appended = AEProjectController.AppendAEProjectLog(IdAppUser, actionParameters.GetInt("IdAEProject"),
-							actionParameters.GetString("Description"),
-							actionParameters.GetInt("TimeSpent"),
-							actionParameters.GetString("InteractionVia"),
-							actionParameters.GetInt("ProjectValue"),
-							actionParameters.GetString("ProjectFiles"),
-							actionParameters.GetString("ProjectUrls"),
-							actionParameters.GetString("Category"),
-							actionParameters.GetString("IdAgents"),
-							actionParameters.GetString("IdListing"),
-							actionParameters.GetInt("Rating"),
-							actionParameters.GetString("Comments"),
-							actionParameters.Exists("IsCharged") ? "Y" : "N",
-							actionParameters.Exists("ShowOnListingReport") ? "Y" : "N");
-
-						return new ProcessActionResult
-						{
-							Status = appended,
-							Message = appended ? "AE Project Log Success" : "Error logging AE Project"
-						};
-					}
-
-					#endregion
-
-					#region Create RsvpEvent
-
-					case PageAction.CreateRsvpEvent:
-					{
-						var idRsvpEvent = CalendarController.AddRsvpEvent(IdAccountGroup,
-							IdAccount,
-							actionParameters.GetString("Name"),
-							actionParameters.GetString("Description"),
-							actionParameters.GetString("startdate"),
-							actionParameters.GetString("enddate"),
-							actionParameters.Exists("isallday")
-								? (actionParameters.GetString("isallday") == "Y" ? 'Y' : 'N')
-								: 'N',
-							!actionParameters.Exists("ParticipantLimit")
-								? 0
-								: actionParameters.GetInt("ParticipantLimit"));
-						if (idRsvpEvent > 0)
-						{
-							status = true;
-						}
-
-						return new ProcessActionResult
-						{
-							Status = status,
-							Message = status ? "New RSVP Event is added" : "Error creating RSVP Event",
-							Data = new {idRsvpEvent = idRsvpEvent}
-						};
-					}
-
-					#endregion
-
+				
 					#region Update RsvpEvent
 
 					case PageAction.UpdateRsvpEvent:
@@ -1591,7 +913,7 @@ namespace Gabriels.CRM.LeadManagement
 						{
 							Status = status,
 							Message = status ? "Success Updating Service Provider" : "Error Updating Service Provider",
-							Data = new {serviceProvider = status ? GetServiceProvider(actionParameters.GetInt("IdServiceProvider")) : null}
+							Data = new {serviceProvider = status ? ServiceProviderController.GetServiceProvider(actionParameters.GetInt("IdServiceProvider")) : null}
 						};
 					}
 
@@ -2297,7 +1619,7 @@ namespace Gabriels.CRM.LeadManagement
 							InstagramUrl = actionParameters.GetString("InstagramUrl");
 							LeadRoutingEnabled = actionParameters.GetString("LeadRoutingEnabled");
 							ProfileImageUrl = Convert.ToString(appUser["ProfileImageUrl"]);
-							RenderContext = GetRenderContext();
+							
 						}
 						message = status ? "" : "Error Updating Profile";
 						return new ProcessActionResult() {Status = status, Message = message};
@@ -2660,7 +1982,7 @@ namespace Gabriels.CRM.LeadManagement
 							{
 								Status = status,
 								Message = errMessage,
-								Data = new {contact = ContactController.GetContact(kvpResult.Key, Token)}
+								Data = new {contact = ContactController.GetContact(kvpResult.Key)}
 							};
 						}
 						return actResult;
@@ -2723,7 +2045,7 @@ namespace Gabriels.CRM.LeadManagement
 							Message = status ? "Success Updating Contact" : "Error Updating Contact",
 							Data = new
 							{
-								contact = status ? GetContact(actionParameters.GetInt("IdContact")) : null,
+								contact = status ? ContactController.GetContact(actionParameters.GetInt("IdContact")) : null,
 								lead = includeLeadData && status ? GetLead(actionParameters.GetInt("IdLead")) : null
 							}
 						};
@@ -2866,39 +2188,7 @@ namespace Gabriels.CRM.LeadManagement
 
 					#endregion
 
-					#region Case Update Calendar Event
-
-					case PageAction.UpdateEvent:
-					{
-						status = CalendarController.UpdateEvent(Token,
-							actionParameters.GetInt("idevent"),
-							actionParameters.GetString("title"),
-							actionParameters.GetString("description"),
-							actionParameters.Exists("isprivate")
-								? (actionParameters.GetString("isPrivate") == "Y"
-									? "Y"
-									: "N")
-								: null,
-							actionParameters.GetString("startdate"),
-							actionParameters.GetString("enddate"),
-							actionParameters.Exists("isallday")
-								? (actionParameters.GetString("isallday") == "Y"
-									? "Y"
-									: "N")
-								: null,
-							actionParameters.GetString("ideventtype"),
-							actionParameters.GetString("idlead"));
-
-						return new ProcessActionResult
-						{
-							Status = status,
-							Message =
-								status ? "Success updating calendar event" : "Error updating calendar event"
-						};
-					}
-
-					#endregion
-
+					
 					#region Case Update RecurringEvent
 
 					case PageAction.UpdateRecurringEvent:
@@ -3823,8 +3113,10 @@ namespace Gabriels.CRM.LeadManagement
 									}
 
 									// this will reset the agents and broker agents and update the permissions as well as active /inactive properties
-									_agents = null;
-									_brokerAgents = null;
+									
+                                        //AGENTS AND BROKER AGENTS ARE NO LONGER CACHED
+                                    //_agents = null;
+									//_brokerAgents = null;
 
 									return new ProcessActionResult
 									{

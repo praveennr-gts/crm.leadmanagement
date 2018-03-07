@@ -23,7 +23,7 @@ namespace LeadManagement.Includes.ajax
                 #region ViewAll
                 case PageAction.ViewAll:
                     {
-                        List<FormConfig> customforms = curLoginUser.GetFormConfigurations();
+                        List<FormConfig> customforms = FormController.GetFormConfigurations();
                         ProcessActionResult result = new ProcessActionResult { Status = true, Data = new { customForms = customforms } };
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;

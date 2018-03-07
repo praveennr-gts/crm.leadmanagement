@@ -128,9 +128,10 @@ namespace LeadManagement
 					config["curUser"] = curLoginUser.AppUserName;
 					config["PhotoUrl"] = curLoginUser.PhotoUrl;
 					config["ProfileImageUrl"] = curLoginUser.ProfileImageUrl;
-					config["curUserTeam"] = curLoginUser.UserType == UserType.Agent ? string.Join(",", curLoginUser.Teams.Select(team => team.Name)) : "";
 
-					config["RestrictedViews"] = curLoginUser.RestrictedViews;
+                    //config["curUserTeam"] = curLoginUser.UserType == UserType.Agent ? string.Join(",", curLoginUser.Teams.Select(team => team.Name)) : "";
+                    
+                    config["RestrictedViews"] = curLoginUser.RestrictedViews;
 					config["UserDetail"] =
 						new
 						{

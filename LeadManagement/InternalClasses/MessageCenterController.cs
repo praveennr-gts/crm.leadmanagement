@@ -5,21 +5,27 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
     public static class MessageCenterController
     {
         #region Push Messages 
-      
-        public static bool PushLeadSMSMessageQueue(int IdAccountGroup,
-                                        int IdAccount, 
-                                        string ToPhoneNumber, 
-                                        string Body, 
-                                        int IdLead, 
-                                        int IdAppUser)
+        [RequiresAuthenticationAttribute]
+        public static bool PushLeadSMSMessageQueue(
+                                        int IdLead,
+                                        string Body,
+                                        string ToPhoneNumber
+                                        )
         {
-            string parametersValues = "";
+           
+        var currentUser = ApplicationUser.Current;
+        int IdAppUser = currentUser.IdAppUser;
+        int IdAccount = currentUser.IdAccount;
+        int IdAccountGroup = currentUser.IdAccountGroup;
+       
+        string parametersValues = "";
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),

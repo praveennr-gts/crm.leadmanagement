@@ -6,6 +6,7 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.LeadCore.Exceptions;
+using LeadManagement.InternalClasses;
 
 namespace LeadManagement.ajax
 {
@@ -100,14 +101,14 @@ namespace LeadManagement.ajax
                             {
                                 
                                 AgentInfo agentInfo =
-                                   LeadManagementHelper.AgentLookupById(curLoginUser.Agents, d.IdAgentBuy);
+                                   LeadManagementHelper.AgentLookupById(UserController.GetAgents(), d.IdAgentBuy);
                                 d.NameAgentBuy = agentInfo.AgentName;
                             }
                             d.NameAgentList = "";
                             if (!String.IsNullOrEmpty(d.IdAgentList))
                             {
                                 AgentInfo agentInfo =
-                                   LeadManagementHelper.AgentLookupById(curLoginUser.Agents, d.IdAgentList);
+                                   LeadManagementHelper.AgentLookupById(UserController.GetAgents(), d.IdAgentList);
                                 d.NameAgentList = agentInfo.AgentName;
                             }
                             //Lead lead = curLoginUser.GetLead(d.IdLead);
@@ -132,21 +133,21 @@ namespace LeadManagement.ajax
                             if (!String.IsNullOrEmpty(d.IdAgentBuy))
                             {
                                 AgentInfo agentInfo =
-                                   LeadManagementHelper.AgentLookupById(curLoginUser.Agents, d.IdAgentBuy);
+                                   LeadManagementHelper.AgentLookupById(UserController.GetAgents(), d.IdAgentBuy);
                                 d.NameAgentBuy = agentInfo.AgentName;
                             }
                             d.NameAgentList = "";
                             if (!String.IsNullOrEmpty(d.IdAgentList))
                             {
                                 AgentInfo agentInfo =
-                                   LeadManagementHelper.AgentLookupById(curLoginUser.Agents, d.IdAgentList);
+                                   LeadManagementHelper.AgentLookupById(UserController.GetAgents(), d.IdAgentList);
                                 d.NameAgentList = agentInfo.AgentName;
                             }
 
                             Lead lead = curLoginUser.GetLead(d.IdLead);
                             if (lead != null)
                             {
-                                d.LeadContactData = curLoginUser.GetContact(lead.IdContact);
+                                d.LeadContactData = ContactController.GetContact(lead.IdContact);
                             }
 
                             actionResult = new ProcessActionResult { Status = true, Data = new { deal = d } };

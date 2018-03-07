@@ -86,7 +86,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetEventTemplateAssociation
                 case PageAction.GetEventTemplateAssociations:
                     {
-                        List<EventTemplateAssociation> associations = curLoginUser.GetEventTemplateAssociations();
+                        List<EventTemplateAssociation> associations = TemplateController.GetEventTemplateAssociations();
                         actionResult = new ProcessActionResult {Status = true, Data = new {associations = associations}};
                         returnValue = LeadManagementHelper.Serialize((actionResult));
                     }
@@ -112,11 +112,11 @@ namespace LeadManagement.Includes.ajax
                                 break;
                             }
                 #endregion
-                #region GetAgentsFull
+                #region GetAgentsAllFields
                 case PageAction.GetAgentsAllFields:
                     {
 
-                        List<Dictionary<string, object>> agents = curLoginUser.GetDBAgentsAllFields();
+                        List<Dictionary<string, object>> agents = UserController.GetDBAgentsAllFields();
                                 returnValue = LeadManagementHelper.Serialize(agents);
 
                                 break;

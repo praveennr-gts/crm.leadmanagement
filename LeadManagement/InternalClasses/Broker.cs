@@ -82,42 +82,7 @@ namespace Gabriels.CRM.LeadManagement
 		#endregion
 
 		#region Overrides
-		public override QueueDripEmailPending GetQueueDripEmailPending(int Id)
-        {
-            return GetQueueDripEmail(Id);
-        }
-        public override AgentBlog GetAgentBlog(int idRecurringEvent)
-        {
-            //should we check if id is under the broker account?
-
-            return GetAgentBlogById(idRecurringEvent);
-        }
-        public override List<Lead> GetLeads(int mode, string idLeads, string idAgent)
-        {
-            if(string.IsNullOrEmpty(idAgent))
-            {
-                //getting all broker leads
-                return LeadController.GetLeads(null, this.IdAccount, this.IdAccountGroup, mode, idLeads);
-            }
-            else
-            {
-                //returning selected agent's leads
-                return LeadController.GetLeads(idAgent, this.IdAccount, this.IdAccountGroup, mode, idLeads);
-            }
-            
-        }
-
-        public override FilteredTableSearchResult GetContacts(string idContacts = null, string idAgent = null, int? idContactGroup = null, string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name", bool orderAscending = true)
-        {
-            return ContactController.GetContacts(Configuration.GetBool("enableAgentContactGroup"), idAgent, IdAccount, IdAccountGroup, idContacts, idContactGroup, tag, recordsFrom, recordsTo, searchTerm, orderBy, orderAscending);
-        }
-
-        public override List<MyPortfolioUser> GetPortfolioUsers()
-        {
-            return LeadController.GetPortfolioUser(Website, IdAccount, IdAccountGroup);
-        }
-
-      
+		
         
         public override Lead GetLead(int idLead)
         {
@@ -125,35 +90,13 @@ namespace Gabriels.CRM.LeadManagement
             Lead lead = LeadController.GetLead(idLead, this.Token, createSickOfficeEnvironment ? "Y":"N") ;
             if(lead!=null)
             {
-                AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(this.Agents, lead.IdAgent);
+                AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(UserController.GetAgents(), lead.IdAgent);
                 lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
                 if (lead.AgentName == "[unassigned]") lead.IdAgent = ""; //change IdAgent if agent is not found (lead detail lead route logic discussion)
             }
             return lead;
         }
-        public override bool RemoveContactsTag(string Tag)
-        {
-            return false;
-        }
-        protected override List<AgentInfo> GetAgents()
-        {
-            return GetDbAgents();
-        }
-
-        protected override List<AgentInfo> GetBrokerAgents()
-        {
-            return GetDbAgents();
-        }
-        public override List<AgentInfo> GetRegisteredAgents()
-        {
-            return GetDbAgents(null, true);
-        }
         
-        public override string GetAgentCMSWebsiteUrl()
-        {
-            return null;
-        }
-
         #endregion
     }
 

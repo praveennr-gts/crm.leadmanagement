@@ -42,7 +42,7 @@ namespace LeadManagement.Includes.ajax
 
                 case PageAction.PushLeadSMSMessage:
                     {
-                        bool status = curLoginUser.PushLeadSMSMessage(ActionParameters.GetInt("IdLead"), ActionParameters.GetString("SmsMessageBody"), ActionParameters.GetString("ToPhoneNumber"));
+                        bool status = MessageCenterController.PushLeadSMSMessageQueue(ActionParameters.GetInt("IdLead"), ActionParameters.GetString("SmsMessageBody"), ActionParameters.GetString("ToPhoneNumber"));
                         actionResult = new ProcessActionResult { Status = status, Message = status?"":"Error sending SML" };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -102,8 +102,8 @@ namespace LeadManagement.Includes.ajax
                 #region Offices
                 case PageAction.GetOffices:
                     {
-                       
-                        actionResult = new ProcessActionResult { Status = true, Data = new { offices = curLoginUser.Offices.ToArray() } };
+                        var offices = UserController.GetOffices();
+                        actionResult = new ProcessActionResult { Status = true, Data = new { offices  } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
@@ -111,20 +111,20 @@ namespace LeadManagement.Includes.ajax
                 #region Agents
                 case PageAction.GetAgentContactInfo:
                     {
-                        actionResult = new ProcessActionResult { Status = true, Data = new { agentContactInfo = curLoginUser.RenderContext } };
+                        actionResult = new ProcessActionResult { Status = true, Data = new { agentContactInfo = UserController.GetRenderContext() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
                 case PageAction.ViewAll: 
                     {
                         //gets the agent registered...
-                        actionResult = new ProcessActionResult {Status = true, Data = new {agents = curLoginUser.Agents.Select(A => new {Key=A.AgentId, Value=A.AgentName, IdTeam=A.IdTeam, Active = A.Active}).ToArray()}};
+                        actionResult = new ProcessActionResult {Status = true, Data = new {agents = UserController.GetAgents().Select(A => new {Key=A.AgentId, Value=A.AgentName, IdTeam=A.IdTeam, Active = A.Active}).ToArray()}};
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
                 case PageAction.GetBrokerAgents:
                     {
-                        var myagents = curLoginUser.BrokerAgents.Select(A => new { Key = A.AgentId, Value = A.AgentName, Active = A.Active }).ToList();
+                        var myagents = UserController.GetBrokerAgents().Select(A => new { Key = A.AgentId, Value = A.AgentName, Active = A.Active }).ToList();
                         actionResult = new ProcessActionResult { Status = true, Data = new { brokerAgents = myagents.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -133,7 +133,7 @@ namespace LeadManagement.Includes.ajax
                 #region Teams
                 case PageAction.AllowSiteSetup:
                     Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
-                    List<AgentInfo> agents = curLoginUser.GetTeamAgentsByTeamId(2);
+                    List<AgentInfo> agents = TeamController.GetTeamAgentsByTeamId(2);
                     AgentInfo a = agents.FirstOrDefault(A => A.AgentId == curLoginUser.IdUser);
 
                     actionResult = new ProcessActionResult { Status = true, Data = new { allowSiteSetup = (lead.LeadStatus == 1200 && ((a != null) || (curLoginUser.UserType == UserType.Broker)) )} };
@@ -142,14 +142,14 @@ namespace LeadManagement.Includes.ajax
                     
                 case PageAction.GetTeamAgentsByTeamId:
                     var idTeam = ActionParameters.GetInt("idTeam");
-                    List<AgentInfo> teamAgents = curLoginUser.GetTeamAgentsByTeamId(idTeam);
+                    List<AgentInfo> teamAgents = TeamController.GetTeamAgentsByTeamId(idTeam);
                     //actionResult = new ProcessActionResult { Status = true, Data = new { teamAgents = teamAgents.Select(A => A.AgentId).ToArray() } };
                     actionResult = new ProcessActionResult { Status = true, Data = new { teamAgents = teamAgents.ToArray()  } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                 case PageAction.GetTeams:
                     {
-                        List<Team> teams = curLoginUser.GetAgentTeams();
+                        List<Team> teams = TeamController.GetAgentTeams();
                         actionResult = new ProcessActionResult { Status = true, Data = new { teams = teams.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -163,7 +163,7 @@ namespace LeadManagement.Includes.ajax
                 #region User
                 case PageAction.GetCMSWebsiteRedirect:
                     {
-                        string websiteUrl = curLoginUser.GetAgentCMSWebsiteUrl();
+                        string websiteUrl = UserController.GetAgentCMSWebsiteUrl();
                         actionResult = new ProcessActionResult { Status = !String.IsNullOrEmpty(websiteUrl), Data = new { websiteURL = websiteUrl } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -492,7 +492,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.CreateAgentBlog:
                     {
                         int idAppUser = ActionParameters.GetInt("IdAppUser");
-                        AgentBlog agentBlog = curLoginUser.GetAgentBlog(idAppUser);
+                        AgentBlog agentBlog = UserController.GetAgentBlog(idAppUser);
                         if(agentBlog.ProcessStatus==1)
                         {
                             returnValue =
@@ -529,13 +529,13 @@ namespace LeadManagement.Includes.ajax
                                         bool stat = false;
                                         if(createBlogStatus){
 
-                                            stat = curLoginUser.AppendAgentBlogLog(agentBlog.IdAgent, obj.WebsiteUrl, obj.Username, obj.Password);
+                                            stat = UserController.AppendAgentBlogLog(agentBlog.IdAgent, obj.WebsiteUrl, obj.Username, obj.Password);
 
                                         }
 
-                                       agentBlog = curLoginUser.GetAgentBlog(idAppUser);
+                                       agentBlog = UserController.GetAgentBlog(idAppUser);
 
-                                       returnValue = LeadManagementHelper.Serialize((createBlogStatus && stat) ?
+                                        returnValue = LeadManagementHelper.Serialize((createBlogStatus && stat) ?
                                             new ProcessActionResult { Data = new { agentBlog = agentBlog }, Message = "", Status = (agentBlog.ProcessStatus == 1 )} :
                                             new ProcessActionResult { Data = new { agentBlog = new AgentBlog(-1) }, Message = obj.Message + "[" + obj.TimeStamp + "]", Status = false });
                                     }
@@ -560,7 +560,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetAgentBlog:
                     {
                         int idAppUser = ActionParameters.GetInt("IdAppUser");
-                        AgentBlog agentBlog = curLoginUser.GetAgentBlog(idAppUser);
+                        AgentBlog agentBlog = UserController.GetAgentBlog(idAppUser);
                         returnValue =
                                 LeadManagementHelper.Serialize(new ProcessActionResult
                                 {

@@ -22,7 +22,7 @@ namespace LeadManagement.Includes.ajax
                 #region ViewAll
                 case PageAction.ViewAll:
                 {
-                    List<ServiceProvider> providers = curLoginUser.GetServiceProviders(ActionParameters.GetIntOrNull("IdServiceProviderCategory"));
+                    List<ServiceProvider> providers = ServiceProviderController.GetServiceProviders(ActionParameters.GetIntOrNull("IdServiceProviderCategory"));
                     string strAllTags = String.Join(",", providers.Select(O => O.Tag).ToArray());
                     string[] allTags = strAllTags.Split(',').Distinct().ToArray();
                     actionResult = new ProcessActionResult
@@ -45,7 +45,7 @@ namespace LeadManagement.Includes.ajax
                     List<ServiceProviderReview> reviews = ServiceProviderController.GetServiceProviderReviews(ActionParameters.GetInt("IdServiceProvider"));
                     foreach (ServiceProviderReview review in reviews)
                     {
-                        List<AgentInfo> myagents = curLoginUser.BrokerAgents;
+                        List<AgentInfo> myagents = UserController.GetBrokerAgents(); ;
                         AgentInfo agentInfo =
                             LeadManagementHelper.AgentLookupById(myagents, review.IdAgent);
 
@@ -67,7 +67,7 @@ namespace LeadManagement.Includes.ajax
                 #region Detail
                 case PageAction.Detail:
                         {
-                            ServiceProvider provider = curLoginUser.GetServiceProvider(ActionParameters.GetInt("idserviceprovider"));
+                            ServiceProvider provider = ServiceProviderController.GetServiceProvider(ActionParameters.GetInt("idserviceprovider"));
                             if (provider == null)
                             {
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized provider");
@@ -79,8 +79,8 @@ namespace LeadManagement.Includes.ajax
                 #endregion
                 #region ViewAllCategories
                 case PageAction.ViewAllCategories:
-                        List<KeyValuePair<int, string>> categories = curLoginUser.GetServiceProviderCategories();
-                        actionResult = new ProcessActionResult { Status = true, Data = new { serviceProviderCategories = categories.ToArray() } };
+                        List<KeyValuePair<int, string>> categories = ServiceProviderController.GetServiceProviderCategories();
+                    actionResult = new ProcessActionResult { Status = true, Data = new { serviceProviderCategories = categories.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                 #endregion
@@ -94,7 +94,7 @@ namespace LeadManagement.Includes.ajax
 
                         if(id > 0)
                         {
-                            ServiceProvider provider = curLoginUser.GetServiceProvider(id);
+                            ServiceProvider provider = ServiceProviderController.GetServiceProvider(id);
                             if(provider==null)
                             {
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized");

@@ -34,11 +34,11 @@ namespace LeadManagement.Includes.ajax
 				        }
 				        else
 				        {
-					        Dictionary<string, object> leadContext = curLoginUser.GetContactContext(Convert.ToString(lead.IdContact));
+					        Dictionary<string, object> leadContext = ContactController.GetContactContext(Convert.ToString(lead.IdContact));
 					        actionResult = new ProcessActionResult
 					        {
 						        Status = true,
-						        Data = new {leadcontext = leadContext, user = curLoginUser.RenderContext}
+						        Data = new {leadcontext = leadContext, user = UserController.GetRenderContext()}
 					        };
 					        returnValue = LeadManagementHelper.Serialize(actionResult);
 				        }
@@ -60,7 +60,7 @@ namespace LeadManagement.Includes.ajax
 			        var match = ActionParameters.GetString("match");
 			        int mode = ActionParameters.GetInt("mode");
 
-			        List<Lead> leadsresult = curLoginUser.GetLeads(mode);
+			        List<Lead> leadsresult = LeadController.GetLeads(mode);
 
 			        ProcessActionResult lookupresult = new ProcessActionResult
 			        {
@@ -80,7 +80,7 @@ namespace LeadManagement.Includes.ajax
 		        case PageAction.ViewAll:
 		        {
 			        int mode = ActionParameters.GetInt("mode");
-			        List<Lead> leadResult = curLoginUser.GetLeads(mode, ActionParameters.GetString("idleads"));
+			        List<Lead> leadResult = LeadController.GetLeads(mode, ActionParameters.GetString("idleads"));
 
                     string leadFlag = ActionParameters.GetString("flag");
 
@@ -95,10 +95,10 @@ namespace LeadManagement.Includes.ajax
 
                         if (mode > 0)
 			            {
-				            List<AgentInfo> myagents = curLoginUser.Agents;
+				            List<AgentInfo> myagents = UserController.GetAgents();
 				            if (mode == 2 || curLoginUser.Configuration.GetBool("allowAgentAccessBrokerContacts"))
 				            {
-					            myagents = curLoginUser.BrokerAgents;
+					            myagents = UserController.GetBrokerAgents();
 				            }
 
 				            foreach (Lead lead in leadResult)
@@ -181,7 +181,7 @@ namespace LeadManagement.Includes.ajax
                             }
                             string searchterm = String.IsNullOrEmpty(ActionParameters.GetString("searchTerm")) ? null : ActionParameters.GetString("searchTerm");
                             string idagent = String.IsNullOrEmpty(ActionParameters.GetString("IdAgent")) ? null : ActionParameters.GetString("IdAgent");
-                        var contactsResult = curLoginUser.GetContacts(searchTerm: searchterm, orderBy:orderBy, idAgent: idagent);
+                        var contactsResult = ContactController.GetContacts(SearchTerm: searchterm, OrderBy:orderBy, IdAgent: idagent);
 				        var allContacts = ((List<BaseContact>) contactsResult.Data).AsEnumerable();
 
 				        // if only contacts that are leads, filter non-lead contacts
@@ -237,7 +237,7 @@ namespace LeadManagement.Includes.ajax
 				        var contactTags = curLoginUser.GetContactTags().Select(ContactTag => new { IdTag = ContactTag.Key, Name = ContactTag.Key });
 
 				        // get predefined tags
-				        var predefinedTags = curLoginUser.GetPredefinedTagValues().Select(PredefinedTag => new { IdTag = PredefinedTag, Name = PredefinedTag } ).ToList();
+				        var predefinedTags = ContactController.GetPredefinedTagValues().Select(PredefinedTag => new { IdTag = PredefinedTag, Name = PredefinedTag } ).ToList();
 
 				        // remove empty tags and predefined tags from the list of user's contact tags
 				        contactTags =
@@ -250,7 +250,7 @@ namespace LeadManagement.Includes.ajax
 
 
 				        // get contact groups
-				        var contactGroups = curLoginUser.GetContactGroups().Select(ContactGroup => new
+				        var contactGroups = ContactController.GetContactGroups().Select(ContactGroup => new
 				        {
 					        IdGroup = ContactGroup.IdContactGroup,
 					        ContactGroup.Name,
@@ -340,8 +340,8 @@ namespace LeadManagement.Includes.ajax
 							        predefinedTagGroups = predefinedTags,
 							        leadtypegroups = leadTypes,
 							        agents = curLoginUser.UserType == UserType.Broker
-								        ? curLoginUser.GetRegisteredAgents()
-									        .Where(AgentInfo => !string.IsNullOrEmpty(AgentInfo.Token))
+								        ? UserController.GetRegisteredAgents()
+                                            .Where(AgentInfo => !string.IsNullOrEmpty(AgentInfo.Token))
 									        .Select(AgentInfo => new {AgentInfo.AgentId, AgentInfo.AgentName})
 								        : null
 						        }
@@ -418,7 +418,7 @@ namespace LeadManagement.Includes.ajax
                             }
                             else
                             {
-                                Contact c = curLoginUser.GetContact(lead.IdContact);
+                                Contact c = ContactController.GetContact(lead.IdContact);
                                 if(c!=null )
                                 {
                                     lead.ExtraInfo = c.ExtraInfo;
@@ -477,13 +477,13 @@ namespace LeadManagement.Includes.ajax
 
                                 List<ActivityType> lookup = curLoginUser.GetAllActivityType();
                                     
-                                List<Activity> activities = LeadController.GetLeadActivities(lead.IdLead, curLoginUser.Configuration.GetBool("enableGTS"), curLoginUser.Token);
+                                List<Activity> activities = LeadController.GetLeadActivities(lead.IdLead, curLoginUser.Configuration.GetBool("enableGTS"));
                                 foreach (Activity act in activities)
                                 {
                                     ActivityType activity =
                                       lookup.FirstOrDefault(A => A.Type == Convert.ToInt32(act.Type));
                                     //assume there will be valid activity 
-                                    List<AgentInfo> myagents = curLoginUser.BrokerAgents;
+                                    List<AgentInfo> myagents = UserController.GetBrokerAgents(); ;
                                     AgentInfo agentInfo =
                                     LeadManagementHelper.AgentLookupById(myagents, act.IdAgent);
                                     if(act.Type == 1 )
@@ -631,10 +631,10 @@ namespace LeadManagement.Includes.ajax
                         }
                         else
                         {
-                            users = curLoginUser.GetPortfolioUsers();
+                            users = LeadController.GetPortfolioUsers();
                             foreach (MyPortfolioUser u in users)
                             {
-                                List<AgentInfo> myagents = curLoginUser.BrokerAgents;
+                                List<AgentInfo> myagents = UserController.GetBrokerAgents(); ;
                                 
                                     AgentInfo agentInfo =
                                     LeadManagementHelper.AgentLookupById(myagents, u.IdAgent);
@@ -696,7 +696,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
                     }
-                    curLoginUser.GetLeadRoutingList();
+                    NotificationController.GetLeadRoutingList();
                     //no return ?
                     break;
                 case PageAction.StartLeadRouting:
@@ -715,13 +715,13 @@ namespace LeadManagement.Includes.ajax
                     {
                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
                     }
-                    LeadRouting lRouter = curLoginUser.GetLeadRouting();
-                    List<KeyValuePair<int, string>> routingTypes = curLoginUser.GetLeadRoutingType();
+                    LeadRouting lRouter = LeadController.GetLeadRouting();
+                    List<KeyValuePair<int, string>> routingTypes = LeadController.GetLeadRoutingType();
                     actionResult = new ProcessActionResult { Status = true, Data = new { routing = lRouter, routingType = routingTypes.ToArray() } };
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 case PageAction.GetAgentsOnDuty:
-                    LeadRouting routingconfig = curLoginUser.GetLeadRouting();
+                    LeadRouting routingconfig = LeadController.GetLeadRouting();
                     //List<string> agentlist = routingconfig.RoutingAgentList;
 
                     actionResult = new ProcessActionResult { Status = true, Data = new { routingConfig = routingconfig } };
@@ -744,7 +744,7 @@ namespace LeadManagement.Includes.ajax
                     returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(Action, ActionParameters));
                     break;
                 case PageAction.GetFloorDutySchedule:
-                    List<FloorDuty> floordutySchedule = curLoginUser.GetFloorDutySchedule();
+                    List<FloorDuty> floordutySchedule = LeadController.GetFloorDutySchedule();
                     returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Message = "", Status = true, Data = new { floorDutySchedule = floordutySchedule.ToArray() } });
                    
                    break;
@@ -774,7 +774,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot forward lead");
                     }
-                    bool forwardLeadStatus = curLoginUser.ForwardLead(ActionParameters.GetInt("idlead"), ActionParameters.GetString("email"));
+                    bool forwardLeadStatus = LeadController.ForwardLead(ActionParameters.GetInt("idlead"), ActionParameters.GetString("email"));
                     //TODO: should I email the lead info - any particular format, or we will do it on scheduled mailer process?
                     returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = forwardLeadStatus });
                     

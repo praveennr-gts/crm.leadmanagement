@@ -8,6 +8,7 @@ using System.Text.RegularExpressions;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using LeadManagement.InternalClasses;
+using LeadManagement.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -74,8 +75,19 @@ namespace Gabriels.CRM.LeadManagement
            return  new ProcessActionResult{Status = true, Message = "", Data=leads, Signature = signature};
        }*/
         #region GetLeadsById
-        public static List<Lead> GetLeads(string IdAgent, int IdAccount, int IdAccountGroup, int Mode, string IdLeads)
+        [RequiresAuthenticationAttribute]
+        public static List<Lead> GetLeads(int Mode = 1, string IdLeads = null, string IdAgent = null)
         {
+            
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            Configuration Configuration = currentUser.Configuration;
+
+            if (currentUser.RecordType == LeadCore.RecordType.Agent)
+            {
+                IdAgent = Configuration.GetBool("allowAgentAccessBrokerContacts") ? null : currentUser.IdUser;
+            }
 
             List<Lead> leads = new List<Lead>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -520,10 +532,14 @@ namespace Gabriels.CRM.LeadManagement
            }
            return null;
        }
-       #endregion
-       #region LeadRouting
-        public static List<FloorDuty>  GetFloorDutySchedule (int IdAccount, int IdAccountGroup,  string StartDate = null, string EndDate = null)
+        #endregion
+        #region LeadRouting
+        [RequiresAuthenticationAttribute]
+        public static List<FloorDuty>  GetFloorDutySchedule (string StartDate = null, string EndDate = null)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
             List<FloorDuty> result = new List<FloorDuty>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -548,10 +564,14 @@ namespace Gabriels.CRM.LeadManagement
             }
             return result; 
 
-        } 
-        public static List<KeyValuePair<int, string>> GetLeadRoutingType(int IdAccountGroup, int IdAccount)
+        }
+        [RequiresAuthenticationAttribute]
+        public static List<KeyValuePair<int, string>> GetLeadRoutingType()
         {
-           List<KeyValuePair<int, string>> lrTypes = new List<KeyValuePair<int, string>>();
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            List<KeyValuePair<int, string>> lrTypes = new List<KeyValuePair<int, string>>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
@@ -574,10 +594,14 @@ namespace Gabriels.CRM.LeadManagement
 
            return lrTypes;
         }
-
-        public static LeadRouting GetLeadRouting(int IdAccount, int IdAccountGroup)
+        [RequiresAuthenticationAttribute]
+        public static LeadRouting GetLeadRouting()
        {
-           LeadRouting lrouting = new LeadRouting(); 
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+
+            LeadRouting lrouting = new LeadRouting(); 
            SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
@@ -863,7 +887,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return entries;
         }
-       public static List<Activity> GetLeadActivities(int IdLead, bool EnableGTS, string Token)
+       public static List<Activity> GetLeadActivities(int IdLead, bool EnableGTS)
         {
             List<Activity> activities = new List<Activity>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -875,7 +899,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet activitiesData = DbHelperSQL.RunProcedure("usp_CRM_GetLeadActivities", parameters, "Activities");
                 if (activitiesData != null)
                 {
-                    activities.AddRange(from DataRow record in activitiesData.Tables[0].Rows select new Activity(record, EnableGTS, Token));
+                    activities.AddRange(from DataRow record in activitiesData.Tables[0].Rows select new Activity(record, EnableGTS));
                    
                 }
             }
@@ -911,13 +935,25 @@ namespace Gabriels.CRM.LeadManagement
             
             return contactListings;
         }
-       public static List<MyPortfolioUser> GetPortfolioUser(Website Website, int IdAccount, int IdAccountGroup)
+
+        [RequiresAuthenticationAttribute]
+        public static List<MyPortfolioUser> GetPortfolioUsers()
        {
-           List<MyPortfolioUser> users = new List<MyPortfolioUser>();
-           //TODO: procedure for getting registered users
-           SqlParameter[] parameters = new SqlParameter[]
+            var currentUser = ApplicationUser.Current;
+            if (currentUser.RecordType == LeadCore.RecordType.Agent)
+                return new List<MyPortfolioUser>();
+
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            int IdWebsite = currentUser.Website.IdWebsite;
+            string WebsiteUrl = currentUser.Website.WebsiteUrl;
+            List<MyPortfolioUser> users = new List<MyPortfolioUser>();
+            
+            //TODO: procedure for getting registered users
+            SqlParameter[] parameters = new SqlParameter[]
                                         {
-                                            new SqlParameter("@IdWebsite", Website.IdWebsite),
+                                            new SqlParameter("@IdWebsite", IdWebsite),
                                             new SqlParameter("@IdAccount", IdAccount),
                                             new SqlParameter("@IdAccountGroup", IdAccountGroup)
                                         };
@@ -932,7 +968,7 @@ namespace Gabriels.CRM.LeadManagement
            }
            catch (Exception ex)
            {
-               ExceptionLogger.LogException(new CRMException(String.Format("Getting MyPortfolio users for IdWebsite:{0}; Url:{1}", Website.IdWebsite.ToString(), Website.WebsiteUrl), ex));
+               ExceptionLogger.LogException(new CRMException(String.Format("Getting MyPortfolio users for IdWebsite:{0}; Url:{1}", IdWebsite.ToString(), WebsiteUrl), ex));
            }
            return users;
        }
@@ -1265,9 +1301,11 @@ namespace Gabriels.CRM.LeadManagement
             return leads;
         }
 
-        public static bool ForwardLead(int IdLead , string Email, string AuthenticationToken)
+        [RequiresAuthenticationAttribute]
+        public static bool ForwardLead(int IdLead , string Email)
         {
-            //return true;
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
             List<SqlParameter> parameters = new List<SqlParameter>
                                         {
                                             new SqlParameter("@IdLead", IdLead),

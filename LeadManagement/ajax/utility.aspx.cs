@@ -388,7 +388,7 @@ namespace LeadManagement.Includes.ajax
                         {
                             idListing = idListing + "-expired";
                         }
-                        string propertyWebsiteUrl = curLoginUser.PropertyWebsiteURL;
+                        string propertyWebsiteUrl = UserController.GetPropertyWebsiteURL();
                         if (String.IsNullOrEmpty(propertyWebsiteUrl))
                         {
                             returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = "Error retriving Property Website api url ", Status = false });

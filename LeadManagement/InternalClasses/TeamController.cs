@@ -5,7 +5,8 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
-
+using LeadManagement.Utilities;
+using Gabriels.CRM.LeadCore;
 namespace Gabriels.CRM.LeadManagement
 {
     public static class TeamController
@@ -42,10 +43,14 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region Get 
-        public static List<Team> GetAgentTeams(int IdAccountGroup, int IdAccount, string IdAgent)
+        [RequiresAuthenticationAttribute]
+        public static List<Team> GetAgentTeams()
         {
-            // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting
-            // if you pass idlead the files for lead will be retrieved
+
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
             List<Team> agentTeams = new List<Team>();
 
             SqlParameter[] parameters = new SqlParameter[]

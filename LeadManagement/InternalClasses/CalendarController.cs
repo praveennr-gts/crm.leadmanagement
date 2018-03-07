@@ -5,14 +5,16 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement.Utilities;
+using Gabriels.CRM.LeadCore;
 
 namespace Gabriels.CRM.LeadManagement
 {
     public static class CalendarController
     {
         #region Update Calendar Event
-        public static bool UpdateEvent(string AuthenticationToken,
-                                        int IdCalendarEvent, 
+        [RequiresAuthenticationAttribute]
+        public static bool UpdateEvent(int IdCalendarEvent, 
                                         string Title, 
                                         string Description, 
                                         string IsPrivate, 
@@ -22,6 +24,8 @@ namespace Gabriels.CRM.LeadManagement
                                         string IdEventType,
                                         string IdLead)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdCalendarEvent", IdCalendarEvent),
@@ -359,9 +363,16 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #region Get RSVPEvents
-          public static List<RsvpEvent> GetRsvpEvents (int IdAppUser, int IdAccountGroup, int IdAccount, string IdAgent = null)
+        [RequiresAuthenticationAttribute]
+        public static List<RsvpEvent> GetRsvpEvents ()
           {
-              List<RsvpEvent> events = new List<RsvpEvent>();
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
+            List<RsvpEvent> events = new List<RsvpEvent>();
               SqlParameter[] parameters = new SqlParameter[]
                                                 {
                                                     new SqlParameter("@IdAppUser", IdAppUser),
@@ -415,19 +426,22 @@ namespace Gabriels.CRM.LeadManagement
           }
 
           return recipients;
-      } 
-      #endregion
+      }
+        #endregion
 
         #region AddRsvpEvent
-      public static int AddRsvpEvent(int IdAccountGroup,
-                                      int IdAccount,
-                                      string Name,
+        [RequiresAuthenticationAttribute]
+        public static int AddRsvpEvent(string Name,
                                       string Description,
                                       string StartDate,
                                       string EndDate,
                                       char IsAllDay,
                                       int ParticipantLimit = 0){
-                SqlParameter[] parameters = new SqlParameter[]
+
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            SqlParameter[] parameters = new SqlParameter[]
                                                 {
                                                     new SqlParameter("@IdAccountGroup", IdAccountGroup ),
                                                     new SqlParameter("@IdAccount", IdAccount ),
@@ -529,8 +543,14 @@ namespace Gabriels.CRM.LeadManagement
         #region Acknowledge RSVPEvent
 
         //
-        public static bool AcknowledgeRsvpEvent(int IdAppUser, int IdAccountGroup, int IdAccount, string IdAgent, int IdRsvpEvent)
+        [RequiresAuthenticationAttribute]
+        public static bool AcknowledgeRsvpEvent(int IdRsvpEvent)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
@@ -556,9 +576,12 @@ namespace Gabriels.CRM.LeadManagement
 
         }
         #endregion
-
-        public static RsvpEvent GetRsvpEventById(int IdRSVPEvent, string AuthenticationToken)
+        [RequiresAuthenticationAttribute]
+        public static RsvpEvent GetRsvpEventById(int IdRSVPEvent)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                new SqlParameter("@IdRSVPEvent", IdRSVPEvent),

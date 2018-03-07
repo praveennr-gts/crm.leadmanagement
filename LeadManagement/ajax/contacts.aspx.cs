@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Net;
 using Gabriels.CRM.LeadManagement;
+using LeadManagement.InternalClasses;
 
 namespace LeadManagement.Includes.ajax{
    
@@ -17,15 +18,15 @@ namespace LeadManagement.Includes.ajax{
                 #region ViewAll, ToCSV
                 case PageAction.ViewAll:
 	            {
-		            var contactsResult = curLoginUser.GetContacts(
-											  idAgent: ActionParameters.GetString("agentId")
-											, idContactGroup: ActionParameters.GetIntOrNull("contactGroupId")
-											, tag: ActionParameters.GetString("tag")
-											, recordsFrom: ActionParameters.GetInt("from")
-											, recordsTo: ActionParameters.GetIntOrNull("to")
-											, orderBy: ActionParameters.GetString("orderBy")
-											, orderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
-											, searchTerm: ActionParameters.GetString("searchTerm")
+		            var contactsResult = ContactController.GetContacts(
+											  IdAgent: ActionParameters.GetString("agentId")
+											, IdContactGroup: ActionParameters.GetIntOrNull("contactGroupId")
+											, Tag: ActionParameters.GetString("tag")
+											, RecordsFrom: ActionParameters.GetInt("from")
+											, RecordsTo: ActionParameters.GetIntOrNull("to")
+											, OrderBy: ActionParameters.GetString("orderBy")
+											, OrderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
+											, SearchTerm: ActionParameters.GetString("searchTerm")
 										);
 
 		            // remove extra info from results page
@@ -52,7 +53,7 @@ namespace LeadManagement.Includes.ajax{
                     {
                         string term = ActionParameters.GetString("keyword");
                         
-                        List<QuickSearchResult> qsSearchResults = curLoginUser.GetQuickSearchResult(term);
+                        List<QuickSearchResult> qsSearchResults = ContactController.GetQuickSearchResult(term);
                         actionResult = new ProcessActionResult
                         {
                             Message = "",
@@ -100,7 +101,7 @@ namespace LeadManagement.Includes.ajax{
                             HandleError((int)HttpStatusCode.InternalServerError, "Bad Parameters");
                         }
 
-                        bool status = curLoginUser.TagContacts(idcontacts, tag);
+                        bool status = ContactController.TagContacts(idcontacts, tag);
                         actionResult = new ProcessActionResult { Status = status, Data = new { Tag = tag } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -117,7 +118,7 @@ namespace LeadManagement.Includes.ajax{
                             HandleError((int)HttpStatusCode.InternalServerError, "Bad Parameters");
                         }
                       
-                        bool tagremoved = curLoginUser.RemoveContactsTag(tag);
+                        bool tagremoved = ContactController.RemoveContactsTag(tag);
                         actionResult = new ProcessActionResult { Status = tagremoved };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -127,14 +128,14 @@ namespace LeadManagement.Includes.ajax{
                 #region Detail
                 case PageAction.Detail:
                         {
-                            Contact contact = curLoginUser.GetContact(ActionParameters.GetInt("idcontact"));
+                            Contact contact = ContactController.GetContact(ActionParameters.GetInt("idcontact"));
                             if (contact==null)
                             {
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                             }
                         
-                            List<AgentInfo> myagents = curLoginUser.Agents;
-                            myagents = curLoginUser.BrokerAgents;
+                            List<AgentInfo> myagents = UserController.GetAgents();
+                            myagents = UserController.GetBrokerAgents();
                            
                             AgentInfo agentInfo =
                                     LeadManagementHelper.AgentLookupById(myagents, contact.IdAgent);
@@ -148,7 +149,7 @@ namespace LeadManagement.Includes.ajax{
 
                 #region ViewAllGroups
                 case PageAction.ViewAllGroups:
-                        List<ContactGroup> groups = curLoginUser.GetContactGroups();
+                        List<ContactGroup> groups = ContactController.GetContactGroups();
                         actionResult = new ProcessActionResult {Status = true, Data = new {groups = groups.ToArray()}};
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -175,7 +176,7 @@ namespace LeadManagement.Includes.ajax{
 
                             if(ActionParameters.GetInt("idcontact") > 0)
                             {
-                                Contact contact = curLoginUser.GetContact(ActionParameters.GetInt("idcontact"));
+                                Contact contact = ContactController.GetContact(ActionParameters.GetInt("idcontact"));
                                 if (contact==null)
                                 {
                                     HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
