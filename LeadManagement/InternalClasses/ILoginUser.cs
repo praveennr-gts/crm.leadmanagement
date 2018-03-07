@@ -49,7 +49,7 @@ namespace Gabriels.CRM.LeadManagement
         Configuration Configuration { get; }
         bool GoogleSyncEnabled { get; set; }
         
-        ListingSearchCampaign GetListingSearch(int id);
+       
         List<Template> GetTemplates(int type = (int)EmailTemplateType.Customized);
         List<KeyValuePair<string, int>> GetEmailTemplateGroups();
         Template GetTemplate(int id);

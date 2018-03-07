@@ -117,7 +117,7 @@ namespace LeadManagement.Includes.ajax
                 #region Detail
                 case PageAction.Detail:
                     {
-                        ListingSearchCampaign lSearch = curLoginUser.GetListingSearch(ActionParameters.GetInt("idcampaign"));
+                        ListingSearchCampaign lSearch = CampaignController.GetListingSearchById(ActionParameters.GetInt("idcampaign"));
                         if (lSearch != null)
                         {
                             actionResult = new ProcessActionResult {Status = true, Data = new {campaign=lSearch}};
@@ -161,7 +161,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetCampaignEmails: //TODO:refactor to return ProcessActionResult
                     {
                         int id = ActionParameters.GetInt("idcampaign");
-                        ListingSearchCampaign campaign = curLoginUser.GetListingSearch(ActionParameters.GetInt("idcampaign"));
+                        ListingSearchCampaign campaign = CampaignController.GetListingSearchById(ActionParameters.GetInt("idcampaign"));
                         if (campaign != null)
                         {
                             DataRowCollection data = CampaignController.GetCampaignEmails(id);

@@ -712,10 +712,6 @@ namespace Gabriels.CRM.LeadManagement
 		}
 
 		
-		public ListingSearchCampaign GetListingSearch(int id)
-		{
-			return CampaignController.GetListingSearchById(id, Token);
-		}
 
 		
         

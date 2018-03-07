@@ -570,8 +570,13 @@ namespace Gabriels.CRM.LeadManagement
         //    return null;
 
         //}
-        public static ListingSearchCampaign GetListingSearchById(int Id, string AuthenticationToken)
+
+        [RequiresAuthenticationAttribute]
+        public static ListingSearchCampaign GetListingSearchById(int Id)
         {
+
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
             
             SqlParameter[] parameters = new SqlParameter[]
                                            {
