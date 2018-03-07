@@ -90,11 +90,13 @@ namespace Gabriels.CRM.LeadManagement
         public string WorkflowTaskDescription { get; set; }
         public string ScheduledDate { get; set; }
         public string DisplayScheduledDate { get; set; }
+        public bool IsTemplateStudio { get; set; }
         public WorkflowTask(DataRow Record)
             
         {
             IdDripMarketingWorkflowTask = (Record.Table.Columns.Contains("IdDripMarketingWorkflowTask")) ? Convert.ToInt32(Record["IdDripMarketingWorkflowTask"]) : 0;
             IdDripMarketingWorkflow = (Record.Table.Columns.Contains("IdDripMarketingWorkflow")) ? Convert.ToInt32(Record["IdDripMarketingWorkflow"]) : 0;
+            IsTemplateStudio = (Record.Table.Columns.Contains("IsTemplateStudio") && Record["IsTemplateStudio"] != System.DBNull.Value) ? Convert.ToBoolean(Record["IsTemplateStudio"]) : false;
             Sequence = (Record.Table.Columns.Contains("Sequence")) ? Convert.ToInt32(Record["Sequence"]) : 0;
             TaskType = (Record.Table.Columns.Contains("TaskType")) ? Convert.ToInt32(Record["TaskType"]) : 0;
             DelayUnit = (Record.Table.Columns.Contains("DelayUnit")) ? Convert.ToInt32(Record["DelayUnit"]) : 10;

@@ -67,6 +67,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
+
         #region UpdateDripEmail subject and body for peding campaigns
         public static bool UpdateQueueDripEmail(int IdDripEmail,  string Subject, string Body)
         {
@@ -92,6 +93,7 @@ namespace Gabriels.CRM.LeadManagement
             
         }
         #endregion
+
         #region UpdateDripEmailStatus - approve/reject
         public static bool UpdateDripEmailStatus(int IdDripEmail, int ProcessStatus)
         {
@@ -115,85 +117,9 @@ namespace Gabriels.CRM.LeadManagement
             
         }
         #endregion
-        #region Update Campaign
-        /// <summary>
-        /// updates Campaign Name
-        /// </summary>
-        /// <param name="Id"></param>
-        /// <param name="Type"></param>
-        /// <param name="Name"></param>
-        /// <returns></returns>
-        public static bool UpdateCampaignName (int Id, CampaignType Type, string Name)
-        {
-            return UpdateCampaign(Id, Type, Name);
-        }
-       /// <summary>
-       /// 
-       /// </summary>
-       /// <param name="IdCampaign"></param>
-       /// <param name="RegionId"></param>
-       /// <param name="SearchAddress"></param>
-       /// <param name="SearchKeyword"></param>
-       /// <param name="PropertyType"></param>
-       /// <param name="LifeStyles"></param>
-       /// <param name="Channel"></param>
-       /// <param name="OpenHouse"></param>
-       /// <param name="DataSourceType"></param>
-       /// <param name="Beds"></param>
-       /// <param name="Baths"></param>
-       /// <param name="PriceMin"></param>
-       /// <param name="PriceMax"></param>
-       /// <param name="Parking"></param>
-       /// <param name="LotAcreage"></param>
-       /// <param name="SerializedFilters"></param>
-       /// <returns></returns>
-        public static bool UpdateFilters(int IdCampaign,
-            string RegionId,
-            string SearchAddress, 
-            string SearchKeyword, 
-            string PropertyType,
-            string LifeStyles,
-            string Channel,
-            string OpenHouse,
-            string DataSourceType,
-            int Beds, 
-            int Baths, 
-            string PriceMin, 
-            string PriceMax,
-            string Parking, 
-            string LotAcreage,
-            string SerializedFilters)
-        {
-            Int32 priceMax, priceMin;
 
-            return UpdateCampaign(IdCampaign, 
-                                  Type:CampaignType.ListingSearch,
-                                  SearchRegionId: RegionId,
-                                   SearchAddress: SearchAddress,
-                                  SearchKeyword: SearchKeyword,
-                                  SearchPropertyTypes: PropertyType, 
-                                  SearchLifeStyles:LifeStyles ,
-                                  SearchChannel: Channel,
-                                  OpenHouse:OpenHouse ,
-                                  DataSourceType:DataSourceType,
-                                  SearchBedroom: Beds,
-                                  SearchBathroom: Baths,
-                                  SearchPriceMax: (Int32.TryParse(PriceMax, out priceMax) && !String.IsNullOrEmpty(PriceMax) ? priceMax.ToString() : null),
-                                  SearchPriceMin: (Int32.TryParse(PriceMin, out priceMin) && !String.IsNullOrEmpty(PriceMin) ? priceMin.ToString() : null),
-                                  SearchParking:Parking,
-                                  SearchLotAcreage: LotAcreage,
-                                  SerializedFilters: SerializedFilters);
-        }
-        /// <summary>
-        /// update Campaign Frequency
-        /// </summary>
-        /// <param name="IdCampaign"></param>
-        /// <param name="Frequency"></param>
-        /// <returns></returns>
-        public static bool UpdateFrequency(int IdCampaign, int Frequency )
-        {
-            return UpdateCampaign(IdCampaign, Type:CampaignType.ListingSearch,  Frequency: Frequency);
-        }
+        #region Update Campaign
+        
         /// <summary>
         /// Enables/Disables campaign 
         /// </summary>
@@ -202,22 +128,36 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="Status"></param>
         /// <param name="Reset"></param>
         /// <returns></returns>
-        public static bool UpdateCampaignStatus(int IdCampaign, CampaignType Type, bool Status, bool Reset)
+        public static bool UpdateCampaignStatus(int IdCampaign, CampaignType Type, bool Status)
         {
             char? active = Status? 'Y': 'N';
-            return (Reset)?  
-                UpdateCampaign(IdCampaign, Type: Type, Active: active, Reset:'Y'): 
-                UpdateCampaign(IdCampaign, Type: Type, Active: active);
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdCampaign", IdCampaign),
+                                                new SqlParameter("@Active", active)
+                                            };
+
+
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateCampaign", parameters, out rowsAffected);
+                return (rowsAffected > 0);
             }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Update Campaign {0}", IdCampaign), ex));
+            }
+            return false;
 
-
-        public static bool UpdateLeadCampaign(int IdCampaign, int IdLead, CampaignType Type, string Name, int Frequency)
-        {
-            return UpdateCampaign(IdCampaign, Type, Name, IdLead:IdLead,  Frequency: Frequency);
         }
+
+
+       
 
         #endregion
 
+        
         #region Get Campaigns
         /// <summary>
         /// Gets all campaigns by iduser or idaccount (for broker)
@@ -532,7 +472,8 @@ namespace Gabriels.CRM.LeadManagement
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdCampaign", Id),
-                                               new SqlParameter("@AuthenticationToken", AuthenticationToken)
+                                               new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                               new SqlParameter("@IdCampaignType", CampaignType.ListingSearch)
                                            };
 
             try
@@ -607,88 +548,52 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
+
+
         #region Add Campaign
         /// <summary>
-        /// AddLeadCompaign - adds campgaign AKA listing search alert 
+        /// AddLeadCampaign - adds campgaign AKA listing search alert 
         /// </summary>
         /// <param name="IdAccount"></param>
         /// <param name="IdAccountGroup"></param>
         /// <param name="IdLead"></param>
-        /// <param name="Id"></param>
+        /// <param name="CreatedBy"></param>
         /// <param name="Name"></param>
-        /// <param name="Mode"></param>
-        /// <param name="PropertyTypes"></param>
-        /// <param name="LifeStyles"></param>
-        /// <param name="Channel"></param>
-        /// <param name="OpenHouse"></param>
-        /// <param name="DataSourceType"></param>
-        /// <param name="IdRegion"></param>
-        /// <param name="PriceMax"></param>
-        /// <param name="PriceMin"></param>
-        /// <param name="Beds"></param>
-        /// <param name="Baths"></param>
-        /// <param name="SearchAddress"></param>
-        /// <param name="SearchKeyword"></param>
-        /// <param name="Parking"></param>
-        /// <param name="LotAcreage"></param>
-        /// <param name="SerializedFilters"></param>
+        /// <param name="Frequency"></param>
+        /// <param name="SerializedSearchParameters"></param>
         /// <returns></returns>
-        public static int AddLeadCompaign(int IdAccount, 
-                                            int IdAccountGroup, 
-                                            int IdLead, 
-                                            string Id, 
+        public static int AddLeadCampaign(  int IdAppUser,
+                                            int IdAccountGroup,
+                                            string CreatedBy,
                                             string Name, 
-                                            int Mode, 
-                                            string PropertyTypes, 
-                                            string LifeStyles,
-                                            string Channel, 
-                                            string OpenHouse, 
-                                            string DataSourceType,
-                                            string IdRegion, 
-                                            string PriceMax, 
-                                            string PriceMin, 
-                                            string Beds, 
-                                            string Baths, 
-                                            string SearchAddress,
-                                            string SearchKeyword,
-                                            string SearchParking, 
-                                            string SearchLotAcreage,
-                                            string SerializedFilters)
+                                            int IdLead,                                            
+                                            int Frequency, 
+                                            string SerializedSearchParameters,
+                                            bool? Active 
+                                            )
         {
-            Int32 priceMax = 999000000;
-            Int32 priceMin = 0;
-
-            Int32.TryParse(PriceMax, out priceMax);
-            Int32.TryParse(PriceMin, out priceMin);
-            
-            //TODO: pass lifestyles to createcampaign
-            SqlParameter[] parameters = new SqlParameter[]
+                      
+           
+            List<SqlParameter> parameters = new List<SqlParameter>
                                             {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
                                                 new SqlParameter("@Name", Name),
-                                                new SqlParameter("@IdLead", IdLead),
-                                                new SqlParameter("@Frequency ", Mode ),
-                                                new SqlParameter("@SearchRegionId", IdRegion),
-                                                new SqlParameter("@SearchKeyword", SearchKeyword),
-                                                new SqlParameter("@SearchAddress", SearchAddress),
-                                                new SqlParameter("@SearchPropertyType", PropertyTypes),
-                                                new SqlParameter("@SearchLifeStyle", LifeStyles),
-                                                new SqlParameter("@SearchChannel", Channel ),
-                                                new SqlParameter("@OpenHouse", OpenHouse ),
-                                                new SqlParameter("@DataSourceType", DataSourceType ),
-                                                new SqlParameter("@SearchBedroom ", Beds ),
-                                                new SqlParameter("@SearchBathroom", Baths),
-                                                new SqlParameter("@SearchPriceMin", priceMin),
-                                                new SqlParameter("@SearchPriceMax", priceMax),
-                                                new SqlParameter("@SearchParking", SearchParking),
-                                                new SqlParameter("@SearchLotAcreage", SearchLotAcreage),
-                                                new SqlParameter("@SerializedFilters", SerializedFilters),
+                                                new SqlParameter("@IdLead", IdLead),                                                                                        
+                                                new SqlParameter("@SerializedSearchParameters", SerializedSearchParameters),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter("@CreatedBy", Id )
+                                                new SqlParameter("@CreatedBy", CreatedBy ),
+                                                new SqlParameter("@Active", Active ),
                                             };
+            SqlParameter p = new SqlParameter("@Frequency", SqlDbType.Int);
+            p.Value = Frequency;
+            parameters.Add(p);
+
             try
             {
+                string strSqlProcedureLog = "usp_CRM_CreateCampaign_ListingSearch  " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
 
-                DataSet campaign = DbHelperSQL.RunProcedure("usp_CRM_CreateCampaign_ListingSearch", parameters, "campaign");
+                DataSet campaign = DbHelperSQL.RunProcedure("usp_CRM_CreateCampaign_ListingSearch", parameters.ToArray(), "campaign", BaseConfiguration.CRMListingAlertConnectionString);
 
                 if (campaign != null && campaign.Tables.Count > 0 && campaign.Tables[0].Rows.Count>0)
                 {
@@ -698,11 +603,97 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("AddLeadCompaign Lead {0}-{1}", Id, SerializedFilters), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("AddLeadCompaign Lead {0}-{1}", IdAppUser, SerializedSearchParameters), ex));
             }
             return 0;
         }
+        #endregion
 
+
+        #region DeleteListingSearchCampaign
+        public static bool DeleteListingSearchCampaign(
+                int IdAppUser,               
+                int IdCampaign,              
+                string IdAgent
+            )
+
+        {
+
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                                {
+                                                    new SqlParameter("@IdCampaign", IdCampaign),
+                                                    new SqlParameter("@IdAppUser", IdAppUser),                                                   
+                                                    new SqlParameter("@IdAgent", IdAgent)                                                    
+                                                };
+
+            string strSqlProcedureLog = "usp_CRM_DeleteCampaign_ListingSearch  " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_DeleteCampaign_ListingSearch", parameters.ToArray(), out rowsAffected, BaseConfiguration.CRMListingAlertConnectionString);
+                return true;  //(rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Delete Campaign {0}", IdCampaign), ex));
+            }
+            return false;
+
+        }
+        #endregion
+        #region Update Listing Search Campaign
+
+        public static bool UpdateListingSearchCampaign(
+                int IdAppUser,
+                int IdAccountGroup,
+                int IdCampaign,
+                string SerializedSearchParameters,
+                string IdAgent,
+                string Name,
+                int? Frequency,
+                bool? Active,
+                bool? Reset
+            )
+
+        {
+
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                                {
+                                                    new SqlParameter("@IdCampaign", IdCampaign),
+                                                    new SqlParameter("@IdAppUser", IdAppUser),
+                                                    new SqlParameter("@IdAccountGroup", IdAccountGroup ),
+                                                    new SqlParameter("@SerializedSearchParameters", SerializedSearchParameters),
+                                                    new SqlParameter("@IdAgent", IdAgent),
+                                                    new SqlParameter("@Name", Name),
+                                                    new SqlParameter("@Active", Active),
+                                                    new SqlParameter("@Reset", Reset)
+                                                };
+            if (Frequency != null)
+            {
+                SqlParameter p = new SqlParameter("@Frequency", SqlDbType.Bit);
+                p.Value = Frequency;
+                parameters.Add(p);
+            }
+
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateCampaign_ListingSearch", parameters.ToArray(), out rowsAffected, BaseConfiguration.CRMListingAlertConnectionString);
+                return true;  //(rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Update Campaign {0}", IdCampaign), ex));
+            }
+            return false;
+
+
+        }
+        #endregion
+
+        #region UpdateCampaign
         public static bool UpdateDripMarketingCampaign(int IdDripEmail, 
             string Subject, 
             string Body, 
@@ -765,76 +756,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         
         #endregion
-
-        #region Helper Methods
-        private static bool UpdateCampaign(int IdCampaign,
-                            CampaignType Type,
-                            string Name = null,
-                            int? IdLead = null,
-                            int? Frequency = null,
-                            string SearchRegionId = null,
-                            string SearchAddress = null,
-                            string SearchKeyword = null,
-                            string SearchPropertyTypes = null,
-                            string SearchLifeStyles = null,
-                            string SearchChannel = null,
-                            string OpenHouse = null,
-                            string DataSourceType = null, 
-                            int? SearchBedroom = null,
-                            int? SearchBathroom = null,
-                            string SearchPriceMin = null,
-                            string SearchPriceMax = null,
-                            string SearchLotAcreage = null,
-                            string SearchParking = null,
-                            string SerializedFilters = null,
-                            string CreatedBy = null,
-                            char? Active = null,
-                            char? Reset = null)
-        {
-            //TODO: pass SearchLifeStyles into the procedure
-            string procedure = "usp_CRM_UpdateCampaign";
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdCampaign", IdCampaign),
-                                                new SqlParameter("@Name",Name),
-                                                new SqlParameter("@IdLead", IdLead),
-                                                new SqlParameter("@Frequency ", Frequency ),
-                                                new SqlParameter("@SearchRegionId", SearchRegionId),
-                                                new SqlParameter("@SearchKeyword", SearchKeyword),
-                                                new SqlParameter("@SearchAddress", SearchAddress),
-                                                new SqlParameter("@SearchPropertyType", SearchPropertyTypes),
-                                                new SqlParameter("@SearchLifeStyle", SearchLifeStyles),
-                                                new SqlParameter("@SearchChannel", SearchChannel ),
-                                                new SqlParameter("@OpenHouse", OpenHouse), 
-                                                new SqlParameter("@DataSourceType", DataSourceType), 
-                                                new SqlParameter("@SearchBedroom ", SearchBedroom ),
-                                                new SqlParameter("@SearchBathroom", SearchBathroom),
-                                                new SqlParameter("@SearchPriceMin", SearchPriceMin),
-                                                new SqlParameter("@SearchPriceMax", SearchPriceMax),
-                                                new SqlParameter("@SearchParking", SearchPriceMax),
-                                                new SqlParameter("@SearchLotAcreage", SearchLotAcreage),
-                                                new SqlParameter("@SerializedFilters", SerializedFilters),
-                                                new SqlParameter("@Active", Active),
-                                                new SqlParameter("@Reset", Reset),
-                                                new SqlParameter("@CreatedBy", CreatedBy),
-                                            };
-           
-            
-            try
-            {
-                int rowsAffected = 0;
-                DbHelperSQL.RunProcedure(procedure, parameters, out rowsAffected);
-                return (rowsAffected > 0);
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("Update Campaign {0}", IdCampaign), ex));
-            }
-            return false;
-
-        }
-        #endregion
-
+        
         #region Mass Email Campaign
 
         public static List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign, string AuthenticationToken)
@@ -843,7 +765,8 @@ namespace Gabriels.CRM.LeadManagement
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdCampaign", IdCampaign ),
-                                                new SqlParameter("@AuthenticationToken", AuthenticationToken), 
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                                new SqlParameter("@IdCampaignType", CampaignType.MassEmail)
                                             };
             try
             {
