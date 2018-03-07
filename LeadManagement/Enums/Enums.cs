@@ -76,10 +76,7 @@
         UpdateContact,
         UpdateTemplate,
         Update,
-        UpdateCampaignFilters,
         UpdateCampaignStatus,
-        UpdateCampaignFrequency,
-        UpdateCampaignName,
         UpdateEvent,
         ConvertPortfolioUserToLead,
 
@@ -401,7 +398,9 @@
         GetListingDocumentTypes,
         GetAQTaskDocument,
         UpdateApprovalTaskEmail,
-        UpdateApprovalTaskPrint
+        UpdateApprovalTaskPrint,
+        UpdateListingSearchCampaign,
+        DeleteListingSearchCampaign		
     }
 
     public enum ListingFilterType
