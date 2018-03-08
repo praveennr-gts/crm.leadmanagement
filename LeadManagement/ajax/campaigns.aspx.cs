@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using Gabriels.CRM.LeadManagement;
+using Gabriels.CRM.LeadCore.Exceptions;
 using LeadManagement.InternalClasses;
 
 namespace LeadManagement.Includes.ajax
@@ -273,17 +274,46 @@ namespace LeadManagement.Includes.ajax
                 #endregion
                 
                 case PageAction.AddLeadCampaign:
+                    {
+                        int IdCampaign = -1;
+                        bool stat = false; 
+                        var serializedFilters = string.IsNullOrEmpty(ActionParameters.GetString("filters"))
+                           ? "{}"
+                           : ActionParameters.GetString("filters");
+
+                        KeyValuePair<string, string> temp  = ListingAlertSearchParametersConverter.ToXml(serializedFilters);
+
+                        if(temp.Key == "") //no errors
+                        {
+                            IdCampaign = CampaignController.AddLeadCampaign(
+                            curLoginUser.IdAppUser,
+                            curLoginUser.IdAccountGroup,
+                            curLoginUser.IdUser,
+                            ActionParameters.GetString("Name"),
+                            ActionParameters.GetInt("IdLead"),
+                            ActionParameters.GetInt("Frequency"),
+                            temp.Value,
+                            ActionParameters.GetBoolorNull("active"));
+                        }
+                        stat = IdCampaign > 0;
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = stat,
+                            Message =
+                                stat ? "" : "Error Adding Campaign",
+                            Data = new { IdCampaign}
+                        };
+
+                        returnValue = LeadManagementHelper.Serialize(actionResult);                        
+                        break;
+                    }
                 case PageAction.AddDripMarketingCampaign:
                 case PageAction.AddDripMarketingCampaignRecipients:
                 case PageAction.UpdateDripMarketingCampaign:
-                case PageAction.UpdateLeadCampaign:
-                case PageAction.UpdateCampaignFilters:
-                case PageAction.UpdateCampaignStatus:
-                case PageAction.UpdateCampaignFrequency:
-                case PageAction.UpdateCampaignName:
                 case PageAction.CreateDripMarketingWorkflow:
                 case PageAction.UpdateDripMarketingWorkflow:
                 case PageAction.RemoveWorkflow:
+                case PageAction.UpdateCampaignStatus:
                 case PageAction.RemoveWorkflowTask:
                
                     {
@@ -291,8 +321,62 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
-                
+                case PageAction.DeleteListingSearchCampaign:
+                    {
+                        bool status = CampaignController.DeleteListingSearchCampaign(
+                            curLoginUser.IdAppUser,
+                            ActionParameters.GetInt("idcampaign"),
+                            curLoginUser.IdUser //question what is the meaning of IdAgent and CreatedBy???
+                            );
 
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                status
+                                    ? "Campaign  have been deleted successfully"
+                                    : "Error Deleting Campaign"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;                        
+                    }
+                case PageAction.UpdateListingSearchCampaign:
+                    {
+                        string filters = ActionParameters.GetString("filters");
+                        if (!String.IsNullOrEmpty(filters))
+                        {
+                            KeyValuePair<string, string> temp = ListingAlertSearchParametersConverter.ToXml(ActionParameters.GetString("filters"));
+                            if (temp.Key == String.Empty) //no error
+                                filters = temp.Value;
+                            else
+                                ExceptionLogger.LogException(new CRMException(String.Format("UpdateListingSearchCampaign - convert filters to XML Error -  IdCampaign {0}, [{1}] ", ActionParameters.GetInt("idcampaign"), ActionParameters.GetString("filters"))));
+                        }
+                        bool status = CampaignController.UpdateListingSearchCampaign(
+                            curLoginUser.IdAppUser, 
+                            curLoginUser.IdAccountGroup, 
+                            ActionParameters.GetInt("idcampaign"),
+                            filters,
+                            curLoginUser.IdUser, //question what is the meaning of IdAgent and CreatedBy???
+                            ActionParameters.GetString("Name"),
+                            ActionParameters.GetIntOrNull("Frequency"),
+                            ActionParameters.GetBoolorNull("active"),
+                            ActionParameters.GetBoolorNull("reset"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                status
+                                    ? "Campaign  have been updated successfully"
+                                    : "Error Updating Campaign"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                        
+                
+                
+                
             }
 
             if (!Response.IsClientConnected) return;
