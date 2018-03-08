@@ -39,7 +39,7 @@ namespace Gabriels.CRM.LeadManagement
     {
 
         #region Get Config
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<FormConfig> GetFormConfigurations()
         {
             var currentUser = ApplicationUser.Current;

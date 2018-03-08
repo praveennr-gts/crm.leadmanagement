@@ -26,7 +26,7 @@ namespace LeadManagement.Includes.ajax
 
 			        if (ActionParameters.GetInt("idlead") > 0)
 			        {
-				        Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+				        Lead lead = LeadController.GetLead(ActionParameters.GetInt("idlead"));
 				        if (lead == null)
 				        {
 					        //set error 500
@@ -140,7 +140,7 @@ namespace LeadManagement.Includes.ajax
 		        {
 			        if (ActionParameters.GetInt("idlead") > 0)
 			        {
-				        Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+				        Lead lead = LeadController.GetLead(ActionParameters.GetInt("idlead"));
 				        if (lead == null)
 				        {
 					        //set error 500
@@ -267,7 +267,7 @@ namespace LeadManagement.Includes.ajax
 
 
 				        // get templates
-				        var templates = curLoginUser.GetTemplates(ActionParameters.GetInt("type")).Select(Template => new
+				        var templates = TemplateController.GetTemplates(ActionParameters.GetInt("type")).Select(Template => new
 				        {
 					        id = Template.IdEmailTemplate,
 					        name = Template.Name,
@@ -277,7 +277,7 @@ namespace LeadManagement.Includes.ajax
 
 
 				        // get the template groups, and build them to reference the templates
-				        var templateGroups = curLoginUser.GetEmailTemplateGroups().Select(
+				        var templateGroups = TemplateController.GetEmailTemplateGroups().Select(
 					        TemplateGroup => new
 					        {
 						        groupname = TemplateGroup.Key,
@@ -371,7 +371,7 @@ namespace LeadManagement.Includes.ajax
                     try
                     {
 
-                        Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+                        Lead lead = LeadController.GetLead(ActionParameters.GetInt("idlead"));
                         if (lead==null || ActionParameters.GetInt("activitytype") == 0)
                         {
                             //set error 500
@@ -404,7 +404,7 @@ namespace LeadManagement.Includes.ajax
                         if (ActionParameters.GetInt("idlead") > 0)
                         {
                            
-                            Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+                            Lead lead = LeadController.GetLead(ActionParameters.GetInt("idlead"));
                             if (filterByFlag)
                             {
                                 flags = leadFlag.Contains(",") ? leadFlag.ToLower().Split(',').ToList<string>() : new List<string> { leadFlag.ToLower() };
@@ -545,7 +545,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.DeleteLead:               
                 case PageAction.UpdateLeadStatus:
                     {
-                        Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+                        Lead lead = LeadController.GetLead(ActionParameters.GetInt("idlead"));
                         if (lead == null)
                         {
                             //set error 500
@@ -569,7 +569,7 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.XcelerateConnect:
                 {
-                        Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+                        Lead lead = LeadController.GetLead(ActionParameters.GetInt("idlead"));
                         if (lead == null)
                         {
                             //set error 500
@@ -581,7 +581,7 @@ namespace LeadManagement.Includes.ajax
                             actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
                             if (string.IsNullOrEmpty(recommendedLeadToken))
                             {
-                                lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+                                lead = LeadController.GetLead(ActionParameters.GetInt("idlead"));
                                 recommendedLeadToken = lead.RecommendedLeadToken;
 
                             }

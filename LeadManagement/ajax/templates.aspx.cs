@@ -24,11 +24,11 @@ namespace LeadManagement.Includes.ajax
                         List<Template> templates = new List<Template>();
                         if(ActionParameters.Exists("Type"))
                         {
-                             templates = curLoginUser.GetTemplates(ActionParameters.GetInt("Type"));
+                             templates = TemplateController.GetTemplates(ActionParameters.GetInt("Type"));
                         }
                         else
                         {
-                            templates = curLoginUser.GetTemplates();
+                            templates = TemplateController.GetTemplates();
                         }
                         
                         actionResult = new ProcessActionResult
@@ -40,7 +40,7 @@ namespace LeadManagement.Includes.ajax
                 #region Detail
                 case PageAction.Detail:
                     {
-                        Template template = curLoginUser.GetTemplate(ActionParameters.GetInt("IdEmailTemplate"));
+                        Template template = TemplateController.GetTemplate(ActionParameters.GetInt("IdEmailTemplate"));
                         if(template==null)
                         {
                             //should we add here 
@@ -96,7 +96,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetEmailTemplateGroups:
                     {
                         
-                        List<KeyValuePair<string, int>> templateGroups  = curLoginUser.GetEmailTemplateGroups();
+                        List<KeyValuePair<string, int>> templateGroups  = TemplateController.GetEmailTemplateGroups();
                         actionResult = new ProcessActionResult { Status = true, Data = new { templateGroups = templateGroups.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;

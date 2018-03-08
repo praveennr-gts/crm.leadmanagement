@@ -13,7 +13,7 @@ namespace Gabriels.CRM.LeadManagement
     public static class CalendarController
     {
         #region Update Calendar Event
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static bool UpdateEvent(int IdCalendarEvent, 
                                         string Title, 
                                         string Description, 
@@ -363,7 +363,7 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #region Get RSVPEvents
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<RsvpEvent> GetRsvpEvents ()
           {
             var currentUser = ApplicationUser.Current;
@@ -430,7 +430,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region AddRsvpEvent
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static int AddRsvpEvent(string Name,
                                       string Description,
                                       string StartDate,
@@ -543,7 +543,7 @@ namespace Gabriels.CRM.LeadManagement
         #region Acknowledge RSVPEvent
 
         //
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static bool AcknowledgeRsvpEvent(int IdRsvpEvent)
         {
             var currentUser = ApplicationUser.Current;
@@ -576,7 +576,7 @@ namespace Gabriels.CRM.LeadManagement
 
         }
         #endregion
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static RsvpEvent GetRsvpEventById(int IdRSVPEvent)
         {
             var currentUser = ApplicationUser.Current;

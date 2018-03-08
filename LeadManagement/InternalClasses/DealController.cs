@@ -6,6 +6,8 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.LeadCore;
+using LeadManagement.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -170,12 +172,20 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region GetDeals
-        public static List<Deal> GetDeals(int IdAccount, int IdAccountGroup, string IdUser, Website Website)
+        [RequiresAuthentication]
+        public static List<Deal> GetDeals()
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;            
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            Website Website = currentUser.Website;
+
             List<Deal> deals = new List<Deal>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdAgent", IdUser),
+                                                new SqlParameter("@IdAgent", IdAgent),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAccount", IdAccount)
                                             };
@@ -191,7 +201,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM Agent Retrieving deals for {0} Error ", IdUser), ex));
+                    new CRMException(String.Format("CRM Agent Retrieving deals for {0} Error ", (string.IsNullOrEmpty(IdAgent) ? IdAccount.ToString(): IdAgent)), ex));
 
             }
             return deals;

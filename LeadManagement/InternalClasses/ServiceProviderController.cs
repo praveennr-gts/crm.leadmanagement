@@ -12,7 +12,7 @@ namespace Gabriels.CRM.LeadManagement
     public static class ServiceProviderController
     {
         #region Get ServiceProviders/ ServiceProvider Categories
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static ServiceProvider GetServiceProvider(int IdServiceProvider)
         {
 
@@ -46,7 +46,7 @@ namespace Gabriels.CRM.LeadManagement
             return null;
         }
 
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<ServiceProvider> GetServiceProviders(int? IdServiceProviderCategory = null)
         {
             var currentUser = ApplicationUser.Current;
@@ -80,7 +80,7 @@ namespace Gabriels.CRM.LeadManagement
             return providers;
 
         }
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
 
         public static List<KeyValuePair<int, string>> GetServiceProviderCategories()
         {

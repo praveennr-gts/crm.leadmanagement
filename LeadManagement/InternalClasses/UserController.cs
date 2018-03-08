@@ -47,7 +47,7 @@ namespace Gabriels.CRM.LeadManagement
             return agents;
         }
         #endregion
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<AgentInfo> GetAgents()
         {
             var currentUser = ApplicationUser.Current;
@@ -57,7 +57,7 @@ namespace Gabriels.CRM.LeadManagement
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
             return GetDbAgents(IdAgent, IdAccountGroup, IdAccount);
         }
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<AgentInfo> GetBrokerAgents()
         {
             var currentUser = ApplicationUser.Current;
@@ -65,7 +65,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccountGroup = currentUser.IdAccountGroup;
             return GetDbAgents(null, IdAccountGroup, IdAccount);
         }
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<AgentInfo> GetRegisteredAgents()
         {
             var currentUser = ApplicationUser.Current;
@@ -74,7 +74,7 @@ namespace Gabriels.CRM.LeadManagement
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
             return GetDbAgents(IdAgent, IdAccountGroup, IdAccount, (currentUser.RecordType != RecordType.Agent));
         }
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<Dictionary<string, object>> GetDBAgentsAllFields()
         {
             var currentUser = ApplicationUser.Current;
@@ -113,7 +113,7 @@ namespace Gabriels.CRM.LeadManagement
 
             return agents;
         }
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<OfficeInfo> GetOffices()
         {
             var currentUser = ApplicationUser.Current;
@@ -143,7 +143,7 @@ namespace Gabriels.CRM.LeadManagement
             return offices;
         }
 
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static string GetAgentCMSWebsiteUrl()
         {
             var currentUser = ApplicationUser.Current;
@@ -195,7 +195,7 @@ namespace Gabriels.CRM.LeadManagement
             return null;
         }
 
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static bool AppendAgentBlogLog(string idAgentPassed, string websiteUrl, string username, string password)
         {
             var currentUser = ApplicationUser.Current;
@@ -226,7 +226,7 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
 
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static AgentBlog GetAgentBlog(int idAppUserPassed)
         {
             //we will override the parameter with curLoginUser IdUser if it is Agent
@@ -263,7 +263,7 @@ namespace Gabriels.CRM.LeadManagement
             
         }
 
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static Dictionary<string, object> GetRenderContext()
         {
             var currentUser = ApplicationUser.Current;
@@ -295,7 +295,7 @@ namespace Gabriels.CRM.LeadManagement
 
             return renderContext;
         }
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static string GetPropertyWebsiteURL()
         {
 
@@ -330,6 +330,19 @@ namespace Gabriels.CRM.LeadManagement
 
             return url;
         }
+
+        [RequiresAuthentication]
+        public static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters()
+        {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            Website Website = currentUser.Website;
+
+            return EndecaUtility.GetWebsiteFilters(Website.IdWebsite, IdAccount, IdAccountGroup);
+        }
+     
 
     }
 }

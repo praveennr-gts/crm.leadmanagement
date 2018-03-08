@@ -14,7 +14,7 @@ namespace Gabriels.CRM.LeadManagement
     public static partial class ProjectTaskController
     {
         #region GetTaskTransitions
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<TaskTransition> GetTaskTransitions(int IdTask, string View)
         {
             var currentUser = ApplicationUser.Current;
@@ -112,7 +112,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region AddProjectTaskS (multiple tasks added)
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<int> AddProjectTasks(List<ProjectTask> Tasks ) {
            try
             {
@@ -270,7 +270,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Delete Project 
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static string DeleteProjectTask(int idTask)
         {
             var currentUser = ApplicationUser.Current;
@@ -307,7 +307,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Project Task Detail
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static ProjectTask GetProjectTaskDetail(int IdTask)
         {
             var currentUser = ApplicationUser.Current;
@@ -339,7 +339,7 @@ namespace Gabriels.CRM.LeadManagement
             return null;
             
         }
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<ProjectSubmission> GetProjectSubmissions(int IdTask, int? IsFinal = null)
         {
             var currentUser = ApplicationUser.Current;
@@ -479,7 +479,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region TransitionTask
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static bool TransitionTask(int IdTask, 
                                         int IdTransition, 
                                         int? IdAssignee = null)      
@@ -524,7 +524,7 @@ namespace Gabriels.CRM.LeadManagement
         //usp_Project_GetTaskStatuses 252
 
         #region GetProjectStatus
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<KeyValuePair<int, string>> GetProjectStatus(string IdTaskType = null)
         {
             var currentUser = ApplicationUser.Current;
@@ -873,7 +873,7 @@ namespace Gabriels.CRM.LeadManagement
 
         //methods related to AOD Tasks 
         #region GetAvailableAssistants
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<AODAssistant> GetAvailableAssistants(List<AODTaskRequest> taskRequests)
         {
             var currentUser = ApplicationUser.Current;
@@ -908,7 +908,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region GetAllAssistantsAvailability
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<KeyValuePair<int, string>> GetAllAssistants()
         {
             var currentUser = ApplicationUser.Current;
@@ -992,7 +992,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region GetAODTaskType
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<AODTaskType> GetAODTaskType()
         {
             var currentUser = ApplicationUser.Current;

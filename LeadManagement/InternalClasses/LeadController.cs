@@ -9,6 +9,7 @@ using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using LeadManagement.InternalClasses;
 using LeadManagement.Utilities;
+using Gabriels.CRM.LeadCore;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -75,7 +76,7 @@ namespace Gabriels.CRM.LeadManagement
            return  new ProcessActionResult{Status = true, Message = "", Data=leads, Signature = signature};
        }*/
         #region GetLeadsById
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<Lead> GetLeads(int Mode = 1, string IdLeads = null, string IdAgent = null)
         {
             
@@ -499,17 +500,28 @@ namespace Gabriels.CRM.LeadManagement
        }
 
         #endregion
-       #region GetUserLead
-       public static Lead GetLead(int LeadId, string AuthenticationToken, string AllowAccessBrokerContacts = "N")
+        #region GetUserLead
+        [RequiresAuthentication]
+        public static Lead GetLead(int LeadId)
        {
-           //get the lead by idlead
-           //set it and call get savedentries for searches and listings
+            //get the lead by idlead
+            //set it and call get savedentries for searches and listings
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+            string Name = currentUser.AppUserName;            
+            Configuration Configuration = currentUser.Configuration;
+            bool AllowAccessBrokerContacts = Configuration.GetBool("allowAgentAccessBrokerContacts");
+            if (currentUser.RecordType == RecordType.Agent)
+            {
+                var Teams = TeamController.GetAgentTeams();
+                AllowAccessBrokerContacts = Teams.Count > 0 || AllowAccessBrokerContacts;
+            }
 
-           SqlParameter[] parameters = new SqlParameter[]
+            SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdLead", LeadId),
                                             new SqlParameter("@AuthenticationToken", AuthenticationToken),
-                                            new SqlParameter("@AllowAgentAccessBrokerContacts", AllowAccessBrokerContacts)
+                                            new SqlParameter("@AllowAgentAccessBrokerContacts", AllowAccessBrokerContacts?"Y":"N")
                                         };
            try
            {
@@ -521,9 +533,22 @@ namespace Gabriels.CRM.LeadManagement
                    if (rows.Count > 0)
                    {
                        DataRow record = rows[0];
-                       return new Lead(record);
+                       Lead lead = new Lead(record);
+                       
+                        if (Configuration.GetBool("enableGTS") || AllowAccessBrokerContacts || currentUser.RecordType != RecordType.Agent)
+                        {
+                            AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(UserController.GetAgents(), lead.IdAgent);
+                            lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
+                            if (lead.AgentName == "[unassigned]") lead.IdAgent = "";
+                        }else
+                        {
+                            //agent no teams, allowaccess is false, no gts
+                            lead.AgentName = Name;
+                        }
+                        return lead;
+                      
 
-                   }
+                    }
                }
            }
            catch (Exception ex)
@@ -534,7 +559,7 @@ namespace Gabriels.CRM.LeadManagement
        }
         #endregion
         #region LeadRouting
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<FloorDuty>  GetFloorDutySchedule (string StartDate = null, string EndDate = null)
         {
             var currentUser = ApplicationUser.Current;
@@ -565,7 +590,7 @@ namespace Gabriels.CRM.LeadManagement
             return result; 
 
         }
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<KeyValuePair<int, string>> GetLeadRoutingType()
         {
             var currentUser = ApplicationUser.Current;
@@ -594,7 +619,7 @@ namespace Gabriels.CRM.LeadManagement
 
            return lrTypes;
         }
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static LeadRouting GetLeadRouting()
        {
             var currentUser = ApplicationUser.Current;
@@ -936,7 +961,7 @@ namespace Gabriels.CRM.LeadManagement
             return contactListings;
         }
 
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<MyPortfolioUser> GetPortfolioUsers()
        {
             var currentUser = ApplicationUser.Current;
@@ -1301,7 +1326,7 @@ namespace Gabriels.CRM.LeadManagement
             return leads;
         }
 
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static bool ForwardLead(int IdLead , string Email)
         {
             var currentUser = ApplicationUser.Current;

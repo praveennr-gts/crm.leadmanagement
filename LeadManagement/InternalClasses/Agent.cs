@@ -70,31 +70,6 @@ namespace Gabriels.CRM.LeadManagement
 		}
 		#endregion
 
-		#region Overrides
-	
-
-        public override Lead GetLead(int idLead)
-        {
-            bool allowAgentMindOtherPeopleBusiness = this.Teams.Count > 0 || Configuration.GetBool("allowAgentAccessBrokerContacts");
-            Lead lead = LeadController.GetLead(idLead, this.Token, allowAgentMindOtherPeopleBusiness ? "Y":"N") ;
-
-            if(lead!=null)
-            {
-                if (this.Configuration.GetBool("enableGTS") || allowAgentMindOtherPeopleBusiness)
-                {
-                    AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(UserController.GetBrokerAgents(), lead.IdAgent);
-                    lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
-                }
-                else
-                {
-                    lead.AgentName = this.Name;
-                }
-                
-            }
-            return lead;
-        }
-
-        #endregion
 
     }
 }

@@ -508,7 +508,7 @@ namespace LeadManagement.Includes.ajax
 
                         String filters = ActionParameters.GetString("filters");
                         int idlead = ActionParameters.GetInt("idlead");
-                        Lead lead = curLoginUser.GetLead(idlead);
+                        Lead lead = LeadController.GetLead(idlead);
                         string idcontact = (lead!=null)? lead.IdContact.ToString():"";
                         //url = LeadManagementHelper.FileServiceUrl + "/previewListingAlertResults";
                         url = "http://localhost:9441" + "/previewListingAlertResults";

@@ -24,7 +24,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         int idlead = ActionParameters.GetInt("idlead");
 
-                        Lead lead = curLoginUser.GetLead(idlead);
+                        Lead lead = LeadController.GetLead(idlead);
                         if (lead != null)
                         {
                             string connectUrl = LeadManagementHelper.XcelerateConnectUrl + "?token=" + lead.RecommendedLeadToken;
@@ -104,7 +104,7 @@ namespace LeadManagement.Includes.ajax
                         if (ActionParameters.Exists("idtemplate"))
                         {
                             idtemplate = ActionParameters.GetInt("idtemplate");
-                            Template dbtemplate = curLoginUser.GetTemplate(ActionParameters.GetInt("idtemplate"));
+                            Template dbtemplate = TemplateController.GetTemplate(ActionParameters.GetInt("idtemplate"));
 
                             if (dbtemplate != null)
                             {
@@ -210,8 +210,8 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.SaveCustomerAccountHealthSurvey:
                     {
 
-                        Template surveyTemplate = curLoginUser.GetTemplate(188); //SPECIAL 
-                        Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+                        Template surveyTemplate = TemplateController.GetTemplate(188); //SPECIAL 
+                        Lead lead = LeadController.GetLead(ActionParameters.GetInt("idlead"));
                         PushDripCampaignQueue(curLoginUser.IdAppUser, ActionParameters.GetString("IdContact"),
                                                 188,
                                                 "",

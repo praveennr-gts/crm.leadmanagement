@@ -22,7 +22,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         #region Get LeadRouting List
 
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static Notification GetLeadRoutingList()
         {
             var currentUser = ApplicationUser.Current;

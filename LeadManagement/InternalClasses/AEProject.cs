@@ -28,7 +28,7 @@ namespace Gabriels.CRM.LeadManagement
     }
 
     public class AEProjectController {
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static bool AppendAEProjectLog(int idAeProject, string description, int timeSpent, string interactionVia, int projectValue,
             string projectFiles, string projectUrls, string category, string idAgents, string idListings, int rating, string comments, string isCharged, string showOnListingReport)
         {

@@ -56,7 +56,7 @@ namespace LeadManagement.Includes.ajax
                         Int64 totalListingCount = 0;
                         if (type == 1) //active listing
                         {
-                            listingWithCount = curLoginUser.GetFilteredListings(ActionParameters);
+                            listingWithCount = ListingController.GetFilteredListings(ActionParameters);
                             
                             mylistings = listingWithCount.Value;
                             totalListingCount = listingWithCount.Key;
@@ -94,12 +94,12 @@ namespace LeadManagement.Includes.ajax
                         }
                         else if(type==3) //pocket listings
                         {
-                            mylistings = curLoginUser.GetPocketListings();
+                            mylistings = ListingController.GetPocketListings();
                             totalListingCount = mylistings.Count;
                         }
                         else if(type==4)
                         {
-                            KeyValuePair<Int64, List<Listing>> offlinelistingsResult = curLoginUser.GetFilteredListings(ActionParameters, pipeline:Pipeline.OfflineListings);
+                            KeyValuePair<Int64, List<Listing>> offlinelistingsResult = ListingController.GetFilteredListings(ActionParameters, Pipeline:Pipeline.OfflineListings);
                             totalListingCount = offlinelistingsResult.Key;
                             mylistings = offlinelistingsResult.Value;
                         }
@@ -120,7 +120,7 @@ namespace LeadManagement.Includes.ajax
                         Int64 totalListingCount = 0;
                         if (type == 1) //active listing
                         {
-                            KeyValuePair<Int64, List<Listing>> listingWithCount = curLoginUser.GetFilteredListings(ActionParameters, ListingFilterType.AgentListings);
+                            KeyValuePair<Int64, List<Listing>> listingWithCount = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.AgentListings);
                             
                             mylistings = listingWithCount.Value;
                             totalListingCount = listingWithCount.Key;
@@ -133,7 +133,7 @@ namespace LeadManagement.Includes.ajax
                         }else if(type==4)
                         {
                             //offline listings?
-                            KeyValuePair<Int64, List<Listing>> offlinelistingsResult = curLoginUser.GetFilteredListings(ActionParameters, ListingFilterType.AgentListings, Pipeline.OfflineListings);
+                            KeyValuePair<Int64, List<Listing>> offlinelistingsResult = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.AgentListings, Pipeline.OfflineListings);
                             totalListingCount = offlinelistingsResult.Key;
                             mylistings = offlinelistingsResult.Value;
 
@@ -155,7 +155,7 @@ namespace LeadManagement.Includes.ajax
                         Int64 totalListingCount = 0;
                         if (type == 1) //active listing
                         {
-                            KeyValuePair<Int64, List<Listing>> listingWithCount = curLoginUser.GetFilteredListings(ActionParameters, ListingFilterType.CompanyListings);
+                            KeyValuePair<Int64, List<Listing>> listingWithCount = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.CompanyListings);
                             
                             mylistings = listingWithCount.Value;
                             totalListingCount = listingWithCount.Key;
@@ -183,7 +183,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         Int64 totalListingCount = 0;
                         
-                        KeyValuePair<Int64, List<Listing>> listingWithCount = curLoginUser.GetFilteredListings(ActionParameters, ListingFilterType.AgentSoldListings);
+                        KeyValuePair<Int64, List<Listing>> listingWithCount = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.AgentSoldListings);
 
                         List<Listing> soldListings = listingWithCount.Value;
                         totalListingCount = listingWithCount.Key;
@@ -202,14 +202,14 @@ namespace LeadManagement.Includes.ajax
                 #region PocketListingDetail
                 case PageAction.PocketListingDetail:
                     {
-                        Listing l = curLoginUser.GetPocketListing(ActionParameters.GetInt("idlisting"));
+                        Listing l = ListingController.GetPocketListing(ActionParameters.GetInt("idlisting"));
                         Dictionary<string, string> source = null;
                         if (l != null)
                         {
                             source = l.GetSource();
                         }
                         
-                        Dictionary<string, List<KeyValuePair<string, string>>> filters = curLoginUser.GetSearchFilters();
+                        Dictionary<string, List<KeyValuePair<string, string>>> filters = UserController.GetSearchFilters();
                         string fileServiceUrl = LeadManagementHelper.FileServiceUrl;
 
                         if (filters.Count > 0)
@@ -351,7 +351,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("idmls")))
                         {
-                            Listing listing = curLoginUser.GetListingByIdMLS(ActionParameters.GetString("idmls"), (Pipeline)ActionParameters.GetInt("pipeline"));
+                            Listing listing = ListingController.GetListingByIdMLS(ActionParameters.GetString("idmls"), (Pipeline)ActionParameters.GetInt("pipeline"));
                             result = new ProcessActionResult {Status = (listing != null), Data = new {listing=listing}};
                             returnValue = LeadManagementHelper.Serialize(result);
                         }
@@ -363,7 +363,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetSearchFilters
                 case PageAction.GetSearchFilters:
                     {
-                        Dictionary<string, List<KeyValuePair<string, string>>> filters = curLoginUser.GetSearchFilters();
+                        Dictionary<string, List<KeyValuePair<string, string>>> filters = UserController.GetSearchFilters();
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult{Data=new {filters=filters}, Status = (filters.Count!=0)});
                         break;
                     }

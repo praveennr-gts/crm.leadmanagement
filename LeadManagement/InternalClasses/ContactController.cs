@@ -14,7 +14,7 @@ namespace LeadManagement.InternalClasses
 	public static class ContactController
 	{
         #region GetQuickSearchResult
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<QuickSearchResult> GetQuickSearchResult(string Term)
 		{
             var currentUser = ApplicationUser.Current;           
@@ -49,7 +49,7 @@ namespace LeadManagement.InternalClasses
 
 
         #region GetContactContext
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static Dictionary<string, object> GetContactContext(string IdContact)
 		{
             var currentUser = ApplicationUser.Current;
@@ -89,7 +89,7 @@ namespace LeadManagement.InternalClasses
 
         #endregion
         #region GetContacts
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static FilteredTableSearchResult GetContacts(
             string IdContacts = null, 
             string IdAgent = null, 
@@ -166,7 +166,7 @@ namespace LeadManagement.InternalClasses
         #endregion
 
         #region GetContact
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static Contact GetContact(int IdContact )
 		{
             var currentUser = ApplicationUser.Current;
@@ -243,7 +243,7 @@ namespace LeadManagement.InternalClasses
 
 
         #region GetPredefinedTagValues
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<string> GetPredefinedTagValues()
 		{
             
@@ -321,7 +321,7 @@ namespace LeadManagement.InternalClasses
 
 
         #region GetContactGroups
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<ContactGroup> GetContactGroups()
 		{
             var currentUser = ApplicationUser.Current;
@@ -707,7 +707,7 @@ namespace LeadManagement.InternalClasses
 
 
         #region TagContacts
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         internal static bool TagContacts(string IdContacts, string Tag)
 		{
             var currentUser = ApplicationUser.Current;
@@ -737,7 +737,7 @@ namespace LeadManagement.InternalClasses
         #endregion
 
         #region RemoveContactsTag
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static bool RemoveContactsTag(string Tag)
 		{
             var currentUser = ApplicationUser.Current;

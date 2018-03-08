@@ -106,10 +106,6 @@ namespace Gabriels.CRM.LeadManagement
         public virtual UserType UserType { get; set; }  
 
 		
-		public virtual Lead GetLead(int idLead)
-		{
-			throw new NotImplementedException();
-		}
 
 		
 		public virtual List<MyPortfolioUser> GetPortfolioUsers()
@@ -246,11 +242,6 @@ namespace Gabriels.CRM.LeadManagement
 		public DripMarketingWorkflow GetDripMarketingWorkflowById(int idDripMarketingWorkflow)
 		{
 			return CampaignController.GetDripMarketingWorkflowById(idDripMarketingWorkflow, Token);
-		}
-
-		public Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters()
-		{
-			return EndecaUtility.GetWebsiteFilters(Website.IdWebsite, IdAccount, IdAccountGroup);
 		}
 
 		public int AddMassEmailCampaign(string campaignName, int idEmailTemplate, string previewEmailHtml = null, string previewEmailSubject = null)
@@ -450,11 +441,6 @@ namespace Gabriels.CRM.LeadManagement
 			return CampaignController.GetMassEmailUserStatusDetail(idCampaign, Token);
 		}
 
-		public KeyValuePair<long, List<Listing>> GetOpenHouseListings()
-		{
-			return ListingController.GetOpenHouseListings(Website, IdAccount, IdAccountGroup);
-		}
-
 		public List<Contact> GetShowingAgents()
 		{
 			return ContactController.GetShowingAgents(IdAccount, IdAccountGroup);
@@ -549,60 +535,8 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			return ProjectTaskController.GetPMPTasks(IdAppUser, idListing, status, excludeClosedTasks);
 		}
-
+        
 		
-		public List<Template> GetTemplates(int idType = 20)
-		{
-			return TemplateController.GetTemplates(IdAccount, IdAccountGroup, idType, UserType == UserType.Agent? IdUser:null);
-		}
-
-		public List<KeyValuePair<string, int>> GetEmailTemplateGroups()
-		{
-			return TemplateController.GetEmailTemplateGroups(IdAccount, IdAccountGroup, UserType == UserType.Agent ? IdUser : null);
-		}
-
-		public Template GetTemplate(int id)
-		{
-			return TemplateController.GetTemplate(id, Token);
-		}
-
-		public KeyValuePair<long, List<Listing>> GetOfflineListings()
-		{
-			return ListingController.GetOfflineListings(Website, Configuration.GetBool("enableLocalCurrency"));
-		}
-
-		public KeyValuePair<long, List<Listing>> GetFilteredListings(ActionParams parameters,
-			ListingFilterType filterType = ListingFilterType.All, Pipeline pipeline = Pipeline.ActiveListings)
-		{
-			var usePriceLocal = Configuration.GetBool("enableLocalCurrency");
-
-			if (filterType == ListingFilterType.AgentListings)
-			{
-				return ListingController.GetFilteredListings(IdAccount, IdAccountGroup, Website, parameters,
-					UserType == UserType.Agent ? IdUser : null, UserType == UserType.Broker, false, usePriceLocal, pipeline);
-			}
-
-			if (filterType == ListingFilterType.AgentSoldListings)
-			{
-				return ListingController.GetFilteredListings(IdAccount, IdAccountGroup, Website, parameters,
-					UserType == UserType.Agent ? IdUser : null, UserType == UserType.Broker, true, usePriceLocal, pipeline);
-			}
-
-			if (filterType == ListingFilterType.CompanyListings)
-			{
-				return ListingController.GetFilteredListings(IdAccount, IdAccountGroup, Website, parameters, null, true,
-					UsePriceLocal: usePriceLocal, Pipeline: pipeline);
-			}
-
-			return ListingController.GetFilteredListings(IdAccount, IdAccountGroup, Website, parameters,
-				UsePriceLocal: usePriceLocal, Pipeline: pipeline);
-		}
-
-		public List<Listing> GetPocketListings()
-		{
-			return ListingController.GetPocketListings(IdAccountGroup, IdAccount);
-		}
-
 		public int ConvertPortfolioUserToLead(int idUser)
 		{
 			return LeadController.ConvertPortfolioUserToLead(idUser, Website, IdAccount, IdAccountGroup);
@@ -665,11 +599,6 @@ namespace Gabriels.CRM.LeadManagement
 				idTeam);
 		}
 
-		public List<Deal> GetDeals()
-		{
-			return DealController.GetDeals(IdAccount, IdAccountGroup, UserType == UserType.Agent ? IdUser : null, Website);
-		}
-
 		public Deal GetDeal(int idDeal)
 		{
 			return DealController.GetDeal(idDeal, Website, Token);
@@ -681,30 +610,9 @@ namespace Gabriels.CRM.LeadManagement
 				UserType == UserType.Agent ? IdUser : null);
 		}
 
-		public Listing GetExpiredListing(string idListing)
-		{
-			return ListingController.GetExpiredListing(idListing, Website, Configuration.GetBool("enableLocalCurrency"));
-		}
+		
 
-		public Listing GetListing(string idListing)
-		{
-			return ListingController.GetListing(idListing, Website, UsePriceLocal: Configuration.GetBool("enableLocalCurrency"));
-		}
-
-		public Listing GetOfflineListing(string idListing)
-		{
-			return ListingController.GetOfflineListing(idListing, Website, Configuration.GetBool("enableLocalCurrency"));
-		}
-
-		public Listing GetListingByIdMLS(string idMls, Pipeline pipelineInfo = Pipeline.ActiveListings)
-		{
-			return ListingController.GetListingByIdMLS(idMls, Website, pipelineInfo);
-		}
-
-		public Listing GetPocketListing(int idListing)
-		{
-			return ListingController.GetPocketListing(idListing, Token);
-		}
+		
 
 		public List<Listing> GetListingsByIds(string ids)
 		{
@@ -1236,7 +1144,7 @@ namespace Gabriels.CRM.LeadManagement
 						}
 
 						message = status ? "" : "Error Creating Lead";
-						return new ProcessActionResult() {Status = status, Message = message, Data = GetLead(idLead)};
+						return new ProcessActionResult() {Status = status, Message = message, Data = LeadController.GetLead(idLead)};
 					}
 
 					#endregion
@@ -1284,7 +1192,7 @@ namespace Gabriels.CRM.LeadManagement
 						message = status ? "" : "Error Creating Lead";
 						return new ProcessActionResult
 						{
-							Status = status, Message = message, Data = GetLead(idImportedLead)
+							Status = status, Message = message, Data = LeadController.GetLead(idImportedLead)
 						};
 					}
 
@@ -1306,7 +1214,7 @@ namespace Gabriels.CRM.LeadManagement
 						{
 							Status = status,
 							Message = message,
-							Data = new {lead = GetLead(actionParameters.GetInt("idlead"))}
+							Data = new {lead = LeadController.GetLead(actionParameters.GetInt("idlead"))}
 						};
 					}
 
@@ -1347,7 +1255,7 @@ namespace Gabriels.CRM.LeadManagement
 
 						return new ProcessActionResult
 						{
-							Status = status, Message = "", Data = new {lead = GetLead(actionParameters.GetInt("idlead"))}
+							Status = status, Message = "", Data = new {lead = LeadController.GetLead(actionParameters.GetInt("idlead"))}
 						};
 					}
 
@@ -1373,7 +1281,7 @@ namespace Gabriels.CRM.LeadManagement
 						{
 							Status = status,
 							Message = message,
-							Data = new {lead = GetLead(actionParameters.GetInt("idlead"))}
+							Data = new {lead = LeadController.GetLead(actionParameters.GetInt("idlead"))}
 						};
 					}
 
@@ -1561,7 +1469,7 @@ namespace Gabriels.CRM.LeadManagement
 							{
 								Status = status,
 								Message = errMessage,
-								Data = new {lead = LeadController.GetLead(kvpResult.Key, Token)}
+								Data = new {lead = LeadController.GetLead(kvpResult.Key)}
 							};
 						}
 						else
@@ -1634,7 +1542,7 @@ namespace Gabriels.CRM.LeadManagement
 							Data = new
 							{
 								contact = status ? ContactController.GetContact(actionParameters.GetInt("IdContact")) : null,
-								lead = includeLeadData && status ? GetLead(actionParameters.GetInt("IdLead")) : null
+								lead = includeLeadData && status ? LeadController.GetLead(actionParameters.GetInt("IdLead")) : null
 							}
 						};
 					}
@@ -1977,7 +1885,7 @@ namespace Gabriels.CRM.LeadManagement
 						Template template = null;
 						if (status)
 						{
-							template = GetTemplate(actionParameters.GetInt("IdEmailTemplate"));
+							template = TemplateController.GetTemplate(actionParameters.GetInt("IdEmailTemplate"));
 						}
 
 						return new ProcessActionResult

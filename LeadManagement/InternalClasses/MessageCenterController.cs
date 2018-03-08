@@ -12,7 +12,7 @@ namespace Gabriels.CRM.LeadManagement
     public static class MessageCenterController
     {
         #region Push Messages 
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static bool PushLeadSMSMessageQueue(
                                         int IdLead,
                                         string Body,

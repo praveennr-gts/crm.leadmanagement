@@ -11,7 +11,7 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class CampaignController
     {
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static QueueDripEmailPending GetQueueDripEmailPending(int IdCampaign)
         {
             var currentUser = ApplicationUser.Current;
@@ -195,7 +195,7 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="IdAgent"></param>
         /// <returns></returns>
         /// 
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<ListingSearchCampaign> GetListingSearches()
         {
             var currentUser = ApplicationUser.Current;
@@ -276,7 +276,7 @@ namespace Gabriels.CRM.LeadManagement
         /// 
 
        
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdCampaignType)
         {
             var currentUser = ApplicationUser.Current;
@@ -511,7 +511,7 @@ namespace Gabriels.CRM.LeadManagement
 
         //}
 
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static ListingSearchCampaign GetListingSearchById(int Id)
         {
 

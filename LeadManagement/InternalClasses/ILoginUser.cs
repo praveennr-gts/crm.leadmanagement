@@ -48,24 +48,9 @@ namespace Gabriels.CRM.LeadManagement
         bool Exists { get; }
         Configuration Configuration { get; }
         bool GoogleSyncEnabled { get; set; }
-        
        
-        List<Template> GetTemplates(int type = (int)EmailTemplateType.Customized);
-        List<KeyValuePair<string, int>> GetEmailTemplateGroups();
-        Template GetTemplate(int id);
-        KeyValuePair<Int64, List<Listing>> GetFilteredListings(ActionParams parameters, 
-           ListingFilterType filterType = ListingFilterType.All, 
-            Pipeline pipeline = Pipeline.ActiveListings);
-        List<Listing> GetPocketListings();
-        KeyValuePair<Int64, List<Listing>> GetOfflineListings();
-        Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters();
-        Lead GetLead(int idLead);
-        Listing GetListing(string idListing);
-        Listing GetExpiredListing(string idListing);
-        Listing GetOfflineListing(string idListing);
-        Listing GetListingByIdMLS(string idMls, Pipeline pipelineInfo = Pipeline.ActiveListings);
-        Listing GetPocketListing(int idListing);
-        List<Deal> GetDeals();
+       
+       
         Deal GetDeal(int idDeal);
         ProcessActionResult GetLatestLeadMessage(int recordCount);
         List<KeyValuePair<string, int>> GetLatestLeadCount(int mode, string idAgent = null);
@@ -91,7 +76,7 @@ namespace Gabriels.CRM.LeadManagement
         List<MassEmailCampaign> GetMassEmails();
         List<DripMarketingCampaign> GetDripMarketingCampaigns();
         List<CampaignStats> GetMassEmailUserStatusDetail(int idCampaign);
-        KeyValuePair<Int64, List<Listing>> GetOpenHouseListings();
+        
         List<Contact> GetShowingAgents();
         LeadReferralInfo GetLeadReferralInfo(int idReferall);
         bool DeleteLeadReferral(int idReferall);

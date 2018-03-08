@@ -43,7 +43,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region Get 
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<Team> GetAgentTeams()
         {
 

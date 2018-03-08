@@ -90,7 +90,7 @@ namespace LeadManagement.ajax
                 case PageAction.ViewAll:
                     {
                         ExceptionLogger.LogException(new CRMException("start getting deals " ));
-                        List<Deal> deals = curLoginUser.GetDeals();
+                        List<Deal> deals = DealController.GetDeals();
                         //populate the names
                         ExceptionLogger.LogException(new CRMException("end getting deals "));
                         ExceptionLogger.LogException(new CRMException("start getting NameAgentBuy, NameAgentList and lead name for each deal"));
@@ -144,7 +144,7 @@ namespace LeadManagement.ajax
                                 d.NameAgentList = agentInfo.AgentName;
                             }
 
-                            Lead lead = curLoginUser.GetLead(d.IdLead);
+                            Lead lead = LeadController.GetLead(d.IdLead);
                             if (lead != null)
                             {
                                 d.LeadContactData = ContactController.GetContact(lead.IdContact);

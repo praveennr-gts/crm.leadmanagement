@@ -132,7 +132,7 @@ namespace LeadManagement.Includes.ajax
                 #endregion
                 #region Teams
                 case PageAction.AllowSiteSetup:
-                    Lead lead = curLoginUser.GetLead(ActionParameters.GetInt("idlead"));
+                    Lead lead = LeadController.GetLead(ActionParameters.GetInt("idlead"));
                     List<AgentInfo> agents = TeamController.GetTeamAgentsByTeamId(2);
                     AgentInfo a = agents.FirstOrDefault(A => A.AgentId == curLoginUser.IdUser);
 
@@ -610,8 +610,7 @@ namespace LeadManagement.Includes.ajax
                                 renderData.Add("allselected", ActionParameters.GetString("allselected"));
                             }
 
-                            Listing listing = ListingController.GetListingByIdMLS(ActionParameters.GetString("IdMLS"),
-                                                                                  curLoginUser.Website);
+                            Listing listing = ListingController.GetListingByIdMLS(ActionParameters.GetString("IdMLS"));
 
                             renderData.Add("listing", listing);
 

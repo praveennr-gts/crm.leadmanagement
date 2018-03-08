@@ -65,7 +65,7 @@ namespace Gabriels.CRM.LeadManagement
 
             return config;
         }
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static KeyValuePair<string, string> PunchoutToPortalAndGetRedirectUrl(string UserAgent,                                              
                                               string ArtworkURL,
                                               string ReturnURL,

@@ -108,7 +108,7 @@ namespace Gabriels.CRM.LeadManagement
     public static partial class ProjectTaskController
     {
         #region PMP_GetProjectStatus
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<KeyValuePair<int, string>> PMP_GetProjectStatus()
         {
             var currentUser = ApplicationUser.Current;
@@ -138,7 +138,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region PMP_GetAvailabilityStatuses
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<PMPAvaialability> PMPGetAvailabilityStatuses()
         {
             var currentUser = ApplicationUser.Current;
@@ -170,7 +170,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region PMP_GetServices
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<PMPService> PMPGetServices()
         {
             var currentUser = ApplicationUser.Current;
@@ -200,7 +200,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region GetTaskPropertyWebsiteDomain 
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static string GetTaskPropertyWebsiteDomain(int IdTask)
         {
             var currentUser = ApplicationUser.Current;
@@ -229,7 +229,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region PMP_GetDesigners
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<PMPDesigner> PMPGetDesigners()
         {
             var currentUser = ApplicationUser.Current;
@@ -256,7 +256,7 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #region PMP_GetDesignerAvailabilityStatus
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static int PMPGetDesignerAvailabilityStatus()
 		{
             var currentUser = ApplicationUser.Current;
@@ -285,7 +285,7 @@ namespace Gabriels.CRM.LeadManagement
 		
 		#region PMP_SetDesignerAvailabilityStatus
      
-    [RequiresAuthenticationAttribute]
+    [RequiresAuthentication]
     public static int PMPSetDesignerAvailabilityStatus(int IdAvailabilityStatus)
 		{
             var currentUser = ApplicationUser.Current;
@@ -352,7 +352,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region PMP_AddPackageRequest
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static int PMP_AddPackageRequest(string IdListing,
                                             string Address,
                                             string Notes,
@@ -401,7 +401,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region PMP_AddServicesRequest
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static int PMP_CreateALaCarteRequest(string IdListing,
                                             string Address,
                                             int Assignee,
@@ -440,7 +440,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region  PMP_ExtraOptions
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<PMPExtraOption> PMP_ExtraOptions() {
             var currentUser = ApplicationUser.Current;
             int IdAppUser = currentUser.IdAppUser;
@@ -469,7 +469,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region  PMP_GetPackages
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<PMPackage> PMP_GetPackages()
         {
             var currentUser = ApplicationUser.Current;
@@ -500,7 +500,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region PMP_GetListingHasPackageRequest
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static bool PMP_GetListingHasPackageRequest(string IdListing )
         {
             var currentUser = ApplicationUser.Current;

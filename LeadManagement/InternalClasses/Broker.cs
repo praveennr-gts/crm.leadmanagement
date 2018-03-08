@@ -81,23 +81,7 @@ namespace Gabriels.CRM.LeadManagement
 		}
 		#endregion
 
-		#region Overrides
 		
-        
-        public override Lead GetLead(int idLead)
-        {
-            bool createSickOfficeEnvironment = Configuration.GetBool("allowAgentAccessBrokerContacts");
-            Lead lead = LeadController.GetLead(idLead, this.Token, createSickOfficeEnvironment ? "Y":"N") ;
-            if(lead!=null)
-            {
-                AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(UserController.GetAgents(), lead.IdAgent);
-                lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
-                if (lead.AgentName == "[unassigned]") lead.IdAgent = ""; //change IdAgent if agent is not found (lead detail lead route logic discussion)
-            }
-            return lead;
-        }
-        
-        #endregion
     }
 
 

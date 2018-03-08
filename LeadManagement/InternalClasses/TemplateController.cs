@@ -6,6 +6,7 @@ using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using LeadManagement.Utilities;
+using Gabriels.CRM.LeadCore;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -55,13 +56,17 @@ namespace Gabriels.CRM.LeadManagement
 
             }
             return templateListingSection;
-        } 
+        }
         #endregion
         #region Get Templates and Template Groups
-
-        public static List<Template> GetTemplates(int IdAccount, int IdAccountGroup, int IdType = 20, string IdAgent = null)
+        [RequiresAuthentication]
+        public static List<Template> GetTemplates(int IdType = 20)
         {
-
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;            
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
             List<Template> templates = new List<Template>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -91,8 +96,14 @@ namespace Gabriels.CRM.LeadManagement
             return templates;
 
         }
-        public static List<KeyValuePair<string, int>> GetEmailTemplateGroups(int IdAccount, int IdAccountGroup, string IdAgent = null)
+        [RequiresAuthentication]
+        public static List<KeyValuePair<string, int>> GetEmailTemplateGroups()
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;           
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
 
             List<KeyValuePair<string, int>> templateGroups = new List<KeyValuePair<string, int>>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -164,8 +175,12 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Get Template by ID, Get Notification Template by IdNotificationType (for reassing, support, sign up notifications), ListingSearchType
-        public static Template GetTemplate(int ID, string AuthenticationToken)
+        [RequiresAuthentication]
+        public static Template GetTemplate(int ID)
         {
+            var currentUser = ApplicationUser.Current;            
+            string AuthenticationToken = currentUser.Token;
+           
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdEmailTemplate", ID),
@@ -342,7 +357,7 @@ namespace Gabriels.CRM.LeadManagement
                 return false;
             }
         }
-        [RequiresAuthenticationAttribute]
+        [RequiresAuthentication]
         public static List<EventTemplateAssociation> GetEventTemplateAssociations()
         {
             
