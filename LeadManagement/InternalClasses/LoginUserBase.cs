@@ -599,20 +599,6 @@ namespace Gabriels.CRM.LeadManagement
 				idTeam);
 		}
 
-		public Deal GetDeal(int idDeal)
-		{
-			return DealController.GetDeal(idDeal, Website, Token);
-		}
-
-		public ProcessActionResult GetLatestLeadMessage(int recordCount)
-		{
-			return LeadController.GetLatestLeadMessage(IdAccountGroup, Website, IdAccount, recordCount,
-				UserType == UserType.Agent ? IdUser : null);
-		}
-
-		
-
-		
 
 		public List<Listing> GetListingsByIds(string ids)
 		{

@@ -206,8 +206,12 @@ namespace Gabriels.CRM.LeadManagement
             }
             return deals;
         }
-        public static Deal GetDeal(int IdDeal, Website Website, string AuthenticationToken)
+        [RequiresAuthentication]
+        public static Deal GetDeal(int IdDeal)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+            Website Website = currentUser.Website;
             Deal deal = null;
             SqlParameter[] parameters = new SqlParameter[]
                                             {

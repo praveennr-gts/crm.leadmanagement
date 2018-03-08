@@ -51,8 +51,8 @@ namespace Gabriels.CRM.LeadManagement
        
        
        
-        Deal GetDeal(int idDeal);
-        ProcessActionResult GetLatestLeadMessage(int recordCount);
+       
+        
         List<KeyValuePair<string, int>> GetLatestLeadCount(int mode, string idAgent = null);
         List<KeyValuePair<string, int>> GetLatestActivityCount(int mode, int idActivityType, string idAgent = null);
         List<ActivitySummary> GetAgentActivitySummary(int timeUnit, string idTeam, int idLeadStatus = 0);

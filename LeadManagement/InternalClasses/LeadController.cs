@@ -116,11 +116,20 @@ namespace Gabriels.CRM.LeadManagement
 
             return leads;
         }
-       #endregion
-       #region LatestLeadMessages
-       public static ProcessActionResult GetLatestLeadMessage(int IdAccountGroup, Website Website, int IdAccount = -1, int RecordCount = 10, string IdAgent = null)
+        #endregion
+        #region LatestLeadMessages
+        [RequiresAuthentication]
+        public static ProcessActionResult GetLatestLeadMessage(int RecordCount = 10)
        {
-           ProcessActionResult result = new ProcessActionResult();
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string AuthenticationToken = currentUser.Token;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            Configuration Configuration = currentUser.Configuration;
+            Website Website = currentUser.Website;
+            ProcessActionResult result = new ProcessActionResult();
            List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {

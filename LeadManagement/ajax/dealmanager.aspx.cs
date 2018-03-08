@@ -126,7 +126,7 @@ namespace LeadManagement.ajax
                 case PageAction.Detail:
                     {
                         //TODO: refactor to return ProcessActionResult
-                        Deal d = curLoginUser.GetDeal(ActionParameters.GetInt("idDeal"));
+                        Deal d = DealController.GetDeal(ActionParameters.GetInt("idDeal"));
                         if (d != null)
                         {
                             d.NameAgentBuy = "";
