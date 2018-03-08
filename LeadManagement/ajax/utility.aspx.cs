@@ -9,7 +9,7 @@ using System.Web;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadManagement;
 using System.Linq;
-
+using Gabriels.CRM.LeadCore;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -519,7 +519,7 @@ namespace LeadManagement.Includes.ajax
                         postData += "&idaccountgroup=" + curLoginUser.IdAccountGroup.ToString();
                         postData += "&idwebsite=" + curLoginUser.Website.IdWebsite.ToString();
                         postData += "&websiteurl=" + curLoginUser.Website.WebsiteUrl;
-                        postData += "&idagent=" + (curLoginUser.UserType == UserType.Agent
+                        postData += "&idagent=" + (curLoginUser.RecordType == RecordType.Agent
                                         ? curLoginUser.IdUser.ToString()
                                         : null);
                         

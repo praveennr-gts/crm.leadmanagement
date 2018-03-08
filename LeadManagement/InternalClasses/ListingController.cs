@@ -206,12 +206,15 @@ namespace Gabriels.CRM.LeadManagement
 
             return new TypeListingInfo(); 
         }
-        public static bool EnhanceListing(string IpAddress, 
-                                                    int IdAccountGroup, 
-                                                    int IdAccount, 
-                                                    string IdListing, 
-                                                    ActionParams Parameters)
+        [RequiresAuthentication]
+        public static bool EnhanceListing(string IdListing,string IpAddress,ActionParams Parameters)
         {
+
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+
             string jsonMultimedia = Parameters.GetString("multimedia");
             string commentsLong = Parameters.GetString("CommentsLong");
             List<TypeMultimedia> listingMultimedia = (List<TypeMultimedia>)LeadManagementHelper.Deserialize(jsonMultimedia, typeof(List<TypeMultimedia>));
@@ -293,8 +296,14 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #region GetListingImperssions
-        public static ListingImpressionsReportData GetListingImpressions(int IdAccountGroup, int IdAccount, string IdListing, int Mode)
+        [RequiresAuthentication]
+        public static ListingImpressionsReportData GetListingImpressions(string IdListing, int Mode)
         {
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+
             ListingImpressionsReportData reportData = new ListingImpressionsReportData();
             try
             {
@@ -1225,14 +1234,20 @@ namespace Gabriels.CRM.LeadManagement
             
             return false;
         }
-
-        public static List<Showing> GetAllShowings(int IdAccount, int IdAccoungGroup, string IdAgent = null)
+        [RequiresAuthentication]
+        public static List<Showing> GetAllShowings()
         {
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
             List<Showing> listingShowings = new List<Showing>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                               new SqlParameter("@IdAccount", IdAccount),
-                                              new SqlParameter("@IdAccountGroup", IdAccoungGroup),
+                                              new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                               new SqlParameter("@IdAgent", IdAgent)
                                             };
             try
@@ -1604,9 +1619,11 @@ namespace Gabriels.CRM.LeadManagement
             }
             return listings;
         }
-
-        public static List<RecommendedListing> GetRecommendedListings(string RecommendedLeadToken, Website Website)
+        [RequiresAuthentication]
+        public static List<RecommendedListing> GetRecommendedListings(string RecommendedLeadToken)
         {
+            var currentUser = ApplicationUser.Current;
+            Website Website = currentUser.Website;
             List<Listing> result = new List<Listing>();
             List<string> Ids = new List<string>();
             List<RecommendedListing> recommendedListings = new List<RecommendedListing>();

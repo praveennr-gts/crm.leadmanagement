@@ -284,13 +284,17 @@ namespace LeadManagement.InternalClasses
 			return new List<string>();
 		}
 
-		#endregion
+        #endregion
 
-		#region GetShowingAgents
-
-		public static List<Contact> GetShowingAgents(int IdAccount, int IdAccountGroup)
+        #region GetShowingAgents
+        [RequiresAuthentication]
+        public static List<Contact> GetShowingAgents()
 		{
-			var contacts = new List<Contact>();
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            var contacts = new List<Contact>();
 
 			IDataParameter[] parameters =
 			{
@@ -369,13 +373,18 @@ namespace LeadManagement.InternalClasses
 			return contactGroups;
 		}
 
-		#endregion
+        #endregion
 
-		#region GetContactTagsCount
-
-		public static List<KeyValuePair<string, int>> GetContactTagsCount(int IdAccount, int IdAccountGroup, string IdAgent = null)
+        #region GetContactTagsCount
+        [RequiresAuthentication]
+        public static List<KeyValuePair<string, int>> GetContactTagsCount()
 		{
-			var result = new List<KeyValuePair<string, int>>();
+            var currentUser = ApplicationUser.Current;            
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;           
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
+            var result = new List<KeyValuePair<string, int>>();
 
 			IDataParameter[] parameters =
 			{
@@ -405,14 +414,19 @@ namespace LeadManagement.InternalClasses
 			return result;
 		}
 
-		#endregion
+        #endregion
 
-		#region GetContactTags
-
-		public static List<KeyValuePair<string, int>> GetContactTags(int IdAccount, int IdAccountGroup, string IdAgent = null)
+        #region GetContactTags
+        [RequiresAuthentication]
+        public static List<KeyValuePair<string, int>> GetContactTags()
 		{
-			// init results
-			var result = new List<KeyValuePair<string, int>>();
+            // init results
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            var result = new List<KeyValuePair<string, int>>();
 
 			// init query parameters
 			IDataParameter[] parameters =

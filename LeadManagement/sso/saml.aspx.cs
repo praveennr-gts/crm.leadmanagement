@@ -64,7 +64,7 @@ namespace LeadManagement
                     if (curLoginUser.Website.IdWebsite == 452)
                     {
                         //TODO: if kuperrealty will implement saml for other sso providers we need to verify provider type here - ConsumerServiceUrl? 
-                        SsoCredentials sso = curLoginUser.GetSSOLoginCredentials(SSOProvider.DotLoop);
+                        SsoCredentials sso = UserController.GetSSOLoginCredentials(SSOProvider.DotLoop);
                         if (sso.IsValid)
                         {
                             lastName = sso.LastName;

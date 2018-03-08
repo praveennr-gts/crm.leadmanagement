@@ -46,8 +46,12 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region GetProjectTasks
-        public static List<ProjectTask> GetProjectTasks(int IdAppUser, string IdTaskType = null, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
+        [RequiresAuthentication]
+        public static List<ProjectTask> GetProjectTasks( string IdTaskType = null, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
             List<ProjectTask> projectTasks = new List<ProjectTask>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
@@ -842,9 +846,13 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region GetAEAppUsers
-
-        public static List<AppUserInfo> GetAEAppUsers(int IdAccount, int IdAccountGroup)
+        [RequiresAuthentication]
+        public static List<AppUserInfo> GetAEAppUsers()
         {
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
             List<AppUserInfo> users = new List<AppUserInfo>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -938,8 +946,11 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region GetAllAssistantsAvailability
-        public static List<AODAssistantAvailability> GetAssistantAvailabilityCalendarAdminView(int IdAppUser)
+        [RequiresAuthentication]
+        public static List<AODAssistantAvailability> GetAssistantAvailabilityCalendarAdminView()
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             List<AODAssistantAvailability> availabilities = new List<AODAssistantAvailability>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -1021,10 +1032,13 @@ namespace Gabriels.CRM.LeadManagement
             return taskType;
         }
         #endregion
-        
+
         #region AODAssistantAvailabilityCalendar
-        public static List<AODAssistantAvailability> AODAssistantAvailabilityCalendar(int IdAppUser)
+        [RequiresAuthentication]
+        public static List<AODAssistantAvailability> AODAssistantAvailabilityCalendar()
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             List<AODAssistantAvailability> events = new List<AODAssistantAvailability>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {

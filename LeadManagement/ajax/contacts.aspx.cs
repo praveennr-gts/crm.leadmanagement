@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Net;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
+using Gabriels.CRM.LeadCore;
 
 namespace LeadManagement.Includes.ajax{
    
@@ -72,7 +73,7 @@ namespace LeadManagement.Includes.ajax{
                 case PageAction.GetTags:
                         {
 
-                          List<KeyValuePair<string, int>> allTags = curLoginUser.GetContactTags();
+                          List<KeyValuePair<string, int>> allTags = ContactController.GetContactTags();
                             actionResult = new ProcessActionResult
                             {
                                 Message = "",
@@ -168,7 +169,7 @@ namespace LeadManagement.Includes.ajax{
                             
                             if((Action == PageAction.AddContactGroup || 
                                 Action == PageAction.DeleteContactGroup) &&
-                                curLoginUser.UserType == UserType.Agent)
+                                curLoginUser.RecordType == RecordType.Agent)
                             {
                                 //agents are not allowed to modify groups
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot delete or edit group");

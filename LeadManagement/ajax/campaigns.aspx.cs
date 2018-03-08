@@ -62,7 +62,7 @@ namespace LeadManagement.Includes.ajax
                         }
                         else if(type== CampaignType.MassEmail)
                         {
-                            List<MassEmailCampaign> massEmails = curLoginUser.GetMassEmails();
+                            List<MassEmailCampaign> massEmails = CampaignController.GetMassEmailCampaign();
                             
                             actionResult = new ProcessActionResult 
                                                 { Status = true, Data = new { campaigns = massEmails } };
@@ -70,7 +70,7 @@ namespace LeadManagement.Includes.ajax
                         }
                         else if(type == CampaignType.DripMarketing)
                         {
-                            List<DripMarketingCampaign> dripMarkCampaigns = curLoginUser.GetDripMarketingCampaigns();
+                            List<DripMarketingCampaign> dripMarkCampaigns = CampaignController.GetDripMarketingCampaigns();
                             actionResult = new ProcessActionResult
                                                 { Status = true, Data = new { campaigns = dripMarkCampaigns } };
                             returnValue = LeadManagementHelper.Serialize(actionResult); 
@@ -98,7 +98,7 @@ namespace LeadManagement.Includes.ajax
 
                         int idDripMarketingWorkflow = ActionParameters.GetInt("id");
                         DripMarketingWorkflow workflow =
-                           curLoginUser.GetDripMarketingWorkflowById(idDripMarketingWorkflow);
+                           CampaignController.GetDripMarketingWorkflowById(idDripMarketingWorkflow);
                         bool status = (workflow != null);
                         actionResult = new ProcessActionResult { Status = status, Data = new { workflow = workflow } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);

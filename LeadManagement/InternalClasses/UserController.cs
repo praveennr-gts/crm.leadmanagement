@@ -48,6 +48,201 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         [RequiresAuthentication]
+        public static List<KeyValuePair<int, string>> GetPropertyWebsiteThemes()
+        {
+            var currentUser = ApplicationUser.Current;
+            int IdWebsite = currentUser.Website.IdWebsite;
+
+            var themes = new List<KeyValuePair<int, string>>();
+
+            IDataParameter[] parameters =
+            {
+                new SqlParameter("@IdWebsite", IdWebsite)
+            };
+            try
+            {
+                var dsThemes = DbHelperSQL.RunProcedure("usp_Listing_GetPropertyWebsiteTheme", parameters, "themes");
+                if (dsThemes != null && dsThemes.Tables.Count > 0 && dsThemes.Tables[0].Rows.Count > 0)
+                {
+                    themes.AddRange(from DataRow record in dsThemes.Tables[0].Rows
+                                    select new KeyValuePair<int, string>(Convert.ToInt32(record["IdPropertyWebsiteTheme"]),
+                                        Convert.ToString(record["ThemeName"].ToString())));
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(string.Format("LeadController GetPropertyWebsiteThemes Error IdWebsite {0}", IdWebsite), ex));
+            }
+
+            return themes;
+        }
+
+        [RequiresAuthentication]
+        public static string GetTempAuthenticationToken(int idAppUserPassed)
+        {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+            IDataParameter[] parameters =
+            {
+                new SqlParameter("@IdAppUser", idAppUserPassed),
+                new SqlParameter("@AuthenticationToken", AuthenticationToken)
+            };
+
+            try
+            {
+                var token = DbHelperSQL.RunProcedure("usp_Admin_GetTempAuthenticationToken", parameters, "token");
+                if (token != null && token.Tables.Count > 0 && token.Tables[0].Rows.Count > 0)
+                {
+                    return Convert.ToString(token.Tables[0].Rows[0]["TempAuthenticationToken"]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(string.Format("CRM GetTempAuthenticationToken  {0} Error ", idAppUserPassed), ex));
+
+            }
+
+            return null;
+        }
+
+        [RequiresAuthentication]
+        public static List<KeyValuePair<int, string>> GetPermissionGroupsLookup()
+        {
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            var groups = new List<KeyValuePair<int, string>>();
+
+            IDataParameter[] parameters =
+            {
+                new SqlParameter("@IdAccount", IdAccount),
+                new SqlParameter("@IdAccountGroup", IdAccountGroup)
+            };
+
+            try
+            {
+                var grouplist = DbHelperSQL.RunProcedure("usp_Admin_GetUserPermissionGroups", parameters, "agents");
+                if (grouplist != null)
+                {
+                    groups.AddRange(from DataRow record in grouplist.Tables[0].Rows
+                                    select
+                                        new KeyValuePair<int, string>(Convert.ToInt32(record["IdPermissionGroup"]),
+                                            Convert.ToString(record["GroupName"])));
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException("CRM usp_Admin_GetUserPermissionGroups Error", ex));
+            }
+            return groups;
+        }
+        [RequiresAuthentication]
+        public static List<AppUserInfo> GetAppUsers()
+        {
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            var users = new List<AppUserInfo>();
+
+            IDataParameter[] parameters =
+            {
+                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                new SqlParameter("@IdAccount", IdAccount)
+            };
+
+            try
+            {
+                var userslist = DbHelperSQL.RunProcedure("usp_Admin_GetUsers", parameters, "agents");
+                if (userslist != null)
+                {
+                    users.AddRange(from DataRow record in userslist.Tables[0].Rows select new AppUserInfo(record));
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(string.Format("CRM usp_Admin_GetUsers {0} Error", IdAccount), ex));
+
+            }
+            return users;
+        }
+
+        [RequiresAuthentication]
+        public static SsoCredentials GetSSOLoginCredentials(SSOProvider ssoProvider)
+        {
+            var currentUser = ApplicationUser.Current;            
+            string Email = currentUser.Email;
+            string AuthenticationToken = currentUser.Token;
+
+            if (ssoProvider == SSOProvider.CloudCMA)
+                return new SsoCredentials(Email);
+
+            IDataParameter[] parameters =
+            {
+                new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                new SqlParameter("@IdSSOProvider", (int) ssoProvider)
+            };
+
+            try
+            {
+                var loginData = DbHelperSQL.RunProcedure("usp_Utility_GetSSOMetaDataByAuthenticationToken", parameters, "ssologincredentials");
+                if (loginData != null && loginData.Tables.Count > 0 && loginData.Tables[0].Rows.Count > 0)
+                {
+                    return new SsoCredentials(loginData.Tables[0].Rows[0], ssoProvider);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(string.Format("usp_Utility_GetSSOMetaDataByAuthenticationToken {0} Error", AuthenticationToken), ex));
+
+            }
+
+            return new SsoCredentials();
+        }
+        [RequiresAuthentication]
+        public static List<KeyValuePair<string, int>> GetLeadType()
+        {
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            Website Website = currentUser.Website;
+            string WebsiteName = Website.WebsiteName;
+            return LeadController.GetLeadType(IdAccount, IdAccountGroup, WebsiteName = null);
+
+        }
+
+        [RequiresAuthentication]
+        public static List<KeyValuePair<string, int>> GetLeadStatus()
+        {
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            Website Website = currentUser.Website;
+            string WebsiteName = Website.WebsiteName;
+            return LeadController.GetLeadStatus(IdAccount, IdAccountGroup);
+
+        }
+
+
+        [RequiresAuthentication]
+        public static List<KeyValuePair<string, string>> GetLeadFlag()
+        {
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            Website Website = currentUser.Website;
+            string WebsiteName = Website.WebsiteName;
+            return LeadController.GetLeadFlag(IdAccount, IdAccountGroup);
+
+        }
+
+        [RequiresAuthentication]
         public static List<AgentInfo> GetAgents()
         {
             var currentUser = ApplicationUser.Current;
@@ -342,7 +537,10 @@ namespace Gabriels.CRM.LeadManagement
 
             return EndecaUtility.GetWebsiteFilters(Website.IdWebsite, IdAccount, IdAccountGroup);
         }
-     
+
+
+       
+
 
     }
 }

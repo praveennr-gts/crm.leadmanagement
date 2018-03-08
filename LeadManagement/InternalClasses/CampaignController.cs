@@ -238,8 +238,15 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="IdAccount"></param>
         /// <param name="IdAgent"></param>
         /// <returns></returns>
-        public static List<MassEmailCampaign> GetMassEmailCampaign(int IdAccountGroup, int IdAccount, string IdAgent)
+        /// 
+        public static List<MassEmailCampaign> GetMassEmailCampaign()
         {
+            var currentUser = ApplicationUser.Current;
+            
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;           
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
             List<MassEmailCampaign> lstMassCampaigns = new List<MassEmailCampaign>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -310,8 +317,12 @@ namespace Gabriels.CRM.LeadManagement
             return lstWorkflows;
 
         }
-        public static DripMarketingWorkflow GetDripMarketingWorkflowById(int IdDripMarketingWorkflow, string AuthenticationToken)
+        [RequiresAuthentication]
+        public static DripMarketingWorkflow GetDripMarketingWorkflowById(int IdDripMarketingWorkflow)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),
@@ -337,8 +348,15 @@ namespace Gabriels.CRM.LeadManagement
             return null;
 
         }
-        public static List<DripMarketingCampaign> GetDripMarketingCampaigns(int IdAccountGroup, int IdAccount, string IdAgent = null)
+        [RequiresAuthentication]
+        public static List<DripMarketingCampaign> GetDripMarketingCampaigns()
         {
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
             List<DripMarketingCampaign> lstCampaigns = new List<DripMarketingCampaign>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -803,13 +821,15 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-        
-        #endregion
-        
-        #region Mass Email Campaign
 
-        public static List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign, string AuthenticationToken)
+        #endregion
+
+        #region Mass Email Campaign
+        [RequiresAuthentication]
+        public static List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
             List<CampaignStats> userGroups = new List<CampaignStats>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -834,8 +854,19 @@ namespace Gabriels.CRM.LeadManagement
 
             return userGroups;
         }
-        public static int AddMassEmailCampaign(int IdAppUser, int IdAccount, int IdAccountGroup, int IdEmailTemplate, string CampaignName, string PreviewEmailHTML, string PreviewEmailSubject,  string IdUser)
+        [RequiresAuthentication]
+        public static int AddMassEmailCampaign(string CampaignName,int IdEmailTemplate,string PreviewEmailHTML, string PreviewEmailSubject)
         {
+
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdUser = currentUser.IdUser;
+            int IdAppUser = currentUser.IdAppUser;
+
+            Configuration Configuration = currentUser.Configuration;
+            int IdWebsite = currentUser.Website.IdWebsite;
 
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {

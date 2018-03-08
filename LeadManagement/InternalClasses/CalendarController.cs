@@ -113,8 +113,16 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Get Events
-        public static List<CalendarEvent> GetEvents(int IdAppUser, int IdAccountGroup, int IdAccount, string IdAgent, string IdListing)
+        [RequiresAuthentication]
+        public static List<CalendarEvent> GetCalendarEvents(string IdListing = null)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;            
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
+
             List<CalendarEvent> events = new List<CalendarEvent>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -143,9 +151,15 @@ namespace Gabriels.CRM.LeadManagement
 
             return events;
         }
-        public static List<RecurringEvent> GetRecurringEvents(int IdAccountGroup, int IdAccount, string IdAgent)
+        [RequiresAuthentication]
+        public static List<RecurringEvent> GetRecurringEvents()
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
             List<RecurringEvent> events = new List<RecurringEvent>();
+
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
@@ -169,8 +183,12 @@ namespace Gabriels.CRM.LeadManagement
 
             return events;
         }
-        public static RecurringEvent GetRecurringEventById(int IdRecurringEvent, string AuthenticationToken)
+        [RequiresAuthentication]
+        public static RecurringEvent GetRecurringEventById(int IdRecurringEvent)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@AuthenticationToken", AuthenticationToken),

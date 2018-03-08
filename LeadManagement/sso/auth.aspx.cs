@@ -33,20 +33,20 @@ namespace LeadManagement
             {
                 case "toolkitcma":
                     {
-                        LoginSSO = curLoginUser.GetSSOLoginCredentials(SSOProvider.ToolkitCMA);
+                        LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.ToolkitCMA);
                         ssoTypeDisplay = "Toolkit CMA";
                         break;
                     }
                 case "xpressdocs":
                     {
-                        LoginSSO = curLoginUser.GetSSOLoginCredentials(SSOProvider.XpressDocs);
+                        LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.XpressDocs);
                         ssoTypeDisplay = "Xpressdocs";
                         break;
                     }              
                 case "listhub":
                     {
                         ssoTypeDisplay = "ListHub";
-                        LoginSSO = curLoginUser.GetSSOLoginCredentials(SSOProvider.ListHub);
+                        LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.ListHub);
                         string listHubURL = LoginSSO.GetListHubRedirectURL();
                         if(!string.IsNullOrEmpty(listHubURL))
                         {
@@ -61,7 +61,7 @@ namespace LeadManagement
                 case "olr":
                     {
                         ssoTypeDisplay = "OLR";
-                        LoginSSO = curLoginUser.GetSSOLoginCredentials(SSOProvider.OLR);
+                        LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.OLR);
                         string olrURL = LoginSSO.GetOLRRedirectURL();
                         if (!string.IsNullOrEmpty(olrURL))
                         {
@@ -76,7 +76,7 @@ namespace LeadManagement
                 case "cloudcma":
                     {
                         ssoTypeDisplay = "CloudCMA";
-                        LoginSSO = curLoginUser.GetSSOLoginCredentials(SSOProvider.CloudCMA);
+                        LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.CloudCMA);
                         string cloudCMAURL = LoginSSO.GetCloudCMARedirectURL();
                         if (!string.IsNullOrEmpty(cloudCMAURL))
                         {

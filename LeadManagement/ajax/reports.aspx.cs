@@ -24,7 +24,7 @@ namespace LeadManagement.Includes.ajax
                 #region ViewAll
                 case PageAction.ViewAll:
                 { 
-                    List<ReportConfig> reports = curLoginUser.GetReports();
+                    List<ReportConfig> reports = ReportController.GetReports();
                     result = new ProcessActionResult{Status=true, Data = new {reports=reports}};
                     returnValue = LeadManagementHelper.Serialize(result);
                     break;
@@ -93,13 +93,13 @@ namespace LeadManagement.Includes.ajax
                             Type = "PropertyMarketingPackages";
                         }
                        
-                        List<WidgetConfig> configs = curLoginUser.GetWidgetsConfigurations(Type);
+                        List<WidgetConfig> configs = ReportController.GetWidgetsConfigurations(Type);
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult{Status=true, Data=new {widgetConfigs = configs.ToArray()}});
                         break;
                     }
                 case PageAction.GetWidgetData:
                     {
-                        List<KeyValuePair<string, int> > data = curLoginUser.GetWidgetData(ActionParameters);
+                        List<KeyValuePair<string, int> > data = ReportController.GetWidgetData(ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = data != null, Data = data==null? null:new { widgetData = data.ToArray()  } });
                         break;
                     }

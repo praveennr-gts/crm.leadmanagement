@@ -135,18 +135,18 @@ namespace LeadManagement.Includes.ajax
                     break;
                 case PageAction.ViewAllEvents:
                     {
-                        List<CalendarEvent> myEvents = curLoginUser.GetCalendarEvents();
+                        List<CalendarEvent> myEvents = CalendarController.GetCalendarEvents();
                         List<Showing> listingShowings = new List<Showing>();
                         List<AODAssistantAvailability> myAODAvailEvents = new List<AODAssistantAvailability>();
                         
                         if (ActionParameters.GetBool("IncludeListingShowing"))
                         {
-                            listingShowings = curLoginUser.GetAllShowings();
+                            listingShowings = ListingController.GetAllShowings();
                            
                         }
                         if (ActionParameters.GetBool("IncludeAODAssistantEvents") && curLoginUser.Configuration.GetBool("enableAssistanceOnDemandManager"))
                         {
-                            myAODAvailEvents = curLoginUser.AODAssistantAvailabilityCalendar();
+                            myAODAvailEvents = ProjectTaskController.AODAssistantAvailabilityCalendar();
                         }
                         
                         actionResult = new ProcessActionResult
@@ -161,7 +161,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.ViewScheduled:
 
                     {
-                        List<CalendarEvent> myEvents = curLoginUser.GetCalendarEvents();
+                        List<CalendarEvent> myEvents = CalendarController.GetCalendarEvents();
                         if (Action == PageAction.ViewScheduled)
                         {
                             myEvents = myEvents.Where(E => E.IdEventStatus == (int) EventStatus.Scheduled).ToList();
@@ -173,7 +173,7 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.ViewAllRecurringEvents:
                     {
-                        List<RecurringEvent> myRecurringEvents = curLoginUser.GetRecurringEvents();
+                        List<RecurringEvent> myRecurringEvents = CalendarController.GetRecurringEvents();
                         actionResult = new ProcessActionResult { Status = true, Data = new { recurringEvents = myRecurringEvents.ToArray() } };
                         
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -185,7 +185,7 @@ namespace LeadManagement.Includes.ajax
                         if (idRecurringEvent > 0)
                         {
 
-                            RecurringEvent recurringEvent = curLoginUser.GetRecurringEventById(idRecurringEvent);
+                            RecurringEvent recurringEvent = CalendarController.GetRecurringEventById(idRecurringEvent);
                             actionResult = new ProcessActionResult { Status = (recurringEvent != null), Data = new { recurringEvent = recurringEvent } };
 
                             returnValue = LeadManagementHelper.Serialize(actionResult);

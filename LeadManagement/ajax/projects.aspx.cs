@@ -24,8 +24,8 @@ namespace LeadManagement.Includes.ajax
 					bool excludeClosedTasks = ActionParameters.GetBoolorNull("excludeClosedTasks").GetValueOrDefault();
 
 					List<ProjectTask> projects = arewegettingmarketingPackagesTasks
-						? curLoginUser.GetPMPTasks(ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"), excludeClosedTasks)
-						: curLoginUser.GetProjectTasks(ActionParameters.GetString("IdTaskType"), ActionParameters.GetString("IdListing"),
+						? ProjectTaskController.GetPMPTasks(ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"), excludeClosedTasks)
+						: ProjectTaskController.GetProjectTasks(ActionParameters.GetString("IdTaskType"), ActionParameters.GetString("IdListing"),
 							ActionParameters.GetIntOrNull("Status"), excludeClosedTasks);
                             
 
@@ -191,7 +191,7 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.GetAEProjectUsers:
 				{
-					List<AppUserInfo> users = curLoginUser.GetAEProjectUsers();
+					List<AppUserInfo> users = ProjectTaskController.GetAEAppUsers();
 					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { users }, Status = true });
 					break;
 				}
@@ -401,7 +401,7 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.GetAssistantAvailabilityCalendarAdminView:
 				{
-					var assistantAvailability = curLoginUser.GetAssistantAvailabilityCalendarAdminView();
+					var assistantAvailability = ProjectTaskController.GetAssistantAvailabilityCalendarAdminView();
                         var assistants = ProjectTaskController.GetAllAssistants();
 
                     returnValue =
@@ -431,7 +431,7 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.GetAODCalendar:
 				{
-					var myAODAvailEvents = curLoginUser.AODAssistantAvailabilityCalendar();
+					var myAODAvailEvents = ProjectTaskController.AODAssistantAvailabilityCalendar();
 					returnValue =
 						LeadManagementHelper.Serialize(new ProcessActionResult
 						{

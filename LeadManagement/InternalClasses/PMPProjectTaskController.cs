@@ -311,12 +311,16 @@ namespace Gabriels.CRM.LeadManagement
 			return IdAvailabilityStatus;
 		}
 
-		#endregion
+        #endregion
 
 
-		#region PMP_GetProjectTasks
-		public static List<ProjectTask> GetPMPTasks(int IdAppUser, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
+        #region PMP_GetProjectTasks
+        [RequiresAuthentication]
+        public static List<ProjectTask> GetPMPTasks(string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
         {
+
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             List<ProjectTask> projectTasks = new List<ProjectTask>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {

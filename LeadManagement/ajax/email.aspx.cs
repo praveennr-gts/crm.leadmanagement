@@ -7,6 +7,7 @@ using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using System.Linq;
 using Template = Gabriels.CRM.LeadManagement.Template;
+using Gabriels.CRM.LeadCore;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -127,13 +128,13 @@ namespace LeadManagement.Includes.ajax
                             !String.IsNullOrEmpty(ActionParameters.GetString("campaignname")))
                         {
                             campaignId =
-                            curLoginUser.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), idtemplate, bodyNoContactRender, subject);
+                            CampaignController.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), idtemplate, bodyNoContactRender, subject);
                         }
                         else if (numberofrecipients > 5 && curLoginUser.Configuration.GetBool("enableMassEmailAudit"))
                         {
                             string campaignName = "[" + subject + "]" + DateTime.Now.ToShortDateString();
                             campaignId =
-                            curLoginUser.AddMassEmailCampaign(campaignName, idtemplate, bodyNoContactRender, subject);
+                            CampaignController.AddMassEmailCampaign(campaignName, idtemplate, bodyNoContactRender, subject);
                         }
                         string auth_token = curLoginUser.Token;
 
@@ -142,7 +143,7 @@ namespace LeadManagement.Includes.ajax
                         if (
                             //String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&    //-->passing selected agent as a creator of the drip for individual contacts as well 
                             !String.IsNullOrEmpty(ActionParameters.GetString("idagent")) &&
-                            curLoginUser.UserType == UserType.Broker)
+                            curLoginUser.RecordType != RecordType.Agent)
                              {
                                 AgentInfo agentSelected =
                                     UserController.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == ActionParameters.GetString("idagent"));

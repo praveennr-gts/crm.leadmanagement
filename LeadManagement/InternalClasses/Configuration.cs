@@ -88,9 +88,9 @@ namespace Gabriels.CRM.LeadManagement
             
             if (IdAccount > -1 && IdAccountGroup > -1)
             {
-                c.Add("leadType", LeadController.GetLeadType(IdAccountGroup, IdAccount, WebsiteName));
-                c.Add("leadFlag", LeadController.GetLeadFlag(IdAccountGroup, IdAccount));
-                c.Add("leadStatus", LeadController.GetLeadStatus(IdAccountGroup, IdAccount));
+                c.Add("leadType", LeadController.GetLeadType(IdAccount, IdAccountGroup, WebsiteName));
+                c.Add("leadFlag", LeadController.GetLeadFlag(IdAccount, IdAccountGroup));
+                c.Add("leadStatus", LeadController.GetLeadStatus(IdAccount, IdAccountGroup));
             }
 
             if (LeadManagementHelper.CustomTemplateCollection.ContainsKey(IdWebsite))

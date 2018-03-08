@@ -6,6 +6,8 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement.Utilities;
+using Gabriels.CRM.LeadCore;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -54,13 +56,19 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region GetPrintOrders
-
-        public static List<PrintOrder> GetPrintOrders(int IdAccount, int IdAccountGroup, string IdUser)
+        [RequiresAuthentication]
+        public static List<PrintOrder> GetPrintOrders()
         {
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
             List<PrintOrder> orders = new List<PrintOrder>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdAgent", IdUser),
+                                                new SqlParameter("@IdAgent", IdAgent),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAccount", IdAccount)
                                             };
@@ -78,7 +86,7 @@ namespace Gabriels.CRM.LeadManagement
                 ExceptionLogger.LogException(
                     new CRMException(
                         String.Format("GetPrintOrders {0}-{1}-{2} Error ", IdAccount, IdAccountGroup,
-                                      String.IsNullOrEmpty(IdUser) ? "" : IdUser), ex));
+                                      String.IsNullOrEmpty(IdAgent) ? "" : IdAgent), ex));
 
             }
             return orders;

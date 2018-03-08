@@ -17,7 +17,7 @@ namespace LeadManagement.Includes.ajax
             {
                 case PageAction.ViewAll:
                     {
-                        List<PrintOrder> printOrders = curLoginUser.GetPrintOrders();
+                        List<PrintOrder> printOrders = PrintController.GetPrintOrders();
                         ProcessActionResult orders = new ProcessActionResult {Status=true, Message="", Data = new {printOrders = printOrders}};
                         returnValue = LeadManagementHelper.Serialize(orders);
                         break;

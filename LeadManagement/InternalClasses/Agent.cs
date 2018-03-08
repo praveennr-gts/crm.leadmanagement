@@ -11,15 +11,7 @@ namespace Gabriels.CRM.LeadManagement
 {
     public class Agent : LoginUserBase
     {
-        #region Fields and Properties
        
-        public override UserType UserType
-        {
-            get { return UserType.Agent; }
-        }
-        
-
-        #endregion
 
         #region Constructor
 

@@ -34,7 +34,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetLeadCount:
                     {
                         //TODO: should we modify here as well to load the data by team - that requires changes from Brians side
-                        List<KeyValuePair<string, int>> latestLeadCount = curLoginUser.GetLatestLeadCount(ActionParameters.GetInt("mode"), ActionParameters.GetString("IdAgent"));
+                        List<KeyValuePair<string, int>> latestLeadCount = LeadController.GetLatestLeadCount(ActionParameters.GetInt("mode"), ActionParameters.GetString("IdAgent"));
                         actionResult = new ProcessActionResult { Status = true, Data = new { leadCount = latestLeadCount.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -45,7 +45,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetActivityCount:
                     {
                         string [] idActivities = ActionParameters.GetString("IdActivityType").Split(',');
-                        List<KeyValuePair<string, int>> lookup = curLoginUser.GetActivityType();
+                        List<KeyValuePair<string, int>> lookup = LeadController.GetActivityType();
                         Dictionary<string, List<KeyValuePair<string, int>>> latestActivityCount =
                             new Dictionary<string, List<KeyValuePair<string, int>>>();
                         foreach (string id in idActivities)
@@ -53,7 +53,7 @@ namespace LeadManagement.Includes.ajax
                             KeyValuePair<string, int> activity =
                                 lookup.FirstOrDefault(A => A.Value == Convert.ToInt32(id));
 
-                            List<KeyValuePair<string, int>> activityCount = curLoginUser.GetLatestActivityCount(ActionParameters.GetInt("mode"), activity.Value, ActionParameters.GetString("IdAgent"));
+                            List<KeyValuePair<string, int>> activityCount = LeadController.GetLatestActivityCount(ActionParameters.GetInt("mode"), activity.Value, ActionParameters.GetString("IdAgent"));
                             latestActivityCount.Add(activity.Key, activityCount);
                         }
                         actionResult = new ProcessActionResult
@@ -64,7 +64,7 @@ namespace LeadManagement.Includes.ajax
                 #endregion
                 #region GetAllActivityType
                 case PageAction.GetAllActivityType:
-                    List<ActivityType> actTypes = curLoginUser.GetAllActivityType(ActionParameters.GetIntOrNull("IdTeam"));
+                    List<ActivityType> actTypes = LeadController.GetAllActivityType(ActionParameters.GetIntOrNull("IdTeam"));
                     List<KeyValuePair<string,int> > statsActivityTypes = 
                     actTypes.Where(A => A.EnableStats).Select(
                     A => new KeyValuePair<string, int>(A.Description, A.Type)).ToList();
@@ -78,7 +78,7 @@ namespace LeadManagement.Includes.ajax
                         int timeUnit = ActionParameters.GetInt("TimeUnit");
                         string idTeam = ActionParameters.GetString("IdTeam");
                         int idLeadStatus = ActionParameters.GetInt("IdLeadStatus");
-                        List<ActivitySummary> summary = curLoginUser.GetAgentActivitySummary(timeUnit, idTeam, idLeadStatus);
+                        List<ActivitySummary> summary = LeadController.GetAgentActivitySummary(timeUnit, idTeam, idLeadStatus);
                         actionResult = new ProcessActionResult {Status = true, Data = new {activitySummary = summary}};
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -132,7 +132,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetLeadStatusCount:
                     {
                         //TODO: should we modify here as well to load the data by team - that requires changes from Brians side
-                        List<KeyValuePair<string, int>> leadStatusCount = curLoginUser.GetLeadStatusCount(ActionParameters.GetString("IdAgent"));
+                        List<KeyValuePair<string, int>> leadStatusCount = LeadController.GetLeadStatusCount(ActionParameters.GetString("IdAgent"));
                         var result = leadStatusCount.Select(Kvp => new
                                                                                 {
                                                                                     name = Kvp.Key, count = Kvp.Value
@@ -147,7 +147,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetTagCount:
                     {
                         //TODO: if we return same structure for tags as leadstatuscount the ui is hooked...
-                        List<KeyValuePair<string, int>> leadStatusCount = curLoginUser.GetTagCount();
+                        List<KeyValuePair<string, int>> leadStatusCount = ContactController.GetContactTagsCount();
                         var result = leadStatusCount.Select(Kvp => new
                         {
                             name = Kvp.Key,
@@ -164,7 +164,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetActivityType:
                     {
                         //gets the enum values for lead type
-                        List<KeyValuePair<string, int>> activityType = curLoginUser.GetActivityType();
+                        List<KeyValuePair<string, int>> activityType = LeadController.GetActivityType();
                         actionResult = new ProcessActionResult { Status = true, Data = new { activityType = activityType.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -214,7 +214,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetMassEmailStats:
                     {
                         List<CampaignStats> massEmailStats =
-                        curLoginUser.GetMassEmailUserStatusDetail(ActionParameters.GetInt("IdCampaign"));
+                        CampaignController.GetMassEmailUserStatusDetail(ActionParameters.GetInt("IdCampaign"));
                         DataRowCollection impressions = CampaignController.GetCampaignEmailImpressions(ActionParameters.GetInt("idcampaign"));
                         List<DataRow> impressionsData = impressions.OfType<DataRow>().ToList();
                         //1 -- is opened
@@ -259,7 +259,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetDealStatus
                 case PageAction.GetDealStatus:
                     {
-                        List<KeyValuePair<string, int>> dealStatus = curLoginUser.GetDealStatus();
+                        List<KeyValuePair<string, int>> dealStatus = DealController.GetAllDealStatus();
                         actionResult = new ProcessActionResult { Status = true, Data = new { dealStatus = dealStatus } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -276,7 +276,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetFollowUps
                 case PageAction.GetFollowUps:
                     {
-                        List<FollowUpLead> followUps = curLoginUser.GetFollowUpLeads(); 
+                        List<FollowUpLead> followUps = LeadController.GetFollowUpLeads(); 
                         actionResult = new ProcessActionResult { Status = true, Data = new { followUps = followUps.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
 

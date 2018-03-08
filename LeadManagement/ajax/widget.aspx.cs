@@ -16,7 +16,7 @@ namespace LeadManagement.ajax
             {
                 case PageAction.ViewAll:
                     {
-                        List<CustomWidgetConfig> widgets = curLoginUser.GetCustomWidgets();
+                        List<CustomWidgetConfig> widgets = CustomWidgetController.GetCustomWidgetConfigurations();
 
                         actionResult = new ProcessActionResult { Status = true, Data = new { widgets = widgets==null?null: widgets.ToArray(), ServiceUrl = LeadManagementHelper.FileServiceUrl } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -28,7 +28,7 @@ namespace LeadManagement.ajax
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters");
                         }
-                        CustomWidgetConfig widget = curLoginUser.GetCustomWidgetByIdWidgetTemplate(ActionParameters.GetInt("IdCustomWidgetTemplate"));
+                        CustomWidgetConfig widget = CustomWidgetController.GetCustomWidgetByIdWidgetTemplate(ActionParameters.GetInt("IdCustomWidgetTemplate"));
                         actionResult = new ProcessActionResult { Status = (widget != null), Data = new { widget = widget} }; 
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;

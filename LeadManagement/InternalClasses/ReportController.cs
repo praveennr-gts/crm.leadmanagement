@@ -5,6 +5,8 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement.Utilities;
+using Gabriels.CRM.LeadCore;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -12,8 +14,11 @@ namespace Gabriels.CRM.LeadManagement
     public static class ReportController
     {
         #region GetReports
-        public static List<ReportConfig> GetReports(string AuthenticationToken)
+        [RequiresAuthentication]
+        public static List<ReportConfig> GetReports()
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
             List<ReportConfig> reports = new List<ReportConfig>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -137,9 +142,15 @@ namespace Gabriels.CRM.LeadManagement
          }
 
         #endregion
-
-        public static List<WidgetConfig> GetWidgetsConfigurations(int IdAccount, int IdAccountGroup, string IdAgent = null, string Type = null)
+        [RequiresAuthentication]
+        public static List<WidgetConfig> GetWidgetsConfigurations(string Type = null)
         {
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
             List<WidgetConfig> widgets = new List<WidgetConfig>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -167,9 +178,16 @@ namespace Gabriels.CRM.LeadManagement
             }
             return widgets;
         }
-
-        public static List<KeyValuePair<string, int>> GetWidgetData(ActionParams Parameters, int IdAppUser, int IdAccount, int IdAccountGroup, string IdAgent = null)
+        [RequiresAuthentication]
+        public static List<KeyValuePair<string, int>> GetWidgetData(ActionParams Parameters)
         {
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            int IdAppUser = currentUser.IdAppUser;
+
             List<KeyValuePair<string, int>> widgetData = new List<KeyValuePair<string, int>>();
             
             int idChartWidget = Parameters.GetInt("IdChartWidget");

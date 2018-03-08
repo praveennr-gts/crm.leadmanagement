@@ -9,6 +9,7 @@ using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using Newtonsoft.Json;
+using LeadManagement.InternalClasses;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -338,7 +339,7 @@ namespace LeadManagement.Includes.ajax
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
                         {
                             List<CalendarEvent> dripCalendarEvents =
-                                curLoginUser.GetCalendarEvents(ActionParameters.GetString("idlisting"));
+                                CalendarController.GetCalendarEvents(ActionParameters.GetString("idlisting"));
                             result = new ProcessActionResult { Status = true, Data = new {DripCalendarEvents = dripCalendarEvents } };
                             returnValue = LeadManagementHelper.Serialize(result);
                         }
@@ -389,7 +390,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetAllShowings
                 case PageAction.GetAllShowings:
                     {
-                        List<Showing> listingShowings = curLoginUser.GetAllShowings();
+                        List<Showing> listingShowings = ListingController.GetAllShowings();
                         result = new ProcessActionResult { Status = true, Data = new { showings = listingShowings } };
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
@@ -429,7 +430,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         List<AgentInfo> myagents = UserController.GetAgents();
 
-                        List<Contact> showingAgents = curLoginUser.GetShowingAgents().OrderBy(C => C.Name).ToList();
+                        List<Contact> showingAgents = ContactController.GetShowingAgents().OrderBy(C => C.Name).ToList();
                         returnValue =
                             LeadManagementHelper.Serialize(new ProcessActionResult
                                                                {Data = new {contacts=showingAgents}, Message = "", Status = true});
@@ -448,7 +449,7 @@ namespace LeadManagement.Includes.ajax
                         {
                             //idListing = idListing.Replace("-offline", "").Replace("-expired", "");
                             PropertyWebsite propertWebsite = ListingController.GetPropertyWebsite(idListing);
-                            List<KeyValuePair<int, string>> themes = curLoginUser.GetPropertyWebsiteThemes();
+                            List<KeyValuePair<int, string>> themes = UserController.GetPropertyWebsiteThemes();
                                 returnValue =
                             LeadManagementHelper.Serialize(new ProcessActionResult { Data = new {themes=themes.ToArray(),  propertyWebsite = propertWebsite }, Message = "", Status = (propertWebsite.ProcessStatus != -1) });
                         }
@@ -476,7 +477,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetListingImperssions
                 case PageAction.GetlistingImpressionsReportData:
                     {
-                        ListingImpressionsReportData listingImpressions = curLoginUser.GetListingImpressions(ActionParameters.GetString("idlisting"), ActionParameters.GetInt("Mode"));
+                        ListingImpressionsReportData listingImpressions = ListingController.GetListingImpressions(ActionParameters.GetString("idlisting"), ActionParameters.GetInt("Mode"));
                         //only when listing impression data is available.
                        
                         result = new ProcessActionResult { Status = (listingImpressions.Impressions.Count > 0 || listingImpressions.LeadData.Count > 0), Data = new { listingImpressionsReportData = listingImpressions } };
@@ -501,7 +502,7 @@ namespace LeadManagement.Includes.ajax
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("RecommendedLeadToken")))
                         {
                             List<RecommendedListing> recommendedListings =
-                                curLoginUser.GetRecommendedListings(ActionParameters.GetString("RecommendedLeadToken"));
+                                ListingController.GetRecommendedListings(ActionParameters.GetString("RecommendedLeadToken"));
 
                             result = new ProcessActionResult { Status = (recommendedListings!=null), Data = new { recommendedListings = recommendedListings } };
                             returnValue = LeadManagementHelper.Serialize(result);
@@ -522,7 +523,7 @@ namespace LeadManagement.Includes.ajax
                             {
                                 idListing += "-offline";
                             }
-                            var status = curLoginUser.EnhanceListing(idListing, Request.UserHostAddress, ActionParameters);
+                            var status = ListingController.EnhanceListing(idListing, Request.UserHostAddress, ActionParameters);
                             
                             result = new ProcessActionResult { Status = status,Message = (status?"Success updating listing multimedia":"Error updating listing multimedia") };
                             returnValue = LeadManagementHelper.Serialize(result);

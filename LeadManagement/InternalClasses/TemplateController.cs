@@ -393,9 +393,13 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
 
-
-        public static List<Theme> GetThemes(int IdAccount, int IdAccountGroup, string Section)
+        [RequiresAuthentication]
+        public static List<Theme> GetThemes(string Section)
         {
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
             List<Theme> themes = new List<Theme>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {

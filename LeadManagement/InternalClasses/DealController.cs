@@ -259,8 +259,13 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         //TODO: - customize deal status
-        public static List<KeyValuePair<string, int>> GetAllDealStatus(int IdAccountGroup, int IdAccount)
+        [RequiresAuthentication]
+        public static List<KeyValuePair<string, int>> GetAllDealStatus()
         {
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
             List<KeyValuePair<string, int>> dealStatus = new List<KeyValuePair<string, int>>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
