@@ -32,7 +32,8 @@ namespace LeadManagement.Includes.ajax
                                 ActionParameters.GetInt("IdDocumentType"),
                                 ActionParameters.GetIntOrNull("IdOffice"),
                                 ActionParameters.GetIntOrNull("Status"), 
-                                excludeClosedTasks);
+                                excludeClosedTasks,
+                                ActionParameters.GetString("OfficeState"));
                             returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { projects = tasks }, Status = true });
                         }
                         else

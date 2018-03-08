@@ -47,7 +47,8 @@ namespace Gabriels.CRM.LeadManagement
             int IdDocumentType, 
             int? IdOffice, 
             int? Status = null, 
-            bool? ExcludeApprovedTasks = false)
+            bool? ExcludeApprovedTasks = false,
+            string OfficeState = null)
         {
             List<AQTask> tasks = new List<AQTask>();
             List<SqlParameter> parameters = new List<SqlParameter>
@@ -56,7 +57,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdDocumentType", IdDocumentType),
                                                 new SqlParameter("@IdStatus", Status),
                                                 new SqlParameter("@IdOffice", IdOffice),
-                                                new SqlParameter("@ExcludeApprovedTasks", ExcludeApprovedTasks)
+                                                new SqlParameter("@ExcludeApprovedTasks", ExcludeApprovedTasks),
+                                                new SqlParameter("@OfficeState", OfficeState)
                                             };
             try
             {
