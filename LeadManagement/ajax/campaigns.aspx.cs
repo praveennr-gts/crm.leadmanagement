@@ -311,7 +311,40 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.AddDripMarketingCampaignRecipients:
                 case PageAction.UpdateDripMarketingCampaign:
                 case PageAction.CreateDripMarketingWorkflow:
+                    {
+                        var iddripmarketingworkflow =
+                            CampaignController.CreateDripMarketingWorkflow(ActionParameters.GetString("Name"),
+                                ActionParameters.GetString("Description"),
+                                ActionParameters.GetIntOrNull(
+                                    "IdDripMarketingWorkflow"),
+                                FixedDate: ActionParameters.Exists("FixedDate") ? ActionParameters.GetString("FixedDate") : "N");
+                        var success = iddripmarketingworkflow > 0;
+
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = success,
+                            Data = new { id = iddripmarketingworkflow },
+                            Message = success ? "Success Creating Drip Workflow" : "Error Creating Drip Workflow"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
                 case PageAction.UpdateDripMarketingWorkflow:
+                    {
+                        var updateDripWorkflowStatus =
+                            CampaignController.UpdateDripMarketingWorkflow(ActionParameters.GetInt("IdDripMarketingWorkflow"),
+                                ActionParameters.GetString("Name"),
+                                ActionParameters.GetString("Description"),                              
+                                ActionParameters.Exists("FixedDate") ? (ActionParameters.GetString("FixedDate") == "Y" ? 'Y' : 'N') : 'N');
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = updateDripWorkflowStatus,
+                            Message = updateDripWorkflowStatus ? "Success Updating Drip Workflow" : "Error Updating Drip Workflow"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
                 case PageAction.RemoveWorkflow:
                 case PageAction.UpdateCampaignStatus:
                 case PageAction.RemoveWorkflowTask:

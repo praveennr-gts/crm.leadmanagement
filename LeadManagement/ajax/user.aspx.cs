@@ -166,10 +166,65 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 case PageAction.CreateTeam:
-                case PageAction.UpdateTeam:
-                case PageAction.DeleteTeam:
-                        returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(Action, ActionParameters));
+                    {
+                        var IdTeam = TeamController.CreateTeam(
+                            ActionParameters.GetString("Name"),
+                            ActionParameters.GetString("Description"),
+                            ActionParameters.GetString("IdAgentList"),
+                            ActionParameters.GetString("IdAgentTeamLeaderList"));
+
+                        if (IdTeam == -1)
+                        {
+                            actionResult = new ProcessActionResult
+                            {
+                                Data = null,
+                                Status = false
+                            };
+
+                        }
+
+                        actionResult =  new ProcessActionResult
+                        {
+                            Data = new
+                            {
+                                idTeam = IdTeam
+                            },
+                            Status = true
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
+
+                    }
+                case PageAction.UpdateTeam:
+                    {
+                        bool status = TeamController.UpdateAgentTeam(ActionParameters.GetInt("IdTeam"),
+                            ActionParameters.GetString("Name"),
+                            ActionParameters.GetString("Description"),
+                            ActionParameters.GetString("IdAgentList"),
+                            ActionParameters.GetString("IdAgentTeamLeaderList"),
+                            ActionParameters.GetString("Active"));
+
+                        actionResult =  new ProcessActionResult
+                        {
+                            Data = null,
+                            Status = status,
+                            Message = status ? "Error Updating Team" : "Success Updating Team"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                case PageAction.DeleteTeam:
+                    {
+                        bool status = TeamController.DeleteTeam(ActionParameters.GetInt("IdTeam"));
+                        actionResult =  new ProcessActionResult
+                        {
+                            Data = null,
+                            Status = status,
+                            Message = status ? "Error Deleting Team" : "Success Deleting Team"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
                 #endregion
                 #region User
                 case PageAction.GetCMSWebsiteRedirect:

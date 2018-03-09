@@ -1068,8 +1068,14 @@ namespace Gabriels.CRM.LeadManagement
             }
             return pocketListings;
         }
-        public static int AddPocketListing(string ListingInfo, int IdAccountGroup, int IdAccount, string IdAgent = null)
+        [RequiresAuthentication]
+        public static int AddPocketListing(string ListingInfo)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
             int idListing = -1;
             SqlParameter[] parameters = new SqlParameter[]
                                         {
@@ -1092,9 +1098,12 @@ namespace Gabriels.CRM.LeadManagement
             }
             return idListing;
         }
-
-        public static bool UpdatePocketListing(int IdListing, string AuthenticationToken, string ListingInfo=null, string Active=null)
+        [RequiresAuthentication]
+        public static bool UpdatePocketListing(int IdListing, string ListingInfo=null, string Active=null)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdListing", IdListing),
@@ -1669,10 +1678,10 @@ namespace Gabriels.CRM.LeadManagement
             }
             return null;
         }
-
-        public static bool DeletePocketListing(int IdListing, string AuthenticationToken)
+        [RequiresAuthentication]
+        public static bool DeletePocketListing(int IdListing)
         {
-            return UpdatePocketListing(IdListing, AuthenticationToken, null, "N");
+            return UpdatePocketListing(IdListing,  null, "N");
 
         }
 

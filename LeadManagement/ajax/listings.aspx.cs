@@ -402,8 +402,34 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.AddShowing:
                 case PageAction.DeleteShowing:
                 case PageAction.AddPocketListing:
+                    {
+                        var idListing = ListingController.AddPocketListing(ActionParameters.GetString("listinginfo"));
+                        bool status = idListing != -1;
+
+                        result =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Data = idListing,
+                            Message = status ? "" : "Error Adding Pocket Listing"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
                 case PageAction.DeletePocketListing:
                 case PageAction.UpdatePocketListing:
+                    {
+                        bool status = ListingController.UpdatePocketListing(ActionParameters.GetInt("idlisting"), 
+                            ActionParameters.GetString("listinginfo"), ActionParameters.GetString("active"));
+
+                        result = new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                status ? "" : "Error Updating Pocket Listing"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
                 case PageAction.AppendRecordLookup:
                 case PageAction.RequestMarketingPackage:
                     {

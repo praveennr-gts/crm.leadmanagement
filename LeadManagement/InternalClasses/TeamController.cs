@@ -13,8 +13,13 @@ namespace Gabriels.CRM.LeadManagement
     {
 
         #region Create
-        public static int CreateTeam(int IdAccountGroup, int IdAccount, string Name, string Description, string IdAgentList, string IdAgentTeamLeaderList)
+        [RequiresAuthentication]
+        public static int CreateTeam(string Name, string Description, string IdAgentList, string IdAgentTeamLeaderList)
         {
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
 
             int idTeam = -1;
             SqlParameter[] parameters = new SqlParameter[]

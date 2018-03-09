@@ -240,7 +240,55 @@ namespace LeadManagement.Includes.ajax
                 #endregion
                 #region CreateDripMarketingWorkflowTask and UpdateDripMarketingWorkflowTask
                 case PageAction.CreateDripMarketingWorkflowTask:
+                    {
+                        var idDripMarketingWorkflowTask = CampaignController.CreateDripMarketingWorkflowTask(
+                            ActionParameters.GetInt("IdDripMarketingWorkflow"),
+                            ActionParameters.GetInt("TaskType"),
+                            ActionParameters.Exists("DelayUnit") ? ActionParameters.GetInt("DelayUnit") : -1,
+                            ActionParameters.Exists("DelayValue") ? ActionParameters.GetInt("DelayValue") : -1,
+                            ActionParameters.GetString("ScheduledDate"),
+                            ActionParameters.GetString("WorkflowTaskDescription"),
+                            ActionParameters.GetString("Email_Subject"),
+                            ActionParameters.GetString("Email_Body"),
+                            ActionParameters.GetString("CalendarEvent_Title"),
+                            ActionParameters.GetString("CalendarEvent_Description"));
+
+                        ProcessActionResult actionResult =  new ProcessActionResult
+                        {
+                            Status = idDripMarketingWorkflowTask > 0,
+                            Data = new { id = idDripMarketingWorkflowTask },
+                            Message =
+                                idDripMarketingWorkflowTask > 0 ? "Success Creating Drip Workflow Task" : "Error Creating Drip Workflow Task"
+                        };
+                        
+                        Response.Write(LeadManagementHelper.Serialize(actionResult));
+                        break;
+                    }
                 case PageAction.UpdateDripMarketingWorkflowTask:
+                    {
+                        var statusUpdateTask = CampaignController.UpdateDripMarketingWorkflowTask(
+                            ActionParameters.GetInt("IdDripMarketingWorkflow"),
+                            ActionParameters.GetInt("IdDripMarketingWorkflowTask"),
+                            ActionParameters.GetInt("TaskType"),
+                            ActionParameters.Exists("DelayUnit") ? ActionParameters.GetInt("DelayUnit") : -1,
+                            ActionParameters.Exists("DelayValue") ? ActionParameters.GetInt("DelayValue") : -1,
+                            ActionParameters.GetString("ScheduledDate"),
+                            ActionParameters.GetString("WorkflowTaskDescription"),
+                            ActionParameters.GetString("Email_Subject"),
+                            ActionParameters.GetString("Email_Body"),
+                            ActionParameters.GetString("CalendarEvent_Title"),
+                            ActionParameters.GetString("CalendarEvent_Description"));
+
+                        ProcessActionResult actionResult = new ProcessActionResult
+                        {
+                            Status = statusUpdateTask,
+                            Data = null,
+                            Message = statusUpdateTask ? "Success Updating Drip Workflow Task" : "Error Updating Drip Workflow Task"
+                        };
+                        Response.Write(LeadManagementHelper.Serialize(actionResult));
+                        break;
+
+                    }
                 case PageAction.UpdateQueueDripEmail:
                     {
                         ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);

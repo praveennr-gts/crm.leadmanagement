@@ -933,17 +933,21 @@ namespace Gabriels.CRM.LeadManagement
 
             return new CampaignReciepientGroups(); 
         }
-
+        [RequiresAuthentication]
         public static int CreateDripMarketingWorkflow(string Name, 
             string Description, 
             int? IdDripMarketingWorkflowCopySource, 
-            int IdAccount, 
-            int IdAccountGroup, 
-            string IdAgent, 
             int IdCampaignType = 50,
             string FixedDate = "N")
         {
-           SqlParameter[] parameters = new SqlParameter[]
+
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
+            SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@Name",Name),
                                                 new SqlParameter("@Description", Description),
@@ -970,9 +974,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             return 0;
         }
-
+        [RequiresAuthentication]
         public static int CreateDripMarketingWorkflowTask(
-            string Token, 
             int IdDripMarketingWorkflow, 
             int TaskType, 
             int DelayUnit,
@@ -984,9 +987,11 @@ namespace Gabriels.CRM.LeadManagement
             string CalendarEventTitle,
             string CalendarEventDescription)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
-                                                new SqlParameter("@AuthenticationToken",Token),
+                                                new SqlParameter("@AuthenticationToken",AuthenticationToken),
                                                 new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow ),
                                                 new SqlParameter("@TaskType", TaskType ),                                                
                                                 new SqlParameter("@Description", Description ),
@@ -1017,12 +1022,12 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Create new workflow task user[{0}]- workflow[{1}]", Token, IdDripMarketingWorkflow), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("Create new workflow task user[{0}]- workflow[{1}]", AuthenticationToken, IdDripMarketingWorkflow), ex));
             }
             return 0;
         }
-        public static bool UpdateDripMarketingWorkflowTask(
-           string Token,
+        [RequiresAuthentication]
+        public static bool UpdateDripMarketingWorkflowTask(           
            int IdDripMarketingWorkflow,
            int IdDripMarketingWorkflowTask,
            int TaskType,
@@ -1035,9 +1040,12 @@ namespace Gabriels.CRM.LeadManagement
            string CalendarEventTitle,
            string CalendarEventDescription)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
-                                                new SqlParameter("@AuthenticationToken",Token),
+                                                new SqlParameter("@AuthenticationToken",AuthenticationToken),
                                                 new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow ),
                                                 new SqlParameter("@IdDripMarketingWorkflowTask", IdDripMarketingWorkflowTask ),
                                                 new SqlParameter("@TaskType", TaskType ),
@@ -1065,7 +1073,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Create new workflow task user[{0}]- workflow[{1}]", Token, IdDripMarketingWorkflow), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("Create new workflow task user[{0}]- workflow[{1}]", AuthenticationToken, IdDripMarketingWorkflow), ex));
             }
             return false;
         }
@@ -1141,13 +1149,16 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-
+        [RequiresAuthentication]
         public static bool UpdateDripMarketingWorkflow(int IdDripMarketingWorkflow, 
             string Name, 
-            string Description,
-            string AuthenticationToken,
+            string Description,           
             char FixedDate = 'N')
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
+
             SqlParameter[] parameters = new SqlParameter[]
                                              {
                                                new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),

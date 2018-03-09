@@ -85,9 +85,74 @@ namespace LeadManagement.Includes.ajax
                         break;
                 #endregion
                 #region AddServiceProvider,UpdateServiceProvider,ReviewServiceProvider:
+                
                 case PageAction.AddServiceProvider:
+                    {
+                        string strerror;
+                        bool status = false;
+                        var kvpStatus = ServiceProviderController.AddServiceProvider(ActionParameters.GetInt("IdServiceProviderCategory"),
+                            ActionParameters.GetString("Name"),
+                            ActionParameters.GetString("Email"),
+                            ActionParameters.GetString("Phone"),
+                            ActionParameters.GetString("Company"),
+                            ActionParameters.GetString("ExtraInfo"),
+                            ActionParameters.GetString("Tag"));
+
+                        if (kvpStatus.Key > -1)
+                        {
+                            status = true;
+                            strerror = "";
+                        }
+                        else
+                        {
+                            strerror = kvpStatus.Value;
+                        }
+
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = strerror
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+
+                    }
                 case PageAction.UpdateServiceProvider:
+                    {
+                        bool status = ServiceProviderController.UpdateServiceProvider(
+                            ActionParameters.GetInt("IdServiceProvider"),
+                            ActionParameters.GetInt("IdServiceProviderCategory"),
+                            ActionParameters.GetString("Name"),
+                            ActionParameters.GetString("Email"),
+                            ActionParameters.GetString("Phone"),
+                            ActionParameters.GetString("Company"),
+                            ActionParameters.GetString("ExtraInfo"),
+                            ActionParameters.GetString("Tag"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "Success Updating Service Provider" : "Error Updating Service Provider",
+                            Data = new { serviceProvider = status ? ServiceProviderController.GetServiceProvider(ActionParameters.GetInt("IdServiceProvider")) : null }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
                 case PageAction.ReviewServiceProvider:
+                    {
+                        bool status = ServiceProviderController.ReviewServiceProvider(
+                            ActionParameters.GetInt("IdServiceProvider"),
+                            ActionParameters.GetInt("Rating"),
+                            ActionParameters.GetString("Comments"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "" : "Error Reviewing Service Provider"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
                 case PageAction.DeleteServiceProvider:
                     {
                         int id = ActionParameters.GetInt("idserviceprovider");
@@ -101,7 +166,14 @@ namespace LeadManagement.Includes.ajax
                             }
                         }
 
-                        actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                   
+                        bool status = ServiceProviderController.DeleteServiceProvider(ActionParameters.GetInt("IdServiceProvider"));
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "Success Deleting Service Provider" : "Error Deleting Service Provider"
+                        };                    
+                    
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
