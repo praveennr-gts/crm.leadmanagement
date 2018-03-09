@@ -80,9 +80,15 @@ namespace Gabriels.CRM.LeadManagement
         public int Logged { get; set; }
         public bool Active { get; set; }
 		public bool IsClosed { get; set; }
-		#endregion
-		#region Constructor
-		public ProjectTask() {
+
+
+        public string Subject { get; set; }
+        public string Recipients { get; set; }
+        public string BCCAddress { get; set; }
+        
+        #endregion
+        #region Constructor
+        public ProjectTask() {
 
         }
 
@@ -137,7 +143,12 @@ namespace Gabriels.CRM.LeadManagement
             Logged = !Record.Table.Columns.Contains("Logged") || Record["Logged"] is DBNull ? 0 : Convert.ToInt32(Record["Logged"]);
             Active = !Record.Table.Columns.Contains("Active") || Record["Active"] is DBNull || (Convert.ToInt32(Record["Active"])==1);
 			IsClosed = !Record.Table.Columns.Contains("IsClosed") || Record["IsClosed"] is DBNull || (Convert.ToInt32(Record["IsClosed"]) == 1);
-		}
+
+            
+            Subject = (Record.Table.Columns.Contains("Subject")) ? Convert.ToString(Record["Subject"]) : "";
+            Recipients = (Record.Table.Columns.Contains("Recipients")) ? Convert.ToString(Record["Recipients"]) : "";
+            BCCAddress = (Record.Table.Columns.Contains("BCCAddress")) ? Convert.ToString(Record["BCCAddress"]) : "";
+        }
 
         #endregion
     }
