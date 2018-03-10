@@ -17,6 +17,7 @@ namespace LeadManagement.Includes.ajax
         {
             String returnValue = "";
             ProcessActionResult actionResult;
+            bool status = false; 
             switch (Action)
             {
                 
@@ -42,7 +43,7 @@ namespace LeadManagement.Includes.ajax
 
                 case PageAction.PushLeadSMSMessage:
                     {
-                        bool status = MessageCenterController.PushLeadSMSMessageQueue(ActionParameters.GetInt("IdLead"), ActionParameters.GetString("SmsMessageBody"), ActionParameters.GetString("ToPhoneNumber"));
+                        status = MessageCenterController.PushLeadSMSMessageQueue(ActionParameters.GetInt("IdLead"), ActionParameters.GetString("SmsMessageBody"), ActionParameters.GetString("ToPhoneNumber"));
                         actionResult = new ProcessActionResult { Status = status, Message = status?"":"Error sending SML" };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -52,7 +53,7 @@ namespace LeadManagement.Includes.ajax
                         int messageVia = ActionParameters.GetInt("MessageVia");
                         string idAgents = ActionParameters.GetString("IdAgents");
                         string body = ActionParameters.GetString("Body");
-                        bool status = false;
+                        status = false;
                         if (messageVia == 30)
                         {
                             status = MessageCenterController.PushMessageQueue(idAgents, body, 10) && MessageCenterController.PushMessageQueue( idAgents, body, 20);
@@ -78,7 +79,25 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.UpdateAppUser:
                     {
-                        actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        int idAppUserPassed = ActionParameters.GetInt("IdAppUser");
+                        int? IdPermissionGroup = ActionParameters.GetIntOrNull("IdPermissionGroup");
+                        bool Active = ActionParameters.GetBool("Active");
+                        string password = ActionParameters.GetString("password");
+                        bool sendNotification = ActionParameters.Exists("ShouldNotifyAgentByEmail") && ActionParameters.GetString("ShouldNotifyAgentByEmail") == "Y";
+                        AppUserInfo appUser = UserController.UpdateAppUser(idAppUserPassed, IdPermissionGroup, Active, password, sendNotification);
+                        if (appUser != null)
+                        {
+                            actionResult = new ProcessActionResult
+                            {
+                                Status = true,
+                                Message = "Success updating appuser",
+                                Data = new { appUser }
+                            };
+                        }
+                        else {
+                            actionResult = new ProcessActionResult { Status = false, Message = "Error", Data = null };
+                        }
+                        
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
@@ -197,7 +216,7 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.UpdateTeam:
                     {
-                        bool status = TeamController.UpdateAgentTeam(ActionParameters.GetInt("IdTeam"),
+                        status = TeamController.UpdateAgentTeam(ActionParameters.GetInt("IdTeam"),
                             ActionParameters.GetString("Name"),
                             ActionParameters.GetString("Description"),
                             ActionParameters.GetString("IdAgentList"),
@@ -215,7 +234,7 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.DeleteTeam:
                     {
-                        bool status = TeamController.DeleteTeam(ActionParameters.GetInt("IdTeam"));
+                        status = TeamController.DeleteTeam(ActionParameters.GetInt("IdTeam"));
                         actionResult =  new ProcessActionResult
                         {
                             Data = null,
@@ -275,8 +294,55 @@ namespace LeadManagement.Includes.ajax
 
                 case PageAction.UpdateProfile:
                     {
+                        status = false;
+                        var appUser = UserController.UpdateUserProfile(ActionParameters.GetString("password"),
+                            ActionParameters.GetString("facebookurl"),
+                            ActionParameters.GetString("twitterurl"),
+                            ActionParameters.GetString("IdNotificationPreference"),
+                            ActionParameters.GetString("linkedinurl"),
+                            ActionParameters.GetString("RealtorProfileUrl"),
+                            LeadRoutingEnabled: ActionParameters.GetString("LeadRoutingEnabled"),
+                            ContactEmail: ActionParameters.GetString("ContactEmail"),
+                            ContactMobile: ActionParameters.GetString("ContactMobile"),
+                            ContactWebsite: ActionParameters.GetString("ContactWebsite"),
+                            InstagramUrl: ActionParameters.GetString("InstagramUrl"),
+                            ProfileImageUrl: ActionParameters.GetString("ProfileImageUrl"));
+                        //QUESTION TO ALEX - how do we update new application user - how should we reload/refresh the loaded session user?
+                        //I wanted to do so in UpdateUserProfile 
+                        //
+                        /*var appUser = Gabriels.CRM.LeadManagement.AuthenticationManager.UpdateAppUser(Email, 
+                            ActionParameters.GetString("password"),
+                            ActionParameters.GetString("facebookurl"),
+                            ActionParameters.GetString("twitterurl"),
+                            ActionParameters.GetString("IdNotificationPreference"),
+                            ActionParameters.GetString("linkedinurl"),
+                            ActionParameters.GetString("RealtorProfileUrl"),
+                            leadRoutingEnabled: ActionParameters.GetString("LeadRoutingEnabled"),
+                            contactEmail: ActionParameters.GetString("ContactEmail"),
+                            contactMobile: ActionParameters.GetString("ContactMobile"),
+                            contactWebsite: ActionParameters.GetString("ContactWebsite"),
+                            instagramUrl: ActionParameters.GetString("InstagramUrl"),
+                            profileImageUrl: ActionParameters.GetString("ProfileImageUrl"));
+                        if (appUser != null)
+                        {
+                            status = true;
+                            FacebookUrl = ActionParameters.GetString("facebookurl");
+                            TwitterUrl = ActionParameters.GetString("twitterurl");
+                            LinkedInUrl = ActionParameters.GetString("linkedinurl");
+                            RealtorProfileUrl = ActionParameters.GetString("RealtorProfileUrl");
+                            IdNotificationPreference = ActionParameters.GetString("IdNotificationPreference");
+                            ContactEmail = ActionParameters.GetString("ContactEmail");
+                            ContactMobile = ActionParameters.GetString("ContactMobile");
+                            ContactWebsite = ActionParameters.GetString("ContactWebsite");
+                            InstagramUrl = ActionParameters.GetString("InstagramUrl");
+                            LeadRoutingEnabled = ActionParameters.GetString("LeadRoutingEnabled");
+                            ProfileImageUrl = Convert.ToString(appUser["ProfileImageUrl"]);
 
-                        actionResult = curLoginUser.ProcessAction(PageAction.UpdateProfile, ActionParameters);
+                        }*/
+                        string message = status ? "" : "Error Updating Profile";
+
+                        actionResult =  new ProcessActionResult() { Status = status, Message = message };
+
                         var currUserDetailDataObject =
                             new
                             {
@@ -387,20 +453,97 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 case PageAction.DeleteFile:
-                case PageAction.UpdateFile:
-                case PageAction.UpdateProtectedFile:
-                case PageAction.DeleteProtectedFile:
                     {
-                        actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        status = FileController.DeleteFile(ActionParameters.GetInt("IdFile"));
+                        actionResult= new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "Document has been deleted" : "Error deleting document"
+                        };                        
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
+                #endregion
+                #region UpdateFile
+
+                case PageAction.UpdateFile:
+                    {
+                        status = FileController.UpdateFile(ActionParameters.GetInt("IdFile"), ActionParameters.GetInt("IdParentFile"),
+                            ActionParameters.GetString("FileName"), ActionParameters.GetString("IdAgent"),
+                            ActionParameters.GetString("Tag"));
+
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "" : "Error Updating document"
+                        };
+                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
+                #endregion
+
+                #region UpdateProtectedFile
+
+                case PageAction.UpdateProtectedFile:
+                    {
+                        status = FileController.UpdateProtectedFile(ActionParameters.GetInt("IdFile"),
+                            ActionParameters.GetInt("IdDocumentType"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "" : "Error Updating document"
+                        };
+                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
+                #endregion
+                #region DeleteProtectedFile
+
+                case PageAction.DeleteProtectedFile:
+                    {
+                        status = FileController.DeleteProtectedFile(ActionParameters.GetInt("idfile"));
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "" : "Error Deleting document"
+                        };
+                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
+                #endregion
+                #region CreateFolder
+
                 case PageAction.CreateFolder:
                     {
-                        ProcessActionResult result = curLoginUser.ProcessAction(Action, ActionParameters);
+                        var idFile = FileController.CreateFolder(ActionParameters.GetInt("IdFileType"),
+                            ActionParameters.GetString("FileName"), ActionParameters.GetInt("IdParentFile"));
+
+                        if (idFile > -1)
+                        {
+                            status = true;
+                        }
+
+                        ProcessActionResult result = new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "Document has been deleted" : "Error deleting document",
+                            Data = new
+                            {
+                                idFile = idFile
+                            }
+                        };
+                        
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
+
                 #endregion
 
                 #region SendSSOLoginData

@@ -66,8 +66,11 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region AcknowledgeLeadRouting
+        [RequiresAuthentication]
         public static int AcknowledgeLeadRouting(string VerificationCode )
         {
+            var currentUser = ApplicationUser.Current;
+            if (currentUser.RecordType != RecordType.Agent) return -1;
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@VerificationCode", VerificationCode),

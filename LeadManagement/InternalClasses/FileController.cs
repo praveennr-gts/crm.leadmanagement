@@ -13,10 +13,11 @@ namespace Gabriels.CRM.LeadManagement
     public static class FileController
     {
         #region Get files
-       
-        public static int CreateFolder(int IdFileType, string AuthenticationToken, string FileName,int IdParentFile)
+        [RequiresAuthentication]
+        public static int CreateFolder(int IdFileType, string FileName,int IdParentFile)
         {
-          
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
             int idFile = -1;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -180,9 +181,12 @@ namespace Gabriels.CRM.LeadManagement
 
         }
 
-
-        public static bool UpdateFile(int IdFile, int IdParentFile, string FileName, string IdAgent,string AuthenticationToken, string Tag = null)
+        [RequiresAuthentication]
+        public static bool UpdateFile(int IdFile, int IdParentFile, string FileName, string IdAgent,string Tag = null)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAgent", IdAgent),

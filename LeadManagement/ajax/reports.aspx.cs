@@ -42,8 +42,27 @@ namespace LeadManagement.Includes.ajax
                     }
                 #endregion
 
-                #region RunReport, RunReportAction
                 case PageAction.RunReport:
+                    {
+                        ProcessActionResult actionResult = new ProcessActionResult();
+                        int IdReport = ActionParameters.GetInt("IdReport");
+                        ActionParams actionParams = new ActionParams(Request.QueryString);
+                        ReportData rd = ReportController.RunReport(IdReport, actionParams);
+                        if (rd == null)
+                        {
+                            actionResult = new ProcessActionResult { Data = null, Message = "No report", Status = false };
+                            returnValue = LeadManagementHelper.Serialize(actionResult);
+                            break;
+                        }
+                        if (rd.DataRows.Count > 0)
+                        {
+                            actionResult = new ProcessActionResult { Data = new { reportData = rd }, Message = "", Status = true };
+                        }
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #region RunReportAction
+
                 case PageAction.RunReportAction:
                     {
                         ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
@@ -52,31 +71,36 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.ToCSV:
                     {
+                        ProcessActionResult actionResult = new ProcessActionResult();                            
+                        int IdReport = ActionParameters.GetInt("IdReport");
                         ActionParams actionParams = new ActionParams(Request.QueryString);
-                        ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, actionParams);
-                            Type t = actionResult.Data.GetType();
-                            PropertyInfo p = t.GetProperty("reportData");
-                            ReportData rd = (ReportData) p.GetValue(actionResult.Data, null);
+                        try
+                        {
+                            ReportData rd = ReportController.RunReport(IdReport, actionParams);
+
                             string[] columns = rd.Columns;
                             List<Dictionary<string, string>> rows = rd.DataRows;
-                            
+
                             StringWriter strWriter = new StringWriter();
                             var csv = new CsvWriter(strWriter);
-                            foreach(string c in columns)
+                            foreach (string c in columns)
                             {
                                 csv.WriteField(c);
                             }
                             csv.NextRecord();
-                            foreach(Dictionary<string,string> row in rows)
+                            foreach (Dictionary<string, string> row in rows)
                             {
                                 foreach (string c in columns)
                                 {
                                     csv.WriteField(row.ContainsKey(c) ? Regex.Replace(row[c], @"<[^>]+>|&nbsp;", "").Trim() : "");
-                                }                               
+                                }
                                 csv.NextRecord();
                             }
                             returnValue = strWriter.ToString();
-                      
+                        }catch(Exception ex)
+                        {
+                            returnValue = "";
+                        }                     
                         break;
                     }
                 #endregion

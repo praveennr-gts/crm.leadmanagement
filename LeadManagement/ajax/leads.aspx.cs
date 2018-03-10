@@ -16,6 +16,7 @@ namespace LeadManagement.Includes.ajax
         {
             base.OnLoad(E);
             string returnValue = "";
+            bool Status = false;
 
             ProcessActionResult actionResult;
 	        switch (Action)
@@ -366,9 +367,10 @@ namespace LeadManagement.Includes.ajax
 			        break;
 		        }
 
-				#endregion
+                #endregion
 
                 #region Add Activity, notes
+
                 case PageAction.AddLeadActivity:
                 
                     try
@@ -382,7 +384,24 @@ namespace LeadManagement.Includes.ajax
                         }
                         else
                         {
-                            actionResult = curLoginUser.ProcessAction(PageAction.AddLeadActivity, ActionParameters);
+                            bool addLeadActStatus = LeadController.AddLeadActivity(
+                                ActionParameters.GetInt("idlead"),
+                                ActionParameters.GetInt("activitytype"),
+                                string.IsNullOrEmpty(ActionParameters.GetString("comments"))
+                                ? ""
+                                : ActionParameters.GetString("comments"),
+                                ActionParameters.Exists("idcontact")
+                                ? ActionParameters.GetInt("IdContact")
+                                : -1,
+                                ActionParameters.GetString("idrecord"));
+                            
+                            actionResult = new ProcessActionResult()
+                            {
+                                Status = addLeadActStatus,
+                                Message = !addLeadActStatus ? "Error Adding Lead Activity" : "",
+                                Data = new { lead = LeadController.GetLead(ActionParameters.GetInt("idlead")) }
+                            };
+                            
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                        
                         }
@@ -431,7 +450,7 @@ namespace LeadManagement.Includes.ajax
                                 //lead.Campaigns = CampaignController.GetCampaignsByIdLead(lead.IdLead, curLoginUser.Token).ToArray();
                                 lead.ListingSearchCampaigns =
                                     CampaignController.GetListingSearchCampaignsByIdLead(lead.IdLead, curLoginUser.Token).ToArray();
-                                lead.DripMarketingCampaigns = CampaignController.GetDripMarketingCampaignsByIdLead(lead.IdLead, curLoginUser.Token).ToArray();
+                                lead.DripMarketingCampaigns = CampaignController.GetDripMarketingCampaignsByIdLead(lead.IdLead).ToArray();
                                 lead.ContactListingsCount = lead.ContactListings.Length;
                                 if (lead.IsRegistered)
                                 {
@@ -543,9 +562,95 @@ namespace LeadManagement.Includes.ajax
                 #endregion
 
                 #region Reassign, Update, Delete, ConvertToCustomer,UpdateLeadStatus
-                case PageAction.ReassignLead:
+                
                 case PageAction.Update:
-                case PageAction.DeleteLead:               
+                    {
+                        bool success = LeadController.UpdateLead(ActionParameters.GetInt("idlead"),
+                            ActionParameters.GetString("name"),
+                            ActionParameters.GetString("email"),
+                            ActionParameters.GetString("phone"),
+                            ActionParameters.GetString("comments"),
+                            ActionParameters.GetInt("leadstatus"),
+                            ActionParameters.GetInt("leadtype"),
+                            ActionParameters.GetString("LeadFlag"));
+
+
+                        actionResult  =  new ProcessActionResult
+                        {
+                            Status = success,
+                            Message = success ? "" : "Error Editing Lead",
+                            Data = new { lead = LeadController.GetLead(ActionParameters.GetInt("idlead")) }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                case PageAction.ReassignLead:
+                    {
+                        Lead lead = LeadController.GetLead(ActionParameters.GetInt("idlead"));
+                        if (lead == null)
+                        {
+                            //set error 500
+                            HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
+                        }
+                        else
+                        {
+                            if (!LeadController.IsAuthorizedReassignAgentLead())
+                            {
+                                actionResult = new ProcessActionResult
+                                {
+                                    Status = false,
+                                    Message = "ErrorAuthorizingAction"
+                                };
+
+                                returnValue = LeadManagementHelper.Serialize(actionResult);
+                                
+                            }else
+                            {
+                                bool reassignStatus = LeadController.ReassignAgentLead(
+                                    ActionParameters.GetInt("idlead"),
+                                    ActionParameters.GetString("idagent"),
+                                    ActionParameters.GetString("comments"),
+                                    string.IsNullOrEmpty(ActionParameters.GetString("ShouldNotifyAgentByEmail")) ? "Y" : ActionParameters.GetString("ShouldNotifyAgentByEmail"));
+
+                                actionResult = new ProcessActionResult
+                                {
+                                    Status = reassignStatus,
+                                    Message = "",
+                                    Data = new { lead = LeadController.GetLead(ActionParameters.GetInt("idlead")) }
+                                };
+                                returnValue = LeadManagementHelper.Serialize(actionResult);
+                            }
+                            
+                           
+                        }
+                        break;
+                    }
+                case PageAction.DeleteLead:
+                    {
+                        Lead lead = LeadController.GetLead(ActionParameters.GetInt("idlead"));
+                        if (lead == null)
+                        {
+                            //set error 500
+                            HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
+                        }
+                        else
+                        {
+                           
+                            var markAsSpam = !string.IsNullOrEmpty(ActionParameters.GetString("markAsSpam")) && ActionParameters.GetString("markAsSpam") == "Yes";
+                            bool statusDeleted = LeadController.DeleteLead(ActionParameters.GetInt("idlead"), ActionParameters.GetInt("idcontact"), markAsSpam);
+                            actionResult =  new ProcessActionResult
+                            {
+                                Status = statusDeleted,
+                                Message = statusDeleted ? "Lead has been deleted " + (markAsSpam ? " and marked as spam" : "") : "Error deleting lead"
+                            };
+                            returnValue = LeadManagementHelper.Serialize(actionResult);
+                        }
+                        break;
+
+                    }
+
+
+
                 case PageAction.UpdateLeadStatus:
                     {
                         Lead lead = LeadController.GetLead(ActionParameters.GetInt("idlead"));
@@ -556,17 +661,94 @@ namespace LeadManagement.Includes.ajax
                         }
                         else
                         {
-                            actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                            bool updateStatus = LeadController.UpdateLeadStatus(ActionParameters.GetInt("IdLead"),
+                            ActionParameters.GetInt("leadstatus"),
+                            ActionParameters.GetString("Reason"),
+                            ActionParameters.GetString("Competitor"),
+                            ActionParameters.GetString("Comments"));
+                            actionResult = new ProcessActionResult
+                            {
+                                Status = updateStatus,
+                                Message = updateStatus ? "" : "Success converting the lead",
+                                Data = null
+                            };
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                         }
                         break;
-
                     }
+                #region DeleteLeads
                 case PageAction.DeleteLeads:
-                case PageAction.AddLeadReferralInfo:
+                    {
+                        var leadstodelete = ActionParameters.GetString("idleads").Contains(",")
+                            ? ActionParameters.GetString("idleads").Split(new[] { "," }, StringSplitOptions.RemoveEmptyEntries)
+                            : new[] { ActionParameters.GetString("idleads") };
+                        var statusDeleteLeads = true;
+
+                        foreach (var l in leadstodelete)
+                        {
+                            statusDeleteLeads = LeadController.DeleteLead(Convert.ToInt32(l), 0);
+                        }
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = statusDeleteLeads,
+                            Message = statusDeleteLeads ? "Leads have been deleted" : "Error deleting some leads"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
+                
                 case PageAction.AddLeadReferralSources:
                     {
-                        actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        bool statusAction = LeadController.AddLeadReferralSources(ActionParameters.GetString("Sources"));
+
+                       
+                        actionResult =  new ProcessActionResult() {
+                            Status = statusAction,
+                            Message = statusAction ? "" : "Error Adding Lead Referral Sources"
+                        };
+                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+               
+                case PageAction.AddLeadReferralInfo:
+                    {
+                        Status = LeadController.AddLeadReferralInfo(
+                            ActionParameters.GetInt("IdLead"),
+                            ActionParameters.GetString("Date"),
+                            ActionParameters.GetString("ReferralSource"),
+                            ActionParameters.GetString("ReferralAgent"),
+                            ActionParameters.GetString("ReceivingBroker"),
+                            ActionParameters.GetString("BrokerContact"),
+                            ActionParameters.GetString("PhoneNo"),
+                            ActionParameters.GetString("ClientName"),
+                            ActionParameters.GetString("ClientPhoneNo"),
+                            ActionParameters.GetString("Service"),
+                            ActionParameters.GetString("Address"),
+                            ActionParameters.GetString("Category"),
+                            ActionParameters.GetDecimalOrNull("AgentFee"),
+                            ActionParameters.GetString("FollowUp"),
+                            ActionParameters.GetDecimalOrNull("ReferralDueOut"),
+                            ActionParameters.GetString("Notes"),
+                            ActionParameters.GetString("Status"),
+                            ActionParameters.GetDecimalOrNull("ContractPrice"),
+                            ActionParameters.GetString("ClosingDate"),
+                            ActionParameters.GetDecimalOrNull("SalePrice"),
+                            ActionParameters.GetDecimalOrNull("ActionCommission"),
+                            ActionParameters.GetDecimalOrNull("ReferralReceived"),
+                            ActionParameters.GetDecimalOrNull("ReferralPaidOut"),
+                            ActionParameters.GetString("Property"),
+                            ActionParameters.GetDecimalOrNull("PaidToCartus"),
+                            ActionParameters.GetDecimalOrNull("PaidToAgent"),
+                            ActionParameters.GetString("CheckMailed"),
+                            ActionParameters.GetIntOrNull("ReferralType"),
+                            ActionParameters.GetString("IdAgent"),
+                            ActionParameters.GetIntOrNull("Registered"));
+
+
+                        actionResult = new ProcessActionResult() { Status = Status, Message = Status ? "" : "Error Adding Lead Referral Info" };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
@@ -581,7 +763,11 @@ namespace LeadManagement.Includes.ajax
                         else
                         {
                             string recommendedLeadToken = lead.RecommendedLeadToken;
-                            actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                            Status = LeadController.XcelerateConnect(ActionParameters.GetInt("IdLead"),
+                            ActionParameters.GetString("IdListings"));
+                            actionResult =  new ProcessActionResult { Status = Status, Message = Status ? "" : "Error connecting listings", Data = null };
+
+                          
                             if (string.IsNullOrEmpty(recommendedLeadToken))
                             {
                                 lead = LeadController.GetLead(ActionParameters.GetInt("idlead"));
@@ -595,11 +781,49 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
 
-                case PageAction.AddLeadListingAssociation:
+                #region CreateLead
                 case PageAction.CreateLead:
-                case PageAction.ImportLead:  //TODO - to be removed the functionality is being moved to utility
+                    {
+                        Status = false;
+                        var idLead = LeadController.CreateLead(
+                            ActionParameters.GetString("name"),
+                            ActionParameters.GetString("email"),
+                            ActionParameters.GetString("phone"),
+                            ActionParameters.GetString("idagent"),
+                            ActionParameters.GetString("comments"),
+                            ActionParameters.GetInt("leadstatus"),
+                            ActionParameters.GetInt("leadtype"),
+                            ActionParameters.GetString("leadflag"));
+
+
+                        if (idLead > 0)
+                        {
+                            Status = true;
+                        }
+
+                        string message = Status ? "" : "Error Creating Lead";
+                        actionResult = new ProcessActionResult() { Status = Status, Message = message, Data = LeadController.GetLead(idLead) };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
+                case PageAction.AddLeadListingAssociation:                
                 {
-                    actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        Status = LeadController.AddLeadListingAssociation(ActionParameters.GetInt("IdLead"),
+                            ActionParameters.GetString("message"),
+                            ActionParameters.GetString("IdListing"),
+                            ActionParameters.GetString("title"),
+                            ActionParameters.GetString("PropertyThumbnail"),
+                            ActionParameters.GetString("Channel")
+
+                            );
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = Status,
+                            Message = Status ? "Success adding lead listing association" : "",
+                            Data = null
+                        };
+                        
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 }
@@ -730,21 +954,48 @@ namespace LeadManagement.Includes.ajax
                     actionResult = new ProcessActionResult { Status = true, Data = new { routingConfig = routingconfig } };
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
+                #region UpdateLeadRouting
+
                 case PageAction.UpdateLeadRouting:
-                    if (curLoginUser.RecordType == RecordType.Agent)
                     {
-                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot update lead routing");
+                        if (curLoginUser.RecordType == RecordType.Agent)
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot update lead routing");
+                        }
+                       
+                            var listIds = new List<string>(ActionParameters.GetString("RoutingAgentList").Split(','));
+                            if (listIds.Count > 0)
+                            {
+                                Status = LeadController.UpdateLeadRouting(
+                                    ActionParameters.Exists("Active") &&
+                                    ActionParameters.GetBool("Active"),
+                                    ActionParameters.GetInt("RoutingMode"),
+                                    string.Join(",", listIds), DateTime.Now);
+                            }
+                        
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = Status,
+                            Message = Status ? "Success updating lead routing" : "Error updating lead routing"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
                     }
-                    
-                    returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(Action, ActionParameters));
-                    break;
+
+                #endregion
                 case PageAction.RequestFloorDuty:
                     if (curLoginUser.RecordType == RecordType.Agent)
                     {
                         HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot request floor duty");
                     }
-
-                    returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(Action, ActionParameters));
+                    Status = LeadController.RequestFloorDuty();
+                    actionResult = new ProcessActionResult
+                    {
+                        Status = Status,
+                        Message = Status ? "Success requesting floor duty" : "Error requesting floor duty"
+                    };
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 case PageAction.GetFloorDutySchedule:
                     List<FloorDuty> floordutySchedule = LeadController.GetFloorDutySchedule();
@@ -854,11 +1105,40 @@ namespace LeadManagement.Includes.ajax
                     break;
                 #endregion
 
-                #region UpdateCustomerInfo
-                case PageAction.UpdateCustomerInfo:                
-                    returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(Action, ActionParameters));
-                    break;
+                #region SaveCustomerInfo
+
+                case PageAction.UpdateCustomerInfo:
+                    {
+                        status = LeadController.UpdateCustomerInfo(ActionParameters.GetInt("IdLead"),
+                            ActionParameters.GetString("IdAgentSales"),
+                            ActionParameters.GetString("IdAgentCsm"),
+                            ActionParameters.GetInt("IdContractTerm"),
+                            ActionParameters.GetInt("IdWebsite"),
+                            ActionParameters.GetInt("ImplementationCycle"),
+                            ActionParameters.GetInt("ImplementationType"),
+                            ActionParameters.GetIntOrNull("Monthly_AdvanceAgentWebsite"),
+                            ActionParameters.GetIntOrNull("Powering_Affinity"),
+                            ActionParameters.GetIntOrNull("Powering_Xcelerate"),
+                            ActionParameters.GetIntOrNull("Implementation_Affinity"),
+                            ActionParameters.GetIntOrNull("Implementation_Xcelerate"),
+                            ActionParameters.GetIntOrNull("CustomerTier"),
+                            ActionParameters.GetString("BetaSiteUrl"),
+                            ActionParameters.GetString("ProductionLaunchUrl"),
+                            ActionParameters.GetString("EstimatedLaunchDate"));
+
+                        ProcessActionResult result =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "" : "Error saving customer info",
+                            Data = null
+                        };
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
+
                 #endregion
+
+                
 
                 #region  DeleteLeadRecordAssociation
                 case PageAction.DeleteLeadRecordAssociation:

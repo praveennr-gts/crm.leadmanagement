@@ -16,6 +16,7 @@ namespace LeadManagement.Includes.ajax
         {
             String returnValue = "";
             ProcessActionResult actionResult;
+            bool status = false;
             switch (Action)
             {
                 #region GetLeadMessage
@@ -205,7 +206,16 @@ namespace LeadManagement.Includes.ajax
                 #region UpdateLaunchStatus
                 case PageAction.UpdateLaunchStatus:
                     {
-                        actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        status = LeadController.UpdateLaunchStatus(ActionParameters.GetInt("IdLead"),
+                            ActionParameters.GetInt("IdLaunchStatus"),
+                            ActionParameters.GetString("date"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                status ? "Success updating launch status" : "Error updating lunch status"
+                        };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }

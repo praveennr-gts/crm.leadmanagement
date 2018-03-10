@@ -78,56 +78,42 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Run Procedure
-        public static ReportData RunReport(int IdWebsite, string Procedure, IEnumerable<SqlParameter> SQLParams)
+        [RequiresAuthentication]
+        public static ReportData RunReport(int IdReport, ActionParams ActionParameters)
          {
-             ReportData report = new ReportData();
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            int IdAppUser = currentUser.IdAppUser;
+            int IdWebsite = currentUser.Website.IdWebsite;
+
+            var config = GetReportConfigById(IdReport);
+            if (config.IdReport <= 0) return null;
+
+            var Procedure = config.StoredProcedureName;
+            var SQLParams = new List<SqlParameter>();
+            var prm =
+                config.StoredProcedureParams.Where(
+                    s => s != "" || s != "IdAccount" || s != "IdAccountGroup" || s != "IdUser").
+                    ToArray();
+            if (prm.Length > 0)
+            {
+                SQLParams.AddRange(from param in prm
+                                    select new SqlParameter(param, ActionParameters.GetObjectOrNull(param)));
+            }
+
+            SQLParams.Add(new SqlParameter("IdAccount", IdAccount));
+            SQLParams.Add(new SqlParameter("IdAccountGroup", IdAccountGroup));
+            SQLParams.Add(new SqlParameter("IdUser", IdAppUser));
+            ReportData report = new ReportData();
              
              try
              {
                  DataSet reportData = DbHelperSQL.RunProcedure(Procedure, SQLParams.ToArray(), "ReportData");
                  if (reportData != null)
                  {
-                     DataTable dt = reportData.Tables[0];
-                     //DataRow row = reportData.Tables[0].Rows[0];
-                     //find distinct
-                     /*
-                     var distinctMonths = (from r in dt.AsEnumerable()
-                                           select r["Date Closed"]).Distinct().OrderBy(Date => Date);
-
-                     var distinctAgents =
-                         (from r in dt.AsEnumerable() select r["Sales Agent Name"]).Distinct().OrderBy(Agent => Agent);
-
-                     var allAffinityRevenueEntries = from r in dt.AsEnumerable()
-                                                     select r["Affinity Revenue"];
-                     var allXcelerateRevenueEntries = from r in dt.AsEnumerable()
-                                                     select r["Xcelerate Revenue"];
-                     foreach(var month in distinctMonths)
-                     {
-                         
-                         
-                         var subtotalAffinity = from r in dt.AsEnumerable()
-                                                where r["Date Closed"] == month
-                                                select r["Affinity Revenue"];
-
-                         var subtotalXcelerate = from r in dt.AsEnumerable()
-                                                 where r["Date Closed"] == month
-                                                 select r["Xcelerate Revenue"];
-
-                      
-
-                         DataRow dr = dt.NewRow();
-                         dr["Date Closed"] = month + " SubTotal:";
-                         dr["Affinity Revenue"] = subtotalAffinity.Sum(X => Convert.ToDecimal(X));
-                         dr["Xcelerate Revenue"] = subtotalXcelerate.Sum(X => Convert.ToDecimal(X));
-                         dt.Rows.Add(dr);
-
-
-                     }
-
-                     DataView dv = dt.DefaultView;
-                     dv.Sort = "Date Closed ASC, Affinity Revenue ASC, Xcelerate Revenue";
-                     dt = dv.ToTable();
-                     */
+                     DataTable dt = reportData.Tables[0];                    
                      return new ReportData(dt, IdWebsite);
                  }
 
@@ -135,9 +121,8 @@ namespace Gabriels.CRM.LeadManagement
              catch (Exception ex)
              {
                  ExceptionLogger.LogException(new CRMException("Get ReportData", ex));
-
+                return null;
              }
-
              return report;
          }
 

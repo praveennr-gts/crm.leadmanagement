@@ -57,28 +57,144 @@ namespace LeadManagement.Includes.ajax
                     }
 
                 #endregion
-                #region AddTemplate, UpdateTemplate, DeleteTemplate
+                #region Case AddTemplate
+
                 case PageAction.AddTemplate:
-                case PageAction.UpdateTemplate:
-                case PageAction.DeleteTemplate:
-               
-                {
+                    {
 
-                        if (Action == PageAction.AddTemplate || ActionParameters.GetInt("IdEmailTemplate") > 0 )
+                        if (Action == PageAction.AddTemplate || ActionParameters.GetInt("IdEmailTemplate") > 0)
                         {
-                           
-                             actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
-                             returnValue = LeadManagementHelper.Serialize(actionResult);
+                            var idEmailTemlate = TemplateController.AddTemplate(
+                            ActionParameters.GetString("Name"),
+                            ActionParameters.Exists("IdEmailTemplateGroup")
+                                ? ActionParameters.GetInt("IdEmailTemplateGroup")
+                                : 0, //default by default :)
+                            ActionParameters.Exists("DefaultCC")
+                                ? ActionParameters.GetString("DefaultCC")
+                                : null,
+                            ActionParameters.Exists("DefaultBCC")
+                                ? ActionParameters.GetString("DefaultBCC")
+                                : null,
+                            ActionParameters.Exists("IsShared")
+                                ? ActionParameters.GetString("IsShared")
+                                : null,
+                            ActionParameters.Exists("UseTemplateStudio")
+                                ? ActionParameters.GetString("UseTemplateStudio")
+                                : "N",
+                            ActionParameters.GetString("Subject"),
+                            ActionParameters.GetString("Body"),
+                            ActionParameters.Exists("IdEmailTemplateType") &&
+                            ActionParameters.GetInt("IdEmailTemplateType") > 0
+                                ? ActionParameters.GetInt("IdEmailTemplateType")
+                                : 20,
+                            ActionParameters.GetString("IdListing"));
 
+                            actionResult = new ProcessActionResult
+                            {
+                                Status = idEmailTemlate > 0,
+                                Message = result ? "New template has been created" : "Error creating template",
+                                Data = new { IdEmailTemplate = idEmailTemlate }
+                            };
                             
+                            returnValue = LeadManagementHelper.Serialize(actionResult);
                         }
                         break;
-                }
+                    }
+
                 #endregion
+                #region Case UpdateTemplate
+
+                case PageAction.UpdateTemplate:
+                    {
+                        string defaultFrom = null;
+
+                        if (ActionParameters.Exists("DefaultFromName"))
+                        {
+                            if (ActionParameters.GetString("DefaultFromName") != null)
+                            {
+                                defaultFrom = ActionParameters.GetString("DefaultFromName");
+                            }
+                        }
+
+                        result = TemplateController.UpdateTemplate( ActionParameters.GetInt("IdEmailTemplate"),
+                            ActionParameters.Exists("Name")
+                                ? ActionParameters.GetString("Name")
+                                : null,
+                            ActionParameters.GetIntOrNull("IdEmailTemplateGroup"),
+                            ActionParameters.Exists("DefaultCC")
+                                ? ActionParameters.GetString("DefaultCC")
+                                : null,
+                            ActionParameters.Exists("DefaultBCC")
+                                ? ActionParameters.GetString("DefaultBCC")
+                                : null,
+                            defaultFrom,
+                            ActionParameters.Exists("IsShared")
+                                ? ActionParameters.GetString("IsShared")
+                                : null,
+                            ActionParameters.Exists("Subject")
+                                ? ActionParameters.GetString("Subject")
+                                : null,
+                            ActionParameters.Exists("Body")
+                                ? ActionParameters.GetString("Body")
+                                : null);
+
+                        Template template = null;
+                        if (result)
+                        {
+                            template = TemplateController.GetTemplate(ActionParameters.GetInt("IdEmailTemplate"));
+                        }
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = result,
+                            Message = result ? "Success updating template" : "Error updating template",
+                            Data = new { template = template }
+                        };
+                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
+                #endregion
+
+                #region Case DeleteTemplate
+
+                case PageAction.DeleteTemplate:
+                    {
+                        result = TemplateController.DeleteTemplate(ActionParameters.GetInt("IdEmailTemplate"));
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = result,
+                            Message = result ? "Template has been deleted" : "Error deleting Template"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
+                #endregion
+                
                 #region AddEventTemplateAssociation
                 case PageAction.AddEventTemplateAssociation:
                     {
-                        actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        var eventTypeAssociations =
+                            (List<EventTemplateAssociation>)
+                                ActionParameters.GetJSONParsed("associations", typeof(List<EventTemplateAssociation>));
+                        var allstatus = true;
+
+                        foreach (var eAss in eventTypeAssociations)
+                        {
+                            if (!TemplateController.AddEventTemplateAssociation(eAss.IdEventType, eAss.IdEmailTemplate))
+                                allstatus = false;
+                        }
+                        result = allstatus;
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = result,
+                            Message = result ? "" : "Error adding event template association",
+                            Data = null
+                        };
+                        
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
@@ -102,16 +218,27 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                #region MoveEmailTemplateGroup
+
+                #region Case MoveEmailTemplateGroup
+
                 case PageAction.MoveEmailTemplateGroup:
-                            {
+                    {
+                        result = TemplateController.MoveEmailTemplateGroup(ActionParameters.GetString("IdEmailTemplates"),
+                            ActionParameters.GetInt("IdEmailTemplateGroup"));
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = result,
+                            Message =
+                                result ? "Success Moving Contact to Group" : "Error Moving Contact to Group"
+                        };
+                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
 
-                                actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
-                                returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
 
-                                break;
-                            }
                 #endregion
+               
                 #region GetAgentsAllFields
                 case PageAction.GetAgentsAllFields:
                     {

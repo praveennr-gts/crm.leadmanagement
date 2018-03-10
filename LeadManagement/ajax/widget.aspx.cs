@@ -10,7 +10,7 @@ namespace LeadManagement.ajax
         protected void Page_Load(object sender, EventArgs e)
         {
             String returnValue = "";
-            bool result = false;
+            bool status = false;
             ProcessActionResult actionResult;
             switch (Action)
             {
@@ -40,7 +40,14 @@ namespace LeadManagement.ajax
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters");
                         }
-                        actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        status = CustomWidgetController.UpdateCustomWidgetbyId(ActionParameters.GetInt("IdCustomWidget"), ActionParameters.GetString("WidgetConfiguration"));
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "" : "Success updating widget configuration",
+                            Data = null
+                        };
+                        
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }

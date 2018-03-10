@@ -11,6 +11,7 @@ namespace LeadManagement.Includes.ajax
         {
             var returnValue = "";
             ProcessActionResult actionResult;
+            bool status = false; 
             switch (Action)
             {
                 #region ViewAll
@@ -27,17 +28,67 @@ namespace LeadManagement.Includes.ajax
 
                 #endregion
 
+
+                case PageAction.UpdateListingDocument:
+                    {
+                        status = ListingDocumentController.UpdateListingDocument(
+                            ActionParameters.GetInt("IdDocument"),
+                            ActionParameters.GetString("IdDocumentTemplate"),
+                            ActionParameters.GetInt("IdDocumentType"),
+                            ActionParameters.GetString("DocumentName"),
+                            ActionParameters.GetString("DocumentContent"),
+                            ActionParameters.GetString("DocumentMetaData"));
+
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                status ? "Success updating listing document" : "Error updating listing document"
+                        };
+                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
                 #region Delete, Add, Update
 
                 case PageAction.AddListingDocument:
-                case PageAction.UpdateListingDocument:
-                case PageAction.DeleteListingDocument:
-                {
+                    {
+                        var idlistingdocument = ListingDocumentController.AddListingDocument(
+                            ActionParameters.GetString("IdListing"),
+                            ActionParameters.GetString("IdDocumentTemplate"),
+                            ActionParameters.GetInt("IdDocumentType"),
+                            ActionParameters.GetString("DocumentName"),
+                            ActionParameters.GetString("DocumentContent"),
+                            ActionParameters.GetString("DocumentMetaData"));
 
-                    actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
-                    returnValue = LeadManagementHelper.Serialize(actionResult);
-                    break;
-                }
+                        if (idlistingdocument > 0)
+                        {
+                            status = true;
+                        }
+
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "New listing document is added" : "Error adding new listing document",
+                            Data = new { IdDocument = idlistingdocument }
+                        };
+                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                case PageAction.DeleteListingDocument:
+                    {
+                        status = ListingDocumentController.DeleteListingDocument(ActionParameters.GetInt("IdDocument"));
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "Success deleting listing document" : "Error deleting listing document"
+                        };
+                       
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                
 
                 #endregion
 

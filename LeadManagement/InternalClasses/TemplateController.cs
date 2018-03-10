@@ -131,13 +131,20 @@ namespace Gabriels.CRM.LeadManagement
             return templateGroups;
 
         }
-        
+
         #endregion
 
         #region AddTemplate
-        public static int AddTemplate(int IdAccount, int IdAccountGroup, string IdAgent, string Name, int IdEmailTemplateGroup, string DefaultCC,
+        [RequiresAuthentication]
+        public static int AddTemplate(string Name, int IdEmailTemplateGroup, string DefaultCC,
             string DefaultBCC, string IsShared, string UseTemplateStudio, string Subject, string Body, int IdEmailTemplateType,  string IdListing = null)
         {
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccount", IdAccount),
@@ -236,10 +243,11 @@ namespace Gabriels.CRM.LeadManagement
             return null;
         }
         #endregion
-       
-        
+
+
         #region Update Template
-        public static bool UpdateTemplate(string AuthenticationToken,
+        [RequiresAuthentication]
+        public static bool UpdateTemplate(
                                             int ID, 
                                             string Name, 
                                             int? IdEmailTemplateGroup, 
@@ -250,6 +258,8 @@ namespace Gabriels.CRM.LeadManagement
                                             string Subject, 
                                             string Body)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@AuthenticationToken", AuthenticationToken),
@@ -334,10 +344,15 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #region EventTemplateAssociation
-        public static bool AddEventTemplateAssociation(int IdAccountGroup, int IdAccount, int IdEventType, int IdEmailTemplate)
+        [RequiresAuthentication]
+        public static bool AddEventTemplateAssociation(int IdEventType, int IdEmailTemplate)
         {
-            {
-                SqlParameter[] parameters = new SqlParameter[]
+
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+
+            SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAccount", IdAccount),
@@ -356,7 +371,6 @@ namespace Gabriels.CRM.LeadManagement
                 }
                 return false;
             }
-        }
         [RequiresAuthentication]
         public static List<EventTemplateAssociation> GetEventTemplateAssociations()
         {

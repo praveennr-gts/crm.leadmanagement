@@ -5,13 +5,15 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
     public static class ListingDocumentController
     {
         #region AddListingDocument
-        public static int AddListingDocument(string IdListing,int IdAppUser, 
+        [RequiresAuthentication]
+        public static int AddListingDocument(string IdListing,
                             string IdDocumentTemplate,
                             int? IdDocumentType,
                             string DocumentName,
@@ -20,9 +22,11 @@ namespace Gabriels.CRM.LeadManagement
                             )
         {
 
+            
             try
             {
-                
+                var currentUser = ApplicationUser.Current;
+                int IdAppUser = currentUser.IdAppUser;
                 SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdListing", IdListing),
@@ -54,8 +58,8 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region UpdateListingDocument
-
-        public static bool UpdateListingDocument(int IdDocument, string AuthenticationToken,
+        [RequiresAuthentication]
+        public static bool UpdateListingDocument(int IdDocument,
                             string IdDocumentTemplate,
                             int? IdDocumentType,
                             string DocumentName,
@@ -63,6 +67,8 @@ namespace Gabriels.CRM.LeadManagement
                             string DocumentMetaData
                             )
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
 
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -170,8 +176,12 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region DeleteListingDocument
-        public static bool DeleteListingDocument(int IdDocument, string AuthenticationToken)
+        [RequiresAuthentication]
+        public static bool DeleteListingDocument(int IdDocument)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdDocument", IdDocument),

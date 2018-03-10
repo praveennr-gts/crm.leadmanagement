@@ -55,23 +55,26 @@ namespace Gabriels.CRM.LeadManagement
             return false;
 
         }
-#endregion
+        #endregion
 
         #region Add Calendar Event
-        public static int AddEvent(int IdAppUser,
-                                    int IdAccountGroup, 
-                                    int IdAccount, 
-                                    string Title, 
+        [RequiresAuthentication]
+        public static int AddEvent( string Title, 
                                     string Description, 
                                     char IsPrivate,
                                     string StartDate,
                                     string EndDate, 
                                     char IsAllDay ,
                                     int IdEventType = 10,
-                                    int IdLead = 0, 
-                                    string IdAgent = null,
+                                    int IdLead = 0,                                    
                                     string IdListing = null)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null; 
+            int IdAppUser = currentUser.IdAppUser;
+
             string parametersValues = "";
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -214,11 +217,14 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region DeleteEvent, Mark as Completed
-        public static bool UpdateEventStatus(string AuthenticationToken, int IdCalendarEvent, EventStatus EventStatus)
+        [RequiresAuthentication]
+        public static bool UpdateEventStatus( int IdCalendarEvent, EventStatus EventStatus)
         {
             //return true;
             //TODO: the procedure
-           
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdCalendarEvent", IdCalendarEvent),
@@ -240,8 +246,8 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region CreateCalendarRecurringEvent
-        public static int CreateCalendarRecurringEvent(int IdAppUser, int IdAccountGroup,
-                                    int IdAccount,
+        [RequiresAuthentication]
+        public static int CreateCalendarRecurringEvent(
                                     string Title,
                                     string Description,
                                     char IsPrivate,
@@ -254,10 +260,15 @@ namespace Gabriels.CRM.LeadManagement
                                     string StartTime,
                                     string EndTime,
                                     int IdEventType = 10,
-                                    int IdLead = 0,
-                                    string IdAgent = null)
+                                    int IdLead = 0)
         {
-            
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            int IdAppUser = currentUser.IdAppUser;
+
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAppUser", IdAppUser),
@@ -298,7 +309,8 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Update RecurringEvent
-        public static bool UpdateRecurringEvent(string AuthenticationToken,
+        [RequiresAuthentication]
+        public static bool UpdateRecurringEvent(
                                         int IdRecurringEvent,
                                         string Title,
                                         string Description,
@@ -315,6 +327,8 @@ namespace Gabriels.CRM.LeadManagement
                                         int IdEventType = 10,
                                         string IdLead = null)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdRecurringEvent", IdRecurringEvent),
@@ -352,10 +366,12 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Delete RecurringEvent
-        public static bool DeleteRecurringEvent(string AuthenticationToken,
-                                        int IdRecurringEvent,
-                                        char ForceUpdate)
+        [RequiresAuthentication]
+        public static bool DeleteRecurringEvent(int IdRecurringEvent,char ForceUpdate)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdRecurringEvent", IdRecurringEvent),

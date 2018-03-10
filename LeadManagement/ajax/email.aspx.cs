@@ -17,7 +17,7 @@ namespace LeadManagement.Includes.ajax
         protected void Page_Load(object Sender, EventArgs E)
         {
             bool childContactsOnly = false;
-
+            bool status = false; 
             switch (Action)
             {
                 #region XcelerateConnectSendLink
@@ -232,7 +232,24 @@ namespace LeadManagement.Includes.ajax
                                                 "",
                                                 0,
                                                 true);
-                        ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        status = LeadController.SaveCustomerAccountHealthSurvey(ActionParameters.GetInt("IdLead"),							
+							ActionParameters.GetInt("RatingOverall"),
+							ActionParameters.GetString("CommentsOverall"),
+							ActionParameters.GetInt("RatingAffinity"),
+							ActionParameters.GetString("CommentsAffinity"),
+							ActionParameters.GetInt("RatingXcelerate"),
+							ActionParameters.GetString("CommentsXcelerate"),
+							ActionParameters.GetInt("RatingCustomerService"),
+							ActionParameters.GetString("CommentsCustomerService")
+							);
+
+                        ProcessActionResult actionResult   = new ProcessActionResult
+						{
+							Status = status,
+							Message = status ? "" : "Error Saving Customer Account Health Survey",
+							Data = null
+						};
+                        
                         Response.Write(LeadManagementHelper.Serialize(actionResult));
                         break;
                     }
@@ -291,7 +308,16 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.UpdateQueueDripEmail:
                     {
-                        ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        status = CampaignController.UpdateQueueDripEmail(ActionParameters.GetInt("IdDripEmail"),
+                            ActionParameters.GetString("Subject"), ActionParameters.GetString("Body"));
+
+                        ProcessActionResult actionResult  = new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "" : "Error updating pending drip email",
+                            Data = null
+                        };
+                        
                         String returnValue = LeadManagementHelper.Serialize(actionResult);
                         returnValue = returnValue.Trim();
                         Response.Write(returnValue);

@@ -1786,8 +1786,11 @@ namespace Gabriels.CRM.LeadManagement
             }
             return null;
         }
-        public static bool CreateListingMarketingRequest(string IdListing, string MarketingRequestData, int CreatedBy, int PreferredDesigner, string Comments)
+        [RequiresAuthentication]
+        public static bool CreateListingMarketingRequest(string IdListing, string MarketingRequestData, int PreferredDesigner, string Comments)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             string parametersValues = "";
             try
             {
@@ -1795,7 +1798,7 @@ namespace Gabriels.CRM.LeadManagement
                                             {
                                                 new SqlParameter("@IdListing", IdListing ),
                                                 new SqlParameter("@MarketingRequestData", MarketingRequestData),
-                                                new SqlParameter("@CreatedBy", CreatedBy ),
+                                                new SqlParameter("@CreatedBy", IdAppUser ),
                                                 new SqlParameter("@PreferredDesigner", PreferredDesigner ),
                                                 new SqlParameter("@Comments", Comments  )
                                             };

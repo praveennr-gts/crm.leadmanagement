@@ -25,16 +25,29 @@ namespace LeadManagement.Includes.ajax{
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult{Status=notification.Status, Message="", Data=new{notification=notification}});
                         break;
                     }
-               case PageAction.AcknowledgeLeadRouting:
+          
+               #region Case AcknowledgeLeadRouting
+
+                case PageAction.AcknowledgeLeadRouting:
                     {
                         if (curLoginUser.RecordType != RecordType.Agent)
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Not supported");
-                        }
-                        returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(PageAction.AcknowledgeLeadRouting, ActionParameters));
+                        }                       
+                        var idlead = NotificationController.AcknowledgeLeadRouting(ActionParameters.GetString("verificationcode"));
+
+                        result = idlead > -1;
+                        ProcessActionResult actionResult  = new ProcessActionResult
+                            {
+                                Status = result,
+                                Message = result ? "" : "Error Acknowledging LeadRouting",
+                                Data = new { IdLead = idlead }
+                            };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
-               
+                    #endregion
+
             }
 
             if (!Response.IsClientConnected) return;

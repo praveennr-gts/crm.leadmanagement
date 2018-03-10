@@ -15,7 +15,7 @@ namespace LeadManagement.ajax
         protected void Page_Load(object sender, EventArgs e)
         {
             String returnValue = "";
-            bool result = false;
+            bool status = false;
             ProcessActionResult actionResult;
             switch (Action)
             {
@@ -30,7 +30,7 @@ namespace LeadManagement.ajax
                     {
                         int iddeal = ActionParameters.GetInt("IdDeal");
                         int idTestimonial = ActionParameters.GetInt("IdTestimonial");
-                        bool status = TestimonialController.ResendTestimonial(idTestimonial);
+                        status = TestimonialController.ResendTestimonial(idTestimonial);
                         Testimonial t = new Testimonial();
                         if (status)
                         {
@@ -156,11 +156,67 @@ namespace LeadManagement.ajax
                         break;
                     }
                 
+                
+                #region AddDeal
+
                 case PageAction.AddDeal:
+                    {
+                        status = DealController.AddDeal(
+                            ActionParameters.GetInt("IdLead"),
+                            ActionParameters.GetString("IdListing"),
+                            ActionParameters.GetIntOrNull("IdDealStatus"),
+                            ActionParameters.GetString("DisplayAddress"),
+                            ActionParameters.GetDouble("ListingPrice"),
+                            ActionParameters.GetString("MLSID"),
+                            ActionParameters.GetDouble("ContractPrice"),
+                            ActionParameters.GetString("ClosingDate"),
+                            ActionParameters.GetInt("IdDealSide"),
+                            ActionParameters.GetInt("IdAgentBuy"),
+                            ActionParameters.GetString("IdAgentList"),
+                            ActionParameters.GetIntOrNull("IdDealType")
+                        );
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "Deal has been created" : "Error creating deal"
+                        };
+                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
+                #endregion
                 case PageAction.UpdateDeal:
+                    {
+                        status = DealController.UpdateDeal(ActionParameters.GetInt("IdDeal"),
+                            ActionParameters.GetIntOrNull("IdLead"),
+                            ActionParameters.GetIntOrNull("IdDealStatus"),
+                            ActionParameters.GetDoubleOrNull("ListingPrice"),
+                            ActionParameters.GetDoubleOrNull("ContractPrice"),
+                            ActionParameters.GetString("ClosingDate"),
+                            ActionParameters.GetString("DealSide"),
+                            ActionParameters.GetString("IdAgentBuy"),
+                            ActionParameters.GetString("IdAgentList"),
+                            ActionParameters.GetDoubleOrNull("CommissionBuy"),
+                            ActionParameters.GetDoubleOrNull("CommissionList"),
+                            ActionParameters.GetIntOrNull("IdDealType"),
+                            ActionParameters.GetString("PaidDate")
+                        );
+
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "Deal has been updated" : "Error updating deal"
+                        };
+                       
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
                 case PageAction.DeleteDeal:
                     {
-                        actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        status = DealController.DeleteDeal(ActionParameters.GetInt("IdDeal"));
+                        actionResult= new ProcessActionResult { Status = status, Message = status ? "" : "Error deleting deal", Data = null };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }

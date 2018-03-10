@@ -455,15 +455,21 @@ namespace LeadManagement.InternalClasses
 			return result;
 		}
 
-		#endregion
+        #endregion
 
 
-		#region AddContactGroup
-
-		public static int AddContactGroup(int IdAccount, int IdAccountGroup, string Name, string Description, string IsShared,
-			string IdAgent = null)
+        #region AddContactGroup
+        [RequiresAuthentication]
+        public static int AddContactGroup(string Name, string Description, string IsShared)
 		{
-			IDataParameter[] parameters =
+
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            //agent are not allowed to add the group = the check is on ajax page, prob. added later...
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
+            IDataParameter[] parameters =
 			{
 				new SqlParameter("@IdAgent", IdAgent),
 				new SqlParameter("@IdAccount", IdAccount),
@@ -487,16 +493,34 @@ namespace LeadManagement.InternalClasses
 			return -1;
 		}
 
-		#endregion
+        #endregion
 
-		#region AddContact
-
-		public static KeyValuePair<int, string> AddContact(int IdContactGroup, int IdAccount, int IdAccountGroup, string Name, string Email,
-			string Phone, string ExtraInfo, string Tag = null, int IdParentContact = 0, string IdAgent = null, int? LeadType = null,
-			int? LeadStatus = null, string LeadFlag = null, bool AutoConvertToLead = false, string ContactFlag = null)
+        #region AddContact
+        [RequiresAuthentication]
+        public static KeyValuePair<int, string> AddContact(int IdContactGroup, 
+            string Name, 
+            string Email,
+			string Phone, 
+            string ExtraInfo, 
+            string Tag = null, 
+            int IdParentContact = 0, 
+            string IdAgentPassed = null, 
+            int? LeadType = null,
+			int? LeadStatus = null, 
+            string LeadFlag = null, 
+            bool AutoConvertToLead = false, 
+            string ContactFlag = null,
+            bool isShowingContact = false)
 		{
+            var currentUser = ApplicationUser.Current;
 
-			IDataParameter[] parameters =
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : IdAgentPassed;
+            LeadFlag = currentUser.RecordType == RecordType.Agent ? null : LeadFlag;
+            if (isShowingContact) IdAgent = null;
+
+            IDataParameter[] parameters =
 			{
 				new SqlParameter("@IdContactGroup", IdContactGroup),
 				new SqlParameter("@IdAgent", IdAgent),
@@ -531,13 +555,17 @@ namespace LeadManagement.InternalClasses
 			return new KeyValuePair<int, string>(-1, "Add Contact failed. Please retry.");
 		}
 
-		#endregion
+        #endregion
 
-		#region AddShowingAgent
-
-		public static int AddShowingAgent(int IdAccount, int IdAccountGroup, string Name, string Email, string Phone, string ExtraInfo)
+        #region AddShowingAgent
+        [RequiresAuthentication]
+        public static int AddShowingAgent(string Name, string Email, string Phone, string ExtraInfo)
 		{
-			IDataParameter[] parameters =
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            IDataParameter[] parameters =
 			{
 				new SqlParameter("@IdAccount", IdAccount),
 				new SqlParameter("@IdAccountGroup", IdAccountGroup),
@@ -561,15 +589,27 @@ namespace LeadManagement.InternalClasses
 			return -1;
 		}
 
-		#endregion
+        #endregion
 
 
-		#region UpdateContact
-
-		public static bool UpdateContact(string AuthenticationToken, int IdContact, int IdContactGroup, string Name, string Email, string Phone,
-			string ExtraInfo, string IdAgent, int? IdEmailPreference = null, string Tag = null, string Active = null, string ContactFlag = null)
+        #region UpdateContact
+        [RequiresAuthentication]
+        public static bool UpdateContact(int IdContact, 
+            int IdContactGroup, 
+            string Name, 
+            string Email, 
+            string Phone,
+			string ExtraInfo, 
+            string IdAgent, 
+            int? IdEmailPreference = null, 
+            string Tag = null, 
+            string Active = null, 
+            string ContactFlag = null)
 		{
-			if (!string.IsNullOrEmpty(Tag))
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
+            if (!string.IsNullOrEmpty(Tag))
 			{
 				var tags = Tag.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(T => T.Trim()).ToArray();
 				Tag = string.Join(",", tags);
@@ -659,13 +699,19 @@ namespace LeadManagement.InternalClasses
 			return false;
 		}
 
-		#endregion
+        #endregion
 
-		#region DeleteContactGroup
-
-		public static bool DeleteContactGroup(int IdContactGroup, int IdAccount, int IdAccountGroup, string IdAgent)
+        #region DeleteContactGroup
+        [RequiresAuthentication]
+        public static bool DeleteContactGroup(int IdContactGroup)
 		{
-			IDataParameter[] parameters =
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
+            IDataParameter[] parameters =
 			{
 				new SqlParameter("@IdContactGroup", IdContactGroup),
 				new SqlParameter("@IdAccount", IdAccount),
@@ -688,14 +734,17 @@ namespace LeadManagement.InternalClasses
 			return false;
 		}
 
-		#endregion
+        #endregion
 
 
-		#region ConvertToLead
-
-		public static KeyValuePair<int, string> ConvertContactToLead(string AuthenticationToken, int IdContact)
+        #region ConvertToLead
+        [RequiresAuthentication]
+        public static KeyValuePair<int, string> ConvertContactToLead( int IdContact)
 		{
-			IDataParameter[] parameters =
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
+            IDataParameter[] parameters =
 			{
 				new SqlParameter("@AuthenticationToken", AuthenticationToken),
 				new SqlParameter("@IdContact", IdContact)

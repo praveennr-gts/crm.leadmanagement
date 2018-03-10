@@ -48,6 +48,114 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         [RequiresAuthentication]
+        public static AppUserInfo UpdateAppUser(int IdAppUserPassed, int? IdPermissionGroup, bool Active, string Password, bool SendNotification)
+        {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser; //used to log
+
+            var password = Password == null ?
+                        null :
+                        Password.Trim();
+            var hashedPwd = password == null ?
+                    null :
+                    AuthenticationManager.GenerateMD5Hash(password);
+
+
+            IDataParameter[] parameters =                {
+                            new SqlParameter("@IdAppUser", IdAppUserPassed),
+                            new SqlParameter("@Password", hashedPwd),
+                            new SqlParameter("@IdPermissionGroup", IdPermissionGroup),
+                            new SqlParameter("@Active", Active ? "Y" : "N")
+                        };
+
+
+            try
+            {
+                var aUser = DbHelperSQL.RunProcedure("usp_Admin_UpdateUser", parameters, "AppUser");
+                if (aUser.Tables.Count > 0)
+                {
+                    var rows = aUser.Tables[0].Rows;
+                    // the id is unique identifier we should have one contact
+                    if (rows.Count > 0)
+                    {
+                        var record = rows[0];
+                        if (SendNotification)
+                        {
+                            var nameparts = new List<string> { record["FirstName"].ToString(), record["LastName"].ToString() };
+                            nameparts.RemoveAll(string.IsNullOrEmpty);
+
+                            var agentName = string.Join(" ", nameparts.ToArray());
+                            AuthenticationManager.SendUserConfirmationEmail(Convert.ToInt32(record["IdAppUser"]), agentName,
+                                record["Email"].ToString(), password, false, record["TemplateHeaderLogo"].ToString());
+                        }
+
+                        // this will reset the agents and broker agents and update the permissions as well as active /inactive properties
+
+                        //AGENTS AND BROKER AGENTS ARE NO LONGER CACHED
+                        //_agents = null;
+                        //_brokerAgents = null;
+                        return new AppUserInfo(record);
+
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(string.Format("usp_Admin_UpdateUser {0}", IdAppUser.ToString()), ex));
+            }
+
+            return null;
+        }
+            
+
+        [RequiresAuthentication]
+        public static DataRow UpdateUserProfile(string Password, 
+            string FacebookUrl, 
+            string TwitterUrl, 
+            string IdNotificationPreference,
+            string LinkedinUrl,
+            string RealtorProfileUrl,
+            string LeadRoutingEnabled, 
+            string ContactEmail, 
+            string ContactMobile, 
+            string ContactWebsite, 
+            string InstagramUrl, 
+            string ProfileImageUrl) {
+
+            var currentUser = ApplicationUser.Current;
+            string Email = currentUser.Email;
+            var appUser = AuthenticationManager.UpdateAppUser(Email,
+                            Password,
+                            FacebookUrl,
+                            TwitterUrl,
+                            IdNotificationPreference,
+                            LinkedinUrl,
+                            RealtorProfileUrl,
+                            leadRoutingEnabled: LeadRoutingEnabled,
+                            contactEmail: ContactEmail,
+                            contactMobile: ContactMobile,
+                            contactWebsite: ContactWebsite,
+                            instagramUrl: InstagramUrl,
+                            profileImageUrl: ProfileImageUrl);
+            //say if user is not null and updated
+            //how do we update all properties
+            /*
+              FacebookUrl 
+              TwitterUrl
+              LinkedInUrl 
+              RealtorProfileUrl
+              IdNotificationPreference
+              ContactEmail
+              ContactMobile
+              ContactWebsite
+              InstagramUrl
+              LeadRoutingEnabled
+              ProfileImageUrl
+             */
+            return appUser;
+
+        }
+        [RequiresAuthentication]
         public static List<KeyValuePair<int, string>> GetPropertyWebsiteThemes()
         {
             var currentUser = ApplicationUser.Current;

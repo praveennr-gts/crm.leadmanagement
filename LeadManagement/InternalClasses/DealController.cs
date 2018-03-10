@@ -14,9 +14,8 @@ namespace Gabriels.CRM.LeadManagement
     public static class DealController
     {
         #region AddDeal
-        public static bool AddDeal(int IdAccount, 
-                            int IdAccountGroup, 
-                            int IdLead, 
+        [RequiresAuthentication]
+        public static bool AddDeal(int IdLead, 
                             string IdListing,
                             int? IdDealStatus,
                             string DisplayAddress,
@@ -27,11 +26,15 @@ namespace Gabriels.CRM.LeadManagement
                             int IdDealSide,
                             int IdAgentBuy,
                             string IdAgentList,
-                            string IdUser,
+                            
                             int? IdDealType
                             )
         {
-            
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdUser = currentUser.IdUser;
             List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
             try
             {

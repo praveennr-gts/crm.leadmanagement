@@ -844,13 +844,16 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
 
-       
+
 
         #region ImportToListingDocumentsPM
-        public static int ImportToListingDocumentsPM(int IdTask, int IdTransition, int IdAppUser)
+        [RequiresAuthentication]
+        public static int ImportToListingDocumentsPM(int IdTask, int IdTransition)
         {
             //we will get final submission
             //and then call createlisting document
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
 
             string strSqlProcedureLog = "";
             try

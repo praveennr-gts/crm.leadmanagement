@@ -12,6 +12,7 @@ namespace LeadManagement.Includes.ajax
 		{
 			base.OnLoad(e);
 			var returnValue = "";
+            bool status = false; 
 			ProcessActionResult actionResult;
 
 			switch (Action)
@@ -131,37 +132,146 @@ namespace LeadManagement.Includes.ajax
                     }
 
                 #endregion
-                    
 
-                #region AddProjectTask,AddProjectSubmission,UpdateProjectTask,UpdateProjectSubmission,AddAssistantAvailability,AddAODProjectTask
+                case PageAction.UpdateProjectTask:
+                    {
+                        status = ProjectTaskController.UpdateProjectTask(ActionParameters.GetInt("IdTask"),
+                            ActionParameters.GetString("IdAgent"),
+                            ActionParameters.GetString("IdListing"),
+                            ActionParameters.GetString("Title"),
+                            ActionParameters.GetString("Description"),
+                            ActionParameters.GetInt("Status"),
+                            ActionParameters.GetString("DueDate"),
+                            ActionParameters.GetString("Watchers"),
+                            ActionParameters.GetIntOrNull("Assignee") > 0 ? ActionParameters.GetIntOrNull("Assignee") : null
+                            );
+                        actionResult = new ProcessActionResult() { Status = status, Message = !status ? "Error Updating Project Task" : "", Data = null };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                
+
+                #region AddAEProjectTask 
 
                 case PageAction.AddAEProjectTask:
-				case PageAction.AddProjectSubmission:
-                case PageAction.AddProjectSubmissionPM:
-                case PageAction.UpdateProjectTask:
+                    {
+                        var idTask = ProjectTaskController.AddAEProjectTask(ActionParameters.GetString("IdAgent"),
+                            ActionParameters.GetString("IdListing"),
+                            ActionParameters.GetString("Address"),
+                            ActionParameters.GetString("Title"),
+                            ActionParameters.GetString("Description"),
+                            ActionParameters.GetString("Notes"),
+                            ActionParameters.GetString("DueDate"),
+                            ActionParameters.GetString("StartDate"),
+                            ActionParameters.GetInt("IdType"),
+                            ActionParameters.GetIntOrNull("IdTaskType"),
+                            ActionParameters.Exists("Reporter") && ActionParameters.GetIntOrNull("Reporter") > 0
+                                ? ActionParameters.GetIntOrNull("Reporter")
+                                : null,
+                            ActionParameters.Exists("Assignee") && ActionParameters.GetIntOrNull("Assignee") > 0
+                                ? ActionParameters.GetIntOrNull("Assignee")
+                                : null,
+                            ActionParameters.Exists("IdParentTask") && ActionParameters.GetIntOrNull("IdParentTask") > 0
+                                ? ActionParameters.GetIntOrNull("IdParentTask")
+                                : null
+                            );
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = idTask > 0,
+                            Message = idTask < 0 ? "Error Adding AE Project Task" : "",
+                            Data = new { IdTask = idTask }
+                        };
+
+                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
+                #endregion
+
+                #region AddProjectTask 
+
+                case PageAction.AddProjectTask:
+                    {
+                        var idTask = ProjectTaskController.AddProjectTask(ActionParameters.GetString("IdListing"),
+                            ActionParameters.GetString("Address"),                            
+                            ActionParameters.GetString("Title"),
+                            ActionParameters.GetString("Description"),
+                            ActionParameters.GetString("Notes"),
+                            ActionParameters.GetString("DueDate"),
+                            ActionParameters.GetString("StartDate"),                          
+                            ActionParameters.GetInt("IdType"),
+                            ActionParameters.GetInt("IdTaskType"),
+                            ActionParameters.Exists("Reporter") && ActionParameters.GetIntOrNull("Reporter") > 0
+                                ? ActionParameters.GetIntOrNull("Reporter")
+                                : null,
+                            ActionParameters.Exists("Assignee") && ActionParameters.GetIntOrNull("Assignee") > 0
+                                ? ActionParameters.GetIntOrNull("Assignee")
+                                : null,
+                            ActionParameters.Exists("IdParentTask") && ActionParameters.GetIntOrNull("IdParentTask") > 0
+                                ? ActionParameters.GetIntOrNull("IdParentTask")
+                                : null
+                            );
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = idTask > 0,
+                            Message = idTask < 0 ? "Error Adding Project Task" : "",
+                            Data = new { IdTask = idTask }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
+                #endregion
+
+                #region AddProjectTask,AddProjectSubmission,UpdateProjectTask,UpdateProjectSubmission,AddAssistantAvailability,AddAODProjectTask
+                case PageAction.AddProjectSubmission:
+                case PageAction.AddProjectSubmissionPM:                
 				case PageAction.UpdateProjectSubmission:
 				case PageAction.CompleteAEProject:
 				case PageAction.CompleteAODTask:
 				case PageAction.AddAssistantAvailability:
-				case PageAction.AddProjectTask:
+				
 				case PageAction.RejectAODTask:
                 case PageAction.AcceptRequestPM:
 				case PageAction.RejectRequestPM:
                 case PageAction.ClosePM:
                 case PageAction.CancelPM:
                 case PageAction.CompleteWithTimePM:
-                case PageAction.ImportToListingDocumentsPM:
+               
                 {
 					actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
 					returnValue = LeadManagementHelper.Serialize(actionResult);
 					break;
 				}
 
-				#endregion
 
-				#region Reassign
+                #endregion
 
-				case PageAction.Reassign:
+
+                #region ImportToListingDocumentsPM
+
+                case PageAction.ImportToListingDocumentsPM:
+                    {
+                        status = ProjectTaskController.ImportToListingDocumentsPM(ActionParameters.GetInt("IdTask"),
+                            ActionParameters.GetInt("IdTransition")) > 0;
+
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = !status ? "Error Importing to Listing Documents" : "",
+                            Data = null
+                        };
+                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
+                #endregion
+                #region Reassign
+
+                case PageAction.Reassign:
                 case PageAction.ReassignPM:
 				{
 					// validate assignee
