@@ -109,8 +109,12 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region PushCustomFormSubmission
-        public static bool PushCustomFormSubmission(int IdCustomForm, string SubmissionData, string AuthenticationToken) {
-           
+        [RequiresAuthentication]
+        public static bool PushCustomFormSubmission(int IdCustomForm, string SubmissionData) {
+
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
             try
             {
                 int rowsAffected = 0;

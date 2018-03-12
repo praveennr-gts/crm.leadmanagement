@@ -29,15 +29,28 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-               
+
                 #region PushCustomFormSubmission
+
                 case PageAction.PushCustomFormSubmission:
-                    actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
-                    returnValue = LeadManagementHelper.Serialize(actionResult);
-                    break;
-                    
+                    {
+                        bool status = FormController.PushCustomFormSubmission(ActionParameters.GetInt("IdCustomForm"),
+                            ActionParameters.GetString("SubmissionData"));
+                       
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = !status?"Error Processing Custom Form " : "",
+                            Data = null
+                        };
+                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
                 #endregion
 
+               
             }
 
             if (!Response.IsClientConnected) return;

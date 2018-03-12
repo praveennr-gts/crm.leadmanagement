@@ -199,6 +199,7 @@ namespace Gabriels.CRM.LeadManagement
             return pm_services;
         }
         #endregion
+
         #region GetTaskPropertyWebsiteDomain 
         [RequiresAuthentication]
         public static string GetTaskPropertyWebsiteDomain(int IdTask)
@@ -228,6 +229,7 @@ namespace Gabriels.CRM.LeadManagement
             return null;
         }
         #endregion
+
         #region PMP_GetDesigners
         [RequiresAuthentication]
         public static List<PMPDesigner> PMPGetDesigners()
@@ -536,8 +538,12 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region AcceptRequestPM
-        public static bool AcceptRequestPM(int IdTask, int IdAppUser, int IdTransition)
+        [RequiresAuthentication]
+        public static bool AcceptRequestPM(int IdTask,  int IdTransition)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
             string strSqlProcedureLog = "";
             try
             {
@@ -570,13 +576,16 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-		#endregion
+        #endregion
 
-		#region RejectRequestPM
-
-		public static bool RejectRequestPM(int IdTask, int IdAppUser)
+        #region RejectRequestPM
+        [RequiresAuthentication]
+        public static bool RejectRequestPM(int IdTask)
 		{
-			string strSqlProcedureLog = "";
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
+            string strSqlProcedureLog = "";
 			try
 			{
 
@@ -604,8 +613,13 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region CloseRequestPM
-        public static bool CloseRequestPM(int IdTask, int IdAppUser, int IdTransition)
+
+        [RequiresAuthentication]
+        public static bool CloseRequestPM(int IdTask, int IdTransition)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
             string strSqlProcedureLog = "";
             try
             {
@@ -633,9 +647,14 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
+
         #region CancelRequestPM
-        public static bool CancelRequestPM(int IdTask, int IdAppUser, int IdTransition)
+        [RequiresAuthentication]
+        public static bool CancelRequestPM(int IdTask,int IdTransition)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
             string strSqlProcedureLog = "";
             try
             {
@@ -675,9 +694,14 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
+
         #region ReAssignTaskPM 
-        public static bool ReAssignTaskPM(int IdTask, int IdAppUser, int NewAssigneeId)
+        [RequiresAuthentication]
+        public static bool ReAssignTaskPM(int IdTask,  int NewAssigneeId)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
             string strSqlProcedureLog = "";
             try
             {
@@ -689,8 +713,8 @@ namespace Gabriels.CRM.LeadManagement
                                                    new SqlParameter("@IdAppUser", IdAppUser)
 
                                                };
-                strSqlProcedureLog = "usp_PMP_ReassignParentTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                //strSqlProcedureLog = "usp_PMP_ReassignParentTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                //ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
 
                 DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_ReassignParentTask", parameters.ToArray(), "ds");
                 return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
@@ -704,13 +728,17 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
+
         #region CompleteWithTimePM
+
+        [RequiresAuthentication]
         public static bool CompleteWithTimePM(int IdTask,
             int IdTransition,
             string Comments,
-            int TimeSpent,            
-            int IdAppUser)
+            int TimeSpent)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             try
             {
                 using (TransactionScope tran = new TransactionScope())
@@ -755,17 +783,20 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #endregion
-        #region AddProjectSubmissionPM
 
-        public static int AddProjectSubmissionPM(int IdTask, int IdAppUser, int IdTransition, string Comments, string AttachmentUrl, string AttachmentName, int TimeSpent, int? IsFinal)
+        #region AddProjectSubmissionPM
+        [RequiresAuthentication]
+        public static int AddProjectSubmissionPM(int IdTask,  int IdTransition, string Comments, string AttachmentUrl, string AttachmentName, int TimeSpent, int? IsFinal)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
 
             string strSqlProcedureLog = "";
             try
             {
                 using (TransactionScope tran = new TransactionScope())
                 {
-                    int IdSubmission = AddProjectSubmission(IdTask, Comments, AttachmentUrl, AttachmentName, IdAppUser, IsFinal);
+                    int IdSubmission = AddProjectSubmission(IdTask, Comments, AttachmentUrl, AttachmentName,  IsFinal);
                     bool doContinue = IdSubmission > 1;
                     if(TimeSpent>0)
                         doContinue = doContinue && LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments);
@@ -786,6 +817,7 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
+
         #region CheckAndUpdateParentTaskStatus 
         public static int CheckAndUpdateParentTaskStatus(int IdTask, int IdAppUser)
         {
@@ -842,9 +874,6 @@ namespace Gabriels.CRM.LeadManagement
             return attachments;
         }
         #endregion
-
-
-
 
         #region ImportToListingDocumentsPM
         [RequiresAuthentication]

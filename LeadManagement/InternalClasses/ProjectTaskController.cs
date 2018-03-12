@@ -386,14 +386,15 @@ namespace Gabriels.CRM.LeadManagement
 
         #region AddProjectSubmission
         [RequiresAuthentication]
-        public static int  AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl, string AttachmentName, int IdAppUser, int? IsFinal = null)
+        public static int  AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl, string AttachmentName,  int? IsFinal = null)
         {
-                      
+
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             string strSqlProcedureLog = "";
             try
             {
                
-
                 List<SqlParameter> parameters = new List<SqlParameter>()
                                         {
                                             new SqlParameter("@IdTask", IdTask),
@@ -430,8 +431,11 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region UpdateProjectSubmission
-        public static bool UpdateProjectSubmission(int IdSubmission, string Comments, int IdAppUser)
+        [RequiresAuthentication]
+        public static bool UpdateProjectSubmission(int IdSubmission, string Comments)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
 
             SqlParameter[] parameters = new SqlParameter[]
                                        {
@@ -623,6 +627,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region CompleteAEProject
+        [RequiresAuthentication]
         public static bool CompleteAEProject(int IdTask,
             int IdTransition,
             string Comments,
@@ -633,12 +638,11 @@ namespace Gabriels.CRM.LeadManagement
             int showOnListingReport,
             int Rating,
             string AttachmentUrl,
-            string AttachmentName,
-            int IdAppUser)
+            string AttachmentName)
         {
-
-
-
+            
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
 
             try
             {
@@ -719,8 +723,11 @@ namespace Gabriels.CRM.LeadManagement
         public static bool CompleteAODTask(int IdTask,
             int IdTransition,
             string Comments,
-            int TimeSpent,
-            int IdAppUser) {
+            int TimeSpent
+            ) {
+
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
 
             try
             {
@@ -1046,6 +1053,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             var currentUser = ApplicationUser.Current;
             int IdAppUser = currentUser.IdAppUser;
+
             List<AODAssistantAvailability> events = new List<AODAssistantAvailability>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -1071,12 +1079,15 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
 
-       
+
 
         #region AddAvailability
-
-        public static bool AddAssistantAvailability(string AuthenticationToken, int IsRepeat, int RepeatType, string StartDateTime, string EndDateTime, int AvailabilityType)
+        [RequiresAuthentication]
+        public static bool AddAssistantAvailability(int IsRepeat, int RepeatType, string StartDateTime, string EndDateTime, int AvailabilityType)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
             string strSqlProcedureLog = "";
             try
             {
@@ -1187,7 +1198,11 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region ReAssignTask 
-        public static bool ReAssignTask(int IdTask, int NewAssigneeId, int IdAppUser) {
+        [RequiresAuthentication]
+        public static bool ReAssignTask(int IdTask, int NewAssigneeId) {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
             string strSqlProcedureLog = "";
             try
             {
@@ -1199,8 +1214,8 @@ namespace Gabriels.CRM.LeadManagement
                                                    new SqlParameter("@NewAssigneeId", NewAssigneeId)
 
                                                };
-                strSqlProcedureLog = "usp_Project_ReAssignTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                //strSqlProcedureLog = "usp_Project_ReAssignTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                //ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
 
                 DataSet ds = DbHelperSQL.RunProcedure("usp_Project_ReAssignTask", parameters.ToArray(), "ds");
                 return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
@@ -1243,11 +1258,15 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-		#endregion
+        #endregion
 
-		#region RejectAODTask  
-		public static bool RejectAODTask(int IdTask, int IdAppUser)
+        #region RejectAODTask  
+        [RequiresAuthentication]
+        public static bool RejectAODTask(int IdTask)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
             string strSqlProcedureLog = "";
             try
             {
