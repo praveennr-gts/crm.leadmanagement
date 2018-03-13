@@ -95,16 +95,16 @@ namespace Gabriels.CRM.LeadManagement
 			// if account and account group are specified
             if (idAccount > -1 && idAccountGroup > -1)
             {
-				configurationJson.Add("leadType", JObject.FromObject(LeadController.GetLeadType(idAccountGroup, idAccount, websiteName)));
-				configurationJson.Add("leadFlag", JObject.FromObject(LeadController.GetLeadFlag(idAccountGroup, idAccount)));
-				configurationJson.Add("leadStatus", JObject.FromObject(LeadController.GetLeadStatus(idAccountGroup, idAccount)));
+				configurationJson.Add("leadType", JToken.FromObject(LeadController.GetLeadType(idAccountGroup, idAccount, websiteName)));
+				configurationJson.Add("leadFlag", JToken.FromObject(LeadController.GetLeadFlag(idAccountGroup, idAccount)));
+				configurationJson.Add("leadStatus", JToken.FromObject(LeadController.GetLeadStatus(idAccountGroup, idAccount)));
             }
 
 			// add website custom templates if they exist
             if (LeadManagementHelper.CustomTemplateCollection.ContainsKey(idWebsite))
             {
                 var templates = LeadManagementHelper.CustomTemplateCollection[idWebsite];
-				configurationJson.Add("templates", JObject.FromObject(templates));
+				configurationJson.Add("templates", JToken.FromObject(templates));
             }
 
 			// add site settings configuration
