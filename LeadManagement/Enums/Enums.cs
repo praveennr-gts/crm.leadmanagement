@@ -390,8 +390,17 @@
         AddLeadReferralInfo,
         GetLeadReferral_Sources_Agents_Statuses_Categories,
         AddLeadReferralSources,
+        AddApprovalTaskEmail,
+        AddApprovalTaskPrint,
+        AssignAQTaskForReview,
+        CancelAQTask,
+        ApproveAQTask,
+        GetListingDocumentTypes,
+        GetAQTaskDocument,
+        UpdateApprovalTaskEmail,
+        UpdateApprovalTaskPrint,
         UpdateListingSearchCampaign,
-        DeleteListingSearchCampaign
+        DeleteListingSearchCampaign		
     }
 
     public enum ListingFilterType

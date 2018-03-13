@@ -236,7 +236,8 @@ namespace LeadManagement.Includes.ajax
 			        try
 			        {
 				        // get contact tags
-				        var contactTags = ContactController.GetContactTags().Select(ContactTag => new { IdTag = ContactTag.Key, Name = ContactTag.Key });
+ 						string IdAgent = ActionParameters.GetString("IdAgent"); 
+				        var contactTags = ContactController.GetContactTags(IdAgent).Select(ContactTag => new { IdTag = ContactTag.Key, Name = ContactTag.Key });
 
 				        // get predefined tags
 				        var predefinedTags = ContactController.GetPredefinedTagValues().Select(PredefinedTag => new { IdTag = PredefinedTag, Name = PredefinedTag } ).ToList();
@@ -252,7 +253,7 @@ namespace LeadManagement.Includes.ajax
 
 
 				        // get contact groups
-				        var contactGroups = ContactController.GetContactGroups().Select(ContactGroup => new
+				        var contactGroups = ContactController.GetContactGroups(IdAgent).Select(ContactGroup => new
 				        {
 					        IdGroup = ContactGroup.IdContactGroup,
 					        ContactGroup.Name,
@@ -1007,7 +1008,7 @@ namespace LeadManagement.Includes.ajax
 
                 #region GetLeadStatusTypeAndFlag
                 case PageAction.GetLeadStatusTypeAndFlag:
-                    returnValue = string.Format("{{ \"Status\" : \"{0}\", \"leadConfig\" : {1} }}", (!String.IsNullOrEmpty(curLoginUser.Configuration.JSONConfiguration)) ? "true" : "false", curLoginUser.Configuration.JSONConfiguration);
+                    returnValue = string.Format("{{ \"Status\" : \"{0}\", \"leadConfig\" : {1} }}", (!String.IsNullOrEmpty(curLoginUser.Configuration.JsonConfiguration)) ? "true" : "false", curLoginUser.Configuration.JsonConfiguration);
                     break;
                 #endregion
 

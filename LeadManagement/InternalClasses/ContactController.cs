@@ -326,7 +326,7 @@ namespace LeadManagement.InternalClasses
 
         #region GetContactGroups
         [RequiresAuthentication]
-        public static List<ContactGroup> GetContactGroups()
+        public static List<ContactGroup> GetContactGroups(string IdAgentPassed = null)
 		{
             var currentUser = ApplicationUser.Current;
             int IdAppUser = currentUser.IdAppUser;
@@ -334,7 +334,7 @@ namespace LeadManagement.InternalClasses
             int IdAccountGroup = currentUser.IdAccountGroup;
             
             var contactGroups = new List<ContactGroup>();
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : IdAgentPassed;
             IDataParameter[] parameters =
 			{
 				new SqlParameter("@IdAgent", IdAgent),
@@ -418,14 +418,14 @@ namespace LeadManagement.InternalClasses
 
         #region GetContactTags
         [RequiresAuthentication]
-        public static List<KeyValuePair<string, int>> GetContactTags()
+        public static List<KeyValuePair<string, int>> GetContactTags(string IdAgentPassed = null)
 		{
             // init results
             var currentUser = ApplicationUser.Current;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : IdAgentPassed;
             var result = new List<KeyValuePair<string, int>>();
 
 			// init query parameters

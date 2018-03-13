@@ -1,1 +1,1 @@
-﻿<%@ Page Language="C#" Inherits="LeadManagement.Includes.ajax.Projects" %>
+﻿<%@ Page Language="C#" Inherits="LeadManagement.Includes.ajax.Projects" validateRequest="false"%>

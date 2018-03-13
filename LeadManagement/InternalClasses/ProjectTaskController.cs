@@ -47,7 +47,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #region GetProjectTasks
         [RequiresAuthentication]
-        public static List<ProjectTask> GetProjectTasks( string IdTaskType = null, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
+        public static List<ProjectTask> GetProjectTasks( int? IdTasTypeGroup, string IdTaskType = null, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
         {
             var currentUser = ApplicationUser.Current;
             int IdAppUser = currentUser.IdAppUser;
@@ -59,7 +59,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdListing", IdListing),
                                                 new SqlParameter("@Status", Status),
                                                 new SqlParameter("@IdTaskType", String.IsNullOrEmpty(IdTaskType) ? null:IdTaskType),
-												new SqlParameter("@ExcludeClosedTasks", ExcludeClosedTasks)
+                                                new SqlParameter("@IdTaskTypeGroup", IdTasTypeGroup ),
+                                                new SqlParameter("@ExcludeClosedTasks", ExcludeClosedTasks)
 											};
             try
             {

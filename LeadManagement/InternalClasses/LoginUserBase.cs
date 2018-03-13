@@ -71,7 +71,7 @@ namespace Gabriels.CRM.LeadManagement
 			HeaderLogo = templateHeaderLogo;
 			GoogleSyncEnabled = googleSyncEnabled;
             
-
+            IdUser = idUser;
 			switch (recordType)
 			{
 				case RecordType.Virtual:
@@ -99,7 +99,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
 
-       
+		
 		#region ProcessAction
 
 		public ProcessActionResult ProcessAction(PageAction action, ActionParams ActionParameters)
@@ -176,3 +176,14 @@ namespace Gabriels.CRM.LeadManagement
 	}
 
 }
+                            
+       
+
+   
+                        
+
+
+
+                    
+
+                   

@@ -67,7 +67,18 @@ namespace LeadManagement.Includes.ajax
                 #endregion
                 #region Email
                 case PageAction.Email:
+                case PageAction.AddApprovalTaskEmail:
                     {
+                        bool sendForApproval = (curLoginUser.RecordType == RecordType.Agent &&
+                            curLoginUser.Configuration.GetBool("enableApprovalQueue")) ||
+                            Action == PageAction.AddApprovalTaskEmail;
+
+                        bool updateApprovalRequest = (ActionParameters.GetInt("IdTask") > 0
+                            && curLoginUser.Configuration.GetBool("enableApprovalQueue")) ||
+                            Action == PageAction.UpdateApprovalTaskEmail;
+
+                        if (updateApprovalRequest) sendForApproval = false;
+
                         if ((String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
                                String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
                                String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
@@ -138,22 +149,25 @@ namespace LeadManagement.Includes.ajax
                         }
                         string auth_token = curLoginUser.Token;
 
-                       
 
-                        if (
-                            //String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&    //-->passing selected agent as a creator of the drip for individual contacts as well 
-                            !String.IsNullOrEmpty(ActionParameters.GetString("idagent")) &&
+
+                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idagent")) &&
                             curLoginUser.RecordType != RecordType.Agent)
-                             {
-                                AgentInfo agentSelected =
-                                    UserController.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == ActionParameters.GetString("idagent"));
-                            
+                        {
+                            AgentInfo agentSelected =
+                                UserController.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == ActionParameters.GetString("idagent"));
+
                             if (agentSelected != null)
                             {
                                 auth_token = agentSelected.Token;
                             }
                         }
-                        PushDripCampaignQueue(curLoginUser.IdAppUser,
+
+                        ProcessActionResult result = new ProcessActionResult() { Status = false };
+                       
+                        if (sendForApproval)
+                        {
+                            int idTask = ProjectTaskController.AddApprovalTaskEmail(
                                    ActionParameters.GetString("idcontacts", ""),
                                    idtemplate,
                                     ActionParameters.GetString("idstatusgroups", ""),
@@ -172,9 +186,59 @@ namespace LeadManagement.Includes.ajax
                                     scheduledDateTime,
                                     numberofrecipients,
                                     childContactsOnly);
-                        ProcessActionResult result = new ProcessActionResult() { Status = true };
-                        Response.Write(LeadManagementHelper.Serialize(result));
 
+                            if (idTask > 0)
+                            {
+                                result.Status = true;
+                                result.Data = new { idTask };
+
+                            }
+
+                        }
+                        else if (updateApprovalRequest)
+                        {
+                            //call procedure to save existion approval request
+                            result.Status = ProjectTaskController.UpdateApprovalTaskEmail(
+                                    curLoginUser.IdAppUser,
+                                    ActionParameters.GetInt("idtask"),
+                                    ActionParameters.GetString("idcontacts", ""),
+                                    ActionParameters.GetString("idstatusgroups", ""),
+                                    ActionParameters.GetString("idgroups", ""),
+                                    ActionParameters.GetString("idtaggroups", ""),
+                                    ActionParameters.GetString("idleadtypegroups", ""),
+                                    bodyNoContactRender,
+                                    subject,
+                                    from,
+                                    cc,
+                                    bcc,
+                                    numberofrecipients);
+                        }
+                        else
+                        {
+                            PushDripCampaignQueue(curLoginUser.IdAppUser,
+                                   ActionParameters.GetString("idcontacts", ""),
+                                   idtemplate,
+                                    ActionParameters.GetString("idstatusgroups", ""),
+                                    ActionParameters.GetString("idgroups", ""),
+                                    ActionParameters.GetString("idtaggroups", ""),
+                                    ActionParameters.GetString("idleadtypegroups", ""),
+                                    auth_token,
+                                    campaignId,
+                                    activityComments,
+                                    bodyNoContactRender,
+                                    subject,
+                                    from,
+                                    cc,
+                                    bcc,
+                                    idRecords,
+                                    scheduledDateTime,
+                                    numberofrecipients,
+                                    childContactsOnly);
+
+                            result.Status = true;
+                           
+                        }
+                        Response.Write(LeadManagementHelper.Serialize(result));
                         break;
                     }
                 #endregion

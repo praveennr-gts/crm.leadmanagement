@@ -746,7 +746,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 };
             if (Frequency != null)
             {
-                SqlParameter p = new SqlParameter("@Frequency", SqlDbType.Bit);
+                SqlParameter p = new SqlParameter("@Frequency", SqlDbType.Int);
                 p.Value = Frequency;
                 parameters.Add(p);
             }

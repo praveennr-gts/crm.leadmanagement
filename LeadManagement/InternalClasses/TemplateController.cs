@@ -136,8 +136,17 @@ namespace Gabriels.CRM.LeadManagement
 
         #region AddTemplate
         [RequiresAuthentication]
-        public static int AddTemplate(string Name, int IdEmailTemplateGroup, string DefaultCC,
-            string DefaultBCC, string IsShared, string UseTemplateStudio, string Subject, string Body, int IdEmailTemplateType,  string IdListing = null)
+        public static int AddTemplate(string Name, 
+            int IdEmailTemplateGroup, 
+            string DefaultCC,
+            string DefaultBCC, 
+            string IsShared, 
+            string UseTemplateStudio, 
+            string Subject, 
+            string Body, 
+            int IdEmailTemplateType, 
+            int? NoOfPages,  
+            string IdListing = null)
         {
             var currentUser = ApplicationUser.Current;
 
@@ -159,7 +168,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@useTemplateStudio", UseTemplateStudio ),
                                                 new SqlParameter("@Subject", Subject),
                                                 new SqlParameter("@Body", Body),
-                                                new SqlParameter("@IdListing", IdListing)
+                                                new SqlParameter("@IdListing", IdListing),
+                                                new SqlParameter("@NoOfPages", NoOfPages),
                                             };
 
             try
