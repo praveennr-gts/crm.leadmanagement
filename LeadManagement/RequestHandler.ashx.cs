@@ -2,7 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using System.Web;
+using System.Web.SessionState;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
@@ -12,14 +14,31 @@ namespace LeadManagement
 	/// <summary>
 	/// Summary description for RequestHandler
 	/// </summary>
-	public class RequestHandler : IHttpHandler
+	public class RequestHandler : HttpTaskAsyncHandler, IReadOnlySessionState
 	{
-		public bool IsReusable
+		/// <summary>
+		/// When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.
+		/// </summary>
+		/// <returns>true if the handler can be reused; otherwise, false.  The default is false.</returns>
+		public override bool IsReusable => true;
+
+		/// <summary>
+		/// When overridden in a derived class, provides code that handles a synchronous task.
+		/// </summary>
+		/// <param name="context">The HTTP context.</param>
+		/// <exception cref="T:System.NotSupportedException">The method is implemented but does not provide any default handling for synchronous tasks.</exception>
+		public override void ProcessRequest(HttpContext context)
 		{
-			get { return true; }
+			throw new Exception("The ProcessRequest method has no implementation.");
 		}
 
-		public void ProcessRequest(HttpContext context)
+
+		/// <summary>
+		/// When overridden in a derived class, provides code that handles an asynchronous task.
+		/// </summary>
+		/// <returns>The asynchronous task.</returns>
+		/// <param name="context">The HTTP context.</param>
+		public override async Task ProcessRequestAsync(HttpContext context)
 		{
 			var favicon = "/includes/favicon/" + context.Request.Url.Host + ".ico";
 			var curLoginUser = ApplicationUser.Current;
@@ -134,6 +153,8 @@ namespace LeadManagement
 					config["UserDetail"] =
 						new
 						{
+							// ReSharper disable RedundantAnonymousTypePropertyName
+							// disabling redundant type property name to protect from issues when refactoring, as this dynamic is used directly by the resources code
 							IdAccount = curLoginUser.IdAccount,
 							IdAccountGroup = curLoginUser.IdAccountGroup,
 							IdUser = curLoginUser.IdUser,
@@ -159,6 +180,7 @@ namespace LeadManagement
 							TemplateHeaderLogo = curLoginUser.HeaderLogo,
 							IdNotificationPreference = curLoginUser.IdNotificationPreference,
 							AgentDecodeSpokenLanguages = curLoginUser.AgentDecodeSpokenLanguages
+							// ReSharper restore RedundantAnonymousTypePropertyName
 						};
 
 					config["id"] = context.Request["id"];
@@ -223,21 +245,29 @@ namespace LeadManagement
 			var cacheObject = HttpContext.Current.Cache;
 			var version = LeadManagementHelper.GetRefreshVersion(cacheObject);
 
-			context.Response.Write(ProcessTemplate(template, new Dictionary<string, string>
+			context.Response.Write(await ProcessTemplate(template, new Dictionary<string, string>
 			{
 				{"options", configuration},
 				{"version", version},
 				{"theme", theme},
 				{"title", title},
 				{"favicon", favicon}
-			}, context));
+			}));
 		}
 
-		private string ProcessTemplate(string templatePath, object data, HttpContext context)
+		/// <summary>
+		/// Helper method to process a mustache template using nustache.
+		/// </summary>
+		/// <param name="relativeTemplatePath">Relative path to the template.</param>
+		/// <param name="data"></param>
+		/// <returns>The contents of the rendered template through nustache.</returns>
+		private async Task<string> ProcessTemplate(string relativeTemplatePath, object data)
 		{
-			return Nustache.Core.Render.FileToString(
-				context.Server.MapPath(templatePath),
-				data);
+			// get the template contents
+			var templateContents = await ResourcesHandler.GetResourceFile(System.Web.Hosting.HostingEnvironment.MapPath(relativeTemplatePath));
+
+			// transform it using Nustache
+			return Nustache.Core.Render.StringToString(templateContents, data);
 		}
 	}
 }
