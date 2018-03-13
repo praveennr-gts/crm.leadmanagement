@@ -150,7 +150,7 @@ namespace Gabriels.CRM.LeadManagement
         {
            
             var currentUser = ApplicationUser.Current;
-            int IdAppUser = currentUser.IdAppUser;
+            //int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : "";
@@ -170,8 +170,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Subject", Subject),
                                                 new SqlParameter("@Body", Body),
                                                 new SqlParameter("@IdListing", IdListing),
-                                                new SqlParameter("@NoOfPages", NoOfPages),
-                                                new SqlParameter("@IdAppuser", IdAppUser),
+                                                new SqlParameter("@NoOfPages", NoOfPages)
+                                                //new SqlParameter("@IdAppuser", IdAppUser),
                                                 
                                             };
 
