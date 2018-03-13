@@ -483,7 +483,8 @@
     <Compile Include="Utilities\AuthenticationManager.cs" />
     <Compile Include="Utilities\LeadManagementHelper.cs" />
     <Compile Include="Utilities\NotificationsHub.cs" />
-    <Compile Include="Utilities\TranslationsCollection.cs" />
+    <Compile Include="Utilities\SiteSetings.cs" />
+    <Compile Include="Utilities\TranslationsCollection.cs" />    
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Uploads\" />

@@ -3906,8 +3906,6 @@ namespace Gabriels.CRM.LeadManagement
 			};
 		}
 
-		#endregion
-	   
+		#endregion  
 	}
-
 }
