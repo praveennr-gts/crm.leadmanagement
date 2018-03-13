@@ -25,36 +25,44 @@ namespace LeadManagement.Utilities
 					throw new Exception("Cannot identify website from request when not in a HTTP context");
 
 				// get default site settings
-				var defaultSiteSettings = WebsiteSettings.GetOrAdd(0, idWebsite => GetWebsiteFromDomain(null));
+				var defaultSiteSettings = WebsiteSettings.GetOrAdd(0, GetWebsiteSettingsFromIdWebsite);
 
-				// get the host name from the request
-				var domainName = HttpContext.Current.Request.Headers[HttpRequestHeader.Host.ToString()];
+				int currentIdWebsite;
 
-				// get the id website for the current request
-				var currentIdWebsite = WebsiteDomains.GetOrAdd(domainName, domain =>
+				// if a user is logged in
+				if (ApplicationUser.Current != null)
 				{
-					// get the website with settings based on the current request domain
-					var currentSiteSettings = GetWebsiteFromDomain(domain);
+					// get the IdWebsite from the user's settings
+					currentIdWebsite = ApplicationUser.Current.Website.IdWebsite;
+				}
+				else
+				{
+					// get the host name from the request
+					var domainName = HttpContext.Current.Request.Headers[HttpRequestHeader.Host.ToString()];
 
+					// get the website with settings based on the current request domain
 					// if not found, return default id website (0)
-					if (currentSiteSettings == null)
-						return 0;
-					
+					currentIdWebsite = WebsiteDomains.GetOrAdd(domainName, domain => GetIdWebsiteFromDomain(domain) ?? 0);
+				}
+
+				if (currentIdWebsite == 0)
+				{
+					return defaultSiteSettings;
+				}
+
+				// add the website settings to the collection of website settings
+				return WebsiteSettings.GetOrAdd(currentIdWebsite, idWebsite =>
+				{
+					var currentSiteSettings = GetWebsiteSettingsFromIdWebsite(idWebsite);
+
 					// extend site settings with defaults from the default website
 					if (string.IsNullOrEmpty(currentSiteSettings.Theme))
 					{
 						currentSiteSettings.Theme = defaultSiteSettings.Theme;
 					}
 
-					// add the website settings to the collection of website settings
-					WebsiteSettings.AddOrUpdate(currentSiteSettings.IdWebsite, currentSiteSettings, (idWebsite, siteSettings) => siteSettings);
-
-					// return the identified id website
-					return currentSiteSettings.IdWebsite;
+					return currentSiteSettings;
 				});
-
-				// get the website settings for the current id website, or return the default site settings if not found
-				return WebsiteSettings.GetOrAdd(currentIdWebsite, idWebsite => defaultSiteSettings);
 			}
 		}
 
@@ -74,18 +82,49 @@ namespace LeadManagement.Utilities
 			IdWebsite = idWebsite;
 		}
 
-		private static SiteSettings GetWebsiteFromDomain(string domainName)
+		/// <summary>
+		/// Helper method to get the id of a website from its domain.
+		/// </summary>
+		/// <param name="domainName">The domain of the website.</param>
+		/// <returns>An <see cref="int"/> representing the id of the website that corresponds to the <paramref name="domainName"/> passed in.</returns>
+		private static int? GetIdWebsiteFromDomain(string domainName)
 		{
 			try
 			{
-				// call the SP passing in the current request's domain
-				var websiteDataReader = DbHelperSQL.RunProcedure("usp_Configuration_GetWebsiteByDomain", new IDataParameter[] { new SqlParameter("@Domain", domainName) });
+				// call the SP passing in the current website domain name
+				var websiteDataReader = DbHelperSQL.RunProcedure("usp_Configuration_GetIdWebsiteByDomain", new IDataParameter[] { new SqlParameter("@Domain", domainName) });
 
 				// if a website was identified
 				if (websiteDataReader.HasRows && websiteDataReader.Read())
 				{
+					return Convert.ToInt32(websiteDataReader["IdWebsite"]);
+				}
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(string.Format("GetWebsiteFromDomain for '{0}' failed.", domainName), ex));
+			}
+
+			return null;
+		}
+
+		/// <summary>
+		/// Helper method that gets the <see cref="SiteSettings"/> for the <paramref name="idWebsite"/> specified.
+		/// </summary>
+		/// <param name="idWebsite">The id of the website for which to get the <see cref="SiteSettings"/></param>
+		/// <returns>A <see cref="SiteSettings"/> instance representing the settings for the website identified by <paramref name="idWebsite"/>.</returns>
+		private static SiteSettings GetWebsiteSettingsFromIdWebsite(int idWebsite)
+		{
+			try
+			{
+				// call the SP passing in the id website
+				var websiteDataReader = DbHelperSQL.RunProcedure("usp_Configuration_GetWebsiteSettingsById", new IDataParameter[] { new SqlParameter("@IdWebsite", idWebsite) });
+
+				// if a website was found
+				if (websiteDataReader.HasRows && websiteDataReader.Read())
+				{
 					// return the site settings
-					return new SiteSettings (Convert.ToInt32(websiteDataReader["IdWebsite"]))
+					return new SiteSettings(Convert.ToInt32(websiteDataReader["IdWebsite"]))
 					{
 						Name = Convert.ToString(websiteDataReader["Name"]),
 						Title = Convert.ToString(websiteDataReader["Title"]),
@@ -101,7 +140,7 @@ namespace LeadManagement.Utilities
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(string.Format("GetIdWebsiteFromRequest for '{0}' failed.", domainName), ex));
+				ExceptionLogger.LogException(new CRMException(string.Format("GetWebsiteFromIdWebsite for '{0}' failed.", idWebsite), ex));
 			}
 
 			return null;
