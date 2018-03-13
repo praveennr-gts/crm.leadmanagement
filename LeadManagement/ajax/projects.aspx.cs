@@ -767,11 +767,23 @@ namespace LeadManagement.Includes.ajax
 					break;
 				}
 
-					#endregion
+                #endregion
+                #region  DeleteProjectAttachment
+                case PageAction.DeleteProjectAttachment:
+                    {
+                        status = ProjectTaskController.DeleteProjectAttachments(ActionParameters.GetInt("IdTask"), ActionParameters.GetIntOrNull("IdSubmission"), ActionParameters.GetString("IdAttachments"));
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+                        {
+                            Status = status
+                        });
+                        break;
+                    }
 
-				#region TransitionTask
+                #endregion
+                    
+                #region TransitionTask
 
-				case PageAction.TransitionTask:
+                case PageAction.TransitionTask:
 				{
 					var stat = false;
 					if (ActionParameters.Exists("IdTask") &&
