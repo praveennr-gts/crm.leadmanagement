@@ -197,14 +197,15 @@ namespace LeadManagement.Includes.ajax
                     }
                     #endregion
 
-                    if (!Response.IsClientConnected)
-                    {
-                        return;
-                    }
-
-                    returnValue = returnValue.Trim();
-                    Response.Write(returnValue);
+                   
             }
+            if (!Response.IsClientConnected)
+            {
+                return;
+            }
+
+            returnValue = returnValue.Trim();
+            Response.Write(returnValue);
         }
     }
 }
