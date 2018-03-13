@@ -493,6 +493,7 @@ namespace Gabriels.CRM.LeadManagement
 
             NotificationController.AddEmailNotification(idNotificationType, "", idAppUser, notificationdata);
         }
-    }
-    #endregion
+
+		#endregion
+	}
 }

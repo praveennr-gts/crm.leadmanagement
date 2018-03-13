@@ -2,26 +2,47 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using System.Web;
+using System.Web.SessionState;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
+using Newtonsoft.Json;
 
 namespace LeadManagement
 {
 	/// <summary>
 	/// Summary description for RequestHandler
 	/// </summary>
-	public class RequestHandler : IHttpHandler
+	public class RequestHandler : HttpTaskAsyncHandler, IReadOnlySessionState
 	{
-		public bool IsReusable
+		/// <summary>
+		/// When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.
+		/// </summary>
+		/// <returns>true if the handler can be reused; otherwise, false.  The default is false.</returns>
+		public override bool IsReusable => true;
+
+		/// <summary>
+		/// When overridden in a derived class, provides code that handles a synchronous task.
+		/// </summary>
+		/// <param name="context">The HTTP context.</param>
+		/// <exception cref="T:System.NotSupportedException">The method is implemented but does not provide any default handling for synchronous tasks.</exception>
+		public override void ProcessRequest(HttpContext context)
 		{
-			get { return true; }
+			throw new Exception("The ProcessRequest method has no implementation.");
 		}
 
-		public void ProcessRequest(HttpContext context)
+
+		/// <summary>
+		/// When overridden in a derived class, provides code that handles an asynchronous task.
+		/// </summary>
+		/// <returns>The asynchronous task.</returns>
+		/// <param name="context">The HTTP context.</param>
+		public override async Task ProcessRequestAsync(HttpContext context)
 		{
-			var favicon = "/includes/favicon/" + context.Request.Url.Host + ".ico";
+			var currentSiteSettings = SiteSettings.Current;
+
 			var curLoginUser = ApplicationUser.Current;
 
 			var template = "";
@@ -138,6 +159,8 @@ namespace LeadManagement
 					config["UserDetail"] =
 						new
 						{
+							// ReSharper disable RedundantAnonymousTypePropertyName
+							// disabling redundant type property name to protect from issues when refactoring, as this dynamic is used directly by the resources code
 							IdAccount = curLoginUser.IdAccount,
 							IdAccountGroup = curLoginUser.IdAccountGroup,
 							IdUser = curLoginUser.IdUser,
@@ -163,12 +186,14 @@ namespace LeadManagement
 							TemplateHeaderLogo = curLoginUser.HeaderLogo,
 							IdNotificationPreference = curLoginUser.IdNotificationPreference,
 							AgentDecodeSpokenLanguages = curLoginUser.AgentDecodeSpokenLanguages
+							// ReSharper restore RedundantAnonymousTypePropertyName
 						};
 
 					config["id"] = context.Request["id"];
 					config["action"] = context.Request["action"];
 				}
 
+				config["siteSettings"] = currentSiteSettings;
 				configuration = LeadManagementHelper.Serialize(config);
 				template = "~/includes/templates/index.txt";
 			}
@@ -180,68 +205,41 @@ namespace LeadManagement
 				context.Response.Cache.SetExpires(DateTime.UtcNow.AddHours(-1));
 
 				configuration = curLoginUser != null
-					? curLoginUser.Configuration.JSONConfiguration
-					: new Configuration().JSONConfiguration;
+					? curLoginUser.Configuration.JsonConfiguration
+					: new Configuration().JsonConfiguration;
 
 				template = "~/includes/templates/js/userconfig.txt";
 			}
 
-			// default theme is blue, add support for BHHS serials
-			var theme = "blue";
-			// partial title - we will prepend the page view to it on UIManager
-			var title = "Xcelerate";
-
-			if (curLoginUser != null)
-				switch (curLoginUser.Website.IdWebsite)
-				{
-					// Atlanta
-					case 258:
-						theme = "afh";
-						break;
-					case 279:
-						title = "Bloom — TTR Sotheby’s International Realty";
-						theme = "bloom";
-						break;
-					// BHHS
-					case 514:
-					case 530:
-						theme = "cabernet";
-						break;
-					// Warburg
-					case 533:
-						theme = "mandy";
-						break;
-					// CORE NYC
-					case 562:
-						theme = "frost";
-						break;
-					// TOWN
-					case 567:
-						theme = "town";
-						break;
-					default:
-						theme = "blue";
-						break;
-				}
-
 			var cacheObject = HttpContext.Current.Cache;
 			var version = LeadManagementHelper.GetRefreshVersion(cacheObject);
 
-			context.Response.Write(ProcessTemplate(template, new Dictionary<string, string>
+			context.Response.Write(await ProcessTemplate(template, new Dictionary<string, string>
 			{
-				{"options", configuration},
-				{"version", version},
-				{"theme", theme},
-				{"title", title},
-				{"favicon", favicon}
-			}, context));
+				{ "options", configuration },
+				{ "version", version },
+				{ "theme", currentSiteSettings.Theme },
+				{ "title", currentSiteSettings.Name },
+				{ "title_as_string", JsonConvert.SerializeObject(currentSiteSettings.Name, Formatting.None) },
+				{ "favicon", currentSiteSettings.FavIconUrl },
+				{ "view", (context.Request["view"] ?? "").ToLower() },
+				{ "idWebsite", currentSiteSettings.IdWebsite.ToString() }
+			}));
 		}
 
-		private string ProcessTemplate(string templatePath, object data, HttpContext context)
+		/// <summary>
+		/// Helper method to process a mustache template using Nustache.
+		/// </summary>
+		/// <param name="relativeTemplatePath">Relative path to the template.</param>
+		/// <param name="data"></param>
+		/// <returns>The contents of the rendered template through Nustache.</returns>
+		private async Task<string> ProcessTemplate(string relativeTemplatePath, object data)
 		{
-			return Nustache.Core.Render.FileToString(
-				context.Server.MapPath(templatePath),
-				data);
+			// get the template contents
+			var templateContents = await ResourcesHandler.GetResourceFile(System.Web.Hosting.HostingEnvironment.MapPath(relativeTemplatePath));
+
+			// transform it using Nustache
+			return Nustache.Core.Render.StringToString(templateContents, data);
 		}
 	}
 }

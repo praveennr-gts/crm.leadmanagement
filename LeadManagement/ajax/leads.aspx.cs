@@ -755,7 +755,7 @@ namespace LeadManagement.Includes.ajax
 
                 #region GetLeadStatusTypeAndFlag
                 case PageAction.GetLeadStatusTypeAndFlag:
-                    returnValue = string.Format("{{ \"Status\" : \"{0}\", \"leadConfig\" : {1} }}", (!String.IsNullOrEmpty(curLoginUser.Configuration.JSONConfiguration)) ? "true" : "false", curLoginUser.Configuration.JSONConfiguration);
+                    returnValue = string.Format("{{ \"Status\" : \"{0}\", \"leadConfig\" : {1} }}", (!String.IsNullOrEmpty(curLoginUser.Configuration.JsonConfiguration)) ? "true" : "false", curLoginUser.Configuration.JsonConfiguration);
                     break;
                 #endregion
 

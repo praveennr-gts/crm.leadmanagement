@@ -1,163 +1,139 @@
 ﻿using System;
 using System.Collections.Generic;
-
+using LeadManagement.Utilities;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace Gabriels.CRM.LeadManagement
 {
     public class Configuration
     {
         #region Fields and Properties
+
         /// <summary>
-        /// Used to set configuration options for user
+        /// Used to set configuration options for user.
         /// </summary>
-        public string JSONConfiguration { get; set; }
+        public string JsonConfiguration => JsonConvert.SerializeObject(_currentConfiguration);
 
-        public Dictionary<string, string> templates { get; set; }
-        private Dictionary<string, object> _options = new Dictionary<string, object>();
-        
-        //public Dictionary<string, object> Options
-        //{
-        //    get { return _options; }
-        //}
+		/// <summary>
+		/// List of options and their values.
+		/// </summary>
+	    private readonly Dictionary<string, object> _currentConfiguration;
 
-        private object _defaultConfiguration =
-            new
-                {
-                    host = "",
-                    isMobile = false,
-                    tplBaseUrl = "/includes/templates/",
-                    allowChildContactsPerAccount = false,
-                    enableGTS = false,
-                    enableDripMarketing = false, 
-                    enableSingleAccount = false,
-                    enablePocketListing = false,
-                    enableReporting = true,
-                    enableDeal = true,
-                    enablePropertyWebsite = false,
-                    enablePropertyDomain = false,
-                    allowGoogleSync = false,
-                    allowAgentAccessBrokerContacts = false,
-                    enableLeadDocuments = false,
-                    enablePremiumBrochureProcessing = true,
-                    enableContactManager = true,
-                    enableLeadListingAlert = true,
-                    enableXcelerateConnect = false,
-                    enableExpiredListingsOnLoad = false,
-                    enableLeadCalendar = false,
-                    enableBHS=false,
-                    enableServiceProvider=false,
-                    enableListingImpression = false,
-                    enableShowings = true,
-                    enableLocalCurrency = false,
-                    enableListingWorkflow = false,
-                    enableListingExpense = false,
-                    enableTemplateStudio = false,
-                    enableMessageCenter = false,
-                    enableNewListingsWidget = false,
-                    allowAgentDeleteLead = false,
-                    allowAgentAccessBrokerListings=false,
-                    enableListingEnhancement=false,
-                    enableListingNotes = false,
-                    enableListingDocumentPrintOrder = false,
-                    enableMassEmailAudit = false,
-                    enableAdminV4SSO=false,
-                    enableSendEmailUsingTemplateStudio = false,
-                    enableRSVP = false,
-                    enableProjectManager = false,
-                    enableAgentContactGroup = false,
-                    enableOpenHouse = false,
-                    enableSendSMSToLead=false,
-                    enableShowLeadDeals = false,
-                    enableAssistanceOnDemandManager=false,
-                    enablePropertyMarketingImageUpload = false,
-                    enablePrintOrderRadiusSupport = false,
-                    enableApprovalQueue  = false
-            };
+		/// <summary>
+		/// Default configuration options and their values.
+		/// </summary>
+	    private readonly Dictionary<string, object> _defaultConfiguration = new Dictionary<string, object>
+	    {
+		    {"host", ""},
+		    {"isMobile", false},
+		    {"tplBaseUrl", "/includes/templates/"},
+		    {"allowChildContactsPerAccount", false},
+		    {"enableGTS", false},
+		    {"enableDripMarketing", false},
+		    {"enableSingleAccount", false},
+		    {"enablePocketListing", false},
+		    {"enableReporting", true},
+		    {"enableDeal", true},
+		    {"enablePropertyWebsite", false},
+		    {"enablePropertyDomain", false},
+		    {"allowGoogleSync", false},
+		    {"allowAgentAccessBrokerContacts", false},
+		    {"enableLeadDocuments", false},
+		    {"enablePremiumBrochureProcessing", true},
+		    {"enableContactManager", true},
+		    {"enableLeadListingAlert", true},
+		    {"enableXcelerateConnect", false},
+		    {"enableExpiredListingsOnLoad", false},
+		    {"enableLeadCalendar", false},
+		    {"enableBHS", false},
+		    {"enableServiceProvider", false},
+		    {"enableListingImpression", false},
+		    {"enableShowings", true},
+		    {"enableLocalCurrency", false},
+		    {"enableListingWorkflow", false},
+		    {"enableListingExpense", false},
+		    {"enableTemplateStudio", false},
+		    {"enableMessageCenter", false},
+		    {"enableNewListingsWidget", false},
+		    {"allowAgentDeleteLead", false},
+		    {"allowAgentAccessBrokerListings", false},
+		    {"enableListingEnhancement", false},
+		    {"enableListingNotes", false},
+		    {"enableListingDocumentPrintOrder", false},
+		    {"enableMassEmailAudit", false},
+		    {"enableAdminV4SSO", false},
+		    {"enableSendEmailUsingTemplateStudio", false},
+		    {"enableRSVP", false},
+		    {"enableProjectManager", false},
+		    {"enableAgentContactGroup", false},
+		    {"enableOpenHouse", false},
+		    {"enableSendSMSToLead", false},
+		    {"enableShowLeadDeals", false},
+		    {"enableAssistanceOnDemandManager", false},
+		    {"enablePropertyMarketingImageUpload", false},
+		    {"enablePrintOrderRadiusSupport", false},
+		    {"enableApprovalQueue", false}
+	    };
+
         #endregion
 
         #region Constructor
-        public Configuration(string Configuration = null, Website Website = null, int IdAccountGroup = -1, int IdAccount = -1)
+
+        public Configuration(string configuration = "{}", Website website = null, int idAccountGroup = -1, int idAccount = -1)
         {
+			// get the current site configuration
+	        var currentSiteConfiguration = SiteSettings.Current;
 
-            Dictionary<string, object> c = String.IsNullOrEmpty(Configuration) ?
-                    new Dictionary<string, object>()
-                    : (Dictionary<string, object>)LeadManagementHelper.Deserialize(Configuration, typeof(Dictionary<string, object>)); ;
+			// parse the seed configuration
+			var configurationJson = JObject.Parse(configuration);
 
-            int IdWebsite = (Website == null) ? -1 : Website.IdWebsite;
-
-            string WebsiteName = (Website == null) ? "" : Website.WebsiteUrl.Replace("www.","").Split('?')[0];
+			// get id website
+            var idWebsite = website?.IdWebsite ?? (currentSiteConfiguration.IdWebsite == 0 ? -1 : currentSiteConfiguration.IdWebsite);
+            var websiteName = website == null ? "" : website.WebsiteUrl.Replace("www.", "").Split('?')[0];
             
-            if (IdAccount > -1 && IdAccountGroup > -1)
+			// if account and account group are specified
+            if (idAccount > -1 && idAccountGroup > -1)
             {
-                c.Add("leadType", LeadController.GetLeadType(IdAccountGroup, IdAccount, WebsiteName));
-                c.Add("leadFlag", LeadController.GetLeadFlag(IdAccountGroup, IdAccount));
-                c.Add("leadStatus", LeadController.GetLeadStatus(IdAccountGroup, IdAccount));
+				configurationJson.Add("leadType", JObject.FromObject(LeadController.GetLeadType(idAccountGroup, idAccount, websiteName)));
+				configurationJson.Add("leadFlag", JObject.FromObject(LeadController.GetLeadFlag(idAccountGroup, idAccount)));
+				configurationJson.Add("leadStatus", JObject.FromObject(LeadController.GetLeadStatus(idAccountGroup, idAccount)));
             }
 
-            if (LeadManagementHelper.CustomTemplateCollection.ContainsKey(IdWebsite))
+			// add website custom templates if they exist
+            if (LeadManagementHelper.CustomTemplateCollection.ContainsKey(idWebsite))
             {
-                templates = LeadManagementHelper.CustomTemplateCollection[IdWebsite];
-                c.Add("templates", templates);
+                var templates = LeadManagementHelper.CustomTemplateCollection[idWebsite];
+				configurationJson.Add("templates", JObject.FromObject(templates));
             }
 
-            if(c.Count>0)
-            {
-                Configuration = LeadManagementHelper.Serialize(c);
-            }
-            
+			// add site settings configuration
+			configurationJson.Add("siteSettings", JObject.FromObject(SiteSettings.Current));
 
-            JSONConfiguration = (string.IsNullOrEmpty(Configuration)
-                                     ? LeadManagementHelper.Serialize(_defaultConfiguration)
-                                     : Configuration);
-            
-            Dictionary<string, object> temp = (Dictionary<string, object>)LeadManagementHelper.Deserialize(JSONConfiguration, typeof(Dictionary<string, object>));
-            foreach (string key in temp.Keys)
-            {
-                _options.Add(key.ToLower(), temp[key]);
-            }
+			// get the default configuration JSON
+			var defaultConfigurationJson = JObject.FromObject(_defaultConfiguration);
+
+			// merge account features with user features
+			defaultConfigurationJson.Merge(configurationJson, new JsonMergeSettings { MergeArrayHandling = MergeArrayHandling.Union });
+
+			// set the current configuration
+	        _currentConfiguration = defaultConfigurationJson.ToObject<Dictionary<string, object>>();
         }
 
-        #endregion
+		#endregion
+		
+		#region Access Methods
 
-        #region Access Methods
-        public int GetInt(string Key)
+		public bool GetBool(string key)
         {
-            try
-            {
-                return Convert.ToInt32(_options[Key.ToLower()]); ;
-            }
-            catch (Exception ex)
-            {
-                return 0;
-            }
+	        return Exists(key) && Convert.ToBoolean(_currentConfiguration[key.ToLower()]);
         }
-        public string GetString(string Key)
-        {
-            try
-            {
-                return Convert.ToString(_options[Key.ToLower()]);
-            }
-            catch (Exception ex)
-            {
-                return null;
-            }
-        }
-        public bool GetBool(string Key)
-        {
-            if(Exists(Key))
-            {
-                return Convert.ToBoolean(_options[Key.ToLower()]);
-            }
-            return false;
-        }
-        public bool Exists(string Key)
-        {
-            return _options.ContainsKey(Key.ToLower());
 
+	    public bool Exists(string key)
+        {
+            return _currentConfiguration.ContainsKey(key.ToLower());
         }
+
         #endregion
     }
-
-
-
 }

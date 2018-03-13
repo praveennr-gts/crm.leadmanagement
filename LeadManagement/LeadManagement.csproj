@@ -464,6 +464,9 @@
     <Compile Include="RequestHandler.ashx.cs">
       <DependentUpon>RequestHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ResourcesHandler.ashx.cs">
+      <DependentUpon>ResourcesHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ServiceProxy.ashx.cs">
       <DependentUpon>ServiceProxy.ashx</DependentUpon>
     </Compile>
@@ -481,6 +484,8 @@
     <Compile Include="Utilities\AuthenticationManager.cs" />
     <Compile Include="Utilities\LeadManagementHelper.cs" />
     <Compile Include="Utilities\NotificationsHub.cs" />
+    <Compile Include="Utilities\SiteSetings.cs" />
+    <Compile Include="Utilities\TranslationsCollection.cs" />    
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Uploads\" />
@@ -510,6 +515,7 @@
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />
+    <Content Include="ResourcesHandler.ashx" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\LeadCore\LeadCore.csproj">
