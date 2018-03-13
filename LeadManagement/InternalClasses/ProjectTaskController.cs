@@ -358,9 +358,38 @@ namespace Gabriels.CRM.LeadManagement
             }
             return submissions;
         }
+      
+        public static bool DeleteProjectAttachments(int IdAppUser, int IdTask, int? IdSubmission, string IdAttachments = null, int DeleteType = 3 )
+        {
+         
+            List <ProjectSubmission> submissions = new List<ProjectSubmission>();
+            List<SqlParameter> parameters = new List<SqlParameter>
+                             {
+                                 new SqlParameter("@IdTask", IdTask),
+                                 new SqlParameter("@IdAppUser", IdAppUser),
+                                 new SqlParameter("@IdAttachments", IdAttachments),
+                                 new SqlParameter("@IdSubmission", IdSubmission),
+                                 new SqlParameter("@DeleteType", DeleteType),
+                             };
+      
+            try
+            {
+                string strSqlProcedureLog = "usp_Project_DeleteFileAttachments " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException("--- usp_Project_DeleteFileAttachments --- " + strSqlProcedureLog));
+
+                DbHelperSQL.RunProcedure("usp_Project_DeleteFileAttachments", parameters.ToArray());                
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                new CRMException(String.Format("CRM DeleteProjectAttachment {0} ", IdTask), ex));
+                return false;
+            }
+            return true;
+        }
         #endregion
 
-      
+
         #region AddProjectSubmission
 
         public static int  AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl, string AttachmentName, int IdAppUser, int? IsFinal = null)
