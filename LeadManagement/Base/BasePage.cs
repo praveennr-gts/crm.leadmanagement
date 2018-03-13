@@ -12,7 +12,7 @@ namespace Gabriels.CRM.LeadManagement
         protected ActionParams ActionParameters { get; private set; }
        
 
-        protected ILoginUser curLoginUser
+        protected LoginUserBase curLoginUser
         {
             get
             {

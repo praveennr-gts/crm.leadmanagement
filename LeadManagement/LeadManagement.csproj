@@ -423,7 +423,6 @@
     <Compile Include="InternalClasses\CampaignController.cs" />
     <Compile Include="InternalClasses\ContactController.cs" />
     <Compile Include="InternalClasses\ContactListing.cs" />
-    <Compile Include="InternalClasses\ILoginUser.cs" />
     <Compile Include="InternalClasses\LatestLeadMessage.cs" />
     <Compile Include="Enums\Enums.cs" />
     <Compile Include="ajax\user.aspx.cs">
@@ -447,9 +446,7 @@
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="InternalClasses\ActionParameters.cs" />
-    <Compile Include="InternalClasses\Agent.cs" />
     <Compile Include="Base\BaseConfiguration.cs" />
-    <Compile Include="InternalClasses\Broker.cs" />
     <Compile Include="InternalClasses\Contact.cs" />
     <Compile Include="InternalClasses\Lead.cs" />
     <Compile Include="Global.asax.cs">
@@ -488,7 +485,7 @@
     <Compile Include="Utilities\LeadManagementHelper.cs" />
     <Compile Include="Utilities\NotificationsHub.cs" />
     <Compile Include="Utilities\SiteSetings.cs" />
-    <Compile Include="Utilities\TranslationsCollection.cs" />    
+    <Compile Include="Utilities\TranslationsCollection.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Uploads\" />

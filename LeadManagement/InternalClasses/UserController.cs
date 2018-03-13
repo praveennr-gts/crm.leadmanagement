@@ -52,7 +52,8 @@ namespace Gabriels.CRM.LeadManagement
         {
             var currentUser = ApplicationUser.Current;
             int IdAppUser = currentUser.IdAppUser; //used to log
-
+            
+            
             var password = Password == null ?
                         null :
                         Password.Trim();
@@ -88,12 +89,7 @@ namespace Gabriels.CRM.LeadManagement
                             AuthenticationManager.SendUserConfirmationEmail(Convert.ToInt32(record["IdAppUser"]), agentName,
                                 record["Email"].ToString(), password, false, record["TemplateHeaderLogo"].ToString());
                         }
-
-                        // this will reset the agents and broker agents and update the permissions as well as active /inactive properties
-
-                        //AGENTS AND BROKER AGENTS ARE NO LONGER CACHED
-                        //_agents = null;
-                        //_brokerAgents = null;
+                        
                         return new AppUserInfo(record);
 
                     }
@@ -109,7 +105,7 @@ namespace Gabriels.CRM.LeadManagement
             
 
         [RequiresAuthentication]
-        public static DataRow UpdateUserProfile(string Password, 
+        public static bool UpdateUserProfile(string Password, 
             string FacebookUrl, 
             string TwitterUrl, 
             string IdNotificationPreference,
@@ -124,7 +120,10 @@ namespace Gabriels.CRM.LeadManagement
 
             var currentUser = ApplicationUser.Current;
             string Email = currentUser.Email;
-            var appUser = AuthenticationManager.UpdateAppUser(Email,
+            string AuthenticationToken = currentUser.Token;
+            try
+            {
+                var appUser = AuthenticationManager.UpdateAppUser(Email,
                             Password,
                             FacebookUrl,
                             TwitterUrl,
@@ -137,22 +136,35 @@ namespace Gabriels.CRM.LeadManagement
                             contactWebsite: ContactWebsite,
                             instagramUrl: InstagramUrl,
                             profileImageUrl: ProfileImageUrl);
-            //say if user is not null and updated
-            //how do we update all properties
-            /*
-              FacebookUrl 
-              TwitterUrl
-              LinkedInUrl 
-              RealtorProfileUrl
-              IdNotificationPreference
-              ContactEmail
-              ContactMobile
-              ContactWebsite
-              InstagramUrl
-              LeadRoutingEnabled
-              ProfileImageUrl
-             */
-            return appUser;
+
+                if (appUser == null)
+                    return false;
+                //say if user is not null and updated
+                //how do we update all properties
+                /*
+                  FacebookUrl 
+                  TwitterUrl
+                  LinkedInUrl 
+                  RealtorProfileUrl
+                  IdNotificationPreference
+                  ContactEmail
+                  ContactMobile
+                  ContactWebsite
+                  InstagramUrl
+                  LeadRoutingEnabled
+                  ProfileImageUrl
+                 */
+                LoginUserBase user = AuthenticationManager.SetLoginUser(new ActionParams(), AuthenticationToken);
+                if (user != null)
+                    return true;
+                else
+                    return false;
+            } catch (Exception ex)
+            {
+                //catch exception
+                return false;
+            }
+                         
 
         }
         [RequiresAuthentication]

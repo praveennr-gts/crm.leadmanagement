@@ -8,7 +8,7 @@ namespace LeadManagement.Utilities
 {
 	public class ApplicationUser
 	{
-		public static ILoginUser Current
+		public static LoginUserBase Current
 		{
 			get
 			{
@@ -17,7 +17,7 @@ namespace LeadManagement.Utilities
 			}
 		}
 
-		public static ILoginUser FromContext(HttpContext context)
+		public static LoginUserBase FromContext(HttpContext context)
 		{
 			// ReSharper disable MergeSequentialChecks
 			return context == null || context.User == null || context.User.Identity == null

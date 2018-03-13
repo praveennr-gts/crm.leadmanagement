@@ -14,11 +14,11 @@ using LeadManagement.Utilities;
 // ReSharper disable once CheckNamespace
 namespace Gabriels.CRM.LeadManagement
 {
-	public class LoginUserBase: ApplicationUser, ILoginUser
+	public class LoginUserBase: ApplicationUser
 	{
 		#region Fields And Properties
 
-		public bool Exists { get; protected set; }
+		
         
 		public List<Team> Teams { get; }
 		public Website Website { get; }
@@ -36,12 +36,34 @@ namespace Gabriels.CRM.LeadManagement
 
 		#region Constructor
 
-		protected LoginUserBase(int idAppUser, string appUserName, string firstName, string lastName, int idAccountGroup, string idUser, int idAccount, string userEmail, string token,
-			int idPermissionGroup, string restrictedViews, string userFacebookUrl, string userTwitterUrl, string userLinkedInUrl, string userRealtorProfileUrl,
-			Website website, RecordType recordType, string configuration = null, bool googleSyncEnabled = false, string templateHeaderLogo = "", string idNotificationPreference = "1",
-			string userContactEmail = null, string userContactMobile = null, string userContactWebsite = null, string userInstagramUrl = null)
+		public LoginUserBase(
+            int idAppUser, 
+            string appUserName, 
+            string firstName, 
+            string lastName, 
+            int idAccountGroup, 
+            string idUser, 
+            int idAccount, 
+            string userEmail, 
+            string token,
+			int idPermissionGroup, 
+            string restrictedViews, 
+            string userFacebookUrl, 
+            string userTwitterUrl, 
+            string userLinkedInUrl, 
+            string userRealtorProfileUrl,
+			Website website, 
+            RecordType recordType, 
+            string configuration = null, 
+            bool googleSyncEnabled = false, 
+            string templateHeaderLogo = "", 
+            string idNotificationPreference = "1",
+			string userContactEmail = null, 
+            string userContactMobile = null, 
+            string userContactWebsite = null, 
+            string userInstagramUrl = null)
 		{
-			IdUser = idUser;
+			
 			IdAccount = idAccount;
 			IdAccountGroup = idAccountGroup;
 			IdAppUser = idAppUser;
@@ -72,6 +94,7 @@ namespace Gabriels.CRM.LeadManagement
 			GoogleSyncEnabled = googleSyncEnabled;
             
             IdUser = idUser;
+
 			switch (recordType)
 			{
 				case RecordType.Virtual:
@@ -94,6 +117,30 @@ namespace Gabriels.CRM.LeadManagement
 						IdUser = string.Format("{0}-{1}", idUser, "virtual");
 						break;
 					}
+                default: {
+                        //Agent and Broker
+                        var ds = DbHelperSQL.RunProcedure("usp_Utility_GetAgentByAuthenticationToken", new IDataParameter[] { new SqlParameter("@AuthenticationToken", Token) }, "record");
+
+                        if (ds.Tables[0].Rows.Count > 0)
+                        {
+                            var row = ds.Tables[0].Rows[0];
+
+                            Name = row["AgentName"].ToString();
+                            Phone = row["AgentPhonePrimary"].ToString();
+                            OfficePhone = row["AgentPhoneOffice"].ToString();
+                            PhotoUrl = string.IsNullOrEmpty(row["AgentPhoto"].ToString()) ? "http://npgimages.gabriels.net/CRM/emails/profile.png" : row["AgentPhoto"].ToString();
+                            AgentDecodeSpokenLanguages = row.Table.Columns.Contains("AgentDecodeSpokenLanguages") ? row["AgentDecodeSpokenLanguages"].ToString() : "";
+                            ProfileImageUrl = row["ProfileImageUrl"].ToString();
+
+
+                        }
+                        else
+                        {
+                            ExceptionLogger.LogException(new CRMException(string.Format("User initialization: no record returned for WebsiteId [{0}], CRM UserId [{1}], Token [{2}] ", Website.IdWebsite, IdUser, Token)));
+                        }
+                        break;
+                        
+                    }
 			}
 		}
 
@@ -112,8 +159,6 @@ namespace Gabriels.CRM.LeadManagement
 				switch (action)
 				{
 				
-
-
 					#region Case UpdateProfile
 
 					/*case PageAction.UpdateProfile:

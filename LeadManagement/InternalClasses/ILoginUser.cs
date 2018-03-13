@@ -43,9 +43,9 @@ namespace Gabriels.CRM.LeadManagement
 
         string HeaderLogo { get; }
 
-        //FormConfig GetFormConfiguration(int IdFormType);
        
-        bool Exists { get; }
+       
+       
         Configuration Configuration { get; }
         bool GoogleSyncEnabled { get; set; }
         

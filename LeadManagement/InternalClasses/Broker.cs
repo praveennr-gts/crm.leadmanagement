@@ -63,7 +63,7 @@ namespace Gabriels.CRM.LeadManagement
 				AgentDecodeSpokenLanguages = row.Table.Columns.Contains("AgentDecodeSpokenLanguages") ? row["AgentDecodeSpokenLanguages"].ToString() : "";
 				ProfileImageUrl = row["ProfileImageUrl"].ToString();
 
-				Exists = true;
+				
 			}
 			else
 			{

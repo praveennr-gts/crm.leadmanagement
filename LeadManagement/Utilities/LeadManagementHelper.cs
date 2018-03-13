@@ -182,7 +182,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
         
         #region PushNotification
-        public static ProcessActionResult RegisterPushNotification(ILoginUser User, ActionParams Parameters)
+        public static ProcessActionResult RegisterPushNotification(LoginUserBase User, ActionParams Parameters)
         {
             ProcessActionResult result = new ProcessActionResult();
             if (String.IsNullOrEmpty(Parameters.GetString("platform")) || String.IsNullOrEmpty(Parameters.GetString("idregistration")))
@@ -214,7 +214,7 @@ namespace Gabriels.CRM.LeadManagement
             return result;   
         }
 
-        public static ProcessActionResult UnRegisterPushNotification(ILoginUser User, ActionParams Parameters)
+        public static ProcessActionResult UnRegisterPushNotification(LoginUserBase User, ActionParams Parameters)
         {
             ProcessActionResult result = new ProcessActionResult();
             if (String.IsNullOrEmpty(Parameters.GetString("platform")) || String.IsNullOrEmpty(Parameters.GetString("idregistration")))

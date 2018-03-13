@@ -15,8 +15,14 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Constructor
 
-	    public Agent(int IdAppUser, string AppUserName, string AppUserFirstName, string AppUserLastName, int IdAccountGroup,
-		    string IdAgent, int IdAccount, string Token,
+	    public Agent(int IdAppUser, 
+            string AppUserName, 
+            string AppUserFirstName, 
+            string AppUserLastName, 
+            int IdAccountGroup,
+		    string IdAgent, 
+            int IdAccount, 
+            string Token,
 		    int IdPermissionGroup,
 		    string RestrictedViews,
 		    string UserEmail,
@@ -30,15 +36,34 @@ namespace Gabriels.CRM.LeadManagement
 		    string TemplateHeaderLogo,
 		    string IdNotificationPreference,
 		    string ContactEmail,
-		    string ContactMobile, string ContactWebsite, string InstagramUrl)
-		    : base(IdAppUser, AppUserName, AppUserFirstName, AppUserLastName, IdAccountGroup,
-			    IdAgent, IdAccount,
-			    UserEmail, Token, IdPermissionGroup,
-			    RestrictedViews, UserFacebookUrl,
-			    UserTwitterUrl, UserLinkedInUrl, UserRealtorProfileUrl,
-			    Website, RecordType.Agent, FeatureConfiguration,
-			    GoogleSyncEnabled, TemplateHeaderLogo, IdNotificationPreference, ContactEmail,
-			    ContactMobile, ContactWebsite, InstagramUrl)
+		    string ContactMobile, 
+            string ContactWebsite, 
+            string InstagramUrl)
+		    : base(IdAppUser, 
+                  AppUserName, 
+                  AppUserFirstName, 
+                  AppUserLastName, 
+                  IdAccountGroup,
+			       IdAgent, 
+                   IdAccount,
+			       UserEmail, 
+                   Token, 
+                   IdPermissionGroup,
+			    RestrictedViews, 
+                UserFacebookUrl,
+			    UserTwitterUrl, 
+                UserLinkedInUrl,                 
+                UserRealtorProfileUrl,
+			    Website, 
+                RecordType.Agent, 
+                FeatureConfiguration,
+			    GoogleSyncEnabled, 
+                TemplateHeaderLogo, 
+                IdNotificationPreference, 
+                ContactEmail,
+			    ContactMobile, 
+                ContactWebsite, 
+                InstagramUrl)
 	    {
 			var ds = DbHelperSQL.RunProcedure("usp_Utility_GetAgentByAuthenticationToken", new IDataParameter[] { new SqlParameter("@AuthenticationToken", Token) }, "record");
 
@@ -53,7 +78,7 @@ namespace Gabriels.CRM.LeadManagement
 				AgentDecodeSpokenLanguages = row.Table.Columns.Contains("AgentDecodeSpokenLanguages") ? row["AgentDecodeSpokenLanguages"].ToString() : "";
 				ProfileImageUrl = row["ProfileImageUrl"].ToString();
 
-				Exists = true;
+				
 			}
 			else
 			{

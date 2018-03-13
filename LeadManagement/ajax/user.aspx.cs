@@ -87,6 +87,7 @@ namespace LeadManagement.Includes.ajax
                         AppUserInfo appUser = UserController.UpdateAppUser(idAppUserPassed, IdPermissionGroup, Active, password, sendNotification);
                         if (appUser != null)
                         {
+
                             actionResult = new ProcessActionResult
                             {
                                 Status = true,
@@ -294,8 +295,7 @@ namespace LeadManagement.Includes.ajax
 
                 case PageAction.UpdateProfile:
                     {
-                        status = false;
-                        var appUser = UserController.UpdateUserProfile(ActionParameters.GetString("password"),
+                        status = UserController.UpdateUserProfile(ActionParameters.GetString("password"),
                             ActionParameters.GetString("facebookurl"),
                             ActionParameters.GetString("twitterurl"),
                             ActionParameters.GetString("IdNotificationPreference"),

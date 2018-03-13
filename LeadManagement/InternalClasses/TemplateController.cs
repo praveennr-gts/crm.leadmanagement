@@ -148,11 +148,12 @@ namespace Gabriels.CRM.LeadManagement
             int? NoOfPages,  
             string IdListing = null)
         {
+           
             var currentUser = ApplicationUser.Current;
-
+            int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : "";
 
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -170,6 +171,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Body", Body),
                                                 new SqlParameter("@IdListing", IdListing),
                                                 new SqlParameter("@NoOfPages", NoOfPages),
+                                                new SqlParameter("@IdAppuser", IdAppUser),
+                                                
                                             };
 
             try
