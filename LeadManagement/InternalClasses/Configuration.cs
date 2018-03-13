@@ -126,12 +126,12 @@ namespace Gabriels.CRM.LeadManagement
 
 		public bool GetBool(string key)
         {
-	        return Exists(key) && Convert.ToBoolean(_currentConfiguration[key.ToLower()]);
+	        return Exists(key) && Convert.ToBoolean(_currentConfiguration[key]);
         }
 
 	    public bool Exists(string key)
         {
-            return _currentConfiguration.ContainsKey(key.ToLower());
+            return _currentConfiguration.ContainsKey(key);
         }
 
         #endregion
