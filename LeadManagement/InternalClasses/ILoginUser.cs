@@ -101,7 +101,7 @@ namespace Gabriels.CRM.LeadManagement
 
         ServiceProvider GetServiceProvider(int idServiceProvider);
         List<string> GetPredefinedTagValues();
-        List<ContactGroup> GetContactGroups();
+        List<ContactGroup> GetContactGroups(string IdAgent = null);
         List<KeyValuePair<int, string>> GetServiceProviderCategories();
         List<DripMarketingWorkflow> GetDripMarketingWorkflows(int idCampaignType = 50);
 
@@ -193,7 +193,7 @@ namespace Gabriels.CRM.LeadManagement
         ListingImpressionsReportData GetListingImpressions(string idListing, int mode);
 
 
-        List<KeyValuePair<string, int>> GetContactTags();
+        List<KeyValuePair<string, int>> GetContactTags(string IdAgent = null);
 
         List<CustomWidgetConfig> GetCustomWidgets();
 
@@ -245,7 +245,7 @@ namespace Gabriels.CRM.LeadManagement
         bool DeleteListingNote(int idNote);
         List<Theme> GetThemes(string section);
 
-        List<ProjectTask> GetProjectTasks(string idTaskType, string idListing = null, int? status = null, bool? excludeClosedTasks = false);
+        List<ProjectTask> GetProjectTasks(int? idTaskTypeGroup, string idTaskType, string idListing = null, int? status = null, bool? excludeClosedTasks = false);
 
         List<ProjectTask> GetPMPTasks(string idListing = null, int? status = null, bool? excludeClosedTasks = false);
         int AddPMPRequestTask(int packageId, int assignee, string idListing, string address, string notes, string extraOptions, string selectedImages, string customUrl, int colistingAgent, int brochurePrice);

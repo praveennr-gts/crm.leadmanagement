@@ -89,8 +89,10 @@ namespace Gabriels.CRM.LeadManagement
             return false;
 
         }
+
+       
         #endregion
-        
+
         #region Custom_Warburg SubmitListingDocumentForReview
 
         public static bool SubmitListingDocumentForReview(int IdDocument)
@@ -116,7 +118,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
 
-         #region UpdateListingDocumentPrintApprovalStatus
+        #region UpdateListingDocumentPrintApprovalStatus
 
         public static bool UpdateListingDocumentPrintApprovalStatus(int IdAppUser, int IdDocument, int PrintApprovalStatus)
         {
@@ -192,6 +194,31 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
-      
+
+
+        #region GetListingDocumentTypes
+        public static List<KeyValuePair<int, string>> GetListingDocumentTypes()
+        {
+            List<KeyValuePair<int, string>> listingDocumentTypes = new List<KeyValuePair<int, string>>();
+            SqlParameter[] parameters = new SqlParameter[]{};
+            try
+            {
+                DataSet types = DbHelperSQL.RunProcedure("usp_GetListingDocumentTypes", parameters, "listingdocumentstypes");
+                if (types != null && types.Tables != null && types.Tables[0]!= null)
+                {
+                    listingDocumentTypes.AddRange(from DataRow record in types.Tables[0].Rows select new KeyValuePair<int, string>(Convert.ToInt32(record["IdDocumentType"]), Convert.ToString(record["DocumentType"])));
+                }
+
+}
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM GetListingDocumentTypes  for {0} Error "), ex));
+
+            }
+            return listingDocumentTypes;
+        }
+        #endregion
+
     }
 }

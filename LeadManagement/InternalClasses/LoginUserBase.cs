@@ -93,7 +93,7 @@ namespace Gabriels.CRM.LeadManagement
 			RenderContext = GetRenderContext();
 			Teams = GetAgentTeams();
 			PropertyWebsiteURL = GetPropertyWebsiteUrl();
-
+            IdUser = idUser;
 			switch (recordType)
 			{
 				case RecordType.Virtual:
@@ -815,9 +815,9 @@ namespace Gabriels.CRM.LeadManagement
 			return ListingController.GetListingImpressions(IdAccountGroup, IdAccount, idListing, mode);
 		}
 
-		public List<KeyValuePair<string, int>> GetContactTags()
+		public List<KeyValuePair<string, int>> GetContactTags(string IdAgent = null)
 		{
-			return ContactController.GetContactTags(IdAccount, IdAccountGroup, UserType == UserType.Broker ? null : IdUser);
+			return ContactController.GetContactTags(IdAccount, IdAccountGroup, UserType == UserType.Broker ? IdAgent : IdUser);
 		}
 
 		public List<CustomWidgetConfig> GetCustomWidgets()
@@ -1063,10 +1063,10 @@ namespace Gabriels.CRM.LeadManagement
 			return ProjectTaskController.GetAssistantAvailabilityCalendarAdminView(IdAppUser);
 		}
 
-		public List<ProjectTask> GetProjectTasks(string idTaskType = null, string idListing = null, int? status = null,
+		public List<ProjectTask> GetProjectTasks(int? idTaskTypeGroup, string idTaskType = null, string idListing = null, int? status = null,
 			bool? excludeClosedTasks = false)
 		{
-			return ProjectTaskController.GetProjectTasks(IdAppUser, idTaskType, idListing, status, excludeClosedTasks);
+			return ProjectTaskController.GetProjectTasks(IdAppUser, idTaskTypeGroup, idTaskType, idListing, status, excludeClosedTasks);
 		}
 
 		public List<ProjectTask> GetPMPTasks(string idListing = null, int? status = null, bool? excludeClosedTasks = false)
@@ -1335,9 +1335,9 @@ namespace Gabriels.CRM.LeadManagement
 			return ContactController.GetPredefinedTagValues(IdAccount, IdAccountGroup);
 		}
 
-		public List<ContactGroup> GetContactGroups()
+		public List<ContactGroup> GetContactGroups(string IdAgent = null)
 		{
-			return ContactController.GetContactGroups(UserType, IdUser, IdAccount, IdAccountGroup);
+			return ContactController.GetContactGroups(UserType==UserType.Broker?IdAgent:IdUser, IdAccount, IdAccountGroup);
 		}
 
 		public List<Theme> GetThemes(string section)
@@ -2640,7 +2640,8 @@ namespace Gabriels.CRM.LeadManagement
 							actionParameters.GetInt("IdEmailTemplateType") > 0
 								? actionParameters.GetInt("IdEmailTemplateType")
 								: 20,
-							actionParameters.GetString("IdListing"));
+                            actionParameters.GetIntOrNull("NoOfPages"),
+                            actionParameters.GetString("IdListing"));
 
 						return new ProcessActionResult
 						{
@@ -3459,13 +3460,79 @@ namespace Gabriels.CRM.LeadManagement
 						};
 					}
 
-					#endregion
+                    #endregion
 
-					#region Add Listing Document
+                    #region AddApprovalTaskPrint
 
-					case PageAction.AddListingDocument:
+                    case PageAction.AddApprovalTaskPrint:
+                        {
+
+                            int idTask = ProjectTaskController.AddApprovalTaskPrint(
+                                IdAppUser,
+                                actionParameters.GetString("IdListing"),
+                                actionParameters.GetString("OrderTitle"),
+                                actionParameters.GetString("OrderDescription"),
+                                actionParameters.GetString("FileType"),
+                                actionParameters.GetInt("NumberOfPages"),
+                                actionParameters.GetString("DueDate"),
+                                actionParameters.GetString("IdDocumentTemplate"),
+                                actionParameters.GetInt("IdDocumentType"),
+                                actionParameters.GetString("DocumentName"),
+                                actionParameters.GetString("DocumentContent"),
+                                actionParameters.GetString("DocumentMetaData"),
+                                actionParameters.GetString("Address"));
+
+                            if (idTask > 0)
+                            {
+                                status = true;
+                            }
+
+                            return new ProcessActionResult
+                            {
+                                Status = status,
+                                Message = status ? "New approval request is added in approval queue" : "Error adding new approval request",
+                                Data = new { idTask }
+                            };
+                        }
+
+                    #endregion
+
+                    #region UpdateApprovalTaskPrint
+
+                    case PageAction.UpdateApprovalTaskPrint:
+                        {
+
+                            status = ProjectTaskController.UpdateApprovalTaskPrint(
+                                IdAppUser,
+                                actionParameters.GetInt("IdTask"),
+                                actionParameters.GetString("IdListing"),
+                                actionParameters.GetString("OrderTitle"),
+                                actionParameters.GetString("OrderDescription"),
+                                actionParameters.GetString("FileType"),
+                                actionParameters.GetInt("NumberOfPages"),
+                                actionParameters.GetString("DueDate"),
+                                actionParameters.GetString("IdDocumentTemplate"),
+                                actionParameters.GetInt("IdDocumentType"),
+                                actionParameters.GetString("DocumentName"),
+                                actionParameters.GetString("DocumentContent"),
+                                actionParameters.GetString("DocumentMetaData"),
+                                actionParameters.GetString("Address"));
+
+                           
+                            return new ProcessActionResult
+                            {
+                                Status = status,
+                                Message = status ? "Approval request is updated " : "Error updating approval request"
+                            };
+                        }
+
+                    #endregion
+                    #region Add Listing Document
+
+                    case PageAction.AddListingDocument:
 					{
-						var idlistingdocument = ListingDocumentController.AddListingDocument(
+                        
+                        var idlistingdocument = ListingDocumentController.AddListingDocument(
 							actionParameters.GetString("IdListing"),
 							IdAppUser,
 							actionParameters.GetString("IdDocumentTemplate"),
@@ -3837,6 +3904,8 @@ namespace Gabriels.CRM.LeadManagement
 
 					#endregion
 
+
+
 					#region ReassignPM
 
 					case PageAction.ReassignPM:
@@ -3888,9 +3957,61 @@ namespace Gabriels.CRM.LeadManagement
 						};
 					}
 
-					#endregion
-				}
-			}
+                    #endregion
+
+                    #region ApproveAQTask
+
+                    case PageAction.ApproveAQTask:
+                        {
+                            status = ProjectTaskController.ApproveAQTask(IdAppUser, actionParameters.GetInt("IdTask"), actionParameters.GetInt("IdTransition"));
+                            message = !status ? "Approve AQ Task Error" : "";
+
+                            return new ProcessActionResult
+                            {
+                                Status = status,
+                                Message = message,
+                                Data = null
+                            };
+                        }
+
+                    #endregion
+
+                    #region AssignAQTaskForReview
+
+                    case PageAction.AssignAQTaskForReview:
+                        {
+                            status = ProjectTaskController.AssignAQTaskForReview(IdAppUser, actionParameters.GetInt("IdTask"), actionParameters.GetInt("IdTransition"));
+
+                            message = !status ? "Assign AQ Task For Review Error" : "";
+
+                            return new ProcessActionResult
+                            {
+                                Status = status,
+                                Message = message,
+                                Data = null
+                            };
+                        }
+
+                    #endregion
+
+                    #region CancelAQTask
+
+                    case PageAction.CancelAQTask:
+                        {
+                            status = ProjectTaskController.CancelAQTask(IdAppUser, actionParameters.GetInt("IdTask"), actionParameters.GetInt("IdTransition"));
+                            message = !status ? "Cancel AQ Task Error" : "";
+
+                            return new ProcessActionResult
+                            {
+                                Status = status,
+                                Message = message,
+                                Data = null
+                            };
+                        }
+
+                        #endregion
+                }
+            }
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException( new CRMException(string.Format("ProcessAction [{0}] - actionParameters [{1}]", Enum.GetName(typeof(PageAction), action), LeadManagementHelper.Serialize(actionParameters)), ex));

@@ -233,8 +233,10 @@ namespace LeadManagement.Includes.ajax
 		        {
 			        try
 			        {
-				        // get contact tags
-				        var contactTags = curLoginUser.GetContactTags().Select(ContactTag => new { IdTag = ContactTag.Key, Name = ContactTag.Key });
+                            // get contact tags
+                        string IdAgent = ActionParameters.GetString("IdAgent"); 
+
+                        var contactTags = curLoginUser.GetContactTags(IdAgent).Select(ContactTag => new { IdTag = ContactTag.Key, Name = ContactTag.Key });
 
 				        // get predefined tags
 				        var predefinedTags = curLoginUser.GetPredefinedTagValues().Select(PredefinedTag => new { IdTag = PredefinedTag, Name = PredefinedTag } ).ToList();
@@ -250,7 +252,7 @@ namespace LeadManagement.Includes.ajax
 
 
 				        // get contact groups
-				        var contactGroups = curLoginUser.GetContactGroups().Select(ContactGroup => new
+				        var contactGroups = curLoginUser.GetContactGroups(IdAgent).Select(ContactGroup => new
 				        {
 					        IdGroup = ContactGroup.IdContactGroup,
 					        ContactGroup.Name,

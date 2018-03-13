@@ -72,7 +72,8 @@ namespace Gabriels.CRM.LeadManagement
 		    {"enableShowLeadDeals", false},
 		    {"enableAssistanceOnDemandManager", false},
 		    {"enablePropertyMarketingImageUpload", false},
-		    {"enablePrintOrderRadiusSupport", false}
+		    {"enablePrintOrderRadiusSupport", false},
+		    {"enableApprovalQueue", false}
 	    };
 
         #endregion

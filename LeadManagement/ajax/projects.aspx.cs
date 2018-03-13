@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Gabriels.CRM.LeadManagement;
 using System.Collections;
+using System.Net;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -16,20 +17,31 @@ namespace LeadManagement.Includes.ajax
 
 			switch (Action)
 			{
-				#region ViewAll             
+                #region ViewAll             
 
-				case PageAction.ViewAll:
-				{
-                    bool arewegettingmarketingPackagesTasks = (ActionParameters.Exists("IdTaskType") && ActionParameters.GetInt("IdTaskType") == 3);
-					bool excludeClosedTasks = ActionParameters.GetBoolorNull("excludeClosedTasks").GetValueOrDefault();
+                case PageAction.ViewAll: 
+				{   
+                    //we should not allow render projectmanager without idtasktype or tasktypegroup passed
+                 
+                    int? idtasktypegroup = ActionParameters.GetIntOrNull("IdTaskTypeGroup");
+                    bool excludeClosedTasks = ActionParameters.GetBoolorNull("excludeClosedTasks").GetValueOrDefault();
+                        if (idtasktypegroup == 4)
+                        {
+                           
+                            List<AQTask> tasks = ProjectTaskController.GetAQTasks(curLoginUser.IdAppUser, 
+                                ActionParameters.GetInt("IdDocumentType"),
+                                ActionParameters.GetIntOrNull("IdOffice"),
+                                ActionParameters.GetIntOrNull("Status"), 
+                                excludeClosedTasks,
+                                ActionParameters.GetString("OfficeState"));
+                            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { projects = tasks }, Status = true });
+                        }
+                        else
+                        {
 
-					List<ProjectTask> projects = arewegettingmarketingPackagesTasks
-						? curLoginUser.GetPMPTasks(ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"), excludeClosedTasks)
-						: curLoginUser.GetProjectTasks(ActionParameters.GetString("IdTaskType"), ActionParameters.GetString("IdListing"),
-							ActionParameters.GetIntOrNull("Status"), excludeClosedTasks);
-                            
-
-                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {projects}, Status = true});
+                            List<ProjectTask> projects = curLoginUser.GetProjectTasks(idtasktypegroup, ActionParameters.GetString("IdTaskType"), ActionParameters.GetString("IdListing"), ActionParameters.GetIntOrNull("Status"), excludeClosedTasks);
+                            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { projects }, Status = true });
+                        }
 					break;
 				}
 
@@ -131,7 +143,35 @@ namespace LeadManagement.Includes.ajax
                     }
 
                 #endregion
-                    
+
+
+                #region AddApprovalTaskPrint
+
+                case PageAction.AddApprovalTaskPrint:
+                    {
+                        //add validation
+
+                        var idtask = ProjectTaskController.AddApprovalTaskPrint(
+                            curLoginUser.IdAppUser, 
+                            ActionParameters.GetString("IdListing"),
+                            ActionParameters.GetString("OrderTitle"),
+                            ActionParameters.GetString("OrderDescription"),
+                            ActionParameters.GetString("FileType"),
+                            ActionParameters.GetInt("NumberOfPages"),
+                            ActionParameters.GetString("DueDate"),
+                            ActionParameters.GetString("IdDocumentTemplate"),
+                            ActionParameters.GetInt("IdDocumentType"),
+                            ActionParameters.GetString("DocumentName"),
+                            ActionParameters.GetString("DocumentContent"),
+                            ActionParameters.GetString("DocumentMetaData"),
+                            ActionParameters.GetString("Address"));
+
+                        actionResult = new ProcessActionResult { Status = idtask > 0, Data = new { idTask = idtask } };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
+                #endregion
 
                 #region AddProjectTask,AddProjectSubmission,UpdateProjectTask,UpdateProjectSubmission,AddAssistantAvailability,AddAODProjectTask
 
@@ -151,6 +191,9 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.CancelPM:
                 case PageAction.CompleteWithTimePM:
                 case PageAction.ImportToListingDocumentsPM:
+                case PageAction.ApproveAQTask:
+                case PageAction.CancelAQTask:
+                case PageAction.AssignAQTaskForReview:               
                 {
 					actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
 					returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -280,14 +323,18 @@ namespace LeadManagement.Includes.ajax
 						? null
 						: ActionParameters.GetString("IdTaskType");
 
-					if (IdTaskType != null && Convert.ToInt16(IdTaskType) == 3) //pmp
-					{
-						projectStatus = curLoginUser.GetPMPProjectStatus();
-					}
-					else
-					{
-						projectStatus = curLoginUser.GetProjectStatus(IdTaskType);
-					}
+                        if (IdTaskType != null && Convert.ToInt16(IdTaskType) == 3) //pmp
+                        {
+                            projectStatus = curLoginUser.GetPMPProjectStatus();
+                        }
+                        else if (IdTaskType != null && Convert.ToInt16(IdTaskType) == 4) //aq
+                        {
+                            projectStatus = ProjectTaskController.GetAQProjectStatus(curLoginUser.IdAppUser);
+                        }
+                        else
+                        {
+                            projectStatus = curLoginUser.GetProjectStatus(IdTaskType);
+                        }
 
 					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {projectStatus}, Status = true});
 
@@ -655,6 +702,22 @@ namespace LeadManagement.Includes.ajax
 				}
 
                 #endregion
+
+                #region GetAQTaskDocument
+                case PageAction.GetAQTaskDocument:
+                    {
+                        var document = ProjectTaskController.GetAQTaskDocument(ActionParameters.GetInt("IdTask"));
+                        returnValue =
+                            LeadManagementHelper.Serialize(new ProcessActionResult
+                            {
+                                Data = new { document  },
+                                Status = true
+                            });
+                        break;
+                    }
+                    #endregion
+
+
             }
 
             if (!Response.IsClientConnected) 

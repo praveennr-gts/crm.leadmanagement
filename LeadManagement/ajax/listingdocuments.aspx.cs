@@ -1,5 +1,6 @@
 ﻿using System;
 using Gabriels.CRM.LeadManagement;
+using System.Collections.Generic;
 
 // ReSharper disable once CheckNamespace
 namespace LeadManagement.Includes.ajax
@@ -28,16 +29,39 @@ namespace LeadManagement.Includes.ajax
                 #endregion
 
                 #region Delete, Add, Update
+                
+               case PageAction.AddListingDocument:
+               case PageAction.UpdateListingDocument:
+               case PageAction.DeleteListingDocument:
+               case PageAction.AddApprovalTaskPrint:
+               case PageAction.UpdateApprovalTaskPrint:
+                    {
+                        bool addApprovalTaskPrint = false;
+                        bool updateApprovalTaskPrint = false;
 
-                case PageAction.AddListingDocument:
-                case PageAction.UpdateListingDocument:
-                case PageAction.DeleteListingDocument:
-                {
+                        addApprovalTaskPrint = (Action == PageAction.AddListingDocument &&
+                            curLoginUser.UserType == UserType.Agent &&
+                            curLoginUser.Configuration.GetBool("enableApprovalQueue")) || Action == PageAction.AddApprovalTaskPrint;
 
-                    actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
-                    returnValue = LeadManagementHelper.Serialize(actionResult);
-                    break;
-                }
+                        updateApprovalTaskPrint = (Action == PageAction.AddListingDocument &&
+                            curLoginUser.Configuration.GetBool("enableApprovalQueue") &&
+                            ActionParameters.Exists("idtask") && ActionParameters.GetInt("idtask") > 0) || Action == PageAction.UpdateApprovalTaskPrint;
+                        if (addApprovalTaskPrint)
+                        {
+                                actionResult = curLoginUser.ProcessAction(PageAction.AddApprovalTaskPrint, ActionParameters);
+                        }
+                        else if (updateApprovalTaskPrint)
+                        {
+                                actionResult = curLoginUser.ProcessAction(PageAction.UpdateApprovalTaskPrint, ActionParameters);
+                        }
+                        else
+                        {
+                                actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        }
+                    
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
 
                 #endregion
 
@@ -61,9 +85,22 @@ namespace LeadManagement.Includes.ajax
                     break;
                 }
                 #endregion
+
+                #region GetListingDocumentTypes
+
+                case PageAction.GetListingDocumentTypes:
+                {
+                    List<KeyValuePair<int, string>> listingDocumentTypes = ListingDocumentController.GetListingDocumentTypes();
+                    actionResult = new ProcessActionResult { Status = true, Data = new { listingDocumentTypes } };
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
+                    break;
+                }
+                #endregion
+
+                  
             }
 
-	        if (!Response.IsClientConnected)
+            if (!Response.IsClientConnected)
 	        {
 		        return;
 	        }
