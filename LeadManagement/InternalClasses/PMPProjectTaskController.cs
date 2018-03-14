@@ -560,7 +560,7 @@ namespace Gabriels.CRM.LeadManagement
                     ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
 
                     DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_acceptRequest", parameters.ToArray(), "ds");
-                    if (TransitionTask(IdAppUser, IdTask, IdTransition))
+                    if (TransitionTask(IdTask, IdTransition))
                     {
                         tran.Complete();
                         return true;
@@ -626,7 +626,7 @@ namespace Gabriels.CRM.LeadManagement
                 using (TransactionScope tran = new TransactionScope())
                 {
 
-                    if (TransitionTask(IdAppUser, IdTask, IdTransition))
+                    if (TransitionTask(IdTask, IdTransition))
                     {
                         if (ProjectTaskController.CheckAndUpdateParentTaskStatus(IdTask, IdAppUser) == 0)
                         {
@@ -763,7 +763,7 @@ namespace Gabriels.CRM.LeadManagement
                     if (doContinue)
                     {
 
-                        if (TransitionTask(IdAppUser, IdTask, IdTransition))
+                        if (TransitionTask(IdTask, IdTransition))
                         {
                             tran.Complete();
                             return true;
@@ -800,7 +800,7 @@ namespace Gabriels.CRM.LeadManagement
                     bool doContinue = IdSubmission > 1;
                     if(TimeSpent>0)
                         doContinue = doContinue && LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments);
-                    if (doContinue && TransitionTask(IdAppUser, IdTask, IdTransition))
+                    if (doContinue && TransitionTask(IdTask, IdTransition))
                     {
                         tran.Complete();
                         return IdSubmission;
@@ -910,7 +910,7 @@ namespace Gabriels.CRM.LeadManagement
                         doContinue = false;
                     }                
                     
-                    if (doContinue && TransitionTask(IdAppUser, IdTask, IdTransition))
+                    if (doContinue && TransitionTask(IdTask, IdTransition))
                     {
                         tran.Complete();
                         return 1;

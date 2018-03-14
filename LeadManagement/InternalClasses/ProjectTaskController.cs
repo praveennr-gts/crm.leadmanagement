@@ -704,7 +704,7 @@ namespace Gabriels.CRM.LeadManagement
                     if (doContinue)
                     {
                         
-                        if(TransitionTask(IdAppUser, IdTask, IdTransition) ){
+                        if(TransitionTask(IdTask, IdTransition) ){
                             tran.Complete();
                             return true;
                         }
@@ -783,11 +783,7 @@ namespace Gabriels.CRM.LeadManagement
                         LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments) &&
                         //CompleteProjectTask(IdTask, IdSubmission, null, IdAppUser) && //remove the call per Alex comment.                       
                         ProcessReviewNotifictaionEmail(IdAppUser, IdTask) &&
-                        TransitionTask(IdAppUser, IdTask, IdTransition) ;
-                       
-                    
-
-
+                        TransitionTask( IdTask, IdTransition) ;
                     if (doContinue)
                     {
                         tran.Complete();

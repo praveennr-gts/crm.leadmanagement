@@ -355,7 +355,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     DataSet ds = DbHelperSQL.RunProcedure("usp_AQ_ApproveTask", parameters.ToArray(), "ds");
 
-                    if (TransitionTask(IdAppUser, IdTask, IdTransition))
+                    if (TransitionTask(IdTask, IdTransition))
                     {
                         tran.Complete();
                         return true;
@@ -400,7 +400,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     DataSet ds = DbHelperSQL.RunProcedure("usp_AQ_CancelTask", parameters.ToArray(), "ds");
 
-                    if (TransitionTask(IdAppUser, IdTask, IdTransition))
+                    if (TransitionTask(IdTask, IdTransition))
                     {
 
                        
