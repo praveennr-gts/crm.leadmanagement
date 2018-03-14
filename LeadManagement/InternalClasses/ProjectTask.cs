@@ -157,6 +157,7 @@ namespace Gabriels.CRM.LeadManagement
         public int IdSubmission { get; set; }
         public List<Attachment> Attachments { get; set; }
         public string DateUpdated { get; set; }
+		public string DisplayDate { get; set; }
         public string Comments { get; set; }
         public int CreatedBy { get; set; }
         public string CreatedByName { get; set; }
@@ -179,6 +180,11 @@ namespace Gabriels.CRM.LeadManagement
                 Attachments.Add(new Attachment(Convert.ToInt16(IdAttachments[i]), AttachmentUrl[i], AttachmentName[i], PreviewImageUrl[i]));
             }
             DateUpdated = (Record.Table.Columns.Contains("DateUpdated")) ? Convert.ToString(Record["DateUpdated"]) : "";
+			DisplayDate = Record.Table.Columns.Contains("DateUpdated") && !String.IsNullOrEmpty(Convert.ToString(Record["DateUpdated"]))
+							? Convert.ToString(Record["DateUpdated"])
+								: Record.Table.Columns.Contains("DateCreated") && !String.IsNullOrEmpty(Convert.ToString(Record["DateCreated"]))
+									? Convert.ToString(Record["DateCreated"])
+										: "";
             Comments = (Record.Table.Columns.Contains("Comments")) ? Convert.ToString(Record["Comments"]) : "";
             CreatedBy = (Record.Table.Columns.Contains("CreatedBy")) ? Convert.ToInt32(Record["CreatedBy"]) : 0;
             CreatedByName = (Record.Table.Columns.Contains("CreatedBy_FullName")) ? Convert.ToString(Record["CreatedBy_FullName"]) : "";
