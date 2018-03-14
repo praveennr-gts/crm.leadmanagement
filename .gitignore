@@ -1,10 +1,6 @@
 packages/
-LeadService/obj/
-LeadService/bin/
-LeadManagement/obj/
-LeadManagement/bin/
-LeadCore/obj/
-LeadCore/bin/
 .vs/config/applicationhost.config
-.vs/LeadManagement/v14/.suo
+*.suo
 LeadManagement/ErrorLog/
+*/bin/*
+*/obj/*
