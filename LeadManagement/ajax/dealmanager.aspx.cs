@@ -1,12 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
-using System.Web.UI;
-using System.Web.UI.WebControls;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.LeadCore.Exceptions;
 using LeadManagement.InternalClasses;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.ajax
 {
@@ -14,14 +12,16 @@ namespace LeadManagement.ajax
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            String returnValue = "";
+			var currentUser = ApplicationUser.Current;
+
+			String returnValue = "";
             bool status = false;
             ProcessActionResult actionResult;
             switch (Action)
             {
                 case PageAction.GetLeadDeals: {
                         int idlead = ActionParameters.GetInt("IdLead");
-                        List<Deal> deals = DealController.GetLeadDeals(idlead, curLoginUser.Website.WebsiteUrl);
+                        List<Deal> deals = DealController.GetLeadDeals(idlead, currentUser.Website.WebsiteUrl);
                         actionResult = new ProcessActionResult { Status = (deals!= null), Data = new { deals = deals } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -111,7 +111,7 @@ namespace LeadManagement.ajax
                                    LeadManagementHelper.AgentLookupById(UserController.GetAgents(), d.IdAgentList);
                                 d.NameAgentList = agentInfo.AgentName;
                             }
-                            //Lead lead = curLoginUser.GetLead(d.IdLead);
+                            //Lead lead = currentUser.GetLead(d.IdLead);
                             //if(lead!=null)
                             //{
                             //    d.LeadName = lead.Name;                               

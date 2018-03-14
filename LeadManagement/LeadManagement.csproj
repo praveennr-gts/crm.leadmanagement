@@ -462,7 +462,6 @@
     <Compile Include="InternalClasses\Listing.cs" />
     <Compile Include="InternalClasses\ListingController.cs" />
     <Compile Include="InternalClasses\ListingSearch.cs" />
-    <Compile Include="InternalClasses\LoginUserBase.cs" />
     <Compile Include="InternalClasses\ProcessActionResult.cs" />
     <Compile Include="InternalClasses\SavedEntry.cs" />
     <Compile Include="InternalClasses\Workflow.cs" />

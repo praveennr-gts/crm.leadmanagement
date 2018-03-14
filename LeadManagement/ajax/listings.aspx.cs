@@ -1,15 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data;
-using System.IO;
 using System.Linq;
-using System.Net;
-using System.Xml;
-using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
-using Newtonsoft.Json;
 using LeadManagement.InternalClasses;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -17,7 +12,9 @@ namespace LeadManagement.Includes.ajax
     {
         protected void Page_Load(object Sender, EventArgs E)
         {
-            String returnValue = "";
+			var currentUser = ApplicationUser.Current;
+
+			String returnValue = "";
             ProcessActionResult result;
             bool status = false;
 
@@ -30,7 +27,7 @@ namespace LeadManagement.Includes.ajax
                 //case PageAction.FilteredAgentsToCSV :
                 //case PageAction.FilteredAgents:
                 //    {
-                //        List<CSVAgentInfo> agents = curLoginUser.GetFitleredAgents(ActionParameters.GetString("agentfilter"));
+                //        List<CSVAgentInfo> agents = currentUser.GetFitleredAgents(ActionParameters.GetString("agentfilter"));
                 //        if (Action == PageAction.FilteredAgents)
                 //        {
                 //            result = new ProcessActionResult {Status = true, Data = new {filteredAgents = agents}};
@@ -85,7 +82,7 @@ namespace LeadManagement.Includes.ajax
                             mylistings = listingWithCount.Value;
                             totalListingCount = listingWithCount.Key;
 
-                            if (string.IsNullOrEmpty(addressDisplay) && !curLoginUser.Configuration.GetBool("enableExpiredListingsOnLoad"))
+                            if (string.IsNullOrEmpty(addressDisplay) && !currentUser.Configuration.GetBool("enableExpiredListingsOnLoad"))
                             {
                                 listingWithCount= new KeyValuePair<long, List<Listing>>(0, new List<Listing>());
                                 mylistings = listingWithCount.Value;
@@ -250,7 +247,7 @@ namespace LeadManagement.Includes.ajax
                         {
 
                             status = ListingController.UpdateListingNote(ActionParameters.GetInt("IdNote"), 
-                                ActionParameters.GetString("Note"), curLoginUser.IdUser);
+                                ActionParameters.GetString("Note"), currentUser.IdUser);
                             result = new ProcessActionResult { Status = status, Data = null };
                             returnValue = LeadManagementHelper.Serialize(result);
                         }
@@ -286,7 +283,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.AddListingNote:
                     {
                         bool noteCreated =
-                            ListingController.AddListingNote(ActionParameters.GetString("idlisting"), ActionParameters.GetString("Note"), curLoginUser.IdUser);
+                            ListingController.AddListingNote(ActionParameters.GetString("idlisting"), ActionParameters.GetString("Note"), currentUser.IdUser);
                         
                         result = new ProcessActionResult { Status = noteCreated};
                         returnValue = LeadManagementHelper.Serialize(result);

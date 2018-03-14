@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Net;
 using Gabriels.CRM.LeadManagement;
 using System.Linq;
+using LeadManagement.Utilities;
 
 
 namespace LeadManagement.Includes.ajax
@@ -11,7 +12,9 @@ namespace LeadManagement.Includes.ajax
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            String returnValue = "";
+	        var currentUser = ApplicationUser.Current;
+
+			String returnValue = "";
             ProcessActionResult actionResult;
             bool status = false;
             switch (Action)
@@ -273,19 +276,37 @@ namespace LeadManagement.Includes.ajax
 
                 #endregion
                 case PageAction.UpdateEvent:
-                
-                               
                     {
+						var updateEventResult = CalendarController.UpdateEvent(
+							ActionParameters.GetInt("idevent"),
+							ActionParameters.GetString("title"),
+							ActionParameters.GetString("description"),
+							ActionParameters.Exists("isprivate")
+								? (ActionParameters.GetString("isPrivate") == "Y"
+									? "Y"
+									: "N")
+								: null,
+							ActionParameters.GetString("startdate"),
+							ActionParameters.GetString("enddate"),
+							ActionParameters.Exists("isallday")
+								? (ActionParameters.GetString("isallday") == "Y"
+									? "Y"
+									: "N")
+								: null,
+							ActionParameters.GetString("ideventtype"),
+							ActionParameters.GetString("idlead"));
 
-                        actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+						actionResult = new ProcessActionResult
+						{
+							Status = updateEventResult,
+							Message = updateEventResult ? "Success updating calendar event" : "Error updating calendar event"
+						};
+
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
                 case PageAction.UpdateRsvpEvent:
-
                     {
-
-
                         bool updateStatus = CalendarController.UpdateEvent(
                             ActionParameters.GetInt("idevent"),
                             ActionParameters.GetString("title"),
@@ -353,7 +374,7 @@ namespace LeadManagement.Includes.ajax
                             listingShowings = ListingController.GetAllShowings();
                            
                         }
-                        if (ActionParameters.GetBool("IncludeAODAssistantEvents") && curLoginUser.Configuration.GetBool("enableAssistanceOnDemandManager"))
+                        if (ActionParameters.GetBool("IncludeAODAssistantEvents") && currentUser.Configuration.GetBool("enableAssistanceOnDemandManager"))
                         {
                             myAODAvailEvents = ProjectTaskController.AODAssistantAvailabilityCalendar();
                         }

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Gabriels.CRM.LeadManagement;
 using System.Collections;
-using System.Net;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -11,6 +11,8 @@ namespace LeadManagement.Includes.ajax
 	{
 		protected override void OnLoad(EventArgs e)
 		{
+			var currentUser = ApplicationUser.Current;
+
 			base.OnLoad(e);
 			var returnValue = "";
             bool status = false; 
@@ -126,7 +128,7 @@ namespace LeadManagement.Includes.ajax
 				case PageAction.GetProjectSubtasks:
 				{
 					List<ProjectTask> subtasks = ProjectTaskController.GetProjectSubTasks(ActionParameters.GetInt("IdTask"),
-						curLoginUser.IdAppUser);
+						currentUser.IdAppUser);
 					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {subtasks}, Status = true});
 					break;
 				}
@@ -138,7 +140,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetPackageUploadPdfs:
                     {
                         List<Attachment> uploads = ProjectTaskController.GetPackageUploadPdfs(ActionParameters.GetInt("IdTask"),
-                            curLoginUser.IdAppUser);
+                            currentUser.IdAppUser);
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { uploads }, Status = true });
                         break;
                     }
@@ -821,7 +823,7 @@ namespace LeadManagement.Includes.ajax
                         }
                         else if (IdTaskType != null && Convert.ToInt16(IdTaskType) == 4) //aq
                         {
-                            projectStatus = ProjectTaskController.GetAQProjectStatus(curLoginUser.IdAppUser);
+                            projectStatus = ProjectTaskController.GetAQProjectStatus(currentUser.IdAppUser);
                         }
                         else
                         {

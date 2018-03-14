@@ -26,7 +26,7 @@ namespace LeadManagement.Includes.ajax
 
 			        try
 			        {
-				        LoginUserBase user = AuthenticationManager.SetLoginUser(ActionParameters);
+				        var user = AuthenticationManager.SetLoginUser(ActionParameters);
 				        if (user != null)
 				        {
 					        token = user.Token;

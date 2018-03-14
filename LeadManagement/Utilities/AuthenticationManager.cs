@@ -25,16 +25,16 @@ namespace Gabriels.CRM.LeadManagement
 		public const string DefaultLoginPage = "/Home";
 		public const string DefaultLandingPage = "/Dashboard";
 
-		private static readonly ConcurrentDictionary<string, LoginUserBase> AuthenticatedUsers = new ConcurrentDictionary<string, LoginUserBase>();
+		private static readonly ConcurrentDictionary<string, ApplicationUser> AuthenticatedUsers = new ConcurrentDictionary<string, ApplicationUser>();
 
-		public static LoginUserBase GetLoginUser(string token)
+		public static ApplicationUser GetLoginUser(string token)
 		{
 			return AuthenticatedUsers.ContainsKey(token) ? AuthenticatedUsers[token] : null;
 		}
 
-        public static LoginUserBase SetLoginUser(ActionParams actionParameters, string authenticationToken = null )
+        public static ApplicationUser SetLoginUser(ActionParams actionParameters, string authenticationToken = null )
         {
-            LoginUserBase user = null;
+			ApplicationUser user = null;
 
             var emailUser = actionParameters.GetString("email") == null
                         ? null
@@ -97,27 +97,27 @@ namespace Gabriels.CRM.LeadManagement
 		                return null;
 
 		            var recordType = (RecordType) Convert.ToInt32(record["RecordType"]);
-                    string IdUser = "";
+                    var idUser = "";
                     switch (recordType)
                     {
                         case RecordType.Agent:
-                            IdUser = idRecord;
+                            idUser = idRecord;
                             break;
                         case RecordType.Broker:
-                            IdUser = string.Format("{0}-{1}", idAccount, "admin");
+                            idUser = string.Format("{0}-{1}", idAccount, "admin");
                             break;
                         case RecordType.Virtual:
-                            IdUser = string.Format("{0}-{1}", idAccount, "virtual");
+                            idUser = string.Format("{0}-{1}", idAccount, "virtual");
                             break;
                     }
 
-                    user = new LoginUserBase(
+                    user = new ApplicationUser(
                                 idAppUser,
                                 appUserName,
                                 appUserFirstName,
                                 appUserLastName,
                                 idAccountGroup,
-                                IdUser,
+                                idUser,
                                 idAccount,
                                 email,
                                 token,

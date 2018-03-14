@@ -154,11 +154,9 @@ namespace Gabriels.CRM.LeadManagement
                   LeadRoutingEnabled
                   ProfileImageUrl
                  */
-                LoginUserBase user = AuthenticationManager.SetLoginUser(new ActionParams(), AuthenticationToken);
-                if (user != null)
-                    return true;
-                else
-                    return false;
+                var user = AuthenticationManager.SetLoginUser(new ActionParams(), AuthenticationToken);
+                return user != null;
+
             } catch (Exception ex)
             {
                 //catch exception

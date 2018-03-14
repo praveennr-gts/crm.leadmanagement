@@ -8,6 +8,7 @@ using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -15,7 +16,9 @@ namespace LeadManagement.Includes.ajax
     {
         protected void Page_Load(object Sender, EventArgs E)
         {
-            String returnValue = "";
+	        var currentUser = ApplicationUser.Current;
+
+			String returnValue = "";
             ProcessActionResult actionResult;
             bool status = false; 
             switch (Action)
@@ -124,7 +127,7 @@ namespace LeadManagement.Includes.ajax
                             u.PermissionGroupName = group.Value;
                             u.RecordTypeDisplay = (u.RecordType == 3) ? "Administrator" : "Agent";
                         }
-                        users = users.Where(U => (U.RecordType < (Int32)curLoginUser.RecordType) || (U.RecordType == (Int32)curLoginUser.RecordType) && U.IdPermissionGroup < curLoginUser.IdPermissionGroup ).ToList();
+                        users = users.Where(U => (U.RecordType < (Int32)currentUser.RecordType) || (U.RecordType == (Int32)currentUser.RecordType) && U.IdPermissionGroup < currentUser.IdPermissionGroup ).ToList();
                         actionResult = new ProcessActionResult { Status = true, Data = new { users = users.ToArray()} };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -165,9 +168,9 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.AllowSiteSetup:
                     Lead lead = LeadController.GetLead(ActionParameters.GetInt("idlead"));
                     List<AgentInfo> agents = TeamController.GetTeamAgentsByTeamId(2);
-                    AgentInfo a = agents.FirstOrDefault(A => A.AgentId == curLoginUser.IdUser);
+                    AgentInfo a = agents.FirstOrDefault(A => A.AgentId == currentUser.IdUser);
 
-                    actionResult = new ProcessActionResult { Status = true, Data = new { allowSiteSetup = (lead.LeadStatus == 1200 && ((a != null) || (curLoginUser.RecordType != RecordType.Agent)) )} };
+                    actionResult = new ProcessActionResult { Status = true, Data = new { allowSiteSetup = (lead.LeadStatus == 1200 && ((a != null) || (currentUser.RecordType != RecordType.Agent)) )} };
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                     
@@ -259,34 +262,34 @@ namespace LeadManagement.Includes.ajax
                         var currUserDetailDataObject =
                             new
                             {
-                                IdAccount = curLoginUser.IdAccount,
-                                IdAccountGrop = curLoginUser.IdAccountGroup,
-                                IdUser = curLoginUser.IdUser,
-                                IdAppUser = curLoginUser.IdAppUser,
-                                AppUserName = curLoginUser.AppUserName,
-                                ProfileImageUrl = curLoginUser.ProfileImageUrl,
-                                //UserType = Enum.GetName(typeof(UserType), curLoginUser.UserType),
-                                RecordType = Enum.GetName(typeof(RecordType), curLoginUser.RecordType),
-                                IdPermissionGroup = curLoginUser.IdPermissionGroup,
-                                Name = curLoginUser.Name,
-                                LastName = curLoginUser.LastName,
-                                FirstName = curLoginUser.FirstName,
-                                Email = curLoginUser.Email,
-                                PhotoUrl = curLoginUser.PhotoUrl,
-                                TwitterUrl = curLoginUser.TwitterUrl,
-                                FacebookUrl = curLoginUser.FacebookUrl,
-                                LinkedInUrl = curLoginUser.LinkedInUrl,
-                                RealtorProfileUrl = curLoginUser.RealtorProfileUrl,
-                                GoogleSyncEnabled = curLoginUser.GoogleSyncEnabled,
-                                InstagramUrl = curLoginUser.InstagramUrl,
-                                ContactEmail = curLoginUser.ContactEmail,
-                                ContactMobile = curLoginUser.ContactMobile,
-                                ContactWebsite = curLoginUser.ContactWebsite,
-                                LeadRoutingEnabled = curLoginUser.LeadRoutingEnabled,
-                                IdWebsite = curLoginUser.Website.IdWebsite,
-                                TemplateHeaderLogo = curLoginUser.HeaderLogo,
-                                IdNotificationPreference = curLoginUser.IdNotificationPreference,
-                                AgentDecodeSpokenLanguages = curLoginUser.AgentDecodeSpokenLanguages
+                                IdAccount = currentUser.IdAccount,
+                                IdAccountGrop = currentUser.IdAccountGroup,
+                                IdUser = currentUser.IdUser,
+                                IdAppUser = currentUser.IdAppUser,
+                                AppUserName = currentUser.AppUserName,
+                                ProfileImageUrl = currentUser.ProfileImageUrl,
+                                //UserType = Enum.GetName(typeof(UserType), currentUser.UserType),
+                                RecordType = Enum.GetName(typeof(RecordType), currentUser.RecordType),
+                                IdPermissionGroup = currentUser.IdPermissionGroup,
+                                Name = currentUser.Name,
+                                LastName = currentUser.LastName,
+                                FirstName = currentUser.FirstName,
+                                Email = currentUser.Email,
+                                PhotoUrl = currentUser.PhotoUrl,
+                                TwitterUrl = currentUser.TwitterUrl,
+                                FacebookUrl = currentUser.FacebookUrl,
+                                LinkedInUrl = currentUser.LinkedInUrl,
+                                RealtorProfileUrl = currentUser.RealtorProfileUrl,
+                                GoogleSyncEnabled = currentUser.GoogleSyncEnabled,
+                                InstagramUrl = currentUser.InstagramUrl,
+                                ContactEmail = currentUser.ContactEmail,
+                                ContactMobile = currentUser.ContactMobile,
+                                ContactWebsite = currentUser.ContactWebsite,
+                                LeadRoutingEnabled = currentUser.LeadRoutingEnabled,
+                                IdWebsite = currentUser.Website.IdWebsite,
+                                TemplateHeaderLogo = currentUser.HeaderLogo,
+                                IdNotificationPreference = currentUser.IdNotificationPreference,
+                                AgentDecodeSpokenLanguages = currentUser.AgentDecodeSpokenLanguages
                             };
                         actionResult = new ProcessActionResult { Status = true, Data = new { user = currUserDetailDataObject } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -346,33 +349,33 @@ namespace LeadManagement.Includes.ajax
                         var currUserDetailDataObject =
                             new
                             {
-                                IdAccount = curLoginUser.IdAccount,
-                                IdAccountGrop = curLoginUser.IdAccountGroup,
-                                IdUser = curLoginUser.IdUser,
-                                IdAppUser = curLoginUser.IdAppUser,
-                                AppUserName = curLoginUser.AppUserName,
-                                ProfileImageUrl = curLoginUser.ProfileImageUrl,
-                                //UserType = Enum.GetName(typeof(UserType), curLoginUser.UserType),
-                                RecordType = Enum.GetName(typeof(RecordType), curLoginUser.RecordType),
-                                IdPermissionGroup = curLoginUser.IdPermissionGroup,
-                                Name = curLoginUser.Name,
-                                LastName = curLoginUser.LastName,
-                                FirstName = curLoginUser.FirstName,
-                                Email = curLoginUser.Email,
-                                PhotoUrl = curLoginUser.PhotoUrl,
-                                TwitterUrl = curLoginUser.TwitterUrl,
-                                FacebookUrl = curLoginUser.FacebookUrl,
-                                LinkedInUrl = curLoginUser.LinkedInUrl,
-                                RealtorProfileUrl = curLoginUser.RealtorProfileUrl,
-                                GoogleSyncEnabled = curLoginUser.GoogleSyncEnabled,
-                                InstagramUrl = curLoginUser.InstagramUrl,
-                                ContactEmail = curLoginUser.ContactEmail,
-                                ContactMobile = curLoginUser.ContactMobile,
-                                ContactWebsite = curLoginUser.ContactWebsite,
-                                LeadRoutingEnabled = curLoginUser.LeadRoutingEnabled,
-                                IdWebsite = curLoginUser.Website.IdWebsite,
-                                TemplateHeaderLogo = curLoginUser.HeaderLogo,
-                                IdNotificationPreference = curLoginUser.IdNotificationPreference
+                                IdAccount = currentUser.IdAccount,
+                                IdAccountGrop = currentUser.IdAccountGroup,
+                                IdUser = currentUser.IdUser,
+                                IdAppUser = currentUser.IdAppUser,
+                                AppUserName = currentUser.AppUserName,
+                                ProfileImageUrl = currentUser.ProfileImageUrl,
+                                //UserType = Enum.GetName(typeof(UserType), currentUser.UserType),
+                                RecordType = Enum.GetName(typeof(RecordType), currentUser.RecordType),
+                                IdPermissionGroup = currentUser.IdPermissionGroup,
+                                Name = currentUser.Name,
+                                LastName = currentUser.LastName,
+                                FirstName = currentUser.FirstName,
+                                Email = currentUser.Email,
+                                PhotoUrl = currentUser.PhotoUrl,
+                                TwitterUrl = currentUser.TwitterUrl,
+                                FacebookUrl = currentUser.FacebookUrl,
+                                LinkedInUrl = currentUser.LinkedInUrl,
+                                RealtorProfileUrl = currentUser.RealtorProfileUrl,
+                                GoogleSyncEnabled = currentUser.GoogleSyncEnabled,
+                                InstagramUrl = currentUser.InstagramUrl,
+                                ContactEmail = currentUser.ContactEmail,
+                                ContactMobile = currentUser.ContactMobile,
+                                ContactWebsite = currentUser.ContactWebsite,
+                                LeadRoutingEnabled = currentUser.LeadRoutingEnabled,
+                                IdWebsite = currentUser.Website.IdWebsite,
+                                TemplateHeaderLogo = currentUser.HeaderLogo,
+                                IdNotificationPreference = currentUser.IdNotificationPreference
                             };
 
                         actionResult.Data = new {user = currUserDetailDataObject};
@@ -392,7 +395,7 @@ namespace LeadManagement.Includes.ajax
                         var uploadsettings =
                             new
                             {
-                                Token = curLoginUser.Token,
+                                Token = currentUser.Token,
                                 ServiceUrl = fileServiceUrl,
                                 EmailServiceUrl = emailServiceUrl,
                                 XcelerateConnectUrl = xcelerateConnectUrl,
@@ -430,15 +433,15 @@ namespace LeadManagement.Includes.ajax
                         
                         foreach (UploadedFile file in result)
                         {
-                            file.AllowDelete = curLoginUser.RecordType != RecordType.Agent || file.IdAgent == curLoginUser.IdUser;
+                            file.AllowDelete = currentUser.RecordType != RecordType.Agent || file.IdAgent == currentUser.IdUser;
                         }
                         if (!String.IsNullOrEmpty(tag) && tag.ToLower() == "template_studio")
                         {
                             //add to result header logo
-                            UploadedFile headerDark = new UploadedFile("Company Logo - Dark", curLoginUser.HeaderLogo.Replace("/bright/", "/dark/"));
+                            UploadedFile headerDark = new UploadedFile("Company Logo - Dark", currentUser.HeaderLogo.Replace("/bright/", "/dark/"));
                             headerDark.AllowDelete = false;
                             headerDark.Tag = "template_studio";
-                            UploadedFile headerBright = new UploadedFile("Company Logo - Bright", curLoginUser.HeaderLogo);
+                            UploadedFile headerBright = new UploadedFile("Company Logo - Bright", currentUser.HeaderLogo);
                             headerBright.AllowDelete = false;
                             headerBright.Tag = "template_studio"; 
                             result.Add(headerDark);
@@ -448,7 +451,7 @@ namespace LeadManagement.Includes.ajax
                         List<string> tags = FileController.GetFileTag(ActionParameters.GetInt("IdFileType"));
                         tags.RemoveAll(String.IsNullOrEmpty);
                         
-                        actionResult = new ProcessActionResult { Status = true, Data = new { files = result, tags = tags, root = curLoginUser.Website.WebsiteDisplayName + " Documents" } };
+                        actionResult = new ProcessActionResult { Status = true, Data = new { files = result, tags = tags, root = currentUser.Website.WebsiteDisplayName + " Documents" } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
@@ -557,15 +560,15 @@ namespace LeadManagement.Includes.ajax
                         {
 
                             Dictionary<string, object> renderData = new Dictionary<string, object>();
-                            renderData.Add("User", curLoginUser.IdUser);
-                            renderData.Add("Email", curLoginUser.Email);
+                            renderData.Add("User", currentUser.IdUser);
+                            renderData.Add("Email", currentUser.Email);
                             renderData.Add("Name", ActionParameters.GetString("name"));
                             renderData.Add("UserProvidedEmail", userProvidedEmail);
                             renderData.Add("OfficeName", ActionParameters.GetString("officename"));
                             renderData.Add("ssotype", ssotype);
 
                             string notificationdata = LeadManagementHelper.Serialize<Dictionary<string, object>>(renderData);
-                            bool notificationSent = NotificationController.AddEmailNotification(4, ActionParameters.GetString("comments"), curLoginUser.IdAppUser, notificationdata);
+                            bool notificationSent = NotificationController.AddEmailNotification(4, ActionParameters.GetString("comments"), currentUser.IdAppUser, notificationdata);
                             returnValue =
                                 LeadManagementHelper.Serialize(new ProcessActionResult()
                                 {
@@ -574,7 +577,7 @@ namespace LeadManagement.Includes.ajax
                                 });
                         }catch (Exception ex)
                         {
-                            ExceptionLogger.LogException(new CRMException(String.Format("Send toolkit/xpressdoc login data account: {0} user:{1}, comments:{2}", curLoginUser.IdAccount, curLoginUser.RecordType == RecordType.Agent ? curLoginUser.IdUser : "", ActionParameters.GetString("comments")), ex));
+                            ExceptionLogger.LogException(new CRMException(String.Format("Send toolkit/xpressdoc login data account: {0} user:{1}, comments:{2}", currentUser.IdAccount, currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : "", ActionParameters.GetString("comments")), ex));
                             returnValue =
                                 LeadManagementHelper.Serialize(new ProcessActionResult()
                                 {
@@ -603,7 +606,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetUserAdminSSOLoginToken:
                     {
                         string section = ActionParameters.GetString("section");
-                        if (section == "paw.templates" && curLoginUser.RecordType != RecordType.Agent)
+                        if (section == "paw.templates" && currentUser.RecordType != RecordType.Agent)
                         {
                             returnValue =
                                     LeadManagementHelper.Serialize(new ProcessActionResult()
@@ -618,22 +621,22 @@ namespace LeadManagement.Includes.ajax
                             String postData = "provider=xcelerate" +
                                               "&action=getToken" +
                                               "&section=" + section +
-                                              "&username=" + curLoginUser.Email +
-                                              //"&email=" + curLoginUser.Email +
-                                              //"&idAgent=" + curLoginUser.IdUser +
-                                              "&idAccount=" + (curLoginUser.IdAccount==0 ? 1 : curLoginUser.IdAccount) +
-                                              "&idAccountGroup=" + curLoginUser.IdAccountGroup +
-                                              "&idWebsite=" + curLoginUser.Website.IdWebsite;
+                                              "&username=" + currentUser.Email +
+                                              //"&email=" + currentUser.Email +
+                                              //"&idAgent=" + currentUser.IdUser +
+                                              "&idAccount=" + (currentUser.IdAccount==0 ? 1 : currentUser.IdAccount) +
+                                              "&idAccountGroup=" + currentUser.IdAccountGroup +
+                                              "&idWebsite=" + currentUser.Website.IdWebsite;
                             if (section == "paw.templates")
                             {
                                 pathRedirect = "/premium-agent-websites-view-profiles";
                                 postData = "provider=xcelerate" +
                                               "&action=getToken" +
                                               "&section=" + section +
-                                              "&username=" + curLoginUser.Email +
-                                              //"&email=" + curLoginUser.Email +
-                                              "&idAgent=" + curLoginUser.IdUser +
-                                              "&idWebsite=" + curLoginUser.Website.IdWebsite;
+                                              "&username=" + currentUser.Email +
+                                              //"&email=" + currentUser.Email +
+                                              "&idAgent=" + currentUser.IdUser +
+                                              "&idWebsite=" + currentUser.Website.IdWebsite;
                             }
                             String url = "http://" + LeadManagementHelper.AdminV4SSOUrl + "/SSOProvider.ashx";
                             //String url = "http://admintool.cms-staging.gabriels.net" + "/SSOProvider.ashx";
@@ -934,7 +937,7 @@ namespace LeadManagement.Includes.ajax
                         }
                         catch (Exception ex)
                         {
-                            ExceptionLogger.LogException(new CRMException(String.Format("Send listing support request account: {0} user:{1}, listing:{2}", curLoginUser.IdAccount, curLoginUser.RecordType == RecordType.Agent ? curLoginUser.IdUser : "", ActionParameters.GetString("listing")), ex));
+                            ExceptionLogger.LogException(new CRMException(String.Format("Send listing support request account: {0} user:{1}, listing:{2}", currentUser.IdAccount, currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : "", ActionParameters.GetString("listing")), ex));
                             returnValue =
                                 LeadManagementHelper.Serialize(new ProcessActionResult()
                                 {

@@ -44,7 +44,7 @@ namespace LeadManagement
         
         public IAsyncResult BeginProcessRequest(HttpContext context, AsyncCallback cb, object extraData)
         {
-			LoginUserBase curLoginUser;
+			ApplicationUser curLoginUser;
 			var httpRequest = context.Request;
 
 	        try

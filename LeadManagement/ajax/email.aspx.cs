@@ -8,6 +8,7 @@ using Gabriels.CRM.LeadManagement;
 using System.Linq;
 using Template = Gabriels.CRM.LeadManagement.Template;
 using Gabriels.CRM.LeadCore;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -16,7 +17,9 @@ namespace LeadManagement.Includes.ajax
 
         protected void Page_Load(object Sender, EventArgs E)
         {
-            bool childContactsOnly = false;
+	        var currentUser = ApplicationUser.Current;
+
+			bool childContactsOnly = false;
             bool status = false; 
             switch (Action)
             {
@@ -33,14 +36,13 @@ namespace LeadManagement.Includes.ajax
                             Template dbtemplate = TemplateController.GetNotificationTemplate(30);
                             string body = dbtemplate.Body.Replace("@XcelerateConnectUrl@", connectUrl);
 
-                            PushDripCampaignQueue(curLoginUser.IdAppUser,
+                            PushDripCampaignQueue(currentUser,
                                  Convert.ToString(lead.IdContact),
                                  30,
                                  "",
                                  "",
                                  "",
                                  "",
-                                 curLoginUser.Token,
                                  0,
                                  "XcelerateConnect link has been sent",
                                  body,
@@ -69,12 +71,12 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.Email:
                 case PageAction.AddApprovalTaskEmail:
                     {
-                        bool sendForApproval = (curLoginUser.RecordType == RecordType.Agent &&
-                            curLoginUser.Configuration.GetBool("enableApprovalQueue")) ||
+                        bool sendForApproval = (currentUser.RecordType == RecordType.Agent &&
+                            currentUser.Configuration.GetBool("enableApprovalQueue")) ||
                             Action == PageAction.AddApprovalTaskEmail;
 
                         bool updateApprovalRequest = (ActionParameters.GetInt("IdTask") > 0
-                            && curLoginUser.Configuration.GetBool("enableApprovalQueue")) ||
+                            && currentUser.Configuration.GetBool("enableApprovalQueue")) ||
                             Action == PageAction.UpdateApprovalTaskEmail;
 
                         if (updateApprovalRequest) sendForApproval = false;
@@ -141,18 +143,18 @@ namespace LeadManagement.Includes.ajax
                             campaignId =
                             CampaignController.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), idtemplate, bodyNoContactRender, subject);
                         }
-                        else if (numberofrecipients > 5 && curLoginUser.Configuration.GetBool("enableMassEmailAudit"))
+                        else if (numberofrecipients > 5 && currentUser.Configuration.GetBool("enableMassEmailAudit"))
                         {
                             string campaignName = "[" + subject + "]" + DateTime.Now.ToShortDateString();
                             campaignId =
                             CampaignController.AddMassEmailCampaign(campaignName, idtemplate, bodyNoContactRender, subject);
                         }
-                        string auth_token = curLoginUser.Token;
+                        string auth_token = currentUser.Token;
 
 
 
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("idagent")) &&
-                            curLoginUser.RecordType != RecordType.Agent)
+                            currentUser.RecordType != RecordType.Agent)
                         {
                             AgentInfo agentSelected =
                                 UserController.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == ActionParameters.GetString("idagent"));
@@ -199,7 +201,7 @@ namespace LeadManagement.Includes.ajax
                         {
                             //call procedure to save existion approval request
                             result.Status = ProjectTaskController.UpdateApprovalTaskEmail(
-                                    curLoginUser.IdAppUser,
+                                    currentUser.IdAppUser,
                                     ActionParameters.GetInt("idtask"),
                                     ActionParameters.GetString("idcontacts", ""),
                                     ActionParameters.GetString("idstatusgroups", ""),
@@ -215,14 +217,13 @@ namespace LeadManagement.Includes.ajax
                         }
                         else
                         {
-                            PushDripCampaignQueue(curLoginUser.IdAppUser,
+                            PushDripCampaignQueue(currentUser,
                                    ActionParameters.GetString("idcontacts", ""),
                                    idtemplate,
                                     ActionParameters.GetString("idstatusgroups", ""),
                                     ActionParameters.GetString("idgroups", ""),
                                     ActionParameters.GetString("idtaggroups", ""),
                                     ActionParameters.GetString("idleadtypegroups", ""),
-                                    auth_token,
                                     campaignId,
                                     activityComments,
                                     bodyNoContactRender,
@@ -277,13 +278,12 @@ namespace LeadManagement.Includes.ajax
 
                         Template surveyTemplate = TemplateController.GetTemplate(188); //SPECIAL 
                         Lead lead = LeadController.GetLead(ActionParameters.GetInt("idlead"));
-                        PushDripCampaignQueue(curLoginUser.IdAppUser, ActionParameters.GetString("IdContact"),
+                        PushDripCampaignQueue(currentUser, ActionParameters.GetString("IdContact"),
                                                 188,
                                                 "",
                                                 "",
                                                 "",
                                                 "",
-                                                curLoginUser.Token,
                                                 0,
                                                 ActionParameters.GetString("SurveyResponse"),
                                                 surveyTemplate.Body.Replace("{{SurveyResponse}}",
@@ -391,16 +391,15 @@ namespace LeadManagement.Includes.ajax
                     #endregion
 
             }
-
         }
-        private void PushDripCampaignQueue(int IdAppUser, 
+
+        private void PushDripCampaignQueue(ApplicationUser currentUser, 
                                             string IdContacts,
                                             int IdEmailTemplate,
                                             string IdStatusGroups,
                                             string IdContactGroups,
                                             string IdTagGroups,
                                             string IdLeadTypeGroups,
-                                            string AuthenticationToken,
                                             int IdCampaign,
                                             string ActivityComments,
                                             string Body,
@@ -428,13 +427,13 @@ namespace LeadManagement.Includes.ajax
 
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
-                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@IdAppUser", currentUser.IdAppUser),
                                                 new SqlParameter("@IdContacts", IdContacts),
                                                 new SqlParameter("@IdStatusGroups", IdStatusGroups),
                                                 new SqlParameter("@IdContactGroups", IdContactGroups),
                                                 new SqlParameter("@IdTagGroups", IdTagGroups),
                                                 new SqlParameter("@IdLeadTypeGroups", IdLeadTypeGroups),
-                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                                new SqlParameter("@AuthenticationToken", currentUser.Token),
                                                 new SqlParameter("@IdCampaign", Convert.ToInt32(IdCampaign)),
                                                 new SqlParameter("@ActivityComments", ActivityComments),
                                                 new SqlParameter("@Body", Body),
@@ -449,7 +448,7 @@ namespace LeadManagement.Includes.ajax
             {
                 parameters.Add(new SqlParameter("@ScheduledDateTime", ScheduledDateTime));
             }
-            if (NumberOfReciepients > 5 && curLoginUser.Configuration.GetBool("enableMassEmailAudit") && Convert.ToInt32(IdCampaign) > 0)
+            if (NumberOfReciepients > 5 && currentUser.Configuration.GetBool("enableMassEmailAudit") && Convert.ToInt32(IdCampaign) > 0)
             {
                 parameters.Add(new SqlParameter("@ProcessStatus", 100));
             }

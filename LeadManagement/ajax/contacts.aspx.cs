@@ -4,6 +4,7 @@ using System.Net;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
 using Gabriels.CRM.LeadCore;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.Includes.ajax{
    
@@ -11,7 +12,9 @@ namespace LeadManagement.Includes.ajax{
     {
         protected void Page_Load(object Sender, EventArgs E)
         {
-            String returnValue = "";
+			var currentUser = ApplicationUser.Current;
+
+			String returnValue = "";
             bool result = false;
             ProcessActionResult actionResult;
            
@@ -161,7 +164,7 @@ namespace LeadManagement.Includes.ajax{
 
                 case PageAction.AddContactGroup:
                     {
-                        if (curLoginUser.RecordType == RecordType.Agent)
+                        if (currentUser.RecordType == RecordType.Agent)
                         {
                             //agents are not allowed to modify groups
                             HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot delete or edit group");

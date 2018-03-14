@@ -5,6 +5,7 @@ using System.Net;
 using System.Text;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadManagement;
+using LeadManagement.Utilities;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 //https://workflow.gabriels.net/browse/CLM-537 - refer to the doc attached
@@ -16,7 +17,9 @@ namespace LeadManagement
         public string Status = "";
         protected void Page_Load(object Sender, EventArgs E)
         {
-            string userState = Request["state"];
+	        var currentUser = ApplicationUser.Current;
+
+			string userState = Request["state"];
             if(!String.IsNullOrEmpty( userState))
             {
                 
@@ -57,7 +60,7 @@ namespace LeadManagement
                             GoogleSyncResponse obj = (GoogleSyncResponse)LeadManagementHelper.Deserialize(responseString, typeof(GoogleSyncResponse));
                             if (!obj.Equals(default(GoogleSyncResponse)))
                             {
-                                DataRow record = AuthenticationManager.UpdateAppUser(authenticationToken: curLoginUser.Token,
+                                DataRow record = AuthenticationManager.UpdateAppUser(authenticationToken: currentUser.Token,
                                                                     googleSyncEnabled:"Y",
                                                                     googleSyncAccessToken:obj.access_token,
                                                                     googleSyncExpirationDate:DateTime.Now.AddSeconds(obj.expires_in).ToString(),
@@ -65,7 +68,7 @@ namespace LeadManagement
 
                                 if (record != null)
                                 {
-                                    curLoginUser.GoogleSyncEnabled = true;
+                                    currentUser.GoogleSyncEnabled = true;
                                     Status = "success";
                                 }
                                 
@@ -76,7 +79,7 @@ namespace LeadManagement
                     }
                     catch (Exception ex)
                     {
-                        ExceptionLogger.LogException(new CRMException(String.Format("GoogleSync Getting Response from Google from {0} - {1}", Request.Url.Host, curLoginUser.Token), ex));
+                        ExceptionLogger.LogException(new CRMException(String.Format("GoogleSync Getting Response from Google from {0} - {1}", Request.Url.Host, currentUser.Token), ex));
                         Status = "error";
                     }
 
@@ -86,9 +89,9 @@ namespace LeadManagement
             }
             else
             {
-                if (curLoginUser != null)
+                if (currentUser != null)
                 {
-                    string state = AuthenticationManager.GenerateMD5Hash(curLoginUser.Token);
+                    string state = AuthenticationManager.GenerateMD5Hash(currentUser.Token);
 
                     Session.Add("antiforgerystate", state);
                     //&approval_prompt=force - this parameter should be included to re-prompt the user for consent before obtaining refresh token (if token was lost or something)
@@ -105,9 +108,6 @@ namespace LeadManagement
                 {
                     //TODO:@BRIAN what do we do? 
                 }
-
-
-
             }
         }
     }

@@ -1,8 +1,7 @@
-﻿
-using System;
-using AuthorizeNet;
+﻿using System;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadManagement;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.ajax
 {
@@ -10,7 +9,9 @@ namespace LeadManagement.ajax
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            String returnValue = "";
+			var currentUser = ApplicationUser.Current;
+
+			String returnValue = "";
             bool result = false;
             ProcessActionResult actionResult;
             switch (Action)
@@ -47,10 +48,10 @@ namespace LeadManagement.ajax
                         try
                         {
                            actionResult = AuthorizeCreditCard.ChargeCreditCard(ActionParameters.GetInt("idDocument"),
-                                curLoginUser.IdAccount, 
-                                curLoginUser.IdAccountGroup,
-                                curLoginUser.IdAppUser,
-                                curLoginUser.Email ,
+                                currentUser.IdAccount, 
+                                currentUser.IdAccountGroup,
+                                currentUser.IdAppUser,
+                                currentUser.Email ,
                                 ActionParameters.GetString("ccardNumber"),
                                 ActionParameters.GetString("ccardExpDate"),
                                 ActionParameters.GetString("ccardCVV"),
@@ -75,7 +76,7 @@ namespace LeadManagement.ajax
                         ProcessActionResult aResult = new ProcessActionResult { Status = false, Data = null, Message = "Error getting customer payment profiles" };
                         try
                         {
-                            aResult = AuthorizeCreditCard.GetCustomerPaymentProfiles(curLoginUser.IdAccount, curLoginUser.IdAccountGroup, curLoginUser.IdAppUser);
+                            aResult = AuthorizeCreditCard.GetCustomerPaymentProfiles(currentUser.IdAccount, currentUser.IdAccountGroup, currentUser.IdAppUser);
                         
                         }
                         catch (Exception ex)
@@ -88,8 +89,6 @@ namespace LeadManagement.ajax
 
                     }
                 #endregion
-
-
             }
             if (!Response.IsClientConnected) return;
             // TODO: enable for loader testing and then remove it!

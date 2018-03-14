@@ -5,6 +5,7 @@ using System.Linq;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.LeadCore.Exceptions;
 using LeadManagement.InternalClasses;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.Includes.ajax
 
@@ -13,7 +14,9 @@ namespace LeadManagement.Includes.ajax
     {
         protected void Page_Load(object Sender, EventArgs E)
         {
-            String returnValue = "";
+	        var currentUser = ApplicationUser.Current;
+
+			String returnValue = "";
             bool status = false;
             CampaignType type = CampaignType.ListingSearch;
             ProcessActionResult actionResult;
@@ -239,7 +242,7 @@ namespace LeadManagement.Includes.ajax
                                                 IdRecord = Convert.ToString(L["IdRecord"]),
                                                 Title = Convert.ToString(L["Title"]),
                                                 SEOUrl =
-                                            String.Format("http://{0}/id/{1}", curLoginUser.Website.WebsiteUrl,
+                                            String.Format("http://{0}/id/{1}", currentUser.Website.WebsiteUrl,
                                                           Convert.ToString(L["IdRecord"])),
                                                 Thumbnail = Convert.ToString(L["PropertyThumbnail"]),
                                                 DateLogged = campaignListingImpressions
@@ -285,9 +288,9 @@ namespace LeadManagement.Includes.ajax
                         if(temp.Key == "") //no errors
                         {
                             IdCampaign = CampaignController.AddLeadCampaign(
-                            curLoginUser.IdAppUser,
-                            curLoginUser.IdAccountGroup,
-                            curLoginUser.IdUser,
+                            currentUser.IdAppUser,
+                            currentUser.IdAccountGroup,
+                            currentUser.IdUser,
                             ActionParameters.GetString("Name"),
                             ActionParameters.GetInt("IdLead"),
                             ActionParameters.GetInt("Frequency"),
@@ -492,9 +495,9 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.DeleteListingSearchCampaign:
                     {
                          status = CampaignController.DeleteListingSearchCampaign(
-                            curLoginUser.IdAppUser,
+                            currentUser.IdAppUser,
                             ActionParameters.GetInt("idcampaign"),
-                            curLoginUser.IdUser //question what is the meaning of IdAgent and CreatedBy???
+                            currentUser.IdUser //question what is the meaning of IdAgent and CreatedBy???
                             );
 
                         actionResult = new ProcessActionResult
@@ -522,11 +525,11 @@ namespace LeadManagement.Includes.ajax
                                 ExceptionLogger.LogException(new CRMException(String.Format("UpdateListingSearchCampaign - convert filters to XML Error -  IdCampaign {0}, [{1}] ", ActionParameters.GetInt("idcampaign"), ActionParameters.GetString("filters"))));
                         }
                          status = CampaignController.UpdateListingSearchCampaign(
-                            curLoginUser.IdAppUser, 
-                            curLoginUser.IdAccountGroup, 
+                            currentUser.IdAppUser, 
+                            currentUser.IdAccountGroup, 
                             ActionParameters.GetInt("idcampaign"),
                             filters,
-                            curLoginUser.IdUser, //question what is the meaning of IdAgent and CreatedBy???
+                            currentUser.IdUser, //question what is the meaning of IdAgent and CreatedBy???
                             ActionParameters.GetString("Name"),
                             ActionParameters.GetIntOrNull("Frequency"),
                             ActionParameters.GetBoolorNull("active"),

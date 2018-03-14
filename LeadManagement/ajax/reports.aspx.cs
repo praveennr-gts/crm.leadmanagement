@@ -64,8 +64,9 @@ namespace LeadManagement.Includes.ajax
                 #region RunReportAction
 
                 case PageAction.RunReportAction:
-                    {
-                        ProcessActionResult actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+	            {
+						var statusActionReport = ReportController.RunReportAction(ActionParameters.GetString("action"), ActionParameters.GetString("id"));
+						ProcessActionResult actionResult = new ProcessActionResult { Data = null, Status = statusActionReport };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }

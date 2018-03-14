@@ -2,10 +2,10 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -14,7 +14,9 @@ namespace LeadManagement.Includes.ajax
         
         protected void Page_Load(object Sender, EventArgs E)
         {
-            String returnValue = "";
+			var currentUser = ApplicationUser.Current;
+
+			String returnValue = "";
             ProcessActionResult actionResult;
             bool status = false;
             switch (Action)
@@ -24,7 +26,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         int recordCount = (ActionParameters.GetInt("count") == 0) ? 10 : ActionParameters.GetInt("count");
                         actionResult = LeadController.GetLatestLeadMessage(recordCount);
-                        //List<LatestLeadMessage> latestLeadMessage = curLoginUser.GetLatestLeadMessage(recordCount);
+                        //List<LatestLeadMessage> latestLeadMessage = currentUser.GetLatestLeadMessage(recordCount);
                         //actionResult = new ProcessActionResult
                         //                   {Status = true, Data = new {leadMessage = latestLeadMessage.ToArray()}};
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -174,7 +176,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetSuggest
                 case PageAction.GetSuggest:
                     {
-                        List<KeyValuePair<string, string>> suggest = EndecaUtility.GetSuggestList(curLoginUser.Website.IdWebsite, ActionParameters.GetString("keyword"), new List<int> { 1, 3, 4 });
+                        List<KeyValuePair<string, string>> suggest = EndecaUtility.GetSuggestList(currentUser.Website.IdWebsite, ActionParameters.GetString("keyword"), new List<int> { 1, 3, 4 });
 
                         actionResult = new ProcessActionResult { Status = true, Data = new { suggest = suggest.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);

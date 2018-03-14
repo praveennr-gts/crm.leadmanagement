@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Net;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.LeadCore;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.Includes.ajax{
    
@@ -11,13 +12,15 @@ namespace LeadManagement.Includes.ajax{
         
         protected void Page_Load(object Sender, EventArgs E)
         {
+	        var currentUser = ApplicationUser.Current;
+
             String returnValue = "";
             bool result = false;
             switch (Action)
             {
                 case PageAction.ViewAllNotifications:
                     {
-                        if (curLoginUser.RecordType != RecordType.Agent)
+                        if (currentUser.RecordType != RecordType.Agent)
                         {
                            HandleError((int)HttpStatusCode.InternalServerError, "Not supported");
                         }
@@ -30,7 +33,7 @@ namespace LeadManagement.Includes.ajax{
 
                 case PageAction.AcknowledgeLeadRouting:
                     {
-                        if (curLoginUser.RecordType != RecordType.Agent)
+                        if (currentUser.RecordType != RecordType.Agent)
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Not supported");
                         }                       

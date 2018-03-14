@@ -1,14 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Text;
-using System.Web;
-using System.Web.UI;
-using System.Web.UI.WebControls;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadManagement;
-using System.Security.Cryptography;
+using LeadManagement.Utilities;
+
 namespace LeadManagement
 {
     public class SSOAuth : BasePage
@@ -20,8 +14,10 @@ namespace LeadManagement
        
         protected void Page_Load(object sender, EventArgs e)
         {
-            url = (Request.IsSecureConnection ? "https://" : "http://") + Request.Url.Host + "/ajax/user.aspx";
-            if (curLoginUser==null)
+			var currentUser = ApplicationUser.Current;
+
+			url = (Request.IsSecureConnection ? "https://" : "http://") + Request.Url.Host + "/ajax/user.aspx";
+            if (currentUser == null)
             {
                 Response.Redirect("home");
                 Response.End();
@@ -90,7 +86,7 @@ namespace LeadManagement
                     }
             }
 
-            switch  (curLoginUser.RecordType)
+            switch  (currentUser.RecordType)
             {
                 case RecordType.Agent :
                     LoginSSO.UserType = "Agent";
@@ -102,11 +98,6 @@ namespace LeadManagement
                     LoginSSO.UserType = "Office";
                     break;
             }
-            
-            
-            
-          
         }
     }
-    
 }
