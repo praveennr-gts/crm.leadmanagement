@@ -171,11 +171,12 @@ namespace Gabriels.CRM.LeadManagement
             
             string[]  AttachmentUrl = (Record.Table.Columns.Contains("AttachmentUrl") && !String.IsNullOrEmpty(Convert.ToString(Record["AttachmentUrl"]))) ? Convert.ToString(Record["AttachmentUrl"]).Split(',') : new string[] { };
             string[]  PreviewImageUrl = (Record.Table.Columns.Contains("PreviewImageUrl") && !String.IsNullOrEmpty(Convert.ToString(Record["PreviewImageUrl"]))) ? Convert.ToString(Record["PreviewImageUrl"]).Split(',') : new string[AttachmentUrl.Length] ;
+            string[] IdAttachments = (Record.Table.Columns.Contains("IdAttachments") && !String.IsNullOrEmpty(Convert.ToString(Record["IdAttachments"]))) ? Convert.ToString(Record["IdAttachments"]).Split(',') : new string[] { };
             var  AttachmentName = (Record.Table.Columns.Contains("AttachmentName") && !String.IsNullOrEmpty(Convert.ToString(Record["AttachmentName"]))) ? Convert.ToString(Record["AttachmentName"]).Split(',') : new string[AttachmentUrl.Length] ;
 
             for (int i=0; i< AttachmentUrl.Length; i++)
             {
-                Attachments.Add(new Attachment(i, AttachmentUrl[i], AttachmentName[i], PreviewImageUrl[i]));
+                Attachments.Add(new Attachment(Convert.ToInt16(IdAttachments[i]), AttachmentUrl[i], AttachmentName[i], PreviewImageUrl[i]));
             }
             DateUpdated = (Record.Table.Columns.Contains("DateUpdated")) ? Convert.ToString(Record["DateUpdated"]) : "";
             Comments = (Record.Table.Columns.Contains("Comments")) ? Convert.ToString(Record["Comments"]) : "";

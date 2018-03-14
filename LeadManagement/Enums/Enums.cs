@@ -400,7 +400,8 @@
         UpdateApprovalTaskEmail,
         UpdateApprovalTaskPrint,
         UpdateListingSearchCampaign,
-        DeleteListingSearchCampaign		
+        DeleteListingSearchCampaign,
+        DeleteProjectAttachment
     }
 
     public enum ListingFilterType
