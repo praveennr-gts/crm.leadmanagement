@@ -18,6 +18,7 @@ namespace Gabriels.CRM.LeadManagement
         public string IdTaskRef { get; set; }        
         public int IdOrder { get; set; }
         public string TemplateName { get; set; }
+        public string TemplateType { get; set; }
         public int Status { get; set; }
         public string StatusName { get; set; }
         public int IdOffice { get; set; }
@@ -31,6 +32,7 @@ namespace Gabriels.CRM.LeadManagement
             IdTaskRef = (!Record.Table.Columns.Contains("IdTask") || Record["IdTask"] is DBNull) ? "" : Convert.ToString(Record["IdTaskRef"]);
             IdOrder = (!Record.Table.Columns.Contains("IdOrder") || Record["IdOrder"] is DBNull) ? -1 : Convert.ToInt32(Record["IdOrder"]);
             TemplateName = (!Record.Table.Columns.Contains("TemplateName") || Record["TemplateName"] is DBNull) ? "" : Convert.ToString(Record["TemplateName"]);
+            TemplateType = (!Record.Table.Columns.Contains("TemplateType") || Record["TemplateType"] is DBNull) ? "" : Convert.ToString(Record["TemplateType"]);
             Status = (Record.Table.Columns.Contains("IdStatus")) ? Convert.ToInt32(Record["IdStatus"]) : 0;
             StatusName = (!Record.Table.Columns.Contains("StatusName") || Record["StatusName"] is DBNull) ? "" : Convert.ToString(Record["StatusName"]);
             IdOffice = (!Record.Table.Columns.Contains("IdOffice") || Record["IdOffice"] is DBNull) ? 0 : Convert.ToInt32(Record["IdOffice"]);
