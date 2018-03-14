@@ -25,16 +25,16 @@ namespace Gabriels.CRM.LeadManagement
 		public const string DefaultLoginPage = "/Home";
 		public const string DefaultLandingPage = "/Dashboard";
 
-		private static readonly ConcurrentDictionary<string, ILoginUser> AuthenticatedUsers = new ConcurrentDictionary<string, ILoginUser>();
+		private static readonly ConcurrentDictionary<string, ApplicationUser> AuthenticatedUsers = new ConcurrentDictionary<string, ApplicationUser>();
 
-		public static ILoginUser GetLoginUser(string token)
+		public static ApplicationUser GetLoginUser(string token)
 		{
 			return AuthenticatedUsers.ContainsKey(token) ? AuthenticatedUsers[token] : null;
 		}
 
-        public static ILoginUser SetLoginUser(ActionParams actionParameters, string authenticationToken = null )
+        public static ApplicationUser SetLoginUser(ActionParams actionParameters, string authenticationToken = null )
         {
-            ILoginUser user = null;
+			ApplicationUser user = null;
 
             var emailUser = actionParameters.GetString("email") == null
                         ? null
@@ -97,30 +97,47 @@ namespace Gabriels.CRM.LeadManagement
 		                return null;
 
 		            var recordType = (RecordType) Convert.ToInt32(record["RecordType"]);
+                    var idUser = "";
+                    switch (recordType)
+                    {
+                        case RecordType.Agent:
+                            idUser = idRecord;
+                            break;
+                        case RecordType.Broker:
+                            idUser = string.Format("{0}-{1}", idAccount, "admin");
+                            break;
+                        case RecordType.Virtual:
+                            idUser = string.Format("{0}-{1}", idAccount, "virtual");
+                            break;
+                    }
 
-		            switch (recordType)
-		            {
-			            case RecordType.Broker:
-			            case RecordType.Virtual:
-				            user = new Broker(idAppUser, appUserName, appUserFirstName, appUserLastName, idAccountGroup,
-								idAccount, email, token, idPermissionGroup, restrictedViews, facebookUrl, twitterUrl,
-								linkedInUrl, realtorProfileUrl, website, recordType, featureConfiguration, googleSyncEnabled,
-								templateHeaderLogo, idNotificationPreference,
-								contactEmail, contactMobile, contactWebsite, instagramUrl);
-				            break;
-
-			            case RecordType.Agent:
-				            user = new Agent(idAppUser, appUserName, appUserFirstName, appUserLastName, idAccountGroup,
-								idRecord, idAccount, token, idPermissionGroup, restrictedViews, email,
-								facebookUrl, twitterUrl, linkedInUrl, realtorProfileUrl,
-								website, featureConfiguration, googleSyncEnabled, templateHeaderLogo, idNotificationPreference,
-								contactEmail,
-								contactMobile, contactWebsite, instagramUrl);
-				            break;
-
-			            default:
-				            return null;
-		            }
+                    user = new ApplicationUser(
+                                idAppUser,
+                                appUserName,
+                                appUserFirstName,
+                                appUserLastName,
+                                idAccountGroup,
+                                idUser,
+                                idAccount,
+                                email,
+                                token,
+                                idPermissionGroup,
+                                restrictedViews,
+                                facebookUrl,
+                                twitterUrl,
+                                linkedInUrl,
+                                realtorProfileUrl,
+                                website,
+                                recordType,
+                                featureConfiguration,
+                                googleSyncEnabled,
+                                templateHeaderLogo,
+                                idNotificationPreference,
+                                contactEmail,
+                                contactMobile,
+                                contactWebsite,
+                                instagramUrl);
+                    
 
 					// add user to the login users collection
 					AuthenticatedUsers.AddOrUpdate(user.Token, user, (userToken, oldLoginUserValue) => user);

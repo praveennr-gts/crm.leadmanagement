@@ -2,6 +2,9 @@
 using System.Collections.Generic;
 using System.Net;
 using Gabriels.CRM.LeadManagement;
+using LeadManagement.InternalClasses;
+using Gabriels.CRM.LeadCore;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.Includes.ajax{
    
@@ -9,23 +12,26 @@ namespace LeadManagement.Includes.ajax{
     {
         protected void Page_Load(object Sender, EventArgs E)
         {
-            String returnValue = "";
+			var currentUser = ApplicationUser.Current;
+
+			String returnValue = "";
             bool result = false;
             ProcessActionResult actionResult;
+           
             switch (Action)
             {
                 #region ViewAll, ToCSV
                 case PageAction.ViewAll:
 	            {
-		            var contactsResult = curLoginUser.GetContacts(
-											  idAgent: ActionParameters.GetString("agentId")
-											, idContactGroup: ActionParameters.GetIntOrNull("contactGroupId")
-											, tag: ActionParameters.GetString("tag")
-											, recordsFrom: ActionParameters.GetInt("from")
-											, recordsTo: ActionParameters.GetIntOrNull("to")
-											, orderBy: ActionParameters.GetString("orderBy")
-											, orderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
-											, searchTerm: ActionParameters.GetString("searchTerm")
+		            var contactsResult = ContactController.GetContacts(
+											  IdAgent: ActionParameters.GetString("agentId")
+											, IdContactGroup: ActionParameters.GetIntOrNull("contactGroupId")
+											, Tag: ActionParameters.GetString("tag")
+											, RecordsFrom: ActionParameters.GetInt("from")
+											, RecordsTo: ActionParameters.GetIntOrNull("to")
+											, OrderBy: ActionParameters.GetString("orderBy")
+											, OrderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
+											, SearchTerm: ActionParameters.GetString("searchTerm")
 										);
 
 		            // remove extra info from results page
@@ -52,7 +58,7 @@ namespace LeadManagement.Includes.ajax{
                     {
                         string term = ActionParameters.GetString("keyword");
                         
-                        List<QuickSearchResult> qsSearchResults = curLoginUser.GetQuickSearchResult(term);
+                        List<QuickSearchResult> qsSearchResults = ContactController.GetQuickSearchResult(term);
                         actionResult = new ProcessActionResult
                         {
                             Message = "",
@@ -71,7 +77,7 @@ namespace LeadManagement.Includes.ajax{
                 case PageAction.GetTags:
                         {
 
-                          List<KeyValuePair<string, int>> allTags = curLoginUser.GetContactTags();
+                          List<KeyValuePair<string, int>> allTags = ContactController.GetContactTags();
                             actionResult = new ProcessActionResult
                             {
                                 Message = "",
@@ -100,7 +106,7 @@ namespace LeadManagement.Includes.ajax{
                             HandleError((int)HttpStatusCode.InternalServerError, "Bad Parameters");
                         }
 
-                        bool status = curLoginUser.TagContacts(idcontacts, tag);
+                        bool status = ContactController.TagContacts(idcontacts, tag);
                         actionResult = new ProcessActionResult { Status = status, Data = new { Tag = tag } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -117,7 +123,7 @@ namespace LeadManagement.Includes.ajax{
                             HandleError((int)HttpStatusCode.InternalServerError, "Bad Parameters");
                         }
                       
-                        bool tagremoved = curLoginUser.RemoveContactsTag(tag);
+                        bool tagremoved = ContactController.RemoveContactsTag(tag);
                         actionResult = new ProcessActionResult { Status = tagremoved };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -127,14 +133,14 @@ namespace LeadManagement.Includes.ajax{
                 #region Detail
                 case PageAction.Detail:
                         {
-                            Contact contact = curLoginUser.GetContact(ActionParameters.GetInt("idcontact"));
+                            Contact contact = ContactController.GetContact(ActionParameters.GetInt("idcontact"));
                             if (contact==null)
                             {
                                 HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
                             }
                         
-                            List<AgentInfo> myagents = curLoginUser.Agents;
-                            myagents = curLoginUser.BrokerAgents;
+                            List<AgentInfo> myagents = UserController.GetAgents();
+                            myagents = UserController.GetBrokerAgents();
                            
                             AgentInfo agentInfo =
                                     LeadManagementHelper.AgentLookupById(myagents, contact.IdAgent);
@@ -148,47 +154,283 @@ namespace LeadManagement.Includes.ajax{
 
                 #region ViewAllGroups
                 case PageAction.ViewAllGroups:
-                        List<ContactGroup> groups = curLoginUser.GetContactGroups();
+                        List<ContactGroup> groups = ContactController.GetContactGroups();
                         actionResult = new ProcessActionResult {Status = true, Data = new {groups = groups.ToArray()}};
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                 #endregion
 
-                #region AddContact,MoveContactGroup,UpdateContact,DeleteContact,DeleteContactGroup,AddContactGroup,ConvertContactToLead
-                case PageAction.AddContact:
-                    case PageAction.MoveContactGroup:
-                    case PageAction.UpdateContact:
-                    case PageAction.DeleteContact:
-                    case PageAction.DeleteContacts:
-                    case PageAction.DeleteContactGroup:
-                    case PageAction.AddContactGroup:
-                    case PageAction.ConvertContactToLead:
-                        {
-                            
-                            if((Action == PageAction.AddContactGroup || 
-                                Action == PageAction.DeleteContactGroup) &&
-                                curLoginUser.UserType == UserType.Agent)
-                            {
-                                //agents are not allowed to modify groups
-                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot delete or edit group");
-                            }
+                #region Case AddContactGroup
 
-                            if(ActionParameters.GetInt("idcontact") > 0)
-                            {
-                                Contact contact = curLoginUser.GetContact(ActionParameters.GetInt("idcontact"));
-                                if (contact==null)
-                                {
-                                    HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
-                                }
-                            }
-                            actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
-                            returnValue = LeadManagementHelper.Serialize(actionResult);
-                           
-                            break;
+                case PageAction.AddContactGroup:
+                    {
+                        if (currentUser.RecordType == RecordType.Agent)
+                        {
+                            //agents are not allowed to modify groups
+                            HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot delete or edit group");
                         }
+                        var idContactGroup = ContactController.AddContactGroup(
+                            ActionParameters.GetString("Name"),
+                            ActionParameters.GetString("Description"),
+                            ActionParameters.GetString("IsShared"));
+
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = idContactGroup > -1,
+                            Data = new { IdContactGroup = idContactGroup },
+                            Message = idContactGroup > -1 ? "New contact group has been created" : "Error creating group"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+
                 #endregion
+                #region DeleteContactGroup
+                case PageAction.DeleteContactGroup:
+                    {
+                        if (ActionParameters.GetInt("IdContactGroup") == 0)
+                        {
+                            actionResult = new ProcessActionResult{ Status = false, Message = "The Default Group cannot be removed" };
+                            returnValue = LeadManagementHelper.Serialize(actionResult);
+                            break;                        
+                        }
+
+                        result = ContactController.DeleteContactGroup(ActionParameters.GetInt("IdContactGroup"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = result,
+                            Message =
+                                result ? "Success Deleting Contact Group" : "Error Deleting Contact Group"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+
+                    }
+                #endregion
+
+                #region AddContact
+                case PageAction.AddContact:
+                    {
+                        string errMessage;
+                        var autoConvertToLead = ActionParameters.Exists("LeadMode") && ActionParameters.GetBool("LeadMode");
+                        var kvpResult = ContactController.AddContact(ActionParameters.GetInt("IdContactGroup"),
+                            ActionParameters.GetString("Name"),
+                            ActionParameters.GetString("Email"),
+                            ActionParameters.GetString("Phone"),
+                            ActionParameters.GetString("ExtraInfo"),
+                            ActionParameters.GetString("Tag"),
+                            ActionParameters.Exists("IdParentContact")
+                                ? ActionParameters.GetInt("IdParentContact")
+                                : 0,
+                            ActionParameters.GetString("idagent"),
+                            ActionParameters.GetIntOrNull("LeadType"),
+                            ActionParameters.GetIntOrNull("LeadStatus"),
+                            ActionParameters.GetString("LeadFlag"),
+                            autoConvertToLead,
+                            ActionParameters.GetString("ContactFlag"));
+
+                        if (kvpResult.Key < 0)
+                        {
+                            result = false;
+                            errMessage = kvpResult.Value;
+                        }
+                        else
+                        {
+                            result = true;
+                            errMessage = "";
+                        }
+
+                        ProcessActionResult actResult;
+                        if (autoConvertToLead)
+                        {
+                            actResult = new ProcessActionResult
+                            {
+                                Status = result,
+                                Message = errMessage,
+                                Data = new { lead = LeadController.GetLead(kvpResult.Key) }
+                            };
+                        }
+                        else
+                        {
+                            actResult = new ProcessActionResult
+                            {
+                                Status = result,
+                                Message = errMessage,
+                                Data = new { contact = ContactController.GetContact(kvpResult.Key) }
+                            };
+                        }
+                        returnValue = LeadManagementHelper.Serialize(actResult);
+                        break;
+                    }
+                #endregion
+                
+
+                #region Case MoveContactGroup
+
+                case PageAction.MoveContactGroup:
+                    {
+                        result = ContactController.MoveContactGroup(ActionParameters.GetString("IdContacts"),
+                            ActionParameters.GetString("IdContactGroup"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = result,
+                            Message =
+                                result ? "Success Moving Contact to Group" : "Error Moving Contact to Group"
+                        };
+                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+
+                    }
+
+                #endregion
+
+                #region Case UpdatedContact
+
+                case PageAction.UpdateContact:
+                    {
+                        if (ActionParameters.GetInt("idcontact") > 0)
+                        {
+                            Contact contact = ContactController.GetContact(ActionParameters.GetInt("idcontact"));
+                            if (contact == null)
+                            {
+                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
+                            }
+                        }
+                        result = ContactController.UpdateContact(
+                            ActionParameters.GetInt("IdContact"),
+                            ActionParameters.GetInt("IdContactGroup"),
+                            ActionParameters.GetString("Name"),
+                            ActionParameters.GetString("Email"),
+                            ActionParameters.GetString("Phone"),
+                            ActionParameters.GetString("ExtraInfo"),
+                            ActionParameters.GetString("IdAgent"),
+                            ActionParameters.GetIntOrNull("IdEmailPreference"),
+                            ActionParameters.GetString("Tag"),
+                            ActionParameters.GetString("Active"),
+                            ActionParameters.GetString("ContactFlag"));
+
+                        var leadMode = ActionParameters.Exists("LeadMode") && ActionParameters.GetBool("LeadMode");
+                        var includeLeadData = ActionParameters.GetInt("IdLead") > 0 && leadMode;
+
+                        if (includeLeadData & result)
+                        {
+                            result = LeadController.UpdateLead(
+                                ActionParameters.GetInt("IdLead"),
+                                ActionParameters.GetString("Name"),
+                                ActionParameters.GetString("Email"),
+                                ActionParameters.GetString("Phone"),
+                                "",
+                                ActionParameters.GetInt("LeadStatus"),
+                                ActionParameters.GetInt("LeadType"),
+                                ActionParameters.GetString("LeadFlag"));
+                        }
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = result,
+                            Message = result ? "Success Updating Contact" : "Error Updating Contact",
+                            Data = new
+                            {
+                                contact = result ? ContactController.GetContact(ActionParameters.GetInt("IdContact")) : null,
+                                lead = includeLeadData && result ? LeadController.GetLead(ActionParameters.GetInt("IdLead")) : null
+                            }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+
+                #endregion
+                #region Case Delete Contact
+
+                case PageAction.DeleteContact:
+                    {
+                        if (ActionParameters.GetInt("idcontact") > 0)
+                        {
+                            Contact contact = ContactController.GetContact(ActionParameters.GetInt("idcontact"));
+                            if (contact == null)
+                            {
+                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
+                            }
+                        }
+                        result = ContactController.DeleteContact(ActionParameters.GetInt("idcontact"));
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = result,
+                            Message = result ? "Contact has been deleted" : "Error deleting contact"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+
+                    }
+
+                #endregion
+
+                #region Case Delete Contacts
+                case PageAction.DeleteContacts:
+                    {
+                        if (ActionParameters.GetInt("idcontact") > 0)
+                        {
+                            Contact contact = ContactController.GetContact(ActionParameters.GetInt("idcontact"));
+                            if (contact == null)
+                            {
+                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
+                            }
+                        }
+                        var contacts = ActionParameters.GetString("idcontacts").Contains(",")
+                            ? ActionParameters.GetString("idcontacts").Split(new[] { "," }, StringSplitOptions.RemoveEmptyEntries)
+                            : new[] { ActionParameters.GetString("idcontacts") };
+                        var statusDeleteContacts = true;
+
+                        foreach (var c in contacts)
+                        {
+                            statusDeleteContacts = ContactController.DeleteContact(Convert.ToInt32(c));
+                        }
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = statusDeleteContacts,
+                            Message = statusDeleteContacts ? "Contacts have been deleted" : "Error deleting some contacts"
+                        };                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
+                #endregion
+
+               
+                #region ConvertContactToLead
+
+                case PageAction.ConvertContactToLead:
+                    {
+                        if (ActionParameters.GetInt("idcontact") > 0)
+                        {
+                            Contact contact = ContactController.GetContact(ActionParameters.GetInt("idcontact"));
+                            if (contact == null)
+                            {
+                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
+                            }
+                        }
+                        var convertResult = ContactController.ConvertContactToLead(ActionParameters.GetInt("IdContact"));
+                        result = convertResult.Key > -1;
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = result,
+                            Message = result ? "" : convertResult.Value,
+                            Data = new { idLead = convertResult.Key }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+
+                    #endregion
             }
-            
+
 
             if (!Response.IsClientConnected) return;
             // TODO: enable for loader testing and then remove it!

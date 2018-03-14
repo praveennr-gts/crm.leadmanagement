@@ -1,5 +1,4 @@
-﻿using Gabriels.CRM.LeadManagement;
-using Microsoft.AspNet.SignalR;
+﻿using Microsoft.AspNet.SignalR;
 
 namespace LeadManagement.Utilities
 {
@@ -9,7 +8,7 @@ namespace LeadManagement.Utilities
 		{
 			var currentUser = ApplicationUser.Current;
 
-			return currentUser == null ? null : currentUser.IdAppUser.ToString();
+			return currentUser?.IdAppUser.ToString();
 		}
 	}
 }

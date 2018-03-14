@@ -1,14 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Text;
-using System.Web;
-using System.Web.UI;
-using System.Web.UI.WebControls;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadManagement;
-using System.Security.Cryptography;
+using LeadManagement.Utilities;
+
 namespace LeadManagement
 {
     public class SSOAuth : BasePage
@@ -20,8 +14,10 @@ namespace LeadManagement
        
         protected void Page_Load(object sender, EventArgs e)
         {
-            url = (Request.IsSecureConnection ? "https://" : "http://") + Request.Url.Host + "/ajax/user.aspx";
-            if (curLoginUser==null)
+			var currentUser = ApplicationUser.Current;
+
+			url = (Request.IsSecureConnection ? "https://" : "http://") + Request.Url.Host + "/ajax/user.aspx";
+            if (currentUser == null)
             {
                 Response.Redirect("home");
                 Response.End();
@@ -33,20 +29,20 @@ namespace LeadManagement
             {
                 case "toolkitcma":
                     {
-                        LoginSSO = curLoginUser.GetSSOLoginCredentials(SSOProvider.ToolkitCMA);
+                        LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.ToolkitCMA);
                         ssoTypeDisplay = "Toolkit CMA";
                         break;
                     }
                 case "xpressdocs":
                     {
-                        LoginSSO = curLoginUser.GetSSOLoginCredentials(SSOProvider.XpressDocs);
+                        LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.XpressDocs);
                         ssoTypeDisplay = "Xpressdocs";
                         break;
                     }              
                 case "listhub":
                     {
                         ssoTypeDisplay = "ListHub";
-                        LoginSSO = curLoginUser.GetSSOLoginCredentials(SSOProvider.ListHub);
+                        LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.ListHub);
                         string listHubURL = LoginSSO.GetListHubRedirectURL();
                         if(!string.IsNullOrEmpty(listHubURL))
                         {
@@ -61,7 +57,7 @@ namespace LeadManagement
                 case "olr":
                     {
                         ssoTypeDisplay = "OLR";
-                        LoginSSO = curLoginUser.GetSSOLoginCredentials(SSOProvider.OLR);
+                        LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.OLR);
                         string olrURL = LoginSSO.GetOLRRedirectURL();
                         if (!string.IsNullOrEmpty(olrURL))
                         {
@@ -76,7 +72,7 @@ namespace LeadManagement
                 case "cloudcma":
                     {
                         ssoTypeDisplay = "CloudCMA";
-                        LoginSSO = curLoginUser.GetSSOLoginCredentials(SSOProvider.CloudCMA);
+                        LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.CloudCMA);
                         string cloudCMAURL = LoginSSO.GetCloudCMARedirectURL();
                         if (!string.IsNullOrEmpty(cloudCMAURL))
                         {
@@ -90,7 +86,7 @@ namespace LeadManagement
                     }
             }
 
-            switch  (curLoginUser.RecordType)
+            switch  (currentUser.RecordType)
             {
                 case RecordType.Agent :
                     LoginSSO.UserType = "Agent";
@@ -102,11 +98,6 @@ namespace LeadManagement
                     LoginSSO.UserType = "Office";
                     break;
             }
-            
-            
-            
-          
         }
     }
-    
 }

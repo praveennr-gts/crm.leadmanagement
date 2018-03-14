@@ -5,14 +5,20 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
     public static class ServiceProviderController
     {
         #region Get ServiceProviders/ ServiceProvider Categories
-        public static ServiceProvider GetServiceProvider(int IdServiceProvider, string AuthenticationToken)
+        [RequiresAuthentication]
+        public static ServiceProvider GetServiceProvider(int IdServiceProvider)
         {
+
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                new SqlParameter("@IdServiceProvider", IdServiceProvider),
@@ -39,8 +45,13 @@ namespace Gabriels.CRM.LeadManagement
             }
             return null;
         }
-        public static List<ServiceProvider> GetServiceProviders(int IdAccount, int IdAccountGroup, int? IdServiceProviderCategory = null)
+
+        [RequiresAuthentication]
+        public static List<ServiceProvider> GetServiceProviders(int? IdServiceProviderCategory = null)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
 
             List<ServiceProvider> providers = new List<ServiceProvider>();
             
@@ -69,8 +80,13 @@ namespace Gabriels.CRM.LeadManagement
             return providers;
 
         }
-        public static List<KeyValuePair<int, string>> GetServiceProviderCategories(int IdAccount, int IdAccountGroup)
+        [RequiresAuthentication]
+
+        public static List<KeyValuePair<int, string>> GetServiceProviderCategories()
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
             List<KeyValuePair<int, string>> categories = new List<KeyValuePair<int, string>>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -99,10 +115,9 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        #region Add Service Provider 
+        #region Add Service Provider
+        [RequiresAuthentication]
         public static KeyValuePair<int, string> AddServiceProvider(int IdServiceProviderCategory,
-                                        int IdAccount,
-                                        int IdAccountGroup,
                                         string Name,
                                         string Email,
                                         string Phone,
@@ -111,6 +126,10 @@ namespace Gabriels.CRM.LeadManagement
                                         string Tag = null
                                        )
         {
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdServiceProviderCategory", IdServiceProviderCategory),
@@ -136,11 +155,12 @@ namespace Gabriels.CRM.LeadManagement
             }
             return new KeyValuePair<int, string>(-1, "Add Service Provider failed. Please retry.");
         }
-        
+
         #endregion
 
         #region Update ServiceProvider
-        public static bool UpdateServiceProvider(int IdAppUser, int IdServiceProvider, 
+        [RequiresAuthentication]
+        public static bool UpdateServiceProvider(int IdServiceProvider, 
                                         int IdServiceProviderCategory,
                                         string Name,
                                         string Email,
@@ -149,6 +169,9 @@ namespace Gabriels.CRM.LeadManagement
                                         string ExtraInfo,
                                         string Tag = null)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
             if (!String.IsNullOrEmpty(Tag))
             {
                 string[] tags = Tag.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(T => T.Trim()).ToArray();
@@ -182,7 +205,7 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
-        #region Update ServiceProvider
+        #region Delete ServiceProvider
         public static bool DeleteServiceProvider(int IdServiceProvider)
         {
             
@@ -209,8 +232,12 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Review
-        public static bool ReviewServiceProvider(int IdServiceProvider, string IdAgent, int Rating, string Comments)
+        [RequiresAuthentication]
+        public static bool ReviewServiceProvider(int IdServiceProvider, int Rating, string Comments)
         {
+            var currentUser = ApplicationUser.Current;
+            string IdAgent = currentUser.IdUser; 
+
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdServiceProvider", IdServiceProvider),

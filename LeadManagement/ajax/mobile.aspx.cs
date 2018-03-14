@@ -1,5 +1,6 @@
 ﻿using System;
 using Gabriels.CRM.LeadManagement;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.ajax
 {
@@ -7,20 +8,22 @@ namespace LeadManagement.ajax
     {
         protected void Page_Load(object Sender, EventArgs E)
         {
-            string returnValue = "";
+			var currentUser = ApplicationUser.Current;
+
+			string returnValue = "";
             
             switch (Action)
             {
                 case PageAction.RegisterPushNotification:
                     {
-                        ProcessActionResult result = LeadManagementHelper.RegisterPushNotification(curLoginUser, ActionParameters);
+                        ProcessActionResult result = LeadManagementHelper.RegisterPushNotification(currentUser, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                 }
 
                 case PageAction.UnRegisterPushNotification:
                     {
-                        ProcessActionResult result = LeadManagementHelper.UnRegisterPushNotification(curLoginUser, ActionParameters);
+                        ProcessActionResult result = LeadManagementHelper.UnRegisterPushNotification(currentUser, ActionParameters);
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                 }

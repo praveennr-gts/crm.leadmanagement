@@ -8,6 +8,8 @@ using System.Text.RegularExpressions;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using LeadManagement.InternalClasses;
+using LeadManagement.Utilities;
+using Gabriels.CRM.LeadCore;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -37,8 +39,28 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #endregion
+        #region GetCustomerDocumentTypes
+        public static List<KeyValuePair<string, int>> GetCustomerDocumentTypes()
+        {
+            var types = new List<KeyValuePair<string, int>>();
 
+            try
+            {
+                var typeList = DbHelperSQL.RunProcedure("usp_GTS_GetCustomerDocumentType", new IDataParameter[] { }, "types");
+                if (typeList != null)
+                {
+                    types.AddRange(from DataRow record in typeList.Tables[0].Rows select new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt16(record["IdDocumentType"])));
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(string.Format("GTS Get Customer Document Type {0} Error"), ex));
 
+            }
+            return types;
+        }
+        #endregion
         /*
         public static ProcessActionResult  GetLeads_Cache(string IdAgent, int IdAccount, int IdAccountGroup, int Mode, string IdLeads)
        {
@@ -74,8 +96,19 @@ namespace Gabriels.CRM.LeadManagement
            return  new ProcessActionResult{Status = true, Message = "", Data=leads, Signature = signature};
        }*/
         #region GetLeadsById
-        public static List<Lead> GetLeads(string IdAgent, int IdAccount, int IdAccountGroup, int Mode, string IdLeads)
+        [RequiresAuthentication]
+        public static List<Lead> GetLeads(int Mode = 1, string IdLeads = null, string IdAgent = null)
         {
+            
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            Configuration Configuration = currentUser.Configuration;
+
+            if (currentUser.RecordType == LeadCore.RecordType.Agent)
+            {
+                IdAgent = Configuration.GetBool("allowAgentAccessBrokerContacts") ? null : currentUser.IdUser;
+            }
 
             List<Lead> leads = new List<Lead>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -103,11 +136,20 @@ namespace Gabriels.CRM.LeadManagement
 
             return leads;
         }
-       #endregion
-       #region LatestLeadMessages
-       public static ProcessActionResult GetLatestLeadMessage(int IdAccountGroup, Website Website, int IdAccount = -1, int RecordCount = 10, string IdAgent = null)
+        #endregion
+        #region LatestLeadMessages
+        [RequiresAuthentication]
+        public static ProcessActionResult GetLatestLeadMessage(int RecordCount = 10)
        {
-           ProcessActionResult result = new ProcessActionResult();
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string AuthenticationToken = currentUser.Token;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            Configuration Configuration = currentUser.Configuration;
+            Website Website = currentUser.Website;
+            ProcessActionResult result = new ProcessActionResult();
            List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -164,11 +206,17 @@ namespace Gabriels.CRM.LeadManagement
            return result;
 
        }
-       #endregion
-       #region Stats
-       public static List<KeyValuePair<string, int>> GetLatestLeadCount (int IdAccount, int IdAccountGroup, int Mode, string IdAgent = null)
+        #endregion
+        #region Stats
+        [RequiresAuthentication]
+        public static List<KeyValuePair<string, int>> GetLatestLeadCount (int Mode, string IdAgentPassed = null)
        {
-           List<KeyValuePair<string, int>> leadcounts = new  List<KeyValuePair<string, int>> ();
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = IdAgentPassed ?? (currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null);
+            List<KeyValuePair<string, int>> leadcounts = new  List<KeyValuePair<string, int>> ();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAgent", IdAgent),
@@ -196,9 +244,14 @@ namespace Gabriels.CRM.LeadManagement
            return leadcounts;
 
        }
-       public static List<ActivitySummary> GetAgentActivitySummary(int IdAccountGroup, int IdAccount, string IdAgent, int TimeUnit, string IdTeam, int IdLeadStatus)
+        [RequiresAuthentication]
+        public static List<ActivitySummary> GetAgentActivitySummary(int TimeUnit, string IdTeam, int IdLeadStatus)
        {
-           List<ActivitySummary> summary = new List<ActivitySummary>();
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            List<ActivitySummary> summary = new List<ActivitySummary>();
            List<KeyValuePair<string, int>> activityLeadCount = new List<KeyValuePair<string, int>>();
            SqlParameter[]  parameters = new SqlParameter[]
                                            {
@@ -244,9 +297,15 @@ namespace Gabriels.CRM.LeadManagement
            return summary;
 
        }
-       public static List<KeyValuePair<string, int>> GetLatestActivityCount(int IdAccount, int IdAccountGroup, int Mode, int IdActivityType, string IdAgent = null)
+        [RequiresAuthentication]
+        public static List<KeyValuePair<string, int>> GetLatestActivityCount(int Mode, int IdActivityType, string IdAgentPassed = null)
        {
-           List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
+            var currentUser = ApplicationUser.Current;
+          
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;            
+            string IdAgent = IdAgentPassed ?? (currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null);
+            List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAgent", IdAgent),
@@ -274,9 +333,11 @@ namespace Gabriels.CRM.LeadManagement
            return leadcounts;
 
        }
-       public static List<KeyValuePair<string, int>> GetLeadStatus(int IdAccountGroup, int IdAccount)
+        
+        public static List<KeyValuePair<string, int>> GetLeadStatus(int IdAccount, int IdAccountGroup)
        {
-           var watch = Stopwatch.StartNew();
+            
+            var watch = Stopwatch.StartNew();
            List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -366,9 +427,16 @@ namespace Gabriels.CRM.LeadManagement
 
            return result;
        }
-       public static List<ActivityType> GetAllActivityType(int IdAccountGroup, int IdAccount, string IdAgent = null, int? IdTeam = null)
+        [RequiresAuthentication]
+        public static List<ActivityType> GetAllActivityType(int? IdTeam = null)
        {
-           List<ActivityType> result = new List<ActivityType>();
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
+            List<ActivityType> result = new List<ActivityType>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
@@ -384,6 +452,7 @@ namespace Gabriels.CRM.LeadManagement
                    result.AddRange(from DataRow row in activity.Tables[0].Rows
                                    //where Convert.ToString(row["AllowLogActivity"]) == "Y"
                                    select new ActivityType(row));
+
                }
 
            }
@@ -394,8 +463,15 @@ namespace Gabriels.CRM.LeadManagement
 
            return result;
        }
-       public static List<KeyValuePair<string, int>> GetActivityType(int IdAccountGroup, int IdAccount, string IdAgent=null)
+        [RequiresAuthentication]
+        public static List<KeyValuePair<string, int>> GetActivityType()
        {
+            var currentUser = ApplicationUser.Current;
+            
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
            List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -421,9 +497,9 @@ namespace Gabriels.CRM.LeadManagement
 
            return result;
        }
-       public static List<KeyValuePair<string, int>> GetLeadType(int IdAccountGroup, int IdAccount, string WebsiteName = null)
+       
+        public static List<KeyValuePair<string, int>> GetLeadType(int IdAccount, int IdAccountGroup, string WebsiteName = null)
        {
-
            List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -458,9 +534,14 @@ namespace Gabriels.CRM.LeadManagement
            return result;
        }
 
-       public static List<KeyValuePair<string, int>>  GetLeadStatusCount(int IdAccountGroup, int IdAccount , string IdAgent = null )
+        [RequiresAuthentication]
+        public static List<KeyValuePair<string, int>>  GetLeadStatusCount(string IdAgentPassed = null )
        {
-           List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
+            var currentUser = ApplicationUser.Current;            
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = IdAgentPassed ?? (currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null);
+            List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAgent", IdAgent),
@@ -487,17 +568,28 @@ namespace Gabriels.CRM.LeadManagement
        }
 
         #endregion
-       #region GetUserLead
-       public static Lead GetLead(int LeadId, string AuthenticationToken, string AllowAccessBrokerContacts = "N")
+        #region GetUserLead
+        [RequiresAuthentication]
+        public static Lead GetLead(int LeadId)
        {
-           //get the lead by idlead
-           //set it and call get savedentries for searches and listings
+            //get the lead by idlead
+            //set it and call get savedentries for searches and listings
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+            string Name = currentUser.AppUserName;            
+            Configuration Configuration = currentUser.Configuration;
+            bool AllowAccessBrokerContacts = Configuration.GetBool("allowAgentAccessBrokerContacts");
+            if (currentUser.RecordType == RecordType.Agent)
+            {
+                var Teams = TeamController.GetAgentTeams();
+                AllowAccessBrokerContacts = Teams.Count > 0 || AllowAccessBrokerContacts;
+            }
 
-           SqlParameter[] parameters = new SqlParameter[]
+            SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdLead", LeadId),
                                             new SqlParameter("@AuthenticationToken", AuthenticationToken),
-                                            new SqlParameter("@AllowAgentAccessBrokerContacts", AllowAccessBrokerContacts)
+                                            new SqlParameter("@AllowAgentAccessBrokerContacts", AllowAccessBrokerContacts?"Y":"N")
                                         };
            try
            {
@@ -509,9 +601,22 @@ namespace Gabriels.CRM.LeadManagement
                    if (rows.Count > 0)
                    {
                        DataRow record = rows[0];
-                       return new Lead(record);
+                       Lead lead = new Lead(record);
+                       
+                        if (Configuration.GetBool("enableGTS") || AllowAccessBrokerContacts || currentUser.RecordType != RecordType.Agent)
+                        {
+                            AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(UserController.GetAgents(), lead.IdAgent);
+                            lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
+                            if (lead.AgentName == "[unassigned]") lead.IdAgent = "";
+                        }else
+                        {
+                            //agent no teams, allowaccess is false, no gts
+                            lead.AgentName = Name;
+                        }
+                        return lead;
+                      
 
-                   }
+                    }
                }
            }
            catch (Exception ex)
@@ -520,10 +625,14 @@ namespace Gabriels.CRM.LeadManagement
            }
            return null;
        }
-       #endregion
-       #region LeadRouting
-        public static List<FloorDuty>  GetFloorDutySchedule (int IdAccount, int IdAccountGroup,  string StartDate = null, string EndDate = null)
+        #endregion
+        #region LeadRouting
+        [RequiresAuthentication]
+        public static List<FloorDuty>  GetFloorDutySchedule (string StartDate = null, string EndDate = null)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
             List<FloorDuty> result = new List<FloorDuty>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -548,10 +657,14 @@ namespace Gabriels.CRM.LeadManagement
             }
             return result; 
 
-        } 
-        public static List<KeyValuePair<int, string>> GetLeadRoutingType(int IdAccountGroup, int IdAccount)
+        }
+        [RequiresAuthentication]
+        public static List<KeyValuePair<int, string>> GetLeadRoutingType()
         {
-           List<KeyValuePair<int, string>> lrTypes = new List<KeyValuePair<int, string>>();
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            List<KeyValuePair<int, string>> lrTypes = new List<KeyValuePair<int, string>>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
@@ -574,10 +687,14 @@ namespace Gabriels.CRM.LeadManagement
 
            return lrTypes;
         }
-
-        public static LeadRouting GetLeadRouting(int IdAccount, int IdAccountGroup)
+        [RequiresAuthentication]
+        public static LeadRouting GetLeadRouting()
        {
-           LeadRouting lrouting = new LeadRouting(); 
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+
+            LeadRouting lrouting = new LeadRouting(); 
            SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
@@ -600,15 +717,30 @@ namespace Gabriels.CRM.LeadManagement
 
            return lrouting;
        }
-       public static bool UpdateLeadRouting(int IdAccountGroup, 
-                                            int IdAccount, 
-                                            bool Active, 
+        
+        
+        [RequiresAuthentication]
+        public static bool RequestFloorDuty() {
+            var currentUser = ApplicationUser.Current;
+            string UserId = currentUser.IdUser;
+            string AuthenticationToken = currentUser.Token;
+            return UpdateLeadRouting(true, 2, UserId, DateTime.Now, AuthenticationToken); 
+        }
+        [RequiresAuthentication]
+        public static bool UpdateLeadRouting(bool Active, 
                                             int RoutingMode, 
                                             string RoutingAgentList, 
                                             DateTime DateTimeModified,
                                             string AuthenticationToken = null)
        {
-           SqlParameter[] parameters = new SqlParameter[]
+
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            if (currentUser.RecordType == RecordType.Agent) return false;
+            
+
+            SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                             new SqlParameter("@IdAccount", IdAccount),
@@ -630,9 +762,10 @@ namespace Gabriels.CRM.LeadManagement
            }
            return false;
        }
-       #endregion
+        #endregion
+        [RequiresAuthentication]
 
-       public static bool UpdateLead(string AuthenticationToken, int IdLead, 
+        public static bool UpdateLead(int IdLead, 
            string Name, 
            string Email, 
            string Phone, 
@@ -641,7 +774,12 @@ namespace Gabriels.CRM.LeadManagement
            int LType,
            string LFlag)
        {
-           SqlParameter[] parameters = new SqlParameter[]
+
+            var currentUser = ApplicationUser.Current;
+            LFlag = currentUser.RecordType == RecordType.Agent ? null : LFlag;
+
+            string AuthenticationToken = currentUser.Token;
+            SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@AuthenticationToken", AuthenticationToken),
                                             new SqlParameter("@IdLead", IdLead),
@@ -665,13 +803,17 @@ namespace Gabriels.CRM.LeadManagement
            }
            return false;
        }
-       public static bool UpdateLeadStatus(string AuthToken, int IdLead, int LStatus, string Reason, string Competitor, string Comments)
+        [RequiresAuthentication]
+        public static bool UpdateLeadStatus(int IdLead, int LStatus, string Reason, string Competitor, string Comments)
        {
-           SqlParameter[] parameters = new SqlParameter[]
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
+            SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdLead", IdLead),
                                             new SqlParameter("@IdLeadStatus", LStatus),
-                                            new SqlParameter("@AuthenticationToken", AuthToken),
+                                            new SqlParameter("@AuthenticationToken", AuthenticationToken),
                                             new SqlParameter("@Reason", Reason),
                                             new SqlParameter("@Competitor", Competitor),
                                             new SqlParameter("@Comments", Comments)
@@ -727,36 +869,26 @@ namespace Gabriels.CRM.LeadManagement
            }
            return false;
        }
-       //TODO: to be removed - moved to node
-       public static int ImportLead(string Name, string Location, string OfficePhone, string Url)
+       
+        [RequiresAuthentication]
+        public static int CreateLead(
+           string Name, 
+           string Email, 
+           string Phone, 
+           string IdAgentPassed, 
+           string Comments, 
+           int LStatus, 
+           int LType, 
+           string LFlag)
        {
-          int idLead = -1;
-           SqlParameter[] parameters = new SqlParameter[]
-                                        {
-                                            new SqlParameter("@Name", Name),
-                                            new SqlParameter("@Phone", OfficePhone),
-                                            new SqlParameter("@Location", Location),
-                                            new SqlParameter("@Url", Url)
-                                        };
-           try
-           {
-               DataSet result = DbHelperSQL.RunProcedure("usp_GTS_ImportLead", parameters, "lead");
-               if (result.Tables[0].Rows.Count > 0)
-               {
-                   idLead = Convert.ToInt32(result.Tables[0].Rows[0]["IdLead"]);
-               }
-           }
-           catch (Exception ex)
-           {
-               ExceptionLogger.LogException(new CRMException(String.Format("ImportLead {0}", Name), ex));
-           }
-           return idLead;
+            var currentUser = ApplicationUser.Current;
 
-       }//TODO: end 
-
-       public static int CreateLead(string AuthenticationToken, int IdAccount, 
-           int IdAccountGroup, string Name, string Email, string Phone, string IdAgent, string Comments, int LStatus, int LType, string LFlag)
-       {
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : IdAgentPassed;
+            string AuthenticationToken = currentUser.Token;
+            LFlag = currentUser.RecordType == RecordType.Agent ? null : LFlag;
+            
            int idLead = -1;
            SqlParameter[] parameters = new SqlParameter[]
                                         {
@@ -787,9 +919,19 @@ namespace Gabriels.CRM.LeadManagement
            }
            return idLead; 
        }
-
-       public static bool ReassignAgentLead(int IdAppUser, int IdLead, string IdAgent, string Comments, string ShouldNotifyAgentByEmail = "Y")
+        [RequiresAuthentication]
+        public static bool IsAuthorizedReassignAgentLead() {
+            var currentUser = ApplicationUser.Current;
+            var Teams = TeamController.GetAgentTeams();
+            var Configuration = currentUser.Configuration;
+            return !(currentUser.RecordType == RecordType.Agent && Teams.Count == 0 &&
+                                !Configuration.GetBool("enableGTS"));
+        }
+        [RequiresAuthentication]
+        public static bool ReassignAgentLead(int IdLead, string IdAgent, string Comments, string ShouldNotifyAgentByEmail = "Y")
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdAppUser", IdAppUser),
@@ -811,9 +953,15 @@ namespace Gabriels.CRM.LeadManagement
             return false;
             
         }
-       public static bool AddLeadActivity(int IdAppUser, int IdLead, int ActivityType,string IdAgent,string Comments, int IdContact, string IdRecord = null)
-      {
-          string lineBreak = "(\\r\\n)+";
+        [RequiresAuthentication]
+        public static bool AddLeadActivity(int IdLead, int ActivityType,string Comments, int IdContact, string IdRecord = null)
+        {
+            var currentUser = ApplicationUser.Current;
+            
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            int IdAppUser = currentUser.IdAppUser;
+
+            string lineBreak = "(\\r\\n)+";
           Regex reg = new Regex(lineBreak);
           Comments = reg.Replace(Comments, "--");
           List<SqlParameter> parameters = new List<SqlParameter>
@@ -863,7 +1011,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return entries;
         }
-       public static List<Activity> GetLeadActivities(int IdLead, bool EnableGTS, string Token)
+       public static List<Activity> GetLeadActivities(int IdLead, bool EnableGTS)
         {
             List<Activity> activities = new List<Activity>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -875,7 +1023,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet activitiesData = DbHelperSQL.RunProcedure("usp_CRM_GetLeadActivities", parameters, "Activities");
                 if (activitiesData != null)
                 {
-                    activities.AddRange(from DataRow record in activitiesData.Tables[0].Rows select new Activity(record, EnableGTS, Token));
+                    activities.AddRange(from DataRow record in activitiesData.Tables[0].Rows select new Activity(record, EnableGTS));
                    
                 }
             }
@@ -911,13 +1059,25 @@ namespace Gabriels.CRM.LeadManagement
             
             return contactListings;
         }
-       public static List<MyPortfolioUser> GetPortfolioUser(Website Website, int IdAccount, int IdAccountGroup)
+
+        [RequiresAuthentication]
+        public static List<MyPortfolioUser> GetPortfolioUsers()
        {
-           List<MyPortfolioUser> users = new List<MyPortfolioUser>();
-           //TODO: procedure for getting registered users
-           SqlParameter[] parameters = new SqlParameter[]
+            var currentUser = ApplicationUser.Current;
+            if (currentUser.RecordType == LeadCore.RecordType.Agent)
+                return new List<MyPortfolioUser>();
+
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            int IdWebsite = currentUser.Website.IdWebsite;
+            string WebsiteUrl = currentUser.Website.WebsiteUrl;
+            List<MyPortfolioUser> users = new List<MyPortfolioUser>();
+            
+            //TODO: procedure for getting registered users
+            SqlParameter[] parameters = new SqlParameter[]
                                         {
-                                            new SqlParameter("@IdWebsite", Website.IdWebsite),
+                                            new SqlParameter("@IdWebsite", IdWebsite),
                                             new SqlParameter("@IdAccount", IdAccount),
                                             new SqlParameter("@IdAccountGroup", IdAccountGroup)
                                         };
@@ -932,18 +1092,26 @@ namespace Gabriels.CRM.LeadManagement
            }
            catch (Exception ex)
            {
-               ExceptionLogger.LogException(new CRMException(String.Format("Getting MyPortfolio users for IdWebsite:{0}; Url:{1}", Website.IdWebsite.ToString(), Website.WebsiteUrl), ex));
+               ExceptionLogger.LogException(new CRMException(String.Format("Getting MyPortfolio users for IdWebsite:{0}; Url:{1}", IdWebsite.ToString(), WebsiteUrl), ex));
            }
            return users;
        }
-       public static int ConvertPortfolioUserToLead(int IdUser, Website Website, int IdAccount, int IdAccountGroup)
+        [RequiresAuthentication]
+        public static int ConvertPortfolioUserToLead(int IdUser)
        {
-           int leadId = -1;
+
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;            
+            int IdWebsite = currentUser.Website.IdWebsite;
+
+            int leadId = -1;
            //TODO: procedure for getting registered users
            SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdUser", IdUser),
-                                            new SqlParameter("@IdWebsite", Website.IdWebsite),
+                                            new SqlParameter("@IdWebsite", IdWebsite),
                                             new SqlParameter("@IdAccount", IdAccount),
                                             new SqlParameter("@IdAccountGroup", IdAccountGroup)
                                         };
@@ -999,8 +1167,10 @@ namespace Gabriels.CRM.LeadManagement
 
             return 1;
         }
-        public static List<KeyValuePair<string,string>> GetLeadFlag(int IdAccountGroup, int IdAccount)
+        
+        public static List<KeyValuePair<string,string>> GetLeadFlag(int IdAccount, int IdAccountGroup)
         {
+
             List<KeyValuePair<string, string>> leadFlag = new List<KeyValuePair<string, string>>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -1163,9 +1333,12 @@ namespace Gabriels.CRM.LeadManagement
             return false;
 
         }
-
-        public static bool DeleteLeadRecordAssociation(int IdLeadRecordAssociation, string AuthenticationToken)
+        [RequiresAuthentication]
+        public static bool DeleteLeadRecordAssociation(int IdLeadRecordAssociation)
         {
+
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
             string strSqlProcedureLog = "";
             bool result = false;
             SqlParameter[] parameters = new SqlParameter[]
@@ -1194,9 +1367,8 @@ namespace Gabriels.CRM.LeadManagement
 
 
 
-
-        public static bool SaveCustomerAccountHealthSurvey(int IdLead, 
-            string CreatedBy, 
+        [RequiresAuthentication]
+        public static bool SaveCustomerAccountHealthSurvey(int IdLead,            
             int RatingOverall, 
             string CommentsOverall, 
             int RatingAffinity, 
@@ -1206,12 +1378,14 @@ namespace Gabriels.CRM.LeadManagement
             int RatingCustomerService, 
             string CommentsCustomerService)
         {
+            var currentUser = ApplicationUser.Current;
+            string IdUser = currentUser.IdUser;
             string strSqlProcedureLog = "";
             bool result = false;
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdLead", IdLead),
-                                            new SqlParameter("@CreatedBy", CreatedBy),
+                                            new SqlParameter("@CreatedBy", IdUser),
                                             new SqlParameter("@RatingOverall", RatingOverall),
                                             new SqlParameter("@CommentsOverall", CommentsOverall),
                                             new SqlParameter("@RatingAffinity", RatingAffinity),
@@ -1238,9 +1412,15 @@ namespace Gabriels.CRM.LeadManagement
             return result;
 
         }
-
-        public static List<FollowUpLead> GetFollowUpLeads(int IdAccountGroup, int IdAccount, string IdAgent)
+        [RequiresAuthentication]
+        public static List<FollowUpLead> GetFollowUpLeads()
         {
+            var currentUser = ApplicationUser.Current;           
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;           
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
+          
             List<FollowUpLead> leads = new List<FollowUpLead>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -1265,9 +1445,11 @@ namespace Gabriels.CRM.LeadManagement
             return leads;
         }
 
-        public static bool ForwardLead(int IdLead , string Email, string AuthenticationToken)
+        [RequiresAuthentication]
+        public static bool ForwardLead(int IdLead , string Email)
         {
-            //return true;
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
             List<SqlParameter> parameters = new List<SqlParameter>
                                         {
                                             new SqlParameter("@IdLead", IdLead),
@@ -1417,7 +1599,10 @@ namespace Gabriels.CRM.LeadManagement
             }
             return status;
         }
-        public static bool DeleteLeadReferral(int IdReferral, int IdAppUser) {            
+        [RequiresAuthentication]
+        public static bool DeleteLeadReferral(int IdReferral) {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             List<SqlParameter> parameters = new List<SqlParameter>
                                         {
                                             new SqlParameter("@IdReferral", IdReferral),
@@ -1436,8 +1621,9 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
 
+        [RequiresAuthentication]
 
-        public static FilteredTableSearchResult GetLeadReferrals(int ReferralType, int IdAppUser, 
+        public static FilteredTableSearchResult GetLeadReferrals(int ReferralType, 
             DateTime? start = null, 
             DateTime? end = null, 
             string service = null, 
@@ -1447,6 +1633,8 @@ namespace Gabriels.CRM.LeadManagement
             string OrderBy = "Date", 
             bool OrderAscending = true)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             List<LeadReferralInfo> referrals = new List<LeadReferralInfo>();            
             var totalResults = 0;
             SqlParameter[] parameters = new SqlParameter[]
@@ -1481,8 +1669,12 @@ namespace Gabriels.CRM.LeadManagement
             }
             return new FilteredTableSearchResult { Data = referrals, TotalResults = totalResults };
         }
-        public static LeadReferralInfo GetLeadReferralInfo(int IdReferral, int IdAppUser)
+        [RequiresAuthentication]
+        public static LeadReferralInfo GetLeadReferralInfo(int IdReferral)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdReferral", IdReferral),
@@ -1509,8 +1701,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             return new LeadReferralInfo ();
         }
-        public static bool AddLeadReferralInfo(int IdAppUser, 
-                                                int IdLead,
+        [RequiresAuthentication]
+        public static bool AddLeadReferralInfo( int IdLead,
                                                 string Date,
                                                 string ReferralSource ,
                                                 string ReferringAgent, 
@@ -1542,6 +1734,9 @@ namespace Gabriels.CRM.LeadManagement
                                                 int? Registered 
                                                 )
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
             List<SqlParameter> parameters = new List<SqlParameter>
                                         {
                                             new SqlParameter("@IdAppUser", IdAppUser),
@@ -1596,11 +1791,13 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-
-        public  static bool AddLeadReferralSources(int IdAppUser, string SourceNames)
+        [RequiresAuthentication]
+        public  static bool AddLeadReferralSources(string SourceNames)
         {
-            {
-                List<SqlParameter> parameters = new List<SqlParameter>
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
+            List<SqlParameter> parameters = new List<SqlParameter>
                                         {
                                             new SqlParameter("@IdAppUser", IdAppUser),
                                             new SqlParameter("@SourceNames", SourceNames)
@@ -1619,7 +1816,7 @@ namespace Gabriels.CRM.LeadManagement
                     ExceptionLogger.LogException(new CRMException(String.Format("Add/Update Lead Referral Sources Error {0}", SourceNames), ex));
                 }
                 return false;
-            }
+            
         }
         #endregion
     }

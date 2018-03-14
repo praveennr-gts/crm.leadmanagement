@@ -12,21 +12,32 @@ namespace LeadManagement.Includes.ajax
         protected void Page_Load(object Sender, EventArgs E)
         {
             String returnValue = "";
-            bool result = false;
+            bool status = false;
             switch (Action)
             {
                 case PageAction.ViewAll:
                     {
-                        List<PrintOrder> printOrders = curLoginUser.GetPrintOrders();
+                        List<PrintOrder> printOrders = PrintController.GetPrintOrders();
                         ProcessActionResult orders = new ProcessActionResult {Status=true, Message="", Data = new {printOrders = printOrders}};
                         returnValue = LeadManagementHelper.Serialize(orders);
                         break;
                     }
+                
+                #region UpdatePrintOrderStatus
+
                 case PageAction.UpdatePrintOrderStatus:
                     {
-                        returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(PageAction.UpdatePrintOrderStatus, ActionParameters));
+                        status = PrintController.UpdatePrintOrderStatus(ActionParameters.GetInt("IdPrintOrder"));
+                        ProcessActionResult result =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "Print order was resent" : "Error resending print order"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
+
+                    #endregion
 
             }
 

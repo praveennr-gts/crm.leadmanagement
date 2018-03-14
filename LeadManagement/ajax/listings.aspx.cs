@@ -1,14 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data;
-using System.IO;
 using System.Linq;
-using System.Net;
-using System.Xml;
-using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
-using Newtonsoft.Json;
+using LeadManagement.InternalClasses;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -16,8 +12,12 @@ namespace LeadManagement.Includes.ajax
     {
         protected void Page_Load(object Sender, EventArgs E)
         {
-            String returnValue = "";
+			var currentUser = ApplicationUser.Current;
+
+			String returnValue = "";
             ProcessActionResult result;
+            bool status = false;
+
             switch (Action)
             {
                 //ajax/listings.aspx?action=ToCSV&filters=location=&pricemin=0&pricemax=500000&keyword=&beds=2&baths=3&channel=119604&openhouse=&datasourcetype=119212
@@ -27,7 +27,7 @@ namespace LeadManagement.Includes.ajax
                 //case PageAction.FilteredAgentsToCSV :
                 //case PageAction.FilteredAgents:
                 //    {
-                //        List<CSVAgentInfo> agents = curLoginUser.GetFitleredAgents(ActionParameters.GetString("agentfilter"));
+                //        List<CSVAgentInfo> agents = currentUser.GetFitleredAgents(ActionParameters.GetString("agentfilter"));
                 //        if (Action == PageAction.FilteredAgents)
                 //        {
                 //            result = new ProcessActionResult {Status = true, Data = new {filteredAgents = agents}};
@@ -56,7 +56,7 @@ namespace LeadManagement.Includes.ajax
                         Int64 totalListingCount = 0;
                         if (type == 1) //active listing
                         {
-                            listingWithCount = curLoginUser.GetFilteredListings(ActionParameters);
+                            listingWithCount = ListingController.GetFilteredListings(ActionParameters);
                             
                             mylistings = listingWithCount.Value;
                             totalListingCount = listingWithCount.Key;
@@ -69,19 +69,37 @@ namespace LeadManagement.Includes.ajax
                         }
                         else if(type == 2) //expired listings
                         {
-                            listingWithCount = curLoginUser.GetExpiredListings(ActionParameters);
+
+                            string addressDisplay = ActionParameters.GetString("addressDisplay");
+                            int loadedDaysAgo = 0;
+                            bool showExclusive = ActionParameters.Exists("showExclusive") && ActionParameters.GetBool("showExclusive");
+                            if (ActionParameters.Exists("loadedDaysAgo") && ActionParameters.GetInt("loadedDaysAgo") >= 0)
+                            {
+                                loadedDaysAgo = ActionParameters.GetInt("loadedDaysAgo");
+                            }
+
+                            listingWithCount = ListingController.GetExpiredListings(addressDisplay, showExclusive, loadedDaysAgo);
                             mylistings = listingWithCount.Value;
                             totalListingCount = listingWithCount.Key;
 
+                            if (string.IsNullOrEmpty(addressDisplay) && !currentUser.Configuration.GetBool("enableExpiredListingsOnLoad"))
+                            {
+                                listingWithCount= new KeyValuePair<long, List<Listing>>(0, new List<Listing>());
+                                mylistings = listingWithCount.Value;
+                                totalListingCount = listingWithCount.Key;
+                            }else
+                            {
+                                
+                            }
                         }
                         else if(type==3) //pocket listings
                         {
-                            mylistings = curLoginUser.GetPocketListings();
+                            mylistings = ListingController.GetPocketListings();
                             totalListingCount = mylistings.Count;
                         }
                         else if(type==4)
                         {
-                            KeyValuePair<Int64, List<Listing>> offlinelistingsResult = curLoginUser.GetFilteredListings(ActionParameters, pipeline:Pipeline.OfflineListings);
+                            KeyValuePair<Int64, List<Listing>> offlinelistingsResult = ListingController.GetFilteredListings(ActionParameters, Pipeline:Pipeline.OfflineListings);
                             totalListingCount = offlinelistingsResult.Key;
                             mylistings = offlinelistingsResult.Value;
                         }
@@ -102,7 +120,7 @@ namespace LeadManagement.Includes.ajax
                         Int64 totalListingCount = 0;
                         if (type == 1) //active listing
                         {
-                            KeyValuePair<Int64, List<Listing>> listingWithCount = curLoginUser.GetFilteredListings(ActionParameters, ListingFilterType.AgentListings);
+                            KeyValuePair<Int64, List<Listing>> listingWithCount = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.AgentListings);
                             
                             mylistings = listingWithCount.Value;
                             totalListingCount = listingWithCount.Key;
@@ -115,7 +133,7 @@ namespace LeadManagement.Includes.ajax
                         }else if(type==4)
                         {
                             //offline listings?
-                            KeyValuePair<Int64, List<Listing>> offlinelistingsResult = curLoginUser.GetFilteredListings(ActionParameters, ListingFilterType.AgentListings, Pipeline.OfflineListings);
+                            KeyValuePair<Int64, List<Listing>> offlinelistingsResult = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.AgentListings, Pipeline.OfflineListings);
                             totalListingCount = offlinelistingsResult.Key;
                             mylistings = offlinelistingsResult.Value;
 
@@ -137,7 +155,7 @@ namespace LeadManagement.Includes.ajax
                         Int64 totalListingCount = 0;
                         if (type == 1) //active listing
                         {
-                            KeyValuePair<Int64, List<Listing>> listingWithCount = curLoginUser.GetFilteredListings(ActionParameters, ListingFilterType.CompanyListings);
+                            KeyValuePair<Int64, List<Listing>> listingWithCount = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.CompanyListings);
                             
                             mylistings = listingWithCount.Value;
                             totalListingCount = listingWithCount.Key;
@@ -159,32 +177,13 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                #region GetListingsByIds
-                case PageAction.GetListingsByIds:
-                    {
-                        string Ids = ActionParameters.GetString("Ids");
-                        List<Listing> mylistings = curLoginUser.GetListingsByIds(Ids);
-                        List<string> arrIds = String.Join("^", mylistings.Select(L => L.IdAgents).ToArray()).Split(new [] { "^" }, StringSplitOptions.RemoveEmptyEntries).ToList();
-                        arrIds = arrIds.Select(A => A.Split(new string[] { "-a-" }, StringSplitOptions.None)[1]).ToList();
-                        List<ListingAgent> agents = curLoginUser.GetContactListingAgentInfo(arrIds.ToArray());
-
-                        foreach (Listing listing in mylistings)
-                        {
-                            string[] temp = listing.IdAgents.Contains("^") ? listing.IdAgents.Split(new[] { "^" }, StringSplitOptions.RemoveEmptyEntries) : new string[] { listing.IdAgents };
-                            temp = temp.ToList().Select(A => A.Split(new string[] { "-a-" }, StringSplitOptions.None)[1]).ToArray();
-                            listing.ContactListingAgentInfo = agents.Where(C => temp.Contains(C.AgentId.ToString())).ToList();
-                        }
-                        result = new ProcessActionResult { Status = true, Data = new {listings = mylistings.ToArray() } };
-                        returnValue = LeadManagementHelper.Serialize(result);
-                        break;
-                    }
-                #endregion
+                
                 #region ViewSoldListings
                 case PageAction.ViewSoldListings:
                     {
                         Int64 totalListingCount = 0;
                         
-                        KeyValuePair<Int64, List<Listing>> listingWithCount = curLoginUser.GetFilteredListings(ActionParameters, ListingFilterType.AgentSoldListings);
+                        KeyValuePair<Int64, List<Listing>> listingWithCount = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.AgentSoldListings);
 
                         List<Listing> soldListings = listingWithCount.Value;
                         totalListingCount = listingWithCount.Key;
@@ -203,18 +202,19 @@ namespace LeadManagement.Includes.ajax
                 #region PocketListingDetail
                 case PageAction.PocketListingDetail:
                     {
-                        Listing l = curLoginUser.GetPocketListing(ActionParameters.GetInt("idlisting"));
+                        Listing l = ListingController.GetPocketListing(ActionParameters.GetInt("idlisting"));
                         Dictionary<string, string> source = null;
                         if (l != null)
                         {
                             source = l.GetSource();
                         }
                         
-                        Dictionary<string, List<KeyValuePair<string, string>>> filters = curLoginUser.GetSearchFilters();
+                        Dictionary<string, List<KeyValuePair<string, string>>> filters = UserController.GetSearchFilters();
                         string fileServiceUrl = LeadManagementHelper.FileServiceUrl;
 
                         if (filters.Count > 0)
                         {
+                            var context = UserController.GetRenderContext();
                             result = new ProcessActionResult
                                          {
                                              Status = true,
@@ -223,9 +223,9 @@ namespace LeadManagement.Includes.ajax
                                                             Listing = source,
                                                             Filters = filters,
                                                             ServiceUrl = fileServiceUrl,
-                                                            ContactInfo = new { ContactName = curLoginUser.RenderContext["AgentName"], 
-                                                                                ContactPhone = curLoginUser.RenderContext["AgentPhonePrimary"],
-                                                                                ContactEmail = curLoginUser.RenderContext["AgentEmail"],
+                                                            ContactInfo = new { ContactName = context["AgentName"], 
+                                                                                ContactPhone = context["AgentPhonePrimary"],
+                                                                                ContactEmail = context["AgentEmail"],
                                                             }
                                                         }
                                          };
@@ -246,8 +246,8 @@ namespace LeadManagement.Includes.ajax
                         if (ActionParameters.GetInt("IdNote") != 0)
                         {
 
-                            bool status = ListingController.UpdateListingNote(ActionParameters.GetInt("IdNote"), 
-                                ActionParameters.GetString("Note"), curLoginUser.IdUser);
+                            status = ListingController.UpdateListingNote(ActionParameters.GetInt("IdNote"), 
+                                ActionParameters.GetString("Note"), currentUser.IdUser);
                             result = new ProcessActionResult { Status = status, Data = null };
                             returnValue = LeadManagementHelper.Serialize(result);
                         }
@@ -258,7 +258,7 @@ namespace LeadManagement.Includes.ajax
                         if (ActionParameters.GetInt("IdNote") != 0)
                         {
 
-                            bool status = curLoginUser.DeleteListingNote(ActionParameters.GetInt("IdNote"));
+                            status = ListingController.DeleteListingNote(ActionParameters.GetInt("IdNote"));
                             result = new ProcessActionResult { Status = status, Data = null };
                             returnValue = LeadManagementHelper.Serialize(result);
                         }
@@ -283,7 +283,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.AddListingNote:
                     {
                         bool noteCreated =
-                            ListingController.AddListingNote(ActionParameters.GetString("idlisting"), ActionParameters.GetString("Note"), curLoginUser.IdUser);
+                            ListingController.AddListingNote(ActionParameters.GetString("idlisting"), ActionParameters.GetString("Note"), currentUser.IdUser);
                         
                         result = new ProcessActionResult { Status = noteCreated};
                         returnValue = LeadManagementHelper.Serialize(result);
@@ -298,7 +298,7 @@ namespace LeadManagement.Includes.ajax
                         if (ActionParameters.GetInt("idlistingexpense")!=0)
                         {
 
-                            bool status = ListingController.DeleteListingExpense(ActionParameters.GetInt("idlistingexpense"));
+                            status = ListingController.DeleteListingExpense(ActionParameters.GetInt("idlistingexpense"));
 
                             result = new ProcessActionResult { Status = status, Data = null  };
                             returnValue = LeadManagementHelper.Serialize(result);
@@ -332,88 +332,13 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-
-                #region Detail, GetContactListingAgentInfo
-                case PageAction.GetContactListingAgentInfo:
-                    {
-                       
-                        try
-                        {
-                            var selectedlistings = (List<Dictionary<string, object>>)LeadManagementHelper.Deserialize(ActionParameters.GetString("listings"), typeof(List<Dictionary<string, object>>));
-
-                            List<string> arrIds = String.Join("^", selectedlistings.Select(L => Convert.ToString(L["IdAgents"])).ToArray()).Split('^').ToList();
-                            arrIds = arrIds.Select(A => A.Split(new string[] { "-a-" }, StringSplitOptions.None)[1]).ToList();                                                       
-                            List<ListingAgent> agents = curLoginUser.GetContactListingAgentInfo(arrIds.ToArray());
-                            
-                            foreach (Dictionary<string, object> listing in selectedlistings)
-                            {
-                                string[] temp = Convert.ToString(listing["IdAgents"]).Contains("^") ? Convert.ToString(listing["IdAgents"]).Split('^') : new string[] { Convert.ToString(listing["IdAgents"]) };
-                                temp = temp.ToList().Select(A => A.Split(new string[] { "-a-" }, StringSplitOptions.None)[1]).ToArray();
-                                listing["ContactListingAgentInfo"] = agents.Where(C => temp.Contains(C.AgentId.ToString())).ToList();
-                               
-                            }
-                            //string test = LeadManagementHelper.Serialize<List<Dictionary<string, object>>>(selectedlistings);
-                            result = new ProcessActionResult { Status = true, Data = new { listings = selectedlistings }, Message="" };                           
-
-                        }
-                        catch (Exception ex)
-                        {
-                            result = new ProcessActionResult { Status = false, Data = ActionParameters.GetString("listings"), Message = "Error deserializing selected listings" };
-                        }
-                        
-                        returnValue = LeadManagementHelper.Serialize(result);
-                        break;
-
-                    }
-                case PageAction.Detail:
-                    {
-                        if (!String.IsNullOrEmpty(ActionParameters.GetString("idlisting"))){
-                            int type = ActionParameters.GetInt("type");
-                            Listing listing;
-                            if (type == 3)
-                            {
-                                listing = curLoginUser.GetPocketListing(ActionParameters.GetInt("idlisting"));
-                            }
-                            else if (type == 4)
-                            {
-                                listing = curLoginUser.GetOfflineListing(ActionParameters.GetString("idlisting"));
-                                if (String.IsNullOrEmpty(listing.CommentsLong))
-                                {
-                                    listing.CommentsLong = "";
-                                }
-                            }
-                            else if (type == 2)
-                            {
-                                listing = curLoginUser.GetExpiredListing(ActionParameters.GetString("idlisting"));
-                            }
-                            else
-                            {
-                                listing = curLoginUser.GetListing(ActionParameters.GetString("idlisting"));
-                            }
-
-                            //DEPRECATED Listing Drip Marketing Campaign
-                            //listing.DripMarketingCampaigns = CampaignController.GetDripMarketingCampaignsByIdListing(ActionParameters.GetString("idlisting"), curLoginUser.Token);
-                            int IdAccountListing = listing.IdAccount == 0 ? curLoginUser.IdAccount : listing.IdAccount;
-                            if (!curLoginUser.Configuration.GetBool("enableSingleAccount"))
-                            {
-                                //we should only pass IdAccount = 0 if “enableSingleAccount” feature is disabled.
-                                IdAccountListing = 0;
-                            }
-                            listing.ContactListingAgentInfo = curLoginUser.GetContactListingAgentInfo(listing.IdAgents, IdAccountListing);
-                            result = new ProcessActionResult { Status = (listing != null), Data = new { listing = listing, ServiceUrl= LeadManagementHelper.FileServiceUrl } };
-                            returnValue = LeadManagementHelper.Serialize(result);
-                        }
-
-                        break;
-                    }
-                #endregion
                 #region GetListingCalendarEvents
                 case PageAction.GetListingCalendarEvents:
                     {
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
                         {
                             List<CalendarEvent> dripCalendarEvents =
-                                curLoginUser.GetCalendarEvents(ActionParameters.GetString("idlisting"));
+                                CalendarController.GetCalendarEvents(ActionParameters.GetString("idlisting"));
                             result = new ProcessActionResult { Status = true, Data = new {DripCalendarEvents = dripCalendarEvents } };
                             returnValue = LeadManagementHelper.Serialize(result);
                         }
@@ -426,7 +351,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("idmls")))
                         {
-                            Listing listing = curLoginUser.GetListingByIdMLS(ActionParameters.GetString("idmls"), (Pipeline)ActionParameters.GetInt("pipeline"));
+                            Listing listing = ListingController.GetListingByIdMLS(ActionParameters.GetString("idmls"), (Pipeline)ActionParameters.GetInt("pipeline"));
                             result = new ProcessActionResult {Status = (listing != null), Data = new {listing=listing}};
                             returnValue = LeadManagementHelper.Serialize(result);
                         }
@@ -438,7 +363,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetSearchFilters
                 case PageAction.GetSearchFilters:
                     {
-                        Dictionary<string, List<KeyValuePair<string, string>>> filters = curLoginUser.GetSearchFilters();
+                        Dictionary<string, List<KeyValuePair<string, string>>> filters = UserController.GetSearchFilters();
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult{Data=new {filters=filters}, Status = (filters.Count!=0)});
                         break;
                     }
@@ -464,28 +389,224 @@ namespace LeadManagement.Includes.ajax
                 #region GetAllShowings
                 case PageAction.GetAllShowings:
                     {
-                        List<Showing> listingShowings = curLoginUser.GetAllShowings();
+                        List<Showing> listingShowings = ListingController.GetAllShowings();
                         result = new ProcessActionResult { Status = true, Data = new { showings = listingShowings } };
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
                 #endregion
-                #region UpdateInstructions,UpdateShowing,AddShowing,DeleteShowing,AddPocketListing,DeletePocketListing,UpdatePocketListing,AppendRecordLookup,RequestMarketPackage
+
+                #region Case UpdateInstructions
+
                 case PageAction.UpdateInstructions:
+                    {
+                        status = ListingController.UpdateInstructions(ActionParameters.GetString("idlisting"),
+                            ActionParameters.GetString("ifActive") == "No"
+                                ? 'N'
+                                : 'Y',
+                            ActionParameters.GetString("ifVacant") == "No"
+                                ? 'N'
+                                : 'Y',
+                            ActionParameters.GetInt("showingInstruct"),
+                            ActionParameters.GetInt("entryInstruct"),
+                            ActionParameters.GetString("instructDetails"),
+                            ActionParameters.GetString("Note"));
+
+                        result =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                status
+                                    ? "Success updating showing instructions"
+                                    : "Error updating showing instructions"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
+
+                #endregion
+
+
+                #region Case UpdateShowings
+
                 case PageAction.UpdateShowing:
-                case PageAction.AddShowing:
+                    {
+                        var idContct = ActionParameters.GetInt("agentName");
+
+                        if (idContct == -1)
+                        {
+                            //create a new contact first and pass the id of a new contact 
+                            var kvpIdErrorMessage = ContactController.AddContact(0,
+                                ActionParameters.GetString("Name"),
+                                ActionParameters.GetString("Email"),
+                                ActionParameters.GetString("Phone"),
+                                ActionParameters.GetString("extrainfo"), "Showing Agent", isShowingContact: true);
+                            idContct = kvpIdErrorMessage.Key;
+                        }
+
+                        if (idContct > -1)
+                        {
+                            status = ListingController.UpdateShowing(ActionParameters.GetInt("IdShowing"),
+                                ActionParameters.GetString("startDate"),
+                                ActionParameters.GetString("endDate"),
+                                idContct,
+                                ActionParameters.GetInt("status"),
+                                ActionParameters.GetString("note"),
+                                ActionParameters.GetString("Buyer"));
+                        }
+                        else
+                            status = false;
+
+                        result =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "Success updating showing " : "Error updating showing"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
+
+                #endregion
+
+                #region DeleteShowing
+
                 case PageAction.DeleteShowing:
+                    {
+                        status = ListingController.DeleteShowing(ActionParameters.GetInt("idshowing"));
+                        result= new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "Showing has been deleted" : "Error deleting showing"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
+
+                #endregion
+
+                #region AddShowing
+
+                case PageAction.AddShowing:
+                    {
+                        var idContact = ActionParameters.GetInt("agentName");
+                        if (idContact == -1)
+                        {
+                            //create a new contact first and pass the id of a new contact 
+                            idContact = ContactController.AddShowingAgent(
+                                ActionParameters.GetString("Name"),
+                                ActionParameters.GetString("Email"),
+                                ActionParameters.GetString("Phone"),
+                                ActionParameters.GetString("extrainfo"));
+
+                        }
+
+                        if (idContact > -1)
+                        {
+                            status = ListingController.AddShowing(ActionParameters.GetString("idlisting"),
+                                ActionParameters.GetString("startDate"),
+                                ActionParameters.GetString("endDate"),
+                                idContact,
+                                ActionParameters.GetInt("status"),
+                                ActionParameters.GetString("note"),
+                                ActionParameters.GetString("IdListingAgent"),
+                                ActionParameters.GetString("Buyer"));
+                        }
+                        else
+                            status = false;
+
+                        result =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "Success adding showing" : "Error adding showing"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
+
+                #endregion
+                        
                 case PageAction.AddPocketListing:
+                    {
+                        var idListing = ListingController.AddPocketListing(ActionParameters.GetString("listinginfo"));
+                        status = idListing != -1;
+
+                        result =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Data = idListing,
+                            Message = status ? "" : "Error Adding Pocket Listing"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
                 case PageAction.DeletePocketListing:
+                    {
+                        status = ListingController.DeletePocketListing(ActionParameters.GetInt("idlisting"));
+                        result =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "" : "Error Deleting Listing"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
                 case PageAction.UpdatePocketListing:
+                    {
+                        status = ListingController.UpdatePocketListing(ActionParameters.GetInt("idlisting"), 
+                            ActionParameters.GetString("listinginfo"), ActionParameters.GetString("active"));
+
+                        result = new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                status ? "" : "Error Updating Pocket Listing"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
+
+                #region AppendRecordLookup
+
                 case PageAction.AppendRecordLookup:
+                    {
+                        status = ListingController.AppendRecordLookup(ActionParameters.GetString("idlisting"),
+                            ActionParameters.GetString("thumbnail"),
+                            ActionParameters.GetString("channel"),
+                            ActionParameters.GetString("title"));
+
+                        result= new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "Success" : "Error"
+                        };
+                        
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+                    }
+
+                #endregion
+
+                #region RequestMarketPackage
+
                 case PageAction.RequestMarketingPackage:
                     {
-                        result = curLoginUser.ProcessAction(Action, ActionParameters);
+                        status = ListingController.CreateListingMarketingRequest(ActionParameters.GetString("IdListing"),
+                            ActionParameters.GetString("MarketingRequestData"),
+                            ActionParameters.GetInt("Designer"),
+                            ActionParameters.GetString("Comments"));
+
+                        result= new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "Success" : "Error"
+                        };
+                        
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
                 #endregion
+
+
                 #region GetListingMarketingRequest
                 case PageAction.GetListingMarketingRequest:
                     {
@@ -502,9 +623,9 @@ namespace LeadManagement.Includes.ajax
                 #region GetShowingAgents
                 case PageAction.GetShowingAgents:
                     {
-                        List<AgentInfo> myagents = curLoginUser.Agents;
+                        List<AgentInfo> myagents = UserController.GetAgents();
 
-                        List<Contact> showingAgents = curLoginUser.GetShowingAgents().OrderBy(C => C.Name).ToList();
+                        List<Contact> showingAgents = ContactController.GetShowingAgents().OrderBy(C => C.Name).ToList();
                         returnValue =
                             LeadManagementHelper.Serialize(new ProcessActionResult
                                                                {Data = new {contacts=showingAgents}, Message = "", Status = true});
@@ -523,7 +644,7 @@ namespace LeadManagement.Includes.ajax
                         {
                             //idListing = idListing.Replace("-offline", "").Replace("-expired", "");
                             PropertyWebsite propertWebsite = ListingController.GetPropertyWebsite(idListing);
-                            List<KeyValuePair<int, string>> themes = curLoginUser.GetPropertyWebsiteThemes();
+                            List<KeyValuePair<int, string>> themes = UserController.GetPropertyWebsiteThemes();
                                 returnValue =
                             LeadManagementHelper.Serialize(new ProcessActionResult { Data = new {themes=themes.ToArray(),  propertyWebsite = propertWebsite }, Message = "", Status = (propertWebsite.ProcessStatus != -1) });
                         }
@@ -551,7 +672,7 @@ namespace LeadManagement.Includes.ajax
                 #region GetListingImperssions
                 case PageAction.GetlistingImpressionsReportData:
                     {
-                        ListingImpressionsReportData listingImpressions = curLoginUser.GetListingImpressions(ActionParameters.GetString("idlisting"), ActionParameters.GetInt("Mode"));
+                        ListingImpressionsReportData listingImpressions = ListingController.GetListingImpressions(ActionParameters.GetString("idlisting"), ActionParameters.GetInt("Mode"));
                         //only when listing impression data is available.
                        
                         result = new ProcessActionResult { Status = (listingImpressions.Impressions.Count > 0 || listingImpressions.LeadData.Count > 0), Data = new { listingImpressionsReportData = listingImpressions } };
@@ -576,7 +697,7 @@ namespace LeadManagement.Includes.ajax
                         if (!String.IsNullOrEmpty(ActionParameters.GetString("RecommendedLeadToken")))
                         {
                             List<RecommendedListing> recommendedListings =
-                                curLoginUser.GetRecommendedListings(ActionParameters.GetString("RecommendedLeadToken"));
+                                ListingController.GetRecommendedListings(ActionParameters.GetString("RecommendedLeadToken"));
 
                             result = new ProcessActionResult { Status = (recommendedListings!=null), Data = new { recommendedListings = recommendedListings } };
                             returnValue = LeadManagementHelper.Serialize(result);
@@ -597,7 +718,7 @@ namespace LeadManagement.Includes.ajax
                             {
                                 idListing += "-offline";
                             }
-                            var status = curLoginUser.EnhanceListing(idListing, Request.UserHostAddress, ActionParameters);
+                            status = ListingController.EnhanceListing(idListing, Request.UserHostAddress, ActionParameters);
                             
                             result = new ProcessActionResult { Status = status,Message = (status?"Success updating listing multimedia":"Error updating listing multimedia") };
                             returnValue = LeadManagementHelper.Serialize(result);
@@ -614,7 +735,7 @@ namespace LeadManagement.Includes.ajax
 
                         if (id > 0)
                         {
-                            bool status = ListingDocumentController.SubmitListingDocumentForReview(id);
+                            status = ListingDocumentController.SubmitListingDocumentForReview(id);
 
                             result = new ProcessActionResult { Status = status, Message = status ? "Success submitting listing document for review": "Error submitting listing document for review"  };
                             returnValue = LeadManagementHelper.Serialize(result);
@@ -634,7 +755,7 @@ namespace LeadManagement.Includes.ajax
 
                         if (id > 0)
                         {
-                            bool status = ListingDocumentController.UpdateListingDocumentPrintApprovalStatus(idAppUser, id, printApprovalStatus);
+                            status = ListingDocumentController.UpdateListingDocumentPrintApprovalStatus(idAppUser, id, printApprovalStatus);
 
                             result = new ProcessActionResult { Status = status, Message = status ? "Success updating approval status of listing document" : "Error updating approval status of listing document" };
                             returnValue = LeadManagementHelper.Serialize(result);

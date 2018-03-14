@@ -14,7 +14,7 @@ namespace LeadManagement.Billing
         protected void Page_Load(object sender, EventArgs e)
         {
             IdLead = Convert.ToInt32(Request.QueryString["id"]);
-            Lead lead = curLoginUser.GetLead(IdLead);
+            Lead lead = LeadController.GetLead(IdLead);
             if(lead!=null)
             {
                 CustomerName = lead.Name;

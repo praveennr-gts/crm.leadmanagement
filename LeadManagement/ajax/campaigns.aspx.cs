@@ -4,6 +4,8 @@ using System.Data;
 using System.Linq;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.LeadCore.Exceptions;
+using LeadManagement.InternalClasses;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.Includes.ajax
 
@@ -12,8 +14,10 @@ namespace LeadManagement.Includes.ajax
     {
         protected void Page_Load(object Sender, EventArgs E)
         {
-            String returnValue = "";
-            bool result = false;
+	        var currentUser = ApplicationUser.Current;
+
+			String returnValue = "";
+            bool status = false;
             CampaignType type = CampaignType.ListingSearch;
             ProcessActionResult actionResult;
             try
@@ -42,7 +46,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.GetQueueDripEmailPending:
                     {
                         int id = ActionParameters.GetInt("idcampaign");
-                        QueueDripEmailPending queueDripEmail = curLoginUser.GetQueueDripEmailPending(id);
+                        QueueDripEmailPending queueDripEmail = CampaignController.GetQueueDripEmailPending(id);
                         actionResult = new ProcessActionResult { Status = (queueDripEmail!=null), Data = new { queueDripEmail = queueDripEmail } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -54,14 +58,14 @@ namespace LeadManagement.Includes.ajax
                     {
                         if(type == CampaignType.ListingSearch)
                         {
-                            List<ListingSearchCampaign> searches = curLoginUser.GetListingSearches();
+                            List<ListingSearchCampaign> searches = CampaignController.GetListingSearches();
                             actionResult = new ProcessActionResult
                                                {Status = true, Data = new  {campaigns = searches}};
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                         }
                         else if(type== CampaignType.MassEmail)
                         {
-                            List<MassEmailCampaign> massEmails = curLoginUser.GetMassEmails();
+                            List<MassEmailCampaign> massEmails = CampaignController.GetMassEmailCampaign();
                             
                             actionResult = new ProcessActionResult 
                                                 { Status = true, Data = new { campaigns = massEmails } };
@@ -69,7 +73,7 @@ namespace LeadManagement.Includes.ajax
                         }
                         else if(type == CampaignType.DripMarketing)
                         {
-                            List<DripMarketingCampaign> dripMarkCampaigns = curLoginUser.GetDripMarketingCampaigns();
+                            List<DripMarketingCampaign> dripMarkCampaigns = CampaignController.GetDripMarketingCampaigns();
                             actionResult = new ProcessActionResult
                                                 { Status = true, Data = new { campaigns = dripMarkCampaigns } };
                             returnValue = LeadManagementHelper.Serialize(actionResult); 
@@ -84,7 +88,7 @@ namespace LeadManagement.Includes.ajax
                         int idCampaignType = ActionParameters.GetInt("type") > 0
                                                               ? ActionParameters.GetInt("type")
                                                               : (int)CampaignType.DripMarketing;
-                        List<DripMarketingWorkflow> workflows = curLoginUser.GetDripMarketingWorkflows(idCampaignType);
+                        List<DripMarketingWorkflow> workflows = CampaignController.GetDripMarketingWorkflows(idCampaignType);
 
                         actionResult = new ProcessActionResult {Status = true, Data = new {workflows = workflows}};
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -97,8 +101,8 @@ namespace LeadManagement.Includes.ajax
 
                         int idDripMarketingWorkflow = ActionParameters.GetInt("id");
                         DripMarketingWorkflow workflow =
-                           curLoginUser.GetDripMarketingWorkflowById(idDripMarketingWorkflow);
-                        bool status = (workflow != null);
+                           CampaignController.GetDripMarketingWorkflowById(idDripMarketingWorkflow);
+                        status = (workflow != null);
                         actionResult = new ProcessActionResult { Status = status, Data = new { workflow = workflow } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -117,7 +121,7 @@ namespace LeadManagement.Includes.ajax
                 #region Detail
                 case PageAction.Detail:
                     {
-                        ListingSearchCampaign lSearch = curLoginUser.GetListingSearch(ActionParameters.GetInt("idcampaign"));
+                        ListingSearchCampaign lSearch = CampaignController.GetListingSearchById(ActionParameters.GetInt("idcampaign"));
                         if (lSearch != null)
                         {
                             actionResult = new ProcessActionResult {Status = true, Data = new {campaign=lSearch}};
@@ -139,7 +143,7 @@ namespace LeadManagement.Includes.ajax
                             
                             if(!String.IsNullOrEmpty(campaign.IdContacts) )
                             {
-                                var contactsResult = curLoginUser.GetContacts(idContacts:campaign.IdContacts);
+                                var contactsResult = ContactController.GetContacts(IdContacts:campaign.IdContacts);
                                 List<BaseContact> contacts = (List<BaseContact>)contactsResult.Data;
                                 contactsInfo = contacts.Where(
                                     A => campaign.IdContacts.Split(',').Contains(Convert.ToString(A.IdContact))).Select(
@@ -156,12 +160,11 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-               
                 #region GetCampaignEmails
                 case PageAction.GetCampaignEmails: //TODO:refactor to return ProcessActionResult
                     {
                         int id = ActionParameters.GetInt("idcampaign");
-                        ListingSearchCampaign campaign = curLoginUser.GetListingSearch(ActionParameters.GetInt("idcampaign"));
+                        ListingSearchCampaign campaign = CampaignController.GetListingSearchById(ActionParameters.GetInt("idcampaign"));
                         if (campaign != null)
                         {
                             DataRowCollection data = CampaignController.GetCampaignEmails(id);
@@ -239,7 +242,7 @@ namespace LeadManagement.Includes.ajax
                                                 IdRecord = Convert.ToString(L["IdRecord"]),
                                                 Title = Convert.ToString(L["Title"]),
                                                 SEOUrl =
-                                            String.Format("http://{0}/id/{1}", curLoginUser.Website.WebsiteUrl,
+                                            String.Format("http://{0}/id/{1}", currentUser.Website.WebsiteUrl,
                                                           Convert.ToString(L["IdRecord"])),
                                                 Thumbnail = Convert.ToString(L["PropertyThumbnail"]),
                                                 DateLogged = campaignListingImpressions
@@ -271,7 +274,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
-                
+                #region AddLeadCampaign
                 case PageAction.AddLeadCampaign:
                     {
                         int IdCampaign = -1;
@@ -285,9 +288,9 @@ namespace LeadManagement.Includes.ajax
                         if(temp.Key == "") //no errors
                         {
                             IdCampaign = CampaignController.AddLeadCampaign(
-                            curLoginUser.IdAppUser,
-                            curLoginUser.IdAccountGroup,
-                            curLoginUser.IdUser,
+                            currentUser.IdAppUser,
+                            currentUser.IdAccountGroup,
+                            currentUser.IdUser,
                             ActionParameters.GetString("Name"),
                             ActionParameters.GetInt("IdLead"),
                             ActionParameters.GetInt("Frequency"),
@@ -306,26 +309,195 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);                        
                         break;
                     }
+                #endregion
+                #region AddDripMarketingCampaign
                 case PageAction.AddDripMarketingCampaign:
-                case PageAction.AddDripMarketingCampaignRecipients:
-                case PageAction.UpdateDripMarketingCampaign:
-                case PageAction.CreateDripMarketingWorkflow:
-                case PageAction.UpdateDripMarketingWorkflow:
-                case PageAction.RemoveWorkflow:
-                case PageAction.UpdateCampaignStatus:
-                case PageAction.RemoveWorkflowTask:
-               
                     {
-                        actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        var driptype = ActionParameters.Exists("type")
+                            ? ActionParameters.GetInt("type")
+                            : (int)CampaignType.DripMarketing;
+
+                         status = CampaignController.AddDripMarketingCampaign(ActionParameters.GetInt("idlead"),
+                            ActionParameters.GetInt("dripmarketingworkflow"),
+                            ActionParameters.GetString("StartDate"),
+                            ActionParameters.GetString("IdListing"),                           
+                            driptype);
+
+                        List<DripMarketingCampaign> dripMarketing = null;
+                        if (status)
+                        {
+                            if (driptype == (int)CampaignType.DripMarketing)
+                            {
+                                dripMarketing = CampaignController.GetDripMarketingCampaignsByIdLead(ActionParameters.GetInt("idlead"));
+                            }
+                            else if (driptype == (int)CampaignType.ListingDripWorkflow)
+                            {
+                                dripMarketing =
+                                    CampaignController.GetDripMarketingCampaignsByIdListing(
+                                        ActionParameters.GetString("IdListing"));
+                            }
+                        }
+
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                status ? "" : "Error Adding Campaign",
+                            Data = new { DripCampaigns = status ? dripMarketing : null }
+                        };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
+                #endregion
+                #region AddDripMarketingCampaignRecipients
+                case PageAction.AddDripMarketingCampaignRecipients:
+                    {
+                        var dtype = ActionParameters.Exists("type")
+                            ? ActionParameters.GetInt("type")
+                            : (int)CampaignType.DripMarketing;
+                         status = false;
+                        var idleads = ActionParameters.GetString("idleads");
+
+                        if (!string.IsNullOrEmpty(idleads))
+                        {
+                            var leads = idleads.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+                            foreach (var idlead in leads)
+                            {
+                                status = CampaignController.AddDripMarketingCampaign(Convert.ToInt32(idlead),
+                                    ActionParameters.GetInt("dripmarketingworkflow"),                                    
+                                    ActionParameters.GetString("StartDate"),
+                                    ActionParameters.GetString("IdListing"),                                   
+                                    dtype);
+                            }
+
+                            actionResult = new ProcessActionResult
+                            {
+                                Status = status,
+                                Message =
+                                    status ? "" : "Error Adding Some of the selected recipients"
+                            };
+                        }
+                        else
+                        {
+                            actionResult = new ProcessActionResult
+                            {
+                                Status = false,
+                                Message = "Error Adding Recipients"
+                            };
+                        }
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
+                #region UpdateDripMarketingCampaign
+                case PageAction.UpdateDripMarketingCampaign:
+                    {
+                         status = CampaignController.UpdateDripMarketingCampaign(
+                            ActionParameters.GetInt("IdDripEmail"),
+                            ActionParameters.GetString("Subject"),
+                            ActionParameters.GetString("Body"),
+                            ActionParameters.GetString("ProcessStatus"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "" : "Error Updating Campaign"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
+                #region CreateDripMarketingWorkflow
+                case PageAction.CreateDripMarketingWorkflow:
+                    {
+                        var iddripmarketingworkflow =
+                            CampaignController.CreateDripMarketingWorkflow(ActionParameters.GetString("Name"),
+                                ActionParameters.GetString("Description"),
+                                ActionParameters.GetIntOrNull(
+                                    "IdDripMarketingWorkflow"),
+                                FixedDate: ActionParameters.Exists("FixedDate") ? ActionParameters.GetString("FixedDate") : "N");
+                        var success = iddripmarketingworkflow > 0;
+
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = success,
+                            Data = new { id = iddripmarketingworkflow },
+                            Message = success ? "Success Creating Drip Workflow" : "Error Creating Drip Workflow"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
+                #region UpdateDripMarketingWorkflow
+                case PageAction.UpdateDripMarketingWorkflow:
+                    {
+                        var updateDripWorkflowStatus =
+                            CampaignController.UpdateDripMarketingWorkflow(ActionParameters.GetInt("IdDripMarketingWorkflow"),
+                                ActionParameters.GetString("Name"),
+                                ActionParameters.GetString("Description"),                              
+                                ActionParameters.Exists("FixedDate") ? (ActionParameters.GetString("FixedDate") == "Y" ? 'Y' : 'N') : 'N');
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = updateDripWorkflowStatus,
+                            Message = updateDripWorkflowStatus ? "Success Updating Drip Workflow" : "Error Updating Drip Workflow"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
+                #region UpdateCampaignStatus
+                case PageAction.UpdateCampaignStatus:
+                    {
+                        var campaignTypeId = ActionParameters.GetInt("campaigntype");
+                        var campaignType = Enum.IsDefined(typeof(CampaignType), campaignTypeId) ? 
+                            (CampaignType)campaignTypeId : CampaignType.ListingSearch;
+
+                         status = CampaignController.UpdateCampaignStatus(
+                            ActionParameters.GetInt("idcampaign"), 
+                            campaignType,
+                            ActionParameters.GetBool("status"));
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                status
+                                    ? "Campaign status has been updated successfully"
+                                    : "Error Updating Campaign Status"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
+                #region RemoveWorkflowTask
+
+                case PageAction.RemoveWorkflowTask:
+                    {
+                        status = CampaignController.RemoveWorkflowTask(ActionParameters.GetInt("idTask"), ActionParameters.GetInt("idWorkflow"));
+                        actionResult = new ProcessActionResult { Status = status, Message = status ? "" : "Error removing task", Data = null };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
+                #endregion
+                #region RemoveWorkflow
+                
+                case PageAction.RemoveWorkflow:
+                    {
+                        status = CampaignController.RemoveWorkflow(ActionParameters.GetInt("idWorkflow"));
+                        actionResult = new ProcessActionResult { Status = status, Message = status ? "" : "Error removing workflow", Data = null };
+                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
+                #region DeleteListingSearchCampaign
                 case PageAction.DeleteListingSearchCampaign:
                     {
-                        bool status = CampaignController.DeleteListingSearchCampaign(
-                            curLoginUser.IdAppUser,
+                         status = CampaignController.DeleteListingSearchCampaign(
+                            currentUser.IdAppUser,
                             ActionParameters.GetInt("idcampaign"),
-                            curLoginUser.IdUser //question what is the meaning of IdAgent and CreatedBy???
+                            currentUser.IdUser //question what is the meaning of IdAgent and CreatedBy???
                             );
 
                         actionResult = new ProcessActionResult
@@ -339,6 +511,8 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;                        
                     }
+                #endregion
+                #region UpdateListingSearchCampaign
                 case PageAction.UpdateListingSearchCampaign:
                     {
                         string filters = ActionParameters.GetString("filters");
@@ -350,12 +524,12 @@ namespace LeadManagement.Includes.ajax
                             else
                                 ExceptionLogger.LogException(new CRMException(String.Format("UpdateListingSearchCampaign - convert filters to XML Error -  IdCampaign {0}, [{1}] ", ActionParameters.GetInt("idcampaign"), ActionParameters.GetString("filters"))));
                         }
-                        bool status = CampaignController.UpdateListingSearchCampaign(
-                            curLoginUser.IdAppUser, 
-                            curLoginUser.IdAccountGroup, 
+                         status = CampaignController.UpdateListingSearchCampaign(
+                            currentUser.IdAppUser, 
+                            currentUser.IdAccountGroup, 
                             ActionParameters.GetInt("idcampaign"),
                             filters,
-                            curLoginUser.IdUser, //question what is the meaning of IdAgent and CreatedBy???
+                            currentUser.IdUser, //question what is the meaning of IdAgent and CreatedBy???
                             ActionParameters.GetString("Name"),
                             ActionParameters.GetIntOrNull("Frequency"),
                             ActionParameters.GetBoolorNull("active"),
@@ -372,10 +546,8 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
-                        
-                
-                
-                
+                    #endregion
+
             }
 
             if (!Response.IsClientConnected) return;

@@ -128,7 +128,7 @@
         UpdateShowing,
         AddShowing,
         DeleteShowing,
-        ImportLead,
+        
         ViewAllNotifications,
         GetTags,
         GetUtilityServiceContext,

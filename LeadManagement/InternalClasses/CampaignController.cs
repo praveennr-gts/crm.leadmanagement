@@ -5,12 +5,40 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
-
+using LeadManagement.Utilities;
+using Gabriels.CRM.LeadCore;
 namespace Gabriels.CRM.LeadManagement
 {
     public static class CampaignController
     {
-        
+        [RequiresAuthentication]
+        public static QueueDripEmailPending GetQueueDripEmailPending(int IdCampaign)
+        {
+            var currentUser = ApplicationUser.Current;
+            if (currentUser.RecordType == RecordType.Agent)
+                return null;
+
+            IDataParameter[] parameters =
+            {
+                new SqlParameter("@IdCampaign", IdCampaign)
+            };
+
+            try
+            {
+                var dripEmail = DbHelperSQL.RunProcedure("usp_CRM_GetQueueDripEmailPending", parameters, "DripEmail");
+                if (dripEmail != null && dripEmail.Tables.Count > 0 && dripEmail.Tables[0].Rows.Count > 0)
+                {
+                    return new QueueDripEmailPending(dripEmail.Tables[0].Rows[0]);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(string.Format("Retrieving GetQueueDrip IdDripEmail {0} Error", IdCampaign), ex));
+            }
+            return null;
+        }
         #region Campaign Email Tracking
         public static bool TrackCampaignEmail(string ValidationGuid)
         {
@@ -166,8 +194,16 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="IdAccountGroup"></param>
         /// <param name="IdAgent"></param>
         /// <returns></returns>
-        public static List<ListingSearchCampaign> GetListingSearches(int IdAccount, int IdAccountGroup, string IdAgent = null)
+        /// 
+        [RequiresAuthentication]
+        public static List<ListingSearchCampaign> GetListingSearches()
         {
+            var currentUser = ApplicationUser.Current;
+            
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string AuthenticationToken = currentUser.Token;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
             List<ListingSearchCampaign> lstSearches = new List<ListingSearchCampaign>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -202,8 +238,15 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="IdAccount"></param>
         /// <param name="IdAgent"></param>
         /// <returns></returns>
-        public static List<MassEmailCampaign> GetMassEmailCampaign(int IdAccountGroup, int IdAccount, string IdAgent)
+        /// 
+        public static List<MassEmailCampaign> GetMassEmailCampaign()
         {
+            var currentUser = ApplicationUser.Current;
+            
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;           
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
             List<MassEmailCampaign> lstMassCampaigns = new List<MassEmailCampaign>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -230,6 +273,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             return lstMassCampaigns;
         }
+
+
         /// <summary>
         /// Gets all campaigns by iduser or idaccount (for broker)
         /// </summary>
@@ -237,8 +282,14 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="IdAccountGroup"></param>
         /// <param name="IdCampaignType"></param>
         /// <returns></returns>
-        public static List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdCampaignType, int IdAccount, int IdAccountGroup, string IdAgent = null)
+               
+        [RequiresAuthentication]
+        public static List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdCampaignType)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
             List<DripMarketingWorkflow> lstWorkflows = new List<DripMarketingWorkflow>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -266,8 +317,12 @@ namespace Gabriels.CRM.LeadManagement
             return lstWorkflows;
 
         }
-        public static DripMarketingWorkflow GetDripMarketingWorkflowById(int IdDripMarketingWorkflow, string AuthenticationToken)
+        [RequiresAuthentication]
+        public static DripMarketingWorkflow GetDripMarketingWorkflowById(int IdDripMarketingWorkflow)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),
@@ -293,8 +348,15 @@ namespace Gabriels.CRM.LeadManagement
             return null;
 
         }
-        public static List<DripMarketingCampaign> GetDripMarketingCampaigns(int IdAccountGroup, int IdAccount, string IdAgent = null)
+        [RequiresAuthentication]
+        public static List<DripMarketingCampaign> GetDripMarketingCampaigns()
         {
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
             List<DripMarketingCampaign> lstCampaigns = new List<DripMarketingCampaign>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -382,9 +444,13 @@ namespace Gabriels.CRM.LeadManagement
 
             return lstCampaigns;
         }
-
-        public static List<DripMarketingCampaign> GetDripMarketingCampaignsByIdLead(int IdLead, string AuthenticationToken)
+        [RequiresAuthentication]
+        public static List<DripMarketingCampaign> GetDripMarketingCampaignsByIdLead(int IdLead)
         {
+
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
             List<DripMarketingCampaign> lstCampaigns = new List<DripMarketingCampaign>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -410,8 +476,11 @@ namespace Gabriels.CRM.LeadManagement
 
             return lstCampaigns;
         }
-        public static List<DripMarketingCampaign> GetDripMarketingCampaignsByIdListing(string IdListing, string AuthenticationToken)
+        [RequiresAuthentication]
+        public static List<DripMarketingCampaign> GetDripMarketingCampaignsByIdListing(string IdListing)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
             List<DripMarketingCampaign> lstCampaigns = new List<DripMarketingCampaign>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -466,8 +535,13 @@ namespace Gabriels.CRM.LeadManagement
         //    return null;
 
         //}
-        public static ListingSearchCampaign GetListingSearchById(int Id, string AuthenticationToken)
+
+        [RequiresAuthentication]
+        public static ListingSearchCampaign GetListingSearchById(int Id)
         {
+
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
             
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -719,16 +793,22 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-
-        public static bool AddDripMarketingCampaign(int IdAppUser, int IdLead, 
-            int IdDripMarketingWorkflow, 
-            string CreatedBy, 
+        [RequiresAuthentication]
+        public static bool AddDripMarketingCampaign(int IdLead, 
+            int IdDripMarketingWorkflow,             
             string StartDate, 
             string IdListing, 
-            int IdAccount, int IdAccountGroup, string IdAgent, int IdCampaignType)
+            int IdCampaignType)
         {
             try
-            {                
+            {
+                var currentUser = ApplicationUser.Current;
+
+                int IdAccount = currentUser.IdAccount;
+                int IdAccountGroup = currentUser.IdAccountGroup;
+                string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+                int IdAppUser = currentUser.IdAppUser;
+                string CreatedBy = currentUser.IdUser;
                 int rowsAffected = 0;
 
                 SqlParameter[] parameters = new SqlParameter[]
@@ -754,13 +834,15 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-        
-        #endregion
-        
-        #region Mass Email Campaign
 
-        public static List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign, string AuthenticationToken)
+        #endregion
+
+        #region Mass Email Campaign
+        [RequiresAuthentication]
+        public static List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
             List<CampaignStats> userGroups = new List<CampaignStats>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -785,8 +867,19 @@ namespace Gabriels.CRM.LeadManagement
 
             return userGroups;
         }
-        public static int AddMassEmailCampaign(int IdAppUser, int IdAccount, int IdAccountGroup, int IdEmailTemplate, string CampaignName, string PreviewEmailHTML, string PreviewEmailSubject,  string IdUser)
+        [RequiresAuthentication]
+        public static int AddMassEmailCampaign(string CampaignName,int IdEmailTemplate,string PreviewEmailHTML, string PreviewEmailSubject)
         {
+
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdUser = currentUser.IdUser;
+            int IdAppUser = currentUser.IdAppUser;
+
+            Configuration Configuration = currentUser.Configuration;
+            int IdWebsite = currentUser.Website.IdWebsite;
 
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
@@ -853,17 +946,21 @@ namespace Gabriels.CRM.LeadManagement
 
             return new CampaignReciepientGroups(); 
         }
-
+        [RequiresAuthentication]
         public static int CreateDripMarketingWorkflow(string Name, 
             string Description, 
             int? IdDripMarketingWorkflowCopySource, 
-            int IdAccount, 
-            int IdAccountGroup, 
-            string IdAgent, 
             int IdCampaignType = 50,
             string FixedDate = "N")
         {
-           SqlParameter[] parameters = new SqlParameter[]
+
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
+            SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@Name",Name),
                                                 new SqlParameter("@Description", Description),
@@ -890,9 +987,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             return 0;
         }
-
+        [RequiresAuthentication]
         public static int CreateDripMarketingWorkflowTask(
-            string Token, 
             int IdDripMarketingWorkflow, 
             int TaskType, 
             int DelayUnit,
@@ -904,9 +1000,11 @@ namespace Gabriels.CRM.LeadManagement
             string CalendarEventTitle,
             string CalendarEventDescription)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
-                                                new SqlParameter("@AuthenticationToken",Token),
+                                                new SqlParameter("@AuthenticationToken",AuthenticationToken),
                                                 new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow ),
                                                 new SqlParameter("@TaskType", TaskType ),                                                
                                                 new SqlParameter("@Description", Description ),
@@ -937,12 +1035,12 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Create new workflow task user[{0}]- workflow[{1}]", Token, IdDripMarketingWorkflow), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("Create new workflow task user[{0}]- workflow[{1}]", AuthenticationToken, IdDripMarketingWorkflow), ex));
             }
             return 0;
         }
-        public static bool UpdateDripMarketingWorkflowTask(
-           string Token,
+        [RequiresAuthentication]
+        public static bool UpdateDripMarketingWorkflowTask(           
            int IdDripMarketingWorkflow,
            int IdDripMarketingWorkflowTask,
            int TaskType,
@@ -955,9 +1053,12 @@ namespace Gabriels.CRM.LeadManagement
            string CalendarEventTitle,
            string CalendarEventDescription)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
-                                                new SqlParameter("@AuthenticationToken",Token),
+                                                new SqlParameter("@AuthenticationToken",AuthenticationToken),
                                                 new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow ),
                                                 new SqlParameter("@IdDripMarketingWorkflowTask", IdDripMarketingWorkflowTask ),
                                                 new SqlParameter("@TaskType", TaskType ),
@@ -985,7 +1086,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Create new workflow task user[{0}]- workflow[{1}]", Token, IdDripMarketingWorkflow), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("Create new workflow task user[{0}]- workflow[{1}]", AuthenticationToken, IdDripMarketingWorkflow), ex));
             }
             return false;
         }
@@ -1015,9 +1116,11 @@ namespace Gabriels.CRM.LeadManagement
 
             return tasks;
         }
-
-        public static bool RemoveWorkflowTask(string AuthenticationToken, int IdDripMarketingWorkflowTask, int IdDripMarketingWorkflow)
+        [RequiresAuthentication]
+        public static bool RemoveWorkflowTask(int IdDripMarketingWorkflowTask, int IdDripMarketingWorkflow)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@AuthenticationToken", AuthenticationToken),
@@ -1038,9 +1141,12 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-
-        public static bool RemoveWorkflow(string AuthenticationToken, int IdDripMarketingWorkflow)
+        [RequiresAuthentication]
+        public static bool RemoveWorkflow(int IdDripMarketingWorkflow)
         {
+
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@AuthenticationToken", AuthenticationToken),
@@ -1062,12 +1168,16 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
 
+        [RequiresAuthentication]
         public static bool UpdateDripMarketingWorkflow(int IdDripMarketingWorkflow, 
             string Name, 
-            string Description,
-            string AuthenticationToken,
+            string Description,           
             char FixedDate = 'N')
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
+
             SqlParameter[] parameters = new SqlParameter[]
                                              {
                                                new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),

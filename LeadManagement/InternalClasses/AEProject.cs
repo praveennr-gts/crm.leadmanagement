@@ -5,7 +5,7 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
-
+using LeadManagement.Utilities;
 // ReSharper disable once CheckNamespace
 namespace Gabriels.CRM.LeadManagement
 {
@@ -15,7 +15,7 @@ namespace Gabriels.CRM.LeadManagement
         public int IdaeProject { get; set; }
         public string GroupName { get; set; }
         public string Name { get; set; }
-        public string Description { get; set; }  
+        public string Description { get; set; }
 
         public AEProject(DataRow record)
         {
@@ -23,14 +23,19 @@ namespace Gabriels.CRM.LeadManagement
             GroupName = Convert.ToString(record["GroupName"]);
             Name = Convert.ToString(record["Name"]);
             Description = Convert.ToString(record["Description"]);
-           
+
         }
     }
 
     public class AEProjectController {
-        public static bool AppendAEProjectLog(int idAppUser, int idAeProject, string description, int timeSpent, string interactionVia, int projectValue,
+        [RequiresAuthentication]
+        public static bool AppendAEProjectLog(int idAeProject, string description, int timeSpent, string interactionVia, int projectValue,
             string projectFiles, string projectUrls, string category, string idAgents, string idListings, int rating, string comments, string isCharged, string showOnListingReport)
         {
+            var currentUser = ApplicationUser.Current;
+            int idAppUser = currentUser.IdAppUser; 
+
+
             string strSqlProcedureLog = "";
             IDataParameter[] parameters = {
                                             new SqlParameter("@IdAppUser", idAppUser),
@@ -105,8 +110,5 @@ namespace Gabriels.CRM.LeadManagement
 		}
 
 	}
-
-
-
-
+    
 }

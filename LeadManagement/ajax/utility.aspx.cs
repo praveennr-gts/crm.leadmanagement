@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
 using System.IO;
 using System.Net;
 using System.Text;
@@ -9,7 +8,8 @@ using System.Web;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadManagement;
 using System.Linq;
-
+using Gabriels.CRM.LeadCore;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -17,7 +17,9 @@ namespace LeadManagement.Includes.ajax
     {
         protected override void OnLoad(EventArgs e)
         {
-            base.OnLoad(e);
+	        var currentUser = ApplicationUser.Current;
+
+			base.OnLoad(e);
             String returnValue = "";
             ProcessActionResult actionResult;
             string postData = "";
@@ -31,7 +33,7 @@ namespace LeadManagement.Includes.ajax
                     postData += "&siteUrl=" + ActionParameters.GetString("siteUrl");
                     postData += "&idWebsite=" + ActionParameters.GetString("idWebsite");
                     url = LeadManagementHelper.FileServiceUrl + "/completeBetaSiteCMSSetup";
-                    returnValue = GetUtilityActionResultString(url, postData);
+                    returnValue = GetUtilityActionResultString(currentUser, url, postData);
                     break;
                 #endregion
                 #region CompleteBetaSiteSetup
@@ -41,7 +43,7 @@ namespace LeadManagement.Includes.ajax
                     postData += "&idlead=" + ActionParameters.GetString("idLead");
                     postData += "&adminToolUrl=" + ActionParameters.GetString("AdminToolUrl");
                     url = LeadManagementHelper.FileServiceUrl + "/completeBetaSiteSetup";
-                    returnValue = GetUtilityActionResultString(url, postData);
+                    returnValue = GetUtilityActionResultString(currentUser, url, postData);
                     break;
                 #endregion    
                 #region ConfigureAdminSetup
@@ -54,7 +56,7 @@ namespace LeadManagement.Includes.ajax
                     postData += "&adminGroupId=" + ActionParameters.GetString("AdminGroupId");
                     postData += "&adminToolUrl=" + ActionParameters.GetString("AdminToolUrl");
                     url = LeadManagementHelper.FileServiceUrl + "/configureAdminSetup";
-                    returnValue = GetUtilityActionResultString(url, postData);
+                    returnValue = GetUtilityActionResultString(currentUser, url, postData);
                     break;
                 #endregion     
                 #region GenerateIdWebsite
@@ -65,7 +67,7 @@ namespace LeadManagement.Includes.ajax
                     postData += "&idlead=" + ActionParameters.GetString("idlead");
                     url = LeadManagementHelper.FileServiceUrl + "/generateIdWebsite";
                     
-                    returnValue = GetUtilityActionResultString(url, postData);
+                    returnValue = GetUtilityActionResultString(currentUser, url, postData);
                     break;
                 #endregion
                 #region emailPdfBrochure
@@ -78,7 +80,7 @@ namespace LeadManagement.Includes.ajax
                     postData += "&body=" + ActionParameters.GetString("body");
                     postData += "&subject=" + (!String.IsNullOrEmpty(ActionParameters.GetString("subject")) ? HttpUtility.UrlEncode(ActionParameters.GetString("subject")) : "");
                     url = LeadManagementHelper.FileServiceUrl + "/emailPdfBrochure";
-                    returnValue = GetUtilityActionResultString(url, postData);
+                    returnValue = GetUtilityActionResultString(currentUser, url, postData);
                     break;
                 #endregion
                 #region processPdfBrochure
@@ -87,7 +89,7 @@ namespace LeadManagement.Includes.ajax
                         postData += "&title=" + ActionParameters.GetString("title");
                         postData += "&pdfsettings=" + ActionParameters.GetString("pdfsettings");
                         url = LeadManagementHelper.FileServiceUrl + "/processPdfBrochure"; 
-                        returnValue = GetUtilityActionResultString(url, postData);
+                        returnValue = GetUtilityActionResultString(currentUser, url, postData);
                     break;
                 #endregion
                 #region sharePdfBrochure
@@ -97,7 +99,7 @@ namespace LeadManagement.Includes.ajax
                     postData += "&title=" + ActionParameters.GetString("title");
                     postData += "&pdfsettings=" + ActionParameters.GetString("pdfsettings");
                     url = LeadManagementHelper.FileServiceUrl + "/sharePdfBrochure";
-                    returnValue = GetUtilityActionResultString(url, postData);
+                    returnValue = GetUtilityActionResultString(currentUser, url, postData);
                     break;
                 #endregion
                 #region sharePdfBrochure
@@ -107,7 +109,7 @@ namespace LeadManagement.Includes.ajax
                     postData += "&title=" + ActionParameters.GetString("title");
                     postData += "&pdfsettings=" + ActionParameters.GetString("pdfsettings");
                     url = LeadManagementHelper.FileServiceUrl + "/tempStorePdfBrochure";
-                    returnValue = GetUtilityActionResultString(url, postData);
+                    returnValue = GetUtilityActionResultString(currentUser, url, postData);
                     break;
                 #endregion
                 #region GetEmailRecipientsCount
@@ -137,7 +139,7 @@ namespace LeadManagement.Includes.ajax
                                 postData += "&idlead=" + idlead;
                             }
 
-                        returnValue = GetUtilityActionResultString(url, postData);
+                        returnValue = GetUtilityActionResultString(currentUser, url, postData);
                         break;
                     }
                 #endregion
@@ -187,7 +189,7 @@ namespace LeadManagement.Includes.ajax
                         postData += "&listingtype=" + listingtype;
                         postData += "&body=" + body;
 
-                        returnValue = GetUtilityActionResultString(url, postData);
+                        returnValue = GetUtilityActionResultString(currentUser, url, postData);
                         break;
                     }
                 #endregion
@@ -205,7 +207,7 @@ namespace LeadManagement.Includes.ajax
 
                         postData = "width=" + width;
                         postData += "&data=" + data;
-                        returnValue = GetUtilityActionResultString(url, postData);
+                        returnValue = GetUtilityActionResultString(currentUser, url, postData);
                         break;
                     }
                 #endregion
@@ -221,7 +223,7 @@ namespace LeadManagement.Includes.ajax
                         postData = "Template=" + ActionParameters.GetInt("Template");
                         postData += "&idlistings=" + ActionParameters.GetString("idlistings");
                         postData += "&" + String.Join("&", sectionData);
-                        returnValue = GetUtilityActionResultString(url, postData);
+                        returnValue = GetUtilityActionResultString(currentUser, url, postData);
                         break;
                     }
                 #endregion
@@ -237,7 +239,7 @@ namespace LeadManagement.Includes.ajax
                         postData += "&Name=" + ActionParameters.GetString("Name");
                         postData += "&idlistings=" + ActionParameters.GetString("idlistings");
                         postData += "&" + String.Join("&", sectionData);
-                        returnValue = GetUtilityActionResultString(url, postData);
+                        returnValue = GetUtilityActionResultString(currentUser, url, postData);
                         break;
                     }
                 #endregion
@@ -255,7 +257,7 @@ namespace LeadManagement.Includes.ajax
                         postData += "&defaultFrom=" + defaultFrom;
                         postData += "&body=" + body;
 
-                        returnValue = GetUtilityActionResultString(url, postData);
+                        returnValue = GetUtilityActionResultString(currentUser, url, postData);
                         break;
                     }
                 #endregion
@@ -269,7 +271,7 @@ namespace LeadManagement.Includes.ajax
                         {
                             postData += "&idlead=" + ActionParameters.GetString("idlead");
                         }
-                        returnValue = GetUtilityActionResultString(url, postData);
+                        returnValue = GetUtilityActionResultString(currentUser, url, postData);
                         break;
                     }
                 #endregion
@@ -278,7 +280,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         url = LeadManagementHelper.FileServiceUrl + "/checkDomainNames";
                         postData = "domainlist=" + ActionParameters.GetString("domainname");
-                        returnValue = GetUtilityActionResultString(url, postData);
+                        returnValue = GetUtilityActionResultString(currentUser, url, postData);
                         break;
                     }
                 #endregion
@@ -287,7 +289,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         string idListing = ActionParameters.GetString("idlisting");
                         string domainName = ActionParameters.GetString("domainName");
-                        string websiteUrl = curLoginUser.Website.WebsiteUrl + "/id/" + idListing;
+                        string websiteUrl = currentUser.Website.WebsiteUrl + "/id/" + idListing;
                         if (!String.IsNullOrEmpty(idListing))
                         {
                             int idPropertyWebsite = ActionParameters.GetInt("IdPropertyWebsite") > 0 ?
@@ -306,7 +308,7 @@ namespace LeadManagement.Includes.ajax
                                     postData += "&redirectRecordType=URL301"; 
                                     postData += "&idpropertywebsite=" + idPropertyWebsite;
 
-                                    ProcessActionResult result = GetUtilityActionResult(url, postData);
+                                    ProcessActionResult result = GetUtilityActionResult(currentUser, url, postData);
 
 									bool status = ListingController.UpdatePropertyWebsite(idPropertyWebsite, result.Status ? 1 : -1, "", result.Status? websiteUrl:"", null, "", "");
 
@@ -388,7 +390,7 @@ namespace LeadManagement.Includes.ajax
                         {
                             idListing = idListing + "-expired";
                         }
-                        string propertyWebsiteUrl = curLoginUser.PropertyWebsiteURL;
+                        string propertyWebsiteUrl = UserController.GetPropertyWebsiteURL();
                         if (String.IsNullOrEmpty(propertyWebsiteUrl))
                         {
                             returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { propertyWebsite = new PropertyWebsite(-1) }, Message = "Error retriving Property Website api url ", Status = false });
@@ -473,7 +475,7 @@ namespace LeadManagement.Includes.ajax
                                         postData += "&redirectRecordType=FRAME";
                                         postData += "&idpropertywebsite=" + idPropertyWebsite;
 
-                                        ProcessActionResult result = GetUtilityActionResult(url, postData);
+                                        ProcessActionResult result = GetUtilityActionResult(currentUser, url, postData);
                                         if (result.Status)
                                         {
 											ListingController.UpdatePropertyWebsite(idPropertyWebsite, 1, DomainName: domainName);
@@ -508,22 +510,22 @@ namespace LeadManagement.Includes.ajax
 
                         String filters = ActionParameters.GetString("filters");
                         int idlead = ActionParameters.GetInt("idlead");
-                        Lead lead = curLoginUser.GetLead(idlead);
+                        Lead lead = LeadController.GetLead(idlead);
                         string idcontact = (lead!=null)? lead.IdContact.ToString():"";
                         //url = LeadManagementHelper.FileServiceUrl + "/previewListingAlertResults";
                         url = "http://localhost:9441" + "/previewListingAlertResults";
                        
                         postData = "filters=" + HttpUtility.UrlEncode(filters);
                         postData += "&idcontact=" + idcontact;
-                        postData += "&idaccount=" + curLoginUser.IdAccount.ToString();
-                        postData += "&idaccountgroup=" + curLoginUser.IdAccountGroup.ToString();
-                        postData += "&idwebsite=" + curLoginUser.Website.IdWebsite.ToString();
-                        postData += "&websiteurl=" + curLoginUser.Website.WebsiteUrl;
-                        postData += "&idagent=" + (curLoginUser.UserType == UserType.Agent
-                                        ? curLoginUser.IdUser.ToString()
+                        postData += "&idaccount=" + currentUser.IdAccount.ToString();
+                        postData += "&idaccountgroup=" + currentUser.IdAccountGroup.ToString();
+                        postData += "&idwebsite=" + currentUser.Website.IdWebsite.ToString();
+                        postData += "&websiteurl=" + currentUser.Website.WebsiteUrl;
+                        postData += "&idagent=" + (currentUser.RecordType == RecordType.Agent
+                                        ? currentUser.IdUser.ToString()
                                         : null);
                         
-                        returnValue = GetUtilityActionResultString(url, postData);
+                        returnValue = GetUtilityActionResultString(currentUser, url, postData);
                         break;
                     }
                 #endregion
@@ -534,7 +536,7 @@ namespace LeadManagement.Includes.ajax
                         String campaignPublicAccessToken = ActionParameters.GetString("campaignPublicAccessToken");
                         url = LeadManagementHelper.FileServiceUrl + "/getCampaignSocialCounts";
                         postData = "campaignPublicAccessToken=" + campaignPublicAccessToken;
-                        returnValue = GetUtilityActionResultString(url, postData);
+                        returnValue = GetUtilityActionResultString(currentUser, url, postData);
                         break;
                     }
                 #endregion
@@ -545,7 +547,7 @@ namespace LeadManagement.Includes.ajax
                         String campaignPublicAccessToken = ActionParameters.GetString("campaignPublicAccessToken");
                         url = LeadManagementHelper.FileServiceUrl + "/submitMarketingRequest";
                         postData = "campaignPublicAccessToken=" + campaignPublicAccessToken;
-                        returnValue = GetUtilityActionResultString(url, postData);
+                        returnValue = GetUtilityActionResultString(currentUser, url, postData);
                         break;
                     }
                 #endregion
@@ -560,10 +562,10 @@ namespace LeadManagement.Includes.ajax
 
             Response.Write(returnValue);
         }
-        private ProcessActionResult GetUtilityActionResult(string URL, string PostData)
+        private ProcessActionResult GetUtilityActionResult(ApplicationUser currentUser, string URL, string PostData)
         {
-            string token = curLoginUser.Token;
-            int idAppUser = curLoginUser.IdAppUser;
+            string token = currentUser.Token;
+            int idAppUser = currentUser.IdAppUser;
             PostData += "&token=" + token;
             PostData += "&IdAppUser=" + idAppUser;
 
@@ -603,9 +605,9 @@ namespace LeadManagement.Includes.ajax
             }
             return new ProcessActionResult {Status = false, Message = "NoData", Data = null};
         }
-        private string GetUtilityActionResultString (string URL, string PostData )
+        private string GetUtilityActionResultString (ApplicationUser currentUser, string URL, string PostData )
         {
-            ProcessActionResult result = GetUtilityActionResult(URL, PostData);
+            ProcessActionResult result = GetUtilityActionResult(currentUser, URL, PostData);
             return LeadManagementHelper.Serialize(result);
         }
 

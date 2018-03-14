@@ -15,6 +15,7 @@ using System.Xml.Serialization;
 using System.Xml;
 using System.Web;
 using System.Data.SqlClient;
+using LeadManagement.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -64,22 +65,25 @@ namespace Gabriels.CRM.LeadManagement
 
             return config;
         }
-        
+        [RequiresAuthentication]
         public static KeyValuePair<string, string> PunchoutToPortalAndGetRedirectUrl(string UserAgent,                                              
                                               string ArtworkURL,
                                               string ReturnURL,
                                               string IdDocument,
                                               string SupplierPartId,
-                                              string BueyrSessionId, 
-                                              string Email, 
-                                              string FirstName, 
-                                              string LastName, 
-                                              int IdAppUser,
-                                              int IdAccount, 
-                                              int IdAccountGroup,
-                                              string UserType) {
+                                              string BueyrSessionId
+                                              ) {
             try
             {
+                var currentUser = ApplicationUser.Current;
+
+                string Email = currentUser.Email;
+                string FirstName = currentUser.FirstName;
+                string LastName = currentUser.LastName;
+                int IdAppUser = currentUser.IdAppUser;
+                int IdAccount = currentUser.IdAccount;
+                int IdAccountGroup = currentUser.IdAccountGroup;
+                string userType = currentUser.RecordType == RecordType.Agent ? "Agent" : "Admin";
                 MyMarketingMattersConfig config = GetMyMarketingMattersConfig(IdAccount, IdAccountGroup);
                 if (config.TestMode)
                 {
@@ -145,7 +149,7 @@ namespace Gabriels.CRM.LeadManagement
                 extrinsic.Add(new cXMLRequestPunchOutSetupRequestExtrinsic { name = "ArtworkURL", Value = ArtworkURL });
 
                 setuprequest.Extrinsic = extrinsic.ToArray();
-                setuprequest.Extra = String.Format("<Profile> <ExtraInputField name=\"AgentType\">{0}</ExtraInputField> </Profile>", UserType );
+                setuprequest.Extra = String.Format("<Profile> <ExtraInputField name=\"AgentType\">{0}</ExtraInputField> </Profile>", userType);
                 List<cXMLRequestPunchOutSetupRequestSelectedItemItemID> selectedItem = new List<cXMLRequestPunchOutSetupRequestSelectedItemItemID> { new cXMLRequestPunchOutSetupRequestSelectedItemItemID { SupplierPartID = SupplierPartId } };
                 setuprequest.SelectedItem = selectedItem.ToArray();
 
