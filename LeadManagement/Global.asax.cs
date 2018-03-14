@@ -1,7 +1,9 @@
 ﻿using System;
 using System.IdentityModel.Services;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Web;
+using Autofac;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using log4net;
@@ -12,6 +14,12 @@ namespace Gabriels.CRM.LeadManagement
 {
 	public class Global : HttpApplication
 	{
+		private static IContainer container;
+
+		public static IContainer Container
+		{
+			get { return container; }
+		}
 
 		void Application_Start(object sender, EventArgs e)
 		{
@@ -21,7 +29,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			// define connection string
 			DbHelperSQL.ConnectionString = BaseConfiguration.CRMConnectionString;
-			
+
 			// set resource version
 			var version = LeadManagementHelper.GetEnvironmentVariable("ApplicationResourceVersion");
 			// insert into cache
@@ -49,6 +57,8 @@ namespace Gabriels.CRM.LeadManagement
 				LeadManagementHelper.GoogleSyncConfiguration = null;
 				ExceptionLogger.LogException(new CRMException("GoogleSyncConfiguration Deserialization error", ex));
 			}
+
+			BuildAutofacContainer();
 		}
 
 		void Application_End(object sender, EventArgs e)
@@ -80,6 +90,19 @@ namespace Gabriels.CRM.LeadManagement
 			// Note: The Session_End event is raised only when the sessionstate mode
 			// is set to InProc in the Web.config file. If session mode is set to StateServer 
 			// or SQLServer, the event is not raised.
+		}
+
+		private void BuildAutofacContainer()
+		{
+			var crmAssemblies = AppDomain.CurrentDomain.GetAssemblies().ToList().Where(assembly => assembly.FullName.Contains("Gabriels.CRM.")).ToArray();
+
+			var builder = new ContainerBuilder();
+
+			builder.RegisterAssemblyTypes(crmAssemblies)
+					.AsImplementedInterfaces()
+					.SingleInstance();
+
+			container = builder.Build();
 		}
 	}
 }

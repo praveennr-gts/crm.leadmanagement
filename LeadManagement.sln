@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio 14
-VisualStudioVersion = 14.0.25420.1
+# Visual Studio 2013
+VisualStudioVersion = 12.0.40629.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LeadManagement", "LeadManagement\LeadManagement.csproj", "{557B98AD-A500-42C3-9832-3CCB0700DC97}"
 	ProjectSection(ProjectDependencies) = postProject
@@ -14,6 +14,18 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LeadService", "LeadService\
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LeadCore", "LeadCore\LeadCore.csproj", "{9A1B8D88-8745-4068-BD1D-BC2C486A6ED2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.DataAccessLayer", "Gabriels.CRM.DataAccessLayer\Gabriels.CRM.DataAccessLayer.csproj", "{4FF7FCD2-E3DE-4461-B1ED-541E651443DD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.BusinessLayer", "Gabriels.CRM.BusinessLayer\Gabriels.CRM.BusinessLayer.csproj", "{A53D32B7-CE44-4684-A859-750D3044673D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.Common", "Gabriels.CRM.Common\Gabriels.CRM.Common.csproj", "{0022D314-5981-46A1-930C-283AAF554ECB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.DataAccessLayer.Entities", "Gabriels.CRM.DataAccessLayer.Entities\Gabriels.CRM.DataAccessLayer.Entities.csproj", "{A198BB27-D113-4813-937F-91D04E3CCB37}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.BusinessLayer.Entities", "Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj", "{D7AE2942-8DB2-4966-8EC0-FCCDD971924C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.BusinessLayer.Tests", "Gabriels.CRM.BusinessLayer.Tests\Gabriels.CRM.BusinessLayer.Tests.csproj", "{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -33,6 +45,30 @@ Global
 		{9A1B8D88-8745-4068-BD1D-BC2C486A6ED2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9A1B8D88-8745-4068-BD1D-BC2C486A6ED2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9A1B8D88-8745-4068-BD1D-BC2C486A6ED2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4FF7FCD2-E3DE-4461-B1ED-541E651443DD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4FF7FCD2-E3DE-4461-B1ED-541E651443DD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4FF7FCD2-E3DE-4461-B1ED-541E651443DD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4FF7FCD2-E3DE-4461-B1ED-541E651443DD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A53D32B7-CE44-4684-A859-750D3044673D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A53D32B7-CE44-4684-A859-750D3044673D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A53D32B7-CE44-4684-A859-750D3044673D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A53D32B7-CE44-4684-A859-750D3044673D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0022D314-5981-46A1-930C-283AAF554ECB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0022D314-5981-46A1-930C-283AAF554ECB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0022D314-5981-46A1-930C-283AAF554ECB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0022D314-5981-46A1-930C-283AAF554ECB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A198BB27-D113-4813-937F-91D04E3CCB37}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A198BB27-D113-4813-937F-91D04E3CCB37}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A198BB27-D113-4813-937F-91D04E3CCB37}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A198BB27-D113-4813-937F-91D04E3CCB37}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D7AE2942-8DB2-4966-8EC0-FCCDD971924C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D7AE2942-8DB2-4966-8EC0-FCCDD971924C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D7AE2942-8DB2-4966-8EC0-FCCDD971924C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D7AE2942-8DB2-4966-8EC0-FCCDD971924C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
