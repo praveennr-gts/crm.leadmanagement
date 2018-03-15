@@ -48,6 +48,12 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="1. Start\01. Clean up test data.sql" />
+    <None Include="Gabriels.CRM.DbUp.nuspec">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Deploy.ps1">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <Compile Include="DbUpRunner.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

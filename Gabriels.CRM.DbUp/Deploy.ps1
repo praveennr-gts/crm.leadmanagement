@@ -1,0 +1,1 @@
+﻿& .\Gabriels.CRM.DbUp.exe | Write-Host
