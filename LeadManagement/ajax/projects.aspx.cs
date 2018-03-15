@@ -214,57 +214,27 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
 
-                #endregion
+				#endregion
 
+				#region UpdateProjectTask
+				case PageAction.UpdateProjectTask:
+                {
+                    status = ProjectTaskController.UpdateProjectTask(ActionParameters.GetInt("IdTask"),
+                        ActionParameters.GetString("IdAgent"),
+                        ActionParameters.GetString("IdListing"),
+                        ActionParameters.GetString("Title"),
+                        ActionParameters.GetString("Description"),
+                        ActionParameters.GetInt("Status"),
+                        ActionParameters.GetString("DueDate"),
+                        ActionParameters.GetString("Watchers"),
+                        ActionParameters.GetIntOrNull("Assignee") > 0 ? ActionParameters.GetIntOrNull("Assignee") : null
+                        );
+                    actionResult = new ProcessActionResult() { Status = status, Message = !status ? "Error Updating Project Task" : "", Data = null };
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
 
-                #region UpdateApprovalTaskPrint
-
-                case PageAction.UpdateApprovalTaskPrint:
-                    {
-
-                        status = ProjectTaskController.UpdateApprovalTaskPrint(                           
-                            ActionParameters.GetInt("IdTask"),
-                            ActionParameters.GetString("IdListing"),
-                            ActionParameters.GetString("OrderTitle"),
-                            ActionParameters.GetString("OrderDescription"),
-                            ActionParameters.GetString("FileType"),
-                            ActionParameters.GetInt("NumberOfPages"),
-                            ActionParameters.GetString("DueDate"),
-                            ActionParameters.GetString("IdDocumentTemplate"),
-                            ActionParameters.GetInt("IdDocumentType"),
-                            ActionParameters.GetString("DocumentName"),
-                            ActionParameters.GetString("DocumentContent"),
-                            ActionParameters.GetString("DocumentMetaData"),
-                            ActionParameters.GetString("Address"));
-                        actionResult = new ProcessActionResult() {
-                            Status = status,
-                            Message = status ? "Approval request is updated " : "Error updating approval request",
-                            Data = null };
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-                    }
-
-                #endregion
-
-             
-
-                case PageAction.UpdateProjectTask:
-                    {
-                        status = ProjectTaskController.UpdateProjectTask(ActionParameters.GetInt("IdTask"),
-                            ActionParameters.GetString("IdAgent"),
-                            ActionParameters.GetString("IdListing"),
-                            ActionParameters.GetString("Title"),
-                            ActionParameters.GetString("Description"),
-                            ActionParameters.GetInt("Status"),
-                            ActionParameters.GetString("DueDate"),
-                            ActionParameters.GetString("Watchers"),
-                            ActionParameters.GetIntOrNull("Assignee") > 0 ? ActionParameters.GetIntOrNull("Assignee") : null
-                            );
-                        actionResult = new ProcessActionResult() { Status = status, Message = !status ? "Error Updating Project Task" : "", Data = null };
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-
-                        break;
-                    }
+                    break;
+                }
+				#endregion
 
                 #region AddProjectSubmission
 
@@ -286,33 +256,6 @@ namespace LeadManagement.Includes.ajax
                             Message = !status ? "Error Adding Project Submission" : "",
                             Data = null
                         };
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-                    }
-
-                #endregion
-
-                #region AddApprovalTaskPrint
-
-                case PageAction.AddApprovalTaskPrint:
-                    {
-                        //add validation
-
-                        var idtask = ProjectTaskController.AddApprovalTaskPrint(                            
-                            ActionParameters.GetString("IdListing"),
-                            ActionParameters.GetString("OrderTitle"),
-                            ActionParameters.GetString("OrderDescription"),
-                            ActionParameters.GetString("FileType"),
-                            ActionParameters.GetInt("NumberOfPages"),
-                            ActionParameters.GetString("DueDate"),
-                            ActionParameters.GetString("IdDocumentTemplate"),
-                            ActionParameters.GetInt("IdDocumentType"),
-                            ActionParameters.GetString("DocumentName"),
-                            ActionParameters.GetString("DocumentContent"),
-                            ActionParameters.GetString("DocumentMetaData"),
-                            ActionParameters.GetString("Address"));
-
-                        actionResult = new ProcessActionResult { Status = idtask > 0, Data = new { idTask = idtask } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
@@ -392,7 +335,7 @@ namespace LeadManagement.Includes.ajax
 
                 #endregion
 
-                #region Case AddProjectSubmission
+                #region AddProjectSubmission
 
                 case PageAction.AddProjectSubmission:
                     {
