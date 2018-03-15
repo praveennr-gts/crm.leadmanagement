@@ -555,24 +555,24 @@ namespace Gabriels.CRM.LeadManagement
             string range = "";
             int orderQty = Convert.ToInt32(orderSummary["Ship Quantity"]);
             
-            string type = Convert.ToString(orderSummary["Item Description"]);
-            type = type.Replace("x", "×");
+            string type = Convert.ToString(orderSummary["Document Size"]);
+            //type = type.Replace("x", "×");
             string shipping = Convert.ToString(orderSummary["Shipping Method"]);
-            if(type.Contains("8.5\" × 11\"") || type.Contains("11\" × 8.5\"")) //11\" x 8.5\"
+            if(type.Contains("8.5x11") || type.Contains("11x8.5")) 
             {
                 type = "11x8.5";
                 if (orderQty >= 200) range = "200";
                 else if (orderQty >= 100) range = "100-199";
                 else if (orderQty >= 50) range = "50-99";
             }
-            if (type.Contains("8.5\" × 5.5\"") || type.Contains("5.5\" × 8.5\""))
+            if (type.Contains("8.5x5.5") || type.Contains("5.5x8.5"))
             {
                 type = "8.5x5.5";
                 if (orderQty >= 3000) range = "3000";
                 else if (orderQty >= 500) range = "500-2999";
                 else if (orderQty >= 100) range = "100-499";
             }
-            if (type.Contains("11\" × 17\"") || type.Contains("17\" × 11\""))
+            if (type.Contains("11x17") || type.Contains("17x11"))
             {
                 type = "11x17";
                 if (orderQty >= 200) range = "200";
