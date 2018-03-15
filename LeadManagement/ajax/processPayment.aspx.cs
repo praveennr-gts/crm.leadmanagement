@@ -1,7 +1,6 @@
 ﻿using System;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
-using LeadManagement.Utilities;
 
 namespace LeadManagement.ajax
 {
@@ -9,7 +8,7 @@ namespace LeadManagement.ajax
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-			var currentUser = ApplicationUser.Current;
+			var currentUser = AuthenticationManager.CurrentUser;
 
 			String returnValue = "";
             bool result = false;

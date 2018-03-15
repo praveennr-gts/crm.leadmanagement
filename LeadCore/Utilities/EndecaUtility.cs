@@ -1,12 +1,12 @@
 ﻿ using System;
  using System.Collections.Generic;
- using System.Configuration;
  using System.Data;
  using System.Data.SqlClient;
  using System.Diagnostics;
  using System.Linq;
  using Endeca.Navigation;
- using Gabriels.CRM.LeadCore.Exceptions;
+ using Gabriels.CRM.BusinessLayer.Entities.Enums;
+ using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.LeadCore.Utilities
 {
@@ -589,7 +589,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="RecordType"></param>
         /// <param name="RecordAttributes"></param>
         /// <returns></returns>
-        public static Dictionary<string, string> GetRecord(int IdWebsite, string SearchId, string Term, RecordType RecordType = RecordType.Undefined, List<string> RecordAttributes = null, Pipeline PipelineInfo = Pipeline.ActiveListings)
+        public static Dictionary<string, string> GetRecord(int IdWebsite, string SearchId, string Term, BusinessLayer.Entities.Enums.RecordType RecordType = BusinessLayer.Entities.Enums.RecordType.Undefined, List<string> RecordAttributes = null, Pipeline PipelineInfo = Pipeline.ActiveListings)
         {
             Dictionary<string, string> result = new Dictionary<string, string>();
             List<Dictionary<string, string>> recList = GetRecordsBySearchTerm(IdWebsite, SearchId, Term, RecordType, RecordAttributes);

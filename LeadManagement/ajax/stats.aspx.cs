@@ -14,7 +14,7 @@ namespace LeadManagement.Includes.ajax
         
         protected void Page_Load(object Sender, EventArgs E)
         {
-			var currentUser = ApplicationUser.Current;
+			var currentUser = AuthenticationManager.CurrentUser;
 
 			String returnValue = "";
             ProcessActionResult actionResult;

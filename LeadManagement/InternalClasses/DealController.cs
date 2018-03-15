@@ -3,11 +3,10 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using System.Text.RegularExpressions;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
-using Gabriels.CRM.LeadCore;
-using LeadManagement.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -30,7 +29,7 @@ namespace Gabriels.CRM.LeadManagement
                             int? IdDealType
                             )
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -178,7 +177,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<Deal> GetDeals()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;            
@@ -212,7 +211,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static Deal GetDeal(int IdDeal)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             Website Website = currentUser.Website;
             Deal deal = null;
@@ -265,7 +264,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<KeyValuePair<string, int>> GetAllDealStatus()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;

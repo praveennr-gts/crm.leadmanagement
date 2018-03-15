@@ -4,7 +4,6 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using Gabriels.CRM.LeadCore.Exceptions;
 
 namespace Gabriels.CRM.LeadCore.Utilities
 {

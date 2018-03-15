@@ -1,4 +1,5 @@
 ﻿using System.Threading.Tasks;
+using Gabriels.CRM.LeadManagement;
 using JetBrains.Annotations;
 using Microsoft.AspNet.SignalR;
 
@@ -14,7 +15,7 @@ namespace LeadManagement.Utilities
 		[UsedImplicitly]
 		public void NotifyAll(string message)
 		{
-			var user = ApplicationUser.Current;
+			var user = AuthenticationManager.CurrentUser;
 			if (user == null)
 			{
 				Clients.Caller.LogError("error: user is null");
@@ -31,7 +32,7 @@ namespace LeadManagement.Utilities
 		[UsedImplicitly]
 		public void NotifyGroup(string message)
 		{
-			var user = ApplicationUser.Current;
+			var user = AuthenticationManager.CurrentUser;
 			if (user == null)
 			{
 				Clients.Caller.LogError("error: user is null");
@@ -48,7 +49,7 @@ namespace LeadManagement.Utilities
 		[UsedImplicitly]
 		public void NotifyAccount(string message)
 		{
-			var user = ApplicationUser.Current;
+			var user = AuthenticationManager.CurrentUser;
 			if (user == null)
 			{
 				Clients.Caller.LogError("error: user is null");
@@ -66,7 +67,7 @@ namespace LeadManagement.Utilities
 		[UsedImplicitly]
 		public void NotifyUser(string idAppUser, string message)
 		{
-			var user = ApplicationUser.Current;
+			var user = AuthenticationManager.CurrentUser;
 			if (user == null)
 			{
 				Clients.Caller.LogError("error: user is null");
@@ -86,7 +87,7 @@ namespace LeadManagement.Utilities
 		public override Task OnConnected()
 		{
 			// get current user
-			var user = ApplicationUser.Current;
+			var user = AuthenticationManager.CurrentUser;
 
 			if (user != null)
 			{

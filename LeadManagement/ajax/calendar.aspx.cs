@@ -3,8 +3,7 @@ using System.Collections.Generic;
 using System.Net;
 using Gabriels.CRM.LeadManagement;
 using System.Linq;
-using LeadManagement.Utilities;
-
+using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -12,7 +11,7 @@ namespace LeadManagement.Includes.ajax
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-	        var currentUser = ApplicationUser.Current;
+	        var currentUser = AuthenticationManager.CurrentUser;
 
 			String returnValue = "";
             ProcessActionResult actionResult;
@@ -374,7 +373,7 @@ namespace LeadManagement.Includes.ajax
                             listingShowings = ListingController.GetAllShowings();
                            
                         }
-                        if (ActionParameters.GetBool("IncludeAODAssistantEvents") && currentUser.Configuration.GetBool("enableAssistanceOnDemandManager"))
+                        if (ActionParameters.GetBool("IncludeAODAssistantEvents") && AuthenticationManager.CurrentConfiguration.GetBool("enableAssistanceOnDemandManager"))
                         {
                             myAODAvailEvents = ProjectTaskController.AODAssistantAvailabilityCalendar();
                         }

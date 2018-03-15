@@ -53,8 +53,8 @@
       <HintPath>..\packages\log4net.2.0.8\lib\net45-full\log4net.dll</HintPath>
       <Private>True</Private>
     </Reference>
-    <Reference Include="Newtonsoft.Json, Version=10.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.10.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+    <Reference Include="Newtonsoft.Json, Version=11.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.11.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
       <Private>True</Private>
     </Reference>
     <Reference Include="Nustache.Core, Version=1.16.0.4, Culture=neutral, PublicKeyToken=efd6f3d8f76ecd9f, processorArchitecture=MSIL">
@@ -73,9 +73,6 @@
   <ItemGroup>
     <Compile Include="Utilities\DBHelperSQL.cs" />
     <Compile Include="Utilities\EndecaUtility.cs" />
-    <Compile Include="Enums\Enums.cs" />
-    <Compile Include="Exceptions\CRMException.cs" />
-    <Compile Include="Exceptions\ExceptionLogger.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Utilities\MailUtility.cs" />
   </ItemGroup>
@@ -83,7 +80,24 @@
     <Folder Include="Base\" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="packages.config" />
+    <None Include="app.config" />
+    <None Include="packages.config">
+      <SubType>Designer</SubType>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
+      <Project>{D7AE2942-8DB2-4966-8EC0-FCCDD971924C}</Project>
+      <Name>Gabriels.CRM.BusinessLayer.Entities</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.BusinessLayer\Gabriels.CRM.BusinessLayer.csproj">
+      <Project>{a53d32b7-ce44-4684-a859-750d3044673d}</Project>
+      <Name>Gabriels.CRM.BusinessLayer</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">
+      <Project>{0022d314-5981-46a1-930c-283aaf554ecb}</Project>
+      <Name>Gabriels.CRM.Common</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

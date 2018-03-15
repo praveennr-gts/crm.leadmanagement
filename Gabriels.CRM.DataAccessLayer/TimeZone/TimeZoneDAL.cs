@@ -34,10 +34,9 @@ namespace Gabriels.CRM.DataAccessLayer.Implementation.TimeZone
 
 		public async Task<IEnumerable<TimeZoneInfo>> GetTimeZoneInfoByUser(int idUser)
 		{
-			return await Query(async connection =>
+			return await QueryAsync(connection =>
 			{
-				return await connection.QueryAsync<TimeZoneInfo>("sp_GetTimeZoneInfoByUser", new { id = idUser }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
-
+				return Task.FromResult(connection.Query<TimeZoneInfo>("sp_GetTimeZoneInfoByUser", new { id = idUser }, null, true, Configuration.SqlTimeout, CommandType.StoredProcedure));
 			});
 		}
 

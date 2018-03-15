@@ -3,6 +3,7 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
 
 namespace LeadManagement
@@ -79,7 +80,7 @@ namespace LeadManagement
 			var idWebsite = 0;
 
 			// if the user is logged in, get the id website from the user
-			var currentUser = ApplicationUser.Current;
+			var currentUser = AuthenticationManager.CurrentUser;
 			if (currentUser != null)
 			{
 				idWebsite = currentUser.Website.IdWebsite;

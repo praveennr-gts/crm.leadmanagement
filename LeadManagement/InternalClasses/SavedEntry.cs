@@ -2,8 +2,8 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using Gabriels.CRM.LeadCore.Exceptions;
-
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.LeadManagement
 {

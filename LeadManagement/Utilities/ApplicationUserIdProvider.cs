@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNet.SignalR;
+﻿using Gabriels.CRM.LeadManagement;
+using Microsoft.AspNet.SignalR;
 
 namespace LeadManagement.Utilities
 {
@@ -6,7 +7,7 @@ namespace LeadManagement.Utilities
 	{
 		public string GetUserId(IRequest request)
 		{
-			var currentUser = ApplicationUser.Current;
+			var currentUser = AuthenticationManager.CurrentUser;
 
 			return currentUser?.IdAppUser.ToString();
 		}

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using LeadManagement.Utilities;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;

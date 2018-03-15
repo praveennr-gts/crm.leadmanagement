@@ -5,8 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Xml;
 using System.Runtime.Serialization;
-using Gabriels.CRM.LeadCore.Exceptions;
-
+using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.LeadManagement
 {

@@ -1,6 +1,7 @@
 ﻿using System;
 using Gabriels.CRM.LeadManagement;
 using System.Collections.Generic;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.LeadCore;
 using LeadManagement.Utilities;
 
@@ -12,7 +13,7 @@ namespace LeadManagement.Includes.ajax
 
         protected void Page_Load(object sender, EventArgs e)
         {
-			var currentUser = ApplicationUser.Current;
+			var currentUser = AuthenticationManager.CurrentUser;
 
 			var returnValue = "";
             ProcessActionResult actionResult = new ProcessActionResult();
@@ -137,10 +138,10 @@ namespace LeadManagement.Includes.ajax
 
                         addApprovalTaskPrint = (Action == PageAction.AddListingDocument &&
                             currentUser.RecordType == RecordType.Agent &&
-                            currentUser.Configuration.GetBool("enableApprovalQueue")) || Action == PageAction.AddApprovalTaskPrint;
+                            AuthenticationManager.CurrentConfiguration.GetBool("enableApprovalQueue")) || Action == PageAction.AddApprovalTaskPrint;
 
                         updateApprovalTaskPrint = (Action == PageAction.AddListingDocument &&
-                            currentUser.Configuration.GetBool("enableApprovalQueue") &&
+                            AuthenticationManager.CurrentConfiguration.GetBool("enableApprovalQueue") &&
                             ActionParameters.Exists("idtask") && ActionParameters.GetInt("idtask") > 0) || Action == PageAction.UpdateApprovalTaskPrint;
 
                         if (addApprovalTaskPrint)

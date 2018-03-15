@@ -3,9 +3,8 @@ using Gabriels.CRM.LeadManagement.SAML;
 using System.Security.Cryptography.X509Certificates;
 using Gabriels.CRM.LeadManagement;
 using System.Collections.Generic;
-using Gabriels.CRM.LeadCore.Exceptions;
 using System.Web.UI.HtmlControls;
-using LeadManagement.Utilities;
+using Gabriels.CRM.Common.Logging;
 
 
 namespace LeadManagement
@@ -18,7 +17,7 @@ namespace LeadManagement
 
         protected void Page_Load(object sender, EventArgs e)
         {
-			var currentUser = ApplicationUser.Current;
+			var currentUser = AuthenticationManager.CurrentUser;
 
 			//relay state is not sent with dotloop
 			//remove from check

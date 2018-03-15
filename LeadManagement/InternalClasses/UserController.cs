@@ -3,13 +3,12 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
-using LeadManagement.Utilities;
-using Gabriels.CRM.LeadCore;
 using System.Security.Cryptography;
 using System.Text;
-using LeadManagement.InternalClasses;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Logging;
 
 
 namespace Gabriels.CRM.LeadManagement
@@ -50,7 +49,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static AppUserInfo UpdateAppUser(int IdAppUserPassed, int? IdPermissionGroup, bool Active, string Password, bool SendNotification)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser; //used to log
             
             
@@ -118,7 +117,7 @@ namespace Gabriels.CRM.LeadManagement
             string InstagramUrl, 
             string ProfileImageUrl) {
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string Email = currentUser.Email;
             string AuthenticationToken = currentUser.Token;
             try
@@ -168,7 +167,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<KeyValuePair<int, string>> GetPropertyWebsiteThemes()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdWebsite = currentUser.Website.IdWebsite;
 
             var themes = new List<KeyValuePair<int, string>>();
@@ -199,7 +198,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static string GetTempAuthenticationToken(int idAppUserPassed)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             IDataParameter[] parameters =
             {
@@ -228,7 +227,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<KeyValuePair<int, string>> GetPermissionGroupsLookup()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -261,7 +260,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<AppUserInfo> GetAppUsers()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -293,7 +292,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static SsoCredentials GetSSOLoginCredentials(SSOProvider ssoProvider)
         {
-            var currentUser = ApplicationUser.Current;            
+            var currentUser = AuthenticationManager.CurrentUser;            
             string Email = currentUser.Email;
             string AuthenticationToken = currentUser.Token;
 
@@ -326,7 +325,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<KeyValuePair<string, int>> GetLeadType()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             Website Website = currentUser.Website;
@@ -338,7 +337,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<KeyValuePair<string, int>> GetLeadStatus()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             Website Website = currentUser.Website;
@@ -351,7 +350,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<KeyValuePair<string, string>> GetLeadFlag()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             Website Website = currentUser.Website;
@@ -363,7 +362,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<AgentInfo> GetAgents()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             
@@ -373,7 +372,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<AgentInfo> GetBrokerAgents()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             return GetDbAgents(null, IdAccountGroup, IdAccount);
@@ -381,7 +380,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<AgentInfo> GetRegisteredAgents()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
@@ -390,7 +389,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<Dictionary<string, object>> GetDBAgentsAllFields()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
@@ -429,7 +428,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<OfficeInfo> GetOffices()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdWebsite = currentUser.Website.IdWebsite;
             
             var offices = new List<OfficeInfo>();
@@ -459,7 +458,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static string GetAgentCMSWebsiteUrl()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             if (currentUser.RecordType == RecordType.Broker)
                 return null;
 
@@ -511,7 +510,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool AppendAgentBlogLog(string idAgentPassed, string websiteUrl, string username, string password)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             idAgentPassed = (currentUser.RecordType == RecordType.Agent) ?
                 currentUser.IdUser : idAgentPassed;
             IDataParameter[] parameters =
@@ -543,7 +542,7 @@ namespace Gabriels.CRM.LeadManagement
         public static AgentBlog GetAgentBlog(int idAppUserPassed)
         {
             //we will override the parameter with curLoginUser IdUser if it is Agent
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             idAppUserPassed = (currentUser.RecordType==RecordType.Agent)?
                 currentUser.IdAppUser : idAppUserPassed;
             
@@ -579,7 +578,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static Dictionary<string, object> GetRenderContext()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             int IdAppUser = currentUser.IdAppUser;
             var renderContext = new Dictionary<string, object>();
@@ -612,7 +611,7 @@ namespace Gabriels.CRM.LeadManagement
         public static string GetPropertyWebsiteURL()
         {
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -647,7 +646,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;

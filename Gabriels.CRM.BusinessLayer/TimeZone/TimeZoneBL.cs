@@ -28,6 +28,7 @@ namespace Gabriels.CRM.BusinessLayer.TimeZone
 		{
 			this.timeZoneDal = timeZoneDal;
 		}
+
 		public DateTime ConvertTime(DateTime dateTime, TimeZoneEntity sourceTimeZone, TimeZoneEntity destinationTimeZone)
 		{
 			throw new NotImplementedException();

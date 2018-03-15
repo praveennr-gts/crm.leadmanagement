@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
@@ -43,7 +44,7 @@ namespace LeadManagement
 		{
 			var currentSiteSettings = SiteSettings.Current;
 
-			var curLoginUser = ApplicationUser.Current;
+			var curLoginUser = AuthenticationManager.CurrentUser;
 
 			var template = "";
 			var configuration = "";
@@ -206,7 +207,7 @@ namespace LeadManagement
 				context.Response.Cache.SetExpires(DateTime.UtcNow.AddHours(-1));
 
 				configuration = curLoginUser != null
-					? curLoginUser.Configuration.JsonConfiguration
+					? AuthenticationManager.CurrentConfiguration.JsonConfiguration
 					: new Configuration().JsonConfiguration;
 
 				template = "~/includes/templates/js/userconfig.txt";
