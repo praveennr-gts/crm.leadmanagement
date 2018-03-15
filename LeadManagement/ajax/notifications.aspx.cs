@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Net;
 using Gabriels.CRM.LeadManagement;
+using Gabriels.CRM.LeadCore;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.Includes.ajax{
    
@@ -10,30 +12,45 @@ namespace LeadManagement.Includes.ajax{
         
         protected void Page_Load(object Sender, EventArgs E)
         {
+	        var currentUser = ApplicationUser.Current;
+
             String returnValue = "";
             bool result = false;
             switch (Action)
             {
                 case PageAction.ViewAllNotifications:
                     {
-                        if (curLoginUser.UserType == UserType.Broker)
+                        if (currentUser.RecordType != RecordType.Agent)
                         {
                            HandleError((int)HttpStatusCode.InternalServerError, "Not supported");
                         }
-                        Notification notification = curLoginUser.GetLeadRoutingList();
+                        Notification notification = NotificationController.GetLeadRoutingList();
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult{Status=notification.Status, Message="", Data=new{notification=notification}});
                         break;
                     }
-               case PageAction.AcknowledgeLeadRouting:
+          
+               #region Case AcknowledgeLeadRouting
+
+                case PageAction.AcknowledgeLeadRouting:
                     {
-                        if (curLoginUser.UserType == UserType.Broker)
+                        if (currentUser.RecordType != RecordType.Agent)
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Not supported");
-                        }
-                        returnValue = LeadManagementHelper.Serialize(curLoginUser.ProcessAction(PageAction.AcknowledgeLeadRouting, ActionParameters));
+                        }                       
+                        var idlead = NotificationController.AcknowledgeLeadRouting(ActionParameters.GetString("verificationcode"));
+
+                        result = idlead > -1;
+                        ProcessActionResult actionResult  = new ProcessActionResult
+                            {
+                                Status = result,
+                                Message = result ? "" : "Error Acknowledging LeadRouting",
+                                Data = new { IdLead = idlead }
+                            };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
-               
+                    #endregion
+
             }
 
             if (!Response.IsClientConnected) return;

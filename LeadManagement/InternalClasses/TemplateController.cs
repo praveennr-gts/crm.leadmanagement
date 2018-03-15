@@ -5,6 +5,8 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement.Utilities;
+using Gabriels.CRM.LeadCore;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -54,13 +56,17 @@ namespace Gabriels.CRM.LeadManagement
 
             }
             return templateListingSection;
-        } 
+        }
         #endregion
         #region Get Templates and Template Groups
-
-        public static List<Template> GetTemplates(int IdAccount, int IdAccountGroup, int IdType = 20, string IdAgent = null)
+        [RequiresAuthentication]
+        public static List<Template> GetTemplates(int IdType = 20)
         {
-
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;            
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
             List<Template> templates = new List<Template>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -90,8 +96,14 @@ namespace Gabriels.CRM.LeadManagement
             return templates;
 
         }
-        public static List<KeyValuePair<string, int>> GetEmailTemplateGroups(int IdAccount, int IdAccountGroup, string IdAgent = null)
+        [RequiresAuthentication]
+        public static List<KeyValuePair<string, int>> GetEmailTemplateGroups()
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;           
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
 
             List<KeyValuePair<string, int>> templateGroups = new List<KeyValuePair<string, int>>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -119,13 +131,30 @@ namespace Gabriels.CRM.LeadManagement
             return templateGroups;
 
         }
-        
+
         #endregion
 
         #region AddTemplate
-        public static int AddTemplate(int IdAccount, int IdAccountGroup, string IdAgent, string Name, int IdEmailTemplateGroup, string DefaultCC,
-            string DefaultBCC, string IsShared, string UseTemplateStudio, string Subject, string Body, int IdEmailTemplateType,  int? NoOfPages, string IdListing = null)
+        [RequiresAuthentication]
+        public static int AddTemplate(string Name, 
+            int IdEmailTemplateGroup, 
+            string DefaultCC,
+            string DefaultBCC, 
+            string IsShared, 
+            string UseTemplateStudio, 
+            string Subject, 
+            string Body, 
+            int IdEmailTemplateType, 
+            int? NoOfPages,  
+            string IdListing = null)
         {
+           
+            var currentUser = ApplicationUser.Current;
+            //int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : "";
+
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccount", IdAccount),
@@ -141,7 +170,9 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Subject", Subject),
                                                 new SqlParameter("@Body", Body),
                                                 new SqlParameter("@IdListing", IdListing),
-                                                new SqlParameter("@NoOfPages", NoOfPages),
+                                                new SqlParameter("@NoOfPages", NoOfPages)
+                                                //new SqlParameter("@IdAppuser", IdAppUser),
+                                                
                                             };
 
             try
@@ -164,8 +195,12 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Get Template by ID, Get Notification Template by IdNotificationType (for reassing, support, sign up notifications), ListingSearchType
-        public static Template GetTemplate(int ID, string AuthenticationToken)
+        [RequiresAuthentication]
+        public static Template GetTemplate(int ID)
         {
+            var currentUser = ApplicationUser.Current;            
+            string AuthenticationToken = currentUser.Token;
+           
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdEmailTemplate", ID),
@@ -221,10 +256,11 @@ namespace Gabriels.CRM.LeadManagement
             return null;
         }
         #endregion
-       
-        
+
+
         #region Update Template
-        public static bool UpdateTemplate(string AuthenticationToken,
+        [RequiresAuthentication]
+        public static bool UpdateTemplate(
                                             int ID, 
                                             string Name, 
                                             int? IdEmailTemplateGroup, 
@@ -235,6 +271,8 @@ namespace Gabriels.CRM.LeadManagement
                                             string Subject, 
                                             string Body)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@AuthenticationToken", AuthenticationToken),
@@ -319,10 +357,15 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         #region EventTemplateAssociation
-        public static bool AddEventTemplateAssociation(int IdAccountGroup, int IdAccount, int IdEventType, int IdEmailTemplate)
+        [RequiresAuthentication]
+        public static bool AddEventTemplateAssociation(int IdEventType, int IdEmailTemplate)
         {
-            {
-                SqlParameter[] parameters = new SqlParameter[]
+
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+
+            SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAccount", IdAccount),
@@ -341,10 +384,14 @@ namespace Gabriels.CRM.LeadManagement
                 }
                 return false;
             }
-        }
-
-        public static List<EventTemplateAssociation> GetEventTemplateAssociations(int IdAccount, int IdAccountGroup)
+        [RequiresAuthentication]
+        public static List<EventTemplateAssociation> GetEventTemplateAssociations()
         {
+            
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
 
             List<EventTemplateAssociation> templates = new List<EventTemplateAssociation>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -373,9 +420,13 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
 
-
-        public static List<Theme> GetThemes(int IdAccount, int IdAccountGroup, string Section)
+        [RequiresAuthentication]
+        public static List<Theme> GetThemes(string Section)
         {
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
             List<Theme> themes = new List<Theme>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {

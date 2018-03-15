@@ -6,6 +6,7 @@ using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Transactions;
+using LeadManagement.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -17,6 +18,7 @@ namespace Gabriels.CRM.LeadManagement
         public string IdTaskRef { get; set; }        
         public int IdOrder { get; set; }
         public string TemplateName { get; set; }
+        public string TemplateType { get; set; }
         public int Status { get; set; }
         public string StatusName { get; set; }
         public int IdOffice { get; set; }
@@ -30,6 +32,7 @@ namespace Gabriels.CRM.LeadManagement
             IdTaskRef = (!Record.Table.Columns.Contains("IdTask") || Record["IdTask"] is DBNull) ? "" : Convert.ToString(Record["IdTaskRef"]);
             IdOrder = (!Record.Table.Columns.Contains("IdOrder") || Record["IdOrder"] is DBNull) ? -1 : Convert.ToInt32(Record["IdOrder"]);
             TemplateName = (!Record.Table.Columns.Contains("TemplateName") || Record["TemplateName"] is DBNull) ? "" : Convert.ToString(Record["TemplateName"]);
+            TemplateType = (!Record.Table.Columns.Contains("TemplateType") || Record["TemplateType"] is DBNull) ? "" : Convert.ToString(Record["TemplateType"]);
             Status = (Record.Table.Columns.Contains("IdStatus")) ? Convert.ToInt32(Record["IdStatus"]) : 0;
             StatusName = (!Record.Table.Columns.Contains("StatusName") || Record["StatusName"] is DBNull) ? "" : Convert.ToString(Record["StatusName"]);
             IdOffice = (!Record.Table.Columns.Contains("IdOffice") || Record["IdOffice"] is DBNull) ? 0 : Convert.ToInt32(Record["IdOffice"]);
@@ -39,17 +42,23 @@ namespace Gabriels.CRM.LeadManagement
             CreatedDate = (!Record.Table.Columns.Contains("CreatedDate") || Record["CreatedDate"] is DBNull) ? "" : String.Format("{0:MM/dd/yyyy hh:mm tt}", Convert.ToDateTime(Record["CreatedDate"]));
          }
     }
+
     public static partial class ProjectTaskController
     {
-    
+
         #region AQ_GetProjectTasks
-        public static List<AQTask> GetAQTasks(int IdAppUser, 
+        [RequiresAuthentication]
+        public static List<AQTask> GetAQTasks( 
             int IdDocumentType, 
             int? IdOffice, 
             int? Status = null, 
             bool? ExcludeApprovedTasks = false,
             string OfficeState = null)
         {
+
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
             List<AQTask> tasks = new List<AQTask>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
@@ -84,7 +93,9 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #region AddApprovalTaskPrint
-        public static int AddApprovalTaskPrint(int IdAppUser, 
+
+        [RequiresAuthentication]
+        public static int AddApprovalTaskPrint(
                 string IdListing,
                 string OrderTitle,
                 string OrderDescription,
@@ -99,7 +110,8 @@ namespace Gabriels.CRM.LeadManagement
                 string Address
             )
         {
-
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@IdAppUser", IdAppUser),
@@ -139,7 +151,8 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region UpdateApprovalTaskPrint
-        public static bool UpdateApprovalTaskPrint(int IdAppUser,
+        [RequiresAuthentication]
+        public static bool UpdateApprovalTaskPrint(
             int IdTask, 
                 string IdListing,
                 string OrderTitle,
@@ -155,7 +168,8 @@ namespace Gabriels.CRM.LeadManagement
                 string Address
             )
         {
-
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@UpdatedBy", IdAppUser),
@@ -194,8 +208,8 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #region AddApprovalTaskEmail
-        public static int AddApprovalTaskEmail(int IdAppUser,
-                                          string IdContacts,
+        [RequiresAuthentication]
+        public static int AddApprovalTaskEmail(string IdContacts,
                                           int IdEmailTemplate,
                                           string IdStatusGroups,
                                           string IdContactGroups,
@@ -214,6 +228,9 @@ namespace Gabriels.CRM.LeadManagement
                                           int NumberOfReciepients,
                                           bool IncludeChildrenContactsOnly = false)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
             if (!String.IsNullOrEmpty(ScheduledDateTime))
             {
                 try
@@ -320,8 +337,10 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region ApproveAQTask
-        public static bool ApproveAQTask(int IdAppUser, int IdTask, int IdTransition) {
-           
+        [RequiresAuthentication]
+        public static bool ApproveAQTask(int IdTask, int IdTransition) {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             string strSqlProcedureLog = "";
             try
             {
@@ -338,7 +357,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     DataSet ds = DbHelperSQL.RunProcedure("usp_AQ_ApproveTask", parameters.ToArray(), "ds");
 
-                    if (TransitionTask(IdAppUser, IdTask, IdTransition))
+                    if (TransitionTask(IdTask, IdTransition))
                     {
                         tran.Complete();
                         return true;
@@ -361,9 +380,12 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #region CancelAQTask
-        public static bool CancelAQTask(int IdAppUser, int IdTask, int IdTransition)
+        [RequiresAuthentication]
+        public static bool CancelAQTask( int IdTask, int IdTransition)
         {
-
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+             
             string strSqlProcedureLog = "";
             try
             {
@@ -380,7 +402,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     DataSet ds = DbHelperSQL.RunProcedure("usp_AQ_CancelTask", parameters.ToArray(), "ds");
 
-                    if (TransitionTask(IdAppUser, IdTask, IdTransition))
+                    if (TransitionTask(IdTask, IdTransition))
                     {
 
                        
@@ -406,9 +428,11 @@ namespace Gabriels.CRM.LeadManagement
 
         #region AssignAQTaskForReview
 
-
-        public static bool AssignAQTaskForReview(int IdAppUser, int IdTask, int IdTransition)
+        [RequiresAuthentication]
+        public static bool AssignAQTaskForReview( int IdTask, int IdTransition)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
 
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {

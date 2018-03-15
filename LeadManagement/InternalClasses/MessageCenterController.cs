@@ -5,21 +5,27 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
     public static class MessageCenterController
     {
         #region Push Messages 
-      
-        public static bool PushLeadSMSMessageQueue(int IdAccountGroup,
-                                        int IdAccount, 
-                                        string ToPhoneNumber, 
-                                        string Body, 
-                                        int IdLead, 
-                                        int IdAppUser)
+        [RequiresAuthentication]
+        public static bool PushLeadSMSMessageQueue(
+                                        int IdLead,
+                                        string Body,
+                                        string ToPhoneNumber
+                                        )
         {
-            string parametersValues = "";
+           
+        var currentUser = ApplicationUser.Current;
+        int IdAppUser = currentUser.IdAppUser;
+        int IdAccount = currentUser.IdAccount;
+        int IdAccountGroup = currentUser.IdAccountGroup;
+       
+        string parametersValues = "";
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
@@ -46,12 +52,14 @@ namespace Gabriels.CRM.LeadManagement
             return false;
 
         }
-        public static bool PushMessageQueue(string AuthenticationToken,
+        [RequiresAuthentication]
+        public static bool PushMessageQueue(
                                         string IdAgents,
                                         string Body,
                                         int MessageVia = 10)
         {
-           
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@MessageVia", MessageVia),
@@ -75,9 +83,13 @@ namespace Gabriels.CRM.LeadManagement
 
         }
         #endregion
-        
-        public static List<MessageQueueItem> GetAllMessageQueueItem(int IdAccount, int IdAccountGroup, int FilterMonthLimit = 2)
+        [RequiresAuthentication]
+        public static List<MessageQueueItem> GetAllMessageQueueItem( int FilterMonthLimit = 2)
         {
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
             List<MessageQueueItem> messages = new List<MessageQueueItem>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {

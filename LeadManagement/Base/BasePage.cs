@@ -2,7 +2,6 @@
 using System.IO.Compression;
 using System.Net;
 using Gabriels.CRM.LeadCore.Exceptions;
-using LeadManagement.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -10,26 +9,8 @@ namespace Gabriels.CRM.LeadManagement
     {
         protected PageAction Action { get; private set; }
         protected ActionParams ActionParameters { get; private set; }
-       
 
-        protected ILoginUser curLoginUser
-        {
-            get
-            {
-				/*
-				 * Discontinue using token parameter for page requests
-	            string token = Request["token"];
-
-				// override token
-	            if (!string.IsNullOrEmpty(token))
-		            return AuthenticationManager.GetLoginUser(token);
-				*/
-
-	            return ApplicationUser.Current;
-            }
-        }
-
-        protected override void OnInit(EventArgs e)
+	    protected override void OnInit(EventArgs e)
         {
             base.OnInit(e);
 

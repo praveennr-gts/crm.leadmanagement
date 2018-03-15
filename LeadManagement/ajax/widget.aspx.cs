@@ -10,13 +10,13 @@ namespace LeadManagement.ajax
         protected void Page_Load(object sender, EventArgs e)
         {
             String returnValue = "";
-            bool result = false;
+            bool status = false;
             ProcessActionResult actionResult;
             switch (Action)
             {
                 case PageAction.ViewAll:
                     {
-                        List<CustomWidgetConfig> widgets = curLoginUser.GetCustomWidgets();
+                        List<CustomWidgetConfig> widgets = CustomWidgetController.GetCustomWidgetConfigurations();
 
                         actionResult = new ProcessActionResult { Status = true, Data = new { widgets = widgets==null?null: widgets.ToArray(), ServiceUrl = LeadManagementHelper.FileServiceUrl } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -28,7 +28,7 @@ namespace LeadManagement.ajax
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters");
                         }
-                        CustomWidgetConfig widget = curLoginUser.GetCustomWidgetByIdWidgetTemplate(ActionParameters.GetInt("IdCustomWidgetTemplate"));
+                        CustomWidgetConfig widget = CustomWidgetController.GetCustomWidgetByIdWidgetTemplate(ActionParameters.GetInt("IdCustomWidgetTemplate"));
                         actionResult = new ProcessActionResult { Status = (widget != null), Data = new { widget = widget} }; 
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -40,7 +40,14 @@ namespace LeadManagement.ajax
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters");
                         }
-                        actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        status = CustomWidgetController.UpdateCustomWidgetbyId(ActionParameters.GetInt("IdCustomWidget"), ActionParameters.GetString("WidgetConfiguration"));
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "" : "Success updating widget configuration",
+                            Data = null
+                        };
+                        
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }

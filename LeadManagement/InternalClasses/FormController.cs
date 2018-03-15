@@ -6,7 +6,7 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
-
+using LeadManagement.Utilities;
 namespace Gabriels.CRM.LeadManagement
 {
     public class FormConfig {
@@ -39,8 +39,12 @@ namespace Gabriels.CRM.LeadManagement
     {
 
         #region Get Config
-        public static List<FormConfig> GetFormConfigurations(int IdAccount, int IdAccountGroup)
+        [RequiresAuthentication]
+        public static List<FormConfig> GetFormConfigurations()
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
             List<FormConfig> customForms = new List<FormConfig>();
 
             SqlParameter[] parameters = new SqlParameter[]                                               
@@ -105,8 +109,12 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region PushCustomFormSubmission
-        public static bool PushCustomFormSubmission(int IdCustomForm, string SubmissionData, string AuthenticationToken) {
-           
+        [RequiresAuthentication]
+        public static bool PushCustomFormSubmission(int IdCustomForm, string SubmissionData) {
+
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
             try
             {
                 int rowsAffected = 0;

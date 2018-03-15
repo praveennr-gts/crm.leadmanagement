@@ -13,6 +13,8 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Web.Script.Serialization;
 using System.Collections;
+using LeadManagement.Utilities;
+
 namespace Gabriels.CRM.LeadManagement
 {
     public class Website
@@ -182,7 +184,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
         
         #region PushNotification
-        public static ProcessActionResult RegisterPushNotification(ILoginUser User, ActionParams Parameters)
+        public static ProcessActionResult RegisterPushNotification(ApplicationUser User, ActionParams Parameters)
         {
             ProcessActionResult result = new ProcessActionResult();
             if (String.IsNullOrEmpty(Parameters.GetString("platform")) || String.IsNullOrEmpty(Parameters.GetString("idregistration")))
@@ -214,7 +216,7 @@ namespace Gabriels.CRM.LeadManagement
             return result;   
         }
 
-        public static ProcessActionResult UnRegisterPushNotification(ILoginUser User, ActionParams Parameters)
+        public static ProcessActionResult UnRegisterPushNotification(ApplicationUser User, ActionParams Parameters)
         {
             ProcessActionResult result = new ProcessActionResult();
             if (String.IsNullOrEmpty(Parameters.GetString("platform")) || String.IsNullOrEmpty(Parameters.GetString("idregistration")))

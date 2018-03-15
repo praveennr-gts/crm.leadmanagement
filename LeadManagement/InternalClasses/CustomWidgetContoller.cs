@@ -5,6 +5,8 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement.Utilities;
+using Gabriels.CRM.LeadCore;
 
 namespace Gabriels.CRM.LeadManagement{
     public class CustomWidgetConfig
@@ -33,9 +35,16 @@ namespace Gabriels.CRM.LeadManagement{
     public static class CustomWidgetController
     {
         #region Get Widgets
-
-        public static List<CustomWidgetConfig> GetCustomWidgetConfigurations (int IdAccount, int IdAccountGroup)
+        [RequiresAuthentication]
+        public static List<CustomWidgetConfig> GetCustomWidgetConfigurations ()
         {
+            var currentUser = ApplicationUser.Current;
+            if (currentUser.RecordType == RecordType.Agent)
+                return null;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            
             List<CustomWidgetConfig> widgets = new List<CustomWidgetConfig>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -59,8 +68,14 @@ namespace Gabriels.CRM.LeadManagement{
             return null;
             
         }
-        public static CustomWidgetConfig GetCustomWidgetByIdWidgetTemplate(int IdWidgetTemplate, int IdAccount, int IdAccountGroup)
+        [RequiresAuthentication]
+        public static CustomWidgetConfig GetCustomWidgetByIdWidgetTemplate(int IdWidgetTemplate)
         {
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+
             CustomWidgetConfig widget = new CustomWidgetConfig();
             //add procedure name and remove comments
             SqlParameter[] parameters = new SqlParameter[]

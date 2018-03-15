@@ -1,34 +1,33 @@
 ﻿using System;
 using Gabriels.CRM.LeadManagement.SAML;
-using Gabriels.CRM.LeadManagement.SAML.Schema;
 using System.Security.Cryptography.X509Certificates;
 using Gabriels.CRM.LeadManagement;
 using System.Collections.Generic;
-using System.Xml.Serialization;
-using System.Xml;
-using System.Security.Cryptography.Xml;
 using Gabriels.CRM.LeadCore.Exceptions;
 using System.Web.UI.HtmlControls;
+using LeadManagement.Utilities;
 
 
 namespace LeadManagement
 {
     public class SSOSaml : BasePage
     {
-        protected global::System.Web.UI.HtmlControls.HtmlForm IdPFormRedirect;
-        protected global::System.Web.UI.HtmlControls.HtmlInputText SAMLResponse;
-        protected global::System.Web.UI.HtmlControls.HtmlInputText RelayState;
+        protected HtmlForm IdPFormRedirect;
+        protected HtmlInputText SAMLResponse;
+        protected HtmlInputText RelayState;
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            //relay state is not sent with dotloop
-            //remove from check
-            //SSO?ConsumerServiceUrl=http://resources.ggsir.com/&RelayState=&Issuer=http://resources.ggsir.com/wp-content/plugins/miniorange-saml-20-single-sign-on/
-            if (Request["RelayState"] != null && Request["ConsumerServiceUrl"] != null && Request["Issuer"] != null)
+			var currentUser = ApplicationUser.Current;
+
+			//relay state is not sent with dotloop
+			//remove from check
+			//SSO?ConsumerServiceUrl=http://resources.ggsir.com/&RelayState=&Issuer=http://resources.ggsir.com/wp-content/plugins/miniorange-saml-20-single-sign-on/
+			if (Request["RelayState"] != null && Request["ConsumerServiceUrl"] != null && Request["Issuer"] != null)
             {
-                Session["RelayState"] = Request.Params["RelayState"].ToString(); 
-                Session["ConsumerServiceUrl"] = Request.Params["ConsumerServiceUrl"].ToString();
-                Session["Issuer"] = Request.Params["Issuer"].ToString();
+                Session["RelayState"] = Request.Params["RelayState"]; 
+                Session["ConsumerServiceUrl"] = Request.Params["ConsumerServiceUrl"];
+                Session["Issuer"] = Request.Params["Issuer"];
             }
             
             if (Session["RelayState"] == null ||
@@ -36,9 +35,9 @@ namespace LeadManagement
                 Session["Issuer"] == null)
             {
                 //error - what do we do here?
-                string temp = (Session["RelayState"] ?? "RelayState").ToString() + System.Environment.NewLine;
-                temp += (Session["ConsumerServiceUrl"] ?? "ConsumerServiceUrl").ToString() + System.Environment.NewLine;
-                temp += (Session["Issuer"] ?? "Issuer").ToString() + System.Environment.NewLine;
+                string temp = (Session["RelayState"] ?? "RelayState") + Environment.NewLine;
+                temp += (Session["ConsumerServiceUrl"] ?? "ConsumerServiceUrl") + Environment.NewLine;
+                temp += (Session["Issuer"] ?? "Issuer") + Environment.NewLine;
 
                 ExceptionLogger.LogException(new CRMException("One of Session Variables set to null or doesn't exists " + temp));
                 Response.Redirect("/home");
@@ -46,7 +45,7 @@ namespace LeadManagement
             }
             try
             {
-                if (curLoginUser == null)
+                if (currentUser == null)
                 {
                     //this is not what we worry about as we assume the agent logs into docusign as direct link
                     Response.Redirect("/Home?redirectUrl=SSO");
@@ -55,16 +54,16 @@ namespace LeadManagement
                 else
                 {
                    
-                    string lastName = curLoginUser.LastName;
-                    string firstName = curLoginUser.FirstName;
-                    string emailAddress = curLoginUser.Email;
-                    string userId = curLoginUser.Email;
+                    string lastName = currentUser.LastName;
+                    string firstName = currentUser.FirstName;
+                    string emailAddress = currentUser.Email;
+                    string userId = currentUser.Email;
                     string assertionIssuer = Request.Url.GetLeftPart(UriPartial.Authority) + "/SSO";
 
-                    if (curLoginUser.Website.IdWebsite == 452)
+                    if (currentUser.Website.IdWebsite == 452)
                     {
                         //TODO: if kuperrealty will implement saml for other sso providers we need to verify provider type here - ConsumerServiceUrl? 
-                        SsoCredentials sso = curLoginUser.GetSSOLoginCredentials(SSOProvider.DotLoop);
+                        SsoCredentials sso = UserController.GetSSOLoginCredentials(SSOProvider.DotLoop);
                         if (sso.IsValid)
                         {
                             lastName = sso.LastName;
@@ -90,8 +89,8 @@ namespace LeadManagement
                     // Add base 64 encoded SAML Response to form for POST
                     String NameID = userId;
 
-                    //should we load issuer data from db by curLoginUser - maybe later
-                    string samlRelay = Session["RelayState"].ToString();
+					//should we load issuer data from db by currentUser - maybe later
+					string samlRelay = Session["RelayState"].ToString();
                     string consumerUrl = Session["ConsumerServiceUrl"].ToString();
                     string audience = Session["Issuer"].ToString();                  
 
@@ -114,7 +113,7 @@ namespace LeadManagement
                     Session["ConsumerServiceUrl"] = null;
                     Session["Issuer"] = null;
 
-                    HtmlGenericControl body = (HtmlGenericControl)this.Page.FindControl("bodySSO");
+                    HtmlGenericControl body = (HtmlGenericControl)Page.FindControl("bodySSO");
                     if (body != null)
                     {
                         body.Attributes.Add("onload", "document.forms.IdPFormRedirect.submit();");

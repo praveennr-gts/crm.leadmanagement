@@ -6,15 +6,16 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.LeadCore;
+using LeadManagement.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
     public static class DealController
     {
         #region AddDeal
-        public static bool AddDeal(int IdAccount, 
-                            int IdAccountGroup, 
-                            int IdLead, 
+        [RequiresAuthentication]
+        public static bool AddDeal(int IdLead, 
                             string IdListing,
                             int? IdDealStatus,
                             string DisplayAddress,
@@ -25,11 +26,15 @@ namespace Gabriels.CRM.LeadManagement
                             int IdDealSide,
                             int IdAgentBuy,
                             string IdAgentList,
-                            string IdUser,
+                            
                             int? IdDealType
                             )
         {
-            
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+            string IdUser = currentUser.IdUser;
             List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
             try
             {
@@ -170,12 +175,20 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region GetDeals
-        public static List<Deal> GetDeals(int IdAccount, int IdAccountGroup, string IdUser, Website Website)
+        [RequiresAuthentication]
+        public static List<Deal> GetDeals()
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;            
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            Website Website = currentUser.Website;
+
             List<Deal> deals = new List<Deal>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdAgent", IdUser),
+                                                new SqlParameter("@IdAgent", IdAgent),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAccount", IdAccount)
                                             };
@@ -191,13 +204,17 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM Agent Retrieving deals for {0} Error ", IdUser), ex));
+                    new CRMException(String.Format("CRM Agent Retrieving deals for {0} Error ", (string.IsNullOrEmpty(IdAgent) ? IdAccount.ToString(): IdAgent)), ex));
 
             }
             return deals;
         }
-        public static Deal GetDeal(int IdDeal, Website Website, string AuthenticationToken)
+        [RequiresAuthentication]
+        public static Deal GetDeal(int IdDeal)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+            Website Website = currentUser.Website;
             Deal deal = null;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -245,8 +262,13 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         //TODO: - customize deal status
-        public static List<KeyValuePair<string, int>> GetAllDealStatus(int IdAccountGroup, int IdAccount)
+        [RequiresAuthentication]
+        public static List<KeyValuePair<string, int>> GetAllDealStatus()
         {
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
             List<KeyValuePair<string, int>> dealStatus = new List<KeyValuePair<string, int>>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {

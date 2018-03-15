@@ -6,6 +6,7 @@ using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Transactions;
+using LeadManagement.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -13,8 +14,11 @@ namespace Gabriels.CRM.LeadManagement
     public static partial class ProjectTaskController
     {
         #region GetTaskTransitions
-        public static List<TaskTransition> GetTaskTransitions(int IdTask, int IdAppUser, string View)
+        [RequiresAuthentication]
+        public static List<TaskTransition> GetTaskTransitions(int IdTask, string View)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             List<TaskTransition> tasktrans = new List<TaskTransition>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -42,8 +46,12 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region GetProjectTasks
-        public static List<ProjectTask> GetProjectTasks(int IdAppUser, int? IdTasTypeGroup, string IdTaskType = null, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
+        [RequiresAuthentication]
+        public static List<ProjectTask> GetProjectTasks( int? IdTasTypeGroup, string IdTaskType = null, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
             List<ProjectTask> projectTasks = new List<ProjectTask>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
@@ -109,9 +117,13 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region AddProjectTaskS (multiple tasks added)
-        public static List<int> AddProjectTasks(List<ProjectTask> Tasks, int IdAppUser, int IdWebsite) {
+        [RequiresAuthentication]
+        public static List<int> AddProjectTasks(List<ProjectTask> Tasks ) {
            try
             {
+                var currentUser = ApplicationUser.Current;
+                int IdAppUser = currentUser.IdAppUser;
+                int IdWebsite = currentUser.Website.IdWebsite;
                 using (TransactionScope tran = new TransactionScope())
                 {
                     bool status = true;
@@ -122,14 +134,12 @@ namespace Gabriels.CRM.LeadManagement
 
                         int id = AddProjectTask(
                         tsk.IdListing,
-                        tsk.Address,
-                        IdWebsite,
+                        tsk.Address,                        
                         tsk.Title,
                         tsk.Description,
                         tsk.Notes,
                         tsk.DueDate,
-                        tsk.StartDate,
-                        IdAppUser,
+                        tsk.StartDate,                        
                         tsk.IdType,
                         tsk.IdTaskType,
                         tsk.Reporter,
@@ -163,15 +173,14 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region AddProjectTask
+        [RequiresAuthentication]
         public static int AddProjectTask(string IdListing, 
-                                            string Address,
-                                            int IdWebsite, 
+                                            string Address,                                           
                                             string Title, 
                                             string Description,
                                             string Notes,                                              
                                             string DueDate, 
-                                            string StartDate,
-                                            int CreatedBy,                                            
+                                            string StartDate,                                                                                     
                                             int Type,
                                             int? IdTaskType,
                                             int? Reporter = null,
@@ -179,6 +188,10 @@ namespace Gabriels.CRM.LeadManagement
                                             int? IdParentTask = null
                                             )
         {
+            var currentUser = ApplicationUser.Current;
+            int IdWebsite = currentUser.Website.IdWebsite;
+            int IdAppUser = currentUser.IdAppUser;
+
             List<SqlParameter> parameters = new List<SqlParameter>
                                        {
                                             new SqlParameter("@Reporter", Reporter),
@@ -190,7 +203,7 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Assignee", Assignee),
                                             new SqlParameter("@DueDate", DueDate==""? null:DueDate),
                                             new SqlParameter("@StartDate", StartDate==""? null:StartDate),
-                                            new SqlParameter("@CreatedBy", CreatedBy),
+                                            new SqlParameter("@CreatedBy", IdAppUser),
                                             new SqlParameter("@Type", Type),
                                             new SqlParameter("@IdTaskType", IdTaskType.HasValue ? (object)IdTaskType.Value : null),
                                             new SqlParameter("@IdParentTask", IdParentTask)
@@ -220,17 +233,20 @@ namespace Gabriels.CRM.LeadManagement
 
         //are we using update ?
         #region Update Project 
+        [RequiresAuthentication]
         public static bool UpdateProjectTask(int idTask, 
                                              string IdAgent,
                                              string IdListing,
                                              string Title,
                                              string Description,
                                              int Status,
-                                             string DueDate,
-                                             int UpdatedBy,
+                                             string DueDate,                                            
                                              string Watchers, 
                                              int? Assignee = null)
         {
+
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             SqlParameter[] parameters = new SqlParameter[]
                                        {
                                             new SqlParameter("@IdTask", idTask),
@@ -242,7 +258,7 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Assignee", Assignee),
                                             new SqlParameter("@DueDate", DueDate),
                                             new SqlParameter("@Watchers", Watchers),
-                                            new SqlParameter("@UpdatedBy", UpdatedBy)
+                                            new SqlParameter("@UpdatedBy", IdAppUser)
                                        };
             string strSqlProcedureLog = "usp_Project_UpdateTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
             ExceptionLogger.LogException(new CRMException("--- UpdateProjectTask --- " + strSqlProcedureLog));
@@ -263,12 +279,15 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Delete Project 
-        public static string DeleteProjectTask(int idAppUser, int idTask)
+        [RequiresAuthentication]
+        public static string DeleteProjectTask(int idTask)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             SqlParameter[] parameters = new SqlParameter[]
                                        {
                                             new SqlParameter("@IdTask",  idTask),
-                                            new SqlParameter("@DeletedBy", idAppUser)
+                                            new SqlParameter("@DeletedBy", IdAppUser)
                                        };
             string strSqlProcedureLog = "usp_Project_DeleteTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
             ExceptionLogger.LogException(new CRMException("--- DeleteProjectTask --- " + strSqlProcedureLog));
@@ -294,12 +313,14 @@ namespace Gabriels.CRM.LeadManagement
             }
             return "Error Deleting Project";
         }
-        #endregion       
+        #endregion
 
         #region Project Task Detail
-        public static ProjectTask GetProjectTaskDetail(int IdTask, int IdAppUser)
+        [RequiresAuthentication]
+        public static ProjectTask GetProjectTaskDetail(int IdTask)
         {
-            
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             SqlParameter[] parameters = new SqlParameter[]
                              {
                                  new SqlParameter("@IdTask", IdTask),
@@ -327,8 +348,11 @@ namespace Gabriels.CRM.LeadManagement
             return null;
             
         }
-        public static List<ProjectSubmission> GetProjectSubmissions(int IdTask, int IdAppUser, int? IsFinal = null)
+        [RequiresAuthentication]
+        public static List<ProjectSubmission> GetProjectSubmissions(int IdTask, int? IsFinal = null)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             List<ProjectSubmission> submissions = new List<ProjectSubmission>();
             List<SqlParameter> parameters = new List<SqlParameter>
                              {
@@ -358,11 +382,14 @@ namespace Gabriels.CRM.LeadManagement
             }
             return submissions;
         }
-      
-        public static bool DeleteProjectAttachments(int IdAppUser, int IdTask, int? IdSubmission, string IdAttachments = null, int DeleteType = 3 )
+        #endregion
+        #region DeleteProjectAttachments
+        [RequiresAuthentication]
+        public static bool DeleteProjectAttachments(int IdTask, int? IdSubmission, string IdAttachments = null, int DeleteType = 3)
         {
-         
-            List <ProjectSubmission> submissions = new List<ProjectSubmission>();
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+            List<ProjectSubmission> submissions = new List<ProjectSubmission>();
             List<SqlParameter> parameters = new List<SqlParameter>
                              {
                                  new SqlParameter("@IdTask", IdTask),
@@ -371,13 +398,13 @@ namespace Gabriels.CRM.LeadManagement
                                  new SqlParameter("@IdSubmission", IdSubmission),
                                  new SqlParameter("@DeleteType", DeleteType),
                              };
-      
+
             try
             {
                 string strSqlProcedureLog = "usp_Project_DeleteFileAttachments " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
                 ExceptionLogger.LogException(new CRMException("--- usp_Project_DeleteFileAttachments --- " + strSqlProcedureLog));
 
-                DbHelperSQL.RunProcedure("usp_Project_DeleteFileAttachments", parameters.ToArray());                
+                DbHelperSQL.RunProcedure("usp_Project_DeleteFileAttachments", parameters.ToArray());
             }
             catch (Exception ex)
             {
@@ -387,19 +414,20 @@ namespace Gabriels.CRM.LeadManagement
             }
             return true;
         }
+
         #endregion
 
-
         #region AddProjectSubmission
-
-        public static int  AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl, string AttachmentName, int IdAppUser, int? IsFinal = null)
+        [RequiresAuthentication]
+        public static int  AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl, string AttachmentName,  int? IsFinal = null)
         {
-                      
+
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             string strSqlProcedureLog = "";
             try
             {
                
-
                 List<SqlParameter> parameters = new List<SqlParameter>()
                                         {
                                             new SqlParameter("@IdTask", IdTask),
@@ -436,8 +464,11 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region UpdateProjectSubmission
-        public static bool UpdateProjectSubmission(int IdSubmission, string Comments, int IdAppUser)
+        [RequiresAuthentication]
+        public static bool UpdateProjectSubmission(int IdSubmission, string Comments)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
 
             SqlParameter[] parameters = new SqlParameter[]
                                        {
@@ -490,14 +521,17 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
 
-        #endregion        
+        #endregion
 
         #region TransitionTask
-        public static bool TransitionTask(int IdAppUser, 
-                                        int IdTask, 
+        [RequiresAuthentication]
+        public static bool TransitionTask(int IdTask, 
                                         int IdTransition, 
                                         int? IdAssignee = null)      
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAppUser", IdAppUser),
@@ -535,8 +569,12 @@ namespace Gabriels.CRM.LeadManagement
         //usp_Project_GetTaskStatuses 252
 
         #region GetProjectStatus
-        public static List<KeyValuePair<int, string>> GetProjectStatus(int IdAppUser, string IdTaskType = null)
+        [RequiresAuthentication]
+        public static List<KeyValuePair<int, string>> GetProjectStatus(string IdTaskType = null)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
             List<KeyValuePair<int, string>> projectStatus = new List<KeyValuePair<int, string>>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -622,6 +660,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region CompleteAEProject
+        [RequiresAuthentication]
         public static bool CompleteAEProject(int IdTask,
             int IdTransition,
             string Comments,
@@ -632,12 +671,11 @@ namespace Gabriels.CRM.LeadManagement
             int showOnListingReport,
             int Rating,
             string AttachmentUrl,
-            string AttachmentName,
-            int IdAppUser)
+            string AttachmentName)
         {
-
-
-
+            
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
 
             try
             {
@@ -666,7 +704,7 @@ namespace Gabriels.CRM.LeadManagement
                     if (doContinue)
                     {
                         
-                        if(TransitionTask(IdAppUser, IdTask, IdTransition) ){
+                        if(TransitionTask(IdTask, IdTransition) ){
                             tran.Complete();
                             return true;
                         }
@@ -718,8 +756,11 @@ namespace Gabriels.CRM.LeadManagement
         public static bool CompleteAODTask(int IdTask,
             int IdTransition,
             string Comments,
-            int TimeSpent,
-            int IdAppUser) {
+            int TimeSpent
+            ) {
+
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
 
             try
             {
@@ -742,11 +783,7 @@ namespace Gabriels.CRM.LeadManagement
                         LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments) &&
                         //CompleteProjectTask(IdTask, IdSubmission, null, IdAppUser) && //remove the call per Alex comment.                       
                         ProcessReviewNotifictaionEmail(IdAppUser, IdTask) &&
-                        TransitionTask(IdAppUser, IdTask, IdTransition) ;
-                       
-                    
-
-
+                        TransitionTask( IdTask, IdTransition) ;
                     if (doContinue)
                     {
                         tran.Complete();
@@ -801,16 +838,16 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region AddAEProjectTask
+        [RequiresAuthentication]
         public static int AddAEProjectTask(string IdAgent,
                                             string IdListing,
-                                            string Address,
-                                            int IdWebsite,
+                                            string Address,                                            
                                             string Title,
                                             string Description,
                                             string Notes,
                                             string DueDate,
                                             string StartDate,
-                                            int CreatedBy,
+                                            
                                             int Type,
                                             int? IdTaskType,
                                             int? Reporter = null,
@@ -818,12 +855,15 @@ namespace Gabriels.CRM.LeadManagement
                                             int? IdParentTask = null
                                             )
         {
+            var currentUser = ApplicationUser.Current;
+            int IdWebsite = currentUser.Website.IdWebsite;
+            int IdAppUser = currentUser.IdAppUser;
             try
             {
                 using (TransactionScope tran = new TransactionScope())
                 {
                     bool status = true;
-                    int idTask = AddProjectTask(IdListing, Address, IdWebsite, Title, Description, Notes, DueDate, StartDate, CreatedBy, Type, IdTaskType, Reporter, Assignee, IdParentTask);
+                    int idTask = AddProjectTask(IdListing, Address, Title, Description, Notes, DueDate, StartDate,  Type, IdTaskType, Reporter, Assignee, IdParentTask);
                     if (idTask > 0)
                     {
                         if (!String.IsNullOrEmpty(IdAgent))
@@ -849,9 +889,13 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region GetAEAppUsers
-
-        public static List<AppUserInfo> GetAEAppUsers(int IdAccount, int IdAccountGroup)
+        [RequiresAuthentication]
+        public static List<AppUserInfo> GetAEAppUsers()
         {
+            var currentUser = ApplicationUser.Current;
+
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
             List<AppUserInfo> users = new List<AppUserInfo>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -877,11 +921,14 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        
+
         //methods related to AOD Tasks 
         #region GetAvailableAssistants
-        public static List<AODAssistant> GetAvailableAssistants(List<AODTaskRequest> taskRequests, int IdAppUser)
+        [RequiresAuthentication]
+        public static List<AODAssistant> GetAvailableAssistants(List<AODTaskRequest> taskRequests)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             DataTable tr = LeadManagementHelper.ConvertToDataTable<AODTaskRequest>(taskRequests);
             List<AODAssistant> availableAssistants = new List<AODAssistant>();
             List<SqlParameter> parameters = new List<SqlParameter>
@@ -910,10 +957,13 @@ namespace Gabriels.CRM.LeadManagement
             return availableAssistants;
         }
         #endregion
-       
+
         #region GetAllAssistantsAvailability
-        public static List<KeyValuePair<int, string>> GetAllAssistants(int IdAppUser)
+        [RequiresAuthentication]
+        public static List<KeyValuePair<int, string>> GetAllAssistants()
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             List<KeyValuePair<int, string>> assistants = new List<KeyValuePair<int, string>>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -939,8 +989,11 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region GetAllAssistantsAvailability
-        public static List<AODAssistantAvailability> GetAssistantAvailabilityCalendarAdminView(int IdAppUser)
+        [RequiresAuthentication]
+        public static List<AODAssistantAvailability> GetAssistantAvailabilityCalendarAdminView()
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
             List<AODAssistantAvailability> availabilities = new List<AODAssistantAvailability>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -993,8 +1046,12 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region GetAODTaskType
-        public static List<AODTaskType> GetAODTaskType(string AuthenticationToken)
+        [RequiresAuthentication]
+        public static List<AODTaskType> GetAODTaskType()
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
             List<AODTaskType> taskType = new List<AODTaskType>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -1018,10 +1075,14 @@ namespace Gabriels.CRM.LeadManagement
             return taskType;
         }
         #endregion
-        
+
         #region AODAssistantAvailabilityCalendar
-        public static List<AODAssistantAvailability> AODAssistantAvailabilityCalendar(int IdAppUser)
+        [RequiresAuthentication]
+        public static List<AODAssistantAvailability> AODAssistantAvailabilityCalendar()
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
             List<AODAssistantAvailability> events = new List<AODAssistantAvailability>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -1047,12 +1108,15 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
 
-       
+
 
         #region AddAvailability
-
-        public static bool AddAssistantAvailability(string AuthenticationToken, int IsRepeat, int RepeatType, string StartDateTime, string EndDateTime, int AvailabilityType)
+        [RequiresAuthentication]
+        public static bool AddAssistantAvailability(int IsRepeat, int RepeatType, string StartDateTime, string EndDateTime, int AvailabilityType)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
             string strSqlProcedureLog = "";
             try
             {
@@ -1163,7 +1227,11 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region ReAssignTask 
-        public static bool ReAssignTask(int IdTask, int NewAssigneeId, int IdAppUser) {
+        [RequiresAuthentication]
+        public static bool ReAssignTask(int IdTask, int NewAssigneeId) {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
             string strSqlProcedureLog = "";
             try
             {
@@ -1175,8 +1243,8 @@ namespace Gabriels.CRM.LeadManagement
                                                    new SqlParameter("@NewAssigneeId", NewAssigneeId)
 
                                                };
-                strSqlProcedureLog = "usp_Project_ReAssignTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                //strSqlProcedureLog = "usp_Project_ReAssignTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                //ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
 
                 DataSet ds = DbHelperSQL.RunProcedure("usp_Project_ReAssignTask", parameters.ToArray(), "ds");
                 return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
@@ -1219,11 +1287,15 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-		#endregion
+        #endregion
 
-		#region RejectAODTask  
-		public static bool RejectAODTask(int IdTask, int IdAppUser)
+        #region RejectAODTask  
+        [RequiresAuthentication]
+        public static bool RejectAODTask(int IdTask)
         {
+            var currentUser = ApplicationUser.Current;
+            int IdAppUser = currentUser.IdAppUser;
+
             string strSqlProcedureLog = "";
             try
             {

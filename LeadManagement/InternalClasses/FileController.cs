@@ -5,16 +5,19 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement.Utilities;
+using Gabriels.CRM.LeadCore;
 
 namespace Gabriels.CRM.LeadManagement
 {
     public static class FileController
     {
         #region Get files
-       
-        public static int CreateFolder(int IdFileType, string AuthenticationToken, string FileName,int IdParentFile)
+        [RequiresAuthentication]
+        public static int CreateFolder(int IdFileType, string FileName,int IdParentFile)
         {
-          
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
             int idFile = -1;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -57,10 +60,15 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-        public static List<UploadedProtectedFile> GetProtectedFiles(string AuthenticationToken, string IdSource, int IdFileType)
+        [RequiresAuthentication]
+        public static List<UploadedProtectedFile> GetProtectedFiles(string IdSource, int IdFileType)
         {
             // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting
             // if you pass idlead the files for lead will be retrieved
+
+            var currentUser = ApplicationUser.Current;            
+            string AuthenticationToken = currentUser.Token;
+         
             List<UploadedProtectedFile> files = new List<UploadedProtectedFile>();
           
                 SqlParameter[] parameters = new SqlParameter[]
@@ -89,10 +97,17 @@ namespace Gabriels.CRM.LeadManagement
             return files;
 
         }
-        public static List<UploadedFile> GetFiles(int IdFileType,string Tag, int IdAccount, int IdAccountGroup, string IdAgent = null)
+        [RequiresAuthentication]
+        public static List<UploadedFile> GetFiles(int IdFileType,string Tag)
         {
             // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting
             // if you pass idlead the files for lead will be retrieved
+            var currentUser = ApplicationUser.Current;
+          
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;          
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
             List<UploadedFile> media = new List<UploadedFile>();
 
             SqlParameter[] parameters = new SqlParameter[]
@@ -128,8 +143,15 @@ namespace Gabriels.CRM.LeadManagement
             return media;
 
         }
-        public static List<String> GetFileTag(int IdFileType, int IdAccount, int IdAccountGroup, string IdAgent = null)
+        [RequiresAuthentication]
+        public static List<String> GetFileTag(int IdFileType)
         {
+            var currentUser = ApplicationUser.Current;
+           
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;        
+            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+
             List<String> tags = new List<String>();
             SqlParameter[] parameters = new SqlParameter[]
                                                 {
@@ -159,9 +181,12 @@ namespace Gabriels.CRM.LeadManagement
 
         }
 
-
-        public static bool UpdateFile(int IdFile, int IdParentFile, string FileName, string IdAgent,string AuthenticationToken, string Tag = null)
+        [RequiresAuthentication]
+        public static bool UpdateFile(int IdFile, int IdParentFile, string FileName, string IdAgent,string Tag = null)
         {
+            var currentUser = ApplicationUser.Current;
+            string AuthenticationToken = currentUser.Token;
+
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAgent", IdAgent),

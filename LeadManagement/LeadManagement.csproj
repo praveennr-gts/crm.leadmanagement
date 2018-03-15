@@ -357,11 +357,13 @@
     <Compile Include="InternalClasses\AETask.cs" />
     <Compile Include="InternalClasses\AODAssistant.cs" />
     <Compile Include="InternalClasses\AODTask.cs" />
+    <Compile Include="InternalClasses\Attributes\RequiresAuthenticationAttribute.cs" />
     <Compile Include="InternalClasses\AQProjectTaskController.cs" />
     <Compile Include="InternalClasses\FilteredTableSearchResult.cs" />
     <Compile Include="InternalClasses\FormController.cs" />
     <Compile Include="InternalClasses\JsonWebToken.cs" />
     <Compile Include="InternalClasses\LeadReferralInfo.cs" />
+    <Compile Include="InternalClasses\LeadRouting.cs" />
     <Compile Include="InternalClasses\MarketingRequest.cs" />
     <Compile Include="InternalClasses\MyMarketingMattersController.cs" />
     <Compile Include="InternalClasses\PMPProjectTaskController.cs" />
@@ -420,13 +422,13 @@
     <Compile Include="InternalClasses\ShowingsInstructions.cs" />
     <Compile Include="InternalClasses\Template.cs" />
     <Compile Include="InternalClasses\TemplateController.cs" />
+    <Compile Include="InternalClasses\UserController.cs" />
     <Compile Include="InternalClasses\WidgetConfig.cs" />
     <Compile Include="InternalClasses\Activity.cs" />
     <Compile Include="InternalClasses\Campaign.cs" />
     <Compile Include="InternalClasses\CampaignController.cs" />
     <Compile Include="InternalClasses\ContactController.cs" />
     <Compile Include="InternalClasses\ContactListing.cs" />
-    <Compile Include="InternalClasses\ILoginUser.cs" />
     <Compile Include="InternalClasses\LatestLeadMessage.cs" />
     <Compile Include="Enums\Enums.cs" />
     <Compile Include="ajax\user.aspx.cs">
@@ -450,9 +452,7 @@
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="InternalClasses\ActionParameters.cs" />
-    <Compile Include="InternalClasses\Agent.cs" />
     <Compile Include="Base\BaseConfiguration.cs" />
-    <Compile Include="InternalClasses\Broker.cs" />
     <Compile Include="InternalClasses\Contact.cs" />
     <Compile Include="InternalClasses\Lead.cs" />
     <Compile Include="Global.asax.cs">
@@ -462,7 +462,6 @@
     <Compile Include="InternalClasses\Listing.cs" />
     <Compile Include="InternalClasses\ListingController.cs" />
     <Compile Include="InternalClasses\ListingSearch.cs" />
-    <Compile Include="InternalClasses\LoginUserBase.cs" />
     <Compile Include="InternalClasses\ProcessActionResult.cs" />
     <Compile Include="InternalClasses\SavedEntry.cs" />
     <Compile Include="InternalClasses\Workflow.cs" />

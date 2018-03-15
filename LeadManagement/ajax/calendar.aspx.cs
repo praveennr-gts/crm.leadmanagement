@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Net;
 using Gabriels.CRM.LeadManagement;
 using System.Linq;
+using LeadManagement.Utilities;
 
 
 namespace LeadManagement.Includes.ajax
@@ -11,13 +12,16 @@ namespace LeadManagement.Includes.ajax
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            String returnValue = "";
+	        var currentUser = ApplicationUser.Current;
+
+			String returnValue = "";
             ProcessActionResult actionResult;
+            bool status = false;
             switch (Action)
             {
                 #region AcknowledgeRsvpEvent
                 case PageAction.AcknowledgeRsvpEvent:
-                    bool acknowledged = curLoginUser.AcknowledgeRsvpEvent(ActionParameters.GetInt("IdRsvpEvent"));
+                    bool acknowledged = CalendarController.AcknowledgeRsvpEvent(ActionParameters.GetInt("IdRsvpEvent"));
 
 
                     returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = acknowledged });
@@ -25,7 +29,7 @@ namespace LeadManagement.Includes.ajax
                 #endregion
                 #region ViewRsvpEventDetail
                 case PageAction.ViewRsvpEventDetail:
-                        RsvpEvent rsvpEvent = curLoginUser.GetRsvpEventById(ActionParameters.GetInt("id"));
+                        RsvpEvent rsvpEvent = CalendarController.GetRsvpEventById(ActionParameters.GetInt("id"));
                         if(rsvpEvent==null)
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized to view event");
@@ -40,7 +44,7 @@ namespace LeadManagement.Includes.ajax
                 #region ViewAllRsvpEvents
                 case PageAction.ViewAllRsvpEvents:
                     {
-                        List<RsvpEvent> rsvpEvents = curLoginUser.GetRsvpEvents();
+                        List<RsvpEvent> rsvpEvents = CalendarController.GetRsvpEvents();
                         actionResult = new ProcessActionResult { Status = true, Data = new { rsvpEvents = rsvpEvents } };
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -55,20 +59,305 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 #endregion
+                #region Case Add RecurringEvent
 
-                case PageAction.AddEvent:
                 case PageAction.AddRecurringEvent:
-                case PageAction.UpdateEvent:
-                case PageAction.UpdateRecurringEvent:
-                case PageAction.DeleteEvent:
-                case PageAction.DeleteRecurringEvent:
-                case PageAction.MarkAsCompleted:
-                case PageAction.UpdateRsvpEvent:
-                case PageAction.CreateRsvpEvent:
                     {
-                        actionResult = curLoginUser.ProcessAction(Action, ActionParameters);
+                        var idRecurringEvent = CalendarController.CreateCalendarRecurringEvent(
+                          
+                            ActionParameters.GetString("title"),
+                            ActionParameters.GetString("description"),
+                            ActionParameters.Exists("isprivate")
+                                ? (ActionParameters.GetString("isPrivate") == "Y"
+                                    ? 'Y'
+                                    : 'N')
+                                : 'Y',
+                            ActionParameters.Exists("isallday")
+                                ? (ActionParameters.GetString("isallday") == "Y"
+                                    ? 'Y'
+                                    : 'N')
+                                : 'N',
+                            ActionParameters.Exists("isrepeating")
+                                ? (ActionParameters.GetString("isrepeating") == "Y"
+                                    ? 'Y'
+                                    : 'N')
+                                : 'N',
+                            ActionParameters.GetString("repeattype"),
+                            ActionParameters.GetString("repeatdays"),
+                            ActionParameters.GetString("startdate"),
+                            ActionParameters.GetString("enddate"),
+                            ActionParameters.GetString("starttime"),
+                            ActionParameters.GetString("endtime"),
+                            !ActionParameters.Exists("ideventtype")
+                                ? 10
+                                : ActionParameters.GetInt("ideventtype"),
+                            !ActionParameters.Exists("idlead")
+                                ? -1
+                                : ActionParameters.GetInt("idlead"));
+
+                        if (idRecurringEvent > 0)
+                        {
+                            status = true;
+                        }
+
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "New recurring event is added" : "Error recurring calendar event",
+                            Data = new { IdRecurringEvent = idRecurringEvent }
+                        };
+
+                        
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
+                    }
+
+                #endregion
+
+                #region Case Add Calendar Event
+
+                case PageAction.AddEvent:
+                    {
+                        var idCalendarEvent = CalendarController.AddEvent(
+                            ActionParameters.GetString("eventtitle"),
+                            ActionParameters.GetString("description"),
+                            ActionParameters.Exists("isprivate")
+                                ? (ActionParameters.GetString("isPrivate") == "Y"
+                                    ? 'Y'
+                                    : 'N')
+                                : 'Y',
+                            ActionParameters.GetString("startdate"),
+                            ActionParameters.GetString("enddate"),
+                            ActionParameters.Exists("isallday")
+                                ? (ActionParameters.GetString("isallday") == "Y"
+                                    ? 'Y'
+                                    : 'N')
+                                : 'N',
+                            !ActionParameters.Exists("ideventtype")
+                                ? 10
+                                : ActionParameters.GetInt("ideventtype"),
+                            !ActionParameters.Exists("idlead")
+                                ? 0
+                                : ActionParameters.GetInt("idlead"),
+                            ActionParameters.GetString("idlisting"));
+
+                        if (idCalendarEvent > 0)
+                        {
+                            status = true;
+                        }
+
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message = status ? "New calendar event is added" : "Error creating calendar event",
+                            Data = new { IdCalendarEvent = idCalendarEvent }
+                        };
+                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
+                #endregion
+                #region Case Update RecurringEvent
+
+                case PageAction.UpdateRecurringEvent:
+                    {
+                        status = CalendarController.UpdateRecurringEvent(
+                            ActionParameters.GetInt("idrecurringevent"),
+                            ActionParameters.GetString("title"),
+                            ActionParameters.GetString("description"),
+                            ActionParameters.Exists("isprivate")
+                                ? (ActionParameters.GetString("isPrivate") == "Y"
+                                    ? 'Y'
+                                    : 'N')
+                                : 'Y',
+                            ActionParameters.Exists("isallday")
+                                ? (ActionParameters.GetString("isallday") == "Y"
+                                    ? 'Y'
+                                    : 'N')
+                                : 'N',
+                            ActionParameters.Exists("isrepeating")
+                                ? (ActionParameters.GetString("isrepeating") == "Y"
+                                    ? 'Y'
+                                    : 'N')
+                                : 'N',
+                            ActionParameters.GetString("repeattype"),
+                            ActionParameters.GetString("repeatdays"),
+                            ActionParameters.Exists("forceupdate")
+                                ? (ActionParameters.GetString("forceupdate") == "Y"
+                                    ? 'Y'
+                                    : 'N')
+                                : 'N',
+                            ActionParameters.GetString("startdate"),
+                            ActionParameters.GetString("enddate"),
+                            ActionParameters.GetString("starttime"),
+                            ActionParameters.GetString("endtime"),
+                            !ActionParameters.Exists("ideventtype")
+                                ? 10
+                                : ActionParameters.GetInt("ideventtype"),
+                            ActionParameters.GetString("idlead"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                status ? "Success updating calendar event" : "Error updating calendar event"
+                        };
+                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
+                #endregion
+
+
+                #region Case Delete Calendar Event
+
+                case PageAction.DeleteEvent:
+                    {
+                        status = CalendarController.UpdateEventStatus(ActionParameters.GetInt("idevent"), EventStatus.Deleted);
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                status ? "Success deleting calendar event" : "Error deleting calendar event"
+                        };
+                       
+
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
+                #endregion
+
+                #region Case Delete Recurring Event
+
+                case PageAction.DeleteRecurringEvent:
+                    {
+                        status = CalendarController.DeleteRecurringEvent(
+                            ActionParameters.GetInt("idrecurringevent"),
+                            ActionParameters.Exists("forceupdate")
+                                ? (ActionParameters.GetString("forceupdate") == "Y"
+                                    ? 'Y'
+                                    : 'N')
+                                : 'N');
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                status ? "Success deleting recurring event" : "Error deleting recurring event"
+                        };
+                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
+                #endregion
+
+
+                #region Case MarkAsCompleted Calendar Event
+
+                case PageAction.MarkAsCompleted:
+                    {
+                        status = CalendarController.UpdateEventStatus(ActionParameters.GetInt("idevent"),
+                            EventStatus.Completed);
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                status
+                                    ? "Success completing calendar event"
+                                    : "Error completing calendar event"
+                        };
+                        
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
+                #endregion
+                case PageAction.UpdateEvent:
+                    {
+						var updateEventResult = CalendarController.UpdateEvent(
+							ActionParameters.GetInt("idevent"),
+							ActionParameters.GetString("title"),
+							ActionParameters.GetString("description"),
+							ActionParameters.Exists("isprivate")
+								? (ActionParameters.GetString("isPrivate") == "Y"
+									? "Y"
+									: "N")
+								: null,
+							ActionParameters.GetString("startdate"),
+							ActionParameters.GetString("enddate"),
+							ActionParameters.Exists("isallday")
+								? (ActionParameters.GetString("isallday") == "Y"
+									? "Y"
+									: "N")
+								: null,
+							ActionParameters.GetString("ideventtype"),
+							ActionParameters.GetString("idlead"));
+
+						actionResult = new ProcessActionResult
+						{
+							Status = updateEventResult,
+							Message = updateEventResult ? "Success updating calendar event" : "Error updating calendar event"
+						};
+
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                case PageAction.UpdateRsvpEvent:
+                    {
+                        bool updateStatus = CalendarController.UpdateEvent(
+                            ActionParameters.GetInt("idevent"),
+                            ActionParameters.GetString("title"),
+                            ActionParameters.GetString("description"),
+                            ActionParameters.Exists("isprivate")
+                                ? (ActionParameters.GetString("isPrivate") == "Y"
+                                    ? "Y"
+                                    : "N")
+                                : null,
+                            ActionParameters.GetString("startdate"),
+                            ActionParameters.GetString("enddate"),
+                            ActionParameters.Exists("isallday")
+                                ? (ActionParameters.GetString("isallday") == "Y"
+                                    ? "Y"
+                                    : "N")
+                                : null,
+                            ActionParameters.GetString("ideventtype"),
+                            ActionParameters.GetString("idlead"));
+
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = updateStatus,
+                            Message =
+                                updateStatus ? "Success updating calendar event" : "Error updating calendar event"
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                case PageAction.CreateRsvpEvent:
+                    {
+                        var idRsvpEvent = CalendarController.AddRsvpEvent(
+                            ActionParameters.GetString("Name"),
+                            ActionParameters.GetString("Description"),
+                            ActionParameters.GetString("startdate"),
+                            ActionParameters.GetString("enddate"),
+                            ActionParameters.Exists("isallday")
+                                ? (ActionParameters.GetString("isallday") == "Y" ? 'Y' : 'N')
+                                : 'N',
+                            !ActionParameters.Exists("ParticipantLimit")
+                                ? 0
+                                : ActionParameters.GetInt("ParticipantLimit"));
+
+
+                        actionResult =  new ProcessActionResult
+                        {
+                            Status = (idRsvpEvent > 0),
+                            Message = (idRsvpEvent > 0) ? "New RSVP Event is added" : "Error creating RSVP Event",
+                            Data = new { idRsvpEvent = idRsvpEvent }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;                        
                     }
                 case PageAction.DeleteRsvpEvent:
 					var stat = CalendarController.DeleteRsvpEvent(ActionParameters.GetInt("IdRsvpEvent"));
@@ -76,18 +365,18 @@ namespace LeadManagement.Includes.ajax
                     break;
                 case PageAction.ViewAllEvents:
                     {
-                        List<CalendarEvent> myEvents = curLoginUser.GetCalendarEvents();
+                        List<CalendarEvent> myEvents = CalendarController.GetCalendarEvents();
                         List<Showing> listingShowings = new List<Showing>();
                         List<AODAssistantAvailability> myAODAvailEvents = new List<AODAssistantAvailability>();
                         
                         if (ActionParameters.GetBool("IncludeListingShowing"))
                         {
-                            listingShowings = curLoginUser.GetAllShowings();
+                            listingShowings = ListingController.GetAllShowings();
                            
                         }
-                        if (ActionParameters.GetBool("IncludeAODAssistantEvents") && curLoginUser.Configuration.GetBool("enableAssistanceOnDemandManager"))
+                        if (ActionParameters.GetBool("IncludeAODAssistantEvents") && currentUser.Configuration.GetBool("enableAssistanceOnDemandManager"))
                         {
-                            myAODAvailEvents = curLoginUser.AODAssistantAvailabilityCalendar();
+                            myAODAvailEvents = ProjectTaskController.AODAssistantAvailabilityCalendar();
                         }
                         
                         actionResult = new ProcessActionResult
@@ -102,7 +391,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.ViewScheduled:
 
                     {
-                        List<CalendarEvent> myEvents = curLoginUser.GetCalendarEvents();
+                        List<CalendarEvent> myEvents = CalendarController.GetCalendarEvents();
                         if (Action == PageAction.ViewScheduled)
                         {
                             myEvents = myEvents.Where(E => E.IdEventStatus == (int) EventStatus.Scheduled).ToList();
@@ -114,7 +403,7 @@ namespace LeadManagement.Includes.ajax
                     }
                 case PageAction.ViewAllRecurringEvents:
                     {
-                        List<RecurringEvent> myRecurringEvents = curLoginUser.GetRecurringEvents();
+                        List<RecurringEvent> myRecurringEvents = CalendarController.GetRecurringEvents();
                         actionResult = new ProcessActionResult { Status = true, Data = new { recurringEvents = myRecurringEvents.ToArray() } };
                         
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -126,7 +415,7 @@ namespace LeadManagement.Includes.ajax
                         if (idRecurringEvent > 0)
                         {
 
-                            RecurringEvent recurringEvent = curLoginUser.GetRecurringEventById(idRecurringEvent);
+                            RecurringEvent recurringEvent = CalendarController.GetRecurringEventById(idRecurringEvent);
                             actionResult = new ProcessActionResult { Status = (recurringEvent != null), Data = new { recurringEvent = recurringEvent } };
 
                             returnValue = LeadManagementHelper.Serialize(actionResult);
