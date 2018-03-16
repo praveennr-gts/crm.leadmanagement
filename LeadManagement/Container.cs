@@ -3,16 +3,15 @@ using System.Linq;
 using Autofac;
 using Autofac.Core;
 
-namespace Gabriels.CRM.BusinessLayer
+namespace Gabriels.CRM.LeadManagement
 {
-	public static class BLContainer
+	public static class Container
 	{
-		private static readonly IContainer container;
+		private static IContainer container;
 
-		static BLContainer()
+		public static void Initialize()
 		{
-			var crmAssemblies = AppDomain.CurrentDomain.GetAssemblies().ToList().Where(assembly => assembly.FullName.Contains("Gabriels.CRM.BusinessLayer")
-																								|| assembly.FullName.Contains("Gabriels.CRM.DataAccessLayer")).ToArray();
+			var crmAssemblies = AppDomain.CurrentDomain.GetAssemblies().ToList().Where(assembly => assembly.FullName.Contains("Gabriels.CRM.")).ToArray();
 
 			var builder = new ContainerBuilder();
 

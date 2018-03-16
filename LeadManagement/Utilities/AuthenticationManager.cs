@@ -70,7 +70,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			try
 			{
-				var user = BLContainer.Resolve<IAccountBL>().GetApplicationUserInfo(emailUser, hashedPwd, authenticationToken).Result;
+				var user = Container.Resolve<IAccountBL>().GetApplicationUserInfo(emailUser, hashedPwd, authenticationToken).Result;
 				if (user != null)
 				{
 					// add user to the login users collection

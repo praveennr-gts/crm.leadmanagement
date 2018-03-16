@@ -48,6 +48,8 @@ namespace Gabriels.CRM.LeadManagement
 				LeadManagementHelper.GoogleSyncConfiguration = null;
 				ExceptionLogger.LogException(new CRMException("GoogleSyncConfiguration Deserialization error", ex));
 			}
+
+			Container.Initialize();
 		}
 
 		void Application_End(object sender, EventArgs e)
