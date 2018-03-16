@@ -95,9 +95,9 @@ namespace Gabriels.CRM.LeadManagement
 			// if account and account group are specified
             if (idAccount > -1 && idAccountGroup > -1)
             {
-				configurationJson.Add("leadType", JToken.FromObject(LeadController.GetLeadType(idAccountGroup, idAccount, websiteName)));
-				configurationJson.Add("leadFlag", JToken.FromObject(LeadController.GetLeadFlag(idAccountGroup, idAccount)));
-				configurationJson.Add("leadStatus", JToken.FromObject(LeadController.GetLeadStatus(idAccountGroup, idAccount)));
+				configurationJson.Add("leadType", JToken.FromObject(LeadController.GetLeadType(idAccount, idAccountGroup, websiteName)));
+				configurationJson.Add("leadFlag", JToken.FromObject(LeadController.GetLeadFlag(idAccount, idAccountGroup)));
+				configurationJson.Add("leadStatus", JToken.FromObject(LeadController.GetLeadStatus(idAccount, idAccountGroup)));
             }
 
 			// add website custom templates if they exist
