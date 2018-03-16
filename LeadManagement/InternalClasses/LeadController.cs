@@ -10,6 +10,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using LeadManagement.InternalClasses;
+using LeadManagement.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -103,11 +104,10 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            Configuration Configuration = AuthenticationManager.CurrentConfiguration;
-
+            
             if (currentUser.RecordType == RecordType.Agent)
             {
-                IdAgent = Configuration.GetBool("allowAgentAccessBrokerContacts") ? null : currentUser.IdUser;
+				IdAgent = FeatureConfiguration.IsFeatureEnabled("allowAgentAccessBrokerContacts") ? null : currentUser.IdUser;
             }
 
             List<Lead> leads = new List<Lead>();
@@ -147,8 +147,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccountGroup = currentUser.IdAccountGroup;
             string AuthenticationToken = currentUser.Token;
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
-            Configuration Configuration = AuthenticationManager.CurrentConfiguration;
-            Website Website = currentUser.Website;
+	        Website Website = currentUser.Website;
             ProcessActionResult result = new ProcessActionResult();
            List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
            SqlParameter[] parameters = new SqlParameter[]
@@ -577,8 +576,7 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             string Name = currentUser.AppUserName;            
-            Configuration Configuration = AuthenticationManager.CurrentConfiguration;
-            bool AllowAccessBrokerContacts = Configuration.GetBool("allowAgentAccessBrokerContacts");
+            bool AllowAccessBrokerContacts = FeatureConfiguration.IsFeatureEnabled("allowAgentAccessBrokerContacts");
             if (currentUser.RecordType == RecordType.Agent)
             {
                 var Teams = TeamController.GetAgentTeams();
@@ -602,8 +600,8 @@ namespace Gabriels.CRM.LeadManagement
                    {
                        DataRow record = rows[0];
                        Lead lead = new Lead(record);
-                       
-                        if (Configuration.GetBool("enableGTS") || AllowAccessBrokerContacts || currentUser.RecordType != RecordType.Agent)
+
+					   if (FeatureConfiguration.IsFeatureEnabled("enableGTS") || AllowAccessBrokerContacts || currentUser.RecordType != RecordType.Agent)
                         {
                             AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(UserController.GetAgents(), lead.IdAgent);
                             lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
@@ -923,9 +921,8 @@ namespace Gabriels.CRM.LeadManagement
         public static bool IsAuthorizedReassignAgentLead() {
             var currentUser = AuthenticationManager.CurrentUser;
             var Teams = TeamController.GetAgentTeams();
-            var Configuration = AuthenticationManager.CurrentConfiguration;
             return !(currentUser.RecordType == RecordType.Agent && Teams.Count == 0 &&
-                                !Configuration.GetBool("enableGTS"));
+								!FeatureConfiguration.IsFeatureEnabled("enableGTS"));
         }
         [RequiresAuthentication]
         public static bool ReassignAgentLead(int IdLead, string IdAgent, string Comments, string ShouldNotifyAgentByEmail = "Y")

@@ -1,6 +1,7 @@
 ﻿using System;
 using Gabriels.CRM.LeadManagement;
 using System.Collections.Generic;
+using LeadManagement.Utilities;
 
 // ReSharper disable once CheckNamespace
 namespace LeadManagement.Includes.ajax
@@ -114,11 +115,11 @@ namespace LeadManagement.Includes.ajax
 	            {
 		            var addApprovalTaskPrint = Action == PageAction.AddApprovalTaskPrint
 		                                       || (Action == PageAction.AddListingDocument
-		                                           && AuthenticationManager.CurrentConfiguration.GetBool("enableApprovalQueue"));
+		                                           && FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue"));
 
 		            var updateApprovalTaskPrint = Action == PageAction.UpdateApprovalTaskPrint
 		                                          || (Action == PageAction.AddListingDocument
-													  && AuthenticationManager.CurrentConfiguration.GetBool("enableApprovalQueue")
+													  && FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")
 		                                              && ActionParameters.Exists("idtask") && ActionParameters.GetInt("idtask") > 0);
 
 		            if (addApprovalTaskPrint)

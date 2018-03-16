@@ -8,6 +8,7 @@ using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
+using LeadManagement.Utilities;
 using Template = Gabriels.CRM.LeadManagement.Template;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
@@ -73,11 +74,11 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.AddApprovalTaskEmail:
                     {
                         bool sendForApproval = (currentUser.RecordType == RecordType.Agent &&
-                            AuthenticationManager.CurrentConfiguration.GetBool("enableApprovalQueue")) ||
+                            FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||
                             Action == PageAction.AddApprovalTaskEmail;
 
                         bool updateApprovalRequest = (ActionParameters.GetInt("IdTask") > 0
-							&& AuthenticationManager.CurrentConfiguration.GetBool("enableApprovalQueue")) ||
+							&& FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||
                             Action == PageAction.UpdateApprovalTaskEmail;
 
                         if (updateApprovalRequest) sendForApproval = false;
@@ -144,7 +145,7 @@ namespace LeadManagement.Includes.ajax
                             campaignId =
                             CampaignController.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), idtemplate, bodyNoContactRender, subject);
                         }
-                        else if (numberofrecipients > 5 && AuthenticationManager.CurrentConfiguration.GetBool("enableMassEmailAudit"))
+                        else if (numberofrecipients > 5 && FeatureConfiguration.IsFeatureEnabled("enableMassEmailAudit"))
                         {
                             string campaignName = "[" + subject + "]" + DateTime.Now.ToShortDateString();
                             campaignId =
@@ -449,7 +450,7 @@ namespace LeadManagement.Includes.ajax
             {
                 parameters.Add(new SqlParameter("@ScheduledDateTime", ScheduledDateTime));
             }
-            if (NumberOfReciepients > 5 && AuthenticationManager.CurrentConfiguration.GetBool("enableMassEmailAudit") && Convert.ToInt32(IdCampaign) > 0)
+            if (NumberOfReciepients > 5 && FeatureConfiguration.IsFeatureEnabled("enableMassEmailAudit") && Convert.ToInt32(IdCampaign) > 0)
             {
                 parameters.Add(new SqlParameter("@ProcessStatus", 100));
             }

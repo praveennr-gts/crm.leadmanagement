@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.InternalClasses
 {
@@ -105,14 +107,13 @@ namespace LeadManagement.InternalClasses
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            Configuration Configuration = AuthenticationManager.CurrentConfiguration;
-
+            
             if (currentUser.RecordType == RecordType.Agent)
             {
-                IdAgent = !Configuration.GetBool("allowAgentAccessBrokerContacts") ? currentUser.IdUser : null;
+                IdAgent = !FeatureConfiguration.IsFeatureEnabled("allowAgentAccessBrokerContacts") ? currentUser.IdUser : null;
             }
-            
-            bool EnableAgentContactGroup = Configuration.GetBool("enableAgentContactGroup");
+
+			bool EnableAgentContactGroup = FeatureConfiguration.IsFeatureEnabled("enableAgentContactGroup");
 
             
 
@@ -172,8 +173,7 @@ namespace LeadManagement.InternalClasses
             int IdAppUser = currentUser.IdAppUser;
             
             string AuthenticationToken = currentUser.Token;
-            Configuration Configuration = AuthenticationManager.CurrentConfiguration;
-            string AllowAgentAccessBrokerContacts = Configuration.GetBool("allowAgentAccessBrokerContacts") ? "Y" : "N";
+            string AllowAgentAccessBrokerContacts = FeatureConfiguration.IsFeatureEnabled("allowAgentAccessBrokerContacts") ? "Y" : "N";
 
             IDataParameter[] parameters =
 			{

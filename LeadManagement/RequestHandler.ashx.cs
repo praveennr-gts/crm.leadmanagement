@@ -5,11 +5,14 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace LeadManagement
 {
@@ -206,9 +209,18 @@ namespace LeadManagement
 				context.Response.Cache.SetNoStore();
 				context.Response.Cache.SetExpires(DateTime.UtcNow.AddHours(-1));
 
-				configuration = curLoginUser != null
-					? AuthenticationManager.CurrentConfiguration.JsonConfiguration
-					: new Configuration().JsonConfiguration;
+				var configBL = Container.Resolve<IConfigurationBL>();
+
+				var config = new Configuration
+				{
+					Current = AuthenticationManager.CurrentUser?.Configuration?.Current != null
+						? AuthenticationManager.CurrentUser?.Configuration?.Current.ToDictionary(kvp => kvp.Key, kvp => kvp.Value)
+						: configBL.GetConfiguration().Current
+				};
+				
+				if(!config.Current.ContainsKey("siteSettings")) config.Current.Add("siteSettings", JObject.FromObject(SiteSettings.Current));
+
+				configuration = configBL.GetJsonConfiguration(config);
 
 				template = "~/includes/templates/js/userconfig.txt";
 			}
