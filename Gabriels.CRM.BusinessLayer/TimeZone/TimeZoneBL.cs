@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.TimeZone;
-using Gabriels.CRM.DataAccessLayer.TimeZone;
+using Gabriels.CRM.DataAccessLayerContracts.TimeZone;
 using TimeZoneInfo = Gabriels.CRM.DataAccessLayer.Entities.TimeZone.TimeZoneInfo;
 
 namespace Gabriels.CRM.BusinessLayer.TimeZone
@@ -28,6 +28,7 @@ namespace Gabriels.CRM.BusinessLayer.TimeZone
 		{
 			this.timeZoneDal = timeZoneDal;
 		}
+
 		public DateTime ConvertTime(DateTime dateTime, TimeZoneEntity sourceTimeZone, TimeZoneEntity destinationTimeZone)
 		{
 			throw new NotImplementedException();

@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
-using LeadManagement.Utilities;
+
 // ReSharper disable once CheckNamespace
 namespace Gabriels.CRM.LeadManagement
 {
@@ -32,7 +32,7 @@ namespace Gabriels.CRM.LeadManagement
         public static bool AppendAEProjectLog(int idAeProject, string description, int timeSpent, string interactionVia, int projectValue,
             string projectFiles, string projectUrls, string category, string idAgents, string idListings, int rating, string comments, string isCharged, string showOnListingReport)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int idAppUser = currentUser.IdAppUser; 
 
 

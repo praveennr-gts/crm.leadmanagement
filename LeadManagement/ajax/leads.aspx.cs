@@ -2,12 +2,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
-using Gabriels.CRM.LeadCore;
-using LeadManagement.Utilities;
+using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -15,7 +15,7 @@ namespace LeadManagement.Includes.ajax
     {
         protected override void OnLoad(EventArgs E)
         {
-	        var currentUser = ApplicationUser.Current;
+	        var currentUser = AuthenticationManager.CurrentUser;
 
 			base.OnLoad(E);
             string returnValue = "";
@@ -101,7 +101,7 @@ namespace LeadManagement.Includes.ajax
                         if (mode > 0)
 			            {
 				            List<AgentInfo> myagents = UserController.GetAgents();
-				            if (mode == 2 || currentUser.Configuration.GetBool("allowAgentAccessBrokerContacts"))
+				            if (mode == 2 || AuthenticationManager.CurrentConfiguration.GetBool("allowAgentAccessBrokerContacts"))
 				            {
 					            myagents = UserController.GetBrokerAgents();
 				            }
@@ -503,7 +503,7 @@ namespace LeadManagement.Includes.ajax
 
                                 List<ActivityType> lookup = LeadController.GetAllActivityType();
                                     
-                                List<Activity> activities = LeadController.GetLeadActivities(lead.IdLead, currentUser.Configuration.GetBool("enableGTS"));
+                                List<Activity> activities = LeadController.GetLeadActivities(lead.IdLead, AuthenticationManager.CurrentConfiguration.GetBool("enableGTS"));
                                 foreach (Activity act in activities)
                                 {
                                     ActivityType activity =
@@ -528,7 +528,7 @@ namespace LeadManagement.Includes.ajax
                                 }
                                 lead.Activities = activities.ToArray();
 
-                                if (currentUser.Configuration.GetBool("enableLeadCalendar"))
+                                if (AuthenticationManager.CurrentConfiguration.GetBool("enableLeadCalendar"))
                                 {
                                     var list = CalendarController.GetCalendarEvents().Where(C => C.IdLead == lead.IdLead).ToList();
                                     list.Sort(
@@ -1011,7 +1011,7 @@ namespace LeadManagement.Includes.ajax
 
                 #region GetLeadStatusTypeAndFlag
                 case PageAction.GetLeadStatusTypeAndFlag:
-                    returnValue = string.Format("{{ \"Status\" : \"{0}\", \"leadConfig\" : {1} }}", (!String.IsNullOrEmpty(currentUser.Configuration.JsonConfiguration)) ? "true" : "false", currentUser.Configuration.JsonConfiguration);
+                    returnValue = string.Format("{{ \"Status\" : \"{0}\", \"leadConfig\" : {1} }}", (!String.IsNullOrEmpty(AuthenticationManager.CurrentConfiguration.JsonConfiguration)) ? "true" : "false", AuthenticationManager.CurrentConfiguration.JsonConfiguration);
                     break;
                 #endregion
 

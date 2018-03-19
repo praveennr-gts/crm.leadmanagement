@@ -1,9 +1,5 @@
 ﻿using System;
 using System.Data;
-using System.Linq;
-using Gabriels.CRM.LeadCore;
-using Gabriels.CRM.LeadCore.Exceptions;
-
 
 namespace Gabriels.CRM.LeadManagement
 {

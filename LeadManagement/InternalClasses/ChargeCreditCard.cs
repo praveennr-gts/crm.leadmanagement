@@ -6,7 +6,7 @@ using System.Linq;
 using AuthorizeNet.Api.Controllers;
 using AuthorizeNet.Api.Contracts.V1;
 using AuthorizeNet.Api.Controllers.Bases;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 
 namespace Gabriels.CRM.LeadManagement

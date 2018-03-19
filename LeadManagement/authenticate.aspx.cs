@@ -3,9 +3,8 @@ using System.Data;
 using System.IO;
 using System.Net;
 using System.Text;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
-using LeadManagement.Utilities;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 //https://workflow.gabriels.net/browse/CLM-537 - refer to the doc attached
@@ -17,7 +16,7 @@ namespace LeadManagement
         public string Status = "";
         protected void Page_Load(object Sender, EventArgs E)
         {
-	        var currentUser = ApplicationUser.Current;
+	        var currentUser = AuthenticationManager.CurrentUser;
 
 			string userState = Request["state"];
             if(!String.IsNullOrEmpty( userState))

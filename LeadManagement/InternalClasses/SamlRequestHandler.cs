@@ -1,23 +1,14 @@
 ﻿using System;
 using System.Web;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
 using System.Xml;
 using System.Xml.Serialization;
-using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Security.Cryptography.Xml;
 using System.IO;
-using System.Text;
-using System.Web.Security;
 using System.Web.SessionState;
-using System.Web.UI;
-using System.Configuration;
 using Gabriels.CRM.LeadManagement.SAML.Schema;
-using Gabriels.CRM.LeadCore.Exceptions;
 using System.IO.Compression;
+using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.LeadManagement
 {

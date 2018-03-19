@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Data.SqlClient;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 

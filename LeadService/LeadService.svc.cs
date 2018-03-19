@@ -1,14 +1,10 @@
 ﻿using System;
-using System.Data;
 using System.Data.SqlClient;
-using System.Diagnostics;
 using System.ServiceModel;
 using System.ServiceModel.Activation;
 using System.Web;
-using Gabriels.CRM.LeadService;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadService.Entities;
-using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Utilities;
 
 namespace Gabriels.CRM.LeadService

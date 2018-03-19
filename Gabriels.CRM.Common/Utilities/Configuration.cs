@@ -6,7 +6,7 @@ namespace Gabriels.CRM.Common.Utilities
 {
 	public static class Configuration
 	{
-		private static readonly Lazy<string> CRMConnectionStringProvider = new Lazy<string>(() => ConfigurationManager.ConnectionStrings["CRM"].ConnectionString, LazyThreadSafetyMode.ExecutionAndPublication);
+		private static readonly Lazy<string> CRMConnectionStringProvider = new Lazy<string>(() => ConfigurationManager.ConnectionStrings["CRMConnectionString"].ConnectionString, LazyThreadSafetyMode.ExecutionAndPublication);
 
 		private static readonly Lazy<int> SqlTimeoutProvider = new Lazy<int>(() => int.Parse(ConfigurationManager.AppSettings["SqlTimeout"]), LazyThreadSafetyMode.ExecutionAndPublication);
 

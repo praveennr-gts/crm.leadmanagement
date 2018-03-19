@@ -3,10 +3,9 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
-using LeadManagement.Utilities;
-using Gabriels.CRM.LeadCore;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -16,7 +15,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static int CreateFolder(int IdFileType, string FileName,int IdParentFile)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             int idFile = -1;
             SqlParameter[] parameters = new SqlParameter[]
@@ -66,7 +65,7 @@ namespace Gabriels.CRM.LeadManagement
             // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting
             // if you pass idlead the files for lead will be retrieved
 
-            var currentUser = ApplicationUser.Current;            
+            var currentUser = AuthenticationManager.CurrentUser;            
             string AuthenticationToken = currentUser.Token;
          
             List<UploadedProtectedFile> files = new List<UploadedProtectedFile>();
@@ -102,7 +101,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting
             // if you pass idlead the files for lead will be retrieved
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
           
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;          
@@ -146,7 +145,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<String> GetFileTag(int IdFileType)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
            
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;        
@@ -184,7 +183,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool UpdateFile(int IdFile, int IdParentFile, string FileName, string IdAgent,string Tag = null)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
 
             SqlParameter[] parameters = new SqlParameter[]

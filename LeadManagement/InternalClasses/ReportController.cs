@@ -3,10 +3,9 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
-using LeadManagement.Utilities;
-using Gabriels.CRM.LeadCore;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -17,7 +16,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<ReportConfig> GetReports()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             List<ReportConfig> reports = new List<ReportConfig>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -81,7 +80,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static ReportData RunReport(int IdReport, ActionParams ActionParameters)
          {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -130,7 +129,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<WidgetConfig> GetWidgetsConfigurations(string Type = null)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -166,7 +165,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<KeyValuePair<string, int>> GetWidgetData(ActionParams Parameters)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;

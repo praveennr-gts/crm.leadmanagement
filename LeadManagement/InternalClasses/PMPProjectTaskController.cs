@@ -3,10 +3,9 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Transactions;
-using LeadManagement.Utilities;
+using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -111,7 +110,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<KeyValuePair<int, string>> PMP_GetProjectStatus()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             List<KeyValuePair<int, string>> projectStatus = new List<KeyValuePair<int, string>>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -141,7 +140,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<PMPAvaialability> PMPGetAvailabilityStatuses()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             List<PMPAvaialability> pm_availability_status = new List<PMPAvaialability>();
             List<SqlParameter> parameters = new List<SqlParameter>
@@ -173,7 +172,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<PMPService> PMPGetServices()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             List<PMPService> pm_services = new List<PMPService>();
             List<SqlParameter> parameters = new List<SqlParameter>
@@ -204,7 +203,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static string GetTaskPropertyWebsiteDomain(int IdTask)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             try
             {
@@ -234,7 +233,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<PMPDesigner> PMPGetDesigners()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             List<PMPDesigner> pm_designers = new List<PMPDesigner>();
             List<SqlParameter> parameters = new List<SqlParameter> { new SqlParameter("@IdAppUser", IdAppUser) };
@@ -261,7 +260,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static int PMPGetDesignerAvailabilityStatus()
 		{
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
             var parameters = new[] { (IDataParameter)new SqlParameter("@IdAppUser", IdAppUser) };
@@ -290,7 +289,7 @@ namespace Gabriels.CRM.LeadManagement
     [RequiresAuthentication]
     public static int PMPSetDesignerAvailabilityStatus(int IdAvailabilityStatus)
 		{
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             var parameters = new[]
 			{
@@ -321,7 +320,7 @@ namespace Gabriels.CRM.LeadManagement
         public static List<ProjectTask> GetPMPTasks(string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
         {
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             List<ProjectTask> projectTasks = new List<ProjectTask>();
             List<SqlParameter> parameters = new List<SqlParameter>
@@ -369,7 +368,7 @@ namespace Gabriels.CRM.LeadManagement
                                             string CustomUrl,
                                             int BrochurePrice = 0, 
                                             int ColistingAgent = 0) {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int CreatedBy = currentUser.IdAppUser;
             List<SqlParameter> parameters = new List<SqlParameter>
                                        {
@@ -413,7 +412,7 @@ namespace Gabriels.CRM.LeadManagement
                                             int Assignee,
                                             string Services)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int CreatedBy = currentUser.IdAppUser;
             List<SqlParameter> parameters = new List<SqlParameter>
                                        {
@@ -448,7 +447,7 @@ namespace Gabriels.CRM.LeadManagement
         #region  PMP_ExtraOptions
         [RequiresAuthentication]
         public static List<PMPExtraOption> PMP_ExtraOptions() {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             List<PMPExtraOption> opts = new List<PMPExtraOption>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -478,7 +477,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<PMPackage> PMP_GetPackages()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
             List<PMPackage> packages = new List<PMPackage>();
@@ -509,7 +508,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool PMP_GetListingHasPackageRequest(string IdListing )
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
             List<SqlParameter> parameters = new List<SqlParameter>
@@ -541,7 +540,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool AcceptRequestPM(int IdTask,  int IdTransition)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int idAppUser = currentUser.IdAppUser;
 
             string strSqlProcedureLog = "";
@@ -577,7 +576,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool RejectRequestPM(int IdTask)
 		{
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
             string strSqlProcedureLog = "";
@@ -612,7 +611,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool CloseRequestPM(int IdTask, int IdTransition)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
             string strSqlProcedureLog = "";
@@ -647,7 +646,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool CancelRequestPM(int IdTask,int IdTransition)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
             string strSqlProcedureLog = "";
@@ -688,7 +687,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool ReAssignTaskPM(int IdTask,  int NewAssigneeId)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
             string strSqlProcedureLog = "";
@@ -726,7 +725,7 @@ namespace Gabriels.CRM.LeadManagement
             string Comments,
             int TimeSpent)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             try
             {
@@ -777,7 +776,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static int AddProjectSubmissionPM(int IdTask,  int IdTransition, string Comments, string AttachmentUrl, string AttachmentName, int TimeSpent, int? IsFinal)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
             string strSqlProcedureLog = "";
@@ -867,7 +866,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             //we will get final submission
             //and then call createlisting document
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
             string strSqlProcedureLog = "";

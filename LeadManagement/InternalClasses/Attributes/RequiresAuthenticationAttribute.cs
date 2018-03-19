@@ -1,8 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using LeadManagement.Utilities;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -11,7 +8,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         public RequiresAuthenticationAttribute()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             if (currentUser == null)
             {
                 throw new CRMException("User not authenticated");

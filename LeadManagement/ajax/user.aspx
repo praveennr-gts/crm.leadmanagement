@@ -1,2 +1,2 @@
-﻿<%@ Page Language="C#" Inherits="LeadManagement.Includes.ajax.user" %>
+﻿<%@ Page Language="C#" Inherits="LeadManagement.Includes.ajax.user" Async="true" %>
 

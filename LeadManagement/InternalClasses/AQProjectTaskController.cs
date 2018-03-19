@@ -3,10 +3,9 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Transactions;
-using LeadManagement.Utilities;
+using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -56,7 +55,7 @@ namespace Gabriels.CRM.LeadManagement
             string OfficeState = null)
         {
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
             List<AQTask> tasks = new List<AQTask>();
@@ -110,7 +109,7 @@ namespace Gabriels.CRM.LeadManagement
                 string Address
             )
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
@@ -168,7 +167,7 @@ namespace Gabriels.CRM.LeadManagement
                 string Address
             )
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
@@ -228,7 +227,7 @@ namespace Gabriels.CRM.LeadManagement
                                           int NumberOfReciepients,
                                           bool IncludeChildrenContactsOnly = false)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
             if (!String.IsNullOrEmpty(ScheduledDateTime))
@@ -339,7 +338,7 @@ namespace Gabriels.CRM.LeadManagement
         #region ApproveAQTask
         [RequiresAuthentication]
         public static bool ApproveAQTask(int IdTask, int IdTransition) {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             string strSqlProcedureLog = "";
             try
@@ -383,7 +382,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool CancelAQTask( int IdTask, int IdTransition)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
              
             string strSqlProcedureLog = "";
@@ -431,7 +430,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool AssignAQTaskForReview( int IdTask, int IdTransition)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
             List<SqlParameter> parameters = new List<SqlParameter>

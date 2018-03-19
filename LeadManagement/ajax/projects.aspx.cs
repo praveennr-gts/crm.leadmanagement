@@ -11,7 +11,7 @@ namespace LeadManagement.Includes.ajax
 	{
 		protected override void OnLoad(EventArgs e)
 		{
-			var currentUser = ApplicationUser.Current;
+			var currentUser = AuthenticationManager.CurrentUser;
 
 			base.OnLoad(e);
 			var returnValue = "";

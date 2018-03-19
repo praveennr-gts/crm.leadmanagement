@@ -4,8 +4,9 @@ using System.Data;
 using System.Globalization;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Utilities;
-using Gabriels.CRM.LeadCore.Exceptions;
 using System.Web;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.LeadManagement
 {

@@ -7,35 +7,16 @@ using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml.Serialization;
-using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Data;
 using System.Data.SqlClient;
 using System.Web.Script.Serialization;
 using System.Collections;
-using LeadManagement.Utilities;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.LeadManagement
 {
-    public class Website
-    {
-        public int IdWebsite;
-        public string WebsiteUrl;
-        public string WebsiteName;
-        public string WebsiteDisplayName;
-        public Website(int IdWeb, string WebUrl, string WebName)
-        {
-            IdWebsite = IdWeb;
-            WebsiteUrl = WebUrl;
-            WebsiteName = WebName;
-        }
-        public Website()
-        {
-        }
-    }
-   
-
-    
     public static class LeadManagementHelper
     {
         public static string FileServiceUrl { get; set; }
@@ -292,35 +273,6 @@ namespace Gabriels.CRM.LeadManagement
             return result;  
         }
         
-        public static Website GetAccountWebsite(int idAccountGroup, int idAccount)
-        {
-            Website result = null;
-
-            SqlParameter[] parameters = new SqlParameter[]{
-                new SqlParameter("@IdAccountGroup", idAccountGroup),
-                new SqlParameter("@IdAccount", idAccount)
-            };
-
-            DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_GetAccountWebsite", parameters, "Website");
-
-            if (ds.Tables[0].Rows.Count > 0)
-            {
-                DataRow row = ds.Tables[0].Rows[0];
-                string websitename = row["WebsiteUrl"].ToString();
-                websitename = websitename.Replace("www.", "").Replace(".com", "");
-                
-                result = new Website()
-                {
-                    IdWebsite = Int32.Parse(row["IdWebsite"].ToString()),
-                    WebsiteUrl = row["WebsiteUrl"].ToString(),
-                    WebsiteName = websitename,
-                    WebsiteDisplayName = row["WebsiteName"].ToString()
-                };
-            }
-
-            return result;            
-        }
-
         public static AgentInfo AgentLookupById(List<AgentInfo> AgentLookup, string IdAgent)
         {
              AgentInfo agentInfo = AgentLookup.FindAll(A => A.AgentId == IdAgent).FirstOrDefault();

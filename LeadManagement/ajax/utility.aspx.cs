@@ -5,11 +5,12 @@ using System.Net;
 using System.Text;
 using System.Threading;
 using System.Web;
-using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadManagement;
 using System.Linq;
-using Gabriels.CRM.LeadCore;
-using LeadManagement.Utilities;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Logging;
+using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -17,7 +18,7 @@ namespace LeadManagement.Includes.ajax
     {
         protected override void OnLoad(EventArgs e)
         {
-	        var currentUser = ApplicationUser.Current;
+	        var currentUser = AuthenticationManager.CurrentUser;
 
 			base.OnLoad(e);
             String returnValue = "";

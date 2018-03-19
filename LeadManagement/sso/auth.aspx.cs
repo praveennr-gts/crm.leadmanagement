@@ -1,4 +1,5 @@
 ﻿using System;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
@@ -14,7 +15,7 @@ namespace LeadManagement
        
         protected void Page_Load(object sender, EventArgs e)
         {
-			var currentUser = ApplicationUser.Current;
+			var currentUser = AuthenticationManager.CurrentUser;
 
 			url = (Request.IsSecureConnection ? "https://" : "http://") + Request.Url.Host + "/ajax/user.aspx";
             if (currentUser == null)

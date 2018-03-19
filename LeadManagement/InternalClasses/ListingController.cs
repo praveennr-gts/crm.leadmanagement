@@ -1,17 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
-using Gabriels.CRM.LeadCore;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Newtonsoft.Json;
-using LeadManagement.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -210,7 +209,7 @@ namespace Gabriels.CRM.LeadManagement
         public static bool EnhanceListing(string IdListing,string IpAddress,ActionParams Parameters)
         {
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -268,7 +267,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             try
             {
-                var currentUser = ApplicationUser.Current;                
+                var currentUser = AuthenticationManager.CurrentUser;                
                 string AuthenticationToken = currentUser.Token;
 
                 SqlParameter[] parameters = new SqlParameter[]
@@ -299,7 +298,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static ListingImpressionsReportData GetListingImpressions(string IdListing, int Mode)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -422,7 +421,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static Listing GetListingByIdMLS(string IdMLS, Pipeline PipelineInfo = Pipeline.ActiveListings)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             Website Website = currentUser.Website;
 
             List<Dictionary<string, string>> eneListings = EndecaUtility.GetRecordsBySearchTerm(Website.IdWebsite, IdMLS, "IdMLS", RecordType.Listing, new List<string>
@@ -683,13 +682,13 @@ namespace Gabriels.CRM.LeadManagement
             ListingFilterType FilterType = ListingFilterType.All,
             Pipeline Pipeline = Pipeline.ActiveListings)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             Website Website = currentUser.Website;
 
-            Configuration Configuration = currentUser.Configuration;
+            Configuration Configuration = AuthenticationManager.CurrentConfiguration;
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
 
             bool BrokerListingsOnly = false;
@@ -939,12 +938,12 @@ namespace Gabriels.CRM.LeadManagement
             int loadedDaysAgo,
             bool UsePriceLocal = false)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             var Website = currentUser.Website;
-            var Configuration = currentUser.Configuration;
+            var Configuration = AuthenticationManager.CurrentConfiguration;
 
             List<Listing> listings = new List<Listing>();
             long totalRecords = 0;
@@ -1005,7 +1004,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static Listing GetPocketListing(int IdListing)
         {
-            var currentUser = ApplicationUser.Current;          
+            var currentUser = AuthenticationManager.CurrentUser;          
             string AuthenticationToken = currentUser.Token;
 
             SqlParameter[] parameters = new SqlParameter[]
@@ -1041,7 +1040,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<Listing> GetPocketListings()
         {
-            var currentUser = ApplicationUser.Current;            
+            var currentUser = AuthenticationManager.CurrentUser;            
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
 
@@ -1071,7 +1070,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static int AddPocketListing(string ListingInfo)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
@@ -1101,7 +1100,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool UpdatePocketListing(int IdListing, string ListingInfo=null, string Active=null)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
 
             SqlParameter[] parameters = new SqlParameter[]
@@ -1246,7 +1245,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<Showing> GetAllShowings()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -1631,7 +1630,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<RecommendedListing> GetRecommendedListings(string RecommendedLeadToken)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             Website Website = currentUser.Website;
             List<Listing> result = new List<Listing>();
             List<string> Ids = new List<string>();
@@ -1789,7 +1788,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool CreateListingMarketingRequest(string IdListing, string MarketingRequestData, int PreferredDesigner, string Comments)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             string parametersValues = "";
             try

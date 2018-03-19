@@ -3,10 +3,9 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
-using LeadManagement.Utilities;
-using Gabriels.CRM.LeadCore;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -24,7 +23,7 @@ namespace Gabriels.CRM.LeadManagement
                                         string IdEventType,
                                         string IdLead)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -69,7 +68,7 @@ namespace Gabriels.CRM.LeadManagement
                                     int IdLead = 0,                                    
                                     string IdListing = null)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null; 
@@ -119,7 +118,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<CalendarEvent> GetCalendarEvents(string IdListing = null)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;            
@@ -157,7 +156,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<RecurringEvent> GetRecurringEvents()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
@@ -189,7 +188,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static RecurringEvent GetRecurringEventById(int IdRecurringEvent)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
 
             SqlParameter[] parameters = new SqlParameter[]
@@ -222,7 +221,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             //return true;
             //TODO: the procedure
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
 
             SqlParameter[] parameters = new SqlParameter[]
@@ -262,7 +261,7 @@ namespace Gabriels.CRM.LeadManagement
                                     int IdEventType = 10,
                                     int IdLead = 0)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -327,7 +326,7 @@ namespace Gabriels.CRM.LeadManagement
                                         int IdEventType = 10,
                                         string IdLead = null)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -369,7 +368,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool DeleteRecurringEvent(int IdRecurringEvent,char ForceUpdate)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
 
             SqlParameter[] parameters = new SqlParameter[]
@@ -400,7 +399,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<RsvpEvent> GetRsvpEvents ()
           {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -472,7 +471,7 @@ namespace Gabriels.CRM.LeadManagement
                                       char IsAllDay,
                                       int ParticipantLimit = 0){
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             SqlParameter[] parameters = new SqlParameter[]
@@ -580,7 +579,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool AcknowledgeRsvpEvent(int IdRsvpEvent)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -613,7 +612,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static RsvpEvent GetRsvpEventById(int IdRSVPEvent)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
 
             SqlParameter[] parameters = new SqlParameter[]

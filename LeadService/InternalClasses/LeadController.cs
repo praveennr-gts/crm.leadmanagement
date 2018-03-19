@@ -3,11 +3,11 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadService.Entities;
 using System.Net.Mail;
-using Gabriels.CRM.LeadCore;
+using Gabriels.CRM.Common.Logging;
+
 namespace Gabriels.CRM.LeadService
 {
     public static class LeadController
