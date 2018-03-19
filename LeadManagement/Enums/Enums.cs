@@ -48,6 +48,7 @@
 
     public enum PageAction
     {
+
         Undefined,
         //auth
         Login,
@@ -401,7 +402,8 @@
         UpdateApprovalTaskPrint,
         UpdateListingSearchCampaign,
         DeleteListingSearchCampaign,
-        DeleteProjectAttachment
+        DeleteProjectAttachment,
+        SSO
     }
 
     public enum ListingFilterType
