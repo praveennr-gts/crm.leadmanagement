@@ -128,64 +128,28 @@ namespace LeadManagement.Utilities
 
 			IdUser = idUser;
 
-			switch (recordType)
+			var userDetailsDataSet = DbHelperSQL.RunProcedure("usp_Utility_GetAgentByAuthenticationToken", new IDataParameter[] { new SqlParameter("@AuthenticationToken", Token) }, "record");
+			if (userDetailsDataSet.Tables[0].Rows.Count > 0)
 			{
-				case RecordType.Virtual:
-				{
-					IDataParameter[] parameters =
-					{
-						new SqlParameter("@IdAccount", idAccount),
-						new SqlParameter("@IdAccountGroup", idAccountGroup)
-					};
+				var row = userDetailsDataSet.Tables[0].Rows[0];
 
-					try
-					{
-						var ds = DbHelperSQL.RunProcedure("usp_CRM_GetVirtualAccount", parameters, "record");
-						if (ds.Tables[0].Rows.Count > 0)
-						{
-							ProfileImageUrl = ds.Tables[0].Rows[0]["ProfileImageUrl"].ToString();
-						}
-					}
-					catch (Exception)
-					{
-						//log the error
-					}
-
-					IdUser = string.Format("{0}-{1}", idUser, "virtual");
-					
-					break;
-				}
-				default:
-				{
-					//Agent and Broker
-					var ds = DbHelperSQL.RunProcedure("usp_Utility_GetAgentByAuthenticationToken",
-						new IDataParameter[] {new SqlParameter("@AuthenticationToken", Token)}, "record");
-
-					if (ds.Tables[0].Rows.Count > 0)
-					{
-						var row = ds.Tables[0].Rows[0];
-
-						Name = row["AgentName"].ToString();
-						Phone = row["AgentPhonePrimary"].ToString();
-						OfficePhone = row["AgentPhoneOffice"].ToString();
-						PhotoUrl = string.IsNullOrEmpty(row["AgentPhoto"].ToString())
-							? "http://npgimages.gabriels.net/CRM/emails/profile.png"
-							: row["AgentPhoto"].ToString();
-						AgentDecodeSpokenLanguages = row.Table.Columns.Contains("AgentDecodeSpokenLanguages")
-							? row["AgentDecodeSpokenLanguages"].ToString()
-							: "";
-						ProfileImageUrl = row["ProfileImageUrl"].ToString();
-					}
-					else
-					{
-						ExceptionLogger.LogException(
-							new CRMException(
-								string.Format("User initialization: no record returned for WebsiteId [{0}], CRM UserId [{1}], Token [{2}] ",
-									Website.IdWebsite, IdUser, Token)));
-					}
-
-					break;
-				}
+				Name = row["AgentName"].ToString();
+				Phone = row["AgentPhonePrimary"].ToString();
+				OfficePhone = row["AgentPhoneOffice"].ToString();
+				PhotoUrl = string.IsNullOrEmpty(row["AgentPhoto"].ToString())
+					? "http://npgimages.gabriels.net/CRM/emails/profile.png"
+					: row["AgentPhoto"].ToString();
+				AgentDecodeSpokenLanguages = row.Table.Columns.Contains("AgentDecodeSpokenLanguages")
+					? row["AgentDecodeSpokenLanguages"].ToString()
+					: "";
+				ProfileImageUrl = row["ProfileImageUrl"].ToString();
+			}
+			else
+			{
+				ExceptionLogger.LogException(
+					new CRMException(
+						string.Format("User initialization: no record returned for WebsiteId [{0}], CRM UserId [{1}], Token [{2}] ",
+							Website.IdWebsite, IdUser, Token)));
 			}
 		}
 
