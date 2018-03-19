@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.LeadManagement;
+using Gabriels.CRM.ModuleContainer;
 
 namespace LeadManagement.Utilities
 {

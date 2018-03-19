@@ -7,6 +7,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
+using Gabriels.CRM.ModuleContainer;
 using LeadManagement.InternalClasses;
 using LeadManagement.Utilities;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;

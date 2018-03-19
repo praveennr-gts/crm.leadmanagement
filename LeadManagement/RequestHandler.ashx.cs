@@ -10,6 +10,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadManagement;
+using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;

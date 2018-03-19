@@ -6,7 +6,7 @@ using Gabriels.CRM.Common.Utilities;
 
 namespace Gabriels.CRM.DataAccessLayer.Base
 {
-	public abstract class BaseDataAccessLayer
+	abstract class BaseDataAccessLayer
 	{
 		protected T Query<T>(Func<IDbConnection, T> dataProvider)
 		{

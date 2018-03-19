@@ -5,12 +5,12 @@ using System.Threading.Tasks;
 using Dapper;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Base;
-using Gabriels.CRM.DataAccessLayer.TimeZone;
+using Gabriels.CRM.DataAccessLayerContracts.TimeZone;
 using TimeZoneInfo = Gabriels.CRM.DataAccessLayer.Entities.TimeZone.TimeZoneInfo;
 
-namespace Gabriels.CRM.DataAccessLayer.Implementation.TimeZone
+namespace Gabriels.CRM.DataAccessLayer.TimeZone
 {
-	public class TimeZoneDAL : BaseDataAccessLayer, ITimeZoneDAL
+	class TimeZoneDAL : BaseDataAccessLayer, ITimeZoneDAL
 	{
 		public int Create(TimeZoneInfo entity)
 		{

@@ -5,8 +5,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 {
 	public interface IAccountBL
 	{
-		Task<ApplicationUser> GetApplicationUserInfo(string email, string password, string token);
+		Task<ApplicationUser> GetApplicationUserInfoAsync(string email, string password, string token);
 
-		Task<Website> GetAccountWebsiteInfo(int idAccountGroup, int idAccount);
+		Task<Website> GetAccountWebsiteInfoAsync(int idAccountGroup, int idAccount);
 	}
 }

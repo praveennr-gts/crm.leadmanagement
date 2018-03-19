@@ -7,8 +7,8 @@ using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.DataAccessLayer.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
+using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -57,19 +57,19 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			this.accountDAL = accountDAL;
 		}
 
-		public async Task<ApplicationUser> GetApplicationUserInfo(string email, string password, string token)
+		public async Task<ApplicationUser> GetApplicationUserInfoAsync(string email, string password, string token)
 		{
-			var applicationUserInfo = await accountDAL.GetApplicationUserInfo(email, password, token);
+			var applicationUserInfo = await accountDAL.GetApplicationUserInfoAsync(email, password, token);
 
 			var applicationUser = mapper.Map<ApplicationUser>(applicationUserInfo);
 
 			applicationUser.UnparsedConfiguration = GetFeatureConfiguration(applicationUserInfo.IdAppUser, applicationUserInfo.FeatureConfiguration, applicationUserInfo.UserFeatures);
 
-			applicationUser.Website = await GetAccountWebsiteInfo(applicationUser.IdAccountGroup, applicationUser.IdAccount);
+			applicationUser.Website = await GetAccountWebsiteInfoAsync(applicationUser.IdAccountGroup, applicationUser.IdAccount);
 
 			if (applicationUser.Website == null) return null;
 
-			var agentInfo = await accountDAL.GetAgentInfoByAuthenticationToken(applicationUser.Token);
+			var agentInfo = await accountDAL.GetAgentInfoByAuthenticationTokenAsync(applicationUser.Token);
 
 			if (agentInfo != null)
 			{
@@ -86,9 +86,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return applicationUser;
 		}
 
-		public async Task<Website> GetAccountWebsiteInfo(int idAccountGroup, int idAccount)
+		public async Task<Website> GetAccountWebsiteInfoAsync(int idAccountGroup, int idAccount)
 		{
-			var accountWebsiteInfo = await accountDAL.GetAccountWebsiteInfo(idAccountGroup, idAccount);
+			var accountWebsiteInfo = await accountDAL.GetAccountWebsiteInfoAsync(idAccountGroup, idAccount);
 
 			return mapper.Map<Website>(accountWebsiteInfo);
 		}
