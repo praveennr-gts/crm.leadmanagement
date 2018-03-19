@@ -9,12 +9,14 @@ using System.Linq;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading.Tasks;
 using System.Web;
 using Gabriels.CRM.BusinessLayer;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
 using Microsoft.AspNet.SignalR;
 
@@ -58,7 +60,7 @@ namespace Gabriels.CRM.LeadManagement
 			return default(T);
 		}
 
-		public static ApplicationUser SetLoginUser(ActionParams actionParameters, string authenticationToken = null)
+		public static async Task<ApplicationUser> SetLoginUserAsync(ActionParams actionParameters, string authenticationToken = null)
 		{
 			var emailUser = actionParameters.GetString("email") == null
 						? null
@@ -70,7 +72,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			try
 			{
-				var user = Container.Resolve<IAccountBL>().GetApplicationUserInfo(emailUser, hashedPwd, authenticationToken).Result;
+				var user = await Container.Resolve<IAccountBL>().GetApplicationUserInfoAsync(emailUser, hashedPwd, authenticationToken);
 				if (user != null)
 				{
 					// add user to the login users collection

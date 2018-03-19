@@ -1,7 +1,6 @@
-﻿using Gabriels.CRM.DataAccessLayer.Entities;
-using Gabriels.CRM.DataAccessLayer.Entities.Base;
+﻿using Gabriels.CRM.DataAccessLayer.Entities.Base;
 
-namespace Gabriels.CRM.DataAccessLayer.Base
+namespace Gabriels.CRM.DataAccessLayerContracts.Base
 {
 	public interface IDataAccessLayer<T1, T2> where T1 : IEntity
 	{

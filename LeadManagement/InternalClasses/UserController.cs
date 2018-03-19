@@ -6,6 +6,7 @@ using System.Linq;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
@@ -104,7 +105,7 @@ namespace Gabriels.CRM.LeadManagement
             
 
         [RequiresAuthentication]
-        public static bool UpdateUserProfile(string Password, 
+        public static async Task<bool> UpdateUserProfile(string Password, 
             string FacebookUrl, 
             string TwitterUrl, 
             string IdNotificationPreference,
@@ -153,7 +154,7 @@ namespace Gabriels.CRM.LeadManagement
                   LeadRoutingEnabled
                   ProfileImageUrl
                  */
-                var user = AuthenticationManager.SetLoginUser(new ActionParams(), AuthenticationToken);
+                var user = await AuthenticationManager.SetLoginUserAsync(new ActionParams(), AuthenticationToken);
                 return user != null;
 
             } catch (Exception ex)

@@ -1,7 +1,7 @@
 ﻿using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.TimeZone;
-using Gabriels.CRM.DataAccessLayer.TimeZone;
+using Gabriels.CRM.DataAccessLayerContracts.TimeZone;
 using Moq;
 using NUnit.Framework;
 using TimeZoneInfo = Gabriels.CRM.DataAccessLayer.Entities.TimeZone.TimeZoneInfo;

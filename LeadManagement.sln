@@ -27,6 +27,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.BusinessLayer.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.BusinessLayer.Tests", "Gabriels.CRM.BusinessLayer.Tests\Gabriels.CRM.BusinessLayer.Tests.csproj", "{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.DataAccessLayerContracts", "Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj", "{D76E50A8-65AE-4E80-8869-357893D47399}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.ModuleContainer", "Gabriels.CRM.ModuleContainer\Gabriels.CRM.ModuleContainer.csproj", "{F2334E4C-7A4B-4412-AE17-8389C58AD275}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -69,6 +73,14 @@ Global
 		{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D76E50A8-65AE-4E80-8869-357893D47399}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D76E50A8-65AE-4E80-8869-357893D47399}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D76E50A8-65AE-4E80-8869-357893D47399}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D76E50A8-65AE-4E80-8869-357893D47399}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F2334E4C-7A4B-4412-AE17-8389C58AD275}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F2334E4C-7A4B-4412-AE17-8389C58AD275}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F2334E4C-7A4B-4412-AE17-8389C58AD275}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F2334E4C-7A4B-4412-AE17-8389C58AD275}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

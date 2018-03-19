@@ -1,9 +1,9 @@
-﻿using System;
-using System.Linq;
-using Autofac;
+﻿using Autofac;
 using Autofac.Core;
+using Gabriels.CRM.BusinessLayer;
+using Gabriels.CRM.DataAccessLayer;
 
-namespace Gabriels.CRM.LeadManagement
+namespace Gabriels.CRM.ModuleContainer
 {
 	public static class Container
 	{
@@ -11,13 +11,10 @@ namespace Gabriels.CRM.LeadManagement
 
 		public static void Initialize()
 		{
-			var crmAssemblies = AppDomain.CurrentDomain.GetAssemblies().ToList().Where(assembly => assembly.FullName.Contains("Gabriels.CRM.")).ToArray();
-
 			var builder = new ContainerBuilder();
 
-			builder.RegisterAssemblyTypes(crmAssemblies)
-					.AsImplementedInterfaces()
-					.SingleInstance();
+			builder.RegisterModule<DataAccessLayerModule>();
+			builder.RegisterModule<BusinessLayerModule>();
 
 			container = builder.Build();
 		}

@@ -1,7 +1,7 @@
 ﻿using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.DataAccessLayer.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
+using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Moq;
 using NUnit.Framework;
 
@@ -16,20 +16,20 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			//Arrange
 			var accountDal = new Mock<IAccountDAL>();
 
-			accountDal.Setup(dal => dal.GetApplicationUserInfo(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+			accountDal.Setup(dal => dal.GetApplicationUserInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
-			accountDal.Setup(dal => dal.GetAccountWebsiteInfo(It.IsAny<int>(), It.IsAny<int>()))
+			accountDal.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new WebsiteInfo()));
 
-			accountDal.Setup(dal => dal.GetAgentInfoByAuthenticationToken(It.IsAny<string>()))
+			accountDal.Setup(dal => dal.GetAgentInfoByAuthenticationTokenAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new AgentInfo()));
 
 
 			var accountBL = new AccountBL(accountDal.Object);
 			
 			//Act
-			var result = await accountBL.GetApplicationUserInfo(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+			var result = await accountBL.GetApplicationUserInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -41,16 +41,16 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			//Arrange
 			var accountDal = new Mock<IAccountDAL>();
 
-			accountDal.Setup(dal => dal.GetApplicationUserInfo(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+			accountDal.Setup(dal => dal.GetApplicationUserInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
-			accountDal.Setup(dal => dal.GetAccountWebsiteInfo(It.IsAny<int>(), It.IsAny<int>()))
+			accountDal.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(It.IsAny<WebsiteInfo>()));
 
 			var accountBL = new AccountBL(accountDal.Object);
 
 			//Act
-			var result = await accountBL.GetApplicationUserInfo(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+			var result = await accountBL.GetApplicationUserInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
 
 			//Assert
 			Assert.IsNull(result);
@@ -62,13 +62,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			//Arrange
 			var accountDal = new Mock<IAccountDAL>();
 
-			accountDal.Setup(dal => dal.GetAccountWebsiteInfo(It.IsAny<int>(), It.IsAny<int>()))
+			accountDal.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new WebsiteInfo()));
 
 			var accountBL = new AccountBL(accountDal.Object);
 
 			//Act
-			var result = await accountBL.GetAccountWebsiteInfo(It.IsAny<int>(), It.IsAny<int>());
+			var result = await accountBL.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);

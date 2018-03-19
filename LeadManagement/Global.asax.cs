@@ -1,9 +1,11 @@
 ﻿using System;
+using System.Diagnostics;
 using System.IdentityModel.Services;
 using System.Security.Cryptography;
 using System.Web;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.ModuleContainer;
 using log4net;
 using log4net.Config;
 
@@ -48,8 +50,7 @@ namespace Gabriels.CRM.LeadManagement
 				LeadManagementHelper.GoogleSyncConfiguration = null;
 				ExceptionLogger.LogException(new CRMException("GoogleSyncConfiguration Deserialization error", ex));
 			}
-
-			Container.Initialize();
+			Container.Initialize(); 
 		}
 
 		void Application_End(object sender, EventArgs e)
