@@ -36,6 +36,27 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
+		public async Task Test_GetApplicationUserInfo_ShouldReturnNull_WhenWebsiteInfo_IsMissing()
+		{
+			//Arrange
+			var accountDal = new Mock<IAccountDAL>();
+
+			accountDal.Setup(dal => dal.GetApplicationUserInfo(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+				.Returns(Task.FromResult(new ApplicationUserInfo()));
+
+			accountDal.Setup(dal => dal.GetAccountWebsiteInfo(It.IsAny<int>(), It.IsAny<int>()))
+				.Returns(Task.FromResult(It.IsAny<WebsiteInfo>()));
+
+			var accountBL = new AccountBL(accountDal.Object);
+
+			//Act
+			var result = await accountBL.GetApplicationUserInfo(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsNull(result);
+		}
+
+		[Test]
 		public async Task Test_GetAccountWebsiteInfo()
 		{
 			//Arrange
