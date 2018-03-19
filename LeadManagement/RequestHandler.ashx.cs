@@ -129,7 +129,10 @@ namespace LeadManagement
 						else if (redirectUrl == "CustomerManager/Vendor")
 						{
 							redirectUrl = "VendorManager";
-						}
+						}else if(redirectUrl == "ProjectManager-PMP/PmpApprovals")
+                        {
+                            redirectUrl = "PMPTaskManager";
+                        }
 						else if (Regex.IsMatch(redirectUrl, @"CustomerDetail/([0-9]+)-vendor"))
 						{
 							redirectUrl = redirectUrl.Split('-')[0].Replace("CustomerDetail", "VendorDetail");
