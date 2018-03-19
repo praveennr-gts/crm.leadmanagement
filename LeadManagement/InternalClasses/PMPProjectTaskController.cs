@@ -542,7 +542,7 @@ namespace Gabriels.CRM.LeadManagement
         public static bool AcceptRequestPM(int IdTask,  int IdTransition)
         {
             var currentUser = ApplicationUser.Current;
-            int IdAppUser = currentUser.IdAppUser;
+            int idAppUser = currentUser.IdAppUser;
 
             string strSqlProcedureLog = "";
             try
@@ -550,29 +550,24 @@ namespace Gabriels.CRM.LeadManagement
                 using (TransactionScope tran = new TransactionScope())
                 {
 
-                    List<SqlParameter> parameters = new List<SqlParameter>()
-                                               {
-                                                   new SqlParameter("@IdTask", IdTask),
-                                                   new SqlParameter("@IdAppUser", IdAppUser)
+                    IDataParameter[] parameters = {
+                        new SqlParameter("@IdTask", IdTask),
+                        new SqlParameter("@IdAppUser", idAppUser)
+                    };
 
-                                               };
                     strSqlProcedureLog = "usp_PMP_acceptRequest " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                    ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
 
-                    DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_acceptRequest", parameters.ToArray(), "ds");
+                    var ds = DbHelperSQL.RunProcedure("usp_PMP_acceptRequest", parameters.ToArray(), "ds");
                     if (TransitionTask(IdTask, IdTransition))
                     {
                         tran.Complete();
                         return true;
                     }
-
                 }
-
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_acceptRequest   Error [{1}]", strSqlProcedureLog), ex));
-
+                ExceptionLogger.LogException(new CRMException(String.Format("Error executing SQL statement: {0}", strSqlProcedureLog), ex));
             }
             return false;
         }
@@ -671,25 +666,19 @@ namespace Gabriels.CRM.LeadManagement
 
                     DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_CancelParentTask", parameters.ToArray(), "ds");
 
-                    if (TransitionTask(IdAppUser, IdTask, IdTransition))
+                    if (TransitionTask(IdTask, IdTransition))
                     {
-
-                        if (ProjectTaskController.CheckAndUpdateParentTaskStatus(IdTask, IdAppUser) == 0)
+                        if (CheckAndUpdateParentTaskStatus(IdTask, IdAppUser) == 0)
                         {
                             tran.Complete();
                             return true;
                         }
-
                     }
                 }
-
-
-
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_acceptRequest   Error [{1}]", strSqlProcedureLog), ex));
-
+                ExceptionLogger.LogException(new CRMException(String.Format("Error executing SQL statement: {0}", strSqlProcedureLog), ex));
             }
             return false;
         }
@@ -821,24 +810,21 @@ namespace Gabriels.CRM.LeadManagement
         #region CheckAndUpdateParentTaskStatus 
         public static int CheckAndUpdateParentTaskStatus(int IdTask, int IdAppUser)
         {
+			IDataParameter[] parameters = {
+                new SqlParameter("@IdTask", IdTask),
+                new SqlParameter("@IdAppUser", IdAppUser)
+            };
 
-            SqlParameter[] parameters = new SqlParameter[]
-                                       {
-                                            new SqlParameter("@IdTask", IdTask),
-                                            new SqlParameter("@IdAppUser", IdAppUser)
-                                       };
+			var strSqlProcedureLog = "usp_PMP_CheckAndUpdateParentTaskStatus " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
 
-            try
-            {
-                string strSqlProcedureLog = "usp_PMP_CheckAndUpdateParentTaskStatus " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException("--- CheckAndUpdateParentTaskStatus --- " + strSqlProcedureLog));
-
-                DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_CheckAndUpdateParentTaskStatus", parameters, "ds");
+			try
+			{
+                var ds = DbHelperSQL.RunProcedure("usp_PMP_CheckAndUpdateParentTaskStatus", parameters, "ds");
                 return Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]);
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Error check and update parent task status project submission", ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("Error check and update parent task status project submission. Error executing SQL statement: {0}", strSqlProcedureLog), ex));
             }
             return -1;
         }
