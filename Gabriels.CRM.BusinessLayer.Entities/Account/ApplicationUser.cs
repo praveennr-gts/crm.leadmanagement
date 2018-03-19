@@ -21,7 +21,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public string ContactWebsite { get; set; }
 
 		public string UnparsedConfiguration { get; set; }
-		//public Configuration Configuration { get; set; }
+		public Configuration Configuration { get; set; }
 
 		public string Token { get; set; }
 		public string Email { get; set; }

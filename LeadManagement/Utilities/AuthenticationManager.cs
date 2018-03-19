@@ -19,6 +19,7 @@ using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
 using Microsoft.AspNet.SignalR;
+using Newtonsoft.Json.Linq;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -45,21 +46,6 @@ namespace Gabriels.CRM.LeadManagement
 			}
 		}
 
-		public static Configuration CurrentConfiguration => GetOrAddFromContext(HttpContext.Current, "currentConfig", () => new Configuration(CurrentUser.UnparsedConfiguration, CurrentUser.Website, CurrentUser.IdAccountGroup, CurrentUser.IdAccount));
-
-		private static T GetOrAddFromContext<T>(HttpContext context, string key, Func<T> provider)
-		{
-			if (context?.User?.Identity != null && context.User.Identity.IsAuthenticated && context.User.Identity is ClaimsIdentity)
-			{
-				if(!context.Items.Contains(key))
-					context.Items.Add(key, provider());
-
-				return (T)context.Items[key];
-			}
-
-			return default(T);
-		}
-
 		public static async Task<ApplicationUser> SetLoginUserAsync(ActionParams actionParameters, string authenticationToken = null)
 		{
 			var emailUser = actionParameters.GetString("email") == null
@@ -73,8 +59,18 @@ namespace Gabriels.CRM.LeadManagement
 			try
 			{
 				var user = await Container.Resolve<IAccountBL>().GetApplicationUserInfoAsync(emailUser, hashedPwd, authenticationToken);
+
 				if (user != null)
 				{
+					// add configuration
+					user.Configuration = Container.Resolve<IConfigurationBL>().GetConfiguration(user.UnparsedConfiguration,
+							JToken.FromObject(LeadController.GetLeadType(user.IdAccountGroup, user.IdAccount, user.Website.WebsiteUrl.Replace("www.", "").Split('?')[0])),
+							JToken.FromObject(LeadController.GetLeadFlag(user.IdAccountGroup, user.IdAccount)),
+							JToken.FromObject(LeadController.GetLeadStatus(user.IdAccountGroup, user.IdAccount)),
+							LeadManagementHelper.CustomTemplateCollection.ContainsKey(user.Website.IdWebsite) ? JToken.FromObject(LeadManagementHelper.CustomTemplateCollection[user.Website.IdWebsite]) : null,
+							user.IdAccountGroup, user.IdAccount
+							);
+
 					// add user to the login users collection
 					AuthenticatedUsers.AddOrUpdate(user.Token, user, (userToken, oldLoginUserValue) => user);
 

@@ -10,6 +10,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement.Utilities;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.LeadManagement
@@ -688,12 +689,11 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccountGroup = currentUser.IdAccountGroup;
             Website Website = currentUser.Website;
 
-            Configuration Configuration = AuthenticationManager.CurrentConfiguration;
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
 
             bool BrokerListingsOnly = false;
             bool IncludeRecentSales = false;
-            var UsePriceLocal = Configuration.GetBool("enableLocalCurrency");
+			var UsePriceLocal = FeatureConfiguration.IsFeatureEnabled("enableLocalCurrency");
             if(FilterType == ListingFilterType.AgentListings)
             {
                 BrokerListingsOnly = (currentUser.RecordType != RecordType.Agent);
@@ -943,12 +943,11 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             var Website = currentUser.Website;
-            var Configuration = AuthenticationManager.CurrentConfiguration;
-
+            
             List<Listing> listings = new List<Listing>();
             long totalRecords = 0;
 
-            if (string.IsNullOrEmpty(AddressDisplay) && !Configuration.GetBool("enableExpiredListingsOnLoad"))
+			if (string.IsNullOrEmpty(AddressDisplay) && !FeatureConfiguration.IsFeatureEnabled("enableExpiredListingsOnLoad"))
             {
                 return new KeyValuePair<long, List<Listing>>(0, new List<Listing>());
             }

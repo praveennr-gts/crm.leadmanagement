@@ -878,8 +878,7 @@ namespace Gabriels.CRM.LeadManagement
             string IdUser = currentUser.IdUser;
             int IdAppUser = currentUser.IdAppUser;
 
-            Configuration Configuration = AuthenticationManager.CurrentConfiguration;
-            int IdWebsite = currentUser.Website.IdWebsite;
+	        int IdWebsite = currentUser.Website.IdWebsite;
 
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {

@@ -16,7 +16,7 @@ namespace LeadManagement
 					AuthenticationManager.SignOutCurrentUser();
 
 					// try to authenticate as the user passed in
-					AuthenticationManager.SetLoginUserAsync(new ActionParams(), Request.QueryString["token"]);
+					await AuthenticationManager.SetLoginUserAsync(new ActionParams(), Request.QueryString["token"]);
 				}
 				catch (Exception)
 				{
