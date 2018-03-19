@@ -529,11 +529,11 @@ namespace Gabriels.CRM.LeadManagement
                                         int? IdAssignee = null)      
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
+            int idAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@IdAppUser", idAppUser),
                                                 new SqlParameter("@IdTask", IdTask),
                                                 new SqlParameter("@IdTransition", IdTransition),
                                                 new SqlParameter("@IdAssignee", IdAssignee)
@@ -545,18 +545,16 @@ namespace Gabriels.CRM.LeadManagement
 
             try
             {
-                DataSet result = DbHelperSQL.RunProcedure("usp_Project_TransitionTask", parameters,"result");
+                var result = DbHelperSQL.RunProcedure("usp_Project_TransitionTask", parameters,"result");
                 if (result != null)
                 {
-                    return (Convert.ToInt32(result.Tables[0].Rows[0]["Result"]) == 0);
+                    return Convert.ToInt32(result.Tables[0].Rows[0]["Result"]) == 0;
                 }
-
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM TransitionTask for {0} user TaskId:{1} IdTransition:{2} Error ", IdAppUser, IdTask, IdTransition), ex));
-
+                    new CRMException(String.Format("CRM TransitionTask for {0} user TaskId: {1} IdTransition: {2}. Error executing SQL statement: {3}", idAppUser, IdTask, IdTransition, strSqlProcedureLog), ex));
             }
             return false;
         }

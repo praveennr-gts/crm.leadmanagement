@@ -56,6 +56,12 @@ namespace LeadManagement.Utilities
 				{
 					var currentSiteSettings = GetWebsiteSettingsFromIdWebsite(idWebsite);
 
+					// if this website doesn't have settings defined
+					if (currentSiteSettings == null)
+					{
+						return defaultSiteSettings;
+					}
+
 					// extend site settings with defaults from the default website
 					if (string.IsNullOrEmpty(currentSiteSettings.Theme))
 					{
