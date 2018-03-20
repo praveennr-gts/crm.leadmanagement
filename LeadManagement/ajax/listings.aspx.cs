@@ -12,7 +12,7 @@ namespace LeadManagement.Includes.ajax
     {
         protected void Page_Load(object Sender, EventArgs E)
         {
-			var currentUser = ApplicationUser.Current;
+			var currentUser = AuthenticationManager.CurrentUser;
 
 			String returnValue = "";
             ProcessActionResult result;
@@ -82,7 +82,7 @@ namespace LeadManagement.Includes.ajax
                             mylistings = listingWithCount.Value;
                             totalListingCount = listingWithCount.Key;
 
-                            if (string.IsNullOrEmpty(addressDisplay) && !currentUser.Configuration.GetBool("enableExpiredListingsOnLoad"))
+                            if (string.IsNullOrEmpty(addressDisplay) && !FeatureConfiguration.IsFeatureEnabled("enableExpiredListingsOnLoad"))
                             {
                                 listingWithCount= new KeyValuePair<long, List<Listing>>(0, new List<Listing>());
                                 mylistings = listingWithCount.Value;

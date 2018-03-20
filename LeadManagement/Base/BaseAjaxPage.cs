@@ -10,7 +10,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             base.OnInit(e);
 
-            if (ApplicationUser.Current == null)
+            if (AuthenticationManager.CurrentUser == null)
             {
 				//set error 503
 				HandleError((int) HttpStatusCode.ServiceUnavailable, "Unauthorized");

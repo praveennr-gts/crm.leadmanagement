@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.LeadCore;
 
 namespace Gabriels.CRM.LeadManagement

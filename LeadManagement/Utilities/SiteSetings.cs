@@ -4,8 +4,9 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Net;
 using System.Web;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
+using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.Utilities
 {
@@ -30,10 +31,10 @@ namespace LeadManagement.Utilities
 				int currentIdWebsite;
 
 				// if a user is logged in
-				if (ApplicationUser.Current != null)
+				if (AuthenticationManager.CurrentUser != null)
 				{
 					// get the IdWebsite from the user's settings
-					currentIdWebsite = ApplicationUser.Current.Website.IdWebsite;
+					currentIdWebsite = AuthenticationManager.CurrentUser.Website.IdWebsite;
 				}
 				else
 				{
@@ -54,6 +55,12 @@ namespace LeadManagement.Utilities
 				return WebsiteSettings.GetOrAdd(currentIdWebsite, idWebsite =>
 				{
 					var currentSiteSettings = GetWebsiteSettingsFromIdWebsite(idWebsite);
+
+					// if this website doesn't have settings defined
+					if (currentSiteSettings == null)
+					{
+						return defaultSiteSettings;
+					}
 
 					// extend site settings with defaults from the default website
 					if (string.IsNullOrEmpty(currentSiteSettings.Theme))

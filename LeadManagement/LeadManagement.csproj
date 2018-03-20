@@ -27,6 +27,8 @@
     <IISExpressUseClassicPipelineMode />
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>8eaf8de7</NuGetPackageImportStamp>
+    <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
+    <RestorePackages>true</RestorePackages>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -117,8 +119,8 @@
       <HintPath>..\packages\Microsoft.Web.Infrastructure.1.0.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
       <Private>True</Private>
     </Reference>
-    <Reference Include="Newtonsoft.Json, Version=10.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.10.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+    <Reference Include="Newtonsoft.Json, Version=11.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.11.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
       <Private>True</Private>
     </Reference>
     <Reference Include="Nustache.Core, Version=1.16.0.4, Culture=neutral, PublicKeyToken=efd6f3d8f76ecd9f, processorArchitecture=MSIL">
@@ -140,9 +142,9 @@
     <Reference Include="System.Security" />
     <Reference Include="System.ServiceModel.Web" />
     <Reference Include="System.Transactions" />
-    <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Web.Services" />
@@ -384,7 +386,6 @@
     <Compile Include="InternalClasses\CalendarController.cs" />
     <Compile Include="InternalClasses\CalendarEvent.cs" />
     <Compile Include="InternalClasses\ChargeCreditCard.cs" />
-    <Compile Include="InternalClasses\Configuration.cs" />
     <Compile Include="InternalClasses\ContactGroup.cs" />
     <Compile Include="InternalClasses\CustomerInfo.cs" />
     <Compile Include="InternalClasses\CustomWidgetContoller.cs" />
@@ -484,9 +485,9 @@
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Startup.cs" />
-    <Compile Include="Utilities\ApplicationUser.cs" />
     <Compile Include="Utilities\ApplicationUserIdProvider.cs" />
     <Compile Include="Utilities\AuthenticationManager.cs" />
+    <Compile Include="Utilities\FeatureConfiguration.cs" />
     <Compile Include="Utilities\LeadManagementHelper.cs" />
     <Compile Include="Utilities\NotificationsHub.cs" />
     <Compile Include="Utilities\SiteSetings.cs" />
@@ -535,6 +536,10 @@
       <Project>{0022d314-5981-46a1-930c-283aaf554ecb}</Project>
       <Name>Gabriels.CRM.Common</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.ModuleContainer\Gabriels.CRM.ModuleContainer.csproj">
+      <Project>{f2334e4c-7a4b-4412-ae17-8389c58ad275}</Project>
+      <Name>Gabriels.CRM.ModuleContainer</Name>
+    </ProjectReference>
     <ProjectReference Include="..\LeadCore\LeadCore.csproj">
       <Project>{9a1b8d88-8745-4068-bd1d-bc2c486a6ed2}</Project>
       <Name>LeadCore</Name>
@@ -554,12 +559,11 @@
     <VisualStudio>
       <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
         <WebProjectProperties>
-          <UseIIS>False</UseIIS>
+          <UseIIS>True</UseIIS>
           <AutoAssignPort>True</AutoAssignPort>
           <DevelopmentServerPort>57267</DevelopmentServerPort>
           <DevelopmentServerVPath>/</DevelopmentServerVPath>
-          <IISUrl>
-          </IISUrl>
+          <IISUrl>http://local.xcelerate.crm.gabriels.net</IISUrl>
           <NTLMAuthentication>False</NTLMAuthentication>
           <UseCustomServer>False</UseCustomServer>
           <CustomServerUrl>
@@ -576,7 +580,9 @@
     </PropertyGroup>
     <Error Condition="!Exists('..\packages\Magick.NET-Q16-x64.7.0.3.502\build\net40-client\Magick.NET-Q16-x64.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Magick.NET-Q16-x64.7.0.3.502\build\net40-client\Magick.NET-Q16-x64.targets'))" />
     <Error Condition="!Exists('..\packages\Microsoft.Net.Compilers.2.6.1\build\Microsoft.Net.Compilers.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Net.Compilers.2.6.1\build\Microsoft.Net.Compilers.props'))" />
+    <Error Condition="!Exists('$(SolutionDir)\.nuget\NuGet.targets')" Text="$([System.String]::Format('$(ErrorText)', '$(SolutionDir)\.nuget\NuGet.targets'))" />
   </Target>
+  <Import Project="$(SolutionDir)\.nuget\NuGet.targets" Condition="Exists('$(SolutionDir)\.nuget\NuGet.targets')" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">

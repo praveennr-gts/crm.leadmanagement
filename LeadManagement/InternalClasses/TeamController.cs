@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
-using LeadManagement.Utilities;
-using Gabriels.CRM.LeadCore;
+
 namespace Gabriels.CRM.LeadManagement
 {
     public static class TeamController
@@ -16,7 +16,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static int CreateTeam(string Name, string Description, string IdAgentList, string IdAgentTeamLeaderList)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -52,7 +52,7 @@ namespace Gabriels.CRM.LeadManagement
         public static List<Team> GetAgentTeams()
         {
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;

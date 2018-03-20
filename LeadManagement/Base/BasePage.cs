@@ -1,7 +1,7 @@
 ﻿using System;
 using System.IO.Compression;
 using System.Net;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.LeadManagement
 {

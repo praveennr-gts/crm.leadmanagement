@@ -40,7 +40,11 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Account\ApplicationUser.cs" />
+    <Compile Include="Account\Configuration.cs" />
+    <Compile Include="Account\Website.cs" />
     <Compile Include="Base\IBusinessEntity.cs" />
+    <Compile Include="Enums\RecordType.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="TimeZone\TimeZoneEntity.cs" />
   </ItemGroup>

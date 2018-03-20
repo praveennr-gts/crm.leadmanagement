@@ -11,7 +11,7 @@ namespace LeadManagement.Includes.ajax
 
         protected void Page_Load(object sender, EventArgs e)
         {
-			var currentUser = ApplicationUser.Current;
+			var currentUser = AuthenticationManager.CurrentUser;
 
 			var returnValue = "";
             ProcessActionResult actionResult = new ProcessActionResult();
@@ -115,11 +115,11 @@ namespace LeadManagement.Includes.ajax
 	            {
 		            var addApprovalTaskPrint = Action == PageAction.AddApprovalTaskPrint
 		                                       || (Action == PageAction.AddListingDocument
-		                                           && currentUser.Configuration.GetBool("enableApprovalQueue"));
+		                                           && FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue"));
 
 		            var updateApprovalTaskPrint = Action == PageAction.UpdateApprovalTaskPrint
 		                                          || (Action == PageAction.AddListingDocument
-		                                              && currentUser.Configuration.GetBool("enableApprovalQueue")
+													  && FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")
 		                                              && ActionParameters.Exists("idtask") && ActionParameters.GetInt("idtask") > 0);
 
 		            if (addApprovalTaskPrint)

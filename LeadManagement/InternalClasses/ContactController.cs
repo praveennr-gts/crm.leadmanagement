@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
-using Gabriels.CRM.LeadCore;
 
 namespace LeadManagement.InternalClasses
 {
@@ -17,7 +18,7 @@ namespace LeadManagement.InternalClasses
         [RequiresAuthentication]
         public static List<QuickSearchResult> GetQuickSearchResult(string Term)
 		{
-            var currentUser = ApplicationUser.Current;           
+            var currentUser = AuthenticationManager.CurrentUser;           
             string AuthenticationToken = currentUser.Token;
 
             var quickSearchResults = new List<QuickSearchResult>();
@@ -52,7 +53,7 @@ namespace LeadManagement.InternalClasses
         [RequiresAuthentication]
         public static Dictionary<string, object> GetContactContext(string IdContact)
 		{
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -102,18 +103,17 @@ namespace LeadManagement.InternalClasses
             bool OrderAscending = true)
 		{
             // init return values
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            Configuration Configuration = currentUser.Configuration;
-
+            
             if (currentUser.RecordType == RecordType.Agent)
             {
-                IdAgent = !Configuration.GetBool("allowAgentAccessBrokerContacts") ? currentUser.IdUser : null;
+                IdAgent = !FeatureConfiguration.IsFeatureEnabled("allowAgentAccessBrokerContacts") ? currentUser.IdUser : null;
             }
-            
-            bool EnableAgentContactGroup = Configuration.GetBool("enableAgentContactGroup");
+
+			bool EnableAgentContactGroup = FeatureConfiguration.IsFeatureEnabled("enableAgentContactGroup");
 
             
 
@@ -169,12 +169,11 @@ namespace LeadManagement.InternalClasses
         [RequiresAuthentication]
         public static Contact GetContact(int IdContact )
 		{
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             
             string AuthenticationToken = currentUser.Token;
-            Configuration Configuration = currentUser.Configuration;
-            string AllowAgentAccessBrokerContacts = Configuration.GetBool("allowAgentAccessBrokerContacts") ? "Y" : "N";
+            string AllowAgentAccessBrokerContacts = FeatureConfiguration.IsFeatureEnabled("allowAgentAccessBrokerContacts") ? "Y" : "N";
 
             IDataParameter[] parameters =
 			{
@@ -247,7 +246,7 @@ namespace LeadManagement.InternalClasses
         public static List<string> GetPredefinedTagValues()
 		{
             
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
         
@@ -290,7 +289,7 @@ namespace LeadManagement.InternalClasses
         [RequiresAuthentication]
         public static List<Contact> GetShowingAgents()
 		{
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -328,7 +327,7 @@ namespace LeadManagement.InternalClasses
         [RequiresAuthentication]
         public static List<ContactGroup> GetContactGroups(string IdAgentPassed = null)
 		{
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -379,7 +378,7 @@ namespace LeadManagement.InternalClasses
         [RequiresAuthentication]
         public static List<KeyValuePair<string, int>> GetContactTagsCount()
 		{
-            var currentUser = ApplicationUser.Current;            
+            var currentUser = AuthenticationManager.CurrentUser;            
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;           
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
@@ -421,7 +420,7 @@ namespace LeadManagement.InternalClasses
         public static List<KeyValuePair<string, int>> GetContactTags(string IdAgentPassed = null)
 		{
             // init results
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -463,7 +462,7 @@ namespace LeadManagement.InternalClasses
         public static int AddContactGroup(string Name, string Description, string IsShared)
 		{
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             //agent are not allowed to add the group = the check is on ajax page, prob. added later...
@@ -512,7 +511,7 @@ namespace LeadManagement.InternalClasses
             string ContactFlag = null,
             bool isShowingContact = false)
 		{
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -561,7 +560,7 @@ namespace LeadManagement.InternalClasses
         [RequiresAuthentication]
         public static int AddShowingAgent(string Name, string Email, string Phone, string ExtraInfo)
 		{
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -606,7 +605,7 @@ namespace LeadManagement.InternalClasses
             string Active = null, 
             string ContactFlag = null)
 		{
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
 
             if (!string.IsNullOrEmpty(Tag))
@@ -705,7 +704,7 @@ namespace LeadManagement.InternalClasses
         [RequiresAuthentication]
         public static bool DeleteContactGroup(int IdContactGroup)
 		{
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -741,7 +740,7 @@ namespace LeadManagement.InternalClasses
         [RequiresAuthentication]
         public static KeyValuePair<int, string> ConvertContactToLead( int IdContact)
 		{
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
 
             IDataParameter[] parameters =
@@ -773,7 +772,7 @@ namespace LeadManagement.InternalClasses
         [RequiresAuthentication]
         internal static bool TagContacts(string IdContacts, string Tag)
 		{
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             IDataParameter[] parameters =
 			{
@@ -803,7 +802,7 @@ namespace LeadManagement.InternalClasses
         [RequiresAuthentication]
         public static bool RemoveContactsTag(string Tag)
 		{
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             if (currentUser.RecordType != RecordType.Agent)
                 return false;
 
