@@ -34,5 +34,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public string LastName { get; set; }
 
 		public int RecordType { get; set; }
+
+		public int UTCOffsetMinutes { get; set; }
 	}
 }

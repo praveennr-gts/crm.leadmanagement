@@ -46,5 +46,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public string PhotoUrl { get; set; }
 		public string AgentDecodeSpokenLanguages { get; set; }
 		public string ProfileImageUrl { get; set; }
+
+		public int UTCOffsetMinutes { get; set; }
 	}
 }

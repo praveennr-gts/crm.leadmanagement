@@ -56,7 +56,6 @@
   <ItemGroup>
     <Compile Include="Base\BaseDataAccessLayer.cs" />
     <Compile Include="DataAccessLayerModule.cs" />
-    <Compile Include="TimeZone\TimeZoneDAL.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Account\AccountDAL.cs" />
   </ItemGroup>
