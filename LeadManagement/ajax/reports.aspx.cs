@@ -46,8 +46,8 @@ namespace LeadManagement.Includes.ajax
                     {
                         ProcessActionResult actionResult = new ProcessActionResult();
                         int IdReport = ActionParameters.GetInt("IdReport");
-                        ActionParams actionParams = new ActionParams(Request.QueryString);
-                        ReportData rd = ReportController.RunReport(IdReport, actionParams);
+                        //ActionParams actionParams = new ActionParams(Request.QueryString);
+                        ReportData rd = ReportController.RunReport(IdReport, ActionParameters);
                         if (rd == null)
                         {
                             actionResult = new ProcessActionResult { Data = null, Message = "No report", Status = false };
