@@ -236,7 +236,8 @@ namespace LeadManagement.Includes.ajax
                                     idRecords,
                                     scheduledDateTime,
                                     numberofrecipients,
-                                    childContactsOnly);
+                                    childContactsOnly,
+                                    auth_token);
 
                             result.Status = true;
                            
@@ -395,7 +396,7 @@ namespace LeadManagement.Includes.ajax
             }
         }
 
-        private void PushDripCampaignQueue(ApplicationUser currentUser, 
+        private void PushDripCampaignQueue(ApplicationUser currentUser,
                                             string IdContacts,
                                             int IdEmailTemplate,
                                             string IdStatusGroups,
@@ -412,7 +413,8 @@ namespace LeadManagement.Includes.ajax
                                             string IdRecords,
                                             string ScheduledDateTime,
                                             int NumberOfReciepients,
-                                            bool IncludeChildrenContactsOnly = false)
+                                            bool IncludeChildrenContactsOnly = false,
+                                            string AgentAuthenticationToken = null)
         {
             if (!String.IsNullOrEmpty(ScheduledDateTime))
             {
@@ -435,7 +437,7 @@ namespace LeadManagement.Includes.ajax
                                                 new SqlParameter("@IdContactGroups", IdContactGroups),
                                                 new SqlParameter("@IdTagGroups", IdTagGroups),
                                                 new SqlParameter("@IdLeadTypeGroups", IdLeadTypeGroups),
-                                                new SqlParameter("@AuthenticationToken", currentUser.Token),
+                                                new SqlParameter("@AuthenticationToken", String.IsNullOrEmpty(AgentAuthenticationToken)?currentUser.Token:AgentAuthenticationToken),
                                                 new SqlParameter("@IdCampaign", Convert.ToInt32(IdCampaign)),
                                                 new SqlParameter("@ActivityComments", ActivityComments),
                                                 new SqlParameter("@Body", Body),

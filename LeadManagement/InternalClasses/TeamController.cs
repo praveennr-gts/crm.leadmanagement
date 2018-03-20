@@ -47,27 +47,31 @@ namespace Gabriels.CRM.LeadManagement
             return idTeam;
         }
         #endregion
+
         #region Get 
         [RequiresAuthentication]
         public static List<Team> GetAgentTeams()
         {
+            var currentUser = ApplicationUser.Current;
 
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
-            List<Team> agentTeams = new List<Team>();
+			// don't execute this for non-agent users
+	        if (currentUser.RecordType != RecordType.Agent)
+		        return new List<Team>();
 
-            SqlParameter[] parameters = new SqlParameter[]
-                                                {
-                                                   new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                   new SqlParameter("@IdAccount", IdAccount),
-                                                   new SqlParameter("@IdAgent", IdAgent),
-                                                };
+            var IdAccount = currentUser.IdAccount;
+            var IdAccountGroup = currentUser.IdAccountGroup;
+            var IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            var agentTeams = new List<Team>();
+
+            IDataParameter[] parameters = {
+                new SqlParameter("@IdAccountGroup", IdAccountGroup),
+                new SqlParameter("@IdAccount", IdAccount),
+                new SqlParameter("@IdAgent", IdAgent),
+            };
 
             try
             {
-                DataSet teams = DbHelperSQL.RunProcedure("usp_CRM_GetAgentTeams", parameters, "teams");
+                var teams = DbHelperSQL.RunProcedure("usp_CRM_GetAgentTeams", parameters, "teams");
                 if (teams != null)
                 {
                     agentTeams.AddRange(from DataRow record in teams.Tables[0].Rows select new Team(record));
@@ -78,13 +82,12 @@ namespace Gabriels.CRM.LeadManagement
             {
                 ExceptionLogger.LogException(
                     new CRMException(String.Format("GetAgentTeams {0}-{1} Error ", IdAccountGroup, IdAccount), ex));
-
             }
 
             return agentTeams;
-
         }
         #endregion
+
         #region update
         public static bool UpdateAgentTeam(int IdTeam, string Name, string Description, string IdAgentList, string IdAgentTeamLeaderList, string Active)
         {
@@ -111,6 +114,7 @@ namespace Gabriels.CRM.LeadManagement
 
         }
         #endregion
+
         #region Delete
         public static bool DeleteTeam(int IdTeam)
         {
