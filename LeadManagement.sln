@@ -33,7 +33,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.ModuleContaine
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.DbUp", "Gabriels.CRM.DbUp\Gabriels.CRM.DbUp.csproj", "{B3B96B24-CD75-4130-A184-2B90EE8031B9}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tools", "Tools", "{F50E8504-1896-4915-A5A6-D895FE93EAD3}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tools", "Tools", "{2FBF9C69-3D74-47E9-8F60-4BAC02E514AC}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -94,6 +94,6 @@ Global
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
-		{B3B96B24-CD75-4130-A184-2B90EE8031B9} = {F50E8504-1896-4915-A5A6-D895FE93EAD3}
+		{B3B96B24-CD75-4130-A184-2B90EE8031B9} = {2FBF9C69-3D74-47E9-8F60-4BAC02E514AC}
 	EndGlobalSection
 EndGlobal
