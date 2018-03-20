@@ -52,7 +52,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<Team> GetAgentTeams()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
 			// don't execute this for non-agent users
 	        if (currentUser.RecordType != RecordType.Agent)
