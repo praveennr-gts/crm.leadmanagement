@@ -1,5 +1,8 @@
-﻿using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Authorization;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Moq;
@@ -11,23 +14,25 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 	public class AccountBLTest
 	{
 		[Test]
-		public async Task Test_GetApplicationUserInfo()
+		public async Task Test_GetApplicationUserInfoAsync()
 		{
 			//Arrange
-			var accountDal = new Mock<IAccountDAL>();
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
 
-			accountDal.Setup(dal => dal.GetApplicationUserInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+			accountDAL.Setup(dal => dal.GetApplicationUserInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
-			accountDal.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
+			accountDAL.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new WebsiteInfo()));
 
-			accountDal.Setup(dal => dal.GetAgentInfoByAuthenticationTokenAsync(It.IsAny<string>()))
+			accountDAL.Setup(dal => dal.GetAgentInfoByAuthenticationTokenAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new AgentInfo()));
 
+			authBL.Setup(bl => bl.GetApplicationUserContextsAsync(It.IsAny<int>())).Returns(Task.FromResult(It.IsAny<IEnumerable<Context>>()));
 
-			var accountBL = new AccountBL(accountDal.Object);
-			
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object);
+
 			//Act
 			var result = await accountBL.GetApplicationUserInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
 
@@ -36,18 +41,21 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_GetApplicationUserInfo_ShouldReturnNull_WhenWebsiteInfo_IsMissing()
+		public async Task Test_GetApplicationUserInfoAsync_ShouldReturnNull_WhenWebsiteInfo_IsMissing()
 		{
 			//Arrange
-			var accountDal = new Mock<IAccountDAL>();
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
 
-			accountDal.Setup(dal => dal.GetApplicationUserInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+			accountDAL.Setup(dal => dal.GetApplicationUserInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
-			accountDal.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
+			accountDAL.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(It.IsAny<WebsiteInfo>()));
 
-			var accountBL = new AccountBL(accountDal.Object);
+			authBL.Setup(bl => bl.GetApplicationUserContextsAsync(It.IsAny<int>())).Returns(Task.FromResult(It.IsAny<IEnumerable<Context>>()));
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object);
 
 			//Act
 			var result = await accountBL.GetApplicationUserInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
@@ -57,15 +65,18 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_GetAccountWebsiteInfo()
+		public async Task Test_GetAccountWebsiteInfoAsync()
 		{
 			//Arrange
-			var accountDal = new Mock<IAccountDAL>();
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
 
-			accountDal.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
+			accountDAL.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new WebsiteInfo()));
 
-			var accountBL = new AccountBL(accountDal.Object);
+			authBL.Setup(bl => bl.GetApplicationUserContextsAsync(It.IsAny<int>())).Returns(Task.FromResult(It.IsAny<IEnumerable<Context>>()));
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object);
 
 			//Act
 			var result = await accountBL.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>());

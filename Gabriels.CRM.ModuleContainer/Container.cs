@@ -1,6 +1,8 @@
-﻿using Autofac;
+﻿using System.Collections.Generic;
+using Autofac;
 using Autofac.Core;
 using Gabriels.CRM.BusinessLayer;
+using Gabriels.CRM.Common;
 using Gabriels.CRM.DataAccessLayer;
 
 namespace Gabriels.CRM.ModuleContainer
@@ -9,12 +11,21 @@ namespace Gabriels.CRM.ModuleContainer
 	{
 		private static IContainer container;
 
-		public static void Initialize()
+		public static void Initialize(IEnumerable<Module> modules = null)
 		{
 			var builder = new ContainerBuilder();
 
 			builder.RegisterModule<DataAccessLayerModule>();
 			builder.RegisterModule<BusinessLayerModule>();
+			builder.RegisterModule<CommonModule>();
+
+			if (modules != null)
+			{
+				foreach (var module in modules)
+				{
+					builder.RegisterModule(module);
+				}
+			}
 
 			container = builder.Build();
 		}

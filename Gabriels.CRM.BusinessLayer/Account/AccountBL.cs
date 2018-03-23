@@ -1,13 +1,10 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
+using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -17,44 +14,12 @@ namespace Gabriels.CRM.BusinessLayer.Account
 	public class AccountBL : BaseBL, IAccountBL
 	{
 		private IAccountDAL accountDAL;
+		private IAuthorizationBL authorizationBL;
 
-		static AccountBL()
-		{
-			var mapperConfiguration = new MapperConfiguration(cfg =>
-			{
-				cfg.CreateMap<WebsiteInfo, Website>()
-					.ForMember(dst => dst.WebsiteName, map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.WebsiteUrl)
-																							? src.WebsiteUrl.Replace("www.", "").Replace(".com", "")
-																							: null))
-					.ForMember(dst => dst.WebsiteDisplayName, map => map.MapFrom(src => src.WebsiteName));
-
-
-				cfg.CreateMap<ApplicationUserInfo, ApplicationUser>()
-					.ForMember(dst => dst.GoogleSyncEnabled, map => map.MapFrom(src => src.GoogleSyncEnabled == "Y"))
-					.ForMember(dst => dst.RecordType, map => map.MapFrom(src => (RecordType)src.RecordType))
-					.ForMember(dst => dst.AppUserName, map => map.MapFrom(src => src.FirstName + " " + src.LastName))
-					.ForMember(dst => dst.RestrictedViews, map => map.ResolveUsing(src => string.IsNullOrEmpty(src.RestrictedViews) ? new List<string>() : src.RestrictedViews.Split(',').ToList()))
-					.ForMember(dst => dst.HeaderLogo, map => map.MapFrom(src => src.TemplateHeaderLogo))
-					.ForMember(dst => dst.Token, map => map.MapFrom(src => src.AuthenticationToken))
-					.ForMember(dst => dst.IdUser, map => map.ResolveUsing(src =>
-					{
-						switch ((RecordType)src.RecordType)
-						{
-							case RecordType.Agent:
-								return src.IdRecord;
-							case RecordType.Broker:
-								return string.Format("{0}-{1}", src.IdAccount, "admin");
-						}
-						return string.Empty;
-					}));
-
-			});
-
-			mapper = mapperConfiguration.CreateMapper();
-		}
-		public AccountBL(IAccountDAL accountDAL)
+		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL)
 		{
 			this.accountDAL = accountDAL;
+			this.authorizationBL = authorizationBL;
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoAsync(string email, string password, string token)
@@ -63,11 +28,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			var applicationUser = mapper.Map<ApplicationUser>(applicationUserInfo);
 
-			applicationUser.UnparsedConfiguration = GetFeatureConfiguration(applicationUserInfo.IdAppUser, applicationUserInfo.FeatureConfiguration, applicationUserInfo.UserFeatures);
+			applicationUser.UnparsedConfiguration = GetFeatureConfiguration(applicationUser.IdAppUser, applicationUserInfo.FeatureConfiguration, applicationUserInfo.UserFeatures);
 
 			applicationUser.Website = await GetAccountWebsiteInfoAsync(applicationUser.IdAccountGroup, applicationUser.IdAccount);
 
 			if (applicationUser.Website == null) return null;
+
+			var contextsTask = authorizationBL.GetApplicationUserContextsAsync(applicationUser.IdAppUser);
 
 			var agentInfo = await accountDAL.GetAgentInfoByAuthenticationTokenAsync(applicationUser.Token);
 
@@ -82,6 +49,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				applicationUser.AgentDecodeSpokenLanguages = agentInfo.AgentDecodeSpokenLanguages ?? string.Empty;
 				applicationUser.ProfileImageUrl = agentInfo.ProfileImageUrl;
 			}
+
+			applicationUser.Contexts = await contextsTask;
+
+			var context = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IdAppUser == applicationUser.IdAppUser && ctx.IdAccountGroup == applicationUser.IdAccountGroup
+																		&& ctx.IdAccount == applicationUser.IdAccount && ctx.IdAgent == applicationUser.IdAgent);
+
+			applicationUser.CurrentContext = context != null? context.IdAppUserContext : 0;
 
 			return applicationUser;
 		}
