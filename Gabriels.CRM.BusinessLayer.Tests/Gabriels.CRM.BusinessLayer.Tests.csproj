@@ -107,10 +107,6 @@
       <Project>{d76e50a8-65ae-4e80-8869-357893d47399}</Project>
       <Name>Gabriels.CRM.DataAccessLayerContracts</Name>
     </ProjectReference>
-    <ProjectReference Include="..\LeadManagement\LeadManagement.csproj">
-      <Project>{557b98ad-a500-42c3-9832-3ccb0700dc97}</Project>
-      <Name>LeadManagement</Name>
-    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
