@@ -5,6 +5,7 @@ using System.IdentityModel.Services;
 using System.Security.Cryptography;
 using System.Web;
 using Autofac;
+using Autofac.Integration.Web;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
@@ -15,7 +16,7 @@ using LeadManagement;
 // ReSharper disable once CheckNamespace
 namespace Gabriels.CRM.LeadManagement
 {
-	public class Global : HttpApplication
+	public class Global : HttpApplication, IContainerProviderAccessor
 	{
 		void Application_Start(object sender, EventArgs e)
 		{
@@ -86,6 +87,11 @@ namespace Gabriels.CRM.LeadManagement
 			// Note: The Session_End event is raised only when the sessionstate mode
 			// is set to InProc in the Web.config file. If session mode is set to StateServer 
 			// or SQLServer, the event is not raised.
+		}
+
+		public IContainerProvider ContainerProvider
+		{
+			get { return Container.ContainerProvider; }
 		}
 	}
 }

@@ -38,6 +38,7 @@ namespace LeadManagement
 			throw new Exception("The ProcessRequest method has no implementation.");
 		}
 
+		public IConfigurationBL ConfigurationBL { get; set; }
 
 		/// <summary>
 		/// When overridden in a derived class, provides code that handles an asynchronous task.
@@ -213,18 +214,16 @@ namespace LeadManagement
 				context.Response.Cache.SetNoStore();
 				context.Response.Cache.SetExpires(DateTime.UtcNow.AddHours(-1));
 
-				var configBL = Container.Resolve<IConfigurationBL>();
-
 				var config = new Configuration
 				{
 					Current = AuthenticationManager.CurrentUser?.Configuration?.Current != null
 						? AuthenticationManager.CurrentUser?.Configuration?.Current.ToDictionary(kvp => kvp.Key, kvp => kvp.Value)
-						: configBL.GetConfiguration().Current
+						: ConfigurationBL.GetConfiguration().Current
 				};
 				
 				if(!config.Current.ContainsKey("siteSettings")) config.Current.Add("siteSettings", JObject.FromObject(SiteSettings.Current));
 
-				configuration = configBL.GetJsonConfiguration(config);
+				configuration = ConfigurationBL.GetJsonConfiguration(config);
 
 				template = "~/includes/templates/js/userconfig.txt";
 			}
