@@ -16,6 +16,8 @@ namespace LeadManagement.Includes.ajax
 {
     public class CurrentUserLeads : BaseAjaxPage
     {
+		public IConfigurationBL ConfigurationBL { get; set; }
+
         protected override void OnLoad(EventArgs E)
         {
 	        var currentUser = AuthenticationManager.CurrentUser;
@@ -1014,8 +1016,7 @@ namespace LeadManagement.Includes.ajax
 
                 #region GetLeadStatusTypeAndFlag
                 case PageAction.GetLeadStatusTypeAndFlag:
-				   var configBL = Container.Resolve<IConfigurationBL>();
-				   var configuration = configBL.GetJsonConfiguration(AuthenticationManager.CurrentUser.Configuration);
+				   var configuration = ConfigurationBL.GetJsonConfiguration(AuthenticationManager.CurrentUser.Configuration);
 				   returnValue = string.Format("{{ \"Status\" : \"{0}\", \"leadConfig\" : {1} }}", (!String.IsNullOrEmpty(configuration)) ? "true" : "false", configuration);
                     break;
                 #endregion
