@@ -12,6 +12,7 @@ namespace LeadManagement.ajax
         protected void Page_Load(object sender, EventArgs e)
         {
 			var currentUser = AuthenticationManager.CurrentUser;
+			var userAgents = UserController.GetAgents();
 
 			String returnValue = "";
             bool status = false;
@@ -93,21 +94,22 @@ namespace LeadManagement.ajax
                         //populate the names
                         ExceptionLogger.LogException(new CRMException("end getting deals "));
                         ExceptionLogger.LogException(new CRMException("start getting NameAgentBuy, NameAgentList and lead name for each deal"));
-                        foreach (Deal d in deals)
+
+						foreach (Deal d in deals)
                         {
                             d.NameAgentBuy = "";
                             if(!String.IsNullOrEmpty(d.IdAgentBuy))
                             {
                                 
                                 AgentInfo agentInfo =
-                                   LeadManagementHelper.AgentLookupById(UserController.GetAgents(), d.IdAgentBuy);
+                                   LeadManagementHelper.AgentLookupById(userAgents, d.IdAgentBuy);
                                 d.NameAgentBuy = agentInfo.AgentName;
                             }
                             d.NameAgentList = "";
                             if (!String.IsNullOrEmpty(d.IdAgentList))
                             {
                                 AgentInfo agentInfo =
-                                   LeadManagementHelper.AgentLookupById(UserController.GetAgents(), d.IdAgentList);
+                                   LeadManagementHelper.AgentLookupById(userAgents, d.IdAgentList);
                                 d.NameAgentList = agentInfo.AgentName;
                             }
                             //Lead lead = currentUser.GetLead(d.IdLead);
@@ -132,14 +134,14 @@ namespace LeadManagement.ajax
                             if (!String.IsNullOrEmpty(d.IdAgentBuy))
                             {
                                 AgentInfo agentInfo =
-                                   LeadManagementHelper.AgentLookupById(UserController.GetAgents(), d.IdAgentBuy);
+                                   LeadManagementHelper.AgentLookupById(userAgents, d.IdAgentBuy);
                                 d.NameAgentBuy = agentInfo.AgentName;
                             }
                             d.NameAgentList = "";
                             if (!String.IsNullOrEmpty(d.IdAgentList))
                             {
                                 AgentInfo agentInfo =
-                                   LeadManagementHelper.AgentLookupById(UserController.GetAgents(), d.IdAgentList);
+                                   LeadManagementHelper.AgentLookupById(userAgents, d.IdAgentList);
                                 d.NameAgentList = agentInfo.AgentName;
                             }
 
