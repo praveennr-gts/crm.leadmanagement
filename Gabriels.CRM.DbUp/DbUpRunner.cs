@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using DbUp;
 using DbUp.Builder;
@@ -12,6 +14,7 @@ namespace Gabriels.CRM.DbUp
 	{
 		private readonly string connectionString;
 		private readonly Action<string, bool> logger;
+		private const string tablesFolder = "Tables";
 
 		public DbUpRunner(string connectionString, Action<string, bool> logger)
 		{
@@ -37,7 +40,11 @@ namespace Gabriels.CRM.DbUp
 
 			var upgrader = DeployChanges.To
 				.SqlDatabase(connectionString)
-				.WithScripts(new RecursiveFileSystemScriptProvider(path, name => name.ToLower().Contains(folder.ToLower())))
+				.WithScripts(new RecursiveFileSystemScriptProvider(path, name =>
+				{
+					return name.ToLower().Contains(folder.ToLower())
+							&& !name.Split(Path.DirectorySeparatorChar).Contains(tablesFolder);
+				}))
 				.WithTransaction()
 				.LogToConsole();
 
