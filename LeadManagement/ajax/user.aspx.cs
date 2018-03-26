@@ -267,41 +267,41 @@ namespace LeadManagement.Includes.ajax
 							var currUserDetailDataObject =
 								new
 								{
-									currentUser.IdAccount,
-									currentUser.IdAccountGroup,
-									currentUser.IdUser,
-									currentUser.IdAppUser,
-									currentUser.IdAgent,
-									currentUser.AppUserName,
-									currentUser.ProfileImageUrl,
+									IdAccount = currentUser.IdAccount,
+									IdAccountGroup = currentUser.IdAccountGroup,
+									IdUser = currentUser.IdUser,
+									IdAppUser = currentUser.IdAppUser,
+									AppUserName = currentUser.AppUserName,
+									ProfileImageUrl = currentUser.ProfileImageUrl,
+									//UserType = Enum.GetName(typeof(UserType), currentUser.UserType),
 									RecordType = Enum.GetName(typeof(RecordType), currentUser.RecordType),
-									currentUser.IdPermissionGroup,
-									currentUser.Name,
-									currentUser.LastName,
-									currentUser.FirstName,
-									currentUser.Email,
-									currentUser.PhotoUrl,
-									currentUser.TwitterUrl,
-									currentUser.FacebookUrl,
-									currentUser.LinkedInUrl,
-									currentUser.RealtorProfileUrl,
-									currentUser.GoogleSyncEnabled,
-									currentUser.InstagramUrl,
-									currentUser.ContactEmail,
-									currentUser.ContactMobile,
-									currentUser.ContactWebsite,
-									currentUser.LeadRoutingEnabled,
-									currentUser.Website.IdWebsite,
+									IdPermissionGroup = currentUser.IdPermissionGroup,
+									Name = currentUser.Name,
+									LastName = currentUser.LastName,
+									FirstName = currentUser.FirstName,
+									Email = currentUser.Email,
+									PhotoUrl = currentUser.PhotoUrl,
+									TwitterUrl = currentUser.TwitterUrl,
+									FacebookUrl = currentUser.FacebookUrl,
+									LinkedInUrl = currentUser.LinkedInUrl,
+									RealtorProfileUrl = currentUser.RealtorProfileUrl,
+									GoogleSyncEnabled = currentUser.GoogleSyncEnabled,
+									InstagramUrl = currentUser.InstagramUrl,
+									ContactEmail = currentUser.ContactEmail,
+									ContactMobile = currentUser.ContactMobile,
+									ContactWebsite = currentUser.ContactWebsite,
+									LeadRoutingEnabled = currentUser.LeadRoutingEnabled,
+									IdWebsite = currentUser.Website.IdWebsite,
 									TemplateHeaderLogo = currentUser.HeaderLogo,
-									currentUser.IdNotificationPreference,
-									currentUser.AgentDecodeSpokenLanguages,
+									IdNotificationPreference = currentUser.IdNotificationPreference,
+									AgentDecodeSpokenLanguages = currentUser.AgentDecodeSpokenLanguages
 								};
 							actionResult = new ProcessActionResult { Status = true, Data = new { user = currUserDetailDataObject } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
 
-					case PageAction.ContextData:
+					case PageAction.GetContextData:
 						{
 							var contextData =
 								new
@@ -313,6 +313,11 @@ namespace LeadManagement.Includes.ajax
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
+					case PageAction.SetContextData:
+					{
+						currentUser.CurrentContext = ActionParameters.GetInt("currentContext");
+						break;
+					}
 
 					case PageAction.UpdateProfile:
 						{

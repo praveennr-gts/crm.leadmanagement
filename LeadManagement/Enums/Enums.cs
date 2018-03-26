@@ -65,7 +65,8 @@
         ViewAllGroups,
         Detail,
         ViewAllPortfolioUsers,
-		ContextData,
+		GetContextData,
+		SetContextData,
 
 
         DeleteLead,
