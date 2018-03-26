@@ -355,6 +355,7 @@
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Billing\InternalClasses\BillingController.cs" />
+    <Compile Include="PresentationModule.cs" />
     <Compile Include="InternalClasses\AEProject.cs" />
     <Compile Include="InternalClasses\AETask.cs" />
     <Compile Include="InternalClasses\AODAssistant.cs" />
@@ -486,6 +487,7 @@
     </Compile>
     <Compile Include="Startup.cs" />
     <Compile Include="Utilities\ApplicationUserIdProvider.cs" />
+    <Compile Include="Utilities\ApplicationUserProvider.cs" />
     <Compile Include="Utilities\AuthenticationManager.cs" />
     <Compile Include="Utilities\FeatureConfiguration.cs" />
     <Compile Include="Utilities\LeadManagementHelper.cs" />

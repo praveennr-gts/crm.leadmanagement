@@ -31,6 +31,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.DataAccessLaye
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.ModuleContainer", "Gabriels.CRM.ModuleContainer\Gabriels.CRM.ModuleContainer.csproj", "{F2334E4C-7A4B-4412-AE17-8389C58AD275}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.Common.Tests", "Gabriels.CRM.Common.Tests\Gabriels.CRM.Common.Tests.csproj", "{54E07917-B5AB-4015-B830-D9BFBF0298EF}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{51076ECA-1C6B-460F-A0DA-DF60C33B09A7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -81,8 +85,16 @@ Global
 		{F2334E4C-7A4B-4412-AE17-8389C58AD275}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F2334E4C-7A4B-4412-AE17-8389C58AD275}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F2334E4C-7A4B-4412-AE17-8389C58AD275}.Release|Any CPU.Build.0 = Release|Any CPU
+		{54E07917-B5AB-4015-B830-D9BFBF0298EF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{54E07917-B5AB-4015-B830-D9BFBF0298EF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{54E07917-B5AB-4015-B830-D9BFBF0298EF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{54E07917-B5AB-4015-B830-D9BFBF0298EF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE} = {51076ECA-1C6B-460F-A0DA-DF60C33B09A7}
+		{54E07917-B5AB-4015-B830-D9BFBF0298EF} = {51076ECA-1C6B-460F-A0DA-DF60C33B09A7}
 	EndGlobalSection
 EndGlobal
