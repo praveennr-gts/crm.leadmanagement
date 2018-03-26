@@ -1,7 +1,10 @@
 ﻿using System;
+using System.IO;
 using System.Reflection;
 using DbUp;
+using DbUp.Builder;
 using DbUp.Helpers;
+using DbUp.ScriptProviders;
 
 namespace Gabriels.CRM.DbUp
 {
@@ -18,10 +21,10 @@ namespace Gabriels.CRM.DbUp
 
 		public bool ExecuteAll()
 		{
-			if (Execute("start", false))
-				if (Execute("sys.objects", true))
-					if (Execute("migration", false))
-						if (Execute("end", true))
+			if (Execute("1.start", false))
+				if (Execute("2.sys.objects", true))
+					if (Execute("3.migration", false))
+						if (Execute("4.end", true))
 							return true;
 
 			return false;
@@ -30,10 +33,11 @@ namespace Gabriels.CRM.DbUp
 		private bool Execute(string folder, bool executeAlways)
 		{
 			logger(string.Format("Started executing scripts from folder {0}. Execute always - {1}", folder, executeAlways), false);
+			var path = Path.Combine(Environment.CurrentDirectory, "scripts", folder);
 
 			var upgrader = DeployChanges.To
 				.SqlDatabase(connectionString)
-				.WithScriptsEmbeddedInAssembly(Assembly.GetExecutingAssembly(), name => name.ToLower().Contains(folder.ToLower()))
+				.WithScripts(new RecursiveFileSystemScriptProvider(path, name => name.ToLower().Contains(folder.ToLower())))
 				.WithTransaction()
 				.LogToConsole();
 
