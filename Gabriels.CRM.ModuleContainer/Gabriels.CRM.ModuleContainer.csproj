@@ -61,6 +61,10 @@
       <Project>{a53d32b7-ce44-4684-a859-750d3044673d}</Project>
       <Name>Gabriels.CRM.BusinessLayer</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">
+      <Project>{0022d314-5981-46a1-930c-283aaf554ecb}</Project>
+      <Name>Gabriels.CRM.Common</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj">
       <Project>{d76e50a8-65ae-4e80-8869-357893d47399}</Project>
       <Name>Gabriels.CRM.DataAccessLayerContracts</Name>

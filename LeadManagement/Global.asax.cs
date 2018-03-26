@@ -1,13 +1,16 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IdentityModel.Services;
 using System.Security.Cryptography;
 using System.Web;
+using Autofac;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
 using log4net;
 using log4net.Config;
+using LeadManagement;
 
 // ReSharper disable once CheckNamespace
 namespace Gabriels.CRM.LeadManagement
@@ -50,7 +53,8 @@ namespace Gabriels.CRM.LeadManagement
 				LeadManagementHelper.GoogleSyncConfiguration = null;
 				ExceptionLogger.LogException(new CRMException("GoogleSyncConfiguration Deserialization error", ex));
 			}
-			Container.Initialize(); 
+
+			Container.Initialize(new List<Module> {new PresentationModule()});
 		}
 
 		void Application_End(object sender, EventArgs e)

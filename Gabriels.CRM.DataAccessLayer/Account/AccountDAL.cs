@@ -23,7 +23,6 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return await QueryAsync(connection =>
 			{
 				return connection.QueryFirstOrDefaultAsync<WebsiteInfo>("usp_CRM_GetAccountWebsite", new { idAccountGroup, idAccount }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
-
 			});
 		}
 
@@ -32,7 +31,6 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return await QueryAsync(connection =>
 			{
 				return connection.QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetAgentByAuthenticationToken", new { authenticationtoken = token }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
-
 			});
 		}
 	}

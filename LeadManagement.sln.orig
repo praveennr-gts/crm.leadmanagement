@@ -27,13 +27,19 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.BusinessLayer.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.BusinessLayer.Tests", "Gabriels.CRM.BusinessLayer.Tests\Gabriels.CRM.BusinessLayer.Tests.csproj", "{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE}"
 EndProject
-<<<<<<< HEAD
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.DbUp", "Gabriels.CRM.DbUp\Gabriels.CRM.DbUp.csproj", "{B3B96B24-CD75-4130-A184-2B90EE8031B9}"
-=======
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.DataAccessLayerContracts", "Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj", "{D76E50A8-65AE-4E80-8869-357893D47399}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.ModuleContainer", "Gabriels.CRM.ModuleContainer\Gabriels.CRM.ModuleContainer.csproj", "{F2334E4C-7A4B-4412-AE17-8389C58AD275}"
->>>>>>> 0e643630c5d66482d2fc4827a7b8595c56a2da9c
+EndProject
+<<<<<<< HEAD
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.DbUp", "Gabriels.CRM.DbUp\Gabriels.CRM.DbUp.csproj", "{B3B96B24-CD75-4130-A184-2B90EE8031B9}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tools", "Tools", "{2FBF9C69-3D74-47E9-8F60-4BAC02E514AC}"
+=======
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.Common.Tests", "Gabriels.CRM.Common.Tests\Gabriels.CRM.Common.Tests.csproj", "{54E07917-B5AB-4015-B830-D9BFBF0298EF}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{51076ECA-1C6B-460F-A0DA-DF60C33B09A7}"
+>>>>>>> d3ede33035b66b61d4a84e1aa155509f1659e7d2
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -77,12 +83,6 @@ Global
 		{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE}.Release|Any CPU.Build.0 = Release|Any CPU
-<<<<<<< HEAD
-		{B3B96B24-CD75-4130-A184-2B90EE8031B9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{B3B96B24-CD75-4130-A184-2B90EE8031B9}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{B3B96B24-CD75-4130-A184-2B90EE8031B9}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{B3B96B24-CD75-4130-A184-2B90EE8031B9}.Release|Any CPU.Build.0 = Release|Any CPU
-=======
 		{D76E50A8-65AE-4E80-8869-357893D47399}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{D76E50A8-65AE-4E80-8869-357893D47399}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D76E50A8-65AE-4E80-8869-357893D47399}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -91,9 +91,27 @@ Global
 		{F2334E4C-7A4B-4412-AE17-8389C58AD275}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F2334E4C-7A4B-4412-AE17-8389C58AD275}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F2334E4C-7A4B-4412-AE17-8389C58AD275}.Release|Any CPU.Build.0 = Release|Any CPU
->>>>>>> 0e643630c5d66482d2fc4827a7b8595c56a2da9c
+<<<<<<< HEAD
+		{B3B96B24-CD75-4130-A184-2B90EE8031B9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B3B96B24-CD75-4130-A184-2B90EE8031B9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B3B96B24-CD75-4130-A184-2B90EE8031B9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B3B96B24-CD75-4130-A184-2B90EE8031B9}.Release|Any CPU.Build.0 = Release|Any CPU
+=======
+		{54E07917-B5AB-4015-B830-D9BFBF0298EF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{54E07917-B5AB-4015-B830-D9BFBF0298EF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{54E07917-B5AB-4015-B830-D9BFBF0298EF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{54E07917-B5AB-4015-B830-D9BFBF0298EF}.Release|Any CPU.Build.0 = Release|Any CPU
+>>>>>>> d3ede33035b66b61d4a84e1aa155509f1659e7d2
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+<<<<<<< HEAD
+		{B3B96B24-CD75-4130-A184-2B90EE8031B9} = {2FBF9C69-3D74-47E9-8F60-4BAC02E514AC}
+=======
+		{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE} = {51076ECA-1C6B-460F-A0DA-DF60C33B09A7}
+		{54E07917-B5AB-4015-B830-D9BFBF0298EF} = {51076ECA-1C6B-460F-A0DA-DF60C33B09A7}
+>>>>>>> d3ede33035b66b61d4a84e1aa155509f1659e7d2
 	EndGlobalSection
 EndGlobal
