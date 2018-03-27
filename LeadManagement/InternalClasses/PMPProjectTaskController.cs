@@ -785,7 +785,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 using (TransactionScope tran = new TransactionScope())
                 {
-                    int IdSubmission = AddProjectSubmission(IdTask, Comments, AttachmentUrl, AttachmentName,  IsFinal);
+                    int IdSubmission = AddProjectSubmission(IdTask, Comments, AttachmentUrl, AttachmentName, 0, IsFinal);
                     bool doContinue = IdSubmission > 1;
                     if(TimeSpent>0)
                         doContinue = doContinue && LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments);
