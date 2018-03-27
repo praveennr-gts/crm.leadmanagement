@@ -1,0 +1,23 @@
+﻿using System.Collections.Generic;
+using Slapper;
+
+namespace Gabriels.CRM.DataAccessLayer.Entities.Authorization
+{
+	public class ContextInfo
+	{
+		[AutoMapper.Id]
+		public int IdAppUserContext { get; set; }
+
+		public int IdAppUser { get; set; }
+		
+		public int IdAccountGroup { get; set; }
+		
+		public int IdAccount { get; set; }
+		
+		public string IdAgent { get; set; }
+
+		public string Name { get; set; }
+
+		public IEnumerable<RoleInfo> Roles { get; set; }
+	}
+}

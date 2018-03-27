@@ -59,10 +59,14 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Account\AccountMapperProfile.cs" />
     <Compile Include="Account\ConfigurationBL.cs" />
     <Compile Include="Account\IAccountBL.cs" />
     <Compile Include="Account\AccountBL.cs" />
     <Compile Include="Account\IConfigurationBL.cs" />
+    <Compile Include="Authorization\AuthorizationBL.cs" />
+    <Compile Include="Authorization\AuthorizationMapperProfile.cs" />
+    <Compile Include="Authorization\IAuthorizationBL.cs" />
     <Compile Include="Base\BaseBL.cs" />
     <Compile Include="BusinessLayerModule.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

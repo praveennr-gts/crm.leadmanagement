@@ -275,7 +275,7 @@ namespace LeadManagement.Includes.ajax
 								new
 								{
 									IdAccount = currentUser.IdAccount,
-									IdAccountGrop = currentUser.IdAccountGroup,
+									IdAccountGroup = currentUser.IdAccountGroup,
 									IdUser = currentUser.IdUser,
 									IdAppUser = currentUser.IdAppUser,
 									AppUserName = currentUser.AppUserName,
@@ -307,6 +307,24 @@ namespace LeadManagement.Includes.ajax
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
+
+					case PageAction.GetContextData:
+						{
+							var contextData =
+								new
+								{
+									currentUser.CurrentContext,
+									Contexts = currentUser.Contexts.Select(context => new { context.IdAppUserContext, context.IdAppUser, context.IdAccountGroup, context.IdAccount, context.IdAgent, context.Name, context.Permissions })
+								};
+							actionResult = new ProcessActionResult { Status = true, Data = new { contextData } };
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+							break;
+						}
+					case PageAction.SetContextData:
+					{
+						currentUser.CurrentContext = ActionParameters.GetInt("currentContext");
+						break;
+					}
 
 					case PageAction.UpdateProfile:
 						{
