@@ -418,7 +418,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #region AddProjectSubmission
         [RequiresAuthentication]
-        public static int  AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl, string AttachmentName,  int? IsFinal = null)
+        public static int  AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl, string AttachmentName, int? TriggerNotifications = null,  int? IsFinal = null)
         {
 
             var currentUser = AuthenticationManager.CurrentUser;
@@ -441,6 +441,12 @@ namespace Gabriels.CRM.LeadManagement
                 p.SqlDbType = SqlDbType.Bit;
                 p.Value = IsFinal.HasValue && (int)IsFinal.Value > 0? 1 : 0;
                 p.ParameterName = "@IsFinal";
+                parameters.Add(p);
+
+                p = new SqlParameter();
+                p.SqlDbType = SqlDbType.Bit;
+                p.Value = TriggerNotifications.HasValue && (int)TriggerNotifications.Value == 0 ? 0 : 1; 
+                p.ParameterName = "@TriggerNotifications";
                 parameters.Add(p);
 
                 strSqlProcedureLog = "usp_Project_CreateSubmission " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
