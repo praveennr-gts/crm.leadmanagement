@@ -20,25 +20,5 @@ namespace Gabriels.CRM.BusinessLayer.Tests.TimeZone
 
 			//Assert
 		}
-
-		[Test]
-		public async Task Test_GetTimeZoneInfoByUser()
-		{
-			//Arrange
-			var collectionCount = 5;
-			var timezoneInfo = new TimeZoneInfo();
-			var timeZoneDal = new Mock<ITimeZoneDAL>();
-
-			timeZoneDal.Setup(dal => dal.GetTimeZoneInfoByUser(It.IsAny<int>()))
-				.Returns(Task.FromResult(Enumerable.Repeat(timezoneInfo, collectionCount)));
-
-			var timezoneBL = new TimeZoneBL(timeZoneDal.Object);
-			
-			//Act
-			var result = await timezoneBL.GetTimeZoneInfoByUser(It.IsAny<int>());
-
-			//Assert
-			Assert.AreEqual(result.Count(), collectionCount);
-		}
 	}
 }
