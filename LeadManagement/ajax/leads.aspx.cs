@@ -868,10 +868,9 @@ namespace LeadManagement.Includes.ajax
                         else
                         {
                             users = LeadController.GetPortfolioUsers();
+                            List<AgentInfo> myagents = UserController.GetBrokerAgents();
                             foreach (MyPortfolioUser u in users)
-                            {
-                                List<AgentInfo> myagents = UserController.GetBrokerAgents(); ;
-                                
+                            {                                
                                     AgentInfo agentInfo =
                                     LeadManagementHelper.AgentLookupById(myagents, u.IdAgent);
                                     u.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "" : agentInfo.AgentName;
