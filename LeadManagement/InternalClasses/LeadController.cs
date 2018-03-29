@@ -877,7 +877,10 @@ namespace Gabriels.CRM.LeadManagement
            string Comments, 
            int LStatus, 
            int LType, 
-           string LFlag)
+           string LFlag, 
+           string Type = null,
+           string Consultant = null,
+           decimal? Budget = null)
        {
             var currentUser = AuthenticationManager.CurrentUser;
 
@@ -901,7 +904,10 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Comments", Comments),
                                             new SqlParameter("@IdLeadStatus", LStatus),
                                             new SqlParameter("@IdLeadType", LType),
-                                            new SqlParameter("@LeadFlag", LFlag)
+                                            new SqlParameter("@LeadFlag", LFlag),
+                                            new SqlParameter("@ContactType", Type),
+                                            new SqlParameter("@Consultant",Consultant),
+                                            new SqlParameter("@Budget", Budget)
                                         };
            try
            {

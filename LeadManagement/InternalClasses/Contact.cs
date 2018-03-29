@@ -12,12 +12,18 @@ namespace Gabriels.CRM.LeadManagement
         /// User ExtraInfo - serialized js string of all extra info user wants to store
         /// </summary>
         public string ExtraInfo { get; set; }
-
+        public string Type { get; set; }
+        public string Consultant { get; set; }
+        public decimal Budget { get; set; }
         public Contact(DataRow Record)
             : base(Record)
         {
             ExtraInfo = (Record.Table.Columns.Contains("ExtraInfo")) ? Convert.ToString(Record["ExtraInfo"]) : "[]";
             ExtraInfo = String.IsNullOrEmpty(ExtraInfo) ? "[]" : ExtraInfo;
+            Type = (!Record.Table.Columns.Contains("ContactType") || Record["ContactType"] is DBNull) ? null : Convert.ToString(Record["ContactType"]) ;
+            Consultant = (!Record.Table.Columns.Contains("Consultant") || Record["Consultant"] is DBNull) ? null : Convert.ToString(Record["Consultant"]);
+            Budget = (!Record.Table.Columns.Contains("Budget") || Record["Budget"] is DBNull) ? 0 : Convert.ToDecimal(Record["Budget"]);
+         
         }
         
         protected Contact():base()
