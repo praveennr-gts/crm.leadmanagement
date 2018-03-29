@@ -12,18 +12,13 @@ namespace Gabriels.CRM.LeadManagement
         /// User ExtraInfo - serialized js string of all extra info user wants to store
         /// </summary>
         public string ExtraInfo { get; set; }
-        public string Type { get; set; }
-        public string Consultant { get; set; }
-        public decimal Budget { get; set; }
+      
         public Contact(DataRow Record)
             : base(Record)
         {
             ExtraInfo = (Record.Table.Columns.Contains("ExtraInfo")) ? Convert.ToString(Record["ExtraInfo"]) : "[]";
             ExtraInfo = String.IsNullOrEmpty(ExtraInfo) ? "[]" : ExtraInfo;
-            Type = (!Record.Table.Columns.Contains("ContactType") || Record["ContactType"] is DBNull) ? null : Convert.ToString(Record["ContactType"]) ;
-            Consultant = (!Record.Table.Columns.Contains("Consultant") || Record["Consultant"] is DBNull) ? null : Convert.ToString(Record["Consultant"]);
-            Budget = (!Record.Table.Columns.Contains("Budget") || Record["Budget"] is DBNull) ? 0 : Convert.ToDecimal(Record["Budget"]);
-         
+            
         }
         
         protected Contact():base()
@@ -103,6 +98,21 @@ namespace Gabriels.CRM.LeadManagement
         public string Tag { get; set; }
 
         /// <summary>
+        /// Type - Buyer, Seller - different from ContactType (company or contact)
+        /// </summary>
+        public string Type { get; set; }
+
+        /// <summary>
+        /// Consultant
+        /// </summary>
+        public string Consultant { get; set; }
+
+        /// <summary>
+        /// Budget 
+        /// </summary>
+        public decimal Budget { get; set; }
+
+        /// <summary>
         /// Date Create
         /// </summary>
         public string DateCreated { get; set; }
@@ -170,6 +180,10 @@ namespace Gabriels.CRM.LeadManagement
                     string[] tags = Tag.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(T => T.Trim()).ToArray();
                     Tag = String.Format(",{0},", String.Join(",", tags));
                 }
+                Type = (!Record.Table.Columns.Contains("ContactType") || Record["ContactType"] is DBNull) ? null : Convert.ToString(Record["ContactType"]);
+                Consultant = (!Record.Table.Columns.Contains("Consultant") || Record["Consultant"] is DBNull) ? null : Convert.ToString(Record["Consultant"]);
+                Budget = (!Record.Table.Columns.Contains("Budget") || Record["Budget"] is DBNull) ? 0 : Convert.ToDecimal(Record["Budget"]);
+
                 IdEmailPreference = (Record.Table.Columns.Contains("IdEmailPreference")) ? Convert.ToInt32(Record["IdEmailPreference"]) : 1;
             }
             catch(Exception ex)
