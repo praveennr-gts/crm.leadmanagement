@@ -1,4 +1,6 @@
-﻿using Gabriels.CRM.DataAccessLayer.Entities.Base;
+﻿using System.Collections.Generic;
+using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.Base;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 {
@@ -32,9 +34,11 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public string IdNotificationPreference { get; set; }
 		public string FirstName { get; set; }
 		public string LastName { get; set; }
+		
+		public int UTCOffsetMinutes { get; set; }
 
 		public int RecordType { get; set; }
 
-		public int UTCOffsetMinutes { get; set; }
+		public IEnumerable<ContextInfo> Contexts { get; set; }
 	}
 }

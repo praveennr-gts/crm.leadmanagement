@@ -11,7 +11,6 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using System.Web;
-using Gabriels.CRM.BusinessLayer;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.Common.Logging;
@@ -64,7 +63,7 @@ namespace Gabriels.CRM.LeadManagement
 				{
 					// add configuration
 					user.Configuration = Container.Resolve<IConfigurationBL>().GetConfiguration(user.UnparsedConfiguration,
-							JToken.FromObject(LeadController.GetLeadType(user.IdAccountGroup, user.IdAccount, user.Website.WebsiteUrl.Replace("www.", "").Split('?')[0])),
+							JToken.FromObject(LeadController.GetLeadType(user.IdAccountGroup, user.IdAccount, user.Website.WebsiteUrl == null ? null : user.Website.WebsiteUrl.Replace("www.", "").Split('?')[0])),
 							JToken.FromObject(LeadController.GetLeadFlag(user.IdAccountGroup, user.IdAccount)),
 							JToken.FromObject(LeadController.GetLeadStatus(user.IdAccountGroup, user.IdAccount)),
 							LeadManagementHelper.CustomTemplateCollection.ContainsKey(user.Website.IdWebsite) ? JToken.FromObject(LeadManagementHelper.CustomTemplateCollection[user.Website.IdWebsite]) : null,

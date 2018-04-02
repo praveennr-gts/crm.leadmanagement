@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Account
@@ -8,6 +9,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public int IdAppUser { get; set; }
 		public int IdAccountGroup { get; set; }
 		public int IdAccount { get; set; }
+		public string IdAgent { get; set; }
 		public RecordType RecordType { get; set; }
 
 		public string FacebookUrl { get; set; }
@@ -46,7 +48,10 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public string PhotoUrl { get; set; }
 		public string AgentDecodeSpokenLanguages { get; set; }
 		public string ProfileImageUrl { get; set; }
-
+		
 		public int UTCOffsetMinutes { get; set; }
+
+		public int CurrentContext { get; set; }
+		public virtual IEnumerable<Context> Contexts { get; set; }
 	}
 }

@@ -418,7 +418,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #region AddProjectSubmission
         [RequiresAuthentication]
-        public static int  AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl, string AttachmentName,  int? IsFinal = null)
+        public static int  AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl, string AttachmentName, int? TriggerNotifications = null,  int? IsFinal = null)
         {
 
             var currentUser = AuthenticationManager.CurrentUser;
@@ -441,6 +441,12 @@ namespace Gabriels.CRM.LeadManagement
                 p.SqlDbType = SqlDbType.Bit;
                 p.Value = IsFinal.HasValue && (int)IsFinal.Value > 0? 1 : 0;
                 p.ParameterName = "@IsFinal";
+                parameters.Add(p);
+
+                p = new SqlParameter();
+                p.SqlDbType = SqlDbType.Bit;
+                p.Value = TriggerNotifications.HasValue && (int)TriggerNotifications.Value == 0 ? 0 : 1; 
+                p.ParameterName = "@TriggerNotifications";
                 parameters.Add(p);
 
                 strSqlProcedureLog = "usp_Project_CreateSubmission " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
@@ -1223,39 +1229,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        #region ReAssignTask 
-        [RequiresAuthentication]
-        public static bool ReAssignTask(int IdTask, int NewAssigneeId) {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
-
-            string strSqlProcedureLog = "";
-            try
-            {
-
-                List<SqlParameter> parameters = new List<SqlParameter>()
-                                               {
-                                                   new SqlParameter("@IdTask", IdTask),
-                                                   new SqlParameter("@IdAppUser", IdAppUser),
-                                                   new SqlParameter("@NewAssigneeId", NewAssigneeId)
-
-                                               };
-                //strSqlProcedureLog = "usp_Project_ReAssignTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                //ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
-
-                DataSet ds = DbHelperSQL.RunProcedure("usp_Project_ReAssignTask", parameters.ToArray(), "ds");
-                return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("usp_Project_ReAssignTask   Error [{1}]", strSqlProcedureLog), ex));
-
-            }
-            return false;
-        }
-        #endregion
-
+   
         #region ReAssignPMTask 
         //ALEX  - need new procedure to reassign task
         public static bool ReAssignPMTask(int IdTask, int NewAssigneeId)

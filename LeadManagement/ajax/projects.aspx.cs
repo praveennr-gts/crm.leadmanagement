@@ -545,31 +545,7 @@ namespace LeadManagement.Includes.ajax
 
                 #endregion
 
-                #region Reassign
-
-                case PageAction.Reassign:
-                    {
-                       
-                       if(ActionParameters.GetInt("Assignee") > 0)
-                        {
-                            status = ProjectTaskController.ReAssignTask(ActionParameters.GetInt("IdTask"), ActionParameters.GetInt("Assignee"));
-
-                            actionResult = new ProcessActionResult
-                            {
-                                Status = status,
-                                Message = !status ? "Reassign Error" : "",
-                                Data = null
-                            };
-                        }else
-                        {
-                            actionResult =  new ProcessActionResult { Status = false, Message = "" };
-                        }
-                       
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-                    }
-
-                #endregion
+            
 
                 #region ReassignPM
 
@@ -736,7 +712,7 @@ namespace LeadManagement.Includes.ajax
 					    ActionParameters.Exists("IdTransition") &&
 					    ActionParameters.GetInt("IdTransition") > 0)
 					{
-						stat = ProjectTaskController.TransitionTask(ActionParameters.GetInt("IdTask"), ActionParameters.GetInt("IdTransition"));
+						stat = ProjectTaskController.TransitionTask(ActionParameters.GetInt("IdTask"), ActionParameters.GetInt("IdTransition"), ActionParameters.GetIntOrNull("Assignee"));
 					}
 
 					returnValue = LeadManagementHelper.Serialize(new ProcessActionResult

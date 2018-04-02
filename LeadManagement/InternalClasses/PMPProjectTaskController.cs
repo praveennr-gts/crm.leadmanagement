@@ -710,7 +710,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_ReassignParentTask   Error [{1}]", strSqlProcedureLog), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_ReassignParentTask   Error [{0}]", strSqlProcedureLog), ex));
 
             }
             return false;
@@ -784,7 +784,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 using (TransactionScope tran = new TransactionScope())
                 {
-                    int IdSubmission = AddProjectSubmission(IdTask, Comments, AttachmentUrl, AttachmentName,  IsFinal);
+                    int IdSubmission = AddProjectSubmission(IdTask, Comments, AttachmentUrl, AttachmentName, 0, IsFinal);
                     bool doContinue = IdSubmission > 1;
                     if(TimeSpent>0)
                         doContinue = doContinue && LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments);
