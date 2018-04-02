@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Data;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.ModuleContainer;
 using LeadManagement.InternalClasses;
 
 namespace Gabriels.CRM.LeadManagement
@@ -37,7 +39,10 @@ namespace Gabriels.CRM.LeadManagement
             this.IdAgent = Convert.ToString(Record["IdAgent"]);
              
             this.AgentName = ""; //we will lookup the agent name from the currLoginUserAgents session lookup
-            this.DateCreated = Convert.ToString(Record["DateCreated"]);
+
+			var configBL = Container.Resolve<ITimeZoneBL>();
+			this.DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
+
             this.Comments = Convert.ToString(Record["Comments"]);
             this.ValidationStatus = Convert.ToString(Record["ValidationStatus"]);
             this.IdCampaignEmail = 0;

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Data;
-
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.ModuleContainer;
 
 
 namespace Gabriels.CRM.LeadManagement
@@ -49,7 +50,10 @@ namespace Gabriels.CRM.LeadManagement
         public LeadReferralInfo() { }
         public LeadReferralInfo(DataRow Record) {
             IdReferral = (!Record.Table.Columns.Contains("IdReferral") || Record["IdReferral"] is DBNull) ? -1 : Convert.ToInt32(Record["IdReferral"]);
-            Date = (!Record.Table.Columns.Contains("Date") || Record["Date"] is DBNull) ? "" : Convert.ToDateTime(Record["Date"]).ToShortDateString();
+
+			var configBL = Container.Resolve<ITimeZoneBL>();
+			Date = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["Date"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
+
             ReferralSource = (!Record.Table.Columns.Contains("ReferralSource") || Record["ReferralSource"] is DBNull) ? "" : Convert.ToString(Record["ReferralSource"]);
             ReferringAgent =  (!Record.Table.Columns.Contains("ReferringAgent") || Record["ReferringAgent"] is DBNull) ? "" : Convert.ToString(Record["ReferringAgent"]);
             ReceivingBroker = (!Record.Table.Columns.Contains("ReceivingBroker") || Record["ReceivingBroker"] is DBNull) ? "" : Convert.ToString(Record["ReceivingBroker"]);
@@ -68,7 +72,8 @@ namespace Gabriels.CRM.LeadManagement
             Status = (!Record.Table.Columns.Contains("Status") || Record["Status"] is DBNull) ? "" : Convert.ToString(Record["Status"]);
             ContractPrice = (!Record.Table.Columns.Contains("ContractPrice") || Record["ContractPrice"] is DBNull) ? 0 : Convert.ToDecimal(Record["ContractPrice"]);
 
-            ClosingDate = (!Record.Table.Columns.Contains("ClosingDate") || Record["ClosingDate"] is DBNull) ? "" : Convert.ToDateTime(Record["ClosingDate"]).ToShortDateString();
+			ClosingDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["ClosingDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
+
             SalePrice = (!Record.Table.Columns.Contains("SalePrice") || Record["SalePrice"] is DBNull) ? 0 : Convert.ToDecimal(Record["SalePrice"]);
             ActionCommission = (!Record.Table.Columns.Contains("ActionCommission") || Record["ActionCommission"] is DBNull) ? 0 : Convert.ToDecimal(Record["ActionCommission"]);
             ReferralReceived = (!Record.Table.Columns.Contains("ReferralReceived") || Record["ReferralReceived"] is DBNull) ? 0 : Convert.ToDecimal(Record["ReferralReceived"]);

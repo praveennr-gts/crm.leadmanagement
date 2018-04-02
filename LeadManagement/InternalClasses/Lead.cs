@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Data;
 using System.Linq;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -115,13 +117,10 @@ namespace Gabriels.CRM.LeadManagement
                 LeadType = (Record.Table.Columns.Contains("IdLeadType")) ? Convert.ToInt32(Record["IdLeadType"]) : 0;
                 LeadTypeName = "";
                 LeadStatusName = (Record.Table.Columns.Contains("LeadStatusName")) ? Convert.ToString(Record["LeadStatusName"]) : "";
-                LastActive = (Record.Table.Columns.Contains("LastActive")) ? Convert.ToString(Record["LastActive"]) : "";
+				var configBL = Container.Resolve<ITimeZoneBL>();
+				LastActive = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["LastActive"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
                 LeadRoutingVerificationCode = (Record.Table.Columns.Contains("LeadRoutingVerificationCode")) ? Convert.ToString(Record["LeadRoutingVerificationCode"]) : "";
                 RecommendedLeadToken = (Record.Table.Columns.Contains("RecommendedLeadToken")) ? Convert.ToString(Record["RecommendedLeadToken"]) : "";
-                if (!string.IsNullOrEmpty(LastActive))
-                {
-                    LastActive = Convert.ToString(Convert.ToDateTime(Record["LastActive"]).ToShortDateString());
-                }
                 IsRegistered = IdUser > 0 ? true : false;
                 if (!IsRegistered)
                 {

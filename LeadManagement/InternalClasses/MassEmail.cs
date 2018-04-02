@@ -1,5 +1,8 @@
 ﻿using System;
 using System.Data;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.ModuleContainer;
+
 namespace Gabriels.CRM.LeadManagement
 {
     public class MassEmailCampaign:Campaign
@@ -22,7 +25,8 @@ namespace Gabriels.CRM.LeadManagement
         public MassEmailCampaign(DataRow Record):base(Record, CampaignType.MassEmail)
         {
            ProcessStatus = Convert.ToInt32(Record["ProcessStatus"]);
-           ScheduledDateTime = (Record.Table.Columns.Contains("ScheduledDateTime")) ? Convert.ToString(Record["ScheduledDateTime"]) : "";
+		   var configBL = Container.Resolve<ITimeZoneBL>();
+		   ScheduledDateTime = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["ScheduledDateTime"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;
            PublicAccessToken = (Record.Table.Columns.Contains("PublicAccessToken")) ? Convert.ToString(Record["PublicAccessToken"]) : "";
            
         }

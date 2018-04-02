@@ -4,8 +4,10 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -811,13 +813,14 @@ namespace Gabriels.CRM.LeadManagement
                 string CreatedBy = currentUser.IdUser;
                 int rowsAffected = 0;
 
+				var configBL = Container.Resolve<ITimeZoneBL>();
                 SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAppUser", IdAppUser),
                                                 new SqlParameter("@IdLead", IdLead),
                                                 new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),
                                                 new SqlParameter("@CreatedBy ", CreatedBy),
-                                                new SqlParameter("@StartDate", StartDate),
+                                                new SqlParameter("@StartDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes)),
                                                 new SqlParameter("@IdListing", IdListing),
                                                 new SqlParameter("@IdAccount", IdAccount),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
@@ -1021,7 +1024,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             if (!String.IsNullOrEmpty(ScheduledDate))
             {
-                parameters.Add(new SqlParameter("@ScheduledDate", ScheduledDate));
+				var configBL = Container.Resolve<ITimeZoneBL>();
+                parameters.Add(new SqlParameter("@ScheduledDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(ScheduledDate), currentUser.UTCOffsetMinutes)));
             }           
 
             try
@@ -1075,7 +1079,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             if (!String.IsNullOrEmpty(ScheduledDate))
             {
-                parameters.Add(new SqlParameter("@ScheduledDate", ScheduledDate));
+				var configBL = Container.Resolve<ITimeZoneBL>();
+				parameters.Add(new SqlParameter("@ScheduledDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(ScheduledDate), currentUser.UTCOffsetMinutes)));
             }
             try
             {

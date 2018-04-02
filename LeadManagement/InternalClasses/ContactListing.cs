@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Data;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.LeadCore;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -15,6 +17,8 @@ namespace Gabriels.CRM.LeadManagement
             Subject = Convert.ToString(Record["Subject"]);
             Body = Convert.ToString(Record["Body"]); 
             DateCreated = Convert.ToString(Record["DateCreated"]);
+			var configBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
         }
 
 }
@@ -53,7 +57,9 @@ namespace Gabriels.CRM.LeadManagement
                 Channel = "Associates";                
             }           
 
-            DateCreated = Convert.ToString(Record["DateCreated"]);
+			var configBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
+
             IdLogMPSEmail = Convert.ToInt32(Record["IdLogMPSEmail"]);
             switch (RecordType)
             {

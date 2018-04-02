@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.ModuleContainer;
+
 namespace Gabriels.CRM.LeadManagement
 {
     public class ListingSearchCampaign : Campaign
@@ -28,7 +31,14 @@ namespace Gabriels.CRM.LeadManagement
             : base(Record, CampaignType.ListingSearch)
         {
             IdContacts = new List<int> {Convert.ToInt32(Record["IdContact"])};
-            DateUnsubscribed = (Record.Table.Columns.Contains("DateUnsubscribed")) ? ((Record["DateUnsubscribed"] is DBNull) ? null : Convert.ToDateTime(Record["DateUnsubscribed"]).ToShortDateString()) : "";
+
+			var configBL = Container.Resolve<ITimeZoneBL>();
+	        DateUnsubscribed = Record.Table.Columns.Contains("DateUnsubscribed")
+								? configBL.ConvertDateTimeToString(
+									configBL.ConvertToLocalDateTime(Record["DateUnsubscribed"],
+										AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy")
+								: String.Empty;
+
             IdLead = Convert.ToInt32(Record["IdLead"]);
             LeadName = Convert.ToString(Record["LeadName"]);
             Frequency = Convert.ToInt32(Record["Frequency"]);

@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Globalization;
 using Gabriels.CRM.BusinessLayer.Base;
 
 namespace Gabriels.CRM.BusinessLayer.TimeZone
@@ -31,7 +30,7 @@ namespace Gabriels.CRM.BusinessLayer.TimeZone
 			if (utcOffsetMinutes == 0) return dateTime;
 
 			// convert EST datetime to UTC datetime
-			dateTime = TimeZoneInfo.ConvertTimeToUtc(dateTime, ServerTimeZone);
+			dateTime = TimeZoneInfo.ConvertTime(dateTime, ServerTimeZone, TimeZoneInfo.Utc);
 
 			// return datetime with the offset minutes from UTC
 			return dateTime.AddMinutes(utcOffsetMinutes);
@@ -54,13 +53,11 @@ namespace Gabriels.CRM.BusinessLayer.TimeZone
 			return TimeZoneInfo.ConvertTime(dateTime.Value, TimeZoneInfo.Utc, ServerTimeZone);
 		}
 
-
-		// converts from datetime to string; if datetime has no value, return null
-		public String ConvertDateTimeToString(DateTime? dateTime)
+		// converts from datetime to string with a specific format; if datetime has no value, return null
+		public String ConvertDateTimeToString(DateTime? dateTime, String format = "yyyy-MM-dd HH:mm:ss")
 		{
-			return dateTime.HasValue ? dateTime.Value.ToString(CultureInfo.CurrentCulture) : null;
+			return dateTime.HasValue ? dateTime.Value.ToString(format) : null;
 		}
-
 
 		// converts from string to datetime; if string can't be parsed, return null
 		public DateTime? ConvertStringToDateTime(String dateTimeString)
