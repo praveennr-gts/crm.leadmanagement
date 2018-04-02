@@ -92,12 +92,10 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.ToCSV:
 				{
-					var actionParams = new ActionParams(Request.QueryString);
-                    var idReport = actionParams.GetInt("IdReport");
-
-                    try
+					var idReport = ActionParameters.GetInt("IdReport");
+					try
 					{
-						var rd = ReportController.RunReport(idReport, actionParams);
+						var rd = ReportController.RunReport(idReport, ActionParameters);
 
 						var columns = rd.Columns;
 						var rows = rd.DataRows;
