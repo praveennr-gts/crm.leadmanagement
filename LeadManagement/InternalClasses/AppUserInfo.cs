@@ -53,7 +53,7 @@ namespace Gabriels.CRM.LeadManagement
         {
 			ContextName = (Record.Table.Columns.Contains("ContextName")) ? Convert.ToString(Record["ContextName"]) : string.Empty;
             RecordType = (Record.Table.Columns.Contains("RecordType")) ? Convert.ToInt32(Record["RecordType"]) : 0;
-            Active = !Record.Table.Columns.Contains("Active") || (Convert.ToString(Record["Active"]) == "Y");
+            Active = Record.Table.Columns.Contains("Active") && (Convert.ToString(Record["Active"]) == "Y");
             LeadRoutingEnabled = (Record.Table.Columns.Contains("LeadRoutingEnabled")) && Convert.ToString(Record["LeadRoutingEnabled"]) == "Y";
         }
     }
