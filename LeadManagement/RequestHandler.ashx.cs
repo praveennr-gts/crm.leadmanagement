@@ -50,7 +50,7 @@ namespace LeadManagement
 
 		public IAuthorizationManager AuthorizationManager { get; set; }
 
-		private static IDictionary<string, View> ViewsDictionary;
+		private static IReadOnlyDictionary<string, View> ViewsDictionary;
 
 		/// <summary>
 		/// When overridden in a derived class, provides code that handles an asynchronous task.

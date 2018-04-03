@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 using System.Threading.Tasks;
 using Dapper;
 using Gabriels.CRM.Common.Utilities;
@@ -21,13 +22,13 @@ namespace Gabriels.CRM.DataAccessLayer.Authorization
 			});
 		}
 
-		public async Task<IEnumerable<ViewInfo>> GetViewsAsync()
+		public async Task<IReadOnlyList<ViewInfo>> GetViewsAsync()
 		{
 			return await QueryAsync(async connection =>
 			{
 				var contexts = await connection.QueryAsync("usp_CRM_GetViews", null, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
 
-				return Slapper.AutoMapper.MapDynamic<ViewInfo>(contexts);
+				return Slapper.AutoMapper.MapDynamic<ViewInfo>(contexts).ToList();
 			});
 		}
 	}

@@ -23,14 +23,14 @@ namespace Gabriels.CRM.BusinessLayer.Authorization
 			return mapper.Map<IEnumerable<Context>>(contextInfos);
 		}
 
-		public async Task<IEnumerable<View>> GetViewsAsync()
+		public async Task<IReadOnlyList<View>> GetViewsAsync()
 		{
 			var views = await authorizationDAL.GetViewsAsync();
 
-			return mapper.Map<IEnumerable<View>>(views);
+			return mapper.Map<IReadOnlyList<View>>(views);
 		}
 
-		public async Task<IDictionary<string, View>> GetViewsDictionaryAsync()
+		public async Task<IReadOnlyDictionary<string, View>> GetViewsDictionaryAsync()
 		{
 			var views = await GetViewsAsync();
 

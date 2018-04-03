@@ -8,8 +8,8 @@ namespace Gabriels.CRM.BusinessLayer.Authorization
 	{
 		Task<IEnumerable<Context>> GetApplicationUserContextsAsync(int idAppUser);
 
-		Task<IEnumerable<View>> GetViewsAsync();
+		Task<IReadOnlyList<View>> GetViewsAsync();
 
-		Task<IDictionary<string, View>> GetViewsDictionaryAsync();
+		Task<IReadOnlyDictionary<string, View>> GetViewsDictionaryAsync();
 	}
 }
