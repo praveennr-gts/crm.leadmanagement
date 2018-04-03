@@ -609,7 +609,7 @@ namespace Gabriels.CRM.LeadManagement
         #region LogTaskReview
         public static bool LogTaskReview(int IdTask, int Rating)
         {
-			var currentUser = AuthenticationManager.Current;
+			var currentUser = AuthenticationManager.CurrentUser;
 			int IdAppUser = currentUser.IdAppUser;
 
 			SqlParameter[] parameters = new SqlParameter[]
@@ -638,7 +638,7 @@ namespace Gabriels.CRM.LeadManagement
         #region LogTaskWork
         public static bool LogTaskWork(int IdTask, int TimeSpent, string Description)
         {
-			var currentUser = AuthenticationManager.Current;
+			var currentUser = AuthenticationManager.CurrentUser;
 			int IdAppUser = currentUser.IdAppUser;
 
 			SqlParameter[] parameters = new SqlParameter[]
@@ -734,7 +734,7 @@ namespace Gabriels.CRM.LeadManagement
         #region ProcessReviewNotificationEmail
         public static bool ProcessReviewNotificationEmail(int IdTask)
         {
-			var currentUser = AuthenticationManager.Current;
+			var currentUser = AuthenticationManager.CurrentUser;
 			int IdAppUser = currentUser.IdAppUser;
 
 			SqlParameter[] parameters = new SqlParameter[]
