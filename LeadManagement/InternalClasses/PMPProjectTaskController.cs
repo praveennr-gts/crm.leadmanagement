@@ -725,8 +725,6 @@ namespace Gabriels.CRM.LeadManagement
             string Comments,
             int TimeSpent)
         {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
             try
             {
                 using (TransactionScope tran = new TransactionScope())
@@ -740,25 +738,22 @@ namespace Gabriels.CRM.LeadManagement
                     if (!skipSubmission)
                     {
                         //create submission
-                        IdSubmission = ProjectTaskController.AddProjectSubmission(IdTask, Comments, null, null, IdAppUser);
+                        IdSubmission = ProjectTaskController.AddProjectSubmission(IdTask, Comments);
                         doContinue = (IdSubmission > 0);
                     }
                     //log the reviews
 
                     doContinue = doContinue &&
-                        LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments);
+                        LogTaskWork(IdTask, TimeSpent, Comments);
 
                     if (doContinue)
                     {
-
                         if (TransitionTask(IdTask, IdTransition))
                         {
                             tran.Complete();
                             return true;
                         }
-
                     }
-
                 }
             }
             catch (Exception ex)
@@ -766,9 +761,7 @@ namespace Gabriels.CRM.LeadManagement
                 ExceptionLogger.LogException(new CRMException("Complete AEProject  error", ex));
             }
             return false;
-
         }
-
 
         #endregion
 
@@ -787,7 +780,7 @@ namespace Gabriels.CRM.LeadManagement
                     int IdSubmission = AddProjectSubmission(IdTask, Comments, AttachmentUrl, AttachmentName, 0, IsFinal);
                     bool doContinue = IdSubmission > 1;
                     if(TimeSpent>0)
-                        doContinue = doContinue && LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments);
+                        doContinue = doContinue && LogTaskWork(IdTask, TimeSpent, Comments);
                     if (doContinue && TransitionTask(IdTask, IdTransition))
                     {
                         tran.Complete();

@@ -418,7 +418,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #region AddProjectSubmission
         [RequiresAuthentication]
-        public static int  AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl, string AttachmentName, int? TriggerNotifications = null,  int? IsFinal = null)
+        public static int  AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl = null, string AttachmentName = null, int? TriggerNotifications = null,  int? IsFinal = null)
         {
 
             var currentUser = AuthenticationManager.CurrentUser;
@@ -607,10 +607,12 @@ namespace Gabriels.CRM.LeadManagement
 
         //methods related to AE Tasks   
         #region LogTaskReview
-        public static bool LogTaskReview(int IdTask, int Rating, int IdAppUser)
+        public static bool LogTaskReview(int IdTask, int Rating)
         {
+			var currentUser = AuthenticationManager.Current;
+			int IdAppUser = currentUser.IdAppUser;
 
-            SqlParameter[] parameters = new SqlParameter[]
+			SqlParameter[] parameters = new SqlParameter[]
                                        {
                                             new SqlParameter("@IdTask", IdTask),
                                             new SqlParameter("@Rating", Rating),
@@ -634,10 +636,12 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region LogTaskWork
-        public static bool LogTaskWork(int IdTask, int TimeSpent, int IdAppUser, string Description)
+        public static bool LogTaskWork(int IdTask, int TimeSpent, string Description)
         {
+			var currentUser = AuthenticationManager.Current;
+			int IdAppUser = currentUser.IdAppUser;
 
-            SqlParameter[] parameters = new SqlParameter[]
+			SqlParameter[] parameters = new SqlParameter[]
                                        {
                                             new SqlParameter("@IdTask", IdTask),
                                             new SqlParameter("@Description", Description),
@@ -693,16 +697,16 @@ namespace Gabriels.CRM.LeadManagement
                     if (!skipFinalSubmission)
                     {
                         //create submission
-                        IdSubmission = ProjectTaskController.AddProjectSubmission(IdTask, Comments, AttachmentUrl, AttachmentName, IdAppUser);
+                        IdSubmission = ProjectTaskController.AddProjectSubmission(IdTask, Comments, AttachmentUrl, AttachmentName);
                         doContinue = (IdSubmission > 0);
                     }
-                    //log the reviews
 
+                    //log the reviews
                     doContinue = doContinue &&
-                        LogTaskReview(IdTask, Rating, IdAppUser) &&
-                        LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments) &&
+                        LogTaskReview(IdTask, Rating) &&
+                        LogTaskWork(IdTask, TimeSpent, Comments) &&
                         AddAEDetails(IdTask, null, IsCharged, showOnListingReport, InteractionVia, ProjectValue) &&
-                        CompleteProjectTask(IdTask, IdSubmission,  null, IdAppUser); //remove the timispent - per Alex conv.
+                        CompleteProjectTask(IdTask, IdSubmission, null, IdAppUser); //remove the timispent - per Alex conv.
 
                     if (doContinue)
                     {
@@ -728,9 +732,12 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region ProcessReviewNotificationEmail
-        public static bool ProcessReviewNotifictaionEmail(int IdAppUser, int IdTask)
+        public static bool ProcessReviewNotificationEmail(int IdTask)
         {
-            SqlParameter[] parameters = new SqlParameter[]
+			var currentUser = AuthenticationManager.Current;
+			int IdAppUser = currentUser.IdAppUser;
+
+			SqlParameter[] parameters = new SqlParameter[]
                                        {
                                             new SqlParameter("@IdTask", IdTask),                                            
                                             new SqlParameter("@IdAppUser", IdAppUser)
@@ -740,13 +747,13 @@ namespace Gabriels.CRM.LeadManagement
             {
 
                 string strSqlProcedureLog = "usp_Project_Process_ReviewNotificationEmail " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException("--- ProcessReviewNotifictaionEmail --- " + strSqlProcedureLog));
+                ExceptionLogger.LogException(new CRMException("--- ProcessReviewNotificationEmail --- " + strSqlProcedureLog));
                 DbHelperSQL.RunProcedure("usp_Project_Process_ReviewNotificationEmail", parameters, "ds");
                 return true;
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("ProcessReviewNotifictaionEmail error", ex));
+                ExceptionLogger.LogException(new CRMException("ProcessReviewNotificationEmail error", ex));
             }
             return false;
         }
@@ -778,15 +785,15 @@ namespace Gabriels.CRM.LeadManagement
                     if (!skipFinalSubmission)
                     {
                         //create submission
-                        IdSubmission = AddProjectSubmission(IdTask, Comments, null, null, IdAppUser);
+                        IdSubmission = AddProjectSubmission(IdTask, Comments);
                         doContinue = (IdSubmission > 0);
                     }
 
                     doContinue = doContinue &&
-                        LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments) &&
-                        //CompleteProjectTask(IdTask, IdSubmission, null, IdAppUser) && //remove the call per Alex comment.                       
-                        ProcessReviewNotifictaionEmail(IdAppUser, IdTask) &&
-                        TransitionTask( IdTask, IdTransition) ;
+                        LogTaskWork(IdTask, TimeSpent, Comments) &&
+                        ProcessReviewNotificationEmail(IdTask) &&
+                        TransitionTask( IdTask, IdTransition);
+
                     if (doContinue)
                     {
                         tran.Complete();
