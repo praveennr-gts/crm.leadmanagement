@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Net;
-using LeadManagement.Utilities;
+using Gabriels.CRM.Common.Authorization;
 
 namespace Gabriels.CRM.LeadManagement
 {
     public class BaseAjaxPage : BasePage
     {
+		public IAuthorizationManager AuthorizationManager { get; set; }
+
         protected override void OnInit(EventArgs e)
         {
             base.OnInit(e);

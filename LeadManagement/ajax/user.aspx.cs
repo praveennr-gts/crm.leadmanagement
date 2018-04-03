@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Mail;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
@@ -15,7 +16,7 @@ namespace LeadManagement.Includes.ajax
 {
     public class user : BaseAjaxPage
     {
-        protected void Page_Load(object Sender, EventArgs E)
+	    protected void Page_Load(object Sender, EventArgs E)
         {
 			RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
 			{
@@ -77,7 +78,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.GetTempAuthenticationToken:
 						{
 							int idAppUser = ActionParameters.GetInt("idAppUser");
-							string tempAuthToken = UserController.GetTempAuthenticationToken(idAppUser);
+							string tempAuthToken = UserController.GetTempAuthenticationToken(idAppUser, AuthorizationManager);
 							actionResult = !String.IsNullOrEmpty(tempAuthToken) ?
 								new ProcessActionResult { Status = true, Data = new { url = "Impersonate.aspx?token=" + tempAuthToken } } :
 								new ProcessActionResult { Status = false, Data = null, Message = "Error" };
@@ -87,11 +88,10 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.UpdateAppUser:
 						{
 							int idAppUserPassed = ActionParameters.GetInt("IdAppUser");
-							int? IdPermissionGroup = ActionParameters.GetIntOrNull("IdPermissionGroup");
 							bool Active = ActionParameters.GetBool("Active");
 							string password = ActionParameters.GetString("password");
 							bool sendNotification = ActionParameters.Exists("ShouldNotifyAgentByEmail") && ActionParameters.GetString("ShouldNotifyAgentByEmail") == "Y";
-							AppUserInfo appUser = UserController.UpdateAppUser(idAppUserPassed, IdPermissionGroup, Active, password, sendNotification);
+							AppUserInfo appUser = UserController.UpdateAppUser(idAppUserPassed, Active, password, sendNotification);
 							if (appUser != null)
 							{
 
@@ -110,29 +110,19 @@ namespace LeadManagement.Includes.ajax
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
-					case PageAction.GetPermissionGroupsLookup:
-						{
-							//gets permission groups lookup
-							actionResult = new ProcessActionResult { Status = true, Data = new { permissionGroupsLookup = UserController.GetPermissionGroupsLookup().ToArray() } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-
-						}
-					case PageAction.ViewAllUsers:
+				case PageAction.ViewAllUsers:
 						{
 							//gets the app users
 							List<AppUserInfo> users = UserController.GetAppUsers();
-							List<KeyValuePair<int, string>> groupLookup = UserController.GetPermissionGroupsLookup();
 
 							foreach (AppUserInfo u in users)
 							{
 
-								KeyValuePair<int, string> group =
-									groupLookup.FirstOrDefault(G => G.Key == u.IdPermissionGroup);
-								u.PermissionGroupName = group.Value;
 								u.RecordTypeDisplay = (u.RecordType == 3) ? "Administrator" : "Agent";
 							}
-							users = users.Where(U => (U.RecordType < (Int32)currentUser.RecordType) || (U.RecordType == (Int32)currentUser.RecordType) && U.IdPermissionGroup < currentUser.IdPermissionGroup).ToList();
+							users = AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers) 
+										? users.Where(U => U.RecordType <= (Int32)currentUser.RecordType).ToList()
+										: Enumerable.Empty<AppUserInfo>().ToList();
 							actionResult = new ProcessActionResult { Status = true, Data = new { users = users.ToArray() } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
@@ -275,7 +265,6 @@ namespace LeadManagement.Includes.ajax
 									ProfileImageUrl = currentUser.ProfileImageUrl,
 									//UserType = Enum.GetName(typeof(UserType), currentUser.UserType),
 									RecordType = Enum.GetName(typeof(RecordType), currentUser.RecordType),
-									IdPermissionGroup = currentUser.IdPermissionGroup,
 									Name = currentUser.Name,
 									LastName = currentUser.LastName,
 									FirstName = currentUser.FirstName,
@@ -380,7 +369,6 @@ namespace LeadManagement.Includes.ajax
 									ProfileImageUrl = currentUser.ProfileImageUrl,
 									//UserType = Enum.GetName(typeof(UserType), currentUser.UserType),
 									RecordType = Enum.GetName(typeof(RecordType), currentUser.RecordType),
-									IdPermissionGroup = currentUser.IdPermissionGroup,
 									Name = currentUser.Name,
 									LastName = currentUser.LastName,
 									FirstName = currentUser.FirstName,

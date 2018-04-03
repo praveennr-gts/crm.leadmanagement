@@ -29,8 +29,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 
 		public string TemplateHeaderLogo { get; set; }
 		public string GoogleSyncEnabled { get; set; }
-		public int IdPermissionGroup { get; set; }
-		public string RestrictedViews { get; set; }
 		public string IdNotificationPreference { get; set; }
 		public string FirstName { get; set; }
 		public string LastName { get; set; }

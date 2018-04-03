@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Authorization;
@@ -33,6 +34,40 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 
 			//Act
 			var result = await authBL.GetApplicationUserContextsAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotEmpty(result);
+		}
+
+		[Test]
+		public async Task Test_GetViewsAsync()
+		{
+			//Arrange
+			var authDAL = new Mock<IAuthorizationDAL>();
+
+			authDAL.Setup(dal => dal.GetViewsAsync()).Returns(Task.FromResult(Enumerable.Repeat(new ViewInfo(), 5)));
+
+			var authBL = new AuthorizationBL(authDAL.Object);
+
+			//Act
+			var result = await authBL.GetViewsAsync();
+
+			//Assert
+			Assert.IsNotEmpty(result);
+		}
+
+		[Test]
+		public async Task Test_GetViewsDictionaryAsync()
+		{
+			//Arrange
+			var authDAL = new Mock<IAuthorizationDAL>();
+
+			authDAL.Setup(dal => dal.GetViewsAsync()).Returns(Task.FromResult(Enumerable.Repeat(new ViewInfo() { Name = String.Empty }, 1)));
+
+			var authBL = new AuthorizationBL(authDAL.Object);
+
+			//Act
+			var result = await authBL.GetViewsDictionaryAsync();
 
 			//Assert
 			Assert.IsNotEmpty(result);

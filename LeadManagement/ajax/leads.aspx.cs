@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
@@ -94,7 +95,7 @@ namespace LeadManagement.Includes.ajax
 
                     string leadFlag = ActionParameters.GetString("flag");
 
-                    bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && currentUser.RecordType != RecordType.Agent && currentUser.IdPermissionGroup == 1050);                                                                                                                     //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
+					bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && currentUser.RecordType != RecordType.Agent && AuthorizationManager.IsUserAuthorized(PermissionKey.ViewAllLeads));                                                                                                                     //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
                     List<string> flags = new List<string>();
                     bool leadflagmatch = false;
 
@@ -429,7 +430,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         string leadFlag = ActionParameters.GetString("flag");
                         
-                        bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && currentUser.RecordType != RecordType.Agent && currentUser.IdPermissionGroup == 1050);                                                                                                                     //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
+                        bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && currentUser.RecordType != RecordType.Agent && AuthorizationManager.IsUserAuthorized(PermissionKey.ViewLead));                                                                                                                     //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
                         List<string> flags;
                         bool leadflagmatch = false;
                         if (ActionParameters.GetInt("idlead") > 0)

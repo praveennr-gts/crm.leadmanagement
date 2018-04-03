@@ -1,13 +1,19 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
@@ -40,6 +46,12 @@ namespace LeadManagement
 
 		public IConfigurationBL ConfigurationBL { get; set; }
 
+		public IAuthorizationBL AuthorizationBL { get; set; }
+
+		public IAuthorizationManager AuthorizationManager { get; set; }
+
+		private static IDictionary<string, View> ViewsDictionary;
+
 		/// <summary>
 		/// When overridden in a derived class, provides code that handles an asynchronous task.
 		/// </summary>
@@ -53,12 +65,13 @@ namespace LeadManagement
 
 			var template = "";
 			var configuration = "";
+			var view = context.Request["view"]?.ToLower() ?? string.Empty;
 
-			if (!string.IsNullOrEmpty(context.Request["view"]))
+			if (!string.IsNullOrEmpty(view))
 			{
 				var config = new Dictionary<string, object>
 				{
-					["view"] = (context.Request["view"] + "View").ToLower()
+					["view"] = (view + "View").ToLower()
 				};
 
 				var temp = new List<string>();
@@ -77,7 +90,7 @@ namespace LeadManagement
 				{
 					if (config["view"].ToString() != "homeview" && config["view"].ToString() != "signupview")
 					{
-						var redirectUrl = context.Request["view"] + (!string.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"] : "");
+						var redirectUrl = view + (!string.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"] : "");
 
 						if (redirectUrl == "CalendarManager/AvailabilityAdminView")
 						{
@@ -146,7 +159,14 @@ namespace LeadManagement
 				}
 				else
 				{
-					if (curLoginUser.RestrictedViews.Contains(context.Request["view"].ToLower()))
+					if (ViewsDictionary == null) ViewsDictionary = await AuthorizationBL.GetViewsDictionaryAsync();
+
+					if(!ViewsDictionary.ContainsKey(view))
+						ExceptionLogger.LogException(new AuthorizationException(view));
+
+
+					if (!String.Equals(view, ViewName.Dashboard, StringComparison.CurrentCultureIgnoreCase) 
+						&& !(ViewsDictionary.ContainsKey(view) && AuthorizationManager.IsUserAuthorized(ViewsDictionary[view].PermissionKeys)))
 					{
 						//TODO: should we create different page? PermissionError perhaps?
 						context.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
@@ -165,7 +185,6 @@ namespace LeadManagement
 
                     //config["curUserTeam"] = curLoginUser.UserType == UserType.Agent ? string.Join(",", curLoginUser.Teams.Select(team => team.Name)) : "";
                     
-                    config["RestrictedViews"] = curLoginUser.RestrictedViews;
 					config["UserDetail"] =
 						new
 						{
@@ -192,7 +211,6 @@ namespace LeadManagement
 							ContactEmail = curLoginUser.ContactEmail,
 							ContactMobile = curLoginUser.ContactMobile,
 							ContactWebsite = curLoginUser.ContactWebsite,
-							IdPermissionGroup = curLoginUser.IdPermissionGroup,
 							TemplateHeaderLogo = curLoginUser.HeaderLogo,
 							IdNotificationPreference = curLoginUser.IdNotificationPreference,
 							AgentDecodeSpokenLanguages = curLoginUser.AgentDecodeSpokenLanguages
@@ -239,7 +257,7 @@ namespace LeadManagement
 				{ "title", currentSiteSettings.Name },
 				{ "title_as_string", JsonConvert.SerializeObject(currentSiteSettings.Name, Formatting.None) },
 				{ "favicon", currentSiteSettings.FavIconUrl },
-				{ "view", (context.Request["view"] ?? "").ToLower() },
+				{ "view", (view ?? "").ToLower() },
 				{ "idWebsite", currentSiteSettings.IdWebsite.ToString() }
 			}));
 		}

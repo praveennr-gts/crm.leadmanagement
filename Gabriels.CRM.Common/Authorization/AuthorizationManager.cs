@@ -43,14 +43,24 @@ namespace Gabriels.CRM.Common.Authorization
 		{
 			var applicationUser = applicationUserProvider.GetApplicationUser();
 
-			return IsUserAuthorized(applicationUser.CurrentContext, new[] { permission });
+			bool isUserAuthorized = IsUserAuthorized(applicationUser.CurrentContext, new[] { permission });
+
+			if (!isUserAuthorized) 
+				ExceptionLogger.LogException(new AuthorizationException(applicationUser.IdAppUser, permission));
+
+			return isUserAuthorized;
 		}
 
 		public bool IsUserAuthorized(IEnumerable<string> permissions)
 		{
 			var applicationUser = applicationUserProvider.GetApplicationUser();
 
-			return IsUserAuthorized(applicationUser.CurrentContext, permissions);
+			bool isUserAuthorized = IsUserAuthorized(applicationUser.CurrentContext, permissions);
+
+			if (!isUserAuthorized)
+				ExceptionLogger.LogException(new AuthorizationException(applicationUser.IdAppUser, permissions));
+
+			return isUserAuthorized;
 		}
 
 		public bool IsUserAuthorized(int idAppUserContext, string permission)

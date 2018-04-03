@@ -32,6 +32,7 @@ namespace LeadManagement.Includes.ajax
                         {
                            
                             List<AQTask> tasks = ProjectTaskController.GetAQTasks(
+								AuthorizationManager,
                                 ActionParameters.GetInt("IdDocumentType"),
                                 ActionParameters.GetIntOrNull("IdOffice"),
                                 ActionParameters.GetIntOrNull("Status"), 
@@ -850,7 +851,7 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.GetAllAssistants:
 				{
-                    var assistants = ProjectTaskController.GetAllAssistants();
+                    var assistants = ProjectTaskController.GetAllAssistants(AuthorizationManager);
                     returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { assistants}, Status = true });
 					break;
 				}
@@ -861,8 +862,8 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.GetAssistantAvailabilityCalendarAdminView:
 				{
-					var assistantAvailability = ProjectTaskController.GetAssistantAvailabilityCalendarAdminView();
-                        var assistants = ProjectTaskController.GetAllAssistants();
+					var assistantAvailability = ProjectTaskController.GetAssistantAvailabilityCalendarAdminView(AuthorizationManager);
+                    var assistants = ProjectTaskController.GetAllAssistants(AuthorizationManager);
 
                     returnValue =
 						LeadManagementHelper.Serialize(new ProcessActionResult

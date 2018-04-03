@@ -243,7 +243,6 @@
         ViewAllUsers,
         GetAEProjectUsers,
         GetAllAssistants,
-        GetPermissionGroupsLookup,
         UpdateAppUser,
         GetTempAuthenticationToken,
         ViewCompanyListings,

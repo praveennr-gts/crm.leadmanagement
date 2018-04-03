@@ -30,8 +30,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 
 		public string HeaderLogo { get; set; }
 		public bool GoogleSyncEnabled { get; set; }
-		public int IdPermissionGroup { get; set; }
-		public List<string> RestrictedViews { get; set; }
 		public string IdNotificationPreference { get; set; }
 
 		public string FirstName { get; set; }

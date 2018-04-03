@@ -19,8 +19,7 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             List<ReportConfig> reports = new List<ReportConfig>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
+            SqlParameter[] parameters = {
                                                new SqlParameter("@AuthenticationToken", AuthenticationToken)
                                                
                                            };
@@ -29,16 +28,14 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet reportlist = DbHelperSQL.RunProcedure("usp_Report_GetReports", parameters, "Reports");
                 if (reportlist != null)
                 {
-                    reports.AddRange(from DataRow record in reportlist.Tables[0].Rows
-                                     select
-                                         new ReportConfig(record));
+                    reports.AddRange(from DataRow record in reportlist.Tables[0].Rows 
+									 select new ReportConfig(record));
                 }
 
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException("GetReports", ex));
-
             }
 
             return reports;

@@ -1,0 +1,23 @@
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+ALTER PROCEDURE [dbo].[usp_AOD_GetAssistants]
+@IdAppUser INT
+
+AS
+BEGIN
+
+	SET NOCOUNT ON;
+	
+	SELECT	
+		a.IdAppUser,
+		a.FirstName+' '+a.LastName as Name
+	FROM dbo.AppUser a
+	WHERE a.IdAccountGroup=10 AND dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup,a.IdAccount)=948 AND a.Active='Y'
+
+END
+
+
+GO

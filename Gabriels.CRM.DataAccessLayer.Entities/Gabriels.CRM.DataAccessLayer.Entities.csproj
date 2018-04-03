@@ -49,6 +49,7 @@
     <Compile Include="Account\AgentInfo.cs" />
     <Compile Include="Authorization\ContextInfo.cs" />
     <Compile Include="Authorization\PermissionInfo.cs" />
+    <Compile Include="Authorization\ViewInfo.cs" />
     <Compile Include="Authorization\RoleInfo.cs" />
     <Compile Include="Account\WebsiteInfo.cs" />
     <Compile Include="Base\IEntity.cs" />

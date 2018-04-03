@@ -5,6 +5,7 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Transactions;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.LeadManagement
@@ -19,8 +20,7 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             List<TaskTransition> tasktrans = new List<TaskTransition>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
+            SqlParameter[] parameters = {
                                                 new SqlParameter("@IdTask", IdTask),
                                                 new SqlParameter("@IdAppUser", IdAppUser),
                                                 new SqlParameter("@View", View)
@@ -36,9 +36,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM GetTaskTransitions - Task {0}  User {}1", IdTask, IdAppUser), ex));
-
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM GetTaskTransitions - Task {0}  User {}1", IdTask, IdAppUser), ex));
             }
             return tasktrans;
         }
@@ -88,8 +86,7 @@ namespace Gabriels.CRM.LeadManagement
         public static List<ProjectTask> GetProjectSubTasks(int IdParentTask, int IdAppUser)
         {
             List<ProjectTask> projectTasks = new List<ProjectTask>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
+            SqlParameter[] parameters = {
                                                 new SqlParameter("@IdParentTask", IdParentTask),
                                                 new SqlParameter("@IdAppUser", IdAppUser)
                                             };
@@ -106,9 +103,8 @@ namespace Gabriels.CRM.LeadManagement
             {
                 if (ex.Message != "No Task found!") //raised by dbdev
                 {
-                    ExceptionLogger.LogException(new CRMException(String.Format("CRM Agent subtasks projects for {0} Error ", IdParentTask), ex));
+                    ExceptionLogger.LogException(new CRMException($"CRM Agent subtasks projects for {IdParentTask} Error ", ex));
                 }
-                
             }
             return projectTasks;
         }
@@ -537,8 +533,7 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int idAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
+            SqlParameter[] parameters = {
                                                 new SqlParameter("@IdAppUser", idAppUser),
                                                 new SqlParameter("@IdTask", IdTask),
                                                 new SqlParameter("@IdTransition", IdTransition),
@@ -559,8 +554,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM TransitionTask for {0} user TaskId: {1} IdTransition: {2}. Error executing SQL statement: {3}", idAppUser, IdTask, IdTransition, strSqlProcedureLog), ex));
+                ExceptionLogger.LogException(new CRMException($"CRM TransitionTask for {idAppUser} user TaskId: {IdTask} IdTransition: {IdTransition}. Error executing SQL statement: {strSqlProcedureLog}", ex));
             }
             return false;
         }
@@ -937,13 +931,11 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<AODAssistant> GetAvailableAssistants(List<AODTaskRequest> taskRequests)
         {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
-            DataTable tr = LeadManagementHelper.ConvertToDataTable<AODTaskRequest>(taskRequests);
+            DataTable tr = LeadManagementHelper.ConvertToDataTable(taskRequests);
             List<AODAssistant> availableAssistants = new List<AODAssistant>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
-                                                new SqlParameter("@IdAppUser", IdAppUser)                                                
+                                                new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser)                                                
                                             };
 
             SqlParameter tableLM = new SqlParameter("@AODRequests", tr){ SqlDbType = SqlDbType.Structured };
@@ -960,8 +952,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM GetAvailableAssistants - AODTasks for {0} Error ", IdAppUser), ex));
+                ExceptionLogger.LogException(new CRMException($"CRM GetAvailableAssistants - AODTasks for {AuthenticationManager.CurrentUser.IdAppUser} Error ", ex));
 
             }
             return availableAssistants;
@@ -970,15 +961,12 @@ namespace Gabriels.CRM.LeadManagement
 
         #region GetAllAssistantsAvailability
         [RequiresAuthentication]
-        public static List<KeyValuePair<int, string>> GetAllAssistants()
+        public static List<KeyValuePair<int, string>> GetAllAssistants(IAuthorizationManager authorizationManager)
         {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
+			if (!authorizationManager.IsUserAuthorized(PermissionKey.ViewCalendar)) return new List<KeyValuePair<int, string>>();
+
             List<KeyValuePair<int, string>> assistants = new List<KeyValuePair<int, string>>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdAppUser", IdAppUser)
-                                            };
+            SqlParameter[] parameters = { new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser) };
             try
             {
                 DataSet dsusers = DbHelperSQL.RunProcedure("usp_AOD_GetAssistants", parameters, "appusers");
@@ -990,9 +978,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("GetAssistantAvailabilityCalendarAdminView for {0} Error ", IdAppUser), ex));
-
+                ExceptionLogger.LogException(new CRMException($"GetAssistantAvailabilityCalendarAdminView for {AuthenticationManager.CurrentUser.IdAppUser} Error ", ex));
             }
             return assistants;
         }
@@ -1000,29 +986,27 @@ namespace Gabriels.CRM.LeadManagement
 
         #region GetAllAssistantsAvailability
         [RequiresAuthentication]
-        public static List<AODAssistantAvailability> GetAssistantAvailabilityCalendarAdminView()
+		public static List<AODAssistantAvailability> GetAssistantAvailabilityCalendarAdminView(IAuthorizationManager authorizationManager)
         {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
+			if (!authorizationManager.IsUserAuthorized(PermissionKey.ViewCalendar)) return new List<AODAssistantAvailability>();
+
             List<AODAssistantAvailability> availabilities = new List<AODAssistantAvailability>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdAppUser", IdAppUser)
-                                            };
+
+            SqlParameter[] parameters = { new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser) };
+
             try
             {
-                DataSet dsusers = DbHelperSQL.RunProcedure("usp_AOD_GetAssistantAvailabilityCalendarAdminView", parameters, "appusers");
-                if (dsusers != null)
-                {
-                    availabilities.AddRange(from DataRow record in dsusers.Tables[0].Rows select new AODAssistantAvailability(record));
-                }
-
+	            DataSet dsusers = DbHelperSQL.RunProcedure("usp_AOD_GetAssistantAvailabilityCalendarAdminView", parameters, "appusers");
+		    
+				if (dsusers != null)
+	            {
+		            availabilities.AddRange(from DataRow record in dsusers.Tables[0].Rows
+											select new AODAssistantAvailability(record));
+	            }
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("GetAssistantAvailabilityCalendarAdminView for {0} Error ", IdAppUser), ex));
-
+                ExceptionLogger.LogException(new CRMException($"GetAssistantAvailabilityCalendarAdminView for {AuthenticationManager.CurrentUser.IdAppUser} Error ", ex));
             }
             return availabilities;
         }

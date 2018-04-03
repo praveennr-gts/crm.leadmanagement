@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
@@ -20,6 +21,20 @@ namespace Gabriels.CRM.BusinessLayer.Authorization
 			var contextInfos = await authorizationDAL.GetApplicationUserContextsAsync(idAppUser);
 
 			return mapper.Map<IEnumerable<Context>>(contextInfos);
+		}
+
+		public async Task<IEnumerable<View>> GetViewsAsync()
+		{
+			var views = await authorizationDAL.GetViewsAsync();
+
+			return mapper.Map<IEnumerable<View>>(views);
+		}
+
+		public async Task<IDictionary<string, View>> GetViewsDictionaryAsync()
+		{
+			var views = await GetViewsAsync();
+
+			return views.ToDictionary(item => item.Name, item => item);
 		}
 	}
 }

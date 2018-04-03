@@ -45,6 +45,7 @@
     <Compile Include="Account\Website.cs" />
     <Compile Include="Authorization\Context.cs" />
     <Compile Include="Authorization\Permission.cs" />
+    <Compile Include="Authorization\View.cs" />
     <Compile Include="Authorization\Role.cs" />
     <Compile Include="Base\IBusinessEntity.cs" />
     <Compile Include="Enums\RecordType.cs" />

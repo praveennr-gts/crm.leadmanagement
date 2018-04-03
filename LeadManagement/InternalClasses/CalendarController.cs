@@ -126,8 +126,7 @@ namespace Gabriels.CRM.LeadManagement
 
 
             List<CalendarEvent> events = new List<CalendarEvent>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
+            SqlParameter[] parameters = {
                                                 new SqlParameter("@IdAppUser", IdAppUser),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAccount", IdAccount),
@@ -143,12 +142,10 @@ namespace Gabriels.CRM.LeadManagement
                     //changes to Google Sync - now we return all events, for .net lets filter to only active events
                     events = events.Where(R => R.IdEventStatus > 0).ToList();
                 }
-
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM Retrieving Calendar Events for {0} Error ", IdAgent ?? IdAccount.ToString()), ex));
-
+                ExceptionLogger.LogException(new CRMException($"CRM Retrieving Calendar Events for {IdAgent ?? IdAccount.ToString()} Error ", ex));
             }
 
             return events;
