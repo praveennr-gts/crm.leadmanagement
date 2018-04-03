@@ -48,7 +48,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #region AQ_GetProjectTasks
         [RequiresAuthentication]
-        public static List<AQTask> GetAQTasks(IAuthorizationManager authorizationManager, int IdDocumentType, int? IdOffice, int? Status = null, bool? ExcludeApprovedTasks = false,string OfficeState = null)
+        public static List<AQTask> GetAQTasks(int IdDocumentType, int? IdOffice, int? Status = null, bool? ExcludeApprovedTasks = false,string OfficeState = null)
         {
             List<AQTask> tasks = new List<AQTask>();
             List<SqlParameter> parameters = new List<SqlParameter>

@@ -32,7 +32,6 @@ namespace LeadManagement.Includes.ajax
                         {
                            
                             List<AQTask> tasks = ProjectTaskController.GetAQTasks(
-								AuthorizationManager,
                                 ActionParameters.GetInt("IdDocumentType"),
                                 ActionParameters.GetIntOrNull("IdOffice"),
                                 ActionParameters.GetIntOrNull("Status"), 
