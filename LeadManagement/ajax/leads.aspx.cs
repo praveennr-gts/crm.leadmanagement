@@ -427,129 +427,120 @@ namespace LeadManagement.Includes.ajax
                         bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && currentUser.RecordType != RecordType.Agent && currentUser.IdPermissionGroup == 1050);                                                                                                                     //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
                         List<string> flags;
                         bool leadflagmatch = false;
-                        if (ActionParameters.GetInt("idlead") > 0)
-                        {
+						if (ActionParameters.GetInt("idlead") <= 0)
+						{
+							// set error 500
+							HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters for action");
+							return;
+						}
                            
-                            Lead lead = LeadController.GetLead(ActionParameters.GetInt("idlead"));
-                            if (filterByFlag)
-                            {
-                                flags = leadFlag.Contains(",") ? leadFlag.ToLower().Split(',').ToList<string>() : new List<string> { leadFlag.ToLower() };
-                                leadflagmatch = flags.Any(s => lead.Flag.ToLower().Contains(s));
-                            }
+                        Lead lead = LeadController.GetLead(ActionParameters.GetInt("idlead"));
+                        if (filterByFlag)
+                        {
+                            flags = leadFlag.Contains(",") ? leadFlag.ToLower().Split(',').ToList<string>() : new List<string> { leadFlag.ToLower() };
+                            leadflagmatch = flags.Any(s => lead.Flag.ToLower().Contains(s));
+                        }
                             
-                            if (lead==null || (filterByFlag && !leadflagmatch))
+                        if (lead == null || (filterByFlag && !leadflagmatch))
+                        {
+                            // set error 500
+                            HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
+							return;
+                        }
+
+                        Contact contact = ContactController.GetContact(lead.IdContact);
+                        if(contact != null)
+                        {
+                            lead.ExtraInfo = contact.ExtraInfo;
+                        }
+                                
+						lead.ContactListings = LeadController.GetContactListings(lead.IdLead, currentUser.Website).ToArray();
+                        lead.ChildContacts = ContactController.GetChildContacts(lead.IdContact).ToArray();
+                        lead.ListingSearchCampaigns = CampaignController.GetListingSearchCampaignsByIdLead(lead.IdLead, currentUser.Token).ToArray();
+                        lead.DripMarketingCampaigns = CampaignController.GetDripMarketingCampaignsByIdLead(lead.IdLead).ToArray();
+                        lead.ContactListingsCount = lead.ContactListings.Length;
+                                
+						if (lead.IsRegistered)
+                        {
+                            lead.SavedListings =
+                            LeadController.GetSavedEntries(EntryType.Listing, lead.IdUser, currentUser.Website)
+                                .ToArray();
+
+                            if (lead.SavedListings.Length > 0)
                             {
-                                //set error 500
-                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
+                                List<SavedEntry> viewedListings =
+                                    lead.SavedListings.Where(L => !L.IsSaved).ToList();
+
+                                List<string> savedIds =
+                                    lead.SavedListings.Where(L => L.IsSaved).Select(L => L.IdListing).ToList();
+
+
+                                string ids = String.Join(",", (from s in viewedListings where !savedIds.Contains(s.IdListing) select s.IdListing).ToArray());
+
+                                List<Listing> temp = ListingController.GetListingsByIds(ids,currentUser.Website, Pipeline.ExpiredListings);
+
+                                foreach(Listing l in temp)
+                                {
+                                    SavedEntry s =
+                                        lead.SavedListings.FirstOrDefault(M => M.IdListing == l.IdListing && String.IsNullOrEmpty(M.Title));
+                                    if (s != null)
+                                    {
+                                        s.Title = s.GetTitle(l);
+                                        s.DisplayTitle = s.GetTitle(l);
+                                        s.Channel = l.PriceUnformatted >= 50000? "sales" : "rentals";
+                                    }
+                                }
+                                lead.SavedListings = lead.SavedListings.Where(X => !String.IsNullOrEmpty(X.Title)).ToArray();
+                                lead.SavedListingsCount = lead.SavedListings.Count();
                             }
-                            else
-                            {
-                                Contact c = ContactController.GetContact(lead.IdContact);
-                                if(c!=null )
-                                {
-                                    lead.ExtraInfo = c.ExtraInfo;
-                                }
-                                lead.ContactListings = LeadController.GetContactListings(lead.IdLead, currentUser.Website).ToArray();
-                                lead.ChildContacts = ContactController.GetChildContacts(lead.IdContact).ToArray();
-                                //lead.Campaigns = CampaignController.GetCampaignsByIdLead(lead.IdLead, currentUser.Token).ToArray();
-                                lead.ListingSearchCampaigns =
-                                    CampaignController.GetListingSearchCampaignsByIdLead(lead.IdLead, currentUser.Token).ToArray();
-                                lead.DripMarketingCampaigns = CampaignController.GetDripMarketingCampaignsByIdLead(lead.IdLead).ToArray();
-                                lead.ContactListingsCount = lead.ContactListings.Length;
-                                if (lead.IsRegistered)
-                                {
-                                    lead.SavedListings =
-                                    LeadController.GetSavedEntries(EntryType.Listing, lead.IdUser, currentUser.Website)
-                                        .ToArray();
 
-                                    if (lead.SavedListings.Length > 0)
-                                    {
-                                        List<SavedEntry> viewedListings =
-                                            lead.SavedListings.Where(L => !L.IsSaved).ToList();
-
-                                       List<string> savedIds =
-                                            lead.SavedListings.Where(L => L.IsSaved).Select(L => L.IdListing).ToList();
-
-
-                                        string ids = String.Join(",", (from s in viewedListings where !savedIds.Contains(s.IdListing) select s.IdListing).ToArray());
-
-                                        List<Listing> temp = ListingController.GetListingsByIds(ids,currentUser.Website, Pipeline.ExpiredListings);
-
-                                        foreach(Listing l in temp)
-                                        {
-                                            SavedEntry s =
-                                                lead.SavedListings.FirstOrDefault(M => M.IdListing == l.IdListing && String.IsNullOrEmpty(M.Title));
-                                            if (s != null)
-                                            {
-                                                s.Title = s.GetTitle(l);
-                                                s.DisplayTitle = s.GetTitle(l);
-                                                s.Channel = l.PriceUnformatted >= 50000? "sales" : "rentals";
-                                            }
-                                        }
-                                        lead.SavedListings = lead.SavedListings.Where(X => !String.IsNullOrEmpty(X.Title)).ToArray();
-                                        lead.SavedListingsCount = lead.SavedListings.Count();
-                                    }
-
-                                    lead.SavedSearches =
-                                    LeadController.GetSavedEntries(EntryType.Search, lead.IdUser, currentUser.Website)
-                                        .ToArray();
-                                    lead.SavedSearchesCount = lead.SavedSearches.Length;
-                                }
-                                else
-                                {
-                                    lead.SavedListingsCount = 0;
-                                    lead.SavedSearchesCount = 0;
-                                }
-
-                                List<ActivityType> lookup = LeadController.GetAllActivityType();
-                                    
-                                List<Activity> activities = LeadController.GetLeadActivities(lead.IdLead, currentUser.Configuration.GetBool("enableGTS"));
-                                foreach (Activity act in activities)
-                                {
-                                    ActivityType activity =
-                                      lookup.FirstOrDefault(A => A.Type == Convert.ToInt32(act.Type));
-                                    //assume there will be valid activity 
-                                    List<AgentInfo> myagents = UserController.GetBrokerAgents(); ;
-                                    AgentInfo agentInfo =
-                                    LeadManagementHelper.AgentLookupById(myagents, act.IdAgent);
-                                    if(act.Type == 1 )
-                                    {
-                                        act.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
-                                        act.DisplayType = activity.Description + " to " + act.AgentName;
-
-                                    }
-                                    else
-                                    {
-                                        act.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "Admin" : agentInfo.AgentName;
-                                        act.DisplayType = String.Format("[{0}] {1} {2}", act.AgentName, activity.Description,(act.ContactName != "") ? " - " + act.ContactName : "" );
-                                        
-                                    }
-                                    act.Description = activity.Description;
-                                }
-                                lead.Activities = activities.ToArray();
-
-                                if (currentUser.Configuration.GetBool("enableLeadCalendar"))
-                                {
-                                    var list = CalendarController.GetCalendarEvents().Where(C => C.IdLead == lead.IdLead).ToList();
-                                    list.Sort(
-                                        new Comparison<CalendarEvent>(
-                                            (X, Y) =>
-                                            DateTime.Compare(Convert.ToDateTime(Y.StartDate), Convert.ToDateTime(X.StartDate))));
-                                    lead.CalendarEvents = list.ToArray();
-                                }
-                                else
-                                {
-                                    lead.CalendarEvents = new CalendarEvent[0];
-                                }
-                                actionResult = new ProcessActionResult {Status = true, Data = new {lead = lead}};
-                                returnValue = LeadManagementHelper.Serialize(actionResult);
-                            }
-                            
+                            lead.SavedSearches =
+                            LeadController.GetSavedEntries(EntryType.Search, lead.IdUser, currentUser.Website).ToArray();
+                            lead.SavedSearchesCount = lead.SavedSearches.Length;
                         }
                         else
                         {
-                            HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters for action");
+                            lead.SavedListingsCount = 0;
+                            lead.SavedSearchesCount = 0;
                         }
+
+                        List<ActivityType> lookup = LeadController.GetAllActivityType();
+						List<AgentInfo> myagents = UserController.GetBrokerAgents();
+						List<Activity> activities = LeadController.GetLeadActivities(lead.IdLead, currentUser.Configuration.GetBool("enableGTS"));
+
+                        foreach (Activity act in activities)
+                        {
+                            ActivityType activity = lookup.FirstOrDefault(A => A.Type == Convert.ToInt32(act.Type));
+                            AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(myagents, act.IdAgent);
+                                    
+							if(act.Type == 1 )
+                            {
+                                act.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
+                                act.DisplayType = activity.Description + " to " + act.AgentName;
+                            }
+                            else
+                            {
+                                act.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "Admin" : agentInfo.AgentName;
+                                act.DisplayType = String.Format("[{0}] {1} {2}", act.AgentName, activity.Description,(act.ContactName != "") ? " - " + act.ContactName : "" );
+                            }
+                            act.Description = activity.Description;
+                        }
+                        lead.Activities = activities.ToArray();
+
+                        if (currentUser.Configuration.GetBool("enableLeadCalendar"))
+                        {
+                            var list = CalendarController.GetCalendarEvents().Where(C => C.IdLead == lead.IdLead).ToList();
+                            list.Sort(new Comparison<CalendarEvent>( (X, Y) => DateTime.Compare(Convert.ToDateTime(Y.StartDate), Convert.ToDateTime(X.StartDate))));
+                            lead.CalendarEvents = list.ToArray();
+                        }
+                        else
+                        {
+                            lead.CalendarEvents = new CalendarEvent[0];
+                        }
+
+                        actionResult = new ProcessActionResult {Status = true, Data = new {lead = lead}};
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
                         break;
                     }
                 #endregion
