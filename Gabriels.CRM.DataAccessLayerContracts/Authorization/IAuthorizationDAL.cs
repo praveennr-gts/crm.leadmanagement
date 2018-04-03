@@ -8,6 +8,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Authorization
 	{
 		Task<IEnumerable<ContextInfo>> GetApplicationUserContextsAsync(int idAppUser);
 
-		Task<IReadOnlyList<ViewInfo>> GetViewsAsync();
+		Task<IEnumerable<ViewInfo>> GetViewsAsync();
 	}
 }
