@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
 using Autofac;
+using Gabriels.CRM.Common.Authorization;
 using Module = Autofac.Module;
 
 namespace Gabriels.CRM.Common
@@ -8,7 +9,7 @@ namespace Gabriels.CRM.Common
 	{
 		protected override void Load(ContainerBuilder builder)
 		{
-			builder.RegisterAssemblyTypes(Assembly.GetExecutingAssembly()).AsImplementedInterfaces();
+			builder.RegisterType<AuthorizationManager>().As<IAuthorizationManager>().SingleInstance();
 		}
 	}
 }

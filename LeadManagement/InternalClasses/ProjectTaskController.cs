@@ -7,12 +7,19 @@ using Gabriels.CRM.LeadCore.Utilities;
 using System.Transactions;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
 
     public static partial class ProjectTaskController
     {
+		#region Authorization
+
+	    public static IAuthorizationManager AuthorizationManager => Container.Resolve<IAuthorizationManager>();
+
+	    #endregion
+
         #region GetTaskTransitions
         [RequiresAuthentication]
         public static List<TaskTransition> GetTaskTransitions(int IdTask, string View)
@@ -961,9 +968,9 @@ namespace Gabriels.CRM.LeadManagement
 
         #region GetAllAssistantsAvailability
         [RequiresAuthentication]
-        public static List<KeyValuePair<int, string>> GetAllAssistants(IAuthorizationManager authorizationManager)
+        public static List<KeyValuePair<int, string>> GetAllAssistants()
         {
-			if (!authorizationManager.IsUserAuthorized(PermissionKey.ViewCalendar)) return new List<KeyValuePair<int, string>>();
+			if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewCalendar)) return new List<KeyValuePair<int, string>>();
 
             List<KeyValuePair<int, string>> assistants = new List<KeyValuePair<int, string>>();
             SqlParameter[] parameters = { new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser) };
@@ -986,9 +993,9 @@ namespace Gabriels.CRM.LeadManagement
 
         #region GetAllAssistantsAvailability
         [RequiresAuthentication]
-		public static List<AODAssistantAvailability> GetAssistantAvailabilityCalendarAdminView(IAuthorizationManager authorizationManager)
+		public static List<AODAssistantAvailability> GetAssistantAvailabilityCalendarAdminView()
         {
-			if (!authorizationManager.IsUserAuthorized(PermissionKey.ViewCalendar)) return new List<AODAssistantAvailability>();
+			if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewCalendar)) return new List<AODAssistantAvailability>();
 
             List<AODAssistantAvailability> availabilities = new List<AODAssistantAvailability>();
 

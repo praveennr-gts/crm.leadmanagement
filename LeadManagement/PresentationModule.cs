@@ -1,5 +1,7 @@
 ﻿using System.Reflection;
 using Autofac;
+using Gabriels.CRM.Common.Authorization;
+using LeadManagement.Utilities;
 using Module = Autofac.Module;
 
 namespace LeadManagement
@@ -8,7 +10,7 @@ namespace LeadManagement
 	{
 		protected override void Load(ContainerBuilder builder)
 		{
-			builder.RegisterAssemblyTypes(Assembly.GetExecutingAssembly()).AsImplementedInterfaces();
+			builder.RegisterType<ApplicationUserProvider>().As<IApplicationUserProvider>();
 		}
 	}
 }

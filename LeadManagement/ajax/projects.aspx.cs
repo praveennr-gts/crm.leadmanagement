@@ -850,7 +850,7 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.GetAllAssistants:
 				{
-                    var assistants = ProjectTaskController.GetAllAssistants(AuthorizationManager);
+                    var assistants = ProjectTaskController.GetAllAssistants();
                     returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { assistants}, Status = true });
 					break;
 				}
@@ -861,8 +861,8 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.GetAssistantAvailabilityCalendarAdminView:
 				{
-					var assistantAvailability = ProjectTaskController.GetAssistantAvailabilityCalendarAdminView(AuthorizationManager);
-                    var assistants = ProjectTaskController.GetAllAssistants(AuthorizationManager);
+					var assistantAvailability = ProjectTaskController.GetAssistantAvailabilityCalendarAdminView();
+                    var assistants = ProjectTaskController.GetAllAssistants();
 
                     returnValue =
 						LeadManagementHelper.Serialize(new ProcessActionResult

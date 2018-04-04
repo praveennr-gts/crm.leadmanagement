@@ -11,6 +11,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.ModuleContainer;
 
 
 namespace Gabriels.CRM.LeadManagement
@@ -18,6 +19,12 @@ namespace Gabriels.CRM.LeadManagement
     
     public static class UserController
     {
+		#region Authorization
+
+	    public static IAuthorizationManager AuthorizationManager => Container.Resolve<IAuthorizationManager>();
+
+	    #endregion
+
         #region helper methods
         private static List<AgentInfo> GetDbAgents(string IdAgent, int IdAccountGroup, int IdAccount, bool SetToken = false,  int Mode = 10)
         {
@@ -197,9 +204,9 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         [RequiresAuthentication]
-        public static string GetTempAuthenticationToken(int idAppUserPassed, IAuthorizationManager authorizationManager)
+        public static string GetTempAuthenticationToken(int idAppUserPassed)
         {
-	        if (!authorizationManager.IsUserAuthorized(PermissionKey.ManageUsers)) return null;
+	        if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers)) return null;
 
             string AuthenticationToken = AuthenticationManager.CurrentUser.Token;
             IDataParameter[] parameters =

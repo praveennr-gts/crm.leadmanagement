@@ -1,5 +1,7 @@
-﻿using System.Reflection;
-using Autofac;
+﻿using Autofac;
+using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Authorization;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Module = Autofac.Module;
 
 namespace Gabriels.CRM.BusinessLayer
@@ -8,7 +10,10 @@ namespace Gabriels.CRM.BusinessLayer
 	{
 		protected override void Load(ContainerBuilder builder)
 		{
-			builder.RegisterAssemblyTypes(Assembly.GetExecutingAssembly()).AsImplementedInterfaces();
+			builder.RegisterType<TimeZoneBL>().As<ITimeZoneBL>();
+			builder.RegisterType<AccountBL>().As<IAccountBL>();
+			builder.RegisterType<ConfigurationBL>().As<IConfigurationBL>();
+			builder.RegisterType<AuthorizationBL>().As<IAuthorizationBL>();
 		}
 	}
 }

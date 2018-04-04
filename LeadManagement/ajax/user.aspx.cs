@@ -78,7 +78,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.GetTempAuthenticationToken:
 						{
 							int idAppUser = ActionParameters.GetInt("idAppUser");
-							string tempAuthToken = UserController.GetTempAuthenticationToken(idAppUser, AuthorizationManager);
+							string tempAuthToken = UserController.GetTempAuthenticationToken(idAppUser);
 							actionResult = !String.IsNullOrEmpty(tempAuthToken) ?
 								new ProcessActionResult { Status = true, Data = new { url = "Impersonate.aspx?token=" + tempAuthToken } } :
 								new ProcessActionResult { Status = false, Data = null, Message = "Error" };
