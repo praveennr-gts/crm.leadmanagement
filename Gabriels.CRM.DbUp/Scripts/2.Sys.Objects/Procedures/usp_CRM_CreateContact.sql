@@ -25,13 +25,17 @@ ALTER PROCEDURE [dbo].[usp_CRM_CreateContact] -- @IdContactGroup=0,@IdAgent='495
 	@ExternalSyncId VARCHAR(500) = NULL,
 	@DateModified DATETIME = NULL,
 	@AllowOverwrite CHAR(1) = 'N',
-	@ContactFlag VARCHAR(200) = NULL
+	@ContactFlag VARCHAR(200) = NULL,
+	@ContactType VARCHAR(100)=NULl,
+	@Consultant VARCHAR(200)=NULL,
+	@Budget Decimal(14,2)=0
 AS
 BEGIN	
 
 	DECLARE @IdContact INT
 	DECLARE @ErrorMessage VARCHAR(4000)
-	DECLARE @IdLead INT,@IdWebsite INT,@UnSubscribed bit=0,
+	DECLARE @IdLead INT,@IdWebsite INT,
+	@UnSubscribed bit=0,
 	@MinId INT=0,
 	@MaxId INT=0,
 	@TagValue VARCHAR(100)
@@ -47,7 +51,6 @@ BEGIN
 	--WHERE ISNULL(a.Value,'') <> ''
 
 	SELECT @MinId=MIN(IdNo),@MaxId=MAX(IdNo) FROM #Tag
-
 
 	---------------------------------------------------
 	-- Check Contact Exists
@@ -71,6 +74,8 @@ BEGIN
 	WHERE IdWebsite=@IdWebsite
 	AND Email=@Email)
 	SET @UnSubscribed=1
+	
+
 	---------------------------------------------------
 	-- Contact Exists
 	---------------------------------------------------
@@ -103,6 +108,8 @@ END
 Update ContactTag Set Active=0 
 WHERE IdContact =@IdContact
 AND Tag Not In(SELECT TagName FROM #Tag) AND ISNULL(Tag,'')<>''
+
+
 
 	SET @ErrorMessage='Contact Updated'
 
@@ -160,7 +167,8 @@ AND Tag Not In(SELECT TagName FROM #Tag) AND ISNULL(Tag,'')<>''
 					INSERT INTO dbo.Contact
 					(
 						IdContactGroup, IdParentContact, IdAgent, IdAccount, IdAccountGroup, Name, Email, Phone,
-						ExtraInfo, DateCreated, Active, ExternalSyncId, DateModified, ContactFlag
+						ExtraInfo, DateCreated, Active, ExternalSyncId, DateModified, ContactFlag,
+						ContactType,Consultant,Budget
 					)
 					VALUES
 					(
@@ -178,19 +186,26 @@ AND Tag Not In(SELECT TagName FROM #Tag) AND ISNULL(Tag,'')<>''
 						'Y',  -- Active - char(1)
 						@ExternalSyncId,
 						ISNULL(@DateModified, GETDATE()),
-						ISNULL(@ContactFlag,'')
+						ISNULL(@ContactFlag,''),
+						ISNULL(@ContactType,''),
+						ISNULL(@Consultant,''),
+						@Budget
+
 					)
 
 
 					SET @IdContact = SCOPE_IDENTITY()
 
-					
 
 					WHILE @MinId<=@MaxID
 BEGIN
 
 SELECT @TagValue=TagName FROM #Tag WHERE IdNo=@MinId
  
+----UPDATE dbo.Contact SET TAG=CASE WHEN ISNULL(TAG,'')='' THEN @TagValue ELSE TAG+','+@TagValue END
+----WHERE IdAccountGroup=@IdAccountGroup AND IdAccount=@IdAccount AND IdAgent=ISNULL(@IdAgent,IdAgent)
+----AND (',' + @IdContacts + ',') LIKE ('%,' + CONVERT(VARCHAR, IdContact) + ',%')
+----AND ISNULL(TAG,'') NOT LIKE '%'+@TagValue+'%'
 IF EXISTS(SELECT 1 FROM dbo.ContactTag WHERE IdContact=@IdContact and Tag=@TagValue and active=0)
 UPDATE ContactTag Set Active=1 WHERE IdContact=@IdContact and Tag=@TagValue and active=0
 ELSE
@@ -234,6 +249,83 @@ END
 
 							SET @IdLead = SCOPE_IDENTITY()
 
+
+							DECLARE @BirthDate Date
+
+	select @BirthDate=Convert(date,dbo.udf_CRM_GetExtraInfoKeyValue_Birthday(@ExtraInfo,'birthday'))
+
+IF @BirthDate IS NOT NULL
+BEGIN
+
+DECLARE @CurrentYear INT,@CurrentMonth INT,@CurrentDay INT,@Birthday INT,@BirthMonth INT,@StartDate DateTime,@EndDate DateTime,@IdAppUser INT
+
+SELECT @CurrentYear=DATEPART(year,getdate()),@CurrentMonth=DATEPART(month,getdate()),@CurrentDay=DATEPART(day,getdate())
+
+SELECT @Birthday=DATEPART(day,@BirthDate),@BirthMonth=DATEPART(month,@BirthDate)
+
+IF @CurrentMonth<=@BirthMonth
+BEGIN
+
+IF @CurrentDay<=@Birthday
+BEGIN
+
+SELECT @StartDate=CONVERT(DATETIME,convert(varchar,@CurrentYear)+'-'+convert(varchar,@BirthMonth)+'-'+convert(varchar,@Birthday)+' 09:00:00')
+SELECT @EndDate=CONVERT(DATETIME,convert(varchar,@CurrentYear)+'-'+convert(varchar,@BirthMonth)+'-'+convert(varchar,@Birthday)+' 09:30:00')
+
+END
+ELSE
+BEGIN
+
+SET @CurrentYear=@CurrentYear+1
+SELECT @StartDate=CONVERT(DATETIME,convert(varchar,@CurrentYear)+'-'+convert(varchar,@BirthMonth)+'-'+convert(varchar,@Birthday)+' 09:00:00')
+SELECT @EndDate=CONVERT(DATETIME,convert(varchar,@CurrentYear)+'-'+convert(varchar,@BirthMonth)+'-'+convert(varchar,@Birthday)+' 09:30:00')
+
+END
+END
+
+ELSE
+BEGIN
+
+SET @CurrentYear=@CurrentYear+1
+SELECT @StartDate=CONVERT(DATETIME,convert(varchar,@CurrentYear)+'-'+convert(varchar,@BirthMonth)+'-'+convert(varchar,@Birthday)+' 09:00:00')
+SELECT @EndDate=CONVERT(DATETIME,convert(varchar,@CurrentYear)+'-'+convert(varchar,@BirthMonth)+'-'+convert(varchar,@Birthday)+' 09:30:00')
+
+END
+
+SELECT @IdAppUser=IdAppUser
+FROM AppUser
+WHERE IdAccountGroup=@IdAccountGroup
+AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup,IdAccount)=@IdAccount
+AND IdRecord=@IdAgent
+AND Active='Y'
+
+IF @IdAppUser IS NULL
+SELECT @IdAppUser=IdAppUser
+FROM AppUser
+WHERE IdAccountGroup=@IdAccountGroup
+AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup,IdAccount)=@IdAccount
+AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
+AND Active='Y'
+
+EXEC usp_CRM_CreateCalendarEvent
+								@IdAccountGroup = @IdAccountGroup,
+								@IdAccount = @IdAccount,
+								@IdAgent = @IdAgent,
+								@IdAppUser=@IdAppUser, 
+								@IdEventType = 10,
+								@Title = 'Birthday',
+								@Description = 'Birthday',
+								@IsAllDay = 'N',
+								@StartDate = @StartDate,
+								@EndDate = @EndDate,
+								@IsPrivate = 'Y',
+								@IdLead = @IdLead,
+								@Return=0
+
+END
+
+
+
 							EXEC usp_CRM_AppendLeadActivity
 								@IdLead = @IdLead,
 								@IdLeadContact = @IdContact,
@@ -252,6 +344,36 @@ END
 									@Comments = @Notes
 						END						
 
+
+					---------------------------------------------------
+					---- Update Signatures
+					-----------------------------------------------------	
+
+					----Update two related signatures (Contact + Agent, Contact + No Agent)
+					--DECLARE @IdAccountGroupList VARCHAR(MAX) = CONVERT(VARCHAR,@IdAccountGroup)	+ '^' + CONVERT(VARCHAR,@IdAccountGroup),
+					--		@IdAccountList VARCHAR(MAX) = CONVERT(VARCHAR,@IdAccount) + '^' + CONVERT(VARCHAR,@IdAccount),
+					--		@IdAgentList VARCHAR(MAX) = ISNULL(@IdAgent,'') + '^',
+					--		@IdCacheTypeList VARCHAR(MAX) = '200^200',
+					--		@SignatureList VARCHAR(MAX) = CONVERT(VARCHAR(100),NEWID()) + '^' + CONVERT(VARCHAR(100),NEWID())
+					
+					
+					----Update two related signatures (Lead + Agent, Lead + No Agent)
+					--IF @AutoConvertToLead = 'Y'
+					--	BEGIN
+					--		SET @IdAccountGroupList = @IdAccountGroupList + '^' + CONVERT(VARCHAR,@IdAccountGroup) + '^' + CONVERT(VARCHAR,@IdAccountGroup)
+					--		SET @IdAccountList = @IdAccountList + '^' + CONVERT(VARCHAR,@IdAccount) + '^' + CONVERT(VARCHAR,@IdAccount)
+					--		SET @IdAgentList = @IdAgentList + '^' + ISNULL(@IdAgent,'') + '^'
+					--		SET @IdCacheTypeList = @IdCacheTypeList + '^100^100'
+					--		SET @SignatureList = @SignatureList + '^' + CONVERT(VARCHAR(100),NEWID()) + '^' + CONVERT(VARCHAR(100),NEWID())
+					--	END
+						
+					
+					--EXEC usp_Utility_UpdateCacheSignatureList
+					--		@IdAccountGroupList = @IdAccountGroupList,
+					--		@IdAccountList = @IdAccountList,
+					--		@IdAgentList = @IdAgentList,
+					--		@IdCacheTypeList = @IdCacheTypeList,
+					--		@SignatureList = @SignatureList							
 
 				END 
 		END
