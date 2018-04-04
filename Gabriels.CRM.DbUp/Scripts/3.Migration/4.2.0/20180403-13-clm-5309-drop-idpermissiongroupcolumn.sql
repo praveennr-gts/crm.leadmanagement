@@ -1,0 +1,1 @@
+DROP PROCEDURE usp_Admin_GetUserPermissionGroups
