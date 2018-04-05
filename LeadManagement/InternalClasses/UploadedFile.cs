@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Data;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -88,7 +90,8 @@ namespace Gabriels.CRM.LeadManagement
                 }
             }
 
-            DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
+			var configBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? String.Empty;
         }
 
 

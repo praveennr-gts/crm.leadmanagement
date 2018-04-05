@@ -2,6 +2,9 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.ModuleContainer;
+
 namespace Gabriels.CRM.LeadManagement
 {
     public class MarketingRequest
@@ -26,7 +29,8 @@ namespace Gabriels.CRM.LeadManagement
         public MarketingRequest(DataRow Record)
         {
             IdListingMarketingRequest = Convert.ToInt32(Record["IdListingMarketingRequest"]);
-            DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString() + " " + Convert.ToDateTime(Record["DateCreated"]).ToShortTimeString();
+			var configBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
             CreatedBy = Convert.ToInt32(Record["CreatedBy"]);
             Designer = Convert.ToInt32(Record["PreferredDesigner"]);
             Comments = Convert.ToString(Record["Comments"]);

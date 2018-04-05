@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -64,7 +66,9 @@ namespace Gabriels.CRM.LeadManagement
             }
             
             this.SeoURL = String.Format("http://{0}", this.SeoURL.Replace("//", "/"));
-            this.DateCreated = Convert.ToString(Record["DateCreated"]);
+
+			var configBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
            
             this.IsAlert = Convert.ToBoolean(Convert.ToString(Record["IsAlert"])=="Y");
             if (!String.IsNullOrEmpty(Convert.ToString(Record["SearchLocation"])))

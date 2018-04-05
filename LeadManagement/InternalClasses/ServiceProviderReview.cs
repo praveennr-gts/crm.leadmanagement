@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.ModuleContainer;
 
 
 namespace Gabriels.CRM.LeadManagement
@@ -24,7 +26,8 @@ namespace Gabriels.CRM.LeadManagement
             IdAgent = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
             Rating = (Record.Table.Columns.Contains("Rating")) ? Convert.ToInt32(Record["Rating"]) : 0;
             Comments = (Record.Table.Columns.Contains("Comments")) ? Convert.ToString(Record["Comments"]) : "";
-            DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToDateTime(Record["DateCreated"]).ToLongDateString() : "";
+			var configBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "dddd, MMMM dd, yyyy") ?? String.Empty;
             AgentName = ""; //we will match the name for the whole collection
         }
 

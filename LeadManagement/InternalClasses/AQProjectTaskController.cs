@@ -5,7 +5,9 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Transactions;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -38,7 +40,8 @@ namespace Gabriels.CRM.LeadManagement
             OfficeName = (!Record.Table.Columns.Contains("OfficeName") || Record["OfficeName"] is DBNull) ? "" : Convert.ToString(Record["OfficeName"]);
             OfficeState = (!Record.Table.Columns.Contains("OfficeState") || Record["OfficeState"] is DBNull) ? "" : Convert.ToString(Record["OfficeState"]);
             ReporterName = (!Record.Table.Columns.Contains("ReporterName") || Record["ReporterName"] is DBNull) ? "" : Convert.ToString(Record["ReporterName"]);
-            CreatedDate = (!Record.Table.Columns.Contains("CreatedDate") || Record["CreatedDate"] is DBNull) ? "" : String.Format("{0:MM/dd/yyyy hh:mm tt}", Convert.ToDateTime(Record["CreatedDate"]));
+			var configBL = Container.Resolve<ITimeZoneBL>();
+			CreatedDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["CreatedDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "MM/dd/yyyy hh:mm tt") ?? String.Empty;
          }
     }
 
@@ -111,6 +114,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
+			var configBL = Container.Resolve<ITimeZoneBL>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@IdAppUser", IdAppUser),
@@ -119,7 +123,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@OrderDescription", OrderDescription),
                                                 new SqlParameter("@FileType", FileType),
                                                 new SqlParameter("@NumberOfPages", NumberOfPages),
-                                                new SqlParameter("@DueDate", DueDate),
+                                                new SqlParameter("@DueDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(DueDate), currentUser.UTCOffsetMinutes)),
                                                 new SqlParameter("@IdDocumentTemplate", IdDocumentTemplate),
                                                 new SqlParameter("@IdDocumentType", IdDocumentType),
                                                 new SqlParameter("@DocumentName", DocumentName),
@@ -169,6 +173,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
+			var configBL = Container.Resolve<ITimeZoneBL>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@UpdatedBy", IdAppUser),
@@ -177,7 +182,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@OrderDescription", OrderDescription),
                                                 new SqlParameter("@FileType", FileType),
                                                 new SqlParameter("@NumberOfPages", NumberOfPages),
-                                                new SqlParameter("@DueDate", DueDate),
+                                                new SqlParameter("@DueDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(DueDate), currentUser.UTCOffsetMinutes)),
                                                 new SqlParameter("@IdDocumentTemplate", IdDocumentTemplate),
                                                 new SqlParameter("@IdDocumentType", IdDocumentType),
                                                 new SqlParameter("@DocumentName", DocumentName),
@@ -223,25 +228,10 @@ namespace Gabriels.CRM.LeadManagement
                                           string CC,
                                           string BCC,
                                           string IdRecords,
-                                          string ScheduledDateTime,
-                                          int NumberOfReciepients,
                                           bool IncludeChildrenContactsOnly = false)
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
-
-            if (!String.IsNullOrEmpty(ScheduledDateTime))
-            {
-                try
-                {
-                    DateTime scheduled = Convert.ToDateTime(ScheduledDateTime);
-                }
-                catch (Exception ex)
-                {
-                    ScheduledDateTime = null;
-                }
-            }
-
+            int IdAppUser = currentUser.IdAppUser;          
 
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
@@ -300,8 +290,7 @@ namespace Gabriels.CRM.LeadManagement
                                           string Subject,
                                           string From,
                                           string CC,
-                                          string BCC,
-                                          int NumberOfReciepients)
+                                          string BCC)
         {
 
             List<SqlParameter> parameters = new List<SqlParameter>

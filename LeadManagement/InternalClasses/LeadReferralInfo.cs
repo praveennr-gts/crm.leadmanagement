@@ -81,7 +81,7 @@ namespace Gabriels.CRM.LeadManagement
             Property = (!Record.Table.Columns.Contains("Property") || Record["Property"] is DBNull) ? "" : Convert.ToString(Record["Property"]);
             PaidToCartus = (!Record.Table.Columns.Contains("PaidToCartus") || Record["PaidToCartus"] is DBNull) ? 0 : Convert.ToDecimal(Record["PaidToCartus"]);
             PaidToAgent = (!Record.Table.Columns.Contains("PaidToAgent") || Record["PaidToAgent"] is DBNull) ? 0 : Convert.ToDecimal(Record["PaidToAgent"]);
-            CheckMailed = (!Record.Table.Columns.Contains("CheckMailed") || Record["CheckMailed"] is DBNull) ? "" : Convert.ToDateTime(Record["CheckMailed"]).ToShortDateString();
+			CheckMailed = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["CheckMailed"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
             ReferralType = (!Record.Table.Columns.Contains("ReferralType") || Record["ReferralType"] is DBNull) ? "" : Convert.ToString(Record["ReferralType"]);
             IdLead = (!Record.Table.Columns.Contains("IdLead") || Record["IdLead"] is DBNull) ? -1 : Convert.ToInt32(Record["IdLead"]);
             LeadName = (!Record.Table.Columns.Contains("LeadName") || Record["LeadName"] is DBNull) ? "" : Convert.ToString(Record["LeadName"]);

@@ -2,6 +2,8 @@
 
 using System;
 using System.Data;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -27,7 +29,8 @@ namespace Gabriels.CRM.LeadManagement
             IdFile = (Record.Table.Columns.Contains("IdFile")) ? Convert.ToInt32(Record["IdFile"]) : -1;
             FileName = (Record.Table.Columns.Contains("FileName")) ? Convert.ToString(Record["FileName"]) : "";
             FileSize = (Record.Table.Columns.Contains("FileSize")) ? Convert.ToInt64(Record["FileSize"]) : -1;
-            DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
+			var configBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? String.Empty;
             PasswordProtected = (Record.Table.Columns.Contains("PasswordProtected") && Convert.ToString(Record["PasswordProtected"]) == "Y") ? true : false;
             Url = (Record.Table.Columns.Contains("Url")) ? Convert.ToString(Record["Url"]) : "";
             IdDocumentType = (Record.Table.Columns.Contains("IdDocumentType")) ? (Convert.IsDBNull(Record["IdDocumentType"]) ? -1: Convert.ToInt32(Record["IdDocumentType"])) : -1;

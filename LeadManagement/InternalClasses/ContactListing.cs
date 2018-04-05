@@ -16,7 +16,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             Subject = Convert.ToString(Record["Subject"]);
             Body = Convert.ToString(Record["Body"]); 
-            DateCreated = Convert.ToString(Record["DateCreated"]);
+
 			var configBL = Container.Resolve<ITimeZoneBL>();
 			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
         }

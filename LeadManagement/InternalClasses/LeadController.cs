@@ -368,11 +368,8 @@ namespace Gabriels.CRM.LeadManagement
                if (customerStatus != null)
                {
 					var configBL = Container.Resolve<ITimeZoneBL>();
-                   temp.AddRange(
-					from DataRow record in customerStatus.Tables[0].Rows 
-						select (new KeyValuePair<string, DateTime>(
-							Convert.ToString(record["Name"]), 
-							configBL.ConvertToLocalDateTime(record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes) ?? DateTime.MinValue)));
+
+					temp.AddRange(from DataRow record in customerStatus.Tables[0].Rows select (new KeyValuePair<string, DateTime>(Convert.ToString(record["Name"]), Convert.ToDateTime(record["DateCreated"]))));
                    //if not found then add as a last option 
                    bool launched = false;
                    temp.Add(new KeyValuePair<string, DateTime>("PresentTime", DateTime.Now));
@@ -385,10 +382,10 @@ namespace Gabriels.CRM.LeadManagement
                            {
                                duration = 0;
                            }
-                           result.Add(new GTSCustomerLaunchStatus {Status=temp[j].Key,
+						   result.Add(new GTSCustomerLaunchStatus {Status=temp[j].Key,
                                                                    Duration = duration,
-																   Date = temp[j].Value.Equals(DateTime.MinValue) ? String.Empty : temp[j].Value.ToShortDateString()
-                           });
+																   Date = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(temp[j].Value, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty
+						   });
                        }
                    }
                }
