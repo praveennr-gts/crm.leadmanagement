@@ -12,9 +12,10 @@ namespace LeadManagement.Includes.ajax
 
         protected void Page_Load(object sender, EventArgs e)
         {
-			var currentUser = AuthenticationManager.CurrentUser;
+            var currentUser = Gabriels.CRM.LeadManagement.AuthenticationManager.CurrentUser;
 
-			var returnValue = "";
+
+            var returnValue = "";
             ProcessActionResult actionResult = new ProcessActionResult();
             bool status = false;
             switch (Action)
