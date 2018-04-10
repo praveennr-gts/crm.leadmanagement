@@ -1,7 +1,7 @@
 ﻿using Autofac;
 using Castle.DynamicProxy;
-using Gabriels.CMS.Serialization.Reflection;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Authorization.Validators;
 using Gabriels.CRM.Common.Interceptors;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.Common.Reflection;
@@ -20,7 +20,9 @@ namespace Gabriels.CRM.Common
 			builder.RegisterType<CachingInterceptor>().Named<IInterceptor>(InterceptorService.Caching);
 			builder.RegisterType<LoggingInterceptor>().Named<IInterceptor>(InterceptorService.Logging);
 
-			builder.RegisterType<AuthorizationAttributeValidator>().As<IAuthorizationAttributeValidator>();
+			builder.RegisterType<AuthenticationAttributeValidator>();
+			builder.RegisterType<AuthorizationAttributeValidator>();
+			builder.RegisterType<AuthorizationAttributeValidatorFactory>().As<IAuthorizationAttributeValidatorFactory>();
 		}
 	}
 }

@@ -2,6 +2,7 @@
 using System.Linq;
 using Castle.DynamicProxy;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Authorization.Validators;
 using Gabriels.CRM.Common.Reflection;
 
 namespace Gabriels.CRM.Common.Interceptors
@@ -9,26 +10,26 @@ namespace Gabriels.CRM.Common.Interceptors
 	[Serializable]
 	public class SecurityInterceptor : IInterceptor
 	{
-		private readonly IAuthorizationAttributeValidator authorizationAttributeValidator;
+		private IAuthorizationAttributeValidatorFactory authorizationAttributeValidatorFactory { get; set; }
 
 		private readonly IReflector reflector;
 
-		public SecurityInterceptor(IAuthorizationAttributeValidator authorizationAttributeValidator, IReflector reflector)
+		public SecurityInterceptor(IAuthorizationAttributeValidatorFactory authorizationAttributeValidatorFactory, IReflector reflector)
 		{
-			this.authorizationAttributeValidator = authorizationAttributeValidator;
+			this.authorizationAttributeValidatorFactory = authorizationAttributeValidatorFactory;
 			this.reflector = reflector;
 		}
 
 		public void Intercept(IInvocation invocation)
 		{
 			var attributes = reflector.GetAttributes<AuthorizeAttribute>(invocation.MethodInvocationTarget);
-			
+
 			if (attributes == null || !attributes.Any())
 			{
 				attributes = reflector.GetAttributes<AuthorizeAttribute>(invocation.TargetType);
 			}
 
-			authorizationAttributeValidator.Validate(attributes);
+			authorizationAttributeValidatorFactory.AuthorizationAttributeValidator.Validate(attributes);
 
 			invocation.Proceed();
 		}
