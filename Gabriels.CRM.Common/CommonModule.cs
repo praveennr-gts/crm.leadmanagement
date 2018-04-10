@@ -1,5 +1,10 @@
-﻿using System.Reflection;
-using Autofac;
+﻿using Autofac;
+using Castle.DynamicProxy;
+using Gabriels.CMS.Serialization.Reflection;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Interceptors;
+using Gabriels.CRM.Common.Interceptors.Setup;
+using Gabriels.CRM.Common.Reflection;
 using Module = Autofac.Module;
 
 namespace Gabriels.CRM.Common
@@ -8,7 +13,14 @@ namespace Gabriels.CRM.Common
 	{
 		protected override void Load(ContainerBuilder builder)
 		{
-			builder.RegisterAssemblyTypes(Assembly.GetExecutingAssembly()).AsImplementedInterfaces();
+			builder.RegisterType<AuthorizationManager>().As<IAuthorizationManager>().SingleInstance();
+			builder.RegisterType<CachedReflector>().As<IReflector>().SingleInstance();
+
+			builder.RegisterType<SecurityInterceptor>().Named<IInterceptor>(InterceptorService.Security);
+			builder.RegisterType<CachingInterceptor>().Named<IInterceptor>(InterceptorService.Caching);
+			builder.RegisterType<LoggingInterceptor>().Named<IInterceptor>(InterceptorService.Logging);
+
+			builder.RegisterType<AuthorizationAttributeValidator>().As<IAuthorizationAttributeValidator>();
 		}
 	}
 }
