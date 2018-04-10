@@ -1,5 +1,4 @@
-﻿using System.Reflection;
-using Autofac;
+﻿using Autofac;
 using Gabriels.CRM.Common.Authorization;
 using LeadManagement.Utilities;
 using Module = Autofac.Module;

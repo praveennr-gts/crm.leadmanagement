@@ -10,6 +10,5 @@ namespace LeadManagement.Utilities
 		{
 			return Container.Resolve<IConfigurationBL>().IsConfigurationFeatureEnabled(AuthenticationManager.CurrentUser.Configuration, key);
 		}
-
 	}
 }

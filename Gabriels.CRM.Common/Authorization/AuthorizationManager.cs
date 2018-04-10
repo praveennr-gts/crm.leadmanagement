@@ -13,66 +13,22 @@ namespace Gabriels.CRM.Common.Authorization
 			this.applicationUserProvider = applicationUserProvider;
 		}
 
-		public void AuthorizeUser(string permission)
+		public bool IsUserAuthorized(string permission, int? idAppUserContext = null)
+		{
+			return IsUserAuthorized(new[] { permission }, idAppUserContext);
+		}
+
+		public bool IsUserAuthorized(IEnumerable<string> permissions, int? idAppUserContext = null)
 		{
 			var applicationUser = applicationUserProvider.GetApplicationUser();
 
-			AuthorizeUser(applicationUser.CurrentContext, new[] { permission });
-		}
+			if (applicationUser == null) return false;
 
-		public void AuthorizeUser(IEnumerable<string> permissions)
-		{
-			var applicationUser = applicationUserProvider.GetApplicationUser();
+			var contextIdentifier = idAppUserContext.HasValue ? idAppUserContext : applicationUser.CurrentContext;
 
-			AuthorizeUser(applicationUser.CurrentContext, permissions);
-		}
+			if (applicationUser.Contexts == null || !applicationUser.Contexts.Any()) return false;
 
-		public void AuthorizeUser(int idAppUserContext, string permission)
-		{
-			AuthorizeUser(idAppUserContext, new[] { permission });
-		}
-
-		public void AuthorizeUser(int idAppUserContext, IEnumerable<string> permissions)
-		{
-			var authorized = IsUserAuthorized(idAppUserContext, permissions);
-
-			if (!authorized) throw new AuthorizationException();
-		}
-
-		public bool IsUserAuthorized(string permission)
-		{
-			var applicationUser = applicationUserProvider.GetApplicationUser();
-
-			bool isUserAuthorized = IsUserAuthorized(applicationUser.CurrentContext, new[] { permission });
-
-			if (!isUserAuthorized) 
-				ExceptionLogger.LogException(new AuthorizationException(applicationUser.IdAppUser, permission));
-
-			return isUserAuthorized;
-		}
-
-		public bool IsUserAuthorized(IEnumerable<string> permissions)
-		{
-			var applicationUser = applicationUserProvider.GetApplicationUser();
-
-			bool isUserAuthorized = IsUserAuthorized(applicationUser.CurrentContext, permissions);
-
-			if (!isUserAuthorized)
-				ExceptionLogger.LogException(new AuthorizationException(applicationUser.IdAppUser, permissions));
-
-			return isUserAuthorized;
-		}
-
-		public bool IsUserAuthorized(int idAppUserContext, string permission)
-		{
-			return IsUserAuthorized(idAppUserContext, new[] { permission });
-		}
-
-		public bool IsUserAuthorized(int idAppUserContext, IEnumerable<string> permissions)
-		{
-			var applicationUser = applicationUserProvider.GetApplicationUser();
-
-			var context = applicationUser.Contexts.FirstOrDefault(item => item.IdAppUserContext == idAppUserContext);
+			var context = applicationUser.Contexts.FirstOrDefault(item => item.IdAppUserContext == contextIdentifier);
 
 			return context != null && permissions.All(permission => context.Permissions.Contains(permission));
 		}

@@ -1,9 +1,7 @@
 ﻿using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
@@ -14,9 +12,8 @@ using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadManagement;
-using Gabriels.CRM.ModuleContainer;
+using LeadManagement.Base;
 using LeadManagement.Utilities;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -26,24 +23,8 @@ namespace LeadManagement
 	/// <summary>
 	/// Summary description for RequestHandler
 	/// </summary>
-	public class RequestHandler : HttpTaskAsyncHandler, IReadOnlySessionState
+	public class RequestHandler : BaseHttpTaskAsyncHandler, IReadOnlySessionState
 	{
-		/// <summary>
-		/// When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.
-		/// </summary>
-		/// <returns>true if the handler can be reused; otherwise, false.  The default is false.</returns>
-		public override bool IsReusable => true;
-
-		/// <summary>
-		/// When overridden in a derived class, provides code that handles a synchronous task.
-		/// </summary>
-		/// <param name="context">The HTTP context.</param>
-		/// <exception cref="T:System.NotSupportedException">The method is implemented but does not provide any default handling for synchronous tasks.</exception>
-		public override void ProcessRequest(HttpContext context)
-		{
-			throw new Exception("The ProcessRequest method has no implementation.");
-		}
-
 		public IConfigurationBL ConfigurationBL { get; set; }
 
 		public IAuthorizationBL AuthorizationBL { get; set; }
@@ -59,6 +40,8 @@ namespace LeadManagement
 		/// <param name="context">The HTTP context.</param>
 		public override async Task ProcessRequestAsync(HttpContext context)
 		{
+			await base.ProcessRequestAsync(context);
+
 			var currentSiteSettings = SiteSettings.Current;
 
 			var curLoginUser = AuthenticationManager.CurrentUser;

@@ -1,4 +1,6 @@
 ﻿using Autofac;
+using Autofac.Extras.DynamicProxy;
+using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Account;
 using Gabriels.CRM.DataAccessLayer.Authorization;
 using Gabriels.CRM.DataAccessLayer.TimeZone;
@@ -13,9 +15,9 @@ namespace Gabriels.CRM.DataAccessLayer
 	{
 		protected override void Load(ContainerBuilder builder)
 		{
-			builder.RegisterType<TimeZoneDAL>().As<ITimeZoneDAL>();
-			builder.RegisterType<AccountDAL>().As<IAccountDAL>();
-			builder.RegisterType<AuthorizationDAL>().As<IAuthorizationDAL>();
+			builder.RegisterType<TimeZoneDAL>().As<ITimeZoneDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<AccountDAL>().As<IAccountDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<AuthorizationDAL>().As<IAuthorizationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 		}
 	}
 }
