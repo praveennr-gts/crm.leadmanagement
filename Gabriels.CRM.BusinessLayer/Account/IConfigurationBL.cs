@@ -1,8 +1,11 @@
+using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.Common.Interceptors.Setup;
 using Newtonsoft.Json.Linq;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
+	[Intercept(InterceptorService.Security)]
 	public interface IConfigurationBL
 	{
 		string GetJsonConfiguration(Configuration configuration);

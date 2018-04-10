@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.ModuleContainer;
+
 namespace Gabriels.CRM.LeadManagement
 {
     public class Campaign
@@ -40,8 +43,11 @@ namespace Gabriels.CRM.LeadManagement
             Id = Convert.ToInt32(Record["IdCampaign"]);
             Name = Convert.ToString(Record["CampaignName"]);
             Type = CType;
-            DateCreated = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString() + " " + Convert.ToDateTime(Record["DateCreated"]).ToShortTimeString();
-            CreatedBy = Convert.ToString(Record["CreatedBy"]);
+
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
+
+			CreatedBy = Convert.ToString(Record["CreatedBy"]);
             CreatorName = (!Record.Table.Columns.Contains("CreatorName") || Record["CreatorName"] is DBNull) ? "": Convert.ToString(Record["CreatorName"]);
             Active = (Record.Table.Columns.Contains("Active")) ? Convert.ToString(Record["Active"]) : "";
             EmailSent = (Record.Table.Columns.Contains("EmailSent")) ? Convert.ToInt32(Record["EmailSent"]) : 0;
@@ -97,8 +103,11 @@ namespace Gabriels.CRM.LeadManagement
            IdContactGroups = (Record.Table.Columns.Contains("IdContactGroups")) ? Convert.ToString(Record["IdContactGroups"]) : "";
            IdTagGroups = (Record.Table.Columns.Contains("IdTagGroups")) ? Convert.ToString(Record["IdTagGroups"]) : "";
            ProcessStatus = (Record.Table.Columns.Contains("ProcessStatus")) ? Convert.ToInt32(Record["ProcessStatus"]) : 0;
-           ScheduledDateTime = (Record.Table.Columns.Contains("ScheduledDateTime")) ? Convert.ToString(Record["ScheduledDateTime"]) : "";
-           DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
+
+		   var timezoneBL = Container.Resolve<ITimeZoneBL>();
+		   ScheduledDateTime = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["ScheduledDateTime"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;
+		   DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;
+
            CampaignName = (Record.Table.Columns.Contains("CampaignName")) ? Convert.ToString(Record["CampaignName"]) : "";
            CampaignEmailSubject = (Record.Table.Columns.Contains("CampaignEmailSubject")) ? Convert.ToString(Record["CampaignEmailSubject"]) : "";
            CampaignPublicAccessToken = (Record.Table.Columns.Contains("CampaignPublicAccessToken")) ? Convert.ToString(Record["CampaignPublicAccessToken"]) : "";
