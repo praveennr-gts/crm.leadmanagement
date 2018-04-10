@@ -26,8 +26,8 @@ namespace Gabriels.CRM.LeadManagement
             IdAgent = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
             Rating = (Record.Table.Columns.Contains("Rating")) ? Convert.ToInt32(Record["Rating"]) : 0;
             Comments = (Record.Table.Columns.Contains("Comments")) ? Convert.ToString(Record["Comments"]) : "";
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "dddd, MMMM dd, yyyy") ?? String.Empty;
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "dddd, MMMM dd, yyyy") ?? String.Empty;
             AgentName = ""; //we will match the name for the whole collection
         }
 

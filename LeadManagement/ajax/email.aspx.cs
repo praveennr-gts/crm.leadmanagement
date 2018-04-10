@@ -149,8 +149,8 @@ namespace LeadManagement.Includes.ajax
                         }
                         else if (numberofrecipients > 5 && FeatureConfiguration.IsFeatureEnabled("enableMassEmailAudit"))
                         {
-							var configBL = Container.Resolve<ITimeZoneBL>();
-							string campaignName = "[" + subject + "]" + configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(DateTime.Now, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
+							var timezoneBL = Container.Resolve<ITimeZoneBL>();
+							string campaignName = "[" + subject + "]" + timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(DateTime.Now, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
                             campaignId =
                             CampaignController.AddMassEmailCampaign(campaignName, idtemplate, bodyNoContactRender, subject);
                         }
@@ -437,8 +437,8 @@ namespace LeadManagement.Includes.ajax
                                             };
             if (!String.IsNullOrEmpty(ScheduledDateTime))
             {
-				var configBL = Container.Resolve<ITimeZoneBL>();
-				parameters.Add(new SqlParameter("@ScheduledDateTime", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(ScheduledDateTime), currentUser.UTCOffsetMinutes)));
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
+				parameters.Add(new SqlParameter("@ScheduledDateTime", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(ScheduledDateTime), currentUser.UTCOffsetMinutes)));
             }
             if (NumberOfReciepients > 5 && FeatureConfiguration.IsFeatureEnabled("enableMassEmailAudit") && Convert.ToInt32(IdCampaign) > 0)
             {

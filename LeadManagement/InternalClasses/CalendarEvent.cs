@@ -49,13 +49,13 @@ namespace Gabriels.CRM.LeadManagement
             Description = Convert.ToString(Record["Description"]);
             IdAgent = (Record["IdAgent"] is DBNull) ? null : Convert.ToString(Record["IdAgent"]);
 
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			StartDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
-			EndDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["EndDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			StartDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
+			EndDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["EndDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
 
             IsPrivate = Convert.ToChar(Record["IsPrivate"]);
 
-			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
 
             IsAllDay = Convert.ToChar(Record["IsAllDay"]);
             IdEventStatus = Convert.ToInt32(Record["IdEventStatus"]);
@@ -116,21 +116,21 @@ namespace Gabriels.CRM.LeadManagement
             RepeatDays = Convert.ToString(Record["RepeatDays"]);
             RepeatType = (Record.Table.Columns.Contains("RepeatType")) ? Convert.ToString(Record["RepeatType"]) : null;
 
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			StartDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
-			EndDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["EndDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			StartDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
+			EndDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["EndDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
 
 			var startTime = Convert.ToDateTime(Record["StartDate"]).ToShortDateString() + " " + Convert.ToDateTime(Record["StartTime"]).ToShortTimeString();
-			StartTime = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(startTime, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "h:mm tt");
+			StartTime = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(startTime, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "h:mm tt");
 
 			var endTime = Convert.ToDateTime(Record["EndDate"]).ToShortDateString() + " " + Convert.ToDateTime(Record["EndTime"]).ToShortTimeString();
-			EndTime = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(endTime, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "h:mm tt");
+			EndTime = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(endTime, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "h:mm tt");
 
             IdLead = Convert.ToInt32(Record["IdLead"]);
             LeadName = Convert.ToString(Record["LeadName"]);
 
             AllowUpdate = (Record.Table.Columns.Contains("AllowUpdate")) ? Convert.ToChar(Record["AllowUpdate"]) : 'Y';
-			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
             
         }
 
@@ -167,10 +167,10 @@ namespace Gabriels.CRM.LeadManagement
             Name = Convert.ToString(Record["Name"]);
             Description = Convert.ToString(Record["Description"]);
 
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			StartDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt");
-			EndDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["EndDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt");
-			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			StartDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt");
+			EndDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["EndDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt");
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
 
             IsAllDay = Convert.ToChar(Record["IsAllDay"]);
             ParticipantLimit = Convert.ToInt32(Record["ParticipantLimit"]);
@@ -204,9 +204,9 @@ namespace Gabriels.CRM.LeadManagement
             IdAvailability = (!Record.Table.Columns.Contains("IdAvailability") || Record["IdAvailability"] is DBNull) ? 0 : Convert.ToInt32(Record["IdAvailability"]);
             Title = (Record.Table.Columns.Contains("Title")) ? Convert.ToString(Record["Title"]) : "";
 
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			StartDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
-			EndDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["EndDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			StartDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
+			EndDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["EndDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
 			StartDate = Convert.ToString(Record["StartDate"]);
 			EndDate = Convert.ToString(Record["EndDate"]);
 

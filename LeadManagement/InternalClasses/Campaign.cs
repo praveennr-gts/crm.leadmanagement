@@ -44,8 +44,8 @@ namespace Gabriels.CRM.LeadManagement
             Name = Convert.ToString(Record["CampaignName"]);
             Type = CType;
 
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
 
 			CreatedBy = Convert.ToString(Record["CreatedBy"]);
             CreatorName = (!Record.Table.Columns.Contains("CreatorName") || Record["CreatorName"] is DBNull) ? "": Convert.ToString(Record["CreatorName"]);
@@ -104,9 +104,9 @@ namespace Gabriels.CRM.LeadManagement
            IdTagGroups = (Record.Table.Columns.Contains("IdTagGroups")) ? Convert.ToString(Record["IdTagGroups"]) : "";
            ProcessStatus = (Record.Table.Columns.Contains("ProcessStatus")) ? Convert.ToInt32(Record["ProcessStatus"]) : 0;
 
-		   var configBL = Container.Resolve<ITimeZoneBL>();
-		   ScheduledDateTime = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["ScheduledDateTime"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;
-		   DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;
+		   var timezoneBL = Container.Resolve<ITimeZoneBL>();
+		   ScheduledDateTime = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["ScheduledDateTime"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;
+		   DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;
 
            CampaignName = (Record.Table.Columns.Contains("CampaignName")) ? Convert.ToString(Record["CampaignName"]) : "";
            CampaignEmailSubject = (Record.Table.Columns.Contains("CampaignEmailSubject")) ? Convert.ToString(Record["CampaignEmailSubject"]) : "";

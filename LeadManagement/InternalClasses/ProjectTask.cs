@@ -110,15 +110,15 @@ namespace Gabriels.CRM.LeadManagement
             IdParentTask = (!Record.Table.Columns.Contains("IdParentTask") || Record["IdParentTask"] is DBNull) ?  0 : Convert.ToInt32(Record["IdParentTask"]);
             //ae
             IdAgent = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
-			var configBL = Container.Resolve<ITimeZoneBL>();			
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();			
             if (IdTaskType == 2)
             {
-				DueDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DueDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "MM/dd/yyyy hh:mm tt") ?? String.Empty;
-				StartDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "MM/dd/yyyy hh:mm tt") ?? String.Empty;
+				DueDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DueDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "MM/dd/yyyy hh:mm tt") ?? String.Empty;
+				StartDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "MM/dd/yyyy hh:mm tt") ?? String.Empty;
 
             }else
             {
-				DueDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DueDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "MM/dd/yyyy") ?? String.Empty;
+				DueDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DueDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "MM/dd/yyyy") ?? String.Empty;
                 StartDate = "";
 
             }
@@ -129,8 +129,8 @@ namespace Gabriels.CRM.LeadManagement
             Description = (Record.Table.Columns.Contains("Description")) ? Convert.ToString(Record["Description"]) : "";
             Status = (Record.Table.Columns.Contains("IdStatus")) ? Convert.ToInt32(Record["IdStatus"]) : 0;
             StatusName = (!Record.Table.Columns.Contains("StatusName") || Record["StatusName"] is DBNull) ? "" : Convert.ToString(Record["StatusName"]);
-			DateUpdated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateUpdated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "MM/dd/yyyy hh:mm tt") ?? String.Empty;
-			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "MM/dd/yyyy hh:mm tt") ?? String.Empty;
+			DateUpdated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateUpdated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "MM/dd/yyyy hh:mm tt") ?? String.Empty;
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "MM/dd/yyyy hh:mm tt") ?? String.Empty;
             CreatedBy = (Record.Table.Columns.Contains("CreatedBy")) ? Convert.ToInt32(Record["CreatedBy"]) : 0;
             CreatedByName = (Record.Table.Columns.Contains("CreatedBy_FullName")) ? Convert.ToString(Record["CreatedBy_FullName"]) : "";
             OfficeName = (Record.Table.Columns.Contains("OfficeName")) ? Convert.ToString(Record["OfficeName"]) : "";
@@ -182,11 +182,11 @@ namespace Gabriels.CRM.LeadManagement
             {
                 Attachments.Add(new Attachment(Convert.ToInt16(IdAttachments[i]), AttachmentUrl[i], AttachmentName[i], PreviewImageUrl[i]));
             }
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			DateUpdated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateUpdated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? String.Empty;
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			DateUpdated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateUpdated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? String.Empty;
 			DisplayDate = !String.IsNullOrEmpty(DateUpdated) 
 							? DateUpdated
-							: configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? String.Empty;
+							: timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? String.Empty;
             Comments = (Record.Table.Columns.Contains("Comments")) ? Convert.ToString(Record["Comments"]) : "";
             CreatedBy = (Record.Table.Columns.Contains("CreatedBy")) ? Convert.ToInt32(Record["CreatedBy"]) : 0;
             CreatedByName = (Record.Table.Columns.Contains("CreatedBy_FullName")) ? Convert.ToString(Record["CreatedBy_FullName"]) : "";

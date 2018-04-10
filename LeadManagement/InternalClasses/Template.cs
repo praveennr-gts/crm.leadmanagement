@@ -36,8 +36,8 @@ namespace Gabriels.CRM.LeadManagement
             Subject = Convert.ToString(Record["Subject"]);
             DefaultFrom = (Record.Table.Columns.Contains("DefaultFrom")) ? Convert.ToString(Record["DefaultFrom"]) : "";
             DefaultFromName = DefaultFrom;
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			DateModified = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateModified"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			DateModified = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateModified"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
             IsShared = (Record.Table.Columns.Contains("IsShared")) ? Convert.ToString(Record["IsShared"]) : null;
             UseTemplateStudio = (Record.Table.Columns.Contains("UseTemplateStudio")) ? Convert.ToString(Record["UseTemplateStudio"]) : null;
             PreviewImageUrl = (Record.Table.Columns.Contains("PreviewImageUrl")) ? Convert.ToString(Record["PreviewImageUrl"]) : null;

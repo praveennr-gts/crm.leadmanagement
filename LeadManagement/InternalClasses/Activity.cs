@@ -40,8 +40,8 @@ namespace Gabriels.CRM.LeadManagement
              
             this.AgentName = ""; //we will lookup the agent name from the currLoginUserAgents session lookup
 
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			this.DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			this.DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
 
             this.Comments = Convert.ToString(Record["Comments"]);
             this.ValidationStatus = Convert.ToString(Record["ValidationStatus"]);

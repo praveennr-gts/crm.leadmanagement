@@ -37,7 +37,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccountGroup = currentUser.IdAccountGroup;
             string IdUser = currentUser.IdUser;
             List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
-			var configBL = Container.Resolve<ITimeZoneBL>();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             try
             {
                 int rowsAffected = 0;
@@ -53,7 +53,7 @@ namespace Gabriels.CRM.LeadManagement
                                                    new SqlParameter("@ListingPrice", ListingPrice),
                                                    new SqlParameter("@MLSId", MLSId),
                                                    new SqlParameter("@ContractPrice", ContractPrice),
-                                                   new SqlParameter("@ClosingDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(ClosingDate), currentUser.UTCOffsetMinutes)),
+                                                   new SqlParameter("@ClosingDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(ClosingDate), currentUser.UTCOffsetMinutes)),
                                                    new SqlParameter("@IdDealSide", IdDealSide),
                                                    new SqlParameter("@IdAgentBuy ", IdAgentBuy),
                                                    new SqlParameter("@IdAgentList", IdAgentList),
@@ -111,7 +111,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             
             List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
-			var configBL = Container.Resolve<ITimeZoneBL>();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdDeal", IdDeal),
@@ -124,13 +124,13 @@ namespace Gabriels.CRM.LeadManagement
                                                new SqlParameter("@ListingPrice", ListingPrice),
                                                //new SqlParameter("@MLSId", MLSId),
                                                new SqlParameter("@ContractPrice", ContractPrice),
-                                               new SqlParameter("@ClosingDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(ClosingDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+                                               new SqlParameter("@ClosingDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(ClosingDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
                                                new SqlParameter("@IdDealSide", idDealSide),
                                                new SqlParameter("@IdAgentBuy ", IdAgentBuy),
                                                new SqlParameter("@IdAgentList", IdAgentList),
                                                new SqlParameter("@CommissionBuy", CommissionBuy),
                                                new SqlParameter("@CommissionList", CommissionList),
-                                               new SqlParameter("@PaidDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(PaidDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes))
+                                               new SqlParameter("@PaidDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(PaidDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes))
                                            };
             try
             {

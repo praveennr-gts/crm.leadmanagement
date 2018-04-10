@@ -40,8 +40,8 @@ namespace Gabriels.CRM.LeadManagement
             OfficeName = (!Record.Table.Columns.Contains("OfficeName") || Record["OfficeName"] is DBNull) ? "" : Convert.ToString(Record["OfficeName"]);
             OfficeState = (!Record.Table.Columns.Contains("OfficeState") || Record["OfficeState"] is DBNull) ? "" : Convert.ToString(Record["OfficeState"]);
             ReporterName = (!Record.Table.Columns.Contains("ReporterName") || Record["ReporterName"] is DBNull) ? "" : Convert.ToString(Record["ReporterName"]);
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			CreatedDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["CreatedDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "MM/dd/yyyy hh:mm tt") ?? String.Empty;
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			CreatedDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["CreatedDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "MM/dd/yyyy hh:mm tt") ?? String.Empty;
          }
     }
 
@@ -114,7 +114,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
-			var configBL = Container.Resolve<ITimeZoneBL>();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@IdAppUser", IdAppUser),
@@ -123,7 +123,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@OrderDescription", OrderDescription),
                                                 new SqlParameter("@FileType", FileType),
                                                 new SqlParameter("@NumberOfPages", NumberOfPages),
-                                                new SqlParameter("@DueDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(DueDate), currentUser.UTCOffsetMinutes)),
+                                                new SqlParameter("@DueDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(DueDate), currentUser.UTCOffsetMinutes)),
                                                 new SqlParameter("@IdDocumentTemplate", IdDocumentTemplate),
                                                 new SqlParameter("@IdDocumentType", IdDocumentType),
                                                 new SqlParameter("@DocumentName", DocumentName),
@@ -173,7 +173,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
-			var configBL = Container.Resolve<ITimeZoneBL>();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@UpdatedBy", IdAppUser),
@@ -182,7 +182,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@OrderDescription", OrderDescription),
                                                 new SqlParameter("@FileType", FileType),
                                                 new SqlParameter("@NumberOfPages", NumberOfPages),
-                                                new SqlParameter("@DueDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(DueDate), currentUser.UTCOffsetMinutes)),
+                                                new SqlParameter("@DueDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(DueDate), currentUser.UTCOffsetMinutes)),
                                                 new SqlParameter("@IdDocumentTemplate", IdDocumentTemplate),
                                                 new SqlParameter("@IdDocumentType", IdDocumentType),
                                                 new SqlParameter("@DocumentName", DocumentName),

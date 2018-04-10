@@ -33,9 +33,9 @@ namespace Gabriels.CRM.LeadManagement
             IdUser = Convert.ToInt32(Record["IdUser"]);
             SavedListingsCount = (!Record.Table.Columns.Contains("SavedListingsCount") || Record["SavedListingsCount"] is DBNull) ? 0 : Convert.ToInt32(Record["SavedListingsCount"]);
             SavedSearchesCount = (!Record.Table.Columns.Contains("SavedSearchesCount") || Record["SavedSearchesCount"] is DBNull) ? 0 : Convert.ToInt32(Record["SavedSearchesCount"]);
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			DateRegistered = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
-			DateLastActive = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateLastActive"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			DateRegistered = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
+			DateLastActive = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateLastActive"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
             IdAgent = (!Record.Table.Columns.Contains("IdAgent") || Record["IdAgent"] is DBNull) ? null : Convert.ToString(Record["IdAgent"]);
         }
         #endregion

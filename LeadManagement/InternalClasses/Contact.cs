@@ -155,8 +155,8 @@ namespace Gabriels.CRM.LeadManagement
                 //if phone contains at least one digit - otherwise lets set it to empty string
                 Phone = (Record.Table.Columns.Contains("Phone")) ? Convert.ToString(Record["Phone"]) : "";
 
-				var configBL = Container.Resolve<ITimeZoneBL>();
-				DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
+				DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
 
                 Active = (Record.Table.Columns.Contains("Active")) &&
                          (Convert.ToString(Record["Active"]).ToUpper() == "Y" ? true : false);

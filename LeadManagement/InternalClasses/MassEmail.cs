@@ -25,8 +25,8 @@ namespace Gabriels.CRM.LeadManagement
         public MassEmailCampaign(DataRow Record):base(Record, CampaignType.MassEmail)
         {
            ProcessStatus = Convert.ToInt32(Record["ProcessStatus"]);
-		   var configBL = Container.Resolve<ITimeZoneBL>();
-		   ScheduledDateTime = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["ScheduledDateTime"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;
+		   var timezoneBL = Container.Resolve<ITimeZoneBL>();
+		   ScheduledDateTime = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["ScheduledDateTime"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;
            PublicAccessToken = (Record.Table.Columns.Contains("PublicAccessToken")) ? Convert.ToString(Record["PublicAccessToken"]) : "";
            
         }

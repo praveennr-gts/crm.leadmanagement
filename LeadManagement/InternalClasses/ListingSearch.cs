@@ -32,10 +32,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             IdContacts = new List<int> {Convert.ToInt32(Record["IdContact"])};
 
-			var configBL = Container.Resolve<ITimeZoneBL>();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
 	        DateUnsubscribed = Record.Table.Columns.Contains("DateUnsubscribed")
-								? configBL.ConvertDateTimeToString(
-									configBL.ConvertToLocalDateTime(Record["DateUnsubscribed"],
+								? timezoneBL.ConvertDateTimeToString(
+									timezoneBL.ConvertToLocalDateTime(Record["DateUnsubscribed"],
 										AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy")
 								: String.Empty;
 

@@ -29,8 +29,8 @@ namespace Gabriels.CRM.LeadManagement
         public MarketingRequest(DataRow Record)
         {
             IdListingMarketingRequest = Convert.ToInt32(Record["IdListingMarketingRequest"]);
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
             CreatedBy = Convert.ToInt32(Record["CreatedBy"]);
             Designer = Convert.ToInt32(Record["PreferredDesigner"]);
             Comments = Convert.ToString(Record["Comments"]);

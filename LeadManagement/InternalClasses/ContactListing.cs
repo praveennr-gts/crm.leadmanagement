@@ -17,8 +17,8 @@ namespace Gabriels.CRM.LeadManagement
             Subject = Convert.ToString(Record["Subject"]);
             Body = Convert.ToString(Record["Body"]); 
 
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
         }
 
 }
@@ -57,8 +57,8 @@ namespace Gabriels.CRM.LeadManagement
                 Channel = "Associates";                
             }           
 
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
 
             IdLogMPSEmail = Convert.ToInt32(Record["IdLogMPSEmail"]);
             switch (RecordType)

@@ -41,8 +41,8 @@ namespace Gabriels.CRM.LeadManagement
                 IdListing = (Record.Table.Columns.Contains("IdListing")) ? Convert.ToString(Record["IdListing"]) : null;
                 Category = (Record.Table.Columns.Contains("Category")) ? Convert.ToString(Record["Category"]) : null;
                 Comments = (Record.Table.Columns.Contains("Comments")) ? Convert.ToString(Record["Comments"]) : null;
-				var configBL = Container.Resolve<ITimeZoneBL>();
-				Date = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
+				Date = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
                 Amount = (Record.Table.Columns.Contains("Amount")) ? Convert.ToDouble(Record["Amount"]) : 0;
                Attachments = (Record.Table.Columns.Contains("Attachments")) ? Convert.ToString(Record["Attachments"]) : null;
         }
@@ -1136,12 +1136,12 @@ namespace Gabriels.CRM.LeadManagement
                                             string Note,
             string Buyer)
         {
-			var configBL = Container.Resolve<ITimeZoneBL>();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdShowingEvent", IdShowing),
-                                                new SqlParameter("@StartDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(StartDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes) ),
-                                                new SqlParameter("@EndDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(EndDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes) ),
+                                                new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes) ),
+                                                new SqlParameter("@EndDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes) ),
                                                 new SqlParameter("@IdContactShowingAgent", IdContactShowingAgent ),
                                                 new SqlParameter("@IdShowingStatusOption", IdShowingStatusOption ),
                                                 new SqlParameter("@Note", Note),
@@ -1221,12 +1221,12 @@ namespace Gabriels.CRM.LeadManagement
                 //remove the client-a- part from idagent
                 IdListingAgent = IdListingAgent.ToLower().Contains("-a-")
                     ? IdListingAgent.Split(new string[] {"-a-"}, StringSplitOptions.None)[1]:IdListingAgent;
-				var configBL = Container.Resolve<ITimeZoneBL>();
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
                 SqlParameter[]  parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdListing", IdListing),
-                                                new SqlParameter("@StartDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(StartDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
-                                                new SqlParameter("@EndDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(EndDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+                                                new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+                                                new SqlParameter("@EndDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
                                                 new SqlParameter("@IdContactShowingAgent", IdContactShowingAgent ),
                                                 new SqlParameter("@IdShowingStatusOption", IdShowingStatusOption ),
                                                 new SqlParameter("@Note", Note),
@@ -1490,12 +1490,12 @@ namespace Gabriels.CRM.LeadManagement
                 amount.ParameterName = "@Amount";
                 amount.SqlDbType = SqlDbType.Money;
                 amount.Value = Amount;
-				var configBL = Container.Resolve<ITimeZoneBL>();
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
                
                SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdListing", IdListing ),
-                                                new SqlParameter("@DateCreated", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(Date), AuthenticationManager.CurrentUser.UTCOffsetMinutes) ),
+                                                new SqlParameter("@DateCreated", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Date), AuthenticationManager.CurrentUser.UTCOffsetMinutes) ),
                                                 new SqlParameter("@Comments", Comments ),
                                                 new SqlParameter("@Attachments", Attachments ),
                                                 new SqlParameter("@Category", Category ),
@@ -1559,8 +1559,8 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet listingRawData = DbHelperSQL.RunProcedure("usp_Listings_GetRawXMLDataById", parameters, "listingrawxml");
                 if(listingRawData!=null  && listingRawData.Tables.Count > 0 && listingRawData.Tables[0].Rows.Count > 0 )
                 {
-					var configBL = Container.Resolve<ITimeZoneBL>();
-					string date = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(listingRawData.Tables[0].Rows[0]["DateAvailable"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "dddd, MMMM dd, yyyy") ?? String.Empty;
+					var timezoneBL = Container.Resolve<ITimeZoneBL>();
+					string date = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(listingRawData.Tables[0].Rows[0]["DateAvailable"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "dddd, MMMM dd, yyyy") ?? String.Empty;
                     string xml = "<Data>" + Convert.ToString(listingRawData.Tables[0].Rows[0]["RawData"]) +
                                  Convert.ToString(listingRawData.Tables[0].Rows[0]["Sellers"]) +
                                  "<DateAvailable>" + date + "</DateAvailable>" + "</Data>";
@@ -1607,14 +1607,14 @@ namespace Gabriels.CRM.LeadManagement
             {
                 Owner = Regex.Replace(Owner, @"\s+", " ");
             }
-			var configBL = Container.Resolve<ITimeZoneBL>();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdAccount", IdAccount),
                                             new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                             new SqlParameter("@Owner", Owner),
-                                            new SqlParameter("@StartDate",  configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(StartDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
-                                            new SqlParameter("@EndDate",  configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(EndDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+                                            new SqlParameter("@StartDate",  timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+                                            new SqlParameter("@EndDate",  timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
                                             new SqlParameter("@RentalTerms", RentalTerms)
                                         };
             try

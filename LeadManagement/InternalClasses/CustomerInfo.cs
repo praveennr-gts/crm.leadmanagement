@@ -61,8 +61,8 @@ namespace Gabriels.CRM.LeadManagement
             BetaSiteStatus = Convert.ToInt32(Record["BetaSiteStatus"]);
             AdminGroupId = Convert.ToInt32(Record["AdminGroupId"]);
             CustomerTier = Convert.ToInt32(Record["CustomerTier"]);
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			EstimatedLaunchDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["EstimatedLaunchDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			EstimatedLaunchDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["EstimatedLaunchDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
             Monthly_AdvanceAgentWebsite = Convert.ToInt32(Record["Monthly_AdvanceAgentWebsite"]);
         }
 

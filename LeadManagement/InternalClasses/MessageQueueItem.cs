@@ -26,8 +26,8 @@ namespace Gabriels.CRM.LeadManagement
             ToIdAgent = (Record.Table.Columns.Contains("ToIdAgent")) ? Convert.ToString(Record["ToIdAgent"]) : null;
             Body = (Record.Table.Columns.Contains("Body")) ? Convert.ToString(Record["Body"]) : "";
             MessageVia = (Record.Table.Columns.Contains("MessageVia")) ? Convert.ToInt32(Record["MessageVia"]) : 10;
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;            
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;            
         }
 
         #endregion

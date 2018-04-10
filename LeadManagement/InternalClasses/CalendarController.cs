@@ -27,7 +27,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
-			var configBL = Container.Resolve<ITimeZoneBL>();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdCalendarEvent", IdCalendarEvent),
@@ -35,8 +35,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Title", Title),
                                                 new SqlParameter("@Description", Description),
                                                 new SqlParameter("@IsPrivate", IsPrivate),
-												new SqlParameter("@StartDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes)),
-												new SqlParameter("@EndDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes)),
+												new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes)),
+												new SqlParameter("@EndDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes)),
                                                 new SqlParameter("@IsAllDay", IsAllDay),
                                                 new SqlParameter("@IdLead", IdLead ),
                                                 new SqlParameter("@AuthenticationToken", AuthenticationToken)                                               
@@ -78,7 +78,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAppUser = currentUser.IdAppUser;
 
             string parametersValues = "";
-			var configBL = Container.Resolve<ITimeZoneBL>();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAppUser", IdAppUser ),
@@ -89,8 +89,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Title", Title),
                                                 new SqlParameter("@Description", Description),
                                                 new SqlParameter("@IsPrivate", IsPrivate),
-                                                new SqlParameter("@StartDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes)),
-												new SqlParameter("@EndDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes)),
+                                                new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes)),
+												new SqlParameter("@EndDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes)),
                                                 new SqlParameter("@IsAllDay", IsAllDay),
                                                 new SqlParameter("@IdLead", IdLead ),
                                                 new SqlParameter("@IdListing", IdListing )
@@ -241,9 +241,9 @@ namespace Gabriels.CRM.LeadManagement
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
             int IdAppUser = currentUser.IdAppUser;
 
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			var startDate = configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes);
-			var endDate = configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes);
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			var startDate = timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes);
+			var endDate = timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes);
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAppUser", IdAppUser),
@@ -304,9 +304,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			var startDate = configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes);
-			var endDate = configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes);
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			var startDate = timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes);
+			var endDate = timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes);
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdRecurringEvent", IdRecurringEvent),
@@ -453,15 +453,15 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-			var configBL = Container.Resolve<ITimeZoneBL>();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             SqlParameter[] parameters = new SqlParameter[]
                                                 {
                                                     new SqlParameter("@IdAccountGroup", IdAccountGroup ),
                                                     new SqlParameter("@IdAccount", IdAccount ),
                                                     new SqlParameter("@Name", Name),
                                                     new SqlParameter("@Description", Description),
-													new SqlParameter("@StartDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes)),
-													new SqlParameter("@EndDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes)),
+													new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes)),
+													new SqlParameter("@EndDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes)),
                                                     new SqlParameter("@IsAllDay", IsAllDay),
                                                     new SqlParameter("@ParticipantLimit", ParticipantLimit)
                                                 

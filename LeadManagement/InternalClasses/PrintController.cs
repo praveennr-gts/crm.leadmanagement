@@ -117,8 +117,8 @@ public class PrintOrder{
             IdDocument = Convert.ToInt32(Record["IdDocument"]);
             DocumentContent = Convert.ToString(Record["DocumentContent"]);
             DocumentName = Convert.ToString(Record["DocumentName"]);
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			Date = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			Date = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
             IdListing = Convert.ToString(Record["IdListing"]);
         }
 

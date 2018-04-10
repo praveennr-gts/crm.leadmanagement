@@ -34,9 +34,9 @@ namespace Gabriels.CRM.LeadManagement
             IdDocumentType = (!Record.Table.Columns.Contains("IdDocumentType") || Record["IdDocumentType"] is DBNull) ? 0 : Convert.ToInt32(Record["IdDocumentType"]);
             DocumentName = (!Record.Table.Columns.Contains("DocumentName") || Record["DocumentName"] is DBNull) ? "" : Convert.ToString(Record["DocumentName"]);
             DocumentContent = (!Record.Table.Columns.Contains("DocumentContent") || Record["DocumentContent"] is DBNull) ? "" : Convert.ToString(Record["DocumentContent"]);
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;
-			DateModified = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateModified"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;
+			DateModified = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateModified"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;
             DocumentMetaData = (!Record.Table.Columns.Contains("DocumentMetaData") || Record["DocumentMetaData"] is DBNull) ? "": Convert.ToString(Record["DocumentMetaData"]);
             PrintApprovalStatus = (!Record.Table.Columns.Contains("PrintApprovalStatus") || Record["PrintApprovalStatus"] is DBNull) ? 0 : Convert.ToInt32(Record["PrintApprovalStatus"]);
             IdTask = (!Record.Table.Columns.Contains("IdTask") || Record["IdTask"] is DBNull) ? 0 : Convert.ToInt32(Record["IdTask"]);

@@ -15,11 +15,11 @@ namespace Gabriels.CRM.LeadManagement
         public static List<string> GetReportDates(DataTable ImpressionsData)
         {
             List<string> reportDates = new List<string>();
-			var configBL = Container.Resolve<ITimeZoneBL>();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             try
             {
                reportDates = ImpressionsData.AsEnumerable().
-					 Select(R => new { formatted = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(R["ReportDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)), date = Convert.ToDateTime(R["ReportDate"]) }).
+					 Select(R => new { formatted = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(R["ReportDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)), date = Convert.ToDateTime(R["ReportDate"]) }).
                      Distinct().
                      OrderBy(R => R.date).
                      Select(R => R.formatted).
@@ -198,8 +198,8 @@ namespace Gabriels.CRM.LeadManagement
             int clickTotalCount = 0;
             ClickThroughsTotal = 0;
 
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			Date = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(ReportDate, AuthenticationManager.CurrentUser.UTCOffsetMinutes));
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			Date = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(ReportDate, AuthenticationManager.CurrentUser.UTCOffsetMinutes));
             //DateTime d = Convert.ToDateTime(Date);
             //DisplayDate = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(d.Month) + ", " + d.Year;
 
@@ -233,8 +233,8 @@ namespace Gabriels.CRM.LeadManagement
             int clickTotalCount = 0;
 
             ClickThroughsTotal = 0;
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			Date = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(ReportDate, AuthenticationManager.CurrentUser.UTCOffsetMinutes));
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			Date = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(ReportDate, AuthenticationManager.CurrentUser.UTCOffsetMinutes));
 
             SitesResultPageImpressions = new List<KeyValuePair<Website, int>>();
             SitesDetailPageImpressions = new List<KeyValuePair<Website, int>>();
@@ -322,8 +322,8 @@ namespace Gabriels.CRM.LeadManagement
             LeadStatus = Convert.ToInt32(LeadRecord["LeadStatus"]);
             InquiryDate = Convert.ToString(LeadRecord["InquiryDate"]);
             InquiryMessage = Convert.ToString(LeadRecord["InquiryMessage"]);
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			RequestDateTime = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(LeadRecord["RequestDateTime"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			RequestDateTime = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(LeadRecord["RequestDateTime"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
             ReferrerURL = Convert.ToString(LeadRecord["ReferrerURL"]);
         }
         public ListingLead()

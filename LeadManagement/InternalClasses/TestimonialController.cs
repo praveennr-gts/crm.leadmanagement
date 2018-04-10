@@ -32,10 +32,10 @@ namespace Gabriels.CRM.LeadManagement
             IdDeal = (Record.Table.Columns.Contains("IdDeal")) ? Convert.ToInt32(Record["IdDeal"]) : 0;
             ProcessStatus = (Record.Table.Columns.Contains("ProcessStatus")) ? Convert.ToInt32(Record["ProcessStatus"]) : 0;
             Message = (Record.Table.Columns.Contains("Message")) ? Convert.ToString(Record["Message"]) : null;
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
             Rating = (!Record.Table.Columns.Contains("Rating")  || Record["Rating"] is DBNull) ? 0: Convert.ToInt16(Record["Rating"]);
-			DateSubmitted = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateSubmitted"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
+			DateSubmitted = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateSubmitted"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
         }
 
         #endregion

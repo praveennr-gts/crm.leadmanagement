@@ -73,8 +73,8 @@ namespace Gabriels.CRM.LeadManagement
             Sequence = (Record.Table.Columns.Contains("Sequence")) ? Convert.ToInt32(Record["Sequence"]) : -1;
             LeadName = (Record.Table.Columns.Contains("LeadName")) ? Convert.ToString(Record["LeadName"]):"";
 
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			StartDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? String.Empty;
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			StartDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? String.Empty;
         }
         
         #endregion
@@ -106,9 +106,9 @@ namespace Gabriels.CRM.LeadManagement
             TaskType = (Record.Table.Columns.Contains("TaskType")) ? Convert.ToInt32(Record["TaskType"]) : 0;
             DelayUnit = (Record.Table.Columns.Contains("DelayUnit")) ? Convert.ToInt32(Record["DelayUnit"]) : 10;
             DelayValue = (Record.Table.Columns.Contains("DelayValue")) ? Convert.ToInt32(Record["DelayValue"]) : 0;
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			ScheduledDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["ScheduledDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
-			DisplayScheduledDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["ScheduledDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "dddd, MMMM dd, yyyy") ?? String.Empty;
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			ScheduledDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["ScheduledDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
+			DisplayScheduledDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["ScheduledDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "dddd, MMMM dd, yyyy") ?? String.Empty;
             Email_Subject = (Record.Table.Columns.Contains("Email_Subject") && Record["Email_Subject"] != System.DBNull.Value) ? Convert.ToString(Record["Email_Subject"]) : "";
             Email_Body = (Record.Table.Columns.Contains("Email_Body") && Record["Email_Body"] != System.DBNull.Value) ? Convert.ToString(Record["Email_Body"]) : "";
             CalendarEvent_Title = (Record.Table.Columns.Contains("CalendarEvent_Title") && Record["CalendarEvent_Title"] != System.DBNull.Value) ? Convert.ToString(Record["CalendarEvent_Title"]) : "";

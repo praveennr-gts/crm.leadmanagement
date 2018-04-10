@@ -27,8 +27,8 @@ namespace Gabriels.CRM.LeadManagement
         public ListingNote(DataRow Record)
         {
             Note = Convert.ToString(Record["Note"]);
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
             IdNote = Convert.ToInt32(Record["IdNote"]);
             IdAgent = Convert.ToString(Record["IdAgent"]);
             CreatedBy = "";

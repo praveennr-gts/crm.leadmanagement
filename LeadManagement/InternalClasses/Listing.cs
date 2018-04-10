@@ -64,10 +64,10 @@ namespace Gabriels.CRM.LeadManagement
             {
 
                 DateTime date = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-				var configBL = Container.Resolve<ITimeZoneBL>();
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
 
                 return !_EneListing.ContainsKey("DateNewGTS") ?
-					"" : configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(date.AddMilliseconds(Convert.ToDouble(_EneListing["DateNewGTS"])), AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
+					"" : timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(date.AddMilliseconds(Convert.ToDouble(_EneListing["DateNewGTS"])), AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
             }
             set { }
             
@@ -78,10 +78,10 @@ namespace Gabriels.CRM.LeadManagement
             get
             {
                 DateTime date = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-				var configBL = Container.Resolve<ITimeZoneBL>();
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
 
                 return !_EneListing.ContainsKey("DateNewSource") ?
-					"" : configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(date.AddMilliseconds(Convert.ToDouble(_EneListing["DateNewSource"])), AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
+					"" : timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(date.AddMilliseconds(Convert.ToDouble(_EneListing["DateNewSource"])), AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
             }
             set { }
 
@@ -1023,8 +1023,8 @@ namespace Gabriels.CRM.LeadManagement
         
         public RecommendedListing(DataRow Record)
         {
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
             IdListing = Record["IdListing"].ToString();
             IdLead = Convert.ToInt32(Record["IdLead"]);
             IdRecommendedListing = Convert.ToInt32(Record["IdRecommendedListing"]);

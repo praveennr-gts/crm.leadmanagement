@@ -117,8 +117,8 @@ namespace Gabriels.CRM.LeadManagement
                 LeadType = (Record.Table.Columns.Contains("IdLeadType")) ? Convert.ToInt32(Record["IdLeadType"]) : 0;
                 LeadTypeName = "";
                 LeadStatusName = (Record.Table.Columns.Contains("LeadStatusName")) ? Convert.ToString(Record["LeadStatusName"]) : "";
-				var configBL = Container.Resolve<ITimeZoneBL>();
-				LastActive = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["LastActive"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
+				LastActive = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["LastActive"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
                 LeadRoutingVerificationCode = (Record.Table.Columns.Contains("LeadRoutingVerificationCode")) ? Convert.ToString(Record["LeadRoutingVerificationCode"]) : "";
                 RecommendedLeadToken = (Record.Table.Columns.Contains("RecommendedLeadToken")) ? Convert.ToString(Record["RecommendedLeadToken"]) : "";
                 IsRegistered = IdUser > 0 ? true : false;

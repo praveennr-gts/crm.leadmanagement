@@ -232,11 +232,11 @@ namespace Gabriels.CRM.LeadManagement
                DataSet latestLeadCounts = DbHelperSQL.RunProcedure("usp_Report_GetLastestLeadCount", parameters, "LatestLeadCounts");
                if (latestLeadCounts != null)
                {
-				   var configBL = Container.Resolve<ITimeZoneBL>();
+				   var timezoneBL = Container.Resolve<ITimeZoneBL>();
                    leadcounts.AddRange(
 					from DataRow record in latestLeadCounts.Tables[0].Rows
 						select new KeyValuePair<string, int>(
-							configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(record["ReportDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "yyyy-MM-dd"),
+							timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(record["ReportDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "yyyy-MM-dd"),
 							 Convert.ToInt32(record["ReportCount"])));
                }
 
@@ -367,7 +367,7 @@ namespace Gabriels.CRM.LeadManagement
                DataSet customerStatus = DbHelperSQL.RunProcedure("usp_GTS_GetCustomerLaunchStatus", parameters, "status");
                if (customerStatus != null)
                {
-					var configBL = Container.Resolve<ITimeZoneBL>();
+					var timezoneBL = Container.Resolve<ITimeZoneBL>();
 
 					temp.AddRange(from DataRow record in customerStatus.Tables[0].Rows select (new KeyValuePair<string, DateTime>(Convert.ToString(record["Name"]), Convert.ToDateTime(record["DateCreated"]))));
                    //if not found then add as a last option 
@@ -384,7 +384,7 @@ namespace Gabriels.CRM.LeadManagement
                            }
 						   result.Add(new GTSCustomerLaunchStatus {Status=temp[j].Key,
                                                                    Duration = duration,
-																   Date = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(temp[j].Value, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty
+																   Date = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(temp[j].Value, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty
 						   });
                        }
                    }
@@ -604,13 +604,13 @@ namespace Gabriels.CRM.LeadManagement
 			int IdAccount = currentUser.IdAccount;
 			int IdAccountGroup = currentUser.IdAccountGroup;
 			List<FloorDuty> result = new List<FloorDuty>();
-			var configBL = Container.Resolve<ITimeZoneBL>();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
 			SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@StartDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes)),
-                                               new SqlParameter("@EndDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes))
+                                               new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes)),
+                                               new SqlParameter("@EndDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes))
                                            };
             try
             {
@@ -710,7 +710,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccountGroup = currentUser.IdAccountGroup;
             if (currentUser.RecordType == RecordType.Agent) return false;
 
-			var configBL = Container.Resolve<ITimeZoneBL>();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
 
             SqlParameter[] parameters = new SqlParameter[]
                                         {
@@ -722,7 +722,7 @@ namespace Gabriels.CRM.LeadManagement
 
 											// transform the DateTime.Now timezone (which is the timezone of the server where the code is hosted) to server timezone (EST)
 											// that's why we need the offset between UTC and DateTime.Now timezone and not the offset set for the user in DB
-                                            new SqlParameter("@DateModified", configBL.ConvertToServerTimeZone(DateTimeModified, (DateTimeModified.ToUniversalTime() - DateTimeModified).Minutes)),
+                                            new SqlParameter("@DateModified", timezoneBL.ConvertToServerTimeZone(DateTimeModified, (DateTimeModified.ToUniversalTime() - DateTimeModified).Minutes)),
 
                                             new SqlParameter("@AuthenticationToken", AuthenticationToken)
                                         };
@@ -1110,12 +1110,12 @@ namespace Gabriels.CRM.LeadManagement
 
        public static bool UpdateLaunchStatus(int IdLead, int IdLaunchStatus, string DateCreated)
         {
-			var configBL = Container.Resolve<ITimeZoneBL>();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                         {
                                             new SqlParameter("@IdLead", IdLead),
                                             new SqlParameter("@IdLaunchStatus", IdLaunchStatus),
-                                            new SqlParameter("@DateCreated", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(DateCreated),  AuthenticationManager.CurrentUser.UTCOffsetMinutes))
+                                            new SqlParameter("@DateCreated", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(DateCreated),  AuthenticationManager.CurrentUser.UTCOffsetMinutes))
                                         };
             try
             {
@@ -1218,7 +1218,7 @@ namespace Gabriels.CRM.LeadManagement
                                             string ProductionLaunchUrl = null,
                                             string EstimatedLaunchDate = null)
         {
-			var configBL = Container.Resolve<ITimeZoneBL>();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
 
             SqlParameter[] parameters = new SqlParameter[]
                                         {
@@ -1236,7 +1236,7 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@CustomerTier", CustomerTier),
                                             new SqlParameter("@BetaSiteUrl", BetaSiteUrl),
                                             new SqlParameter("@ProductionLaunchUrl", ProductionLaunchUrl),
-                                            new SqlParameter("@EstimatedLaunchDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(EstimatedLaunchDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+                                            new SqlParameter("@EstimatedLaunchDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EstimatedLaunchDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
                                             new SqlParameter("@Monthly_AdvanceAgentWebsite", Monthly_AdvanceAgentWebsite)
                                         };
             try
@@ -1715,13 +1715,13 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
-			var configBL = Container.Resolve<ITimeZoneBL>();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
 			
             List<SqlParameter> parameters = new List<SqlParameter>
                                         {
                                             new SqlParameter("@IdAppUser", IdAppUser),
                                             new SqlParameter("@IdLead", IdLead),
-                                            new SqlParameter("@Date", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(Date), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+                                            new SqlParameter("@Date", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Date), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
                                             new SqlParameter("@ReferralSource", ReferralSource),
                                             new SqlParameter("@ReferringAgent", ReferringAgent),
                                             new SqlParameter("@ReceivingBroker", ReceivingBroker ),
@@ -1738,7 +1738,7 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Notes", Notes ),
                                             new SqlParameter("@Status", Status),
                                             new SqlParameter("@ContractPrice", ContractPrice),
-                                            new SqlParameter("@ClosingDate", configBL.ConvertToServerTimeZone(configBL.ConvertStringToDateTime(ClosingDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+                                            new SqlParameter("@ClosingDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(ClosingDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
                                             new SqlParameter("@SalePrice", SalePrice),
                                             new SqlParameter("@ActionCommission", ActionCommission),
                                             new SqlParameter("@ReferralReceived", ReferralReceived),

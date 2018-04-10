@@ -72,9 +72,9 @@ namespace Gabriels.CRM.LeadManagement
            IdShowingType =  Convert.ToInt32(Record["IdShowingEventType"]);
            IdListingAgent = (Record.Table.Columns.Contains("IdListingAgent")) ? Convert.ToString(Record["IdListingAgent"]) : "";
            IdListing = Convert.ToString(Record["IdListing"]);
-		   var configBL = Container.Resolve<ITimeZoneBL>();
-		   StartDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
-		   EndDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["EndDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
+		   var timezoneBL = Container.Resolve<ITimeZoneBL>();
+		   StartDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
+		   EndDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["EndDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
            Buyer = Convert.ToString(Record["Buyer"]);
            IdShowingStatusOption = Convert.ToInt32(Record["IdShowingStatusOption"]);
            Note = Convert.ToString(Record["Note"]);

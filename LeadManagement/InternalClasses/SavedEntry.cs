@@ -67,8 +67,8 @@ namespace Gabriels.CRM.LeadManagement
             
             this.SeoURL = String.Format("http://{0}", this.SeoURL.Replace("//", "/"));
 
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			DateCreated = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
            
             this.IsAlert = Convert.ToBoolean(Convert.ToString(Record["IsAlert"])=="Y");
             if (!String.IsNullOrEmpty(Convert.ToString(Record["SearchLocation"])))

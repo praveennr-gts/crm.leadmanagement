@@ -183,8 +183,8 @@ namespace LeadManagement.Includes.ajax
 
 			if (Action == PageAction.ToCSV)
 			{
-				var configBL = Container.Resolve<ITimeZoneBL>();
-				var attachment = String.Format("attachment; filename=report-{0}.csv", configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(DateTime.Now, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy"));
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
+				var attachment = String.Format("attachment; filename=report-{0}.csv", timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(DateTime.Now, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy"));
 				Response.Clear();
 				Response.ClearHeaders();
 				Response.ClearContent();

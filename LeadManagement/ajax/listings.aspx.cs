@@ -773,8 +773,8 @@ namespace LeadManagement.Includes.ajax
             returnValue = returnValue.Trim();
             if (Action == PageAction.FilteredAgentsToCSV)
             {
-				var configBL = Container.Resolve<ITimeZoneBL>();
-				string attachment = String.Format("attachment; filename=SelectedListingsAgentInfo-{0}.csv", configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(DateTime.Now, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy"));
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
+				string attachment = String.Format("attachment; filename=SelectedListingsAgentInfo-{0}.csv", timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(DateTime.Now, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy"));
                 Response.Clear();
                 Response.ClearHeaders();
                 Response.ClearContent();

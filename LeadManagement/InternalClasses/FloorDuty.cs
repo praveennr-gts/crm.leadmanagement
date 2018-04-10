@@ -19,9 +19,9 @@ namespace Gabriels.CRM.LeadManagement
         public FloorDuty(DataRow Record)
         {
             this.FloorDutyName = Convert.ToString(Record["FloorDutyName"]);
-			var configBL = Container.Resolve<ITimeZoneBL>();
-			StartDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
-			EndDate = configBL.ConvertDateTimeToString(configBL.ConvertToLocalDateTime(Record["EndDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			StartDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
+			EndDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["EndDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
             this.RoutingIdAgents = Convert.ToString(Record["RoutingIdAgents"]);
             this.RoutingAgentNames = Convert.ToString(Record["RoutingAgentNames"]);
             
