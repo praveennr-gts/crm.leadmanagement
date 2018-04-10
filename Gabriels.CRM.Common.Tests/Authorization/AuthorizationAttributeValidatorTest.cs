@@ -2,6 +2,7 @@
 using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Authorization.Validators;
 using Gabriels.CRM.Common.Logging;
 using Moq;
 using NUnit.Framework;

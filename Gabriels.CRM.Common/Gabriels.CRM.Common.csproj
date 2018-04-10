@@ -68,8 +68,11 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Attributes\AuthorizeAttribute.cs" />
-    <Compile Include="Authorization\IAuthorizationAttributeValidator.cs" />
-    <Compile Include="Authorization\AuthorizationAttributeValidator.cs" />
+    <Compile Include="Authorization\Validators\AuthenticationAttributeValidator.cs" />
+    <Compile Include="Authorization\Validators\AuthorizationAttributeValidatorFactory.cs" />
+    <Compile Include="Authorization\Validators\IAuthorizationAttributeValidatorFactory.cs" />
+    <Compile Include="Authorization\Validators\IAuthorizationAttributeValidator.cs" />
+    <Compile Include="Authorization\Validators\AuthorizationAttributeValidator.cs" />
     <Compile Include="Authorization\AuthorizeAttribute.cs" />
     <Compile Include="Authorization\IAuthorizationManager.cs" />
     <Compile Include="CommonModule.cs" />

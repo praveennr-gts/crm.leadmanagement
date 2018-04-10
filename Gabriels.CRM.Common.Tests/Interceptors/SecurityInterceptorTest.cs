@@ -2,6 +2,7 @@
 using System.Reflection;
 using Castle.DynamicProxy;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Authorization.Validators;
 using Gabriels.CRM.Common.Interceptors;
 using Gabriels.CRM.Common.Reflection;
 using Moq;
@@ -16,11 +17,12 @@ namespace Gabriels.CRM.Common.Tests.Interceptors
 		public void Test_Intercept_WhenNullAttributes_DoNothing()
 		{
 			//Arrange
-			var attrValidator = new Mock<IAuthorizationAttributeValidator>();
+			var authValidator = new Mock<IAuthorizationAttributeValidatorFactory>();
 			var reflector = new Mock<IReflector>();
-			var interceptor = new SecurityInterceptor(attrValidator.Object, reflector.Object);
+			var interceptor = new SecurityInterceptor(authValidator.Object, reflector.Object);
 			var invocation = new Mock<IInvocation>();
 
+			authValidator.SetupGet(auth => auth.AuthorizationAttributeValidator).Returns(new AuthorizationAttributeValidator(null, null));
 			reflector.Setup(refl => refl.GetAttributes<AuthorizeAttribute>(It.IsAny<MethodInfo>())).Returns(() => null);
 
 			//Act
@@ -33,11 +35,12 @@ namespace Gabriels.CRM.Common.Tests.Interceptors
 		public void Test_Intercept_WhenEmptyAttributes_DoNothing()
 		{
 			//Arrange
-			var attrValidator = new Mock<IAuthorizationAttributeValidator>();
+			var authValidator = new Mock<IAuthorizationAttributeValidatorFactory>();
 			var reflector = new Mock<IReflector>();
-			var interceptor = new SecurityInterceptor(attrValidator.Object, reflector.Object);
+			var interceptor = new SecurityInterceptor(authValidator.Object, reflector.Object);
 			var invocation = new Mock<IInvocation>();
 
+			authValidator.SetupGet(auth => auth.AuthorizationAttributeValidator).Returns(new AuthorizationAttributeValidator(null, null));
 			reflector.Setup(refl => refl.GetAttributes<AuthorizeAttribute>(It.IsAny<MethodInfo>())).Returns(Enumerable.Empty<AuthorizeAttribute>());
 
 			//Act

@@ -1,34 +1,29 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using Gabriels.CRM.Common.Logging;
 
-namespace Gabriels.CRM.Common.Authorization
+namespace Gabriels.CRM.Common.Authorization.Validators
 {
-	public class AuthorizationAttributeValidator : IAuthorizationAttributeValidator
+	public class AuthorizationAttributeValidator : AuthenticationAttributeValidator
 	{
 		private readonly IAuthorizationManager authorizationManager;
 
 		private readonly IApplicationUserProvider applicationUserProvider;
 
 		public AuthorizationAttributeValidator(IAuthorizationManager authorizationManager, IApplicationUserProvider applicationUserProvider)
+			: base(applicationUserProvider)
 		{
 			this.authorizationManager = authorizationManager;
-
-			this.applicationUserProvider = applicationUserProvider;
 		}
 
 		public void Validate(IEnumerable<AuthorizeAttribute> attributes)
 		{
-			if (attributes == null || !attributes.Any()) return;
+			base.Validate(attributes);
 
-			if (applicationUserProvider.GetApplicationUser() == null)
-			{
-				throw new AuthorizationException();
-			}
+			if (attributes == null) return;
 
 			foreach (var attribute in attributes)
 			{
-				if(!authorizationManager.IsUserAuthorized(attribute.Permissions)) throw new AuthorizationException();
+				if (!authorizationManager.IsUserAuthorized(attribute.Permissions)) throw new AuthorizationException();
 			}
 		}
 	}

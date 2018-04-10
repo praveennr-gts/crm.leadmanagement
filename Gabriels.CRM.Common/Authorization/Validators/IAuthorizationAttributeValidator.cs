@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace Gabriels.CRM.Common.Authorization
+namespace Gabriels.CRM.Common.Authorization.Validators
 {
 	public interface IAuthorizationAttributeValidator
 	{

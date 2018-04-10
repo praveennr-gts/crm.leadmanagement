@@ -2,13 +2,14 @@
 using System.Threading.Tasks;
 using System.Web;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Authorization.Validators;
 using Gabriels.CRM.Common.Reflection;
 
 namespace LeadManagement.Base
 {
 	public abstract class BaseHttpTaskAsyncHandler : HttpTaskAsyncHandler
 	{
-		public IAuthorizationAttributeValidator authorizationAttributeValidator { get; set; }
+		public IAuthorizationAttributeValidatorFactory authorizationAttributeValidatorFactory { get; set; }
 
 		public IReflector reflector { get; set; }
 
@@ -32,7 +33,7 @@ namespace LeadManagement.Base
 		{
 			var attributes = reflector.GetAttributes<AuthorizeAttribute>(GetType());
 
-			authorizationAttributeValidator.Validate(attributes);
+			authorizationAttributeValidatorFactory.AuthenticationAttributeValidator.Validate(attributes);
 		}
 	}
 }
