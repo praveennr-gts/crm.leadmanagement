@@ -77,7 +77,7 @@ namespace LeadManagement
 				{
 					if (config["view"].ToString() != "homeview" && config["view"].ToString() != "signupview")
 					{
-						var redirectUrl = context.Request["view"] + (!string.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"] : "");
+                        var redirectUrl = context.Request["view"] + (!string.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"] : "");
 
 						if (redirectUrl == "CalendarManager/AvailabilityAdminView")
 						{
@@ -142,10 +142,11 @@ namespace LeadManagement
 						redirectUrl += string.IsNullOrEmpty(qs) ? "" : "?" + qs;
 						context.Response.Redirect(AuthenticationManager.DefaultLoginPage + "?redirectUrl=" + redirectUrl, true);
 						return;
-					}
+					} 
 				}
 				else
 				{
+                    
 					if (curLoginUser.RestrictedViews.Contains(context.Request["view"].ToLower()))
 					{
 						//TODO: should we create different page? PermissionError perhaps?
@@ -155,7 +156,7 @@ namespace LeadManagement
 
 					if (config["view"].ToString() == "homeview" || config["view"].ToString() == "signupview")
 					{
-						context.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
+                        context.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
 						return;
 					}
 

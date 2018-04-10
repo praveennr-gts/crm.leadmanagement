@@ -2,6 +2,7 @@
 using Gabriels.CRM.LeadManagement;
 using System.Collections.Generic;
 using LeadManagement.Utilities;
+using System.Net;
 
 // ReSharper disable once CheckNamespace
 namespace LeadManagement.Includes.ajax
@@ -199,7 +200,39 @@ namespace LeadManagement.Includes.ajax
 		            returnValue = LeadManagementHelper.Serialize(actionResult);
 		            break;
 	            }
-		        #endregion
+                #endregion
+
+                #region InitiateXpressDocsPrintOrder
+
+                case PageAction.InitiateXpressDocsPrintOrder:
+                    {
+                        //should we clear session here?
+
+                        if (ActionParameters.GetInt("id") <= 0 || String.IsNullOrEmpty(ActionParameters.GetString("pdfUrl")))
+                        {
+                            // set error 500
+                            HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters for action");
+                            return;
+                        }
+
+                        Dictionary<string, object> ssoConfig = UserController.GetXpressDocsSSOConfiguration();
+
+                        if(ssoConfig == null)
+                        {
+                            actionResult = new ProcessActionResult { Status = false };
+                        }else
+                        {
+                            Session.Add("idPrintDocument", ActionParameters.GetInt("id"));
+                            Session.Add("pdfUrl", ActionParameters.GetString("pdfUrl"));
+
+                            actionResult = new ProcessActionResult { Status = true, Data = new { redirectURL = Convert.ToString(ssoConfig["XpressDocsSSOUrl"]) } };
+                        }
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+
+                #endregion
+                    
             }
 
             if (!Response.IsClientConnected)

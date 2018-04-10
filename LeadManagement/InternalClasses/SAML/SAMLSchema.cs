@@ -4600,6 +4600,7 @@ namespace Gabriels.CRM.LeadManagement.SAML.Schema
         public ResponseType()
         {
             xmlns.Add("saml", "urn:oasis:names:tc:SAML:2.0:assertion");
+            xmlns.Add("samlp", "urn:oasis:names:tc:SAML:2.0:protocol");
             xmlns.Add("ds", "http://www.w3.org/2000/09/xmldsig#");
         }
     }

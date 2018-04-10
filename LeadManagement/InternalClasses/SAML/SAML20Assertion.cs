@@ -38,6 +38,51 @@ namespace Gabriels.CRM.LeadManagement.SAML
         /// <param name="Attributes">Dictionary of attributes to send through for user SSO</param>
         /// <param name="SigningCert">X509 Certificate used to sign Assertion</param>
         /// <returns></returns>
+        public static string CreateSAML20Response(
+            string InResponseTo, 
+            string Issuer,
+            int AssertionExpirationMinutes,
+            string Audience,
+            string Subject,
+            string Destination,
+            Dictionary<string, string> Attributes)
+        {
+            // Create SAML Response object with a unique ID and correct version
+            ResponseType response = new ResponseType()
+            {
+                //ID = "_" + System.Guid.NewGuid().ToString(),
+                Version = "2.0",
+                InResponseTo = InResponseTo,
+                IssueInstant = System.DateTime.UtcNow,
+                Destination = Destination.Trim(),
+                Issuer = new NameIDType() { Value = Issuer.Trim() },                
+                Status = new StatusType() { StatusMessage=String.Format("Authenticated the user: {0}", Subject), StatusCode = new StatusCodeType() { Value = "urn:oasis:names:tc:SAML:2.0:status:Success" } }
+            };
+
+            // Put SAML 2.0 Assertion in Response
+            response.Items = new AssertionType[] { CreateSAML20Assertion(Issuer, AssertionExpirationMinutes, Audience, Subject, Destination, Attributes) };
+
+            XmlDocument XMLResponse = SerializeAndSignSAMLResponse(response);
+            string samlresponse = XMLResponse.OuterXml;
+            ExceptionLogger.LogException(new CRMException(String.Format("SAML20Assertion SAMLRESPONSE {0}", samlresponse)));
+
+            //return System.Convert.ToBase64String(Encoding.Default.GetBytes(samlresponse));
+            return System.Convert.ToBase64String(Encoding.UTF8.GetBytes(samlresponse));
+        }
+
+        /// <summary>
+        /// Build a signed XML SAML Response string to be inlcuded in an HTML Form
+        /// for POSTing to a SAML Service Provider
+        /// </summary>
+        /// <param name="Issuer">Identity Provider - Used to match the certificate for verifying 
+        ///     Response signing</param>
+        /// <param name="AssertionExpirationMinutes">Assertion lifetime</param>
+        /// <param name="Audience"></param>
+        /// <param name="Subject"></param>
+        /// <param name="Recipient"></param>
+        /// <param name="Attributes">Dictionary of attributes to send through for user SSO</param>
+        /// <param name="SigningCert">X509 Certificate used to sign Assertion</param>
+        /// <returns></returns>
         public static string CreateSAML20Response(string Issuer,
             int AssertionExpirationMinutes,
             string Audience,
@@ -72,7 +117,7 @@ namespace Gabriels.CRM.LeadManagement.SAML
         /// <param name="Response">SAML 2.0 Response</param>
         /// <param name="SigningCert">X509 certificate</param>
         /// <returns>XML Document with computed signature</returns>
-        private static XmlDocument SerializeAndSignSAMLResponse(ResponseType Response, X509Certificate2 SigningCert)
+        private static XmlDocument SerializeAndSignSAMLResponse(ResponseType Response, X509Certificate2 SigningCert = null)
         {
             // Set serializer and writers for action
             XmlSerializer responseSerializer = new XmlSerializer(Response.GetType());
@@ -86,9 +131,15 @@ namespace Gabriels.CRM.LeadManagement.SAML
             // Set the namespace for prettire and more consistent XML
             XmlNamespaceManager ns = new XmlNamespaceManager(xmlResponse.NameTable);
             ns.AddNamespace("saml", "urn:oasis:names:tc:SAML:2.0:assertion");
-            ns.AddNamespace("ds", "http://www.w3.org/2000/09/xmldsig#");
 
+            if (SigningCert == null)
+            {
+                return xmlResponse;
+            }
+
+            ns.AddNamespace("ds", "http://www.w3.org/2000/09/xmldsig#");
             CertificateUtility.AppendSignatureToXMLDocument(ref xmlResponse, "#" + ((AssertionType)Response.Items[0]).ID, SigningCert);
+
             return xmlResponse;
            
         }

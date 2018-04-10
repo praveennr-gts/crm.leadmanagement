@@ -55,8 +55,8 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
 
 			// don't execute this for non-agent users
-	        if (currentUser.RecordType != RecordType.Agent)
-		        return new List<Team>();
+	        //if (currentUser.RecordType != RecordType.Agent)
+		    //    return new List<Team>();
 
             var IdAccount = currentUser.IdAccount;
             var IdAccountGroup = currentUser.IdAccountGroup;
