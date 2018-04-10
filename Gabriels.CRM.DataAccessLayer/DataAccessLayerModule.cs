@@ -3,10 +3,8 @@ using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Account;
 using Gabriels.CRM.DataAccessLayer.Authorization;
-using Gabriels.CRM.DataAccessLayer.TimeZone;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Authorization;
-using Gabriels.CRM.DataAccessLayerContracts.TimeZone;
 using Module = Autofac.Module;
 
 namespace Gabriels.CRM.DataAccessLayer
