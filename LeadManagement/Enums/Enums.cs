@@ -404,7 +404,8 @@
         UpdateListingSearchCampaign,
         DeleteListingSearchCampaign,
         DeleteProjectAttachment,
-        SSO
+        SSO,
+        InitiateXpressDocsPrintOrder
     }
 
     public enum ListingFilterType
