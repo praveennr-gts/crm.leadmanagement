@@ -4,8 +4,10 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -25,6 +27,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdCalendarEvent", IdCalendarEvent),
@@ -32,8 +35,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Title", Title),
                                                 new SqlParameter("@Description", Description),
                                                 new SqlParameter("@IsPrivate", IsPrivate),
-                                                new SqlParameter("@StartDate", StartDate),
-                                                new SqlParameter("@EndDate", EndDate),
+												new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes)),
+												new SqlParameter("@EndDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes)),
                                                 new SqlParameter("@IsAllDay", IsAllDay),
                                                 new SqlParameter("@IdLead", IdLead ),
                                                 new SqlParameter("@AuthenticationToken", AuthenticationToken)                                               
@@ -75,6 +78,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAppUser = currentUser.IdAppUser;
 
             string parametersValues = "";
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAppUser", IdAppUser ),
@@ -85,8 +89,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Title", Title),
                                                 new SqlParameter("@Description", Description),
                                                 new SqlParameter("@IsPrivate", IsPrivate),
-                                                new SqlParameter("@StartDate", StartDate),
-                                                new SqlParameter("@EndDate", EndDate),
+                                                new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes)),
+												new SqlParameter("@EndDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes)),
                                                 new SqlParameter("@IsAllDay", IsAllDay),
                                                 new SqlParameter("@IdLead", IdLead ),
                                                 new SqlParameter("@IdListing", IdListing )
@@ -153,38 +157,7 @@ namespace Gabriels.CRM.LeadManagement
 
             return events;
         }
-        [RequiresAuthentication]
-        public static List<RecurringEvent> GetRecurringEvents()
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
-            List<RecurringEvent> events = new List<RecurringEvent>();
-
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter("@IdAccount", IdAccount),
-                                                new SqlParameter("@IdAgent", IdAgent)
-                                            };
-            try
-            {
-                DataSet eventResult = DbHelperSQL.RunProcedure("usp_CRM_GetCalendarRecurringEvent", parameters, "Events");
-                if (eventResult != null)
-                {
-                    events.AddRange(from DataRow record in eventResult.Tables[0].Rows select new RecurringEvent(record));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM Retrieving Calendar RecurringEvents for {0} Error ", IdAgent ?? IdAccount.ToString()), ex));
-
-            }
-
-            return events;
-        }
+       
         [RequiresAuthentication]
         public static RecurringEvent GetRecurringEventById(int IdRecurringEvent)
         {
@@ -268,6 +241,9 @@ namespace Gabriels.CRM.LeadManagement
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
             int IdAppUser = currentUser.IdAppUser;
 
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			var startDate = timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes);
+			var endDate = timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes);
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAppUser", IdAppUser),
@@ -281,10 +257,10 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IsRepeating", IsRepeating),
                                                 new SqlParameter("@RepeatType", RepeatType),
                                                 new SqlParameter("@RepeatDays", RepeatDays),
-                                                new SqlParameter("@StartDate", StartDate),
-                                                new SqlParameter("@EndDate", EndDate),
-                                                new SqlParameter("@StartTime", StartTime),
-                                                new SqlParameter("@EndTime", EndTime),
+                                                new SqlParameter("@StartDate", startDate),
+												new SqlParameter("@EndDate", endDate),
+                                                new SqlParameter("@StartTime", startDate != null ? startDate.Value.ToShortTimeString() : String.Empty),
+                                                new SqlParameter("@EndTime", endDate != null ? endDate.Value.ToShortTimeString() : String.Empty),
                                                 new SqlParameter("@IdEventType", IdEventType),
                                                 new SqlParameter("@IdLead", IdLead)
                                             };
@@ -328,6 +304,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			var startDate = timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes);
+			var endDate = timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes);
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdRecurringEvent", IdRecurringEvent),
@@ -339,10 +318,10 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@RepeatType", RepeatType),
                                                 new SqlParameter("@RepeatDays", RepeatDays),
                                                 new SqlParameter("@ForceUpdate", ForceUpdate),
-                                                new SqlParameter("@StartDate", StartDate),
-                                                new SqlParameter("@EndDate", EndDate),
-                                                new SqlParameter("@StartTime", StartTime),
-                                                new SqlParameter("@EndTime", EndTime),
+                                                new SqlParameter("@StartDate", startDate),
+												new SqlParameter("@EndDate", endDate),
+                                                new SqlParameter("@StartTime", startDate != null ? startDate.Value.ToShortTimeString() : String.Empty),
+                                                new SqlParameter("@EndTime", endDate != null ? endDate.Value.ToShortTimeString() : String.Empty),
                                                 new SqlParameter("@IsAllDay ", IsAllDay),
                                                 new SqlParameter("@IdLead", IdLead ),
                                                 new SqlParameter("@AuthenticationToken", AuthenticationToken)                                               
@@ -474,14 +453,15 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             SqlParameter[] parameters = new SqlParameter[]
                                                 {
                                                     new SqlParameter("@IdAccountGroup", IdAccountGroup ),
                                                     new SqlParameter("@IdAccount", IdAccount ),
                                                     new SqlParameter("@Name", Name),
                                                     new SqlParameter("@Description", Description),
-                                                    new SqlParameter("@StartDate", StartDate),
-                                                    new SqlParameter("@EndDate", EndDate),
+													new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes)),
+													new SqlParameter("@EndDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes)),
                                                     new SqlParameter("@IsAllDay", IsAllDay),
                                                     new SqlParameter("@ParticipantLimit", ParticipantLimit)
                                                 
@@ -531,46 +511,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;           
         }
-        #endregion
-        #region Update RSVP Event
-        public static bool UpdateRsvpEvent(int IdRsvpEvent,
-                                        string Name,
-                                        string Description,
-                                        string StartDate,
-                                        string EndDate,
-                                        string IsAllDay,
-                                        int ParticipantLimit,
-                                        string Active = null
-                                       )
-        {
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdRsvpEvent", IdRsvpEvent),
-                                                new SqlParameter("@Name", Name),
-                                                new SqlParameter("@Description", Description),
-                                                new SqlParameter("@StartDate", StartDate),
-                                                new SqlParameter("@EndDate", EndDate),
-                                                new SqlParameter("@IsAllDay", IsAllDay),
-                                                new SqlParameter("@ParticipantLimit", ParticipantLimit ),
-                                                new SqlParameter("@Active", Active )                                           
-                                            };
-
-            string parametersValues = String.Join(",", parameters.Where(P => P.Value != null).Select(P => String.Format(" {0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
-            
-            try
-            {
-                int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_UpdateRSVPEvent", parameters, out rowsAffected);
-                return (rowsAffected > 0);
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("UpdateRsvpEvent [{0}]", parametersValues), ex));
-            }
-            return false;
-
-        }
-        #endregion
+        #endregion      
 
 
         #region Acknowledge RSVPEvent

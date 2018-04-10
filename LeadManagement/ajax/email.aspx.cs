@@ -7,7 +7,9 @@ using Gabriels.CRM.LeadManagement;
 using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
 using Template = Gabriels.CRM.LeadManagement.Template;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
@@ -147,7 +149,8 @@ namespace LeadManagement.Includes.ajax
                         }
                         else if (numberofrecipients > 5 && FeatureConfiguration.IsFeatureEnabled("enableMassEmailAudit"))
                         {
-                            string campaignName = "[" + subject + "]" + DateTime.Now.ToShortDateString();
+							var timezoneBL = Container.Resolve<ITimeZoneBL>();
+							string campaignName = "[" + subject + "]" + timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(DateTime.Now, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
                             campaignId =
                             CampaignController.AddMassEmailCampaign(campaignName, idtemplate, bodyNoContactRender, subject);
                         }
@@ -187,8 +190,6 @@ namespace LeadManagement.Includes.ajax
                                     cc,
                                     bcc,
                                     idRecords,
-                                    scheduledDateTime,
-                                    numberofrecipients,
                                     childContactsOnly);
 
                             if (idTask > 0)
@@ -214,8 +215,7 @@ namespace LeadManagement.Includes.ajax
                                     subject,
                                     from,
                                     cc,
-                                    bcc,
-                                    numberofrecipients);
+                                    bcc);
                         }
                         else
                         {
@@ -416,19 +416,6 @@ namespace LeadManagement.Includes.ajax
                                             bool IncludeChildrenContactsOnly = false,
                                             string AgentAuthenticationToken = null)
         {
-            if (!String.IsNullOrEmpty(ScheduledDateTime))
-            {
-                try
-                {
-                    DateTime scheduled = Convert.ToDateTime(ScheduledDateTime);
-                }
-                catch (Exception ex)
-                {
-                    ScheduledDateTime = null;
-                }
-            }
-
-
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@IdAppUser", currentUser.IdAppUser),
@@ -450,7 +437,8 @@ namespace LeadManagement.Includes.ajax
                                             };
             if (!String.IsNullOrEmpty(ScheduledDateTime))
             {
-                parameters.Add(new SqlParameter("@ScheduledDateTime", ScheduledDateTime));
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
+				parameters.Add(new SqlParameter("@ScheduledDateTime", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(ScheduledDateTime), currentUser.UTCOffsetMinutes)));
             }
             if (NumberOfReciepients > 5 && FeatureConfiguration.IsFeatureEnabled("enableMassEmailAudit") && Convert.ToInt32(IdCampaign) > 0)
             {
