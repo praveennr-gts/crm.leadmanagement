@@ -50,6 +50,8 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<AQTask> GetAQTasks(int IdDocumentType, int? IdOffice, int? Status = null, bool? ExcludeApprovedTasks = false,string OfficeState = null)
         {
+	        AuthorizationManager.UserHasPermissions(new[] { PermissionKey.AqTaskAdmin });
+
             List<AQTask> tasks = new List<AQTask>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
@@ -449,6 +451,8 @@ namespace Gabriels.CRM.LeadManagement
         #region GetAQProjectStatus
         public static List<KeyValuePair<int, string>> GetAQProjectStatus(int IdAppUser)
         {
+			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewAqTask });
+
             List<KeyValuePair<int, string>> projectStatus = new List<KeyValuePair<int, string>>();
 
             SqlParameter[] parameters = { new SqlParameter("@IdAppUser", IdAppUser) };

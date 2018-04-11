@@ -5,6 +5,7 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Transactions;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.LeadManagement
@@ -203,6 +204,8 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static string GetTaskPropertyWebsiteDomain(int IdTask)
         {
+			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin, PermissionKey.ViewPmpTask });
+
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             try
@@ -507,6 +510,8 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool PMP_GetListingHasPackageRequest(string IdListing )
         {
+			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin, PermissionKey.ViewPmpTask });
+
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
@@ -821,6 +826,8 @@ namespace Gabriels.CRM.LeadManagement
         #region  GetPackageUploadPdfs
         public static List<Attachment> GetPackageUploadPdfs(int IdTask, int IdAppUser)
         {
+			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin, PermissionKey.ViewPmpTask });
+
             List<Attachment> attachments = new List<Attachment>();               
             SqlParameter[] parameters = {
                                                 new SqlParameter("@IdTask", IdTask),

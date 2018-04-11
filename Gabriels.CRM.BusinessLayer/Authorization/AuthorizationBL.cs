@@ -36,5 +36,25 @@ namespace Gabriels.CRM.BusinessLayer.Authorization
 
 			return views.ToDictionary(item => item.Name, item => item);
 		}
+
+		public HashSet<string> GetPermissionsFromContexts(IEnumerable<Context> contexts)
+		{
+			var result = new HashSet<string>();
+
+			if (contexts == null) return result;
+
+			foreach (var context in contexts)
+			{
+				foreach (var permission in context.Permissions)
+				{
+					if (!result.Contains(permission))
+					{
+						result.Add(permission);
+					}
+				}
+			}
+
+			return result;
+		}
 	}
 }

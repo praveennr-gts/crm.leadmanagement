@@ -1,12 +1,12 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Logging;
 using Moq;
 using NUnit.Framework;
 
-namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
+namespace Gabriels.CRM.Common.Tests.Authorization
 {
 	[TestFixture]
 	public class AuthorizationManagerTest
@@ -192,7 +192,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 
 			//Act
 			var result = authManager.IsUserAuthorized(new[] { PermissionKey.ViewCalendar, PermissionKey.AddEditDeal });
-			
+
 			//Assert
 			Assert.False(result);
 		}
@@ -381,7 +381,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 			//Assert
 			Assert.False(result);
 		}
-		
+
 		[Test]
 		public void Test_IsUserAuthorized_ReturnsFalse_When_ContextNotFound_WithMultiplePermissions_OnGivenContext()
 		{
@@ -399,6 +399,101 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 
 			//Assert
 			Assert.False(result);
+		}
+
+		[Test]
+		public void Test_UserHasPermissions_ReturnsFalse_When_NullPermissions()
+		{
+			//Arrange
+			var appUser = new Mock<ApplicationUser>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			appUser.Setup(user => user.Permissions).Returns(() => new HashSet<string> { PermissionKey.ViewCalendar });
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+
+			var authManager = new AuthorizationManager(appUserProvider.Object);
+
+			//Act
+			var result = authManager.UserHasPermissions(null);
+
+			//Assert
+			Assert.False(result);
+		}
+
+		[Test]
+		public void Test_UserHasPermissions_ReturnsFalse_When_EmptyPermissions()
+		{
+			//Arrange
+			var appUser = new Mock<ApplicationUser>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			appUser.Setup(user => user.Permissions).Returns(() => new HashSet<string> { PermissionKey.ViewCalendar });
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+
+			var authManager = new AuthorizationManager(appUserProvider.Object);
+
+			//Act
+			var result = authManager.UserHasPermissions(Enumerable.Empty<string>());
+
+			//Assert
+			Assert.False(result);
+		}
+
+		[Test]
+		public void Test_UserHasPermissions_ReturnsFalse_When_MissingUser()
+		{
+			//Arrange
+			var appUser = new Mock<ApplicationUser>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			appUser.Setup(user => user.Permissions).Returns(() => new HashSet<string> { PermissionKey.ViewCalendar });
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => null);
+
+			var authManager = new AuthorizationManager(appUserProvider.Object);
+
+			//Act
+			var result = authManager.UserHasPermissions(new[] { PermissionKey.ViewCalendar });
+
+			//Assert
+			Assert.False(result);
+		}
+
+		[Test]
+		public void Test_UserHasPermissions_ReturnsFalse_When_MissingPermissions()
+		{
+			//Arrange
+			var appUser = new Mock<ApplicationUser>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			appUser.Setup(user => user.Permissions).Returns(() => new HashSet<string> { PermissionKey.ViewCalendar });
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+
+			var authManager = new AuthorizationManager(appUserProvider.Object);
+
+			//Act
+			var result = authManager.UserHasPermissions(new[] { PermissionKey.AddEditEvent });
+
+			//Assert
+			Assert.False(result);
+		}
+
+		[Test]
+		public void Test_UserHasPermissions_ReturnsTrue_When_PermissionsArePresent()
+		{
+			//Arrange
+			var appUser = new Mock<ApplicationUser>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			appUser.Setup(user => user.Permissions).Returns(() => new HashSet<string> { PermissionKey.ViewCalendar });
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+
+			var authManager = new AuthorizationManager(appUserProvider.Object);
+
+			//Act
+			var result = authManager.UserHasPermissions(new[] { PermissionKey.ViewCalendar });
+
+			//Assert
+			Assert.True(result);
 		}
 	}
 }

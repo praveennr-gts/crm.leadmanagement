@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Authorization;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.Authorization;
 using Moq;
@@ -68,6 +70,36 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 
 			//Act
 			var result = await authBL.GetViewsDictionaryAsync();
+
+			//Assert
+			Assert.IsNotEmpty(result);
+		}
+
+		[Test]
+		public async Task Test_GetPermissionsFromContexts_WhenNullContexts_Returns_EmptySet()
+		{
+			//Arrange
+			var authDAL = new Mock<IAuthorizationDAL>();
+
+			var authBL = new AuthorizationBL(authDAL.Object);
+
+			//Act
+			var result = authBL.GetPermissionsFromContexts(null);
+
+			//Assert
+			Assert.IsEmpty(result);
+		}
+
+		[Test]
+		public async Task Test_GetPermissionsFromContexts_WhenNotNullContexts_Returns_PopulatedSet()
+		{
+			//Arrange
+			var authDAL = new Mock<IAuthorizationDAL>();
+
+			var authBL = new AuthorizationBL(authDAL.Object);
+
+			//Act
+			var result = authBL.GetPermissionsFromContexts(Enumerable.Repeat(new Context { Permissions = new HashSet<string> { PermissionKey.ViewCalendar, PermissionKey.ViewCalendar } }, 5));
 
 			//Assert
 			Assert.IsNotEmpty(result);

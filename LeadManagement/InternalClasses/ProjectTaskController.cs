@@ -24,6 +24,8 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<TaskTransition> GetTaskTransitions(int IdTask, string View)
         {
+			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin });
+
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             List<TaskTransition> tasktrans = new List<TaskTransition>();
@@ -53,6 +55,8 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<ProjectTask> GetProjectTasks( int? IdTasTypeGroup, string IdTaskType = null, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
         {
+			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin, PermissionKey.ViewPmpTask });
+
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
@@ -92,6 +96,8 @@ namespace Gabriels.CRM.LeadManagement
         #region  getsubtasks
         public static List<ProjectTask> GetProjectSubTasks(int IdParentTask, int IdAppUser)
         {
+			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin });
+
             List<ProjectTask> projectTasks = new List<ProjectTask>();
             SqlParameter[] parameters = {
                                                 new SqlParameter("@IdParentTask", IdParentTask),
@@ -321,6 +327,8 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static ProjectTask GetProjectTaskDetail(int IdTask)
         {
+			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin, PermissionKey.ViewPmpTask });
+
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             SqlParameter[] parameters = new SqlParameter[]
@@ -353,6 +361,8 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<ProjectSubmission> GetProjectSubmissions(int IdTask, int? IsFinal = null)
         {
+			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin, PermissionKey.ViewPmpTask });
+
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             List<ProjectSubmission> submissions = new List<ProjectSubmission>();
@@ -537,6 +547,8 @@ namespace Gabriels.CRM.LeadManagement
                                         int IdTransition, 
                                         int? IdAssignee = null)      
         {
+			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin });
+
             var currentUser = AuthenticationManager.CurrentUser;
             int idAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
@@ -576,6 +588,8 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<KeyValuePair<int, string>> GetProjectStatus(string IdTaskType = null)
         {
+			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin });
+
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
@@ -735,6 +749,8 @@ namespace Gabriels.CRM.LeadManagement
         #region ProcessReviewNotificationEmail
         public static bool ProcessReviewNotificationEmail(int IdTask)
         {
+			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin });
+
 			var currentUser = AuthenticationManager.CurrentUser;
 			int IdAppUser = currentUser.IdAppUser;
 

@@ -30,7 +30,41 @@ namespace Gabriels.CRM.Common.Authorization
 
 			var context = applicationUser.Contexts.FirstOrDefault(item => item.IdAppUserContext == contextIdentifier);
 
-			return context != null && permissions.All(permission => context.Permissions.Contains(permission));
+			var isUserAuthorized = context != null && permissions.All(permission =>
+			{
+				var hasPermission = context.Permissions.Contains(permission);
+				
+				if (!hasPermission)
+				{
+					ExceptionLogger.LogInfo(string.Format("Missing permission! IdAppUser: {0} Required permission: {1}", applicationUser.IdAppUser, permission));
+				}
+
+				return hasPermission;
+			});
+
+			return isUserAuthorized;
+		}
+
+		public bool UserHasPermissions(IEnumerable<string> permissions)
+		{
+			if (permissions == null || !permissions.Any()) return false;
+
+			var applicationUser = applicationUserProvider.GetApplicationUser();
+
+			if (applicationUser == null) return false;
+
+			return permissions.All(permission =>
+			{
+				var hasPermission = applicationUser.Permissions.Contains(permission);
+
+				if (!hasPermission)
+				{
+					ExceptionLogger.LogInfo(string.Format("Missing permission! IdAppUser: {0} Required permission: {1}", applicationUser.IdAppUser, permission));
+				}
+
+				return hasPermission;
+			});
+
 		}
 	}
 }

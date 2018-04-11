@@ -13,8 +13,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 {
 	public class AccountBL : BaseBL, IAccountBL
 	{
-		private IAccountDAL accountDAL;
-		private IAuthorizationBL authorizationBL;
+		private readonly IAccountDAL accountDAL;
+		private readonly IAuthorizationBL authorizationBL;
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL)
 		{
@@ -51,6 +51,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 
 			applicationUser.Contexts = await contextsTask;
+
+			applicationUser.Permissions = authorizationBL.GetPermissionsFromContexts(applicationUser.Contexts);
 
 			var context = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IdAppUser == applicationUser.IdAppUser && ctx.IdAccountGroup == applicationUser.IdAccountGroup
 																		&& ctx.IdAccount == applicationUser.IdAccount && ctx.IdAgent == applicationUser.IdAgent);
