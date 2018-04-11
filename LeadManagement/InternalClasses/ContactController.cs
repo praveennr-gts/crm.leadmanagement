@@ -107,11 +107,7 @@ namespace LeadManagement.InternalClasses
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            
-            if (currentUser.RecordType == RecordType.Agent)
-            {
-                IdAgent = !FeatureConfiguration.IsFeatureEnabled("allowAgentAccessBrokerContacts") ? currentUser.IdUser : null;
-            }
+            IdAgent = (currentUser.RecordType == RecordType.Agent) ? currentUser.IdUser : IdAgent;           
 
 			bool EnableAgentContactGroup = FeatureConfiguration.IsFeatureEnabled("enableAgentContactGroup");
 
@@ -173,13 +169,12 @@ namespace LeadManagement.InternalClasses
             int IdAppUser = currentUser.IdAppUser;
             
             string AuthenticationToken = currentUser.Token;
-            string AllowAgentAccessBrokerContacts = FeatureConfiguration.IsFeatureEnabled("allowAgentAccessBrokerContacts") ? "Y" : "N";
+            
 
             IDataParameter[] parameters =
 			{
 				new SqlParameter("@IdContact", IdContact),
-				new SqlParameter("@AuthenticationToken", AuthenticationToken),
-				new SqlParameter("@AllowAgentAccessBrokerContacts", AllowAgentAccessBrokerContacts)
+				new SqlParameter("@AuthenticationToken", AuthenticationToken)
 			};
 
 			try

@@ -106,7 +106,7 @@ namespace LeadManagement.Includes.ajax
                         if (mode > 0)
 			            {
 				            List<AgentInfo> myagents = UserController.GetAgents();
-				            if (mode == 2 || FeatureConfiguration.IsFeatureEnabled("allowAgentAccessBrokerContacts"))
+				            if (mode == 2)
 				            {
 					            myagents = UserController.GetBrokerAgents();
 				            }
