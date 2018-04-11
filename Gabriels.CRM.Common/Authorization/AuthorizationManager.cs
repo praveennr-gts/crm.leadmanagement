@@ -36,7 +36,7 @@ namespace Gabriels.CRM.Common.Authorization
 				
 				if (!hasPermission)
 				{
-					ExceptionLogger.LogInfo(string.Format("Missing permission! IdAppUser: {0} Required permission: {1}", applicationUser.IdAppUser, permission));
+					ExceptionLogger.LogInfo(new AuthorizationException(applicationUser.IdAppUser, permission));
 				}
 
 				return hasPermission;
@@ -59,12 +59,11 @@ namespace Gabriels.CRM.Common.Authorization
 
 				if (!hasPermission)
 				{
-					ExceptionLogger.LogInfo(string.Format("Missing permission! IdAppUser: {0} Required permission: {1}", applicationUser.IdAppUser, permission));
+					ExceptionLogger.LogInfo(new AuthorizationException(applicationUser.IdAppUser, permission));
 				}
 
 				return hasPermission;
 			});
-
 		}
 	}
 }

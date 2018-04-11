@@ -100,20 +100,15 @@ namespace Gabriels.CRM.Common.Logging
 			return guid;
 		}
 
-		public static void LogInfo(string message)
+		public static void LogInfo(CRMException CRMException)
 		{
-			if (!Log.IsInfoEnabled) return;
+			String guid;
+			String message = BuildExceptionMessage(CRMException, out guid);
 
-			var sb = new StringBuilder();
-
-			sb.AppendLine("Occurred At         :: " + DateTime.Now);
-			sb.AppendLine("Message ID            :: " + Guid.NewGuid());
-			sb.AppendLine("----------------------");
-			sb.AppendLine("Message          :: " + message);
-			sb.AppendLine("==============================================================================================================================================");
-			sb.AppendLine("==============================================================================================================================================");
-
-			Log.Info(sb.ToString());
+			if (Log.IsInfoEnabled)
+			{
+				Log.Info(message);
+			}
 		}
 
 		#endregion
