@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
+using Gabriels.CRM.ModuleContainer;
 using LeadManagement.InternalClasses;
 using LeadManagement.Utilities;
 
@@ -771,7 +773,8 @@ namespace LeadManagement.Includes.ajax
             returnValue = returnValue.Trim();
             if (Action == PageAction.FilteredAgentsToCSV)
             {
-                string attachment = String.Format("attachment; filename=SelectedListingsAgentInfo-{0}.csv", DateTime.Now.ToShortDateString());
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
+				string attachment = String.Format("attachment; filename=SelectedListingsAgentInfo-{0}.csv", timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(DateTime.Now, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy"));
                 Response.Clear();
                 Response.ClearHeaders();
                 Response.ClearContent();

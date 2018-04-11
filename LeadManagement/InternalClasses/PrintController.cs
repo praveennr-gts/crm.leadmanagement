@@ -4,8 +4,10 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -115,7 +117,8 @@ public class PrintOrder{
             IdDocument = Convert.ToInt32(Record["IdDocument"]);
             DocumentContent = Convert.ToString(Record["DocumentContent"]);
             DocumentName = Convert.ToString(Record["DocumentName"]);
-            Date = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			Date = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
             IdListing = Convert.ToString(Record["IdListing"]);
         }
 

@@ -985,7 +985,7 @@ namespace LeadManagement.Includes.ajax
 
                 #endregion
                 case PageAction.RequestFloorDuty:
-                    if (currentUser.RecordType == RecordType.Agent)
+                    if (currentUser.RecordType == RecordType.Broker)
                     {
                         HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot request floor duty");
                     }

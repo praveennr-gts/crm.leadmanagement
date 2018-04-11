@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Data;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -17,8 +19,9 @@ namespace Gabriels.CRM.LeadManagement
         public FloorDuty(DataRow Record)
         {
             this.FloorDutyName = Convert.ToString(Record["FloorDutyName"]);
-            this.StartDate = Convert.ToDateTime(Record["StartDate"]).ToShortDateString() + " " + Convert.ToDateTime(Record["StartDate"]).ToShortTimeString();
-            this.EndDate = Convert.ToDateTime(Record["EndDate"]).ToShortDateString() + " " + Convert.ToDateTime(Record["EndDate"]).ToShortTimeString();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			StartDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
+			EndDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["EndDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
             this.RoutingIdAgents = Convert.ToString(Record["RoutingIdAgents"]);
             this.RoutingAgentNames = Convert.ToString(Record["RoutingAgentNames"]);
             
