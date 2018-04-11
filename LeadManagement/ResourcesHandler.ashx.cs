@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
 using Gabriels.CRM.LeadManagement;
+using LeadManagement.Base;
 using LeadManagement.Utilities;
 
 namespace LeadManagement
@@ -11,7 +12,7 @@ namespace LeadManagement
 	/// <summary>
 	/// Summary description for ResourcesHandler
 	/// </summary>
-	public class ResourcesHandler : HttpTaskAsyncHandler, IReadOnlySessionState
+	public class ResourcesHandler : BaseHttpTaskAsyncHandler, IReadOnlySessionState
 	{
 		/// <summary>
 		/// When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.

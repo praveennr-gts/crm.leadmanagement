@@ -5,7 +5,9 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Transactions;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -190,6 +192,7 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int IdWebsite = currentUser.Website.IdWebsite;
             int IdAppUser = currentUser.IdAppUser;
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
 
             List<SqlParameter> parameters = new List<SqlParameter>
                                        {
@@ -200,8 +203,8 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Description", Description),
                                             new SqlParameter("@Notes", Notes),
                                             new SqlParameter("@Assignee", Assignee),
-                                            new SqlParameter("@DueDate", DueDate==""? null:DueDate),
-                                            new SqlParameter("@StartDate", StartDate==""? null:StartDate),
+                                            new SqlParameter("@DueDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(DueDate), currentUser.UTCOffsetMinutes)),
+                                            new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes)),
                                             new SqlParameter("@CreatedBy", IdAppUser),
                                             new SqlParameter("@Type", Type),
                                             new SqlParameter("@IdTaskType", IdTaskType.HasValue ? (object)IdTaskType.Value : null),
@@ -246,6 +249,7 @@ namespace Gabriels.CRM.LeadManagement
 
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             SqlParameter[] parameters = new SqlParameter[]
                                        {
                                             new SqlParameter("@IdTask", idTask),
@@ -255,7 +259,7 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Description", Description),
                                             new SqlParameter("@Status", Status),
                                             new SqlParameter("@Assignee", Assignee),
-                                            new SqlParameter("@DueDate", DueDate),
+                                            new SqlParameter("@DueDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(DueDate), currentUser.UTCOffsetMinutes)),
                                             new SqlParameter("@Watchers", Watchers),
                                             new SqlParameter("@UpdatedBy", IdAppUser)
                                        };
@@ -418,7 +422,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #region AddProjectSubmission
         [RequiresAuthentication]
-        public static int  AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl, string AttachmentName, int? TriggerNotifications = null,  int? IsFinal = null)
+        public static int  AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl = null, string AttachmentName = null, int? TriggerNotifications = null,  int? IsFinal = null)
         {
 
             var currentUser = AuthenticationManager.CurrentUser;
@@ -607,10 +611,12 @@ namespace Gabriels.CRM.LeadManagement
 
         //methods related to AE Tasks   
         #region LogTaskReview
-        public static bool LogTaskReview(int IdTask, int Rating, int IdAppUser)
+        public static bool LogTaskReview(int IdTask, int Rating)
         {
+			var currentUser = AuthenticationManager.CurrentUser;
+			int IdAppUser = currentUser.IdAppUser;
 
-            SqlParameter[] parameters = new SqlParameter[]
+			SqlParameter[] parameters = new SqlParameter[]
                                        {
                                             new SqlParameter("@IdTask", IdTask),
                                             new SqlParameter("@Rating", Rating),
@@ -634,10 +640,12 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region LogTaskWork
-        public static bool LogTaskWork(int IdTask, int TimeSpent, int IdAppUser, string Description)
+        public static bool LogTaskWork(int IdTask, int TimeSpent, string Description)
         {
+			var currentUser = AuthenticationManager.CurrentUser;
+			int IdAppUser = currentUser.IdAppUser;
 
-            SqlParameter[] parameters = new SqlParameter[]
+			SqlParameter[] parameters = new SqlParameter[]
                                        {
                                             new SqlParameter("@IdTask", IdTask),
                                             new SqlParameter("@Description", Description),
@@ -693,16 +701,16 @@ namespace Gabriels.CRM.LeadManagement
                     if (!skipFinalSubmission)
                     {
                         //create submission
-                        IdSubmission = ProjectTaskController.AddProjectSubmission(IdTask, Comments, AttachmentUrl, AttachmentName, IdAppUser);
+                        IdSubmission = ProjectTaskController.AddProjectSubmission(IdTask, Comments, AttachmentUrl, AttachmentName);
                         doContinue = (IdSubmission > 0);
                     }
-                    //log the reviews
 
+                    //log the reviews
                     doContinue = doContinue &&
-                        LogTaskReview(IdTask, Rating, IdAppUser) &&
-                        LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments) &&
+                        LogTaskReview(IdTask, Rating) &&
+                        LogTaskWork(IdTask, TimeSpent, Comments) &&
                         AddAEDetails(IdTask, null, IsCharged, showOnListingReport, InteractionVia, ProjectValue) &&
-                        CompleteProjectTask(IdTask, IdSubmission,  null, IdAppUser); //remove the timispent - per Alex conv.
+                        CompleteProjectTask(IdTask, IdSubmission, null, IdAppUser); //remove the timispent - per Alex conv.
 
                     if (doContinue)
                     {
@@ -728,9 +736,12 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region ProcessReviewNotificationEmail
-        public static bool ProcessReviewNotifictaionEmail(int IdAppUser, int IdTask)
+        public static bool ProcessReviewNotificationEmail(int IdTask)
         {
-            SqlParameter[] parameters = new SqlParameter[]
+			var currentUser = AuthenticationManager.CurrentUser;
+			int IdAppUser = currentUser.IdAppUser;
+
+			SqlParameter[] parameters = new SqlParameter[]
                                        {
                                             new SqlParameter("@IdTask", IdTask),                                            
                                             new SqlParameter("@IdAppUser", IdAppUser)
@@ -740,13 +751,13 @@ namespace Gabriels.CRM.LeadManagement
             {
 
                 string strSqlProcedureLog = "usp_Project_Process_ReviewNotificationEmail " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException("--- ProcessReviewNotifictaionEmail --- " + strSqlProcedureLog));
+                ExceptionLogger.LogException(new CRMException("--- ProcessReviewNotificationEmail --- " + strSqlProcedureLog));
                 DbHelperSQL.RunProcedure("usp_Project_Process_ReviewNotificationEmail", parameters, "ds");
                 return true;
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("ProcessReviewNotifictaionEmail error", ex));
+                ExceptionLogger.LogException(new CRMException("ProcessReviewNotificationEmail error", ex));
             }
             return false;
         }
@@ -778,15 +789,15 @@ namespace Gabriels.CRM.LeadManagement
                     if (!skipFinalSubmission)
                     {
                         //create submission
-                        IdSubmission = AddProjectSubmission(IdTask, Comments, null, null, IdAppUser);
+                        IdSubmission = AddProjectSubmission(IdTask, Comments);
                         doContinue = (IdSubmission > 0);
                     }
 
                     doContinue = doContinue &&
-                        LogTaskWork(IdTask, TimeSpent, IdAppUser, Comments) &&
-                        //CompleteProjectTask(IdTask, IdSubmission, null, IdAppUser) && //remove the call per Alex comment.                       
-                        ProcessReviewNotifictaionEmail(IdAppUser, IdTask) &&
-                        TransitionTask( IdTask, IdTransition) ;
+                        LogTaskWork(IdTask, TimeSpent, Comments) &&
+                        ProcessReviewNotificationEmail(IdTask) &&
+                        TransitionTask( IdTask, IdTransition);
+
                     if (doContinue)
                     {
                         tran.Complete();
@@ -1121,6 +1132,7 @@ namespace Gabriels.CRM.LeadManagement
             string AuthenticationToken = currentUser.Token;
 
             string strSqlProcedureLog = "";
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             try
             {
 
@@ -1128,8 +1140,8 @@ namespace Gabriels.CRM.LeadManagement
                 List<SqlParameter> parameters = new List<SqlParameter>()
                                                {
                                                    new SqlParameter("@AuthenticationToken", AuthenticationToken),
-                                                   new SqlParameter("@StartDateTime", StartDateTime),
-                                                   new SqlParameter("@EndDateTime", EndDateTime)                                                   
+                                                   new SqlParameter("@StartDateTime", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDateTime), currentUser.UTCOffsetMinutes)),
+                                                   new SqlParameter("@EndDateTime", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDateTime), currentUser.UTCOffsetMinutes))                                                   
                                                };
 
 
@@ -1203,6 +1215,7 @@ namespace Gabriels.CRM.LeadManagement
         public static bool UpdateAssistantAvailability(int IdAvailability, string StartDateTime, string EndDateTime)
         {
             string strSqlProcedureLog = "";
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             try
             {
 
@@ -1210,8 +1223,8 @@ namespace Gabriels.CRM.LeadManagement
                 List<SqlParameter> parameters = new List<SqlParameter>()
                                                {
                                                    new SqlParameter("@IdAvailability", IdAvailability),
-                                                   new SqlParameter("@StartDateTime", StartDateTime),
-                                                   new SqlParameter("@EndDateTime", EndDateTime)
+                                                   new SqlParameter("@StartDateTime", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDateTime), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+                                                   new SqlParameter("@EndDateTime", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDateTime), AuthenticationManager.CurrentUser.UTCOffsetMinutes))
 
                                                };
                 strSqlProcedureLog = "usp_AOD_UpdateAssistantAvailability " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());

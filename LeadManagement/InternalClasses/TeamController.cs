@@ -53,11 +53,7 @@ namespace Gabriels.CRM.LeadManagement
         public static List<Team> GetAgentTeams()
         {
             var currentUser = AuthenticationManager.CurrentUser;
-
-			// don't execute this for non-agent users
-	        //if (currentUser.RecordType != RecordType.Agent)
-		    //    return new List<Team>();
-
+            
             var IdAccount = currentUser.IdAccount;
             var IdAccountGroup = currentUser.IdAccountGroup;
             var IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;

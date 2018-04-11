@@ -400,15 +400,7 @@ namespace LeadManagement.Includes.ajax
                                            {Status = true, Data = new {calendarEvents = myEvents.ToArray()}};
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
-                    }
-                case PageAction.ViewAllRecurringEvents:
-                    {
-                        List<RecurringEvent> myRecurringEvents = CalendarController.GetRecurringEvents();
-                        actionResult = new ProcessActionResult { Status = true, Data = new { recurringEvents = myRecurringEvents.ToArray() } };
-                        
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-                    }
+                    }                
                 case PageAction.GetRecurringEventById:
                     {
                         int idRecurringEvent = ActionParameters.GetInt("IdRecurringEvent");
