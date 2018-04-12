@@ -10,6 +10,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Saml
 
 		public string IssuerId { get; set; }
 
+		public int IdWebsite { get; set; }
+
 		public string ServiceProviderEntityId { get; set; }
 
 		public string Certificate { get; set; }
@@ -17,7 +19,5 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Saml
 		public string NameIdFormat { get; set; }
 
 		public string SSOHttpRedirectBinding { get; set; }
-
-		public string SSOHttpPostRedirectBinding { get; set; }
 	}
 }

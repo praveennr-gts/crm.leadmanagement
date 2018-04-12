@@ -14,9 +14,7 @@ namespace Gabriels.CRM.DataAccessLayer.Saml
 		{
 			return await QueryAsync(async connection =>
 			{
-				var identityProvider = await connection.QueryFirstOrDefaultAsync("usp_CRM_SAML_GetIdentityProvider", new { issuerId }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
-
-				return Slapper.AutoMapper.MapDynamic<IdentityProviderInfo>(identityProvider);
+				return await connection.QueryFirstOrDefaultAsync<IdentityProviderInfo>("usp_CRM_SAML_GetIdentityProvider", new { issuerId }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
 			});
 		}
 	}

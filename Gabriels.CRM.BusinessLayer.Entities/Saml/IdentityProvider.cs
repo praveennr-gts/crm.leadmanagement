@@ -4,6 +4,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Saml
 {
 	public class IdentityProvider
 	{
+		public int IdWebsite { get; set; }
+
 		public string IssuerId { get; set; }
 
 		public string ServiceProviderEntityId { get; set; }
@@ -13,7 +15,5 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Saml
 		public string NameIdFormat { get; set; }
 
 		public string SSOHttpRedirectBinding { get; set; }
-
-		public string SSOHttpPostRedirectBinding { get; set; }
 	}
 }

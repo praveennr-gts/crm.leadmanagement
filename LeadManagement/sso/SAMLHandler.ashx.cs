@@ -39,6 +39,12 @@ namespace LeadManagement.sso
 
 			var serviceProviderResult = await serviceProviderBL.GetServiceProviderResultFromSamlResponseAsync(context.Request.Form["SAMLResponse"]);
 
+			// TODO: wrap get service provider result in try catch
+			// TODO: add logging for exceptions
+			// TODO: create page in resources to render for failed operations (invalid message, etc)
+			// TODO: add support to log in user by email
+			// TODO: log in user by email retrieved from result.subject
+
 			throw new NotImplementedException();
 		}
 	}
