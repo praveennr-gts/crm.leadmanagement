@@ -3,8 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+IF OBJECT_ID('usp_Project_GetTaskDetails') IS NOT NULL
+    DROP PROCEDURE usp_Project_GetTaskDetails
+GO
 
-ALTER PROCEDURE [dbo].[usp_Project_GetTaskDetails]-- 96,252
+CREATE PROCEDURE [dbo].[usp_Project_GetTaskDetails]-- 96,252
 	@IdTask INT,
 	@IdAppUser INT
 AS

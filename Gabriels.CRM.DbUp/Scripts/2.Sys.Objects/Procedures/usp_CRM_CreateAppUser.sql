@@ -3,7 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [dbo].[usp_CRM_CreateAppUser] 
+IF OBJECT_ID('usp_CRM_CreateAppUser') IS NOT NULL
+    DROP PROCEDURE usp_CRM_CreateAppUser
+GO
+
+CREATE PROCEDURE [dbo].[usp_CRM_CreateAppUser] 
 	@Email VARCHAR(500),
 	@FirstName VARCHAR(100),
 	@LastName VARCHAR(100),

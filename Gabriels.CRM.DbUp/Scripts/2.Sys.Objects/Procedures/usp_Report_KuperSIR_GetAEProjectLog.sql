@@ -3,8 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+IF OBJECT_ID('usp_Report_KuperSIR_GetAEProjectLog') IS NOT NULL
+    DROP PROCEDURE usp_Report_KuperSIR_GetAEProjectLog
+GO
 
-ALTER PROCEDURE [dbo].[usp_Report_KuperSIR_GetAEProjectLog]
+CREATE PROCEDURE [dbo].[usp_Report_KuperSIR_GetAEProjectLog]
 	@IdAccountGroup INT,
 	@IdAccount INT,
 	@IdUser INT,

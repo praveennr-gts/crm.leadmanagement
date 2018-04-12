@@ -2,7 +2,12 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-ALTER PROCEDURE [dbo].[usp_BrainTree_GetPaymentForTask]
+
+IF OBJECT_ID('usp_BrainTree_GetPaymentForTask') IS NOT NULL
+    DROP PROCEDURE usp_BrainTree_GetPaymentForTask
+GO
+
+CREATE PROCEDURE [dbo].[usp_BrainTree_GetPaymentForTask]
 @IdAppUser INT,
 @IdTask INT
 

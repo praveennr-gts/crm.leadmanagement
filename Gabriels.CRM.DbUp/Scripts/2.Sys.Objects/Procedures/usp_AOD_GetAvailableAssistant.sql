@@ -2,7 +2,12 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-ALTER PROCEDURE [dbo].[usp_AOD_GetAvailableAssistant]
+
+IF OBJECT_ID('usp_AOD_GetAvailableAssistant') IS NOT NULL
+    DROP PROCEDURE usp_AOD_GetAvailableAssistant
+GO
+
+CREATE PROCEDURE [dbo].[usp_AOD_GetAvailableAssistant]
 	@IdAppUser INT,
 	@AODRequests dbo.type_AODTaskRequests READONLY,
 	@IncludeBreakdown BIT = 0

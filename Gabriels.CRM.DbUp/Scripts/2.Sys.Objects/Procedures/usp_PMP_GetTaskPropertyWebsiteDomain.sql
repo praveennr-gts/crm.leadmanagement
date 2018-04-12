@@ -2,7 +2,12 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-ALTER PROCEDURE [dbo].[usp_PMP_GetTaskPropertyWebsiteDomain] 
+
+IF OBJECT_ID('usp_PMP_GetTaskPropertyWebsiteDomain') IS NOT NULL
+    DROP PROCEDURE usp_PMP_GetTaskPropertyWebsiteDomain
+GO
+
+CREATE PROCEDURE [dbo].[usp_PMP_GetTaskPropertyWebsiteDomain] 
 @IdAppUser INT,
 @IdTask INT
 

@@ -3,7 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [dbo].[usp_Utility_GetExchangeSyncAppUser]
+IF OBJECT_ID('usp_Utility_GetExchangeSyncAppUser') IS NOT NULL
+    DROP PROCEDURE usp_Utility_GetExchangeSyncAppUser
+GO
+
+CREATE PROCEDURE [dbo].[usp_Utility_GetExchangeSyncAppUser]
 	@SyncType INT = 10, -- 10 Calendar, 20 Contact, 30 Sent Email
 	@LastSync AS DATETIME = NULL
 AS

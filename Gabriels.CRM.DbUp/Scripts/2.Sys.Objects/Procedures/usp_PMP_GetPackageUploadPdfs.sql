@@ -3,7 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [dbo].[usp_PMP_GetPackageUploadPdfs]
+IF OBJECT_ID('usp_PMP_GetPackageUploadPdfs') IS NOT NULL
+    DROP PROCEDURE usp_PMP_GetPackageUploadPdfs
+GO
+
+CREATE PROCEDURE [dbo].[usp_PMP_GetPackageUploadPdfs]
 @IdTask INT,
 @IdAppUser INT
 

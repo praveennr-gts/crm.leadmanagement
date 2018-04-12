@@ -2,13 +2,17 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
+
+IF OBJECT_ID('udf_IsUserAuthorizedByContext') IS NOT NULL
+    DROP FUNCTION udf_IsUserAuthorizedByContext
+GO
 -- =============================================
 -- Author:		Robert Gheorghitoiu
 -- Create date: 03.29.2018
 -- Description:	The function is used for checking user permission
 -- =============================================
 --SELECT dbo.udf_IsUserAuthorizedByContext(1, 'view-calendar')
-ALTER FUNCTION udf_IsUserAuthorizedByContext 
+CREATE FUNCTION udf_IsUserAuthorizedByContext 
 (
 	@idAppUserContext int,
 	@permission nvarchar(50)

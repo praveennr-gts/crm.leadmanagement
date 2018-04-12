@@ -3,7 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [dbo].[usp_ProjectManager_GetAdminProjectsStats]-- 948,10,NULL,NULL,3  
+IF OBJECT_ID('usp_ProjectManager_GetAdminProjectsStats') IS NOT NULL
+    DROP PROCEDURE usp_ProjectManager_GetAdminProjectsStats
+GO
+
+CREATE PROCEDURE [dbo].[usp_ProjectManager_GetAdminProjectsStats]-- 948,10,NULL,NULL,3  
 	@IdAccount INT,  
 	@IdAccountGroup INT,  
 	@IdAgent VARCHAR(50)=NULL,  

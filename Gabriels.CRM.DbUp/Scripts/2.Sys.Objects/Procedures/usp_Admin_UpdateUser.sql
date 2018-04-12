@@ -2,7 +2,12 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-ALTER PROCEDURE [dbo].[usp_Admin_UpdateUser]
+
+IF OBJECT_ID('usp_Admin_UpdateUser') IS NOT NULL
+    DROP PROCEDURE usp_Admin_UpdateUser
+GO
+
+CREATE PROCEDURE [dbo].[usp_Admin_UpdateUser]
 	@IdAppUser INT,
 	@Password VARCHAR(500)= NULL,
 	@Active CHAR(1) = NULL

@@ -3,7 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [dbo].[usp_AOD_GetCompleteTasksByUser]
+IF OBJECT_ID('usp_AOD_GetCompleteTasksByUser') IS NOT NULL
+    DROP PROCEDURE usp_AOD_GetCompleteTasksByUser
+GO
+
+CREATE PROCEDURE [dbo].[usp_AOD_GetCompleteTasksByUser]
 @IdAppUser INT
 
 AS

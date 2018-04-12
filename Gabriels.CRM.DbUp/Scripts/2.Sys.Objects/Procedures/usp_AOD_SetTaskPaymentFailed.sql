@@ -2,7 +2,12 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-ALTER PROCEDURE [dbo].[usp_AOD_SetTaskPaymentFailed] 
+
+IF OBJECT_ID('usp_AOD_SetTaskPaymentFailed') IS NOT NULL
+    DROP PROCEDURE usp_AOD_SetTaskPaymentFailed
+GO
+
+CREATE PROCEDURE [dbo].[usp_AOD_SetTaskPaymentFailed] 
 	@IdAppUser INT,
 	@IdTask INT
 AS 

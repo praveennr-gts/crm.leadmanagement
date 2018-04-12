@@ -3,8 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+IF OBJECT_ID('usp_Project_GetTaskDetailsByIdParentTask') IS NOT NULL
+    DROP PROCEDURE usp_Project_GetTaskDetailsByIdParentTask
+GO
 
-ALTER PROCEDURE [dbo].[usp_Project_GetTaskDetailsByIdParentTask]
+CREATE PROCEDURE [dbo].[usp_Project_GetTaskDetailsByIdParentTask]
 	@IdParentTask INT,
 	@IdAppUser INT	
 AS

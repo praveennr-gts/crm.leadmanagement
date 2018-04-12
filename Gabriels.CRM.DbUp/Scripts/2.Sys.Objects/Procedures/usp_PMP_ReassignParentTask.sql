@@ -2,7 +2,12 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-ALTER PROCEDURE [dbo].[usp_PMP_ReassignParentTask]-- 3,1023,3
+
+IF OBJECT_ID('usp_PMP_ReassignParentTask') IS NOT NULL
+    DROP PROCEDURE usp_PMP_ReassignParentTask
+GO
+
+CREATE PROCEDURE [dbo].[usp_PMP_ReassignParentTask]-- 3,1023,3
 @IdAppUser INT,
 @IdTask INT,
 @NewAssigneeID INT

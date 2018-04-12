@@ -3,7 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
   
-ALTER PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] --10,517,NULL,'',2624
+IF OBJECT_ID('usp_CRM_GetCalendarEvent') IS NOT NULL
+    DROP PROCEDURE usp_CRM_GetCalendarEvent
+GO
+
+CREATE PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] --10,517,NULL,'',2624
  @IdAccountGroup INT,  
  @IdAccount INT,  
  @IdAgent NVARCHAR(50) = NULL,  

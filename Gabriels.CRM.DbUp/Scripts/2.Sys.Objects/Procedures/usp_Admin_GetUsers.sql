@@ -2,7 +2,12 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-ALTER PROCEDURE [dbo].[usp_Admin_GetUsers]
+
+IF OBJECT_ID('usp_Admin_GetUsers') IS NOT NULL
+    DROP PROCEDURE usp_Admin_GetUsers
+GO
+
+CREATE PROCEDURE [dbo].[usp_Admin_GetUsers]
 	@IdAccountGroup INT,
 	@IdAccount INT 
 AS

@@ -3,7 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [dbo].[usp_Project_TransitionTask]-- 1061, 13,4270,NULL
+IF OBJECT_ID('usp_Project_TransitionTask') IS NOT NULL
+    DROP PROCEDURE usp_Project_TransitionTask
+GO
+
+CREATE PROCEDURE [dbo].[usp_Project_TransitionTask]-- 1061, 13,4270,NULL
 
 @IdTask INT,
 @IdTransition INT,

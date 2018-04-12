@@ -3,7 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserContexts] @IdAppUser INT
+IF OBJECT_ID('usp_CRM_GetAppUserContexts') IS NOT NULL
+    DROP PROCEDURE usp_CRM_GetAppUserContexts
+GO
+
+CREATE PROCEDURE [dbo].[usp_CRM_GetAppUserContexts] @IdAppUser INT
 AS
 BEGIN
 	SET NOCOUNT ON;

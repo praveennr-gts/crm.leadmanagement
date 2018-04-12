@@ -3,8 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+IF OBJECT_ID('usp_CRM_GetAgents') IS NOT NULL
+    DROP PROCEDURE usp_CRM_GetAgents
+GO
 
-ALTER PROCEDURE [dbo].[usp_CRM_GetAgents]-- NULL,0,567,10
+CREATE PROCEDURE [dbo].[usp_CRM_GetAgents]-- NULL,0,567,10
 	@IdAgent VARCHAR(500) = NULL,
 	@IdAccount INT=0,
 	@IdAccountGroup INT=0,

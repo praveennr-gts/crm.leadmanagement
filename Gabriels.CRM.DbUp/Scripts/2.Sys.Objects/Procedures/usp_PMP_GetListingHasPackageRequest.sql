@@ -3,7 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [dbo].[usp_PMP_GetListingHasPackageRequest]-- 443,'122'
+IF OBJECT_ID('usp_PMP_GetListingHasPackageRequest') IS NOT NULL
+    DROP PROCEDURE usp_PMP_GetListingHasPackageRequest
+GO
+
+CREATE PROCEDURE [dbo].[usp_PMP_GetListingHasPackageRequest]-- 443,'122'
 @IdAppUser INT,
 @Idlisting VARCHAR(30)
 

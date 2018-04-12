@@ -2,7 +2,12 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-ALTER PROCEDURE [dbo].[usp_AQ_GetTasks] @IdappUser int,
+
+IF OBJECT_ID('usp_AQ_GetTasks') IS NOT NULL
+    DROP PROCEDURE usp_AQ_GetTasks
+GO
+
+CREATE PROCEDURE [dbo].[usp_AQ_GetTasks] @IdappUser int,
 @IdDocumentType int,
 @IdStatus int = NULL,
 @IdOffice int = NULL,

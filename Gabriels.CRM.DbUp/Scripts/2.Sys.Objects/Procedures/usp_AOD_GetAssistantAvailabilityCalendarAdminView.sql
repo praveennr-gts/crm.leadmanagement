@@ -1,7 +1,11 @@
 SET ANSI_NULLS ON
 GO
 
-ALTER PROCEDURE [dbo].[usp_AOD_GetAssistantAvailabilityCalendarAdminView]
+IF OBJECT_ID('usp_AOD_GetAssistantAvailabilityCalendarAdminView') IS NOT NULL
+    DROP PROCEDURE usp_AOD_GetAssistantAvailabilityCalendarAdminView
+GO
+
+CREATE PROCEDURE [dbo].[usp_AOD_GetAssistantAvailabilityCalendarAdminView]
 @IdAppUser INT
 
 AS

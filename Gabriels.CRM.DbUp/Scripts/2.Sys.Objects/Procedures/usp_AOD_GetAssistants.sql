@@ -3,7 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [dbo].[usp_AOD_GetAssistants]
+IF OBJECT_ID('usp_AOD_GetAssistants') IS NOT NULL
+    DROP PROCEDURE usp_AOD_GetAssistants
+GO
+
+CREATE PROCEDURE [dbo].[usp_AOD_GetAssistants]
 @IdAppUser INT
 
 AS

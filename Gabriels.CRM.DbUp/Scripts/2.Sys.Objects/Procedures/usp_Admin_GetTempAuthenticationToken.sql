@@ -2,7 +2,12 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-ALTER PROCEDURE [dbo].[usp_Admin_GetTempAuthenticationToken]
+
+IF OBJECT_ID('usp_Admin_GetTempAuthenticationToken') IS NOT NULL
+    DROP PROCEDURE usp_Admin_GetTempAuthenticationToken
+GO
+
+CREATE PROCEDURE [dbo].[usp_Admin_GetTempAuthenticationToken]
 	@IdAppUser INT,
 	@AuthenticationToken VARCHAR(200)
 AS

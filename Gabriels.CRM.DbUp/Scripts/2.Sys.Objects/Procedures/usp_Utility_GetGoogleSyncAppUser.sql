@@ -2,7 +2,12 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-ALTER PROCEDURE [dbo].[usp_Utility_GetGoogleSyncAppUser]
+
+IF OBJECT_ID('usp_Utility_GetGoogleSyncAppUser') IS NOT NULL
+    DROP PROCEDURE usp_Utility_GetGoogleSyncAppUser
+GO
+
+CREATE PROCEDURE [dbo].[usp_Utility_GetGoogleSyncAppUser]
 	@SyncType INT = 10, -- 10 Calendar, 20 Contact
 	@LastSync AS DATETIME = NULL
 AS

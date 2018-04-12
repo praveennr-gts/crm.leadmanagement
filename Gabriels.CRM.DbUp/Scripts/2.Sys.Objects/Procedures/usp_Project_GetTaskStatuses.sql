@@ -3,8 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+IF OBJECT_ID('usp_Project_GetTaskStatuses') IS NOT NULL
+    DROP PROCEDURE usp_Project_GetTaskStatuses
+GO
 
-ALTER PROCEDURE [dbo].[usp_Project_GetTaskStatuses]  
+CREATE PROCEDURE [dbo].[usp_Project_GetTaskStatuses]  
 @IdAppUser INT,
 @IdTaskType VARCHAR(128)=NULL -- comma separated lists  
   

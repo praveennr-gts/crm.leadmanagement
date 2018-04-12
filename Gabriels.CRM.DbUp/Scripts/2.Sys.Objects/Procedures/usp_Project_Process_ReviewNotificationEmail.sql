@@ -3,7 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [dbo].[usp_Project_Process_ReviewNotificationEmail]-- 148,3
+IF OBJECT_ID('usp_Project_Process_ReviewNotificationEmail') IS NOT NULL
+    DROP PROCEDURE usp_Project_Process_ReviewNotificationEmail
+GO
+
+CREATE PROCEDURE [dbo].[usp_Project_Process_ReviewNotificationEmail]-- 148,3
 @IdTask INT,
 @IdAppUser INT
 

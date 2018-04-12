@@ -3,7 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [dbo].[usp_Report_GetReports] --10,1486,'1486-4016858'
+IF OBJECT_ID('usp_Report_GetReports') IS NOT NULL
+    DROP PROCEDURE usp_Report_GetReports
+GO
+
+CREATE PROCEDURE [dbo].[usp_Report_GetReports] --10,1486,'1486-4016858'
 	@IdAccountGroup INT = NULL,
 	@IdAccount INT = NULL,
 	@IdAgent VARCHAR(50) = NULL,
