@@ -498,6 +498,9 @@
       <DependentUpon>saml.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="sso\SAMLHandler.ashx.cs">
+      <DependentUpon>SAMLHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="Startup.cs" />
     <Compile Include="Utilities\ApplicationUserIdProvider.cs" />
     <Compile Include="Utilities\ApplicationUserProvider.cs" />
@@ -537,6 +540,7 @@
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />
     <Content Include="ResourcesHandler.ashx" />
+    <Content Include="sso\SAMLHandler.ashx" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">

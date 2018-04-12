@@ -72,6 +72,7 @@
     <Compile Include="DataAccessLayerModule.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Account\AccountDAL.cs" />
+    <Compile Include="Saml\IdentityProviderDAL.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">

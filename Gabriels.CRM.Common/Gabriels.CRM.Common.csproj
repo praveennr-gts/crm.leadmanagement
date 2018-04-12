@@ -60,6 +60,7 @@
     <Reference Include="System.IO.Compression.FileSystem" />
     <Reference Include="System.Numerics" />
     <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -94,6 +95,7 @@
     <Compile Include="Reflection\IntPointerPair.cs" />
     <Compile Include="Reflection\IReflector.cs" />
     <Compile Include="Utilities\Configuration.cs" />
+    <Compile Include="Utilities\SignedXMLValidator.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Constants\" />
