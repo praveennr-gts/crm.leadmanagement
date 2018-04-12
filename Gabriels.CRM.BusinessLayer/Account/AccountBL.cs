@@ -54,8 +54,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			applicationUser.Permissions = authorizationBL.GetPermissionsFromContexts(applicationUser.Contexts);
 
-			var context = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IdAppUser == applicationUser.IdAppUser && ctx.IdAccountGroup == applicationUser.IdAccountGroup
-																		&& ctx.IdAccount == applicationUser.IdAccount && ctx.IdAgent == applicationUser.IdAgent);
+			var context = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault);
 
 			applicationUser.CurrentContext = context != null ? context.IdAppUserContext : 0;
 

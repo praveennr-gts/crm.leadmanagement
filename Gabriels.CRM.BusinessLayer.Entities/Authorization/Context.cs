@@ -16,6 +16,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Authorization
 
 		public string Name { get; set; }
 
+		public bool IsDefault{ get; set; }
+
 		public IEnumerable<Role> Roles { get; set; }
 
 		public HashSet<string> Permissions { get; set; }
