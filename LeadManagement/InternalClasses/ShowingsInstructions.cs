@@ -1,5 +1,8 @@
 ﻿using System;
 using System.Data;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.ModuleContainer;
+
 namespace Gabriels.CRM.LeadManagement
 {
    public class Instructions
@@ -69,8 +72,9 @@ namespace Gabriels.CRM.LeadManagement
            IdShowingType =  Convert.ToInt32(Record["IdShowingEventType"]);
            IdListingAgent = (Record.Table.Columns.Contains("IdListingAgent")) ? Convert.ToString(Record["IdListingAgent"]) : "";
            IdListing = Convert.ToString(Record["IdListing"]);
-           StartDate = Convert.ToString(Record["StartDate"]);
-           EndDate = Convert.ToString(Record["EndDate"]);
+		   var timezoneBL = Container.Resolve<ITimeZoneBL>();
+		   StartDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
+		   EndDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["EndDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
            Buyer = Convert.ToString(Record["Buyer"]);
            IdShowingStatusOption = Convert.ToInt32(Record["IdShowingStatusOption"]);
            Note = Convert.ToString(Record["Note"]);

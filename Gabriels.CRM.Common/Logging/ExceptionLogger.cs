@@ -100,8 +100,6 @@ namespace Gabriels.CRM.Common.Logging
             return guid;
         }
 
-        
-        
         #endregion
 
         #region FormatExceptionDetails

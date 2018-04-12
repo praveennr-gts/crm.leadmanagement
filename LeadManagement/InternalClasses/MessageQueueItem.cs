@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Data;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -24,8 +26,8 @@ namespace Gabriels.CRM.LeadManagement
             ToIdAgent = (Record.Table.Columns.Contains("ToIdAgent")) ? Convert.ToString(Record["ToIdAgent"]) : null;
             Body = (Record.Table.Columns.Contains("Body")) ? Convert.ToString(Record["Body"]) : "";
             MessageVia = (Record.Table.Columns.Contains("MessageVia")) ? Convert.ToInt32(Record["MessageVia"]) : 10;
-            DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
-            
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;            
         }
 
         #endregion

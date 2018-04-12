@@ -2,7 +2,9 @@
 using System.IO;
 using System.Text.RegularExpressions;
 using CsvHelper;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.LeadManagement;
+using Gabriels.CRM.ModuleContainer;
 
 
 namespace LeadManagement.Includes.ajax
@@ -181,7 +183,8 @@ namespace LeadManagement.Includes.ajax
 
 			if (Action == PageAction.ToCSV)
 			{
-				var attachment = String.Format("attachment; filename=report-{0}.csv", DateTime.Now.ToShortDateString());
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
+				var attachment = String.Format("attachment; filename=report-{0}.csv", timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(DateTime.Now, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy"));
 				Response.Clear();
 				Response.ClearHeaders();
 				Response.ClearContent();
