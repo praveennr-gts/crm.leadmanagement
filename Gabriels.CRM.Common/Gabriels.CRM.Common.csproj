@@ -95,7 +95,7 @@
     <Compile Include="Reflection\IntPointerPair.cs" />
     <Compile Include="Reflection\IReflector.cs" />
     <Compile Include="Utilities\Configuration.cs" />
-    <Compile Include="Utilities\SignedXMLValidator.cs" />
+    <Compile Include="Utilities\SignedXmlValidator.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Constants\" />

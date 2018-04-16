@@ -4,6 +4,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Saml
 {
 	public class IdentityProvider
 	{
+		public int IdIdentityProvider { get; set; }
+
 		public int IdWebsite { get; set; }
 
 		public string IssuerId { get; set; }

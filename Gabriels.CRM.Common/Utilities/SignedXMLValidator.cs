@@ -6,7 +6,7 @@ using System.Xml;
 
 namespace Gabriels.CRM.Common.Utilities
 {
-	public static class SignedXMLValidator
+	public static class SignedXmlValidator
 	{
 		/// <summary>
 		/// Helper method to check if an XML document's signature is valid and optionally if the signing certificate is trusted.
@@ -20,10 +20,12 @@ namespace Gabriels.CRM.Common.Utilities
 		public static bool IsDocumentSignatureValid(this XmlDocument document, X509Certificate2 trustedCertificate = null)
 		{
 			// get signatures in the document
-			var signatures = document.DocumentElement.ChildNodes.OfType<XmlElement>().Where(element => element.LocalName.Equals("Signature")).ToList();
+			var signatures = document.DocumentElement == null 
+				? null 
+				: document.DocumentElement.ChildNodes.OfType<XmlElement>().Where(element => element.LocalName.Equals("Signature")).ToList();
 
 			// if no signatures
-			if (signatures.Count == 0)
+			if (signatures == null || signatures.Count == 0)
 			{
 				throw new Exception("No signatures found to validate the XML Document.");
 			}
@@ -35,7 +37,7 @@ namespace Gabriels.CRM.Common.Utilities
 			}
 
 			// create a new signed xml from the original document and load the signature
-			SignedXml signedXml = new SignedXml(document);
+			var signedXml = new SignedXml(document);
 			signedXml.LoadXml(signatures[0]);
 
 			// check that the document is correctly signed
@@ -55,6 +57,11 @@ namespace Gabriels.CRM.Common.Utilities
 			// extract document's signing certificate
 			var x509Data = signedXml.Signature.KeyInfo.OfType<KeyInfoX509Data>().First();
 			var documentCertificate = x509Data.Certificates[0] as X509Certificate2;
+
+			if (documentCertificate == null)
+			{
+				throw new Exception("Certificate enclosed in the document is not a valid X509 certificate.");
+			}
 
 			// get document certiticate public key data
 			var documentCertificatePublicKey = BitConverter.ToString(documentCertificate.GetPublicKey());

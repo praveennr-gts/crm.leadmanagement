@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Threading.Tasks;
-using System.Text;
 using System.Xml;
 using Microsoft.IdentityModel.Tokens.Saml2;
 using Gabriels.CRM.BusinessLayer.Base;
@@ -10,6 +9,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Saml;
 using System.Linq;
 using System.IO;
 using System.Security.Cryptography.X509Certificates;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Gabriels.CRM.BusinessLayer.Saml
 {
@@ -17,27 +17,33 @@ namespace Gabriels.CRM.BusinessLayer.Saml
 	{
 		private const string ServiceProviderEntityId = "gts-xcelerate-sp-generic";
 
-		private IIdentityProviderDAL identityProviderDAL;
-		private IdentityProvider identityProvider;
+		private readonly IServiceProviderDAL _serviceProviderDAL;
+		private readonly IIdentityProviderDAL _identityProviderDAL;
+		private Saml2Assertion _saml2Assertion;
 
 		public string IssuerId { get; private set; }
 
-		public ServiceProviderBL(IIdentityProviderDAL identityProviderDAL)
+		public IdentityProvider IdentityProvider { get; private set; }
+
+		public ServiceProviderBL(IServiceProviderDAL serviceProviderDAL, IIdentityProviderDAL identityProviderDAL)
 		{
-			this.identityProviderDAL = identityProviderDAL;
+			_identityProviderDAL = identityProviderDAL;
+			_serviceProviderDAL = serviceProviderDAL;
 		}
 
-		public async Task<ServiceProviderResponseRequestResult> GetServiceProviderResultFromSamlResponseAsync(string rawSAMLResponse)
+		public async Task ParseSamlResponseAsync(string rawSamlResponseString)
 		{
-			if (string.IsNullOrEmpty(rawSAMLResponse))
+			if (string.IsNullOrEmpty(rawSamlResponseString))
 			{
-				throw new ArgumentException("Empty SAML document.", "rawSAMLResponse");
+				throw new ArgumentException("Empty SAML document.", nameof(rawSamlResponseString));
 			}
 
-			var saml2ResponseDocument = GetSamlResponseDocument(rawSAMLResponse);
+			var saml2ResponseDocument = GetSamlResponseDocument(rawSamlResponseString);
 
 			// get issuer node from the document
-			var issuerNode = saml2ResponseDocument.DocumentElement.ChildNodes.OfType<XmlElement>().FirstOrDefault(element => element.LocalName.Equals("Issuer"));
+			var issuerNode = saml2ResponseDocument.DocumentElement == null 
+				? null 
+				: saml2ResponseDocument.DocumentElement.ChildNodes.OfType<XmlElement>().FirstOrDefault(element => element.LocalName.Equals("Issuer"));
 			if (issuerNode == null || string.IsNullOrEmpty(issuerNode.InnerText))
 			{
 				throw new Exception("SAML response document is missing the issuer details.");
@@ -46,40 +52,60 @@ namespace Gabriels.CRM.BusinessLayer.Saml
 
 
 			// get the identity provider info for the issuer id
-			var identityProviderInfo = await identityProviderDAL.GetIdentityProviderInfoAsync(IssuerId);
+			var identityProviderInfo = await _identityProviderDAL.GetIdentityProviderInfoAsync(IssuerId);
 			if (identityProviderInfo == null)
 			{
 				throw new Exception("The SAML response is issued by an unrecognized identity provider.");
 			}
-			identityProvider = mapper.Map<IdentityProvider>(identityProviderInfo);
+			IdentityProvider = mapper.Map<IdentityProvider>(identityProviderInfo);
 
 
 			// validate that the document is signed correctly and that the signature is trusted (matches the identity provider certificate if exists)
-			if (!saml2ResponseDocument.IsDocumentSignatureValid(identityProvider.Certificate))
+			if (!saml2ResponseDocument.IsDocumentSignatureValid(IdentityProvider.Certificate))
 			{
 				throw new Exception("Invalid SAML response document signature.");
 			}
 
 			// get assertion from the saml response
-			var samlAssertion = GetSaml2AssertionFromDocument(saml2ResponseDocument, identityProvider.Certificate);
-			ValidateSaml2Assertion(samlAssertion, ServiceProviderEntityId);
-
-			// return assertion subject
-			return new ServiceProviderResponseRequestResult()
-			{
-				AssertionSubject = samlAssertion.Subject.NameId.Value,
-				IdentityProvider = identityProvider
-			};
+			_saml2Assertion = GetSaml2AssertionFromDocument(saml2ResponseDocument, IdentityProvider.Certificate);
 		}
 
-		private static XmlDocument GetSamlResponseDocument(string rawSAMLResponse)
+		public void ValidateSaml2Assertion()
 		{
-			var saml2Response = Encoding.UTF8.GetString(Convert.FromBase64String(rawSAMLResponse));
+			// check assertion audience to include the current service provider entity id (basically confirmed it's meant for this service provider)
+			if (!_saml2Assertion.Conditions.AudienceRestrictions.Any(audienceRestriction => audienceRestriction.Audiences.Contains(ServiceProviderEntityId)))
+			{
+				throw new Exception("Assertion meant for different audience.");
+			}
 
+			// check assertion date constraints
+			if (_saml2Assertion.Conditions.NotBefore.HasValue && _saml2Assertion.Conditions.NotBefore.Value > DateTime.UtcNow)
+			{
+				throw new SecurityTokenValidationException("Assertion not yet valid.");
+			}
+			if (_saml2Assertion.Conditions.NotOnOrAfter.HasValue && _saml2Assertion.Conditions.NotOnOrAfter.Value <= DateTime.UtcNow)
+			{
+				throw new SecurityTokenValidationException("Assertion expired.");
+			}
+		}
+
+		public string GetSaml2AssertionSubject()
+		{
+			return _saml2Assertion.Subject.NameId.Value;
+		}
+
+		public async Task<int> GetIdAppUserFromAssertionSubjectAsync(string samlAssertionSubject)
+		{
+			return await _serviceProviderDAL.GetIdAppUserByEmailAsync(samlAssertionSubject, IdentityProvider.IdWebsite);
+		}
+
+
+
+		private static XmlDocument GetSamlResponseDocument(string samlResponseString)
+		{
 			// get saml2 response as xml
-			var saml2Document = new XmlDocument();
-			saml2Document.PreserveWhitespace = true;
-			saml2Document.LoadXml(saml2Response);
+			var saml2Document = new XmlDocument { PreserveWhitespace = true };
+			saml2Document.LoadXml(samlResponseString);
 
 			return saml2Document;
 		}
@@ -87,15 +113,17 @@ namespace Gabriels.CRM.BusinessLayer.Saml
 		private static Saml2Assertion GetSaml2AssertionFromDocument(XmlDocument samlResponseDocument, X509Certificate2 trustedCertificate)
 		{
 			// get the assertions in the saml document
-			var assertionNode = samlResponseDocument.DocumentElement.ChildNodes.OfType<XmlElement>().FirstOrDefault(element => element.LocalName.Equals("Assertion"));
+			var assertionNode = samlResponseDocument.DocumentElement == null
+				? null
+				: samlResponseDocument.DocumentElement.ChildNodes.OfType<XmlElement>().FirstOrDefault(element => element.LocalName.Equals("Assertion"));
+
 			if (assertionNode == null)
 			{
 				throw new Exception("No assertions found in the SAML response.");
 			}
 
 			// read first assertion
-			var assertionDocument = new XmlDocument();
-			assertionDocument.PreserveWhitespace = true;
+			var assertionDocument = new XmlDocument { PreserveWhitespace = true };
 			assertionDocument.LoadXml(assertionNode.OuterXml);
 
 			// validate that the assertion signature is valid
@@ -106,25 +134,6 @@ namespace Gabriels.CRM.BusinessLayer.Saml
 
 			// get saml2 assertion
 			return new Saml2Serializer().ReadAssertion(XmlReader.Create(new StringReader(assertionDocument.OuterXml)));
-		}
-
-		private static void ValidateSaml2Assertion(Saml2Assertion assertion, string serviceProviderEntityId)
-		{
-			// check assertion audience to include the current service provider entity id (basically confirmed it's meant for this service provider)
-			if (!assertion.Conditions.AudienceRestrictions.Any(audienceRestriction => audienceRestriction.Audiences.Contains(serviceProviderEntityId)))
-			{
-				throw new Exception("Assertion meant for different audience.");
-			}
-
-			// check assertion date constraints
-			if (assertion.Conditions.NotBefore.HasValue && assertion.Conditions.NotBefore.Value > DateTime.UtcNow)
-			{
-				throw new Exception("Assertion not yet valid.");
-			}
-			if (assertion.Conditions.NotOnOrAfter.HasValue && assertion.Conditions.NotOnOrAfter.Value <= DateTime.UtcNow)
-			{
-				throw new Exception("Assertion expired.");
-			}
 		}
 	}
 }

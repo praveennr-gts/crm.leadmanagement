@@ -11,6 +11,7 @@ namespace Gabriels.CRM.BusinessLayer.Saml
 		public IdentityProviderMapperProfile()
 		{
 			CreateMap<IdentityProviderInfo, IdentityProvider>()
+					.ForMember(dst => dst.IdIdentityProvider, map => map.MapFrom(src => src.IdIdentityProvider))
 					.ForMember(dst => dst.IdWebsite, map => map.MapFrom(src => src.IdWebsite))
 					.ForMember(dst => dst.IssuerId, map => map.MapFrom(src => src.IssuerId))
 					.ForMember(dst => dst.ServiceProviderEntityId, map => map.MapFrom(src => src.ServiceProviderEntityId))

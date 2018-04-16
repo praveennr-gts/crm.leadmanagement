@@ -10,6 +10,14 @@ namespace Gabriels.CRM.BusinessLayer.Saml
 	{
 		string IssuerId { get; }
 
-		Task<ServiceProviderResponseRequestResult> GetServiceProviderResultFromSamlResponseAsync(string rawSAMLResponse);
+		IdentityProvider IdentityProvider { get; }
+
+		Task ParseSamlResponseAsync(string rawSamlResponseString);
+
+		Task<int> GetIdAppUserFromAssertionSubjectAsync(string samlAssertionSubject);
+
+		void ValidateSaml2Assertion();
+
+		string GetSaml2AssertionSubject();
 	}
 }

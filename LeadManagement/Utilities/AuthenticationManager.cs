@@ -45,55 +45,19 @@ namespace Gabriels.CRM.LeadManagement
 			}
 		}
 
-		public static async Task<ApplicationUser> SetLoginUserAsync(ActionParams actionParameters, string authenticationToken = null)
+		public static async Task<ApplicationUser> SetLoginUserByUsernameAndPasswordAsync(string username, string password)
 		{
-			var emailUser = actionParameters.GetString("email") == null
-						? null
-						: actionParameters.GetString("email").ToLower().Trim();
-
-			var password = actionParameters.GetString("password") == null ? null : actionParameters.GetString("password").Trim();
-
 			var hashedPwd = password == null ? null : GenerateMD5Hash(password);
 
 			try
 			{
-				var user = await Container.Resolve<IAccountBL>().GetApplicationUserInfoAsync(emailUser, hashedPwd, authenticationToken);
+				var user = await Container.Resolve<IAccountBL>().GetApplicationUserInfoByUsernameAndPasswordAsync(username, hashedPwd);
 
 				if (user != null)
 				{
-					// add configuration
-					user.Configuration = Container.Resolve<IConfigurationBL>().GetConfiguration(user.UnparsedConfiguration,
-							JToken.FromObject(LeadController.GetLeadType(user.IdAccountGroup, user.IdAccount, user.Website.WebsiteUrl == null ? null : user.Website.WebsiteUrl.Replace("www.", "").Split('?')[0])),
-							JToken.FromObject(LeadController.GetLeadFlag(user.IdAccountGroup, user.IdAccount)),
-							JToken.FromObject(LeadController.GetLeadStatus(user.IdAccountGroup, user.IdAccount)),
-							LeadManagementHelper.CustomTemplateCollection.ContainsKey(user.Website.IdWebsite) ? JToken.FromObject(LeadManagementHelper.CustomTemplateCollection[user.Website.IdWebsite]) : null,
-							user.IdAccountGroup, user.IdAccount
-							);
-
-					// add user to the login users collection
-					AuthenticatedUsers.AddOrUpdate(user.Token, user, (userToken, oldLoginUserValue) => user);
-
-					// create claims
-					var claims = new[]
-					{
-						new Claim(ClaimTypes.Name, user.AppUserName),
-						new Claim(ClaimTypes.NameIdentifier, user.Name),
-						new Claim(ClaimTypes.Hash, user.IdAppUser.ToString()),
-						new Claim(ClaimTypes.Sid, user.Token),
-						new Claim(ClaimTypes.UserData, string.Format("IdAccountGroup:{0}", user.IdAccountGroup)),
-						new Claim(ClaimTypes.UserData, string.Format("IdAccount:{0}", user.IdAccount))
-					};
-
-					// generate identity
-					var identity = new ClaimsIdentity(claims, "Forms");
-					var principal = new ClaimsPrincipal(identity);
-
-					// write cookie
-					var ticket = new SessionSecurityToken(principal);
-					FederatedAuthentication.SessionAuthenticationModule.WriteSessionTokenToCookie(ticket);
-
-					GlobalHost.ConnectionManager.GetHubContext<NotificationsHub>().Clients.All.Notify("new user login: " + user.AppUserName);
+					SignInUser(user);
 				}
+
 				return user;
 			}
 			catch (Exception ex)
@@ -102,6 +66,63 @@ namespace Gabriels.CRM.LeadManagement
 			}
 
 			return null;
+		}
+
+		public static async Task<ApplicationUser> SetLoginUserByTokenAsync(string authenticationToken)
+		{
+			try
+			{
+				var user = await Container.Resolve<IAccountBL>().GetApplicationUserInfoByTokenAsync(authenticationToken);
+
+				if (user != null)
+				{
+					SignInUser(user);
+				}
+
+				return user;
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException("SetLoginUser ", ex));
+			}
+
+			return null;
+		}
+
+		public static void SignInUser(ApplicationUser user) 
+		{
+			// add configuration
+			user.Configuration = Container.Resolve<IConfigurationBL>().GetConfiguration(user.UnparsedConfiguration,
+					JToken.FromObject(LeadController.GetLeadType(user.IdAccountGroup, user.IdAccount, user.Website.WebsiteUrl == null ? null : user.Website.WebsiteUrl.Replace("www.", "").Split('?')[0])),
+					JToken.FromObject(LeadController.GetLeadFlag(user.IdAccountGroup, user.IdAccount)),
+					JToken.FromObject(LeadController.GetLeadStatus(user.IdAccountGroup, user.IdAccount)),
+					LeadManagementHelper.CustomTemplateCollection.ContainsKey(user.Website.IdWebsite) ? JToken.FromObject(LeadManagementHelper.CustomTemplateCollection[user.Website.IdWebsite]) : null,
+					user.IdAccountGroup, user.IdAccount
+					);
+
+			// add user to the login users collection
+			AuthenticatedUsers.AddOrUpdate(user.Token, user, (userToken, oldLoginUserValue) => user);
+
+			// create claims
+			var claims = new[]
+			{
+						new Claim(ClaimTypes.Name, user.AppUserName),
+						new Claim(ClaimTypes.NameIdentifier, user.Name),
+						new Claim(ClaimTypes.Hash, user.IdAppUser.ToString()),
+						new Claim(ClaimTypes.Sid, user.Token),
+						new Claim(ClaimTypes.UserData, string.Format("IdAccountGroup:{0}", user.IdAccountGroup)),
+						new Claim(ClaimTypes.UserData, string.Format("IdAccount:{0}", user.IdAccount))
+					};
+
+			// generate identity
+			var identity = new ClaimsIdentity(claims, "Forms");
+			var principal = new ClaimsPrincipal(identity);
+
+			// write cookie
+			var ticket = new SessionSecurityToken(principal);
+			FederatedAuthentication.SessionAuthenticationModule.WriteSessionTokenToCookie(ticket);
+
+			GlobalHost.ConnectionManager.GetHubContext<NotificationsHub>().Clients.All.Notify("new user login: " + user.AppUserName);
 		}
 
 		public static void SignOutCurrentUser()
