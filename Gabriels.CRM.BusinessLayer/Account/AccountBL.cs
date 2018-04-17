@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Newtonsoft.Json;
@@ -15,11 +16,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 	{
 		private readonly IAccountDAL accountDAL;
 		private readonly IAuthorizationBL authorizationBL;
+		private readonly IApplicationUserProvider applicationUserProvider;
 
-		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL)
+		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider)
 		{
 			this.accountDAL = accountDAL;
 			this.authorizationBL = authorizationBL;
+			this.applicationUserProvider = applicationUserProvider;
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoAsync(string email, string password, string token)
@@ -66,6 +69,24 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var accountWebsiteInfo = await accountDAL.GetAccountWebsiteInfoAsync(idAccountGroup, idAccount);
 
 			return mapper.Map<Website>(accountWebsiteInfo);
+		}
+
+		public bool IsAccountDataMatchedByCurrentContext(int idAccountGroup, int idAccount, string idAgents)
+		{
+			var user = applicationUserProvider.GetApplicationUser();
+
+			if (user == null) return false;
+
+			var context = user.Contexts.FirstOrDefault(ctx => ctx.IdAppUserContext == user.CurrentContext);
+
+			if (context == null) return false;
+
+			if (context.IdAccountGroup == idAccountGroup && context.IdAccount == idAccount)
+			{
+				return string.IsNullOrEmpty(idAgents) || (!string.IsNullOrEmpty(context.IdAgent) && idAgents.ToLower().Contains(context.IdAgent.ToLower()));
+			}
+
+			return false;
 		}
 
 		private string GetFeatureConfiguration(int idAppUser, string accountFeatureConfigurationJson, string userFeatureConfigurationJson)

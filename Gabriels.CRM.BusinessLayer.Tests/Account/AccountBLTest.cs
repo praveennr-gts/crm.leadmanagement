@@ -1,9 +1,12 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Authorization;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Moq;
@@ -14,12 +17,18 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 	[TestFixture]
 	public class AccountBLTest
 	{
+		[SetUp]
+		public void Setup()
+		{
+		}
+
 		[Test]
 		public async Task Test_GetApplicationUserInfoAsync()
 		{
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
 			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
 
 			accountDAL.Setup(dal => dal.GetApplicationUserInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
@@ -32,7 +41,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 
 			authBL.Setup(bl => bl.GetApplicationUserContextsAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Repeat(new Context(), 10)));
 
-			var accountBL = new AccountBL(accountDAL.Object, authBL.Object);
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
 
 			//Act
 			var result = await accountBL.GetApplicationUserInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
@@ -47,6 +56,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
 			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
 
 			accountDAL.Setup(dal => dal.GetApplicationUserInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
@@ -56,7 +66,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 
 			authBL.Setup(bl => bl.GetApplicationUserContextsAsync(It.IsAny<int>())).Returns(Task.FromResult(It.IsAny<IEnumerable<Context>>()));
 
-			var accountBL = new AccountBL(accountDAL.Object, authBL.Object);
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
 
 			//Act
 			var result = await accountBL.GetApplicationUserInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
@@ -71,19 +81,174 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
 			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
 
 			accountDAL.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new WebsiteInfo()));
 
 			authBL.Setup(bl => bl.GetApplicationUserContextsAsync(It.IsAny<int>())).Returns(Task.FromResult(It.IsAny<IEnumerable<Context>>()));
 
-			var accountBL = new AccountBL(accountDAL.Object, authBL.Object);
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
 
 			//Act
 			var result = await accountBL.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_IsAccountDataMatchedByCurrentUser_ReturnsFalse_When_UserIsMissing()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => null);
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
+
+			//Act
+			var result = accountBL.IsAccountDataMatchedByCurrentContext(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsFalse(result);
+		}
+
+		[Test]
+		public async Task Test_IsAccountDataMatchedByCurrentUser_ReturnsFalse_When_ContextIsMissing()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var appUser = new Mock<ApplicationUser>();
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
+			appUser.SetupGet(usr => usr.Contexts).Returns(() => new List<Context>());
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
+
+			//Act
+			var result = accountBL.IsAccountDataMatchedByCurrentContext(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsFalse(result);
+		}
+
+		[Test]
+		public async Task Test_IsAccountDataMatchedByCurrentUser_ReturnsFalse_When_IdAccountGroupDoesNotMatch()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var appUser = new Mock<ApplicationUser>();
+			var context = new Mock<Context>();
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
+			appUser.SetupGet(usr => usr.Contexts).Returns(() => new List<Context> { context.Object });
+			context.SetupGet(ctx => ctx.IdAccountGroup).Returns(() => 1);
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
+
+			//Act
+			var result = accountBL.IsAccountDataMatchedByCurrentContext(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsFalse(result);
+		}
+
+		[Test]
+		public async Task Test_IsAccountDataMatchedByCurrentUser_ReturnsFalse_When_IdAccountDoesNotMatch()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var appUser = new Mock<ApplicationUser>();
+			var context = new Mock<Context>();
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
+			appUser.SetupGet(usr => usr.Contexts).Returns(() => new List<Context> { context.Object });
+			context.SetupGet(ctx => ctx.IdAccount).Returns(() => 1);
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
+
+			//Act
+			var result = accountBL.IsAccountDataMatchedByCurrentContext(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsFalse(result);
+		}
+
+		[Test]
+		public async Task Test_IsAccountDataMatchedByCurrentUser_ReturnsFalse_When_IdAgentDoesNotMatch()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var appUser = new Mock<ApplicationUser>();
+			var context = new Mock<Context>();
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
+			appUser.SetupGet(usr => usr.Contexts).Returns(() => new List<Context> { context.Object });
+			context.SetupGet(ctx => ctx.IdAgent).Returns(() => null);
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
+
+			//Act
+			var result = accountBL.IsAccountDataMatchedByCurrentContext(It.IsAny<int>(), It.IsAny<int>(), "test");
+
+			//Assert
+			Assert.IsFalse(result);
+		}
+
+		[Test]
+		public async Task Test_IsAccountDataMatchedByCurrentUser_ReturnsTrue_When_AccountDataMatches_WithNullAgent()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var appUser = new Mock<ApplicationUser>();
+			var context = new Mock<Context>();
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
+			appUser.SetupGet(usr => usr.Contexts).Returns(() => new List<Context> { context.Object });
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
+
+			//Act
+			var result = accountBL.IsAccountDataMatchedByCurrentContext(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsTrue(result);
+		}
+
+		[Test]
+		public async Task Test_IsAccountDataMatchedByCurrentUser_ReturnsTrue_When_AllAccountDataMatches()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var appUser = new Mock<ApplicationUser>();
+			var context = new Mock<Context>();
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
+			appUser.SetupGet(usr => usr.Contexts).Returns(() => new List<Context> { context.Object });
+			context.Setup(ctx => ctx.IdAgent).Returns(() => "test");
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
+
+			//Act
+			var result = accountBL.IsAccountDataMatchedByCurrentContext(It.IsAny<int>(), It.IsAny<int>(), "test");
+
+			//Assert
+			Assert.IsTrue(result);
 		}
 	}
 }

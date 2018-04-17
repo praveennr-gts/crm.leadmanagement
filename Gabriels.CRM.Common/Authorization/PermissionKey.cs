@@ -53,6 +53,9 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string ScheduleShowings = "schedule-showings";
 
 		[JsonProperty]
+		public const string ScheduleShowingsForExternalListings = "schedule-showings-for-external-listings";
+
+		[JsonProperty]
 		public const string ViewWorkflows = "view-workflows";
 
 		[JsonProperty]
