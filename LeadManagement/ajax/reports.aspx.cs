@@ -140,12 +140,14 @@ namespace LeadManagement.Includes.ajax
 
 					string type = null;
 					//pmp
-					if (idTaskType != null && Convert.ToInt16(idTaskType) == 3)
-					{
-						type = "PropertyMarketingPackages";
-					}
+					if (idTaskType != null )
+                            if (Convert.ToInt16(idTaskType) == 2)
+                                type = "AOD";
+                            else if (Convert.ToInt16(idTaskType) == 3)
+                                type = "PropertyMarketingPackages";
+                            
 
-					var configs = ReportController.GetWidgetsConfigurations(type);
+                        var configs = ReportController.GetWidgetsConfigurations(type);
 
 					returnValue =
 						LeadManagementHelper.Serialize(new ProcessActionResult
