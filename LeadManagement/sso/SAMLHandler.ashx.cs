@@ -59,8 +59,9 @@ namespace LeadManagement.sso
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(string.Format("SAML ServiceProvider SSO Process Error. SAML Response: {0}", samlResponseString), ex));
-				await RenderSingleSignOnPageAsync(context, new Dictionary<string, string>() { { "error", "Invalid SAML request." } });
+				ExceptionLogger.LogException(new CRMException(
+					$"SAML ServiceProvider SSO Process Error. SAML Response: {samlResponseString}", ex));
+				await RenderSingleSignOnPageAsync(context, new Dictionary<string, string> { { "error", "Invalid SAML request." } });
 				return;
 			}
 
@@ -71,14 +72,16 @@ namespace LeadManagement.sso
 			}
 			catch (Microsoft.IdentityModel.Tokens.SecurityTokenValidationException ex)
 			{
-				ExceptionLogger.LogException(new CRMException(string.Format("SAML ServiceProvider SSO Process Error. SAML Response: {0}", samlResponseString), ex));
-				await RenderSingleSignOnPageAsync(context, new Dictionary<string, string>() { { "error", "Authentication request invalid." }, { "ssoRedirectUrl", serviceProviderBL.IdentityProvider.SSOHttpRedirectBinding } });
+				ExceptionLogger.LogException(new CRMException(
+					$"SAML ServiceProvider SSO Process Error. SAML Response: {samlResponseString}", ex));
+				await RenderSingleSignOnPageAsync(context, new Dictionary<string, string> { { "error", "Authentication request invalid." }, { "ssoRedirectUrl", serviceProviderBL.IdentityProvider.SSOHttpRedirectBinding } });
 				return;
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(string.Format("SAML ServiceProvider SSO Process Error. SAML Response: {0}", samlResponseString), ex));
-				await RenderSingleSignOnPageAsync(context, new Dictionary<string, string>() { { "error", "Authentication request invalid." } });
+				ExceptionLogger.LogException(new CRMException(
+					$"SAML ServiceProvider SSO Process Error. SAML Response: {samlResponseString}", ex));
+				await RenderSingleSignOnPageAsync(context, new Dictionary<string, string> { { "error", "Authentication request invalid." } });
 				return;
 			}
 
@@ -89,7 +92,8 @@ namespace LeadManagement.sso
 				var idAppUser = await serviceProviderBL.GetIdAppUserFromAssertionSubjectAsync(assertionSubject);
 				if (idAppUser == 0)
 				{
-					throw new Exception(string.Format("User with SAML subject \"{0}\" not found for identity provider {1}", assertionSubject, serviceProviderBL.IdentityProvider.IdIdentityProvider));
+					throw new Exception(
+						$"User with SAML subject \"{assertionSubject}\" not found for identity provider {serviceProviderBL.IdentityProvider.IdIdentityProvider}");
 				}
 
 				var accountBL = Container.Resolve<IAccountBL>();
@@ -98,7 +102,7 @@ namespace LeadManagement.sso
 				var applicationUser = await accountBL.GetApplicationUserInfoByIdAppUserAsync(idAppUser);
 				if (applicationUser == null)
 				{
-					throw new Exception(string.Format("User with IdAppUser {0} could not be loaded from database.", idAppUser));
+					throw new Exception($"User with IdAppUser {idAppUser} could not be loaded from database.");
 				}
 
 				// sign in user and redirect to landing page
@@ -108,7 +112,7 @@ namespace LeadManagement.sso
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(new CRMException("SAML ServiceProvider SSO Process Error", ex));
-				await RenderSingleSignOnPageAsync(context, new Dictionary<string, string>() { { "error", "Invalid user or user is not authorized." }, { "ssoRedirectUrl", serviceProviderBL.IdentityProvider.SSOHttpRedirectBinding } });
+				await RenderSingleSignOnPageAsync(context, new Dictionary<string, string> { { "error", "Invalid user or user is not authorized." }, { "ssoRedirectUrl", serviceProviderBL.IdentityProvider.SSOHttpRedirectBinding } });
 			}
 		}
 
@@ -151,7 +155,7 @@ namespace LeadManagement.sso
 		/// <param name="relativeTemplatePath">Relative path to the template.</param>
 		/// <param name="data"></param>
 		/// <returns>The contents of the rendered template through Nustache.</returns>
-		private async Task<string> ProcessTemplate(string relativeTemplatePath, object data)
+		private static async Task<string> ProcessTemplate(string relativeTemplatePath, object data)
 		{
 			// get the template contents
 			var templateContents = await ResourcesHandler.GetResourceFile(System.Web.Hosting.HostingEnvironment.MapPath(relativeTemplatePath));

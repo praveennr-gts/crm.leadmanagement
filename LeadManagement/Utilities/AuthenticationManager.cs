@@ -20,6 +20,7 @@ using LeadManagement.Utilities;
 using Microsoft.AspNet.SignalR;
 using Newtonsoft.Json.Linq;
 
+// ReSharper disable once CheckNamespace
 namespace Gabriels.CRM.LeadManagement
 {
 	public static class AuthenticationManager
@@ -29,9 +30,9 @@ namespace Gabriels.CRM.LeadManagement
 
 		private static readonly ConcurrentDictionary<string, ApplicationUser> AuthenticatedUsers = new ConcurrentDictionary<string, ApplicationUser>();
 
-		public static ApplicationUser GetLoginUser(string token)
+		public static ApplicationUser GetLoginUser(string securityIdentifier)
 		{
-			return AuthenticatedUsers.ContainsKey(token) ? AuthenticatedUsers[token] : null;
+			return AuthenticatedUsers.ContainsKey(securityIdentifier) ? AuthenticatedUsers[securityIdentifier] : null;
 		}
 
 		public static ApplicationUser CurrentUser 
@@ -101,18 +102,16 @@ namespace Gabriels.CRM.LeadManagement
 					);
 
 			// add user to the login users collection
-			AuthenticatedUsers.AddOrUpdate(user.Token, user, (userToken, oldLoginUserValue) => user);
+			AuthenticatedUsers.AddOrUpdate(user.IdAppUser.ToString(), user, (userToken, oldLoginUserValue) => user);
 
 			// create claims
-			var claims = new[]
+			var claims = new List<Claim>(new []
 			{
-						new Claim(ClaimTypes.Name, user.AppUserName),
-						new Claim(ClaimTypes.NameIdentifier, user.Name),
-						new Claim(ClaimTypes.Hash, user.IdAppUser.ToString()),
-						new Claim(ClaimTypes.Sid, user.Token),
-						new Claim(ClaimTypes.UserData, string.Format("IdAccountGroup:{0}", user.IdAccountGroup)),
-						new Claim(ClaimTypes.UserData, string.Format("IdAccount:{0}", user.IdAccount))
-					};
+				new Claim(ClaimTypes.Name, user.AppUserName),
+				new Claim(ClaimTypes.Sid, user.IdAppUser.ToString()),
+				new Claim(ClaimTypes.UserData, string.Format("IdAccountGroup:{0}", user.IdAccountGroup)),
+				new Claim(ClaimTypes.UserData, string.Format("IdAccount:{0}", user.IdAccount))
+			});
 
 			// generate identity
 			var identity = new ClaimsIdentity(claims, "Forms");
@@ -131,7 +130,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			if (currentUser != null)
 			{
-				AuthenticatedUsers.TryRemove(currentUser.Token, out currentUser);
+				AuthenticatedUsers.TryRemove(currentUser.IdAppUser.ToString(), out currentUser);
 			}
 
 			if (HttpContext.Current.Session != null)
