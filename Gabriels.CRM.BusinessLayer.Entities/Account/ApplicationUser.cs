@@ -7,9 +7,9 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 	public class ApplicationUser
 	{
 		public int IdAppUser { get; set; }
-		public int IdAccountGroup { get; set; }
-		public int IdAccount { get; set; }
-		public string IdAgent { get; set; }
+		public virtual int IdAccountGroup { get; set; }
+		public virtual int IdAccount { get; set; }
+		public virtual string IdAgent { get; set; }
 		public RecordType RecordType { get; set; }
 
 		public string FacebookUrl { get; set; }

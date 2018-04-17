@@ -11,5 +11,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<ApplicationUser> GetApplicationUserInfoAsync(string email, string password, string token);
 
 		Task<Website> GetAccountWebsiteInfoAsync(int idAccountGroup, int idAccount);
+
+		bool IsAccountDataMatchedByCurrentContext(int idAccountGroup, int idAccount, string idAgents);
 	}
 }
