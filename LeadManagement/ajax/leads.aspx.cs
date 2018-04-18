@@ -843,7 +843,7 @@ namespace LeadManagement.Includes.ajax
                 #region ViewAllPortfolioUsers
                 case PageAction.ViewAllPortfolioUsers:
                     {
-                        if(currentUser.RecordType == RecordType.Agent)
+						if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewMyPortfolioUsers))
                         {
                             //not permitted
                             HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - view all portfolio users not allowed to agent account");
@@ -919,7 +919,7 @@ namespace LeadManagement.Includes.ajax
 
                 #region LeadRouting
                 case PageAction.GetLeadRoutingList:
-                    if (currentUser.RecordType == RecordType.Agent)
+                    if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead))
                     {
                         HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
                     }
@@ -927,7 +927,7 @@ namespace LeadManagement.Includes.ajax
                     //no return ?
                     break;
                 case PageAction.StartLeadRouting:
-                    if (currentUser.RecordType == RecordType.Agent)
+					if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead))
                     {
                         HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
                     }
@@ -937,8 +937,8 @@ namespace LeadManagement.Includes.ajax
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 case PageAction.GetLeadRouting:
-                
-                    if (currentUser.RecordType == RecordType.Agent)
+
+					if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead))
                     {
                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
                     }
@@ -958,7 +958,7 @@ namespace LeadManagement.Includes.ajax
 
                 case PageAction.UpdateLeadRouting:
                     {
-                        if (currentUser.RecordType == RecordType.Agent)
+                        if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead))
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot update lead routing");
                         }
@@ -985,7 +985,7 @@ namespace LeadManagement.Includes.ajax
 
                 #endregion
                 case PageAction.RequestFloorDuty:
-                    if (currentUser.RecordType == RecordType.Broker)
+                    if (!AuthorizationManager.IsUserAuthorized(PermissionKey.FloorDuty))
                     {
                         HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot request floor duty");
                     }
@@ -1014,7 +1014,7 @@ namespace LeadManagement.Includes.ajax
 
                 #region RequestLeadUpdate
                 case PageAction.RequestLeadUpdate:
-                    if (currentUser.RecordType == RecordType.Agent)
+                    if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead))
                     {
                         HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
                     }
@@ -1025,7 +1025,7 @@ namespace LeadManagement.Includes.ajax
 
                 #region ForwardLead
                 case PageAction.ForwardLead:
-                    if (currentUser.RecordType == RecordType.Agent)
+					if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead))
                     {
                         HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot forward lead");
                     }

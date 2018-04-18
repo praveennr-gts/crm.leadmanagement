@@ -812,7 +812,7 @@ namespace LeadManagement.InternalClasses
         public static bool RemoveContactsTag(string Tag)
 		{
             var currentUser = AuthenticationManager.CurrentUser;
-            if (currentUser.RecordType != RecordType.Agent)
+            if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RemoveTags))
                 return false;
 
             int IdAppUser = currentUser.IdAppUser;

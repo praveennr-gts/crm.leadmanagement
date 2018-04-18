@@ -122,6 +122,18 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string UploadContact = "upload-contact";
 
 		[JsonProperty]
+		public const string AddEditContactGroup = "add-edit-contact-group";
+
+		[JsonProperty]
+		public const string ViewMyPortfolioUsers = "view-myportfolio-users";
+
+		[JsonProperty]
+		public const string FloorDuty = "floor-duty";
+
+		[JsonProperty]
+		public const string RemoveTags = "remove-tags";
+
+		[JsonProperty]
 		public const string CreateTags = "create-tags";
 
 		[JsonProperty]

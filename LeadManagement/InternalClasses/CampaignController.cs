@@ -5,6 +5,7 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
@@ -13,11 +14,16 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class CampaignController
     {
+		#region Authorization
+
+	    public static IAuthorizationManager AuthorizationManager => Container.Resolve<IAuthorizationManager>();
+
+	    #endregion
+
         [RequiresAuthentication]
         public static QueueDripEmailPending GetQueueDripEmailPending(int IdCampaign)
         {
-            var currentUser = AuthenticationManager.CurrentUser;
-            if (currentUser.RecordType == RecordType.Agent)
+			if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewMassEmailDetails))
                 return null;
 
             IDataParameter[] parameters =
