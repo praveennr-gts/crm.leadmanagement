@@ -8,6 +8,7 @@ using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
@@ -75,7 +76,7 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.Email:
                 case PageAction.AddApprovalTaskEmail:
                     {
-                        bool sendForApproval = (currentUser.RecordType == RecordType.Agent &&
+                        bool sendForApproval = (AuthorizationManager.IsUserAuthorized(PermissionKey.AqApproval) &&
                             FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||
                             Action == PageAction.AddApprovalTaskEmail;
 

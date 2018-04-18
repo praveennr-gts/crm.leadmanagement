@@ -618,7 +618,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.GetUserAdminSSOLoginToken:
 						{
 							string section = ActionParameters.GetString("section");
-							if (section == "paw.templates" && currentUser.RecordType != RecordType.Agent)
+							if (section == "paw.templates" && !AuthorizationManager.IsUserAuthorized(PermissionKey.ViewTemplate))
 							{
 								returnValue =
 										LeadManagementHelper.Serialize(new ProcessActionResult()
