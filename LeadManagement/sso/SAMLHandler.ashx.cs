@@ -18,6 +18,8 @@ namespace LeadManagement.sso
 	/// </summary>
 	public class SamlHandler : HttpTaskAsyncHandler
 	{
+		public IServiceProviderBL ServiceProviderBL { get; set; }
+
 		/// <summary>
 		/// When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.
 		/// </summary>
@@ -50,12 +52,11 @@ namespace LeadManagement.sso
 
 			var rawSamlResponse = context.Request.Form["SAMLResponse"];
 			var samlResponseString = Encoding.UTF8.GetString(Convert.FromBase64String(rawSamlResponse));
-			var serviceProviderBL = Container.Resolve<IServiceProviderBL>();
 
 			try
 			{
 				// parse saml response
-				await serviceProviderBL.ParseSamlResponseAsync(samlResponseString);
+				await ServiceProviderBL.ParseSamlResponseAsync(samlResponseString);
 			}
 			catch (Exception ex)
 			{
@@ -68,13 +69,13 @@ namespace LeadManagement.sso
 			try
 			{
 				// validate assertion
-				serviceProviderBL.ValidateSaml2Assertion();
+				ServiceProviderBL.ValidateSaml2Assertion();
 			}
 			catch (Microsoft.IdentityModel.Tokens.SecurityTokenValidationException ex)
 			{
 				ExceptionLogger.LogException(new CRMException(
 					$"SAML ServiceProvider SSO Process Error. SAML Response: {samlResponseString}", ex));
-				await RenderSingleSignOnPageAsync(context, new Dictionary<string, string> { { "error", "Authentication request invalid." }, { "ssoRedirectUrl", serviceProviderBL.IdentityProvider.SSOHttpRedirectBinding } });
+				await RenderSingleSignOnPageAsync(context, new Dictionary<string, string> { { "error", "Authentication request invalid." }, { "ssoRedirectUrl", ServiceProviderBL.IdentityProvider.SSOHttpRedirectBinding } });
 				return;
 			}
 			catch (Exception ex)
@@ -88,12 +89,12 @@ namespace LeadManagement.sso
 			try
 			{
 				// get id app user for the requested user
-				var assertionSubject = serviceProviderBL.GetSaml2AssertionSubject();
-				var idAppUser = await serviceProviderBL.GetIdAppUserFromAssertionSubjectAsync(assertionSubject);
+				var assertionSubject = ServiceProviderBL.GetSaml2AssertionSubject();
+				var idAppUser = await ServiceProviderBL.GetIdAppUserFromAssertionSubjectAsync(assertionSubject);
 				if (idAppUser == 0)
 				{
 					throw new Exception(
-						$"User with SAML subject \"{assertionSubject}\" not found for identity provider {serviceProviderBL.IdentityProvider.IdIdentityProvider}");
+						$"User with SAML subject \"{assertionSubject}\" not found for identity provider {ServiceProviderBL.IdentityProvider.IdIdentityProvider}");
 				}
 
 				var accountBL = Container.Resolve<IAccountBL>();
@@ -112,7 +113,7 @@ namespace LeadManagement.sso
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(new CRMException("SAML ServiceProvider SSO Process Error", ex));
-				await RenderSingleSignOnPageAsync(context, new Dictionary<string, string> { { "error", "Invalid user or user is not authorized." }, { "ssoRedirectUrl", serviceProviderBL.IdentityProvider.SSOHttpRedirectBinding } });
+				await RenderSingleSignOnPageAsync(context, new Dictionary<string, string> { { "error", "Invalid user or user is not authorized." }, { "ssoRedirectUrl", ServiceProviderBL.IdentityProvider.SSOHttpRedirectBinding } });
 			}
 		}
 

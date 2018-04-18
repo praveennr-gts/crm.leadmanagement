@@ -129,7 +129,13 @@ namespace Gabriels.CRM.BusinessLayer.Saml
 			}
 
 			// get saml2 assertion
-			return new Saml2Serializer().ReadAssertion(XmlReader.Create(new StringReader(assertionDocument.OuterXml)));
+			using (var stringReader = new StringReader(assertionDocument.OuterXml))
+			{
+				using (var xmlReader = XmlReader.Create(stringReader))
+				{
+					return new Saml2Serializer().ReadAssertion(xmlReader);
+				}
+			}
 		}
 	}
 }
