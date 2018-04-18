@@ -10,11 +10,16 @@ namespace Gabriels.CRM.Common.Logging
 	public class ExceptionLogger
 	{
 		#region Fields
-		private static readonly ILog Log;
-		#endregion
+		
+        private static readonly ILog Log;
+		
+        #endregion
+
 		#region Fields
-		private static readonly ILog LeadLog;
-		#endregion
+		
+        private static readonly ILog LeadLog;
+		
+        #endregion
 
 		#region Constructor
 		/// <summary>

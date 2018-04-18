@@ -9,25 +9,25 @@ namespace Gabriels.CRM.BusinessLayer.Authorization
 {
 	public class AuthorizationBL : BaseBL, IAuthorizationBL
 	{
-		private readonly IAuthorizationDAL authorizationDAL;
+		private readonly IAuthorizationDAL _authorizationDAL;
 
 		public AuthorizationBL(IAuthorizationDAL authorizationDAL)
 		{
-			this.authorizationDAL = authorizationDAL;
+			_authorizationDAL = authorizationDAL;
 		}
 
 		public async Task<IEnumerable<Context>> GetApplicationUserContextsAsync(int idAppUser)
 		{
-			var contextInfos = await authorizationDAL.GetApplicationUserContextsAsync(idAppUser);
+			var contextInfos = await _authorizationDAL.GetApplicationUserContextsAsync(idAppUser);
 
-			return mapper.Map<IEnumerable<Context>>(contextInfos);
+			return Mapper.Map<IEnumerable<Context>>(contextInfos);
 		}
 
 		public async Task<IEnumerable<View>> GetViewsAsync()
 		{
-			var views = await authorizationDAL.GetViewsAsync();
+			var views = await _authorizationDAL.GetViewsAsync();
 
-			return mapper.Map<IReadOnlyCollection<View>>(views);
+			return Mapper.Map<IReadOnlyCollection<View>>(views);
 		}
 
 		public async Task<IReadOnlyDictionary<string, View>> GetViewsDictionaryAsync()
