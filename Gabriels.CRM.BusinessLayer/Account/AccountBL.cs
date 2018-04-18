@@ -43,7 +43,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		private async Task<ApplicationUser> GetApplicationUserFromApplicationUserInfoAsync(ApplicationUserInfo applicationUserInfo)
 		{
-			var applicationUser = mapper.Map<ApplicationUser>(applicationUserInfo);
+			var applicationUser = Mapper.Map<ApplicationUser>(applicationUserInfo);
 
 			applicationUser.UnparsedConfiguration = GetFeatureConfiguration(applicationUser.IdAppUser, applicationUserInfo.FeatureConfiguration, applicationUserInfo.UserFeatures);
 
@@ -82,7 +82,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var accountWebsiteInfo = await accountDAL.GetAccountWebsiteInfoAsync(idAccountGroup, idAccount);
 
-			return mapper.Map<Website>(accountWebsiteInfo);
+			return Mapper.Map<Website>(accountWebsiteInfo);
 		}
 
 		public bool IsAccountDataMatchedByCurrentContext(int idAccountGroup, int idAccount, string idAgents)
