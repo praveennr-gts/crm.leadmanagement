@@ -161,7 +161,7 @@ namespace Gabriels.CRM.LeadManagement
                   LeadRoutingEnabled
                   ProfileImageUrl
                  */
-                var user = await AuthenticationManager.SetLoginUserAsync(new ActionParams(), AuthenticationToken);
+                var user = await AuthenticationManager.SetLoginUserByTokenAsync(AuthenticationToken);
                 return user != null;
 
             } catch (Exception ex)
