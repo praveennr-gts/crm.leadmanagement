@@ -81,7 +81,7 @@
     <PostBuildEvent>xcopy /i /e /y $(ProjectDir)Scripts $(ProjectDir)$(OutDir)Scripts</PostBuildEvent>
   </PropertyGroup>
   <PropertyGroup>
-    <PreBuildEvent>rd $(ProjectDir)$(OutDir)Scripts /s /q</PreBuildEvent>
+    <PreBuildEvent>rd /s /q $(ProjectDir)$(OutDir)Scripts</PreBuildEvent>
   </PropertyGroup>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
