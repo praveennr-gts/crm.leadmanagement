@@ -10,11 +10,27 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 {
 	class AccountDAL : BaseDataAccessLayer, IAccountDAL
 	{
-		public async Task<ApplicationUserInfo> GetApplicationUserInfoAsync(string email, string password, string token)
+		public async Task<ApplicationUserInfo> GetApplicationUserInfoByTokenAsync(string token)
 		{
 			return await QueryAsync(connection =>
 			{
-				return connection.QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser", new { email, password, authenticationtoken = token }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
+				return connection.QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser", new { authenticationtoken = token }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
+			});
+		}
+
+		public async Task<ApplicationUserInfo> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
+		{
+			return await QueryAsync(connection =>
+			{
+				return connection.QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser", new { email, password }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
+			});
+		}
+
+		public async Task<ApplicationUserInfo> GetApplicationUserInfoByIdAppUserAsync(int idAppUser)
+		{
+			return await QueryAsync(connection =>
+			{
+				return connection.QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserDetails", new { idAppUser }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
 			});
 		}
 
