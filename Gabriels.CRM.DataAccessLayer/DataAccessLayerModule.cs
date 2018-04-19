@@ -3,9 +3,11 @@ using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Account;
 using Gabriels.CRM.DataAccessLayer.Authorization;
+using Gabriels.CRM.DataAccessLayer.Listings;
 using Gabriels.CRM.DataAccessLayer.Saml;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Authorization;
+using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.DataAccessLayerContracts.Saml;
 using Module = Autofac.Module;
 
@@ -19,6 +21,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<AuthorizationDAL>().As<IAuthorizationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ServiceProviderDAL>().As<IServiceProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<IdentityProviderDAL>().As<IIdentityProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+            builder.RegisterType<ListingsDAL>().As<IListingsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 		}
 	}
 }

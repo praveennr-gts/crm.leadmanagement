@@ -58,6 +58,7 @@
     <Compile Include="Authorization\IAuthorizationDAL.cs" />
     <Compile Include="Account\IAccountDAL.cs" />
     <Compile Include="Base\IDataAccessLayer.cs" />
+    <Compile Include="Listings\IListingsDAL.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Saml\IServiceProviderDAL.cs" />
     <Compile Include="Saml\IIdentityProviderDAL.cs" />
