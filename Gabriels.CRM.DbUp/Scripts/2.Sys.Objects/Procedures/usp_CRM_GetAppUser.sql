@@ -4,7 +4,13 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [dbo].[usp_CRM_GetAppUser]
+IF EXISTS (SELECT 1 FROM sysobjects WHERE id = object_id(N'[dbo].[usp_CRM_GetAppUser]') AND OBJECTPROPERTY(id, N'IsProcedure') = 1 )
+BEGIN
+    DROP PROCEDURE [dbo].[usp_CRM_GetAppUser]
+END
+GO 
+
+CREATE PROCEDURE [dbo].[usp_CRM_GetAppUser]
 	@Email VARCHAR(500) = NULL,
 	@Password VARCHAR(500) = NULL,
 	@AuthenticationToken VARCHAR(500) = NULL
