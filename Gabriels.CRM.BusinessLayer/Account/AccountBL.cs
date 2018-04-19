@@ -8,6 +8,7 @@ using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Gabriels.CRM.DataAccessLayer.Entities.Account;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -22,10 +23,23 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			this.authorizationBL = authorizationBL;
 		}
 
-		public async Task<ApplicationUser> GetApplicationUserInfoAsync(string email, string password, string token)
+		public async Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token)
 		{
-			var applicationUserInfo = await accountDAL.GetApplicationUserInfoAsync(email, password, token);
+			return await GetApplicationUserFromApplicationUserInfoAsync(await accountDAL.GetApplicationUserInfoByTokenAsync(token));
+		}
 
+		public async Task<ApplicationUser> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
+		{
+			return await GetApplicationUserFromApplicationUserInfoAsync(await accountDAL.GetApplicationUserInfoByUsernameAndPasswordAsync(email, password));
+		}
+
+		public async Task<ApplicationUser> GetApplicationUserInfoByIdAppUserAsync(int idAppUser)
+		{
+			return await GetApplicationUserFromApplicationUserInfoAsync(await accountDAL.GetApplicationUserInfoByIdAppUserAsync(idAppUser));
+		}	
+
+		private async Task<ApplicationUser> GetApplicationUserFromApplicationUserInfoAsync(ApplicationUserInfo applicationUserInfo)
+		{
 			var applicationUser = mapper.Map<ApplicationUser>(applicationUserInfo);
 
 			applicationUser.UnparsedConfiguration = GetFeatureConfiguration(applicationUser.IdAppUser, applicationUserInfo.FeatureConfiguration, applicationUserInfo.UserFeatures);
@@ -55,7 +69,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var context = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IdAppUser == applicationUser.IdAppUser && ctx.IdAccountGroup == applicationUser.IdAccountGroup
 																		&& ctx.IdAccount == applicationUser.IdAccount && ctx.IdAgent == applicationUser.IdAgent);
 
-			applicationUser.CurrentContext = context != null? context.IdAppUserContext : 0;
+			applicationUser.CurrentContext = context != null ? context.IdAppUserContext : 0;
 
 			return applicationUser;
 		}

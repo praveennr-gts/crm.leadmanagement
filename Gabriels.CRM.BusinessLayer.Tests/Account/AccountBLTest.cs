@@ -15,13 +15,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 	public class AccountBLTest
 	{
 		[Test]
-		public async Task Test_GetApplicationUserInfoAsync()
+		public async Task Test_GetApplicationUserInfoByIdAppUserAsync()
 		{
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
 			var authBL = new Mock<IAuthorizationBL>();
 
-			accountDAL.Setup(dal => dal.GetApplicationUserInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+			accountDAL.Setup(dal => dal.GetApplicationUserInfoByIdAppUserAsync(It.IsAny<int>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
 			accountDAL.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
@@ -35,20 +35,75 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object);
 
 			//Act
-			var result = await accountBL.GetApplicationUserInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+			var result = await accountBL.GetApplicationUserInfoByIdAppUserAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+
+		[Test]
+		public async Task Test_GetApplicationUserInfoByUsernameAndPasswordAsync()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+
+			accountDAL.Setup(dal => dal.GetApplicationUserInfoByUsernameAndPasswordAsync(It.IsAny<string>(), It.IsAny<string>()))
+				.Returns(Task.FromResult(new ApplicationUserInfo()));
+
+			accountDAL.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
+				.Returns(Task.FromResult(new WebsiteInfo()));
+
+			accountDAL.Setup(dal => dal.GetAgentInfoByAuthenticationTokenAsync(It.IsAny<string>()))
+				.Returns(Task.FromResult(new AgentInfo()));
+
+			authBL.Setup(bl => bl.GetApplicationUserContextsAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Repeat(new Context(), 10)));
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object);
+
+			//Act
+			var result = await accountBL.GetApplicationUserInfoByUsernameAndPasswordAsync(It.IsAny<string>(), It.IsAny<string>());
 
 			//Assert
 			Assert.IsNotNull(result);
 		}
 
 		[Test]
-		public async Task Test_GetApplicationUserInfoAsync_ShouldReturnNull_WhenWebsiteInfo_IsMissing()
+		public async Task Test_GetApplicationUserInfoByTokenAsync()
 		{
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
 			var authBL = new Mock<IAuthorizationBL>();
 
-			accountDAL.Setup(dal => dal.GetApplicationUserInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+			accountDAL.Setup(dal => dal.GetApplicationUserInfoByTokenAsync(It.IsAny<string>()))
+				.Returns(Task.FromResult(new ApplicationUserInfo()));
+
+			accountDAL.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
+				.Returns(Task.FromResult(new WebsiteInfo()));
+
+			accountDAL.Setup(dal => dal.GetAgentInfoByAuthenticationTokenAsync(It.IsAny<string>()))
+				.Returns(Task.FromResult(new AgentInfo()));
+
+			authBL.Setup(bl => bl.GetApplicationUserContextsAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Repeat(new Context(), 10)));
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object);
+
+			//Act
+			var result = await accountBL.GetApplicationUserInfoByTokenAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetApplicationUserInfoByUsernameAndPasswordAsync_ShouldReturnNull_WhenWebsiteInfo_IsMissing()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+
+			accountDAL.Setup(dal => dal.GetApplicationUserInfoByUsernameAndPasswordAsync(It.IsAny<string>(), It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
 			accountDAL.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
@@ -59,7 +114,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object);
 
 			//Act
-			var result = await accountBL.GetApplicationUserInfoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+			var result = await accountBL.GetApplicationUserInfoByUsernameAndPasswordAsync(It.IsAny<string>(), It.IsAny<string>());
 
 			//Assert
 			Assert.IsNull(result);
