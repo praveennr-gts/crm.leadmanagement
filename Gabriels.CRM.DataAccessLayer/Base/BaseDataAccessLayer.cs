@@ -50,25 +50,25 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			}
 		}
 
-        protected async Task ExecuteAsync(Func<IDbConnection, Task> dataProvider)
-        {
-            try
-            {
-                using (var connection = new SqlConnection(Configuration.CRMConnectionString))
-                {
-                    await connection.OpenAsync();
+		protected async Task ExecuteAsync(Func<IDbConnection, Task> dataProvider)
+		{
+			try
+			{
+				using (var connection = new SqlConnection(Configuration.CRMConnectionString))
+				{
+					await connection.OpenAsync();
 
-                    await dataProvider(connection);
-                }
-            }
-            catch (TimeoutException)
-            {
-                throw;
-            }
-            catch (SqlException)
-            {
-                throw;
-            }
-        }
+					await dataProvider(connection);
+				}
+			}
+			catch (TimeoutException)
+			{
+				throw;
+			}
+			catch (SqlException)
+			{
+				throw;
+			}
+		}
 	}
 }

@@ -7,14 +7,14 @@ using Gabriels.CRM.DataAccessLayerContracts.Listings;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
 {
-    class ListingsDAL : BaseDataAccessLayer, IListingsDAL
-    {
-        public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
-        {
-            await ExecuteAsync(async connection =>
-            {
-                await connection.ExecuteAsync("usp_CRM_DeleteListingEmailTemplateByIdListingAndIdEmailTemplate", new { IdListing = idListing, IdEmailTemplate = idEmailTemplate }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
-            });
-        }
-    }
+	class ListingsDAL : BaseDataAccessLayer, IListingsDAL
+	{
+		public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
+		{
+			await ExecuteAsync(async connection =>
+			{
+				await connection.ExecuteAsync("usp_CRM_DeleteListingEmailTemplateByIdListingAndIdEmailTemplate", new { IdListing = idListing, IdEmailTemplate = idEmailTemplate }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
+			});
+		}
+	}
 }
