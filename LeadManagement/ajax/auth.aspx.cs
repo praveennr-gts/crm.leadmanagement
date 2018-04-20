@@ -29,7 +29,10 @@ namespace LeadManagement.Includes.ajax
 
 						try
 						{
-							var user = await AuthenticationManager.SetLoginUserAsync(ActionParameters);
+							var emailUser = ActionParameters.GetString("email") == null ? null : ActionParameters.GetString("email").ToLower().Trim();
+							var password = ActionParameters.GetString("password") == null ? null : ActionParameters.GetString("password").Trim();
+
+							var user = await AuthenticationManager.SetLoginUserByUsernameAndPasswordAsync(emailUser, password);
 							if (user != null)
 							{
 								token = user.Token;
