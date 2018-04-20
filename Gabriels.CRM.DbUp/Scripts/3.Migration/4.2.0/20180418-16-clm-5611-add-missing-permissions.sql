@@ -1,4 +1,5 @@
-IF NOT EXISTS(SELECT 1 FROM Permissions WHERE [Key] = 'add-edit-contact-group')
+
+IF NOT EXISTS (SELECT 1 FROM Permissions WHERE [KEY] = 'add-edit-contact-group')
 BEGIN
 	INSERT INTO Permissions([Key], PermissionName, Category)
 	VALUES('add-edit-contact-group', 'Add Edit Contact Group', 'Contacts')
@@ -6,8 +7,9 @@ BEGIN
 	INSERT INTO dbo.RolePermissions(IDROLE, IDPERMISSION) 
 	VALUES((SELECT IDROLE FROM ROLES WHERE ROLENAME ='Master Admin'), (SELECT IDPERMISSION FROM PERMISSIONS WHERE [KEY] = 'add-edit-contact-group'))
 END
+
 ------------------------------------------------------------------------
-IF NOT EXISTS(SELECT 1 FROM Permissions WHERE [Key] = 'floor-duty')
+IF NOT EXISTS (SELECT 1 FROM Permissions WHERE [KEY] = 'floor-duty')
 BEGIN
 	INSERT INTO Permissions([Key], PermissionName, Category)
 	VALUES('floor-duty', 'Floor Duty', 'Listings')
@@ -19,7 +21,7 @@ BEGIN
 	VALUES((SELECT IDROLE FROM ROLES WHERE ROLENAME ='Master Admin'), (SELECT IDPERMISSION FROM PERMISSIONS WHERE [KEY] = 'floor-duty'))
 END
 ------------------------------------------------------------------------
-IF NOT EXISTS(SELECT 1 FROM Permissions WHERE [Key] = 'remove-tags')
+IF NOT EXISTS (SELECT 1 FROM Permissions WHERE [KEY] = 'remove-tags')
 BEGIN
 	INSERT INTO Permissions([Key], PermissionName, Category)
 	VALUES('remove-tags', 'Remove Tags', 'Contacts')

@@ -86,6 +86,9 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string DeleteTemplate = "delete-template";
 
 		[JsonProperty]
+		public const string DeleteEmailListingTemplate = "delete-email-listing-template";
+
+		[JsonProperty]
 		public const string ViewXcelerateLibraryTemplate = "view-xcelerate-library-template";
 
 		[JsonProperty]

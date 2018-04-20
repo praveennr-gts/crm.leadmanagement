@@ -137,6 +137,7 @@
         GetProtectedFiles,
         GetFiles,
         DeleteTemplate,
+        DeleteEmailListingTemplate,
         RunReport,
         GetLaunchAllStatus,
         GetLaunchStatusById,
