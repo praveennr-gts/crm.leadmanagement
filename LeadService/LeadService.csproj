@@ -134,6 +134,7 @@
     <Compile Include="Base\BaseConfiguration.cs" />
     <Compile Include="InternalClasses\Lead.cs" />
     <Compile Include="InternalClasses\LeadController.cs" />
+    <Compile Include="InternalClasses\PostData.cs" />
     <Compile Include="LeadService.svc.cs">
       <DependentUpon>LeadService.svc</DependentUpon>
     </Compile>
