@@ -162,6 +162,33 @@ namespace LeadManagement.InternalClasses
         #endregion
 
         #region ContactCompanies
+        
+        public static List<ContactCompany> GetContactCompaniesByIdWebsite(int IdWebsite)
+        {
+            List<ContactCompany> contactcompanies = new List<ContactCompany>();
+            
+            IDataParameter[] parameters =
+            {
+                new SqlParameter("@IdWebsite", IdWebsite)
+            };
+            try
+            {
+                var companies = DbHelperSQL.RunProcedure("usp_GetContactCompaniesByIdWebsite", parameters, "ContactCompanies");
+
+                if (companies != null && companies.Tables.Count > 0)
+                {
+                    contactcompanies.AddRange(from DataRow record in companies.Tables[0].Rows select new ContactCompany(record));
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("CRM GetContactCompaniesByIdWebsite Result error", ex));
+            }
+
+           
+            return contactcompanies;
+
+        }
         [RequiresAuthentication]
         public static bool AddContactCompany(int IdContact, int IdWebsite, string Name, int? EmployeeCount) {
             try

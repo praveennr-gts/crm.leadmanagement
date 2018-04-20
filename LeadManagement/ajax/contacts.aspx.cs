@@ -431,7 +431,7 @@ namespace LeadManagement.Includes.ajax{
 
                 #endregion
 
-                #region AddContactListing
+                #region ContactListing
                 case PageAction.AddContactListing:
                     {
                         if (ActionParameters.GetInt("idcontact") == 0 || 
@@ -461,22 +461,12 @@ namespace LeadManagement.Includes.ajax{
 
                         break;
                     }
-                #endregion
-                #region RemoveContactListing
+              
                 case PageAction.RemoveContactListing:
                     {
                         if (ActionParameters.GetInt("idcontact") == 0 || String.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
-                        }
-
-                        if (ActionParameters.GetInt("idcontact") > 0)
-                        {
-                            Contact contact = ContactController.GetContact(ActionParameters.GetInt("idcontact"));
-                            if (contact == null)
-                            {
-                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
-                            }
                         }
                         var successRemoveListing = ContactController.RemoveContactListing(ActionParameters.GetInt("idcontact"), ActionParameters.GetString("idlisting"));
 
@@ -490,8 +480,7 @@ namespace LeadManagement.Includes.ajax{
 
                         break;
                     }
-                #endregion
-                #region GetContactListingsByIdContact
+             
                 case PageAction.GetContactListingsByIdContact:
                     {
                         int idcontact = ActionParameters.GetInt("idcontact");
@@ -530,14 +519,14 @@ namespace LeadManagement.Includes.ajax{
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
                         }                        
-                        int idCompany = ContactController.AddContactCompany(ActionParameters.GetInt("idcontact"), 
+                        bool resultAddCompany = ContactController.AddContactCompany(ActionParameters.GetInt("idcontact"), 
                             ActionParameters.GetInt("idwebsite"),ActionParameters.GetString("name"), 
                             ActionParameters.GetIntOrNull("EmployeeCount"));
 
                         actionResult = new ProcessActionResult
                         {
-                            Status = idCompany > 0,
-                            Message = idCompany > 0?"Success Adding Contact Company":"Error Adding Contact Company",
+                            Status = resultAddCompany,
+                            Message = resultAddCompany ? "Success Adding Contact Company":"Error Adding Contact Company",
                             Data = null
                         };
                         returnValue = LeadManagementHelper.Serialize(actionResult);

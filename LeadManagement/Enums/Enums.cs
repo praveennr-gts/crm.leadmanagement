@@ -410,7 +410,10 @@
         RemoveContactContactType,
         GetContactCompaniesByIdWebsite,
         UpdateContactCompany,
-        AddContactCompany
+        AddContactCompany,
+        GetContactListingsByIdContact,
+        RemoveContactListing,
+        AddContactListing
     }
 
     public enum ListingFilterType
