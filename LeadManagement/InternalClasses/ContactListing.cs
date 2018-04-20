@@ -89,4 +89,18 @@ namespace Gabriels.CRM.LeadManagement
 
     }
 
+    public class ContactListingInfo
+    {
+        public string IdListing { get; set; }
+        public string ListingAddress { get; set; }
+       
+        public ContactListingInfo(DataRow Record)
+        {
+            IdListing = Convert.ToString(Record["IdRecord"]);
+            ListingAddress = Convert.ToString(Record["ListingAddress"]);
+           
+        }
+
+
+    }
 }

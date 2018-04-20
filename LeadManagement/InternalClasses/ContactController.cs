@@ -9,11 +9,233 @@ using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
+using System.Transactions;
 
 namespace LeadManagement.InternalClasses
 {
 	public static class ContactController
 	{
+
+        #region ContactListings
+        public static List<ContactListingInfo> GetContactListingsByIdContact(int IdContact)
+        {
+            List<ContactListingInfo> listings = new List<ContactListingInfo>();
+            List<ContactType> contactTypes = new List<ContactType>();
+            IDataParameter[] parameters =
+            {
+                new SqlParameter("@IdContact", IdContact)
+            };
+            try
+            {
+                var contactlistings = DbHelperSQL.RunProcedure("usp_GetContactListingsByIdContact", parameters, "ContactListings");
+
+                if (contactlistings != null && contactlistings.Tables.Count > 0)
+                {
+                    listings.AddRange(from DataRow record in contactlistings.Tables[0].Rows select new ContactListingInfo(record));
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("CRM GetContactListingsByIdContact Result error", ex));
+            }            
+            return listings;
+        }
+
+        public static bool RemoveContactListing(int IdContact, string IdListing)
+        {
+
+            List<ContactType> contactTypes = new List<ContactType>();
+            IDataParameter[] parameters =
+            {
+                new SqlParameter("@IdContact", IdContact),
+                new SqlParameter("@IdListing", IdListing)
+            };
+            try
+            {
+
+                DbHelperSQL.RunProcedure("usp_RemoveContactListing", parameters, "result");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("CRM GetContactListingsByIdContact Result error", ex));
+            }
+            return false;
+        }
+        public static bool AddContactListing(int IdContact, string IdListing, string ListingAddress)
+        {
+
+            List<ContactType> contactTypes = new List<ContactType>();
+            IDataParameter[] parameters =
+            {
+                new SqlParameter("@IdContact", IdContact),
+                new SqlParameter("@IdListing", IdListing),
+                new SqlParameter("@ListingAddress", ListingAddress)
+            };
+            try
+            {
+
+                DbHelperSQL.RunProcedure("usp_AddContactListing", parameters, "result");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("CRM GetContactListingsByIdContact Result error", ex));
+            }
+            return false;
+        }
+        #endregion
+
+        #region ContactTypes
+
+
+        public static List<ContactType> GetContactTypesByIdWebsite(int IdWebsite)
+        {
+            List<ContactType> contactTypes = new List<ContactType>();
+            IDataParameter[] parameters =
+            {
+                new SqlParameter("@IdWebsite", IdWebsite)
+            };
+            try
+            {
+                var contacttype = DbHelperSQL.RunProcedure("usp_Configuration_ContactTypes", parameters, "ContactTypes");
+
+                if (contacttype != null && contacttype.Tables.Count > 0)
+                {
+                    contactTypes.AddRange(from DataRow record in contacttype.Tables[0].Rows select new ContactType(record));
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("CRM GetContactTypes Result error", ex));
+            }
+
+            return contactTypes;
+        }
+
+        public static List<ContactType> GetContactTypesByIdContact(int IdContact)
+        {
+            
+            List<ContactType> contactTypes = new List<ContactType>();
+            IDataParameter[] parameters =
+            {
+                new SqlParameter("@IdContact", IdContact)
+            };
+            try
+            {
+                var contacttype = DbHelperSQL.RunProcedure("usp_GetContactTypesByIdContact", parameters, "ContactTypes");
+
+                if (contacttype != null && contacttype.Tables.Count > 0)
+                {
+                    contactTypes.AddRange(from DataRow record in contacttype.Tables[0].Rows select new ContactType(record));
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("CRM GetContactTypesByIdContact Result error", ex));
+            }
+
+            return contactTypes;
+        }
+
+        public static bool RemoveContactContactType(int IdContact, int IdContactType)
+        {
+
+            List<ContactType> contactTypes = new List<ContactType>();
+            IDataParameter[] parameters =
+            {
+                new SqlParameter("@IdContact", IdContact),
+                new SqlParameter("@IdContactType", IdContactType)
+            };
+            try
+            {
+                
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateContact", parameters, "result");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("CRM GetContactTypesByIdContact Result error", ex));
+            }
+            return false;
+        }
+        #endregion
+
+        #region ContactCompanies
+        [RequiresAuthentication]
+        public static bool AddContactCompany(int IdContact, int IdWebsite, string Name, int? EmployeeCount) {
+            try
+            {
+                using (TransactionScope tran = new TransactionScope())
+                {
+                    int IdCompany = AddCompany(IdWebsite, Name, EmployeeCount);
+                    if(IdCompany > 0)
+                    {
+                        if (UpdateContact(IdContact, IdCompany:IdCompany))
+                        {
+                            tran.Complete();
+                            return true;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("Complete AEProject  error", ex));
+            }
+
+            return false;
+
+        }
+        private static int AddCompany( int IdWebsite, string Name, int? EmployeeCount)
+        {
+            //will return idcompany - is it going to be called separatelly
+            List<ContactType> contactTypes = new List<ContactType>();
+            IDataParameter[] parameters =
+            {
+                new SqlParameter("@IdWebsite", IdWebsite),
+                new SqlParameter("@Name", Name),
+                new SqlParameter("@EmployeeCount", EmployeeCount.HasValue ? (object) EmployeeCount.Value : null)
+            };
+            try
+            {
+
+                var company = DbHelperSQL.RunProcedure("usp_AddContactCompany", parameters, "company");
+                if (company != null && company.Tables.Count > 0)
+                {
+                    return Convert.ToInt32(company.Tables[0].Rows[0]["IdCompany"]);                    
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("CRM AddContactCompany Result error", ex));
+            }
+            return -1;
+        }
+        public static bool UpdateContactCompany(int IdCompany, string Name, int? EmployeeCount)
+        {
+
+            List<ContactType> contactTypes = new List<ContactType>();
+            IDataParameter[] parameters =
+            {
+                new SqlParameter("@IdCompany", IdCompany),
+                new SqlParameter("@Name", Name),
+                new SqlParameter("@EmployeeCount", EmployeeCount.HasValue ? (object) EmployeeCount.Value : null)
+            };
+            try
+            {
+
+                DbHelperSQL.RunProcedure("usp_UpdateContactCompany", parameters, "result");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("CRM UpdateContactCompany Result error", ex));
+            }
+            return false;
+        }
+        #endregion
+
         #region GetQuickSearchResult
         [RequiresAuthentication]
         public static List<QuickSearchResult> GetQuickSearchResult(string Term)
@@ -593,17 +815,18 @@ namespace LeadManagement.InternalClasses
 
         #region UpdateContact
         [RequiresAuthentication]
-        public static bool UpdateContact(int IdContact, 
-            int IdContactGroup, 
-            string Name, 
-            string Email, 
-            string Phone,
-			string ExtraInfo, 
-            string IdAgent, 
+        public static bool UpdateContact(int IdContact,
+            int? IdContactGroup = null,
+            string Name = null, 
+            string Email = null, 
+            string Phone = null,
+			string ExtraInfo  = null, 
+            string IdAgent = null, 
             int? IdEmailPreference = null, 
             string Tag = null, 
             string Active = null, 
-            string ContactFlag = null)
+            string ContactFlag = null,
+            int? IdCompany = null)
 		{
             var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;

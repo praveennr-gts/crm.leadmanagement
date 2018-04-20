@@ -303,7 +303,7 @@ namespace LeadManagement.Includes.ajax{
                         }
                         result = ContactController.UpdateContact(
                             ActionParameters.GetInt("IdContact"),
-                            ActionParameters.GetInt("IdContactGroup"),
+                            ActionParameters.GetIntOrNull("IdContactGroup"),
                             ActionParameters.GetString("Name"),
                             ActionParameters.GetString("Email"),
                             ActionParameters.GetString("Phone"),
@@ -429,7 +429,231 @@ namespace LeadManagement.Includes.ajax{
                         break;
                     }
 
+                #endregion
+
+                #region AddContactListing
+                case PageAction.AddContactListing:
+                    {
+                        if (ActionParameters.GetInt("idcontact") == 0 || 
+                            String.IsNullOrEmpty(ActionParameters.GetString("idlisting")) || 
+                            String.IsNullOrEmpty(ActionParameters.GetString("listingaddress")))
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+                        }
+
+                        if (ActionParameters.GetInt("idcontact") > 0)
+                        {
+                            Contact contact = ContactController.GetContact(ActionParameters.GetInt("idcontact"));
+                            if (contact == null)
+                            {
+                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
+                            }
+                        }
+                        var successAddListing = ContactController.AddContactListing(ActionParameters.GetInt("idcontact"), ActionParameters.GetString("idlisting"), ActionParameters.GetString("listingaddress") );
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = successAddListing,
+                            Message = "",
+                            Data = null
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                #endregion
+                #region RemoveContactListing
+                case PageAction.RemoveContactListing:
+                    {
+                        if (ActionParameters.GetInt("idcontact") == 0 || String.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+                        }
+
+                        if (ActionParameters.GetInt("idcontact") > 0)
+                        {
+                            Contact contact = ContactController.GetContact(ActionParameters.GetInt("idcontact"));
+                            if (contact == null)
+                            {
+                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
+                            }
+                        }
+                        var successRemoveListing = ContactController.RemoveContactListing(ActionParameters.GetInt("idcontact"), ActionParameters.GetString("idlisting"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = successRemoveListing,
+                            Message = "",
+                            Data = null
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                #endregion
+                #region GetContactListingsByIdContact
+                case PageAction.GetContactListingsByIdContact:
+                    {
+                        int idcontact = ActionParameters.GetInt("idcontact");
+                        if (idcontact == 0)
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+                        }
+
+                        if (idcontact > 0)
+                        {
+                            Contact contact = ContactController.GetContact(idcontact);
+                            if (contact == null)
+                            {
+                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
+                            }
+                        }
+                        var contactListings = ContactController.GetContactListingsByIdContact(idcontact);
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = new { contactListings }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                #endregion
+                #region ContactCompany
+                case PageAction.AddContactCompany:
+                    {
+                        if (ActionParameters.GetInt("idcontact") == 0 || 
+                            ActionParameters.GetInt("idwebsite") == 0 ||
+                            String.IsNullOrEmpty("name")) 
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+                        }                        
+                        int idCompany = ContactController.AddContactCompany(ActionParameters.GetInt("idcontact"), 
+                            ActionParameters.GetInt("idwebsite"),ActionParameters.GetString("name"), 
+                            ActionParameters.GetIntOrNull("EmployeeCount"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = idCompany > 0,
+                            Message = idCompany > 0?"Success Adding Contact Company":"Error Adding Contact Company",
+                            Data = null
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                case PageAction.UpdateContactCompany:
+                    {
+                        if (ActionParameters.GetInt("idcontact") == 0 ||
+                            ActionParameters.GetInt("idcompany") == 0 ||
+                            String.IsNullOrEmpty("name"))
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+                        }
+
+                        if (ActionParameters.GetInt("idcontact") > 0)
+                        {
+                            Contact contact = ContactController.GetContact(ActionParameters.GetInt("idcontact"));
+                            if (contact == null)
+                            {
+                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
+                            }
+                        }
+                        var successAdd = ContactController.UpdateContactCompany(ActionParameters.GetInt("idcompany"), ActionParameters.GetString("name"), ActionParameters.GetIntOrNull("EmployeeCount"));
+
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = successAdd,
+                            Message = "",
+                            Data = null
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                
+                case PageAction.GetContactCompaniesByIdWebsite:
+                    {
+                        if (ActionParameters.GetInt("idwebsite") == 0)
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+                        }
+                        var contactCompanies = ContactController.GetContactCompaniesByIdWebsite(ActionParameters.GetInt("idwebsite"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = new { contactCompanies}
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                #endregion
+                #region ContactType
+                case PageAction.RemoveContactContactType:
+                    {
+                        if (ActionParameters.GetInt("idcontact") == 0 || ActionParameters.GetInt("idcontacttype") == 0)
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+                        }
+                        var successRemove = ContactController.RemoveContactContactType(ActionParameters.GetInt("idcontact"), ActionParameters.GetInt("idcontacttype"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = successRemove,
+                            Message = "",
+                            Data = null
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                case PageAction.GetContactTypesByIdWebsite:
+                    {
+                        if (ActionParameters.GetInt("idwebsite") == 0)
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+                        }
+                        var contactTypes = ContactController.GetContactTypesByIdWebsite(ActionParameters.GetInt("idwebsite"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = new { contactTypes }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                case PageAction.GetContactTypesByIdContact:
+                    {
+                        if (ActionParameters.GetInt("idcontact") == 0)
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+                        }
+                        
+                        var contactTypes = ContactController.GetContactTypesByIdContact(ActionParameters.GetInt("IdContact"));
+                        
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = new { contactTypes }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+
                     #endregion
+
+
             }
 
 

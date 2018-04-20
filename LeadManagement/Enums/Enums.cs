@@ -404,7 +404,13 @@
         UpdateListingSearchCampaign,
         DeleteListingSearchCampaign,
         DeleteProjectAttachment,
-        SSO
+        SSO,
+        GetContactTypesByIdContact,
+        GetContactTypesByIdWebsite,
+        RemoveContactContactType,
+        GetContactCompaniesByIdWebsite,
+        UpdateContactCompany,
+        AddContactCompany
     }
 
     public enum ListingFilterType
