@@ -15,12 +15,78 @@ namespace LeadManagement.InternalClasses
 {
 	public static class ContactController
 	{
+        #region ContactPhones
+        public static bool AddContactPhone(int IdContact, int IdPhoneType, string Phone, bool Verified)
+        {
+            IDataParameter[] parameters =
+            {
+                new SqlParameter("@IdContact", IdContact),
+                new SqlParameter("@IdPhoneType", IdPhoneType),
+                new SqlParameter("@Phone", Phone),
+                new SqlParameter("@Verified", Verified)
+            };
+            try
+            {
 
+                DbHelperSQL.RunProcedure("usp_AddContactPhone", parameters, "result");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("CRM AddContactPhone Result error", ex));
+            }
+            return false;
+        }
+        public static List<ContactPhoneType> GetContactPhoneTypes() {
+            List<ContactPhoneType> phoneTypes = new List<ContactPhoneType>();
+            IDataParameter[] parameters =  {};
+            try
+            {
+                var contactPhoneTypes = DbHelperSQL.RunProcedure("usp_GetContactPhoneTypes", parameters, "ContactPhoneType");
+
+                if (contactPhoneTypes != null && contactPhoneTypes.Tables.Count > 0)
+                {
+                    phoneTypes.AddRange(from DataRow record in contactPhoneTypes.Tables[0].Rows select new ContactPhoneType(record));
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("CRM GetContactPhoneTypes Result error", ex));
+            }
+          
+
+            return phoneTypes;
+        }
+        public static List<ContactPhone> GetContactPhonesByIdContact(int IdContact)
+        {
+            List<ContactPhone> phones = new List<ContactPhone>();
+            IDataParameter[] parameters =
+           {
+                new SqlParameter("@IdContact", IdContact)
+            };
+            try
+            {
+                var contactPhone = DbHelperSQL.RunProcedure("usp_GetContactPhonesByIdContact", parameters, "ContactPhoneType");
+
+                if (contactPhone != null && contactPhone.Tables.Count > 0)
+                {
+                    phones.AddRange(from DataRow record in contactPhone.Tables[0].Rows select new ContactPhone(record));
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("CRM GetContactPhonesByIdContact Result error", ex));
+            }
+
+
+            return phones;
+        }
+        #endregion
         #region ContactListings
         public static List<ContactListingInfo> GetContactListingsByIdContact(int IdContact)
         {
             List<ContactListingInfo> listings = new List<ContactListingInfo>();
-            List<ContactType> contactTypes = new List<ContactType>();
+            
             IDataParameter[] parameters =
             {
                 new SqlParameter("@IdContact", IdContact)
@@ -64,8 +130,6 @@ namespace LeadManagement.InternalClasses
         }
         public static bool AddContactListing(int IdContact, string IdListing, string ListingAddress)
         {
-
-            List<ContactType> contactTypes = new List<ContactType>();
             IDataParameter[] parameters =
             {
                 new SqlParameter("@IdContact", IdContact),

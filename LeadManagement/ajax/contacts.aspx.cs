@@ -640,7 +640,109 @@ namespace LeadManagement.Includes.ajax{
                         break;
                     }
 
+                #endregion
+                #region ContactPhone
+                case PageAction.SetContactPhonePrimary: {
+                        //not implemented yet
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = null
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                case PageAction.RemoveContactPhoneByIdContactPhone:
+                    {
+                        //not implemented yet
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = null
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                case PageAction.UpdateContactPhone:
+                    {
+                        //not implemented yet
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = null
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                case PageAction.AddContactPhone:
+                    {
+                        if (ActionParameters.GetInt("IdContact") == 0 ||
+                            ActionParameters.GetInt("IdPhoneType") ==0 ||
+                            String.IsNullOrEmpty(ActionParameters.GetString("Phone")) ||
+                            !ActionParameters.Exists("Verified")
+                            )
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+                        }
+
+                        var successAddListing = ContactController.AddContactPhone(ActionParameters.GetInt("idcontact"),
+                            ActionParameters.GetInt("IdPhoneType"), 
+                            ActionParameters.GetString("Phone"),
+                            ActionParameters.GetBool("Verified"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = successAddListing,
+                            Message = "",
+                            Data = null
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+
+                case PageAction.GetContactPhoneTypes:
+                    {
+
+                        var contactPhoneTypes = ContactController.GetContactPhoneTypes();
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = new { contactPhoneTypes }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                case PageAction.GetContactPhonesByIdContact:
+                    {
+                        if (ActionParameters.GetInt("idcontact") == 0)
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+                        }
+
+                        var contactPhones = ContactController.GetContactPhonesByIdContact(ActionParameters.GetInt("idcontact"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = new { contactPhones }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
                     #endregion
+
 
 
             }

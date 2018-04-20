@@ -413,7 +413,13 @@
         AddContactCompany,
         GetContactListingsByIdContact,
         RemoveContactListing,
-        AddContactListing
+        AddContactListing,
+        GetContactPhoneTypes,
+        GetContactPhonesByIdContact,
+        AddContactPhone,
+        SetContactPhonePrimary,
+        RemoveContactPhoneByIdContactPhone,
+        UpdateContactPhone
     }
 
     public enum ListingFilterType
