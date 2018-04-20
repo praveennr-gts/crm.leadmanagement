@@ -102,6 +102,9 @@ namespace Gabriels.CRM.LeadManagement
                 CellPhoneMobile = CellPhoneMobile.Split(':')[1].Trim();
             }
             AgentPhoto = (Record.Table.Columns.Contains("Agent_Photo")) ? Convert.ToString(Record["Agent_Photo"]) : "";
+
+			UserType = (Record.Table.Columns.Contains("UserType")) ? Convert.ToString(Record["UserType"]) : "";
+
             List<string> loginData = new List<string>();
 
             switch (Provider)
