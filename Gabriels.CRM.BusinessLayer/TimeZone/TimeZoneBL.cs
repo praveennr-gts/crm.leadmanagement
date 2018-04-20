@@ -29,11 +29,13 @@ namespace Gabriels.CRM.BusinessLayer.TimeZone
 			// if no offset minutes, return datetime
 			if (utcOffsetMinutes == 0) return dateTime;
 
-			// convert EST datetime to UTC datetime
-			dateTime = TimeZoneInfo.ConvertTime(dateTime, ServerTimeZone, TimeZoneInfo.Utc);
+			// convert dateTime to UTC datetime
+			var dateTimeUTC = dateTime.Kind.Equals(DateTimeKind.Unspecified) 
+						? TimeZoneInfo.ConvertTime(dateTime, ServerTimeZone, TimeZoneInfo.Utc)
+						: dateTime.ToUniversalTime();
 
 			// return datetime with the offset minutes from UTC
-			return dateTime.AddMinutes(utcOffsetMinutes);
+			return dateTimeUTC.AddMinutes(utcOffsetMinutes);
 		}
 
 

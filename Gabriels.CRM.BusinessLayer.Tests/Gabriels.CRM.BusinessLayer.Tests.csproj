@@ -84,6 +84,7 @@
     <Compile Include="Account\AccountBLTest.cs" />
     <Compile Include="Authorization\AuthorizationBLTest.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Saml\ServiceProviderBLTest.cs" />
     <Compile Include="TimeZone\TimeZoneBLTest.cs" />
   </ItemGroup>
   <ItemGroup>
