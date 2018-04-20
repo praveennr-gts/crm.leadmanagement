@@ -20,9 +20,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var listingsBL = new ListingsBL(listingDAL.Object);
 
 			//Act
-
+			AsyncTestDelegate testDelegate = async () => await listingsBL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(It.IsAny<string>(), It.IsAny<int>());
+			
 			//Assert
-			Assert.DoesNotThrowAsync(() => listingsBL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(It.IsAny<string>(), It.IsAny<int>()));
+			Assert.DoesNotThrowAsync(testDelegate);
 		}
 	}
 }
