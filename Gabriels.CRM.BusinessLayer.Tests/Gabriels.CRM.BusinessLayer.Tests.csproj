@@ -82,11 +82,16 @@
   <ItemGroup>
     <Compile Include="Account\ConfigurationBLTest.cs" />
     <Compile Include="Account\AccountBLTest.cs" />
+    <Compile Include="Authorization\ViewsPermissionsDictionaryProviderTest.cs" />
     <Compile Include="Listings\ListingsBLTest.cs" />
     <Compile Include="Authorization\AuthorizationBLTest.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Saml\ServiceProviderBLTest.cs" />
     <Compile Include="TimeZone\TimeZoneBLTest.cs" />
+    <Compile Include="Views\Validators\ViewPermissionValidatorTest.cs" />
+    <Compile Include="Views\Validators\ViewFeatureValidatorTest.cs" />
+    <Compile Include="Views\ViewsBLTest.cs" />
+    <Compile Include="Views\ViewsFeatureFlagsDictionaryProviderTest.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">

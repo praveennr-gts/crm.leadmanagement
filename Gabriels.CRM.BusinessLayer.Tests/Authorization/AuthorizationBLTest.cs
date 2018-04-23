@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Authorization;
@@ -64,7 +63,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 			//Arrange
 			var authDAL = new Mock<IAuthorizationDAL>();
 
-			authDAL.Setup(dal => dal.GetViewsAsync()).Returns(Task.FromResult(Enumerable.Repeat(new ViewInfo() { Name = String.Empty }, 1)));
+			authDAL.Setup(dal => dal.GetViewsAsync()).Returns(Task.FromResult(Enumerable.Empty<ViewInfo>()));
 
 			var authBL = new AuthorizationBL(authDAL.Object);
 
@@ -72,11 +71,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 			var result = await authBL.GetViewsDictionaryAsync();
 
 			//Assert
-			Assert.IsNotEmpty(result);
+			Assert.IsNotNull(result);
 		}
 
 		[Test]
-		public async Task Test_GetPermissionsFromContexts_WhenNullContexts_Returns_EmptySet()
+		public void Test_GetPermissionsFromContexts_WhenNullContexts_Returns_EmptySet()
 		{
 			//Arrange
 			var authDAL = new Mock<IAuthorizationDAL>();
@@ -91,7 +90,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 		}
 
 		[Test]
-		public async Task Test_GetPermissionsFromContexts_WhenNotNullContexts_Returns_PopulatedSet()
+		public void Test_GetPermissionsFromContexts_WhenNotNullContexts_Returns_PopulatedSet()
 		{
 			//Arrange
 			var authDAL = new Mock<IAuthorizationDAL>();

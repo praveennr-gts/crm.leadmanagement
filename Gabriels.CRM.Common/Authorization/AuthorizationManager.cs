@@ -6,11 +6,11 @@ namespace Gabriels.CRM.Common.Authorization
 {
 	public class AuthorizationManager : IAuthorizationManager
 	{
-		private readonly IApplicationUserProvider applicationUserProvider;
+		private readonly IApplicationUserProvider _applicationUserProvider;
 
 		public AuthorizationManager(IApplicationUserProvider applicationUserProvider)
 		{
-			this.applicationUserProvider = applicationUserProvider;
+			_applicationUserProvider = applicationUserProvider;
 		}
 
 		public bool IsUserAuthorized(string permission, int? idAppUserContext = null)
@@ -20,7 +20,7 @@ namespace Gabriels.CRM.Common.Authorization
 
 		public bool IsUserAuthorized(IEnumerable<string> permissions, int? idAppUserContext = null)
 		{
-			var applicationUser = applicationUserProvider.GetApplicationUser();
+			var applicationUser = _applicationUserProvider.GetApplicationUser();
 
 			if (applicationUser == null) return false;
 
@@ -49,7 +49,7 @@ namespace Gabriels.CRM.Common.Authorization
 		{
 			if (permissions == null || !permissions.Any()) return false;
 
-			var applicationUser = applicationUserProvider.GetApplicationUser();
+			var applicationUser = _applicationUserProvider.GetApplicationUser();
 
 			if (applicationUser == null) return false;
 

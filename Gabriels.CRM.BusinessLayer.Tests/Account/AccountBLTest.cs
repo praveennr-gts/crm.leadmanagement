@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Account;
@@ -155,7 +154,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_IsAccountDataMatchedByCurrentUser_ReturnsFalse_When_UserIsMissing()
+		public void Test_IsAccountDataMatchedByCurrentUser_ReturnsFalse_When_UserIsMissing()
 		{
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
@@ -174,7 +173,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_IsAccountDataMatchedByCurrentUser_ReturnsFalse_When_ContextIsMissing()
+		public void Test_IsAccountDataMatchedByCurrentUser_ReturnsFalse_When_ContextIsMissing()
 		{
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
@@ -195,7 +194,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_IsAccountDataMatchedByCurrentUser_ReturnsFalse_When_IdAccountGroupDoesNotMatch()
+		public void Test_IsAccountDataMatchedByCurrentUser_ReturnsFalse_When_IdAccountGroupDoesNotMatch()
 		{
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
@@ -218,7 +217,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_IsAccountDataMatchedByCurrentUser_ReturnsFalse_When_IdAccountDoesNotMatch()
+		public void Test_IsAccountDataMatchedByCurrentUser_ReturnsFalse_When_IdAccountDoesNotMatch()
 		{
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
@@ -241,7 +240,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_IsAccountDataMatchedByCurrentUser_ReturnsFalse_When_IdAgentDoesNotMatch()
+		public void Test_IsAccountDataMatchedByCurrentUser_ReturnsFalse_When_IdAgentDoesNotMatch()
 		{
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
@@ -264,7 +263,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_IsAccountDataMatchedByCurrentUser_ReturnsTrue_When_AccountDataMatches_WithNullAgent()
+		public void Test_IsAccountDataMatchedByCurrentUser_ReturnsTrue_When_AccountDataMatches_WithNullAgent()
 		{
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
@@ -286,7 +285,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_IsAccountDataMatchedByCurrentUser_ReturnsTrue_When_AllAccountDataMatches()
+		public void Test_IsAccountDataMatchedByCurrentUser_ReturnsTrue_When_AllAccountDataMatches()
 		{
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();

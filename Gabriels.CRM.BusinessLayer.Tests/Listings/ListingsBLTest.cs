@@ -10,7 +10,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 	public class ListingsBLTest
 	{
 		[Test]
-		public async Task Test_DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync()
+		public void Test_DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync()
 		{
 			//Arrange
 			var listingDAL = new Mock<IListingsDAL>();

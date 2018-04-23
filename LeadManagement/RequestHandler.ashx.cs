@@ -6,12 +6,9 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.BusinessLayer.Views.Validators;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Base;
 using LeadManagement.Utilities;
@@ -27,11 +24,7 @@ namespace LeadManagement
 	{
 		public IConfigurationBL ConfigurationBL { get; set; }
 
-		public IAuthorizationBL AuthorizationBL { get; set; }
-
-		public IAuthorizationManager AuthorizationManager { get; set; }
-
-		private static IReadOnlyDictionary<string, View> ViewsDictionary;
+		public IViewValidatorFactory ViewValidatorFactory { get; set; }
 
 		/// <summary>
 		/// When overridden in a derived class, provides code that handles an asynchronous task.
@@ -142,21 +135,9 @@ namespace LeadManagement
 				}
 				else
 				{
-					if (ViewsDictionary == null) ViewsDictionary = await AuthorizationBL.GetViewsDictionaryAsync();
 
-					if(!ViewsDictionary.ContainsKey(view))
-						ExceptionLogger.LogException(new AuthorizationException(view));
-
-
-					if (!String.Equals(view, ViewName.Dashboard, StringComparison.CurrentCultureIgnoreCase) 
-						&& !(ViewsDictionary.ContainsKey(view) && AuthorizationManager.IsUserAuthorized(ViewsDictionary[view].PermissionKeys)))
-					{
-						//TODO: should we create different page? PermissionError perhaps?
-						context.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
-						return;
-					}
-
-					if (config["view"].ToString() == "homeview" || config["view"].ToString() == "signupview")
+					if (!await ViewValidatorFactory.ViewFeatureValidator.IsValidAsync(view) 
+					|| !await ViewValidatorFactory.ViewPermissionValidator.IsValidAsync(view))
 					{
 						context.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
 						return;
