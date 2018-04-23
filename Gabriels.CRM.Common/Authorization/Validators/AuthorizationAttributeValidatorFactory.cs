@@ -7,10 +7,10 @@ namespace Gabriels.CRM.Common.Authorization.Validators
 		public IAuthorizationAttributeValidator AuthenticationAttributeValidator { get; set; }
 		public IAuthorizationAttributeValidator AuthorizationAttributeValidator { get; set; }
 
-		public AuthorizationAttributeValidatorFactory(Func<AuthenticationAttributeValidator> AuthenticationAttributeValidatorDelegate, Func<AuthorizationAttributeValidator> AuthorizationAttributeValidatorDelegate)
+		public AuthorizationAttributeValidatorFactory(Func<AuthenticationAttributeValidator> authenticationAttributeValidatorDelegate, Func<AuthorizationAttributeValidator> authorizationAttributeValidatorDelegate)
 		{
-			AuthenticationAttributeValidator = AuthenticationAttributeValidatorDelegate();
-			AuthorizationAttributeValidator = AuthorizationAttributeValidatorDelegate();
+			AuthenticationAttributeValidator = authenticationAttributeValidatorDelegate();
+			AuthorizationAttributeValidator = authorizationAttributeValidatorDelegate();
 		}
 	}
 }

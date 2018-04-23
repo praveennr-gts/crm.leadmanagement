@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
@@ -34,7 +35,7 @@ namespace Gabriels.CRM.BusinessLayer.Authorization
 		{
 			var views = await GetViewsAsync();
 
-			return views.ToDictionary(item => item.Name, item => item);
+			return views != null ? views.ToDictionary(item => item.Name, item => item) : (IReadOnlyDictionary<string, View>)new ReadOnlyDictionary<string, View>(new Dictionary<string, View>());
 		}
 
 		public HashSet<string> GetPermissionsFromContexts(IEnumerable<Context> contexts)

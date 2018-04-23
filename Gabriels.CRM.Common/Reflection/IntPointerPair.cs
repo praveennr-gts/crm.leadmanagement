@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Gabriels.CMS.Serialization.Reflection
+namespace Gabriels.CRM.Common.Reflection
 {
     /// <summary>
     /// Structure for holding pair of pointers

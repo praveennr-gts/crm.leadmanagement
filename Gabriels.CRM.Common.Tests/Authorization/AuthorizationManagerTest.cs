@@ -11,12 +11,12 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 	[TestFixture]
 	public class AuthorizationManagerTest
 	{
-		private IEnumerable<Context> contexts;
+		private IEnumerable<Context> _contexts;
 
 		[SetUp]
 		public void Setup()
 		{
-			contexts = new List<Context>
+			_contexts = new List<Context>
 			{
 				new Context
 				{
@@ -72,7 +72,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -91,7 +91,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -110,7 +110,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUser.Setup(user => user.CurrentContext).Returns(1);
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
@@ -166,7 +166,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -185,7 +185,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -204,7 +204,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUser.Setup(user => user.CurrentContext).Returns(1);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
@@ -259,7 +259,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -278,7 +278,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -297,7 +297,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -351,7 +351,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -370,7 +370,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -389,7 +389,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);

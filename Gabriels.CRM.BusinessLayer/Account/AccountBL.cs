@@ -15,30 +15,30 @@ namespace Gabriels.CRM.BusinessLayer.Account
 {
 	public class AccountBL : BaseBL, IAccountBL
 	{
-		private readonly IAccountDAL accountDAL;
-		private readonly IAuthorizationBL authorizationBL;
-		private readonly IApplicationUserProvider applicationUserProvider;
+		private readonly IAccountDAL _accountDAL;
+		private readonly IAuthorizationBL _authorizationBL;
+		private readonly IApplicationUserProvider _applicationUserProvider;
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider)
 		{
-			this.accountDAL = accountDAL;
-			this.authorizationBL = authorizationBL;
-			this.applicationUserProvider = applicationUserProvider;
+			_accountDAL = accountDAL;
+			_authorizationBL = authorizationBL;
+			_applicationUserProvider = applicationUserProvider;
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token)
 		{
-			return await GetApplicationUserFromApplicationUserInfoAsync(await accountDAL.GetApplicationUserInfoByTokenAsync(token));
+			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByTokenAsync(token));
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
 		{
-			return await GetApplicationUserFromApplicationUserInfoAsync(await accountDAL.GetApplicationUserInfoByUsernameAndPasswordAsync(email, password));
+			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByUsernameAndPasswordAsync(email, password));
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByIdAppUserAsync(int idAppUser)
 		{
-			return await GetApplicationUserFromApplicationUserInfoAsync(await accountDAL.GetApplicationUserInfoByIdAppUserAsync(idAppUser));
+			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByIdAppUserAsync(idAppUser));
 		}	
 
 		private async Task<ApplicationUser> GetApplicationUserFromApplicationUserInfoAsync(ApplicationUserInfo applicationUserInfo)
@@ -51,9 +51,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			if (applicationUser.Website == null) return null;
 
-			var contextsTask = authorizationBL.GetApplicationUserContextsAsync(applicationUser.IdAppUser);
+			var contextsTask = _authorizationBL.GetApplicationUserContextsAsync(applicationUser.IdAppUser);
 
-			var agentInfo = await accountDAL.GetAgentInfoByAuthenticationTokenAsync(applicationUser.Token);
+			var agentInfo = await _accountDAL.GetAgentInfoByAuthenticationTokenAsync(applicationUser.Token);
 
 			if (agentInfo != null)
 			{
@@ -69,7 +69,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			applicationUser.Contexts = await contextsTask;
 
-			applicationUser.Permissions = authorizationBL.GetPermissionsFromContexts(applicationUser.Contexts);
+			applicationUser.Permissions = _authorizationBL.GetPermissionsFromContexts(applicationUser.Contexts);
 
 			var context = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault);
 
@@ -80,14 +80,14 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		public async Task<Website> GetAccountWebsiteInfoAsync(int idAccountGroup, int idAccount)
 		{
-			var accountWebsiteInfo = await accountDAL.GetAccountWebsiteInfoAsync(idAccountGroup, idAccount);
+			var accountWebsiteInfo = await _accountDAL.GetAccountWebsiteInfoAsync(idAccountGroup, idAccount);
 
 			return Mapper.Map<Website>(accountWebsiteInfo);
 		}
 
 		public bool IsAccountDataMatchedByCurrentContext(int idAccountGroup, int idAccount, string idAgents)
 		{
-			var user = applicationUserProvider.GetApplicationUser();
+			var user = _applicationUserProvider.GetApplicationUser();
 
 			if (user == null) return false;
 

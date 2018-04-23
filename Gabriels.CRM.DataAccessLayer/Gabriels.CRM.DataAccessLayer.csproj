@@ -75,6 +75,7 @@
     <Compile Include="Account\AccountDAL.cs" />
     <Compile Include="Saml\ServiceProviderDAL.cs" />
     <Compile Include="Saml\IdentityProviderDAL.cs" />
+    <Compile Include="Views\ViewsDAL.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">
