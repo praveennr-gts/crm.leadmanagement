@@ -24,7 +24,7 @@ namespace Gabriels.CRM.Common.Authorization
 
 			if (applicationUser == null) return false;
 
-			var contextIdentifier = idAppUserContext.HasValue ? idAppUserContext : applicationUser.CurrentContext;
+			var contextIdentifier = idAppUserContext.HasValue ? idAppUserContext : applicationUser.CurrentContext.IdAppUserContext;
 
 			if (applicationUser.Contexts == null || !applicationUser.Contexts.Any()) return false;
 

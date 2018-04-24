@@ -71,9 +71,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			applicationUser.Permissions = _authorizationBL.GetPermissionsFromContexts(applicationUser.Contexts);
 
-			var context = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault);
-
-			applicationUser.CurrentContext = context != null ? context.IdAppUserContext : 0;
+			applicationUser.CurrentContext = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault);
 
 			return applicationUser;
 		}
@@ -91,7 +89,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			if (user == null) return false;
 
-			var context = user.Contexts.FirstOrDefault(ctx => ctx.IdAppUserContext == user.CurrentContext);
+			var context = user.Contexts.FirstOrDefault(ctx => ctx.IdAppUserContext == user.CurrentContext.IdAppUserContext);
 
 			if (context == null) return false;
 

@@ -182,7 +182,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var appUser = new Mock<ApplicationUser>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
-			appUser.SetupGet(usr => usr.Contexts).Returns(() => new List<Context>());
+			appUser.SetupGet(user => user.Contexts).Returns(() => new List<Context>());
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
 
@@ -204,7 +204,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var context = new Mock<Context>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
-			appUser.SetupGet(usr => usr.Contexts).Returns(() => new List<Context> { context.Object });
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
+			appUser.SetupGet(user => user.Contexts).Returns(() => new List<Context> { context.Object });
 			context.SetupGet(ctx => ctx.IdAccountGroup).Returns(() => 1);
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
@@ -227,7 +228,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var context = new Mock<Context>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
-			appUser.SetupGet(usr => usr.Contexts).Returns(() => new List<Context> { context.Object });
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
+			appUser.SetupGet(user => user.Contexts).Returns(() => new List<Context> { context.Object });
 			context.SetupGet(ctx => ctx.IdAccount).Returns(() => 1);
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
@@ -250,7 +252,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var context = new Mock<Context>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
-			appUser.SetupGet(usr => usr.Contexts).Returns(() => new List<Context> { context.Object });
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object); 
+			appUser.SetupGet(user => user.Contexts).Returns(() => new List<Context> { context.Object });
 			context.SetupGet(ctx => ctx.IdAgent).Returns(() => null);
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
@@ -273,7 +276,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var context = new Mock<Context>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
-			appUser.SetupGet(usr => usr.Contexts).Returns(() => new List<Context> { context.Object });
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object); 
+			appUser.SetupGet(user => user.Contexts).Returns(() => new List<Context> { context.Object });
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
 
@@ -295,7 +299,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var context = new Mock<Context>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
-			appUser.SetupGet(usr => usr.Contexts).Returns(() => new List<Context> { context.Object });
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object); 
+			appUser.SetupGet(user => user.Contexts).Returns(() => new List<Context> { context.Object });
 			context.Setup(ctx => ctx.IdAgent).Returns(() => "test");
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);

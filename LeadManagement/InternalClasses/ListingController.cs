@@ -1008,7 +1008,7 @@ namespace Gabriels.CRM.LeadManagement
         public static Listing GetPocketListing(int IdListing)
         {
 	        SqlParameter[] parameters = {
-                                            new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext),
+                                            new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
                                             new SqlParameter("@IdListing", IdListing)
                                         };
             try

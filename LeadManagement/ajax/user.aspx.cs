@@ -304,7 +304,10 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.SetContextData:
 					{
-						currentUser.CurrentContext = ActionParameters.GetInt("currentContext");
+					    var idAppUserContext = ActionParameters.GetInt("currentContext");
+
+						currentUser.CurrentContext = currentUser.Contexts.FirstOrDefault(ctx => ctx.IdAppUserContext == idAppUserContext);
+						
 						break;
 					}
 

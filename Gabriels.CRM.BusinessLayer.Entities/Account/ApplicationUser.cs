@@ -49,7 +49,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		
 		public int UTCOffsetMinutes { get; set; }
 
-		public virtual int CurrentContext { get; set; }
+		public virtual Context CurrentContext { get; set; }
 		public virtual IEnumerable<Context> Contexts { get; set; }
 		public virtual HashSet<string> Permissions { get; set; }
 	}
