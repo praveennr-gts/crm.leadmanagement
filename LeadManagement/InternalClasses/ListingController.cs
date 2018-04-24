@@ -1003,16 +1003,13 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region PocketListings
+
         [RequiresAuthentication]
         public static Listing GetPocketListing(int IdListing)
         {
-            var currentUser = AuthenticationManager.CurrentUser;          
-            string AuthenticationToken = currentUser.Token;
-
-            SqlParameter[] parameters = new SqlParameter[]
-                                        {
-                                            new SqlParameter("@IdListing", IdListing),
-                                            new SqlParameter("@AuthenticationToken", AuthenticationToken)
+	        SqlParameter[] parameters = {
+                                            new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext),
+                                            new SqlParameter("@IdListing", IdListing)
                                         };
             try
             {
@@ -1031,14 +1028,12 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM Getting Pocket listing {0} Error ", IdListing), ex));
-
+                ExceptionLogger.LogException(new CRMException($"CRM Getting Pocket listing {IdListing} Error ", ex));
             }
-            //
-            return new Listing("", "", "", "");
 
+            return new Listing("", "", "", "");
         }
+
         [RequiresAuthentication]
         public static List<Listing> GetPocketListings()
         {
