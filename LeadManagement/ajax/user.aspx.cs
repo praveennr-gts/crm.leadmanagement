@@ -5,6 +5,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Mail;
 using System.Web.UI;
+using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
@@ -16,6 +17,8 @@ namespace LeadManagement.Includes.ajax
 {
     public class user : BaseAjaxPage
     {
+		public IAccountBL AccountBL { get; set; }
+
 	    protected void Page_Load(object Sender, EventArgs E)
         {
 			RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
@@ -307,7 +310,9 @@ namespace LeadManagement.Includes.ajax
 					    var idAppUserContext = ActionParameters.GetInt("currentContext");
 
 						currentUser.CurrentContext = currentUser.Contexts.FirstOrDefault(ctx => ctx.IdAppUserContext == idAppUserContext);
-						
+
+						await AccountBL.UpdateApplicationUserInfoContextAsync(currentUser.IdAppUser, currentUser.CurrentContext.IdAppUserContext);
+
 						break;
 					}
 

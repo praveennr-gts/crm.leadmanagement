@@ -73,6 +73,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			applicationUser.CurrentContext = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault);
 
+			await UpdateApplicationUserInfoContextAsync(applicationUser.IdAppUser, applicationUser.CurrentContext.IdAppUserContext);
+
 			return applicationUser;
 		}
 
@@ -99,6 +101,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 
 			return false;
+		}
+
+		public async Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext)
+		{
+			await _accountDAL.UpdateApplicationUserInfoContextAsync(idAppUser, idAppUserContext);
 		}
 
 		private string GetFeatureConfiguration(int idAppUser, string accountFeatureConfigurationJson, string userFeatureConfigurationJson)
