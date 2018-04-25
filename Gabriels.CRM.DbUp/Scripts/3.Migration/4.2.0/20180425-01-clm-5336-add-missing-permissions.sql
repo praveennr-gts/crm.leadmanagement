@@ -1,10 +1,10 @@
-IF NOT EXISTS(SELECT 1 FROM Permissions WHERE [Key] = 'property-marketing')
+IF NOT EXISTS(SELECT 1 FROM Permissions WHERE [Key] = 'view-listings')
 BEGIN
 	INSERT INTO Permissions([Key], PermissionName, Category)
-	VALUES('property-marketing', 'Property Marketing', 'Listings')
+	VALUES('view-listings', 'View Listings', 'Listings')
 
 	INSERT INTO dbo.RolePermissions(IDROLE, IDPERMISSION) 
-	(SELECT IDROLE, (SELECT IDPERMISSION FROM PERMISSIONS WHERE [KEY] = 'property-marketing') FROM ROLES WHERE ROLENAME IN ('Master Admin','Default Agent'))
+	(SELECT IDROLE, (SELECT IDPERMISSION FROM PERMISSIONS WHERE [KEY] = 'view-listings') FROM ROLES WHERE ROLENAME IN ('Master Admin','Default Agent'))
 END
 IF NOT EXISTS(SELECT 1 FROM Permissions WHERE [Key] = 'download-lead')
 BEGIN
@@ -13,14 +13,6 @@ BEGIN
 
 	INSERT INTO dbo.RolePermissions(IDROLE, IDPERMISSION) 
 	(SELECT IDROLE, (SELECT IDPERMISSION FROM PERMISSIONS WHERE [KEY] = 'download-lead') FROM ROLES WHERE ROLENAME IN ('Master Admin','Default Agent'))
-END
-IF NOT EXISTS(SELECT 1 FROM Permissions WHERE [Key] = 'print-approval')
-BEGIN
-	INSERT INTO Permissions([Key], PermissionName, Category)
-	VALUES('print-approval', 'Print Approval', 'Listings')
-
-	INSERT INTO dbo.RolePermissions(IDROLE, IDPERMISSION) 
-	(SELECT IDROLE, (SELECT IDPERMISSION FROM PERMISSIONS WHERE [KEY] = 'print-approval') FROM ROLES WHERE ROLENAME IN ('Master Admin'))
 END
 IF NOT EXISTS(SELECT 1 FROM Permissions WHERE [Key] = 'add-edit-project')
 BEGIN
@@ -38,14 +30,6 @@ BEGIN
 	INSERT INTO dbo.RolePermissions(IDROLE, IDPERMISSION) 
 	(SELECT IDROLE, (SELECT IDPERMISSION FROM PERMISSIONS WHERE [KEY] = 'property-domain') FROM ROLES WHERE ROLENAME IN ('Master Admin','Default Agent'))
 END
-IF NOT EXISTS(SELECT 1 FROM Permissions WHERE [Key] = 'property-marketing')
-BEGIN
-	INSERT INTO Permissions([Key], PermissionName, Category)
-	VALUES('property-marketing', 'Property Marketing', 'Listings')
-
-	INSERT INTO dbo.RolePermissions(IDROLE, IDPERMISSION) 
-	(SELECT IDROLE, (SELECT IDPERMISSION FROM PERMISSIONS WHERE [KEY] = 'property-marketing') FROM ROLES WHERE ROLENAME IN ('Master Admin','Default Agent'))
-END
 IF NOT EXISTS(SELECT 1 FROM Permissions WHERE [Key] = 'print-listing')
 BEGIN
 	INSERT INTO Permissions([Key], PermissionName, Category)
@@ -62,19 +46,19 @@ BEGIN
 	INSERT INTO dbo.RolePermissions(IDROLE, IDPERMISSION) 
 	(SELECT IDROLE, (SELECT IDPERMISSION FROM PERMISSIONS WHERE [KEY] = 'add-edit-availability') FROM ROLES WHERE ROLENAME IN ('Master Admin','AOD - Assistant'))
 END
-IF NOT EXISTS(SELECT 1 FROM Permissions WHERE [Key] = 'view-users')
+IF NOT EXISTS(SELECT 1 FROM Permissions WHERE [Key] = 'create-task-behalf-user')
 BEGIN
 	INSERT INTO Permissions([Key], PermissionName, Category)
-	VALUES('view-users', 'View Users', 'Projects')
+	VALUES('create-task-behalf-user', 'Create Task Behalf User', 'Projects')
 
 	INSERT INTO dbo.RolePermissions(IDROLE, IDPERMISSION) 
-	(SELECT IDROLE, (SELECT IDPERMISSION FROM PERMISSIONS WHERE [KEY] = 'view-users') FROM ROLES WHERE ROLENAME IN ('Master Admin','Default Agent'))
+	(SELECT IDROLE, (SELECT IDPERMISSION FROM PERMISSIONS WHERE [KEY] = 'create-task-behalf-user') FROM ROLES WHERE ROLENAME IN ('Master Admin','Default Agent'))
 END
-IF NOT EXISTS(SELECT 1 FROM Permissions WHERE [Key] = 'agent-contact-group')
+IF NOT EXISTS(SELECT 1 FROM Permissions WHERE [Key] = 'view-private-contact-groups')
 BEGIN
 	INSERT INTO Permissions([Key], PermissionName, Category)
-	VALUES('agent-contact-group', 'Agent Contact Group', 'Contacts')
+	VALUES('view-private-contact-groups', 'View Private Contact Groups', 'Contacts')
 
 	INSERT INTO dbo.RolePermissions(IDROLE, IDPERMISSION) 
-	(SELECT IDROLE, (SELECT IDPERMISSION FROM PERMISSIONS WHERE [KEY] = 'agent-contact-group') FROM ROLES WHERE ROLENAME IN ('Master Admin','Default Agent'))
+	(SELECT IDROLE, (SELECT IDPERMISSION FROM PERMISSIONS WHERE [KEY] = 'view-private-contact-groups') FROM ROLES WHERE ROLENAME IN ('Master Admin','Default Agent'))
 END
