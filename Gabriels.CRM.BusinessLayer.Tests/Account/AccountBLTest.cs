@@ -38,7 +38,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			accountDAL.Setup(dal => dal.GetAgentInfoByAuthenticationTokenAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new AgentInfo()));
 
-			authBL.Setup(bl => bl.GetApplicationUserContextsAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Repeat(new Context(), 10)));
+			accountDAL.Setup(dal => dal.UpdateApplicationUserInfoContextAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(false));
+
+			authBL.Setup(bl => bl.GetApplicationUserContextsAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Repeat(new Context { IsDefault = true }, 10)));
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
 
@@ -56,7 +58,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
 			var authBL = new Mock<IAuthorizationBL>();
-            var appUserProvider = new Mock<IApplicationUserProvider>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
 
 			accountDAL.Setup(dal => dal.GetApplicationUserInfoByUsernameAndPasswordAsync(It.IsAny<string>(), It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
@@ -67,9 +69,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			accountDAL.Setup(dal => dal.GetAgentInfoByAuthenticationTokenAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new AgentInfo()));
 
-			authBL.Setup(bl => bl.GetApplicationUserContextsAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Repeat(new Context(), 10)));
+			accountDAL.Setup(dal => dal.UpdateApplicationUserInfoContextAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(false));
 
-            var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
+			authBL.Setup(bl => bl.GetApplicationUserContextsAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Repeat(new Context { IsDefault = true }, 10)));
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
 
 			//Act
 			var result = await accountBL.GetApplicationUserInfoByUsernameAndPasswordAsync(It.IsAny<string>(), It.IsAny<string>());
@@ -84,7 +88,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
 			var authBL = new Mock<IAuthorizationBL>();
-            var appUserProvider = new Mock<IApplicationUserProvider>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
 
 			accountDAL.Setup(dal => dal.GetApplicationUserInfoByTokenAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
@@ -95,7 +99,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			accountDAL.Setup(dal => dal.GetAgentInfoByAuthenticationTokenAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new AgentInfo()));
 
-			authBL.Setup(bl => bl.GetApplicationUserContextsAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Repeat(new Context(), 10)));
+			accountDAL.Setup(dal => dal.UpdateApplicationUserInfoContextAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(false));
+
+			authBL.Setup(bl => bl.GetApplicationUserContextsAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Repeat(new Context { IsDefault = true }, 10)));
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
 
@@ -252,7 +258,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var context = new Mock<Context>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
-			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object); 
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 			appUser.SetupGet(user => user.Contexts).Returns(() => new List<Context> { context.Object });
 			context.SetupGet(ctx => ctx.IdAgent).Returns(() => null);
 
@@ -276,7 +282,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var context = new Mock<Context>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
-			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object); 
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 			appUser.SetupGet(user => user.Contexts).Returns(() => new List<Context> { context.Object });
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
@@ -299,7 +305,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var context = new Mock<Context>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
-			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object); 
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 			appUser.SetupGet(user => user.Contexts).Returns(() => new List<Context> { context.Object });
 			context.Setup(ctx => ctx.IdAgent).Returns(() => "test");
 
@@ -310,6 +316,25 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 
 			//Assert
 			Assert.IsTrue(result);
+		}
+
+		[Test]
+		public void Test_UpdateApplicationUserInfoContextAsync()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			accountDAL.Setup(dal => dal.UpdateApplicationUserInfoContextAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(false));
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
+
+			//Act
+			AsyncTestDelegate testDelegate = async () => await accountBL.UpdateApplicationUserInfoContextAsync(It.IsAny<int>(), It.IsAny<int>());
+
+			//Assert
+			Assert.DoesNotThrowAsync(testDelegate);
 		}
 	}
 }
