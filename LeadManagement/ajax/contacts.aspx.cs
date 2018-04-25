@@ -6,6 +6,8 @@ using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
 using Gabriels.CRM.LeadCore;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
+using System.Runtime.Serialization;
+using Gabriels.CRM.Common.Logging;
 
 namespace LeadManagement.Includes.ajax{
    
@@ -42,7 +44,7 @@ namespace LeadManagement.Includes.ajax{
 			            Status = true,
 			            Data = new
 			            {
-				            contacts = (List<BaseContact>)contactsResult.Data,
+				            contacts = (List<Contact>)contactsResult.Data,
 							totalResults = contactsResult.TotalResults,
 							draw = ActionParameters.GetInt("draw")
 						}
@@ -134,10 +136,13 @@ namespace LeadManagement.Includes.ajax{
                 #region Detail
                 case PageAction.Detail:
                         {
-                            Contact contact = ContactController.GetContact(ActionParameters.GetInt("idcontact"));
+                            int IdContact = ActionParameters.GetInt("idcontact");
+                            
+                            Contact contact = ContactController.GetContact(IdContact);
                             if (contact==null)
                             {
-                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
+                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
+                                break;
                             }
                         
                             List<AgentInfo> myagents = UserController.GetAgents();
@@ -147,6 +152,8 @@ namespace LeadManagement.Includes.ajax{
                                     LeadManagementHelper.AgentLookupById(myagents, contact.IdAgent);
 
                             contact.AgentName = agentInfo.AgentName;
+                          
+
                             actionResult = new ProcessActionResult {Status = true, Data = new {contact = contact}};
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                             break;
@@ -211,7 +218,7 @@ namespace LeadManagement.Includes.ajax{
                     }
                 #endregion
 
-                #region AddContact
+                /*#region AddContact
                 case PageAction.AddContact:
                     {
                         string errMessage;
@@ -266,7 +273,158 @@ namespace LeadManagement.Includes.ajax{
                         break;
                     }
                 #endregion
-                
+    */
+                #region AddContact
+
+                case PageAction.AddContact:
+                    {
+                        actionResult = new ProcessActionResult { Status = false, Message = "Error Creating Contact", Data = null };
+                        
+                        try
+                        {
+                            var contact = (Contact)LeadManagementHelper.Deserialize(ActionParameters.GetString("contact"), typeof(Contact));
+                            //we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
+
+                            int IdContact = ContactController.ProcessAddContact(contact);
+                            actionResult.Status = IdContact > 0;
+                            actionResult.Message = IdContact > 0 ? "" : "Error Creating Contact";
+                            actionResult.Data = new { contact = ContactController.GetContact(IdContact: IdContact) };
+                        }
+                        catch (Exception ex)
+                        {
+                            //errror parsing contact
+                            ExceptionLogger.LogException(
+                                new CRMException(String.Format("AddContact parsing error. JSON [{0}]", ActionParameters.GetInt("contact")), ex));
+                        }
+                        returnValue = LeadManagementHelper.Serialize(result);
+                        break;
+
+                      
+                    }
+                case PageAction.TestContact:
+                    {
+                        var a = new Contact();
+                        a.Name = "Test Contact";
+                        a.Active = true;
+                        //a.IdContact = 1;
+                        a.AgentName = "Gabi";
+                        a.Anniversary = DateTime.Now.ToShortDateString();
+                        a.Birthday  = DateTime.Now.ToShortDateString();
+                        //a.IdCompany = 1;
+                        a.CompanyName = "Gabriels";
+                        a.EmployeeCount = 100;
+
+                        a.ContactGroupName = "Default";
+                        a.DateCreated = DateTime.Now.ToShortDateString();
+
+                        ContactType ct = new ContactType();
+                        ct.IdContactType = 5;
+                        ct.IsLeadType = true;
+                        ct.Name = "Buyer/Lead";
+                        a.ContactTypes.Add(ct);
+                        ct = new ContactType();
+
+                        ct.IdContactType = 7;
+                        ct.IsLeadType = false;
+                        ct.Name = "Landlord";
+                        a.ContactTypes.Add(ct);
+
+                        a.ChildContacts = new List<Contact>().ToArray();
+                        a.ExtraInfo = null;
+
+                        ContactFamilyMember fm = new Gabriels.CRM.LeadManagement.ContactFamilyMember();
+                        //fm.IdContact = 1;
+                        //fm.IdContactFamilyMember = 1;
+                        fm.IdContactRelationshipType = 1;
+                        fm.Name = "Mama";
+                        fm.Notes = "Very Important!";
+                        fm.Birthday = DateTime.Now.ToShortDateString();
+                        a.FamilyMembers.Add(fm);
+
+
+                        fm = new Gabriels.CRM.LeadManagement.ContactFamilyMember();
+                        //fm.IdContact = 1;
+                        //fm.IdContactFamilyMember = 2;
+                        fm.IdContactRelationshipType = 2;
+                        fm.Name = "Papa";
+                        fm.Notes = "Ask for money";
+                        fm.Birthday = DateTime.Now.ToShortDateString();
+                        a.FamilyMembers.Add(fm);
+
+                        a.IdAccount = 948;
+                        a.IdAccountGroup = 10;
+                        a.IdContactGroup = 0;
+                        //a.IdLead = 125;
+                        a.IdParentContact = null;
+
+                        ContactListingInfo cl = new ContactListingInfo();
+                        cl.IdListing = "258-l-948-12345abc";
+                        cl.ListingAddress = "9 e40 street, new york, ny, 10001, usa";
+                        a.Listings.Add(cl);
+
+                        cl = new ContactListingInfo();
+                        cl.IdListing = "258-l-948-6789abc";
+                        cl.ListingAddress = "9 e40 street,2nd floor, new york, ny, 10001, usa";
+                        a.Listings.Add(cl);
+
+                        a.SubscribedToEmails = true;
+                        a.Tag = "TEST,SHMEST";
+                        a.Title = "Master";
+                        
+                        ContactAddress c_adr = new ContactAddress();
+                        //c_adr.IdContact = 1;
+                        //c_adr.IdContactAddress = 1;
+                        c_adr.Address1 = "9 e 40 street";
+                        c_adr.Address2 = "2nd floor";
+                        c_adr.City = "New York";
+                        c_adr.Zip = "10001";
+                        c_adr.State = "NY";
+                        c_adr.Country = "USA";
+                        a.Addresses.Add(c_adr);
+
+                        c_adr = new ContactAddress();
+                        //c_adr.IdContact = 1;
+                        //c_adr.IdContactAddress = 2;
+                        c_adr.Address1 = "9 e 40 street";
+                        c_adr.Address2 = "2nd floor, different cubicle";
+                        c_adr.City = "New York";
+                        c_adr.Zip = "10001";
+                        c_adr.State = "NY";
+                        c_adr.Country = "USA";
+                        a.Addresses.Add(c_adr);
+
+                        ContactEmail c_email = new ContactEmail();
+                        c_email.Email = "test@test.com";
+                        c_email.IdContact = 1;
+                        c_email.Primary = true;
+                        c_email.Verified = true;
+                        c_email.IdContactEmail = 1;
+                        a.Emails.Add(c_email);
+
+
+                        ContactPhone cp = new Gabriels.CRM.LeadManagement.ContactPhone();
+                        //cp.IdContact = 1;
+                        //cp.IdContactPhone = 1;
+                        cp.IdPhoneType = 0;
+                        cp.Phone = "(917)123-45-67";
+                        cp.Primary = true;                        
+                        a.Phones.Add(cp);
+
+                        //var contact = (Contact)LeadManagementHelper.Deserialize(ActionParameters.GetString("contact"), typeof(Contact));
+                        //bool success = ContactController.AddContact(contact);
+
+                        
+
+                        returnValue =
+                            LeadManagementHelper.Serialize(new ProcessActionResult
+                            {
+                                Status = true,
+                                Message = "test",
+                                Data = new { contact = a }
+                            });
+                        break;
+                    }
+                #endregion
 
                 #region Case MoveContactGroup
 
@@ -691,14 +849,14 @@ namespace LeadManagement.Includes.ajax{
                             HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
                         }
 
-                        var successAddListing = ContactController.AddContactPhone(ActionParameters.GetInt("idcontact"),
+                        var idcontactphone = ContactController.AddContactPhone(ActionParameters.GetInt("idcontact"),
                             ActionParameters.GetInt("IdPhoneType"), 
                             ActionParameters.GetString("Phone"),
                             ActionParameters.GetBool("Verified"));
 
                         actionResult = new ProcessActionResult
                         {
-                            Status = successAddListing,
+                            Status = idcontactphone > 0,
                             Message = "",
                             Data = null
                         };

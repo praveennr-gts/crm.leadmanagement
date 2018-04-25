@@ -31,7 +31,7 @@ namespace Gabriels.CRM.LeadManagement
         public string LeadTypeName { get; set; }
         public string Flag { get; set; }
         public string ExtraInfo { get; set;  }
-        public string ContactFlag { get; set; }
+        
     }
 
     public class Lead : Contact
@@ -80,9 +80,9 @@ namespace Gabriels.CRM.LeadManagement
         {
             LeadWrapper lw = new LeadWrapper();
             lw.Name = Name;
-            lw.Phone = Phone;
+            //lw.Phone = Phone;
             lw.Tag = Tag;
-            lw.Email = Email;
+            //lw.Email = Email;
             lw.IsRegistered = IsRegistered;
             lw.LeadType = LeadType;
             lw.AgentName = AgentName;
@@ -100,12 +100,16 @@ namespace Gabriels.CRM.LeadManagement
             lw.ListingSearchesCount = ListingSearchesCount;
             lw.Flag = Flag;
             lw.ExtraInfo = ExtraInfo;
-            lw.ContactFlag = ContactFlag;
+            //lw.ContactFlag = ContactFlag;
             return lw;
         }
        
         public Lead(DataRow Record):base(Record)
         {
+
+            //these are the field that will be returned along the contact new details when @IncludeLeadDetails is passed to it
+            //IdLeadStatus, IdLeadType, LeadFlag, ContactListingsCount, SavedListingsCount, SavedSearchesCount, ListingSearchesCount
+
             try
             {
                 IdLead = Convert.ToInt32(Record["IdLead"]);
@@ -113,6 +117,7 @@ namespace Gabriels.CRM.LeadManagement
                 IdUser = (Record.Table.Columns.Contains("IdUser")) ? Convert.ToInt32(Record["IdUser"]) : 0;
 
                 IdWebsite = (Record.Table.Columns.Contains("IdWebsite")) ? Convert.ToInt32(Record["IdWebsite"]) : 0;
+
                 LeadStatus = (Record.Table.Columns.Contains("IdLeadStatus")) ? Convert.ToInt32(Record["IdLeadStatus"]) : 0;
                 LeadType = (Record.Table.Columns.Contains("IdLeadType")) ? Convert.ToInt32(Record["IdLeadType"]) : 0;
                 LeadTypeName = "";
@@ -134,7 +139,8 @@ namespace Gabriels.CRM.LeadManagement
                 }
 
                 ContactListingsCount = (!Record.Table.Columns.Contains("ContactListingsCount") || Record["ContactListingsCount"] is DBNull) ? 0 : Convert.ToInt32(Record["ContactListingsCount"]);
-                ListingSearchesCount = (!Record.Table.Columns.Contains("ListingSearchesCount") || Record["ListingSearchesCount"] is DBNull) ? 0 : Convert.ToInt32(Record["ListingSearchesCount"]); 
+                ListingSearchesCount = (!Record.Table.Columns.Contains("ListingSearchesCount") || Record["ListingSearchesCount"] is DBNull) ? 0 : Convert.ToInt32(Record["ListingSearchesCount"]);
+
                 Flag = (Record.Table.Columns.Contains("LeadFlag")) ? Convert.ToString(Record["LeadFlag"]) : "";
 
                 if (!String.IsNullOrEmpty(Flag))

@@ -192,7 +192,7 @@ namespace LeadManagement.Includes.ajax
                             string searchterm = String.IsNullOrEmpty(ActionParameters.GetString("searchTerm")) ? null : ActionParameters.GetString("searchTerm");
                             string idagent = String.IsNullOrEmpty(ActionParameters.GetString("IdAgent")) ? null : ActionParameters.GetString("IdAgent");
                         var contactsResult = ContactController.GetContacts(SearchTerm: searchterm, OrderBy:orderBy, IdAgent: idagent);
-				        var allContacts = ((List<BaseContact>) contactsResult.Data).AsEnumerable();
+				        var allContacts = ((List<Contact>) contactsResult.Data).AsEnumerable();
 
 				        // if only contacts that are leads, filter non-lead contacts
 				        if (onlyleads)
@@ -201,7 +201,7 @@ namespace LeadManagement.Includes.ajax
 				        // build the response object for contacts
 				        var contacts = allContacts.Select(Contact => new
 				        {
-					        Name = String.Format("{0} [{1}]", Contact.Name, Contact.Email),
+					        Name = String.Format("{0} [{1}]", Contact.Name, (Contact.Emails.Count>0 ? Contact.Emails.Where(e => e.Primary).FirstOrDefault().Email:"")),
 					        Contact.IdContact,
 					        Contact.IdLead
 				        }).ToArray();

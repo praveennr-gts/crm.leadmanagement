@@ -419,7 +419,9 @@
         AddContactPhone,
         SetContactPhonePrimary,
         RemoveContactPhoneByIdContactPhone,
-        UpdateContactPhone
+        UpdateContactPhone,
+        TestContact,
+        ParseContact
     }
 
     public enum ListingFilterType
