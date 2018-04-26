@@ -6,25 +6,25 @@ using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.LeadManagement
 {
-    public partial class BasePage : System.Web.UI.Page
-    {
+	public partial class BasePage : System.Web.UI.Page
+	{
 		public IAuthorizationManager AuthorizationManager { get; set; }
 
-        protected PageAction Action { get; private set; }
-        protected ActionParams ActionParameters { get; private set; }
+		protected PageAction Action { get; private set; }
+		protected ActionParams ActionParameters { get; private set; }
 
-	    protected override void OnInit(EventArgs e)
-        {
-            base.OnInit(e);
+		protected override void OnInit(EventArgs e)
+		{
+			base.OnInit(e);
 
 			// get page action
-		    PageAction action;
+			PageAction action;
 
 			if (!Enum.TryParse(Request["action"], true, out action))
-	        {
+			{
 				HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action");
-		        return;
-	        }
+				return;
+			}
 
 			var permissionsDictionaryKey = new Tuple<Type, PageAction>(GetType().BaseType, action);
 
@@ -34,69 +34,69 @@ namespace Gabriels.CRM.LeadManagement
 				return;
 			}
 
-		    Action = action;
+			Action = action;
 
-            // parse the JSON parameters for defined action
-            ActionParameters = new ActionParams();
-            try
-            {
-                ActionParameters.Deserialize(Request["params"]);
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException("Casting ActionParams", ex));
-            }
+			// parse the JSON parameters for defined action
+			ActionParameters = new ActionParams();
+			try
+			{
+				ActionParameters.Deserialize(Request["params"]);
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException("Casting ActionParams", ex));
+			}
 
 
-            // editable will not give much flexibility to control the AJAX parameters
-            // LINQ to add the rest of the parameters excluding params
+			// editable will not give much flexibility to control the AJAX parameters
+			// LINQ to add the rest of the parameters excluding params
 
-            if (Request["pk"] != null)
-                ActionParameters.Add("pk", Request["pk"]);
+			if (Request["pk"] != null)
+				ActionParameters.Add("pk", Request["pk"]);
 
-            if (Request["value"] != null)
-                ActionParameters.Add("value", Request["value"]);
+			if (Request["value"] != null)
+				ActionParameters.Add("value", Request["value"]);
 
-            if (Request["campaigntype"] != null)
-                ActionParameters.Add("campaigntype", Request["campaigntype"]);
-			
+			if (Request["campaigntype"] != null)
+				ActionParameters.Add("campaigntype", Request["campaigntype"]);
+
 			// used in toCSV on leads and customers
-			if (Request["mode"] != null) 
-                ActionParameters.Add("mode", Request["mode"]);
+			if (Request["mode"] != null)
+				ActionParameters.Add("mode", Request["mode"]);
 
 			// used to acknowledge lead
 			if (Request["verificationcode"] != null)
-                ActionParameters.Add("verificationcode", Request["verificationcode"]);
+				ActionParameters.Add("verificationcode", Request["verificationcode"]);
 
 			// used to acknowledge lead
 			if (Request["agentfilter"] != null)
-                ActionParameters.Add("agentfilter", Request["agentfilter"]);
+				ActionParameters.Add("agentfilter", Request["agentfilter"]);
 
 			// GZip all except CSV download
-            if (Action != PageAction.ToCSV)
-            {
-                Response.Filter = new GZipStream(Response.Filter, CompressionMode.Compress);
-                Response.AddHeader("Content-Encoding", "gzip");
-            }
-        }
+			if (Action != PageAction.ToCSV)
+			{
+				Response.Filter = new GZipStream(Response.Filter, CompressionMode.Compress);
+				Response.AddHeader("Content-Encoding", "gzip");
+			}
+		}
 
-        protected void HandleError(int statusCode, string message)
-        {
-            Response.Clear();
-            Response.ClearContent();
-            Response.ClearHeaders();
-           
-            Response.StatusCode = statusCode;
+		protected void HandleError(int statusCode, string message)
+		{
+			Response.Clear();
+			Response.ClearContent();
+			Response.ClearHeaders();
 
-            var actionResult = new ProcessActionResult
-            {
-	            Status = false, 
+			Response.StatusCode = statusCode;
+
+			var actionResult = new ProcessActionResult
+			{
+				Status = false,
 				Message = message
-            };
+			};
 
 			Response.ContentType = "application/json";
 			Response.Write(LeadManagementHelper.Serialize(actionResult));
-            Response.End();
-        }
-    }
+			Response.End();
+		}
+	}
 }
