@@ -14,12 +14,6 @@ namespace LeadManagement.Includes.ajax
 {
     public class Listings : BaseAjaxPage
     {
-		#region Authorization
-
-	    public IAuthorizationManager AuthorizationManager { get; set; }
-
-	    #endregion
-
 		#region Account
 
 	    public IAccountBL AccountBL { get; set; }

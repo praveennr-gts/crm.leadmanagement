@@ -356,6 +356,9 @@
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Base\BaseHttpTaskAsyncHandler.cs" />
+    <Compile Include="Base\BasePageAuthorization.cs">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="Base\BasePage.cs">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>

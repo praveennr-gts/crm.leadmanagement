@@ -15,7 +15,7 @@ using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.Includes.ajax
 {
-    public class user : BaseAjaxPage
+    public class User : BaseAjaxPage
     {
 		public IAccountBL AccountBL { get; set; }
 
