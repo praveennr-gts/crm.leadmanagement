@@ -14,7 +14,7 @@ using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.Includes.ajax
 {
-    public class utility : BaseAjaxPage
+    public class Utility : BaseAjaxPage
     {
         protected override void OnLoad(EventArgs e)
         {

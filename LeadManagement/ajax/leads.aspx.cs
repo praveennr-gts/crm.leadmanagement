@@ -8,7 +8,6 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
-using Gabriels.CRM.ModuleContainer;
 using LeadManagement.InternalClasses;
 using LeadManagement.Utilities;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
@@ -843,7 +842,7 @@ namespace LeadManagement.Includes.ajax
                 #region ViewAllPortfolioUsers
                 case PageAction.ViewAllPortfolioUsers:
                     {
-						if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewMyPortfolioUsers))
+						if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewMyPortfolioUsers)) 
                         {
                             //not permitted
                             HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - view all portfolio users not allowed to agent account");
@@ -919,29 +918,16 @@ namespace LeadManagement.Includes.ajax
 
                 #region LeadRouting
                 case PageAction.GetLeadRoutingList:
-                    if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead))
-                    {
-                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
-                    }
                     NotificationController.GetLeadRoutingList();
                     //no return ?
                     break;
                 case PageAction.StartLeadRouting:
-					if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead))
-                    {
-                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
-                    }
                     bool stat = LeadController.StartLeadRouting(ActionParameters.GetInt("idlead"));
 
                     actionResult = new ProcessActionResult { Status = stat, Message = stat ? "" : "Error starting lead routing" };                    
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 case PageAction.GetLeadRouting:
-
-					if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead))
-                    {
-                       HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
-                    }
                     LeadRouting lRouter = LeadController.GetLeadRouting();
                     List<KeyValuePair<int, string>> routingTypes = LeadController.GetLeadRoutingType();
                     actionResult = new ProcessActionResult { Status = true, Data = new { routing = lRouter, routingType = routingTypes.ToArray() } };
@@ -958,11 +944,6 @@ namespace LeadManagement.Includes.ajax
 
                 case PageAction.UpdateLeadRouting:
                     {
-                        if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead))
-                        {
-                            HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot update lead routing");
-                        }
-                       
                             var listIds = new List<string>(ActionParameters.GetString("RoutingAgentList").Split(','));
                             if (listIds.Count > 0)
                             {
@@ -985,10 +966,6 @@ namespace LeadManagement.Includes.ajax
 
                 #endregion
                 case PageAction.RequestFloorDuty:
-                    if (!AuthorizationManager.IsUserAuthorized(PermissionKey.FloorDuty))
-                    {
-                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot request floor duty");
-                    }
                     Status = LeadController.RequestFloorDuty();
                     actionResult = new ProcessActionResult
                     {

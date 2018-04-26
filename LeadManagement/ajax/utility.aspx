@@ -1,1 +1,1 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="utility.aspx.cs" Inherits="LeadManagement.Includes.ajax.utility" validateRequest="false" %>
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="utility.aspx.cs" Inherits="LeadManagement.Includes.ajax.Utility" validateRequest="false" %>

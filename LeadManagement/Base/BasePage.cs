@@ -1,12 +1,15 @@
 ﻿using System;
 using System.IO.Compression;
 using System.Net;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.LeadManagement
 {
-    public class BasePage : System.Web.UI.Page
+    public partial class BasePage : System.Web.UI.Page
     {
+		public IAuthorizationManager AuthorizationManager { get; set; }
+
         protected PageAction Action { get; private set; }
         protected ActionParams ActionParameters { get; private set; }
 
@@ -16,11 +19,21 @@ namespace Gabriels.CRM.LeadManagement
 
 			// get page action
 		    PageAction action;
-	        if (!Enum.TryParse(Request["action"], true, out action))
+
+			if (!Enum.TryParse(Request["action"], true, out action))
 	        {
 				HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action");
 		        return;
 	        }
+
+			var permissionsDictionaryKey = new Tuple<Type, PageAction>(GetType().BaseType, action);
+
+			if (PageActionsPermissionsDictionary.ContainsKey(permissionsDictionaryKey) && !AuthorizationManager.IsUserAuthorized(PageActionsPermissionsDictionary[permissionsDictionaryKey]))
+			{
+				HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action");
+				return;
+			}
+
 		    Action = action;
 
             // parse the JSON parameters for defined action
