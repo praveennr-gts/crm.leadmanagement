@@ -101,7 +101,7 @@ namespace Gabriels.CRM.LeadManagement
         public ContactListingInfo() { }
         public ContactListingInfo(DataRow Record)
         {
-            IdListing = Convert.ToString(Record["IdRecord"]);
+            IdListing = Convert.ToString(Record["IdListing"]);
             ListingAddress = Convert.ToString(Record["ListingAddress"]);
 
         }
@@ -280,7 +280,7 @@ namespace Gabriels.CRM.LeadManagement
         /// <summary>
         /// Id Group 
         /// </summary>
-        public int IdContactGroup { get; set; }
+        public int? IdContactGroup { get; set; }
         /// <summary>
         /// Contact Group Name
         /// </summary>
@@ -368,7 +368,7 @@ namespace Gabriels.CRM.LeadManagement
         /// <summary>
         /// Status of the contact
         /// </summary>
-        public bool Active { get; set; }
+        public bool? Active { get; set; }
 
        
         /// <summary>
@@ -430,14 +430,19 @@ namespace Gabriels.CRM.LeadManagement
                 Name = Convert.ToString(Record["Name"]);
              
                 var timezoneBL = Container.Resolve<ITimeZoneBL>();
-                DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
+                DateCreated = 
+                    timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
 
                 Birthday = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["Birthday"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
                 Anniversary = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["Anniversary"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
-                PurchaseDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["PurchaseDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
+                
+
 
                 IdPurchaseType = Record.Table.Columns.Contains("IdPurchaseType") ? Record.Field<int?>("IdPurchaseType"):null;
-                PurchaseDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["PurchaseDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
+                PurchaseDate = Record.Table.Columns.Contains("PurchaseDate") ? 
+                    timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["PurchaseDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty: 
+                    String.Empty ;
+                    
                 PurchaseName = Record.Table.Columns.Contains("PurchaseName") ? Record.Field<string>("PurchaseName"): null;
 
                 IdCompany = Record.Table.Columns.Contains("IdCompany") ? Record.Field<int?>("IdCompany"):null;

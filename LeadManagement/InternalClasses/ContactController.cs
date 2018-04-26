@@ -21,13 +21,14 @@ namespace LeadManagement.InternalClasses
         #region ContactPhones
         public static bool RemoveContactPhone(int IdContactPhone)
         {
+           
             IDataParameter[] parameters =
             {
                 new SqlParameter("@IdContactPhone", IdContactPhone)
             };
             try
             {
-
+                ExceptionLogger.LogException(new CRMException("usp_RemoveContactPhoneByIdContactPhone " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))). ToArray())));
                 DbHelperSQL.RunProcedure("usp_RemoveContactPhoneByIdContactPhone", parameters, "result");
                 return true;
             }
@@ -39,6 +40,7 @@ namespace LeadManagement.InternalClasses
         }
         public static bool UpdateContactPhone(int IdContactPhone, int IdPhoneType, string Phone, bool Verified)
         {
+           
             IDataParameter[] parameters =
             {
                 new SqlParameter("@IdContactPhone", IdContactPhone),
@@ -48,7 +50,7 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-
+                ExceptionLogger.LogException(new CRMException("usp_UpdateContactPhone " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))). ToArray())));
                 DbHelperSQL.RunProcedure("usp_UpdateContactPhone", parameters, "result");
                 return true;
             }
@@ -60,6 +62,7 @@ namespace LeadManagement.InternalClasses
         }
         public static int AddContactPhone(int IdContact, int IdPhoneType, string Phone, bool Verified)
         {
+           
             IDataParameter[] parameters =
             {
                 new SqlParameter("@IdContact", IdContact),
@@ -69,7 +72,7 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-
+                ExceptionLogger.LogException(new CRMException("usp_AddContactPhone " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))). ToArray())));
                 var result = DbHelperSQL.RunProcedure("usp_AddContactPhone", parameters, "result");
                 if (result != null && result.Tables.Count > 0)
                 {
@@ -88,12 +91,12 @@ namespace LeadManagement.InternalClasses
             IDataParameter[] parameters =
             {
                 new SqlParameter("@IdContact", IdContact),
-                new SqlParameter("@IdPhoneType", IdContactPhone)
+                new SqlParameter("@IdContactPhone", IdContactPhone)
                 
             };
             try
             {
-
+                ExceptionLogger.LogException(new CRMException("usp_SetContactPhonePrimary " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))). ToArray())));
                 DbHelperSQL.RunProcedure("usp_SetContactPhonePrimary", parameters, "result");
                 return true;
             }
@@ -104,10 +107,13 @@ namespace LeadManagement.InternalClasses
             return false;
         }
         public static List<ContactPhoneType> GetContactPhoneTypes() {
+            
             List<ContactPhoneType> phoneTypes = new List<ContactPhoneType>();
             IDataParameter[] parameters =  {};
             try
             {
+               
+                ExceptionLogger.LogException(new CRMException("usp_GetContactPhoneTypes " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))). ToArray())));
                 var contactPhoneTypes = DbHelperSQL.RunProcedure("usp_GetContactPhoneTypes", parameters, "ContactPhoneType");
 
                 if (contactPhoneTypes != null && contactPhoneTypes.Tables.Count > 0)
@@ -125,6 +131,7 @@ namespace LeadManagement.InternalClasses
         }
         public static List<ContactPhone> GetContactPhonesByIdContact(int IdContact)
         {
+            
             List<ContactPhone> phones = new List<ContactPhone>();
             IDataParameter[] parameters =
            {
@@ -132,6 +139,8 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
+                
+                ExceptionLogger.LogException(new CRMException("usp_GetContactPhonesByIdContact " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))). ToArray())));
                 var contactPhone = DbHelperSQL.RunProcedure("usp_GetContactPhonesByIdContact", parameters, "ContactPhoneType");
 
                 if (contactPhone != null && contactPhone.Tables.Count > 0)
@@ -161,6 +170,7 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
+                ExceptionLogger.LogException(new CRMException("usp_GetContactListingsByIdContact " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))). ToArray())));
                 var contactlistings = DbHelperSQL.RunProcedure("usp_GetContactListingsByIdContact", parameters, "ContactListings");
 
                 if (contactlistings != null && contactlistings.Tables.Count > 0)
@@ -186,7 +196,7 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-
+                ExceptionLogger.LogException(new CRMException("usp_RemoveContactListing " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
                 DbHelperSQL.RunProcedure("usp_RemoveContactListing", parameters, "result");
                 return true;
             }
@@ -206,7 +216,7 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-
+                ExceptionLogger.LogException(new CRMException("usp_AddContactListing " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
                 DbHelperSQL.RunProcedure("usp_AddContactListing", parameters, "result");
                 return true;
             }
@@ -231,6 +241,7 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
+                ExceptionLogger.LogException(new CRMException("usp_Configuration_ContactTypes " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
                 var contacttype = DbHelperSQL.RunProcedure("usp_Configuration_ContactTypes", parameters, "ContactTypes");
 
                 if (contacttype != null && contacttype.Tables.Count > 0)
@@ -256,6 +267,7 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
+                ExceptionLogger.LogException(new CRMException("usp_GetContactTypesByIdContact " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
                 var contacttype = DbHelperSQL.RunProcedure("usp_GetContactTypesByIdContact", parameters, "ContactTypes");
 
                 if (contacttype != null && contacttype.Tables.Count > 0)
@@ -282,7 +294,8 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-                
+                ExceptionLogger.LogException(new CRMException("usp_CRM_UpdateContact " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
+                var contacttype = DbHelperSQL.RunProcedure("usp_CRM_UpdateContact", parameters, "ContactTypes");
                 DbHelperSQL.RunProcedure("usp_CRM_UpdateContact", parameters, "result");
                 return true;
             }
@@ -306,6 +319,7 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
+                ExceptionLogger.LogException(new CRMException("usp_GetContactCompaniesByIdWebsite " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
                 var companies = DbHelperSQL.RunProcedure("usp_GetContactCompaniesByIdWebsite", parameters, "ContactCompanies");
 
                 if (companies != null && companies.Tables.Count > 0)
@@ -360,7 +374,7 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-
+                ExceptionLogger.LogException(new CRMException("usp_AddContactCompany " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
                 var company = DbHelperSQL.RunProcedure("usp_AddContactCompany", parameters, "company");
                 if (company != null && company.Tables.Count > 0)
                 {
@@ -385,7 +399,7 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-
+                ExceptionLogger.LogException(new CRMException("usp_UpdateContactCompany " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
                 DbHelperSQL.RunProcedure("usp_UpdateContactCompany", parameters, "result");
                 return true;
             }
@@ -406,7 +420,7 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-
+                ExceptionLogger.LogException(new CRMException("usp_RemoveContactEmailByIdContactEmail " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
                 DbHelperSQL.RunProcedure("usp_RemoveContactEmailByIdContactEmail", parameters, "result");
                 return true;
             }
@@ -426,7 +440,7 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-
+                ExceptionLogger.LogException(new CRMException("usp_UpdateContactEmail " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
                 DbHelperSQL.RunProcedure("usp_UpdateContactEmail", parameters, "result");
                 return true;
             }
@@ -446,7 +460,7 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-
+                ExceptionLogger.LogException(new CRMException("usp_SetContactEmailPrimary " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
                 DbHelperSQL.RunProcedure("usp_SetContactEmailPrimary", parameters, "result");
                 return true;
             }
@@ -466,7 +480,7 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-
+                ExceptionLogger.LogException(new CRMException("usp_AddContactEmail " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
                 var result = DbHelperSQL.RunProcedure("usp_AddContactEmail", parameters, "result");
                 if (result != null && result.Tables.Count > 0)
                 {
@@ -489,6 +503,7 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
+                ExceptionLogger.LogException(new CRMException("usp_GetContactEmailsByIdContact " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
                 var contactEmails = DbHelperSQL.RunProcedure("usp_GetContactEmailsByIdContact", parameters, "ContactEmails");
 
                 if (contactEmails != null && contactEmails.Tables.Count > 0)
@@ -521,7 +536,7 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-
+                ExceptionLogger.LogException(new CRMException("usp_UpdateContactAddress " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
                 DbHelperSQL.RunProcedure("usp_UpdateContactAddress", parameters, "result");
                 return true;
             }
@@ -539,7 +554,7 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-
+                ExceptionLogger.LogException(new CRMException("usp_RemoveContactAddressByIdContactAddress " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
                 DbHelperSQL.RunProcedure("usp_RemoveContactAddressByIdContactAddress", parameters, "result");
                 return true;
             }
@@ -563,7 +578,7 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-
+                ExceptionLogger.LogException(new CRMException("usp_AddContactAddress " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
                 var result = DbHelperSQL.RunProcedure("usp_AddContactAddress", parameters, "result");
                 if (result != null && result.Tables.Count > 0)
                 {
@@ -586,7 +601,8 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-                var contactAddresses = DbHelperSQL.RunProcedure("usp_GetContactPhonesByIdContact", parameters, "ContactAddresses");
+                ExceptionLogger.LogException(new CRMException("usp_GetContactAddressByIdContact " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
+                var contactAddresses = DbHelperSQL.RunProcedure("usp_GetContactAddressByIdContact", parameters, "ContactAddresses");
 
                 if (contactAddresses != null && contactAddresses.Tables.Count > 0)
                 {
@@ -617,13 +633,13 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-
-                DbHelperSQL.RunProcedure("usp_UpdateContactAddress", parameters, "result");
+                ExceptionLogger.LogException(new CRMException("usp_UpdateContactFamilyMember " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
+                DbHelperSQL.RunProcedure("usp_UpdateContactFamilyMember", parameters, "result");
                 return true;
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("CRM UpdateContactAddress Result error", ex));
+                ExceptionLogger.LogException(new CRMException("CRM UpdateContactFamilyMember Result error", ex));
             }
             return false;
         }
@@ -635,7 +651,7 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-
+                ExceptionLogger.LogException(new CRMException("usp_RemoveContactFamilyMember " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
                 DbHelperSQL.RunProcedure("usp_RemoveContactFamilyMember", parameters, "result");
                 return true;
             }
@@ -658,16 +674,16 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-
-                var result = DbHelperSQL.RunProcedure("usp_UpdateContactAddress", parameters, "result");                
+                ExceptionLogger.LogException(new CRMException("usp_AddcontactFamilyMember " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
+                var result = DbHelperSQL.RunProcedure("usp_AddcontactFamilyMember", parameters, "result");                
                 if (result != null && result.Tables.Count > 0)
                 {
-                    return Convert.ToInt32(result.Tables[0].Rows[0]["IdContactFamilyMember"]);
+                    return Convert.ToInt32(result.Tables[1].Rows[0]["IdContactFamilyMember"]);
                 }
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("CRM UpdateContactAddress Result error", ex));
+                ExceptionLogger.LogException(new CRMException("CRM AddContactFamilyMember Result error", ex));
             }
             return -1;
         }
@@ -680,7 +696,8 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-                var contactfamily = DbHelperSQL.RunProcedure("usp_GetContactPhonesByIdContact", parameters, "ContactFamily");
+                ExceptionLogger.LogException(new CRMException("usp_GetContactFamilyMembersByIdContact " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
+                var contactfamily = DbHelperSQL.RunProcedure("usp_GetContactFamilyMembersByIdContact", parameters, "ContactFamily");
 
                 if (contactfamily != null && contactfamily.Tables.Count > 0)
                 {
@@ -871,7 +888,8 @@ namespace LeadManagement.InternalClasses
 
 			try
 			{
-				var contacts = DbHelperSQL.RunProcedure("usp_CRM_GetContactById", parameters, "Contact");
+                ExceptionLogger.LogException(new CRMException("usp_CRM_GetContactById " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
+                var contacts = DbHelperSQL.RunProcedure("usp_CRM_GetContactById", parameters, "Contact");
 				if (contacts.Tables.Count > 0)
 				{
 					var rows = contacts.Tables[0].Rows;
@@ -881,13 +899,16 @@ namespace LeadManagement.InternalClasses
 					{
 						var record = rows[0];
 						Contact contact =  new Contact(record);
-                        contact.ContactTypes = GetContactTypesByIdContact(IdContact);
-                        contact.Phones = GetContactPhonesByIdContact(IdContact);
-                        contact.Emails = GetContactEmailsByIdContact(IdContact);
-                        contact.Addresses = GetContactAddressesByIdContact(IdContact);                        
-                        contact.Listings = GetContactListingsByIdContact(IdContact);                        
-                        contact.FamilyMembers = GetContactFamilyMembersByIdContact(IdContact);
-
+                        if (contact.IdContact > 0)
+                        {
+                            contact.ContactTypes = GetContactTypesByIdContact(IdContact);
+                            contact.Phones = GetContactPhonesByIdContact(IdContact);
+                            contact.Emails = GetContactEmailsByIdContact(IdContact);
+                            contact.Addresses = GetContactAddressesByIdContact(IdContact);
+                            contact.Listings = GetContactListingsByIdContact(IdContact);
+                            contact.FamilyMembers = GetContactFamilyMembersByIdContact(IdContact);
+                        }
+                        
                         //ask about contacttype - company or contact
                     }
 				}
@@ -1156,7 +1177,7 @@ namespace LeadManagement.InternalClasses
         [RequiresAuthentication]
         public static int AddContactGroup(string Name, string Description, string IsShared)
 		{
-
+            string strSqlProcedureLog = "";
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -1175,8 +1196,9 @@ namespace LeadManagement.InternalClasses
 
 			try
 			{
-
-				var ds = DbHelperSQL.RunProcedure("usp_CRM_CreateContactGroup", parameters, "group");
+                strSqlProcedureLog = "usp_CRM_CreateContactGroup " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                var ds = DbHelperSQL.RunProcedure("usp_CRM_CreateContactGroup", parameters, "group");
 				return Convert.ToInt32(ds.Tables[0].Rows[0]["IdContactGroup"]);
 			}
 			catch (Exception ex)
@@ -1202,16 +1224,21 @@ namespace LeadManagement.InternalClasses
                     if(IdContact > 0)
                     {
 
-                        foreach(ContactEmail E in Contact.Emails)
+                        
+                        foreach (ContactEmail E in Contact.Emails) //only create
                         {
-                            if (AddContactEmail(IdContact, E.Email, E.Verified) < 0)
+                            int idcontactemail = AddContactEmail(IdContact, E.Email, E.Verified);
+
+                            if (idcontactemail < 0)
                                 throw new Exception(String.Format("ProcessAddContact AddContactEmail Error {0}, {1}, {2}", IdContact, E.Email, E.Verified));
+
+                            if (E.Primary)
+                            {
+                                if(!SetContactEmailPrimary(IdContact, idcontactemail))
+                                    throw new Exception(String.Format("ProcessAddContact SetContactEmailPrimary Error {0}, {1}, {2}", IdContact, idcontactemail));
+                            }
                         }
-                        foreach(ContactPhone P in Contact.Phones)
-                        {
-                            if (AddContactPhone(IdContact, P.IdPhoneType, P.Phone, P.Verified) < 0)
-                                throw new Exception(String.Format("ProcessAddContact AddContactPhone Error {0}, {1}, {2}, {3}", IdContact, P.IdPhoneType, P.Phone, P.Verified));
-                        }
+                       
                         foreach (ContactAddress P in Contact.Addresses)
                         {
                             if (AddContactAddress(IdContact, P.Address1, P.Address2, P.City, P.State, P.Zip, P.Country) < 0)
@@ -1219,13 +1246,25 @@ namespace LeadManagement.InternalClasses
                         }
                         foreach (ContactListingInfo P in Contact.Listings)
                         {
-                            if (AddContactListing(IdContact, P.IdListing, P.ListingAddress))
-                                throw new Exception(String.Format("ProcessAddContact AddContactAddress Error {0}, {1}, {2}", IdContact, P.IdListing, P.ListingAddress));
+                            if (!AddContactListing(IdContact, P.IdListing, P.ListingAddress))
+                                throw new Exception(String.Format("ProcessAddContact AddContactListing Error {0}, {1}, {2}", IdContact, P.IdListing, P.ListingAddress));
                         }
                         foreach (ContactFamilyMember P in Contact.FamilyMembers)
                         {
                             if (AddContactFamilyMember(IdContact, P.Name, P.IdContactRelationshipType, P.Birthday, P.Notes) < 0)
                                 throw new Exception(String.Format("ProcessAddContact AddContactAddress Error {0}, {1}, {2}", IdContact, P.Name, P.IdContactRelationshipType, P.Birthday, P.Notes));
+                        }
+                        foreach (ContactPhone P in Contact.Phones)
+                        {
+                            int idcontactphone = AddContactPhone(IdContact, P.IdPhoneType, P.Phone, P.Verified);
+                            if (idcontactphone < 0)
+                                throw new Exception(String.Format("ProcessAddContact AddContactPhone Error {0}, {1}, {2}, {3}", IdContact, P.IdPhoneType, P.Phone, P.Verified));
+
+                            if (P.Primary)
+                            {
+                                if (!SetContactPhonePrimary(IdContact, idcontactphone))
+                                    throw new Exception(String.Format("ProcessAddContact SetContactPhonePrimary Error {0}, {1}, {2}", IdContact, idcontactphone));
+                            }
                         }
 
                         var currentUser = AuthenticationManager.CurrentUser;
@@ -1254,6 +1293,12 @@ namespace LeadManagement.InternalClasses
         {
             string strSqlProcedureLog = "";
             int IdContact = 0;
+            string Email = "";
+            var primaryEmail = Contact.Emails.Where(e => e.Primary).FirstOrDefault();
+            if (primaryEmail != null)
+            {
+                Email = primaryEmail.Email;
+            }
             var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
@@ -1272,6 +1317,7 @@ namespace LeadManagement.InternalClasses
                 new SqlParameter("@IdAccountGroup", Contact.IdAccountGroup),
                 new SqlParameter("@Title", Contact.Title),
                 new SqlParameter("@SubscribedToEmails", Contact.SubscribedToEmails),
+                new SqlParameter("@Email", Email),
                 new SqlParameter("@Name", Contact.Name),
                 new SqlParameter("@IdParentContact", Contact.IdParentContact.HasValue ? Contact.IdParentContact:null ),
                 new SqlParameter("@ExtraInfo", Contact.ExtraInfo),
@@ -1287,6 +1333,7 @@ namespace LeadManagement.InternalClasses
             try
             {
                 strSqlProcedureLog = "usp_CRM_CreateContact " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
                 var result = DbHelperSQL.RunProcedure("usp_CRM_CreateContact", parameters.ToArray(), "Contact");
                 if (result != null && result.Tables.Count > 0)
                 {
@@ -1410,7 +1457,20 @@ namespace LeadManagement.InternalClasses
             {
                 using (TransactionScope tran = new TransactionScope())
                 {
-                    bool success = UpdateContact(Contact);
+                    bool success = UpdateContactNew(Contact.IdContact, 
+                        Contact.SubscribedToEmails, 
+                        Contact.IdContactGroup,
+                        Contact.Name, 
+                        Contact.ExtraInfo, Contact.Tag, 
+                        Contact.Active, 
+                        Contact.IdAgent, 
+                        Contact.Title,
+                        Contact.IdCompany,
+                        Contact.Budget,
+                        Contact.Birthday,                        
+                        Contact.Anniversary, 
+                        Contact.IdPurchaseType, 
+                        Contact.PurchaseDate);
                     if (success)
                     {
                         #region emails
@@ -1534,7 +1594,22 @@ namespace LeadManagement.InternalClasses
 
 
         [RequiresAuthentication]
-        private static bool UpdateContact(Contact Contact)
+        private static bool UpdateContactNew(int IdContact, 
+            bool? SubscribedToEmails = null, 
+            int? IdContactGroup = null, 
+            string Name = null, 
+            string ExtraInfo = null, 
+            string Tag = null, 
+            bool? Active = null, 
+            string IdAgent = null,
+            string Title = null, 
+            int? IdCompany= null, 
+            decimal? Budget = null,
+            string Birthday = null,
+            string Anniversary = null,           
+            int? IdPurchaseType = null,
+            string PurchaseDate = null
+            )
         {
             string strSqlProcedureLog = "";
             var currentUser = AuthenticationManager.CurrentUser;
@@ -1546,24 +1621,23 @@ namespace LeadManagement.InternalClasses
             var timezoneBL = Container.Resolve<ITimeZoneBL>();
             List<IDataParameter> parameters =
              new List<IDataParameter> {
-                new SqlParameter("@IdContact", Contact.IdContact),
-                new SqlParameter("@SubscribedToEmails", Contact.SubscribedToEmails),
-                new SqlParameter("@IdContactGroup", Contact.IdContactGroup),
-                new SqlParameter("@Name", Contact.Name),
-                new SqlParameter("@ExtraInfo", Contact.ExtraInfo),
-                new SqlParameter("@Tag", Contact.Tag),
-                // new SqlParameter("@Active", Contact.Active), --ask Alex/Praveen
-                new SqlParameter("@IdAgent", Contact.IdAgent),
+                new SqlParameter("@IdContact", IdContact),
+                new SqlParameter("@SubscribedToEmails", SubscribedToEmails.HasValue ? (object)SubscribedToEmails.Value : null),
+                new SqlParameter("@IdContactGroup", IdContactGroup.HasValue ? (object)IdContactGroup.Value : null),
+                new SqlParameter("@Name", Name),
+                new SqlParameter("@ExtraInfo", ExtraInfo),
+                new SqlParameter("@Tag", SubscribedToEmails.HasValue ? (object)SubscribedToEmails.Value : null),
+                new SqlParameter("@Active", Active.HasValue ? (object)Active.Value : null),
+                new SqlParameter("@IdAgent", IdAgent),
                 new SqlParameter("@AuthenticationToken", AuthenticationToken),
-                new SqlParameter("@Title", Contact.Title),                
-                new SqlParameter("@IdCompany", Contact.IdCompany.HasValue ? Contact.IdCompany: null),
-                new SqlParameter("@Name", Contact.Name),
-                //new SqlParameter("@Consultant", Contact.Consultant), --ask Alex
-                //new SqlParameter("@Budget", Contact.Budget), -- ask Alex
-                new SqlParameter("@Birthday",   timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Contact.Birthday), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
-                new SqlParameter("@Anniversary",   timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Contact.Anniversary), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
-                new SqlParameter("@IdPurchaseType", Contact.IdPurchaseType),
-                new SqlParameter("@PurchaseDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Contact.PurchaseDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes))
+                new SqlParameter("@Title", Title),                
+                new SqlParameter("@IdCompany", IdCompany.HasValue ? (object)IdCompany.Value: null),
+                new SqlParameter("@Consultant", SubscribedToEmails.HasValue ? (object)SubscribedToEmails.Value : null),
+                new SqlParameter("@Budget", Budget.HasValue ? (object)Budget.Value : null),
+                new SqlParameter("@Birthday",   timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Birthday), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+                new SqlParameter("@Anniversary",   timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Anniversary), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+                new SqlParameter("@IdPurchaseType", IdPurchaseType.HasValue ? (object)IdPurchaseType.Value : null),
+                new SqlParameter("@PurchaseDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(PurchaseDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes))
                 
             };
             
@@ -1620,7 +1694,7 @@ namespace LeadManagement.InternalClasses
 				new SqlParameter("@Tag", Tag),
 				new SqlParameter("@IdEmailPreference", IdEmailPreference),
 				new SqlParameter("@ACTIVE", string.IsNullOrEmpty(Active) ? null : Convert.ToBoolean(Active) ? "Y" : "N"),
-				new SqlParameter("@ContactFlag", ContactFlag)
+				//new SqlParameter("@ContactFlag", ContactFlag)
 			};
 
 			try
