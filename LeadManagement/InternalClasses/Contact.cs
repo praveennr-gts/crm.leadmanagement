@@ -113,19 +113,22 @@ namespace Gabriels.CRM.LeadManagement
         [ScriptIgnore]
         public string Action { get; set; }
         public int IdCompany { get; set; }
-        public int IdWebsite { get; set; }
-        public String Name { get; set; }
+        public String CompanyName { get; set; }
         public int? EmployeeCount { get; set; }
 
         public ContactCompany() { }
 
         public ContactCompany(DataRow Record)
         {
-            IdCompany = Convert.ToInt32(Record["IdCompany"]);
-            IdWebsite = Convert.ToInt32(Record["IdWebsite"]);
-            Name = Convert.ToString(Record["Name"]);
-            int? EmployeeCount = Record.Field<int?>("EmployeeCount");
-
+            IdCompany = Convert.ToInt32(Record["IdCompany"]);           
+            CompanyName = Convert.ToString(Record["Name"]);
+            EmployeeCount = Record.Field<int?>("EmployeeCount");
+        }
+        public ContactCompany(int idCompany, string name, int? employeeCount)
+        {
+            IdCompany = idCompany;           
+            CompanyName = name;
+            EmployeeCount = employeeCount;
         }
     }
     public class ContactAddress {
@@ -263,6 +266,7 @@ namespace Gabriels.CRM.LeadManagement
             }
         }
 
+        
         public int IdLead { get; set; }
 
         /// <summary>
@@ -294,9 +298,9 @@ namespace Gabriels.CRM.LeadManagement
         /// <summary>
         /// IdCompany - comes as part of a listing id
         /// </summary>
-        public int? IdCompany { get; set; } 
-        public string CompanyName { get; set; }
-        public int? EmployeeCount { get; set; }
+        /// 
+        public ContactCompany Company = new ContactCompany();
+      
         /// <summary>
         /// IdAccountGroup 
         /// </summary>
@@ -403,6 +407,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             try
             {
+                var CurrentUser = AuthenticationManager.CurrentUser; 
                 IdContact = (Record.Table.Columns.Contains("IdContact")) ? Convert.ToInt32(Record["IdContact"]) : 0;
                 Title = (Record.Table.Columns.Contains("Title"))
                                      ? Convert.ToString(Record["Title"])
@@ -431,10 +436,10 @@ namespace Gabriels.CRM.LeadManagement
              
                 var timezoneBL = Container.Resolve<ITimeZoneBL>();
                 DateCreated = 
-                    timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
+                    timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
 
-                Birthday = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["Birthday"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
-                Anniversary = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["Anniversary"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
+                Birthday = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["Birthday"], CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
+                Anniversary = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["Anniversary"], CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
                 
 
 
@@ -444,10 +449,18 @@ namespace Gabriels.CRM.LeadManagement
                     String.Empty ;
                     
                 PurchaseName = Record.Table.Columns.Contains("PurchaseName") ? Record.Field<string>("PurchaseName"): null;
+                
+                //for results sets not all will return company details...
+                int? idCompany = Record.Table.Columns.Contains("IdCompany") ? Record.Field<int?>("IdCompany"):null;
+                string companyName = Record.Table.Columns.Contains("CompanyName") ? Convert.ToString(Record["CompanyName"]) : null;
+                int? employeeCount = Record.Table.Columns.Contains("EmployeeCount") ? Record.Field<int?>("EmployeeCount") : null;
 
-                IdCompany = Record.Table.Columns.Contains("IdCompany") ? Record.Field<int?>("IdCompany"):null;
-                CompanyName = Record.Table.Columns.Contains("CompanyName") ? Convert.ToString(Record["CompanyName"]) : null;
-                EmployeeCount = Record.Table.Columns.Contains("EmployeeCount") ? Record.Field<int?>("EmployeeCount") : null;
+                if (idCompany.HasValue && idCompany.Value > 0)
+                {
+                    Company = new ContactCompany(idCompany.Value,  Name, employeeCount);
+                }
+                //else
+                //    Company = null;
 
                 Active = Convert.ToBoolean(Record["Active"]);
 

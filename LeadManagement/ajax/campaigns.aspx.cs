@@ -144,7 +144,7 @@ namespace LeadManagement.Includes.ajax
                             
                             if(!String.IsNullOrEmpty(campaign.IdContacts) )
                             {
-                                var contactsResult = ContactController.GetContacts(IdContacts:campaign.IdContacts);
+                                var contactsResult = ContactController.GetContacts(IdContacts:campaign.IdContacts, IncludeCompanyDetails: ActionParameters.GetBoolorNull("includeCompanyDetails"), IncludeLeadDetails: ActionParameters.GetBoolorNull("IncludeLeadDetails"));
                                 List<Contact> contacts = (List<Contact>)contactsResult.Data;
                                 contactsInfo = contacts.Where(
                                     A => campaign.IdContacts.Split(',').Contains(Convert.ToString(A.IdContact))).Select(

@@ -35,7 +35,9 @@ namespace LeadManagement.Includes.ajax{
 											, OrderBy: ActionParameters.GetString("orderBy")
 											, OrderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
 											, SearchTerm: ActionParameters.GetString("searchTerm")
-										);
+                                            , IncludeCompanyDetails: ActionParameters.GetBoolorNull("includeCompanyDetails")
+                                            , IncludeLeadDetails: ActionParameters.GetBoolorNull("IncludeLeadDetails")
+                                        );
 
 		            // remove extra info from results page
 		            actionResult = new ProcessActionResult
@@ -302,7 +304,7 @@ namespace LeadManagement.Includes.ajax{
                         {
                             //errror parsing contact
                             ExceptionLogger.LogException(
-                                new CRMException(String.Format("AddContact parsing error. JSON [{0}]", ActionParameters.GetInt("contact")), ex));
+                                new CRMException(String.Format("AddContact parsing error. JSON [{0}]", ActionParameters.GetString("contact")), ex));
                         }
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
@@ -318,10 +320,9 @@ namespace LeadManagement.Includes.ajax{
                         a.AgentName = "Gabi";
                         a.Anniversary = DateTime.Now.ToShortDateString();
                         a.Birthday  = DateTime.Now.ToShortDateString();
-                        //a.IdCompany = 1;
-                        a.CompanyName = "Gabriels";
-                        a.EmployeeCount = 100;
 
+                        ContactCompany cc = new ContactCompany(0,  "Gabriels", 100);
+                       
                         a.ContactGroupName = "Default";
                         a.DateCreated = DateTime.Now.ToShortDateString();
 
@@ -465,10 +466,45 @@ namespace LeadManagement.Includes.ajax{
                     }
 
                 #endregion
-
-                #region Case UpdatedContact
-
+                #region Case UpdateContact
                 case PageAction.UpdateContact:
+                    {
+                        actionResult = new ProcessActionResult { Status = false, Message = "Error Updating Contact", Data = null };
+
+                        try
+                        {
+                            ExceptionLogger.LogException(
+                               new CRMException(String.Format("UpdateContact JSON [{0}]", ActionParameters.GetString("contact"))));
+
+                            var contact = (Contact)LeadManagementHelper.Deserialize(ActionParameters.GetString("contact"), typeof(Contact));
+                            //we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
+                            if (contact == null || contact.IdContact <= 0 )
+                            {
+                                actionResult.Message = "Invalid Contact Data";
+                                returnValue = LeadManagementHelper.Serialize(actionResult);
+                                break;
+                            }
+                            bool statusProcess = ContactController.ProcessUpdateContact(contact);
+                            actionResult.Status = statusProcess;
+                            actionResult.Message = statusProcess ? "" : "Error Updating Contact";
+                            actionResult.Data = new { contact = ContactController.GetContact(IdContact: contact.IdContact) };
+                        }
+                        catch (Exception ex)
+                        {
+                            //errror parsing contact
+                            ExceptionLogger.LogException(
+                                new CRMException(String.Format("UpdateContact parsing error. JSON [{0}]", ActionParameters.GetString("contact")), ex));
+                        }
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+
+
+                    }
+                #endregion
+
+                #region Case UpdatedContact - to be removed
+
+                /*case PageAction.UpdateContact:
                     {
                         if (ActionParameters.GetInt("idcontact") > 0)
                         {
@@ -521,7 +557,7 @@ namespace LeadManagement.Includes.ajax{
 
                         break;
                     }
-
+                    */
                 #endregion
                 #region Case Delete Contact
 
