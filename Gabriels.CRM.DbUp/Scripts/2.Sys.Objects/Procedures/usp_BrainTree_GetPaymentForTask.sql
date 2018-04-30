@@ -37,3 +37,5 @@ SET NOCOUNT ON;
     
 END
 GO
+
+GRANT EXEC ON [dbo].[usp_BrainTree_GetPaymentForTask] TO [crm]

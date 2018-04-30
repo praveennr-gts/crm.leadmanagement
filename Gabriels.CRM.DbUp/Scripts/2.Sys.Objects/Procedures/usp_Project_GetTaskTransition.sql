@@ -66,3 +66,5 @@ BEGIN
 END
 
 GO
+
+GRANT EXEC ON [dbo].[usp_Project_GetTaskTransition] TO [crm]

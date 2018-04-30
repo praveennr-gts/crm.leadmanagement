@@ -26,3 +26,5 @@ BEGIN
 END
 
 GO
+
+GRANT EXEC ON [dbo].[usp_Project_GetTaskStatuses] TO [crm]

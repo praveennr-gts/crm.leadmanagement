@@ -62,3 +62,5 @@ BEGIN
 	END
 
 GO
+
+GRANT EXEC ON [dbo].[usp_AOD_GetCompleteTasksByUser] TO [crm]

@@ -43,3 +43,5 @@ BEGIN
 	WHERE b.GoogleSyncEnabled = 'Y' AND b.GoogleSyncExpirationDate > GETDATE() AND b.GoogleSyncIdCalendar <> ''
 END
 GO
+
+GRANT EXEC ON [dbo].[usp_Utility_GetGoogleSyncAppUser] TO [crm]

@@ -96,6 +96,6 @@ BEGIN
 
 END
 
-
-
 GO
+
+GRANT EXEC ON [dbo].[usp_AOD_GetAvailableAssistant] TO [crm]

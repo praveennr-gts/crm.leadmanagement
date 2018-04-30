@@ -25,3 +25,5 @@ END
 
 
 GO
+
+GRANT EXEC ON [dbo].[usp_AOD_GetAssistants] TO [crm]

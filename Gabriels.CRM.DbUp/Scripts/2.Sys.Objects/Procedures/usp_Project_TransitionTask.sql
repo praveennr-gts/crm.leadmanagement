@@ -174,5 +174,6 @@ IF @IdTaskType=11 AND @IdStatusDestination=6 AND @IdTransition=29
 
 END
 
-
 GO
+
+GRANT EXEC ON [dbo].[usp_Project_TransitionTask] TO [crm]

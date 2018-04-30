@@ -54,3 +54,5 @@ BEGIN
 	  
 END
 GO
+
+GRANT EXEC ON [dbo].[usp_ProjectManager_GetAdminProjectsStats] TO [crm]

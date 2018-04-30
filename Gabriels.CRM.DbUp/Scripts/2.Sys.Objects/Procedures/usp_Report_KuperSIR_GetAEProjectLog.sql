@@ -105,5 +105,6 @@ INSERT INTO #AEProjectLog
 	
 END
 
-
 GO
+
+GRANT EXEC ON [dbo].[usp_Report_KuperSIR_GetAEProjectLog] TO [crm]

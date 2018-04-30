@@ -19,3 +19,5 @@ BEGIN
 	WHERE IdListing = @IdListing AND IdEmailTemplate = @IdEmailTemplate
 END
 GO
+
+GRANT EXEC ON [dbo].[usp_CRM_DeleteListingEmailTemplateByIdListingAndIdEmailTemplate] TO [crm]

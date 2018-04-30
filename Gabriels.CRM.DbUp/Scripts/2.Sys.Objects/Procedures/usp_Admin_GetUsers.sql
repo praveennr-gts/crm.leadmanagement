@@ -67,3 +67,5 @@ END
 
 
 GO
+
+GRANT EXEC ON [dbo].[usp_Admin_GetUsers] TO [crm]

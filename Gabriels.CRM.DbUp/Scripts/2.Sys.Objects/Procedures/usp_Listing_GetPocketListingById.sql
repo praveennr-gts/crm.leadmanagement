@@ -41,3 +41,5 @@ BEGIN
 	END
 END	
 GO
+
+GRANT EXEC ON [dbo].[usp_Listing_GetPocketListingById] TO [crm]

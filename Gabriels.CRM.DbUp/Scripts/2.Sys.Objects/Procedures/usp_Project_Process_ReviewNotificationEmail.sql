@@ -137,5 +137,6 @@ BEGIN
 
 END
 
-
 GO
+
+GRANT EXEC ON [dbo].[usp_Project_Process_ReviewNotificationEmail] TO [crm]

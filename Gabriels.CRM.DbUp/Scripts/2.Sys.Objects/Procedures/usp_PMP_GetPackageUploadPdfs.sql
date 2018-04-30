@@ -47,3 +47,5 @@ SET NOCOUNT ON;
 END
 
 GO
+
+GRANT EXEC ON [dbo].[usp_PMP_GetPackageUploadPdfs] TO [crm]

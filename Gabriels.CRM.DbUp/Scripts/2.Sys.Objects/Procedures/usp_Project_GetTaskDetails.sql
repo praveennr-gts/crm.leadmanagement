@@ -203,3 +203,5 @@ END
 END
 
 GO
+
+GRANT EXEC ON [dbo].[usp_Project_GetTaskDetails] TO [crm]

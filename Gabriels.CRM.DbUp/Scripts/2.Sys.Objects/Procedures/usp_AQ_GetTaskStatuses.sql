@@ -27,3 +27,5 @@ BEGIN
 END
 
 GO
+
+GRANT EXEC ON [dbo].[usp_AQ_GetTaskStatuses] TO [crm]

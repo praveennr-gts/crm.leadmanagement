@@ -132,7 +132,6 @@ BEGIN
 
 END
 
-
-
-
 GO
+
+GRANT EXEC ON [dbo].[usp_AQ_GetTasks] TO [crm]

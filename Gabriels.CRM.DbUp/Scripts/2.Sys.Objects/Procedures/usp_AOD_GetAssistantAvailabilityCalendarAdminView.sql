@@ -27,3 +27,5 @@ END
 
 
 GO
+
+GRANT EXEC ON [dbo].[usp_AOD_GetAssistantAvailabilityCalendarAdminView] TO [crm]

@@ -38,3 +38,5 @@ BEGIN
 END 
 
 GO
+
+GRANT EXEC ON [dbo].[usp_Report_GetReports] TO [crm]

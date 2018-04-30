@@ -188,6 +188,6 @@ BEGIN
 		
 END
 
-
-
 GO
+
+GRANT EXEC ON [dbo].[usp_Utility_GetSSOMetaDataByAuthenticationToken] TO [crm]

@@ -105,3 +105,5 @@ BEGIN
 END
 
 GO
+
+GRANT EXEC ON [dbo].[usp_Utility_GetExchangeSyncAppUser] TO [crm]

@@ -45,3 +45,5 @@ BEGIN
 END	
 		
 GO
+
+GRANT EXEC ON [dbo].[usp_Admin_GetTempAuthenticationToken] TO [crm]

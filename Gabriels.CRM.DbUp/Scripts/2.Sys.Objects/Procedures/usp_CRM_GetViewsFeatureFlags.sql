@@ -25,3 +25,5 @@ BEGIN
 	INNER JOIN FeatureFlags f ON f.IdFeatureFlag= vf.IdFeatureFlag
 END
 GO
+
+GRANT EXEC ON [dbo].[usp_CRM_GetViewsFeatureFlags] TO [crm]

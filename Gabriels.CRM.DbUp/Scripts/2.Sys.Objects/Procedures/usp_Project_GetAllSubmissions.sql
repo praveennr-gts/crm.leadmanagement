@@ -79,6 +79,6 @@ BEGIN
     
 END
 
-
-
 GO
+
+GRANT EXEC ON [dbo].[usp_Project_GetAllSubmissions] TO [crm]

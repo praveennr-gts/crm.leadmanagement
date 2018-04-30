@@ -33,3 +33,5 @@ BEGIN
 END
 
 GO
+
+GRANT EXEC ON [dbo].[usp_PMP_GetListingHasPackageRequest] TO [crm]

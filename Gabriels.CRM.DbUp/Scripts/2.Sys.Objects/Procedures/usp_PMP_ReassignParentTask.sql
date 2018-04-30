@@ -125,8 +125,6 @@ END
     
 END
 
-
-
-	
-
 GO
+
+GRANT EXEC ON [dbo].[usp_PMP_ReassignParentTask] TO [crm]
