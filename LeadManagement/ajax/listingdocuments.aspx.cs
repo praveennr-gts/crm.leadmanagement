@@ -110,8 +110,8 @@ namespace LeadManagement.Includes.ajax
                 #region CloneApprovalTask
                 case PageAction.CloneAQTask:
                     {
-                        int idTask = ProjectTaskController.CloneApprovalTask(ActionParameters.GetInt("IdPrintDocument"));
-                        if (idTask > 0)
+                        int idCloneTask = ProjectTaskController.CloneApprovalTask(ActionParameters.GetInt("IdPrintDocument"));
+                        if (idCloneTask > 0)
                         {
                             status = true;
                         }
@@ -121,7 +121,7 @@ namespace LeadManagement.Includes.ajax
                             Status = status,
                             Message =
                                 status ? "New approval request is cloned in approval queue" : "Error cloning new approval request",
-                            Data = new { idTask }
+                            Data = new { idTask = idCloneTask }
                         };
                         break;
                     }
