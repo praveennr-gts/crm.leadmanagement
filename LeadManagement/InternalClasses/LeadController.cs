@@ -64,40 +64,7 @@ namespace Gabriels.CRM.LeadManagement
             return types;
         }
         #endregion
-        /*
-        public static ProcessActionResult  GetLeads_Cache(string IdAgent, int IdAccount, int IdAccountGroup, int Mode, string IdLeads)
-       {
-
-           List<Lead> leads = new List<Lead>();
-           string signature = null;
-           SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdAgent", IdAgent),
-                                               new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               new SqlParameter("@Mode", Mode), 
-                                               new SqlParameter("@IdLeads", IdLeads )
-                                           };
-           try
-           {
-               DataSet agentLeads = DbHelperSQL.RunProcedure("usp_CRM_GetSavedLeads", parameters, "Leads");
-               if (agentLeads != null)
-               {
-                   leads.AddRange(from DataRow record in agentLeads.Tables[0].Rows select new Lead(record));
-                   signature = Convert.ToString(agentLeads.Tables[1].Rows[0]["Signature"]);
-                   //return new ProcessActionResult { Status = true, Message = "", Data = leads, Signature = signature };
-                   return new ProcessActionResult { Status = true, Message = "", Data = leads };
-               }
-
-           }
-           catch (Exception ex)
-           {
-               ExceptionLogger.LogException(new CRMException(String.Format("CRM Agent Retrieving Leads for {0} Error ", IdAgent), ex));
-
-           }
-
-           return  new ProcessActionResult{Status = true, Message = "", Data=leads, Signature = signature};
-       }*/
+      
         #region GetLeadsById
         [RequiresAuthentication]
         public static List<Lead> GetLeads(int Mode = 1, string IdLeads = null, string IdAgent = null)
