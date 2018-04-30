@@ -106,10 +106,28 @@ namespace LeadManagement.Includes.ajax
                     break;
                 }
 
-				#endregion
+                #endregion
+                #region CloneApprovalTask
+                case PageAction.CloneAQTask:
+                    {
+                        int idTask = ProjectTaskController.CloneApprovalTask(ActionParameters.GetInt("IdPrintDocument"));
+                        if (idTask > 0)
+                        {
+                            status = true;
+                        }
 
-				#region AddListingDocument, AddApprovalTaskPrint, UpdateApprovalTaskPrint
-				case PageAction.AddListingDocument:
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                status ? "New approval request is cloned in approval queue" : "Error cloning new approval request",
+                            Data = new { idTask }
+                        };
+                        break;
+                    }
+                #endregion
+                #region AddListingDocument, AddApprovalTaskPrint, UpdateApprovalTaskPrint
+                case PageAction.AddListingDocument:
                 case PageAction.AddApprovalTaskPrint:
                 case PageAction.UpdateApprovalTaskPrint:
 	            {
