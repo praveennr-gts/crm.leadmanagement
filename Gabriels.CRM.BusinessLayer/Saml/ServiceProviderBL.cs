@@ -35,14 +35,14 @@ namespace Gabriels.CRM.BusinessLayer.Saml
 		{
 			if (string.IsNullOrEmpty(rawSamlResponseString))
 			{
-				throw new ArgumentException("Empty SAML document.", nameof(rawSamlResponseString));
+				throw new ArgumentException("Empty SAML document.", "rawSamlResponseString");
 			}
 
 			var saml2ResponseDocument = GetSamlResponseDocument(rawSamlResponseString);
 
 			// get issuer node from the document
-			var issuerNode = saml2ResponseDocument.DocumentElement?.ChildNodes.OfType<XmlElement>().FirstOrDefault(element => element.LocalName.Equals("Issuer"));
-			if (string.IsNullOrEmpty(issuerNode?.InnerText))
+			var issuerNode = saml2ResponseDocument.DocumentElement != null ? saml2ResponseDocument.DocumentElement.ChildNodes.OfType<XmlElement>().FirstOrDefault(element => element.LocalName.Equals("Issuer")) : null;
+			if (issuerNode != null &&string.IsNullOrEmpty(issuerNode.InnerText))
 			{
 				throw new Exception("SAML response document is missing the issuer details.");
 			}
@@ -111,7 +111,7 @@ namespace Gabriels.CRM.BusinessLayer.Saml
 		private static Saml2Assertion GetSaml2AssertionFromDocument(XmlDocument samlResponseDocument, X509Certificate2 trustedCertificate)
 		{
 			// get the assertions in the saml document
-			var assertionNode = samlResponseDocument.DocumentElement?.ChildNodes.OfType<XmlElement>().FirstOrDefault(element => element.LocalName.Equals("Assertion"));
+			var assertionNode = samlResponseDocument.DocumentElement != null ? samlResponseDocument.DocumentElement.ChildNodes.OfType<XmlElement>().FirstOrDefault(element => element.LocalName.Equals("Assertion")) : null;
 
 			if (assertionNode == null)
 			{
