@@ -123,6 +123,7 @@ namespace LeadManagement.Includes.ajax
                                 status ? "New approval request is cloned in approval queue" : "Error cloning new approval request",
                             Data = new { idTask = idCloneTask }
                         };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
                 #endregion
