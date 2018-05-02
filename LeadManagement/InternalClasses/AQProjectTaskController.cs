@@ -100,7 +100,7 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="IdPrintDocument"></param>
         /// <returns></returns>
         [RequiresAuthentication]
-        public static int CloneApprovalTask(int  IdPrintDocument)
+        public static int CloneApprovalTask(int  IdPrintDocument, string DocumentName)
         {
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
@@ -108,7 +108,8 @@ namespace Gabriels.CRM.LeadManagement
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@IdAppUser", IdAppUser),
-                                                new SqlParameter("@IdPrintDocument", IdPrintDocument)
+                                                new SqlParameter("@IdPrintDocument", IdPrintDocument),
+                                                new SqlParameter("@DocumentName", DocumentName)
                                             };
             try
             {

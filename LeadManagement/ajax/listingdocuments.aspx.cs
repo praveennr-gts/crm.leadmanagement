@@ -110,7 +110,7 @@ namespace LeadManagement.Includes.ajax
                 #region CloneApprovalTask
                 case PageAction.CloneAQTask:
                     {
-                        int idCloneTask = ProjectTaskController.CloneApprovalTask(ActionParameters.GetInt("IdPrintDocument"));
+                        int idCloneTask = ProjectTaskController.CloneApprovalTask(ActionParameters.GetInt("IdPrintDocument"), ActionParameters.GetString("DocumentName"));
                         if (idCloneTask > 0)
                         {
                             status = true;
