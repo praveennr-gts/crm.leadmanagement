@@ -813,17 +813,14 @@ namespace LeadManagement.InternalClasses
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            
-            if (currentUser.RecordType == RecordType.Agent)
-            {
-                IdAgent = !FeatureConfiguration.IsFeatureEnabled("allowAgentAccessBrokerContacts") ? currentUser.IdUser : null;
-            }
+            IdAgent = (currentUser.RecordType == RecordType.Agent) ? currentUser.IdUser : null;
+           
 
 			bool EnableAgentContactGroup = FeatureConfiguration.IsFeatureEnabled("enableAgentContactGroup");
 
             bool leadResult = (IncludeLeadDetails.HasValue && IncludeLeadDetails.Value);
             
-                var contacts = new List<Contact>();
+            var contacts = new List<Contact>();
             var leads = new List<Lead>();
 
 			var totalResults = 0;
@@ -841,7 +838,7 @@ namespace LeadManagement.InternalClasses
 				new SqlParameter("@RecordsFrom", RecordsFrom + 1),
 				new SqlParameter("@RecordsTo", RecordsTo.HasValue ? (object) RecordsTo.Value : null),
 				new SqlParameter("@SearchTerm", string.IsNullOrEmpty(SearchTerm) ? null : SearchTerm),
-				new SqlParameter("@OrderBy", string.IsNullOrEmpty(OrderBy) ? null : OrderBy),
+				new SqlParameter("@OrderBy", string.IsNullOrEmpty(OrderBy) ? "name" : OrderBy),
 				new SqlParameter("@OrderAscending", OrderAscending),
                 new SqlParameter("@IncludeCompanyDetails", IncludeCompanyDetails.HasValue? (object)IncludeCompanyDetails.Value : null),
                 new SqlParameter("@IncludeLeadDetails", IncludeLeadDetails.HasValue? (object)IncludeLeadDetails.Value : null)
@@ -849,21 +846,22 @@ namespace LeadManagement.InternalClasses
 
 			try
 			{
-				var userContacts = DbHelperSQL.RunProcedure("usp_CRM_GetContactsWithFilter", parameters, "Contacts");
+                ExceptionLogger.LogException(new CRMException("usp_CRM_GetContactsWithFilter " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
+                var userContacts = DbHelperSQL.RunProcedure("usp_CRM_GetContactsWithFilter", parameters, "Contacts");
                 
 				// if any data
 				if (userContacts != null)
 				{
-                    if(IncludeLeadDetails.HasValue && IncludeLeadDetails.Value)
+                    if(leadResult)
+                    {
+                        //or read leads
+                        leads.AddRange(userContacts.Tables[0].AsEnumerable().Select(Record => new Lead(Record)));
+
+                    }
+                    else
                     {
                         // read contacts
                         contacts.AddRange(userContacts.Tables[0].AsEnumerable().Select(Record => new Contact(Record)));
-                       
-                       
-                    }
-                    else
-                    {   //or read leads
-                        leads.AddRange(userContacts.Tables[0].AsEnumerable().Select(Record => new Lead(Record)));
                     }
                     // read total results
                     totalResults = (int)userContacts.Tables[0].Rows[0]["TotalResults"];

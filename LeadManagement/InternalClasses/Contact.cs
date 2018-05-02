@@ -378,7 +378,7 @@ namespace Gabriels.CRM.LeadManagement
         /// <summary>
         /// Status of the contact
         /// </summary>
-        public bool SubscribedToEmails { get; set; }
+        public bool? SubscribedToEmails { get; set; }
 
         /// <summary>
         /// User ExtraInfo - serialized js string of all extra info user wants to store
@@ -435,11 +435,11 @@ namespace Gabriels.CRM.LeadManagement
                 Name = Convert.ToString(Record["Name"]);
              
                 var timezoneBL = Container.Resolve<ITimeZoneBL>();
-                DateCreated = 
-                    timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
+                DateCreated =
+                    timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime((Record.Table.Columns.Contains("DateCreated") ? Record["DateCreated"] : null), CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
 
-                Birthday = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["Birthday"], CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
-                Anniversary = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["Anniversary"], CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
+                Birthday = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime((Record.Table.Columns.Contains("Birthday") ? Record["Birthday"] : null), CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
+                Anniversary = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime((Record.Table.Columns.Contains("Anniversary") ? Record["Anniversary"] : null), CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
                 
 
 
@@ -462,7 +462,7 @@ namespace Gabriels.CRM.LeadManagement
                 //else
                 //    Company = null;
 
-                Active = Convert.ToBoolean(Record["Active"]);
+                Active = (Record.Table.Columns.Contains("Active")) ? Record.Field<bool?>("Active") : null;
 
                 Tag = (Record.Table.Columns.Contains("Tag")) ? Convert.ToString(Record["Tag"]).ToUpper() : "";
                 
@@ -471,12 +471,12 @@ namespace Gabriels.CRM.LeadManagement
                     string[] tags = Tag.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(T => T.Trim()).ToArray();
                     Tag = String.Format(",{0},", String.Join(",", tags));
                 }
-                SubscribedToEmails = Convert.ToBoolean(Record["SubscribedToEmails"]);
+                SubscribedToEmails = Record.Table.Columns.Contains("SubscribedToEmails")? Record.Field<bool?>("SubscribedToEmails") : null;
                 ExtraInfo = (Record.Table.Columns.Contains("ExtraInfo")) ? Convert.ToString(Record["ExtraInfo"]) :null;
 
                 //only for result sets
-                Phone = (Record.Table.Columns.Contains("Phone")) ? Convert.ToString(Record["Phone"]) : "";
-                Email = (Record.Table.Columns.Contains("Email")) ? Convert.ToString(Record["Email"]) : "";
+                Phone = (! Record.Table.Columns.Contains("Phone") || Record["Phone"] is DBNull) ? "": Convert.ToString(Record["Phone"]) ;
+                Email = (!Record.Table.Columns.Contains("Email") || Record["Email"] is DBNull) ? "": Convert.ToString(Record["Email"]);
             }
             catch (Exception ex)
             {

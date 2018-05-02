@@ -61,16 +61,15 @@ namespace LeadManagement.Includes.ajax
 			        break;
 		        }
 
-			    #endregion
+                #endregion
 
-			    #region ViewAll, ToCSV
+                #region ViewAll, LeadLookup
 
-		        case PageAction.LeadLookup:
+                case PageAction.LeadLookup:
 		        {
 			        var match = ActionParameters.GetString("match");
-			        int mode = ActionParameters.GetInt("mode");
-
-			        List<Lead> leadsresult = LeadController.GetLeads(mode);
+			        
+			        List<Lead> leadsresult = LeadController.GetLeads(Mode:0);
 
 			        ProcessActionResult lookupresult = new ProcessActionResult
 			        {
@@ -90,51 +89,72 @@ namespace LeadManagement.Includes.ajax
 		        case PageAction.ViewAll:
 		        {
 			        int mode = ActionParameters.GetInt("mode");
-			        List<Lead> leadResult = LeadController.GetLeads(mode, ActionParameters.GetString("idleads"));
+                        //List<Lead> leadResult = LeadController.GetLeads(mode, ActionParameters.GetString("idleads"));
+                        //List<Lead> leadResult = LeadController.GetLeads(mode, ActionParameters.GetString("idleads"));
+                        /*var leadsResult = ContactController.GetContacts(IdAgent: ActionParameters.GetString("agentId")
+                                                                        , IdContactGroup: ActionParameters.GetIntOrNull("contactGroupId")
+                                                                        , Tag: ActionParameters.GetString("tag")
+                                                                        , RecordsFrom: ActionParameters.GetInt("from")
+                                                                        , RecordsTo: ActionParameters.GetIntOrNull("to")
+                                                                        , OrderBy: ActionParameters.GetString("orderBy")
+                                                                        , OrderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
+                                                                        , SearchTerm: ActionParameters.GetString("searchTerm")
+                                                                        , IncludeCompanyDetails: ActionParameters.GetBoolorNull("includeCompanyDetails")
+                                                                        , IncludeLeadDetails: ActionParameters.GetBoolorNull("IncludeLeadDetails")
+                                                                    );
+
+                            // remove extra info from results page
+                            actionResult = new ProcessActionResult
+                            {
+                                Message = "",
+                                Status = true,
+                                Data = new
+                                {
+                                    leads = (List<Lead>)leadsResult.Data,
+                                    totalResults = leadsResult.TotalResults,
+                                    draw = ActionParameters.GetInt("draw")
+                                }
+                            };
+                            returnValue = LeadManagementHelper.Serialize(actionResult);
+                            */
+                    var leads = ContactController.GetContacts(RecordsTo: 100000, IncludeLeadDetails: true );
+                    List<Lead> leadResult = (List<Lead>)leads.Data;
 
                     string leadFlag = ActionParameters.GetString("flag");
-
                     bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && currentUser.RecordType != RecordType.Agent && currentUser.IdPermissionGroup == 1050);                                                                                                                     //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
                     List<string> flags = new List<string>();
-                    bool leadflagmatch = false;
+                   
 
-                        if (filterByFlag)
-                        {
-                            flags = leadFlag.Contains(",") ? leadFlag.ToLower().Split(',').ToList<string>() : new List<string> { leadFlag.ToLower() };                            
-                        }
+                    if (filterByFlag)
+                    {
+                        flags = leadFlag.Contains(",") ? leadFlag.ToLower().Split(',').ToList<string>() : new List<string> { leadFlag.ToLower() };                            
+                    }
 
-                        if (mode > 0)
-			            {
-				            List<AgentInfo> myagents = UserController.GetAgents();
-				            if (mode == 2 || FeatureConfiguration.IsFeatureEnabled("allowAgentAccessBrokerContacts"))
-				            {
-					            myagents = UserController.GetBrokerAgents();
-				            }
+                    if (mode > 0)
+			        {
+				        List<AgentInfo> myagents = UserController.GetAgents();
+				           
 
-				            foreach (Lead lead in leadResult)
-				            {
-					            AgentInfo agentInfo =
-						            LeadManagementHelper.AgentLookupById(myagents, lead.IdAgent);
+				        foreach (Lead lead in leadResult)
+				        {
+					        AgentInfo agentInfo =
+						        LeadManagementHelper.AgentLookupById(myagents, lead.IdAgent);
 
-					            lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
-					            if (lead.AgentName == "[unassigned]")
-					            {
-						            //set idagent to empty string
-						            lead.IdAgent = "";
-					            }
-				            }
-			            }
+					        lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
+					        if (lead.AgentName == "[unassigned]")
+					        {
+						        //set idagent to empty string
+						        lead.IdAgent = "";
+					        }
+				        }
+			        }
 
                        
-                        List<LeadWrapper> myleads =
-				        leadResult.Where(L => (filterByFlag ? flags.Any(s => L.Flag.ToLower().Contains(s)) : true))
-					        .Select(L => L.ToWrapper())
-					        .ToList();
-			        //object[] arrLeads = LeadManagementHelper.SerializeToArray<LeadWrapper>(myleads);
-			        //string[] serializedProperties = LeadManagementHelper.SerializeToType<LeadWrapper>();
-			        //leadResult.Data = new { serializedObjectArr = arrLeads };
-			        //leadResult.SerializedProperties = serializedProperties;
-
+                    List<LeadWrapper> myleads =
+				    leadResult.Where(L => (filterByFlag ? flags.Any(s => L.Flag.ToLower().Contains(s)) : true))
+					    .Select(L => L.ToWrapper())
+					    .ToList();
+			  
 			        returnValue =
 				        LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {leads = myleads}, Status = true});
 
