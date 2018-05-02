@@ -1,46 +1,31 @@
 ﻿using System;
 using System.Web;
-using System.Xml;
 using System.IO;
 using System.Web.SessionState;
-using System.IO.Compression;
 using Gabriels.CRM.Common.Logging;
 using System.Threading.Tasks;
-using LeadManagement.Utilities;
 using System.Collections.Generic;
 using Gabriels.CRM.LeadManagement.SAML;
 using System.Net;
-using System.Text;
-using System.Linq;
+using System.Security.Authentication;
+using System.Text.RegularExpressions;
+using System.Xml.Serialization;
+using Gabriels.CRM.LeadManagement.SAML.Schema;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Gabriels.CRM.LeadManagement
 {
-    public class SamlXpressDocsHandler : HttpTaskAsyncHandler, IReadOnlySessionState  //IHttpHandler, 
+    public class SamlXpressDocsHandler : HttpTaskAsyncHandler, IReadOnlySessionState
     {
         #region SamlXpressDocsHandler Members
 
-        public bool IsReusable
+	    /// <summary>When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.</summary>
+	    /// <returns>true if the handler can be reused; otherwise, false.  The default is false.</returns>
+	    public override bool IsReusable
         {
-            // Return false in case your Managed Handler cannot be reused for another request.
-            // Usually this would be false in case you have some state information preserved per request.
             get { return true; }
         }
 
-        public static string UnZipStr(byte[] input)
-        {
-            using (MemoryStream inputStream = new MemoryStream(input))
-            {
-                using (DeflateStream gzip =
-                  new DeflateStream(inputStream, CompressionMode.Decompress))
-                {
-                    using (StreamReader reader =
-                      new StreamReader(gzip, System.Text.Encoding.UTF8))
-                    {
-                        return reader.ReadToEnd();
-                    }
-                }
-            }
-        }
         /// <summary>
         /// When overridden in a derived class, provides code that handles a synchronous task.
         /// </summary>
@@ -48,341 +33,211 @@ namespace Gabriels.CRM.LeadManagement
         /// <exception cref="T:System.NotSupportedException">The method is implemented but does not provide any default handling for synchronous tasks.</exception>
         public override void ProcessRequest(HttpContext context)
         {
-            //throw new NotImplementedException();
+            throw new NotImplementedException();
         }
 
-        public override async Task ProcessRequestAsync(HttpContext context)
+	    /// <summary>When overridden in a derived class, provides code that handles an asynchronous task.</summary>
+	    /// <returns>The asynchronous task.</returns>
+	    /// <param name="context">The HTTP context.</param>
+	    public override async Task ProcessRequestAsync(HttpContext context)
         {
-            Dictionary<string, object> ssoConfig = null;
-            try
+		    try
+		    {
+				// check if the current user is authenticated
+			    var curLoginUser = AuthenticationManager.CurrentUser;
+			    if (curLoginUser == null)
+			    {
+				    throw new AuthenticationException("User is not authenticated");
+			    }
+
+				// get the SAML details
+			    var relayState = context.Request.Form["RelayState"];
+			    var rawSamlRequest = context.Request.Form["SAMLRequest"];
+			    if (string.IsNullOrEmpty(rawSamlRequest))
+			    {
+				    throw new ArgumentException("Empty SAML request received.");
+			    }
+
+			    // decode saml request
+			    var samlRequest = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(rawSamlRequest));
+
+			    // deserialize the request into an authentication request type
+			    var samlAuthenticationRequest = (AuthnRequestType)new XmlSerializer(typeof(AuthnRequestType)).Deserialize(new StringReader(samlRequest));
+
+				// get the issue configuration
+			    var ssoConfig = UserController.GetXpressDocsSSOConfigurationByIssuer(samlAuthenticationRequest.Issuer.Value);
+			    if (ssoConfig == null)
+			    {
+				    throw new SecurityTokenInvalidIssuerException("Cannot find issuer configuration.");
+			    }
+
+			    var samlResponse = BuildSamlResponse(samlAuthenticationRequest);
+			    var postData = string.Format("SAMLResponse={0}&RelayState={1}", HttpUtility.UrlEncode(samlResponse), relayState);
+
+				// get the contents returned from the saml authentication response returned to the service provider
+			    var responseAsString = await GetResponseContentsAsync(samlAuthenticationRequest.AssertionConsumerServiceURL, postData);
+			    var sessionIdMatch = new Regex("name=\"rl_xd_session\" value=\"(?<sessionid>.+?)\"").Match(responseAsString);
+				// check if the session was found in the response
+			    if (!sessionIdMatch.Success || !sessionIdMatch.Groups["sessionid"].Success || string.IsNullOrEmpty(sessionIdMatch.Groups["sessionid"].Value))
+			    {
+					throw new SecurityTokenValidationException("No session id found in the SSO response.");
+			    }
+
+				// get the print order details
+			    var printOrderDetailsXml = BuildPrintOrderDetailsXml(sessionIdMatch.Groups["sessionid"].Value);
+
+				// post to the print order API and get result
+				var orderApiCallResponseString = await GetResponseContentsAsync((string)ssoConfig["XpressDocsOrderPrintUrlTemplate"], printOrderDetailsXml);
+
+				// expected XML looks like:
+				// <result>
+				//	<orderid>7599809</orderid>
+				//	<externalOrderId>RL1234</externalOrderId>
+				//	<redirectUrl>http%3A%2F%2Fwww.stage.xpressdocs.com%2Fnext%2Fdistribution.php%3Fid_order%3D7599809%26uuid%3Dafe3abe5146207eec4892e9c382b4c48d46f49a4</redirectUrl>
+				//	<status>SUCCESS</status>
+				//	<code/>
+				//	<message/>
+				//	<severity/>
+				// </result>
+
+				// deserialize response
+			    var orderApiCallResponse = (XpressDocsPrintOrderApiResult)new XmlSerializer(typeof(XpressDocsPrintOrderApiResult)).Deserialize(new StringReader(orderApiCallResponseString));
+
+				// there was an error, so handle it
+				if (!orderApiCallResponse.Status.Equals("success", StringComparison.InvariantCultureIgnoreCase))
+				{
+					context.Response.Write(orderApiCallResponseString);
+					return;
+				}
+
+				context.Response.Redirect(orderApiCallResponse.RedirectUrl, true);
+			}
+			catch (AuthenticationException)
+		    {
+				context.Response.Redirect(AuthenticationManager.DefaultLoginPage);
+			}
+			catch (Exception ex)
             {
-                
-                var currentSiteSettings = SiteSettings.Current;
-                var curLoginUser = AuthenticationManager.CurrentUser;
-                if (curLoginUser == null)
-                {
-                    throw new CRMException("UserNotAuthenticated"); //we will redirect user - to home for login, but we need to 
-                }
+				ExceptionLogger.LogException(new CRMException("SamlXpressDocsHandler try/catch block request", ex));
+			}
+		}
 
-                var cookies = context.Request.Cookies;
-               
+		[XmlRoot(ElementName = "result")]
+	    public class XpressDocsPrintOrderApiResult
+		{
+			[XmlElement(ElementName = "orderid")]
+			public string OrderId;
 
-                string RelayState = context.Request.Form["RelayState"];
-                string SAMLRequest = context.Request.Form["SAMLRequest"];
-                
-                string ID, AssertionConsumerServiceURL, Destination, Issuer;
-                //if the request invalid - redirect to error page
+			[XmlElement(ElementName = "externalOrderId")]
+			public string ExternalOrderId;
 
-                if (!TryParseSamlRequest(SAMLRequest, RelayState, out ID, out AssertionConsumerServiceURL, out Destination, out Issuer)) {
-                    throw new CRMException("InvalidSAMLRequest");
-                }
-                //or should we first check if user not logged in - 
-                ssoConfig = UserController.GetXpressDocsSSOConfigurationByIssuer(Issuer);
-                if (ssoConfig == null)
-                {
-                    throw new CRMException("GetSSOConfigurationError");
-                }               
-               
-                /*
-                    if(curLoginUser.Website.IdWebsite != Convert.ToInt16(ssoConfig["IdWebsite"]))
-                    {
-                        throw new CRMException("ImposterIsHere"); //?
-                    }
-                */
+			[XmlElement(ElementName = "redirectUrl")]
+			public string RedirectUrl;
 
-                string SAMLResponse = BuildSAMLResponse(ID, AssertionConsumerServiceURL, Issuer, "");
-                ExceptionLogger.LogException(new CRMException(String.Format("SAMLResponse -- > {0}", SAMLResponse)));
+			[XmlElement(ElementName = "status")]
+			public string Status;
 
-                //this is the form - works
-                /* 
-                string form = @"<form id='IdPFormRedirect' action='{0}' method='POST'>
-                                 <div>
-                                    <input name='SAMLResponse' value = '{1}' type='hidden'  />
-                                    <input name='RelayState' value = '{2}' type='hidden'   />
-                                </div>
-                                <input type='submit' value='submit'>
-                                </form>";
+			[XmlElement(ElementName = "code")]
+			public string Code;
 
+			[XmlElement(ElementName = "message")]
+			public string Message;
 
+			[XmlElement(ElementName = "severity")]
+			public string Severity;
+		}
 
-                context.Response.Write(String.Format(form, AssertionConsumerServiceURL, SAMLResponse, RelayState));
-                context.Response.End();
-                */
+		private static string BuildPrintOrderDetailsXml(string sessionId)
+	    {
+			// build the post order data
+			return @"<?xml version=""1.0"" encoding=""UTF-8""?> 
+						<order> 
+							<sessionid>" + sessionId + @"</sessionid> 
+							<externalOrderId>RL1234</externalOrderId > 
+							<productid>SMPC</productid>
+							<templatekey>tri_broch_ship</templatekey>
+							<pdfUrl>http://unec.edu.az/application/uploads/2014/12/pdf-sample.pdf</pdfUrl> 
+						</order>";
+		}
 
-                
-               
-
-                string postData = String.Format("SAMLResponse={0}&RelayState={1}", HttpUtility.UrlEncode(SAMLResponse), RelayState);
-
-
-                //--------------------------------------------------------------------------------------------------------------
-                //this block gets contents of the response, writes it back to the browser for the form submission  - not working
-                //prob. the content of the xpressdocs response contains this session, but in order to properly submit this form
-                //back we need to pass a full response
-
-               /* string responseContents = await GetURLContentsAsync(AssertionConsumerServiceURL, postData);
-                
-                //string responseContents = await GetURLContentsAsync("http://de-xpressdocs.crm.gabriels.net/SAMLTestHandler", postData, true);
-                //example of the response is needed here to parse the session id
-
-                ExceptionLogger.LogException(new CRMException(String.Format("XpressDocs Response -- > {0}", responseContents)));
-
-                //testing sent saml
-                //context.Response.AddHeader("Content-Type", "text/xml");
-
-                if (String.IsNullOrEmpty(responseContents))
-                {
-                    //
-                    throw new CRMException("ErrorSendingSAMLResponse");
-                }
-                 
-                context.Response.Write(responseContents);
-                
-
-                *///---------------------------------------------------------------------------------------------------------------
-
-
-
-                await GetResponseAsync(context.Response, AssertionConsumerServiceURL, postData);
-
-                //----------
-
-                //get idsession from the response
-                //get print order by id (saved in session)
-                //build order details
-                //call  await GetURLContentsAsync("https://www.stage.xpressdocs.com/next/web_services/restful/distribution.php?uuid="+idsession, postOrderData);
-                //get redirect url
-                //clear session variables
-                //redirect user
-
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("SamlXpressDocsHandler try/catch block request"), ex));
-                if(ex.Message == "UserNotAuthenticated")
-                {
-                    //we will have to redirect user to login, once logged in user will make another request to 
-                    //on request handler should we call the configuration procedure by idwebsite to redirect user?
-                    
-                    context.Response.Redirect(String.Format("/Home"));
-
-                }else
-                {
-                    //should we get the idlisting by saved session, redirect user with the action and show an error                    
-                }
-                //clear session variables
-
-            }
-
-        }
-
-        private async Task GetResponseAsync(HttpResponse original_response, string AssertionConsumerServiceURL, string postData = null, bool test = false)
+		private static async Task<string> GetResponseContentsAsync(string assertionConsumerServiceUrl, string postData = null)
         {
             try
             {
-                // The return from xpressdocs  ends up in the content.  
-                var content = new MemoryStream();
-                // Initialize an HttpWebRequest for the current URL.             
-                var webReq = (HttpWebRequest)WebRequest.Create(AssertionConsumerServiceURL);
-                webReq.CookieContainer = new CookieContainer();
-                webReq.Method = "POST";
-                // set SSL handling for requests 
-                if (!test)
-                {
-                    ServicePointManager.Expect100Continue = true;
-                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                }
+				// set SSL handling for requests 
+				ServicePointManager.Expect100Continue = true;
+				ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
 
-                if (!String.IsNullOrEmpty(postData))
+				// initialize an HttpWebRequest for the requested URL
+				var webRequest = (HttpWebRequest)WebRequest.Create(assertionConsumerServiceUrl);
+                webRequest.CookieContainer = new CookieContainer();
+                webRequest.Method = "POST";
+                
+                if (!string.IsNullOrEmpty(postData))
                 {
-                    byte[] data = System.Text.Encoding.UTF8.GetBytes(postData);
-                    webReq.ContentType = "application/x-www-form-urlencoded";
-                    webReq.ContentLength = postData.Length;
-                    using (Stream stream = await webReq.GetRequestStreamAsync())
+                    var data = System.Text.Encoding.UTF8.GetBytes(postData);
+                    webRequest.ContentType = "application/x-www-form-urlencoded";
+                    webRequest.ContentLength = postData.Length;
+
+                    using (var stream = await webRequest.GetRequestStreamAsync())
                     {
                         stream.Write(data, 0, data.Length);
                     }
                 }
 
-                using (WebResponse wresponse = await webReq.GetResponseAsync())
+                using (var wresponse = await webRequest.GetResponseAsync())
                 {
-                    // set the response values based on received values
-                    // original_response.StatusCode = (int)response.StatusCode;
-                    // original_response.StatusDescription = response.StatusDescription;
+                    var response = (HttpWebResponse)wresponse;
 
-                    HttpWebResponse response = (HttpWebResponse)wresponse;
-                    //original_response.ClearHeaders();
-                    //original_response.ClearContent();
-                    //original_response.ContentType = response.ContentType;
-                    // get all other headers - why cookies are not set when we set headers?
-                    //original_response.Headers.Add(response.Headers);
-                    
-                    foreach (Cookie fetchedCookie in response.Cookies)
-                    {
-                        System.Web.HttpCookie cookie = new System.Web.HttpCookie(fetchedCookie.Name);
-                        cookie.Value = fetchedCookie.Value;
-                        original_response.SetCookie(cookie);
-                    }
-                    
-                   
-                    // Get the data stream that is associated with the specified url.  
-                    using (Stream responseStream = response.GetResponseStream())
+                    using (var responseStream = response.GetResponseStream())
                     {                        
-                        await responseStream.CopyToAsync(original_response.OutputStream);
+						if (responseStream != null)
+							return await new StreamReader(responseStream).ReadToEndAsync();
                     }
-                    
-                    original_response.End();
                 }
-                
             }
             catch (Exception ex)
             {
-                //what should we do here...
-                ExceptionLogger.LogException(new CRMException(String.Format("GetURLContentsAsync"), ex));
+                ExceptionLogger.LogException(new CRMException("GetURLContentsAsync", ex));
             }
-            
+
+	        return null;
         }
 
-        private async Task<string> GetURLContentsAsync(string AssertionConsumerServiceURL, string postData = null, bool test = false)
+        private static string BuildSamlResponse(AuthnRequestType samlAuthenticationRequest)
         {
-            try
-            {
-                // The return from xpressdocs  ends up in the content.  
-                var content = new MemoryStream();
-                // Initialize an HttpWebRequest for the current URL.             
-                var webReq = (HttpWebRequest)WebRequest.Create(AssertionConsumerServiceURL);
+	        var currentUser = AuthenticationManager.CurrentUser;
 
-                webReq.Method = "POST";
-                // set SSL handling for requests 
-                if (!test)
-                {
-                    ServicePointManager.Expect100Continue = true;
-                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                }
+	        // usp_Utility_GetSSOMetaDataByAuthenticationToken
 
-                if (!String.IsNullOrEmpty(postData))
-                {
-                    byte[] data = System.Text.Encoding.UTF8.GetBytes(postData);
-                    webReq.ContentType = "application/x-www-form-urlencoded";
-                    webReq.ContentLength = postData.Length;
-                    using (Stream stream = await webReq.GetRequestStreamAsync())
-                    {
-                        stream.Write(data, 0, data.Length);
-                    }
-                }
-                using (WebResponse response = await webReq.GetResponseAsync())
-                {
-                    
-                    // Get the data stream that is associated with the specified url.  
-                    using (Stream responseStream = response.GetResponseStream())
-                    {
-                        await responseStream.CopyToAsync(content);
-                    }
-                }
-                return Encoding.UTF8.GetString(content.ToArray());
-            }catch(Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("GetURLContentsAsync"), ex));
-            }
-            return null;
-        }
+            var userId = "DE\\gbitici";
+            var emailAddress = "gentiana.bitici@elliman.com";
+            var officeId = "50";
+            var role = "Agent";
 
-        private bool TryParseSamlRequest(string SAMLRequest, string RelayState,  out string ID, out string AssertionConsumerServiceURL, out string Destination, out string Issuer)
-        {
-            ID = AssertionConsumerServiceURL = Destination = Issuer = null;
-           
+	        var attributes = new Dictionary<string, string>
+	        {
+		        { "UserID", userId },
+		        { "EmailAddress", emailAddress },
+		        { "OfficeId", officeId },
+		        { "Role", role }
+	        };
 
-            XmlDocument SAMLXML = new XmlDocument();
-            String SAMLRequestString = "";
-            try
-            {
-                SAMLRequestString = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(SAMLRequest));
-                SAMLXML.LoadXml(SAMLRequestString);
-            }
-            catch (XmlException xmlException)
-            {
-                //if the loadxml fires error lets try and deflate the string - could be zipped xml
-                ExceptionLogger.LogException(new CRMException(String.Format("TryParseSamlRequest loadXML"), xmlException));
-                SAMLRequestString = UnZipStr(Convert.FromBase64String(SAMLRequest));
-                SAMLXML.LoadXml(SAMLRequestString);
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("TryParseSamlRequest loadXML Exception"), ex));
-                return false;
-            }
+			//attributes.Add("FirstName", "Gentiana");                      //required for new user
+			//attributes.Add("LastName", "Bitici");                         //required for new user
+			//attributes.Add("OfficeName", curLoginUser.AppUserName);       //required for new user
+			//attributes.Add("OfficeAddress1", curLoginUser.AppUserName);   //required for new user
+			//attributes.Add("OfficeAddress2", curLoginUser.AppUserName);   //required for new user
+			//attributes.Add("OfficeCity", curLoginUser.AppUserName);       //required for new user
+			//attributes.Add("OfficeState", curLoginUser.AppUserName);      //required for new user
+			//attributes.Add("OfficeZip", curLoginUser.AppUserName);        //required for new user
+			//attributes.Add("OfficePhone", curLoginUser.AppUserName);      //required for new user
 
-            ExceptionLogger.LogException(new CRMException(String.Format("Raw SAMLRequest {0} \n SAMLRequest Decoded {1} \n Raw RelayState {2}", SAMLRequest, SAMLRequestString, RelayState)));
-          
+			return SAML20Assertion.CreateSAML20Response(samlAuthenticationRequest.ID, samlAuthenticationRequest.Issuer.Value, 5, string.Empty, userId, samlAuthenticationRequest.AssertionConsumerServiceURL, attributes);
+		}
 
-            try
-            {
-                XmlNamespaceManager ns = new XmlNamespaceManager(SAMLXML.NameTable);
-                ns.AddNamespace("samlp", "urn:oasis:names:tc:SAML:2.0:protocol");
-                ns.AddNamespace("saml", "urn:oasis:names:tc:SAML:2.0:assertion");
-                XmlElement xeAuthnRequest = SAMLXML.DocumentElement;
-
-                ID = xeAuthnRequest.GetAttribute("ID");
-                AssertionConsumerServiceURL = xeAuthnRequest.GetAttribute("AssertionConsumerServiceURL");
-                Destination = xeAuthnRequest.GetAttribute("Destination");
-
-                XmlElement xeIssuer = xeAuthnRequest.SelectSingleNode("saml:Issuer", ns) as XmlElement;
-                Issuer = xeIssuer.InnerText;
-                return !(String.IsNullOrEmpty(ID) ||
-                        String.IsNullOrEmpty(AssertionConsumerServiceURL) ||
-                        String.IsNullOrEmpty(Destination) ||
-                        String.IsNullOrEmpty(Issuer) ||
-                        String.IsNullOrEmpty(RelayState));
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("TryParseSamlRequest parsing xml"), ex));
-
-            }
-            return false;
-          
-        }
-
-        private string BuildSAMLResponse(string InResponseTo, string Destination, string Issuer, string Audience)
-        {
-            var currentSiteSettings = SiteSettings.Current;
-            var curLoginUser = AuthenticationManager.CurrentUser;
-            //usp_Utility_GetSSOMetaDataByAuthenticationToken
-            string UserID = "DE\\gbitici";
-            string EmailAddress = "gentiana.bitici@elliman.com";
-            string OfficeId = "50";
-            string Role = "Agent";
-
-            Dictionary<string, string> Attributes = new Dictionary<string, string>();
-            Attributes.Add("UserID", UserID);
-            Attributes.Add("EmailAddress", EmailAddress);                             //required
-            //Attributes.Add("FirstName", "Gentiana");                      //required for new user
-            //Attributes.Add("LastName", "Bitici");                         //required for new user
-            Attributes.Add("OfficeId", OfficeId);
-            Attributes.Add("Role", Role);
-            
-            //Attributes.Add("OfficeName", curLoginUser.AppUserName);       //required for new user
-            //Attributes.Add("OfficeAddress1", curLoginUser.AppUserName);   //required for new user
-            //Attributes.Add("OfficeAddress2", curLoginUser.AppUserName);   //required for new user
-            //Attributes.Add("OfficeCity", curLoginUser.AppUserName);       //required for new user
-            //Attributes.Add("OfficeState", curLoginUser.AppUserName);      //required for new user
-            //Attributes.Add("OfficeZip", curLoginUser.AppUserName);        //required for new user
-            //Attributes.Add("OfficePhone", curLoginUser.AppUserName);      //required for new user
-
-
-            return SAML20Assertion.CreateSAML20Response(InResponseTo, Issuer, 5,  Audience, UserID, Destination, Attributes);
-        }
-             
-        
-
-
-
-        #endregion
-
-
-    }
-    
+		#endregion
+	}
 }
 
 

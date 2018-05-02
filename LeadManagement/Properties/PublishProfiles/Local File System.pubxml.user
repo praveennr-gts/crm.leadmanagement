@@ -10,298 +10,418 @@ by editing this MSBuild file. In order to learn more about this please visit htt
   </PropertyGroup>
   <ItemGroup>
     <File Include="ajax/auth.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>04/27/2018 15:49:30</publishTime>
     </File>
     <File Include="ajax/calendar.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="ajax/campaigns.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="ajax/contacts.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="ajax/customformmanager.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="ajax/dealmanager.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="ajax/email.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="ajax/leads.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="ajax/listingdocuments.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>02/12/2018 08:12:45</publishTime>
     </File>
     <File Include="ajax/listings.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="ajax/misc.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="ajax/mobile.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="ajax/notifications.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="ajax/printorders.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="ajax/processPayment.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="ajax/projects.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>03/19/2018 09:35:44</publishTime>
     </File>
     <File Include="ajax/reports.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="ajax/serviceproviders.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="ajax/stats.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="ajax/subscribe.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="ajax/templates.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="ajax/user.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>04/27/2018 15:49:30</publishTime>
     </File>
     <File Include="ajax/utility.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>04/26/2018 17:47:54</publishTime>
     </File>
     <File Include="ajax/widget.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="App_Data/gabriels-cert.cer">
-      <publishTime>07/13/2017 12:49:17</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="App_Data/gabriels.cert.pfx">
-      <publishTime>07/13/2017 12:49:17</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="authenticate.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/ajax/billing.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/billingmanager.aspx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/custom.css">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/foundation-icons.css">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/foundation.css">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/foundation.min.css">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/images/ui-bg_diagonals-thick_18_b81900_40x40.png">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/images/ui-bg_diagonals-thick_20_666666_40x40.png">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/images/ui-bg_flat_10_000000_40x100.png">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/images/ui-bg_glass_100_f6f6f6_1x400.png">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/images/ui-bg_glass_100_fdf5ce_1x400.png">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/images/ui-bg_glass_65_ffffff_1x400.png">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/images/ui-bg_gloss-wave_35_f6a828_500x100.png">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/images/ui-bg_highlight-soft_100_eeeeee_1x100.png">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/images/ui-bg_highlight-soft_75_ffe45c_1x100.png">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/images/ui-icons_222222_256x240.png">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/images/ui-icons_228ef1_256x240.png">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/images/ui-icons_ef8c08_256x240.png">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/images/ui-icons_ffd27a_256x240.png">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/images/ui-icons_ffffff_256x240.png">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/jquery-ui.css">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/jquery-ui.min.css">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/jqueryui-editable.css">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/css/normalize.css">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/fonts/Avenir/AvenirLT-Heavy.svg">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/fonts/Avenir/AvenirLT-Light.svg">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/fonts/Avenir/AvenirLT-Medium.svg">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/fonts/Avenir/AvenirLT-Roman.svg">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/fonts/icons/foundation-icons.svg">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/images/gts-logo.png">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/images/nav-divider.gif">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/images/subnav-bg.gif">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/invoice.html">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/foundation.min.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/foundation/foundation.abide.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/foundation/foundation.accordion.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/foundation/foundation.alert.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/foundation/foundation.clearing.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/foundation/foundation.dropdown.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/foundation/foundation.equalizer.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/foundation/foundation.interchange.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/foundation/foundation.joyride.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/foundation/foundation.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/foundation/foundation.magellan.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/foundation/foundation.offcanvas.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/foundation/foundation.orbit.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/foundation/foundation.reveal.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/foundation/foundation.slider.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/foundation/foundation.tab.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/foundation/foundation.tooltip.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/foundation/foundation.topbar.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/vendor/fastclick.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/vendor/jquery-ui.min.js">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:17</publishTime>
     </File>
     <File Include="Billing/js/vendor/jquery.cookie.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/vendor/jquery.js">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/vendor/jqueryui-editable.min.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/vendor/modernizr.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Billing/js/vendor/placeholder.js">
-      <publishTime>07/13/2017 12:49:18</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="bin/AuthorizeNet.dll">
-      <publishTime>05/18/2017 18:01:46</publishTime>
+      <publishTime>11/17/2017 10:58:24</publishTime>
+    </File>
+    <File Include="bin/Autofac.dll">
+      <publishTime>10/16/2017 09:53:24</publishTime>
+    </File>
+    <File Include="bin/Autofac.Extras.DynamicProxy.dll">
+      <publishTime>02/12/2018 11:10:50</publishTime>
+    </File>
+    <File Include="bin/Autofac.Integration.Web.dll">
+      <publishTime>01/12/2016 21:12:26</publishTime>
+    </File>
+    <File Include="bin/AutoMapper.dll">
+      <publishTime>12/06/2017 15:08:08</publishTime>
+    </File>
+    <File Include="bin/Castle.Core.dll">
+      <publishTime>10/10/2017 08:13:52</publishTime>
     </File>
     <File Include="bin/CsvHelper.dll">
-      <publishTime>09/09/2016 14:59:46</publishTime>
+      <publishTime>01/19/2018 01:02:20</publishTime>
+    </File>
+    <File Include="bin/Dapper.dll">
+      <publishTime>11/25/2017 18:18:42</publishTime>
+    </File>
+    <File Include="bin/EcmaScript.NET.dll">
+      <publishTime>03/09/2012 14:44:18</publishTime>
     </File>
     <File Include="bin/Endeca.Navigation.dll">
-      <publishTime>07/13/2017 12:49:20</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
+    </File>
+    <File Include="bin/Gabriels.CRM.BusinessLayer.dll">
+      <publishTime>04/27/2018 15:49:58</publishTime>
+    </File>
+    <File Include="bin/Gabriels.CRM.BusinessLayer.Entities.dll">
+      <publishTime>04/27/2018 15:49:56</publishTime>
+    </File>
+    <File Include="bin/Gabriels.CRM.BusinessLayer.Entities.pdb">
+      <publishTime>04/27/2018 15:49:56</publishTime>
+    </File>
+    <File Include="bin/Gabriels.CRM.BusinessLayer.pdb">
+      <publishTime>04/27/2018 15:49:58</publishTime>
+    </File>
+    <File Include="bin/Gabriels.CRM.Common.dll">
+      <publishTime>04/27/2018 15:49:56</publishTime>
+    </File>
+    <File Include="bin/Gabriels.CRM.Common.pdb">
+      <publishTime>04/27/2018 15:49:56</publishTime>
+    </File>
+    <File Include="bin/Gabriels.CRM.DataAccessLayer.dll">
+      <publishTime>04/27/2018 15:49:57</publishTime>
+    </File>
+    <File Include="bin/Gabriels.CRM.DataAccessLayer.Entities.dll">
+      <publishTime>04/27/2018 15:49:56</publishTime>
+    </File>
+    <File Include="bin/Gabriels.CRM.DataAccessLayer.Entities.pdb">
+      <publishTime>04/27/2018 15:49:56</publishTime>
+    </File>
+    <File Include="bin/Gabriels.CRM.DataAccessLayer.pdb">
+      <publishTime>04/27/2018 15:49:57</publishTime>
+    </File>
+    <File Include="bin/Gabriels.CRM.DataAccessLayerContracts.dll">
+      <publishTime>04/27/2018 15:49:57</publishTime>
+    </File>
+    <File Include="bin/Gabriels.CRM.DataAccessLayerContracts.pdb">
+      <publishTime>04/27/2018 15:49:57</publishTime>
+    </File>
+    <File Include="bin/Gabriels.CRM.ModuleContainer.dll">
+      <publishTime>04/27/2018 15:49:59</publishTime>
+    </File>
+    <File Include="bin/Gabriels.CRM.ModuleContainer.pdb">
+      <publishTime>04/27/2018 15:49:59</publishTime>
+    </File>
+    <File Include="bin/Gabriels.PerformanceTools.dll">
+      <publishTime>11/13/2017 20:13:48</publishTime>
+    </File>
+    <File Include="bin/Iesi.Collections.dll">
+      <publishTime>07/30/2011 09:58:40</publishTime>
+    </File>
+    <File Include="bin/JetBrains.Annotations.dll">
+      <publishTime>04/15/2013 10:50:18</publishTime>
     </File>
     <File Include="bin/JWT.dll">
       <publishTime>05/17/2017 11:08:06</publishTime>
     </File>
     <File Include="bin/LeadCore.dll">
-      <publishTime>07/27/2017 12:33:17</publishTime>
+      <publishTime>04/27/2018 15:49:59</publishTime>
     </File>
     <File Include="bin/LeadCore.pdb">
-      <publishTime>07/27/2017 12:33:17</publishTime>
+      <publishTime>04/27/2018 15:49:59</publishTime>
     </File>
     <File Include="bin/LeadManagement.dll">
-      <publishTime>07/27/2017 12:33:56</publishTime>
+      <publishTime>04/28/2018 20:38:05</publishTime>
     </File>
     <File Include="bin/LeadManagement.pdb">
-      <publishTime>07/27/2017 12:33:56</publishTime>
+      <publishTime>04/28/2018 20:38:05</publishTime>
     </File>
     <File Include="bin/log4net.dll">
       <publishTime>03/08/2017 19:26:22</publishTime>
     </File>
+    <File Include="bin/Magick.NET-Q16-x64.dll">
+      <publishTime>11/04/2016 20:26:42</publishTime>
+    </File>
+    <File Include="bin/Magick.NET-Q16-x64.Native.dll">
+      <publishTime>11/04/2016 20:26:42</publishTime>
+    </File>
+    <File Include="bin/Microsoft.AspNet.SignalR.Core.dll">
+      <publishTime>05/04/2017 02:25:34</publishTime>
+    </File>
+    <File Include="bin/Microsoft.AspNet.SignalR.SystemWeb.dll">
+      <publishTime>05/04/2017 02:25:40</publishTime>
+    </File>
+    <File Include="bin/Microsoft.IdentityModel.Logging.dll">
+      <publishTime>02/08/2018 22:16:40</publishTime>
+    </File>
+    <File Include="bin/Microsoft.IdentityModel.Tokens.dll">
+      <publishTime>02/08/2018 22:16:44</publishTime>
+    </File>
+    <File Include="bin/Microsoft.IdentityModel.Tokens.Saml.dll">
+      <publishTime>02/08/2018 22:16:58</publishTime>
+    </File>
+    <File Include="bin/Microsoft.IdentityModel.Xml.dll">
+      <publishTime>02/08/2018 22:16:48</publishTime>
+    </File>
+    <File Include="bin/Microsoft.Owin.dll">
+      <publishTime>01/13/2014 16:11:08</publishTime>
+    </File>
+    <File Include="bin/Microsoft.Owin.Host.SystemWeb.dll">
+      <publishTime>01/13/2014 16:11:04</publishTime>
+    </File>
+    <File Include="bin/Microsoft.Owin.Security.dll">
+      <publishTime>01/13/2014 16:11:08</publishTime>
+    </File>
+    <File Include="bin/Microsoft.Web.Infrastructure.dll">
+      <publishTime>07/25/2012 11:48:56</publishTime>
+    </File>
     <File Include="bin/Newtonsoft.Json.dll">
-      <publishTime>06/18/2017 13:57:10</publishTime>
+      <publishTime>02/18/2018 09:44:54</publishTime>
     </File>
     <File Include="bin/Nustache.Core.dll">
       <publishTime>10/10/2016 13:05:38</publishTime>
     </File>
+    <File Include="bin/Owin.dll">
+      <publishTime>11/13/2012 12:19:34</publishTime>
+    </File>
+    <File Include="bin/Slapper.dll">
+      <publishTime>06/12/2016 10:59:50</publishTime>
+    </File>
+    <File Include="bin/Slapper.pdb">
+      <publishTime>06/12/2016 10:59:50</publishTime>
+    </File>
+    <File Include="bin/Yahoo.Yui.Compressor.dll">
+      <publishTime>12/04/2012 23:55:32</publishTime>
+    </File>
     <File Include="Global.asax">
-      <publishTime>07/13/2017 12:49:20</publishTime>
+      <publishTime>09/19/2017 16:16:16</publishTime>
     </File>
     <File Include="Impersonate.aspx">
-      <publishTime>07/13/2017 12:48:43</publishTime>
+      <publishTime>04/27/2018 15:49:30</publishTime>
     </File>
     <File Include="Includes/config.rb">
       <publishTime>07/13/2017 12:49:03</publishTime>
@@ -5751,20 +5871,38 @@ by editing this MSBuild file. In order to learn more about this please visit htt
     <File Include="Includes/templates/workflowmanager.txt">
       <publishTime>07/13/2017 12:48:51</publishTime>
     </File>
+    <File Include="Magick.NET-Q16-x64.Native.dll">
+      <publishTime>11/04/2016 20:26:42</publishTime>
+    </File>
     <File Include="packages.config">
-      <publishTime>07/21/2017 19:36:04</publishTime>
+      <publishTime>04/27/2018 16:46:47</publishTime>
     </File>
     <File Include="RequestHandler.ashx">
-      <publishTime>07/13/2017 12:49:19</publishTime>
+      <publishTime>02/12/2018 08:12:44</publishTime>
+    </File>
+    <File Include="ResourcesHandler.ashx">
+      <publishTime>03/19/2018 09:35:44</publishTime>
+    </File>
+    <File Include="Scripts/jquery.signalR-2.2.2.js">
+      <publishTime>02/12/2018 08:12:45</publishTime>
+    </File>
+    <File Include="Scripts/jquery.signalR-2.2.2.min.js">
+      <publishTime>02/12/2018 08:12:45</publishTime>
+    </File>
+    <File Include="ServiceProxy.ashx">
+      <publishTime>11/16/2017 11:47:45</publishTime>
     </File>
     <File Include="sso/auth.aspx">
-      <publishTime>07/13/2017 12:48:43</publishTime>
+      <publishTime>04/27/2018 15:49:30</publishTime>
     </File>
     <File Include="sso/saml.aspx">
-      <publishTime>07/13/2017 12:48:43</publishTime>
+      <publishTime>09/19/2017 16:16:17</publishTime>
+    </File>
+    <File Include="sso/SamlHandler.ashx">
+      <publishTime>04/27/2018 15:49:30</publishTime>
     </File>
     <File Include="Web.config">
-      <publishTime>07/27/2017 12:34:04</publishTime>
+      <publishTime>04/30/2018 13:26:49</publishTime>
     </File>
   </ItemGroup>
 </Project>
