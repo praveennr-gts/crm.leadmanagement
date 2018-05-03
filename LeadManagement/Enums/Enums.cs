@@ -404,7 +404,8 @@
         UpdateListingSearchCampaign,
         DeleteListingSearchCampaign,
         DeleteProjectAttachment,
-        SSO
+        SSO,
+        CloneAQTask
     }
 
     public enum ListingFilterType

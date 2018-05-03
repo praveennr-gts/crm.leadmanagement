@@ -122,6 +122,7 @@ namespace Gabriels.CRM.LeadManagement
                                         string Phone,
                                         string Company,
                                         string ExtraInfo,
+                                        string Website,
                                         string Tag = null
                                        )
         {
@@ -138,6 +139,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Phone", Phone),
                                                 new SqlParameter("@Name", Name),
                                                 new SqlParameter("@Company", Company),
+                                                new SqlParameter("@Website", Website),
                                                 new SqlParameter("@ExtraInfo", String.IsNullOrEmpty(ExtraInfo)?"{}":ExtraInfo),
                                                 new SqlParameter("@Tag", Tag)
                                             };
@@ -164,8 +166,9 @@ namespace Gabriels.CRM.LeadManagement
                                         string Name,
                                         string Email,
                                         string Phone,
-                                        string Company,
+                                        string Company,                                        
                                         string ExtraInfo,
+                                        string Website,
                                         string Tag = null)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -185,6 +188,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Phone", Phone),
                                                 new SqlParameter("@Name", Name),
                                                 new SqlParameter("@Company", Company),
+                                                new SqlParameter("@Website", Website),
                                                 new SqlParameter("@ExtraInfo", String.IsNullOrEmpty(ExtraInfo)?"{}":ExtraInfo),
                                                 new SqlParameter("@Tag", Tag)
                                             };

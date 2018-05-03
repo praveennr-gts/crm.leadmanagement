@@ -165,12 +165,13 @@ namespace Gabriels.CRM.LeadManagement
         public int CreatedBy { get; set; }
         public string CreatedByName { get; set; }
         public bool IsEdited { get; set; }
-
+        public bool AllowDelete { get; set; }
         #endregion
         #region Constructor
         public ProjectSubmission(DataRow Record)
         {
             IdSubmission = (!Record.Table.Columns.Contains("IdSubmission") || Record["IdSubmission"] is DBNull) ? 0 : Convert.ToInt32(Record["IdSubmission"]);
+            AllowDelete = (!Record.Table.Columns.Contains("AllowDelete") || Record["AllowDelete"] is DBNull) ? false : Convert.ToInt32(Record["AllowDelete"])==1;
             Attachments = new List<Attachment>();
             
             string[]  AttachmentUrl = (Record.Table.Columns.Contains("AttachmentUrl") && !String.IsNullOrEmpty(Convert.ToString(Record["AttachmentUrl"]))) ? Convert.ToString(Record["AttachmentUrl"]).Split(',') : new string[] { };
