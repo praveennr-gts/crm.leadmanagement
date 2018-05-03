@@ -12,10 +12,11 @@ namespace LeadManagement
         protected string ssoTypeDisplay;
         protected string url;
         protected SsoCredentials LoginSSO = new SsoCredentials();
-       
+        protected string version = "";
         protected void Page_Load(object sender, EventArgs e)
         {
-			var currentUser = AuthenticationManager.CurrentUser;
+            var version = LeadManagementHelper.GetRefreshVersion(Cache);
+            var currentUser = AuthenticationManager.CurrentUser;
 
 			url = (Request.IsSecureConnection ? "https://" : "http://") + Request.Url.Host + "/ajax/user.aspx";
             if (currentUser == null)

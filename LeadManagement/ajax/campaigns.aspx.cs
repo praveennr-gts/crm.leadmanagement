@@ -2,8 +2,10 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
+using Gabriels.CRM.ModuleContainer;
 using LeadManagement.InternalClasses;
 
 namespace LeadManagement.Includes.ajax
@@ -184,13 +186,15 @@ namespace LeadManagement.Includes.ajax
                                 
                                 List<ListingImpressions> campaignListingImpressions = new List<ListingImpressions>();
                                 List<DataRow> rows = lstRows.Where(R => Convert.ToInt32(R["IdCampaignEmail"]) == i).ToList();
+								var timezoneBL = Container.Resolve<ITimeZoneBL>();
+
                                     try
                                     {
                                 
                                         campaignListingImpressions = impressionsData
                                             .Where(R => Convert.ToInt32(R["IdCampaignEmail"]) == i && Convert.ToInt32(R["ValidationStatus"]) == 10 && Convert.ToString(R["ClickThroughURL"]).IndexOf("/id/")>-1) //take only records for corresponding IdCampaignEmail
                                             .Select(M => new ListingImpressions{IdRecord = Convert.ToString(M["ClickThroughURL"]).Split(new string[] {"/id/"}, StringSplitOptions.None)[1],
-                                                                                DateLogged  = Convert.ToString(M["DateLogged"])}) //create listingImpressions object
+                                                                                DateLogged  = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(M["DateLogged"], AuthenticationManager.CurrentUser.UTCOffsetMinutes))}) //create listingImpressions object
                                             .GroupBy(I => I.IdRecord) //group same objects by IdRecord
                                             .Select(G => new ListingImpressions
                                                              {
@@ -207,10 +211,7 @@ namespace LeadManagement.Includes.ajax
                                     var campaignEmail = new
                                     {
                                         IdCampaignEmail = i,
-                                        DateCreated =
-                                            rows[0].Table.Columns.Contains("DateCreated")
-                                                ? Convert.ToString(rows[0]["DateCreated"])
-                                                : "",
+                                        DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(rows[0]["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty,
                                         IdRecords =
                                             rows[0].Table.Columns.Contains("IdRecords")
                                                 ? Convert.ToString(rows[0]["IdRecords"])
@@ -221,10 +222,7 @@ namespace LeadManagement.Includes.ajax
                                                                Convert.ToInt32(
                                                                    rows[0]["ValidationStatus"]))
                                                 : "",
-                                        DateValidated =
-                                            rows[0].Table.Columns.Contains("DateValidated")
-                                                ? Convert.ToString(rows[0]["DateValidated"])
-                                                : "",
+										DateValidated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(rows[0]["DateValidated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty,
                                         ValidationGuid =
                                             rows[0].Table.Columns.Contains("ValidationGuid")
                                                 ? Convert.ToString(rows[0]["ValidationGuid"])

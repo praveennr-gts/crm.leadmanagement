@@ -5,7 +5,9 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Transactions;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -190,6 +192,7 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int IdWebsite = currentUser.Website.IdWebsite;
             int IdAppUser = currentUser.IdAppUser;
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
 
             List<SqlParameter> parameters = new List<SqlParameter>
                                        {
@@ -200,8 +203,8 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Description", Description),
                                             new SqlParameter("@Notes", Notes),
                                             new SqlParameter("@Assignee", Assignee),
-                                            new SqlParameter("@DueDate", DueDate==""? null:DueDate),
-                                            new SqlParameter("@StartDate", StartDate==""? null:StartDate),
+                                            new SqlParameter("@DueDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(DueDate), currentUser.UTCOffsetMinutes)),
+                                            new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes)),
                                             new SqlParameter("@CreatedBy", IdAppUser),
                                             new SqlParameter("@Type", Type),
                                             new SqlParameter("@IdTaskType", IdTaskType.HasValue ? (object)IdTaskType.Value : null),
@@ -246,6 +249,7 @@ namespace Gabriels.CRM.LeadManagement
 
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             SqlParameter[] parameters = new SqlParameter[]
                                        {
                                             new SqlParameter("@IdTask", idTask),
@@ -255,7 +259,7 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Description", Description),
                                             new SqlParameter("@Status", Status),
                                             new SqlParameter("@Assignee", Assignee),
-                                            new SqlParameter("@DueDate", DueDate),
+                                            new SqlParameter("@DueDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(DueDate), currentUser.UTCOffsetMinutes)),
                                             new SqlParameter("@Watchers", Watchers),
                                             new SqlParameter("@UpdatedBy", IdAppUser)
                                        };
@@ -1128,6 +1132,7 @@ namespace Gabriels.CRM.LeadManagement
             string AuthenticationToken = currentUser.Token;
 
             string strSqlProcedureLog = "";
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             try
             {
 
@@ -1135,8 +1140,8 @@ namespace Gabriels.CRM.LeadManagement
                 List<SqlParameter> parameters = new List<SqlParameter>()
                                                {
                                                    new SqlParameter("@AuthenticationToken", AuthenticationToken),
-                                                   new SqlParameter("@StartDateTime", StartDateTime),
-                                                   new SqlParameter("@EndDateTime", EndDateTime)                                                   
+                                                   new SqlParameter("@StartDateTime", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDateTime), currentUser.UTCOffsetMinutes)),
+                                                   new SqlParameter("@EndDateTime", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDateTime), currentUser.UTCOffsetMinutes))                                                   
                                                };
 
 
@@ -1210,6 +1215,7 @@ namespace Gabriels.CRM.LeadManagement
         public static bool UpdateAssistantAvailability(int IdAvailability, string StartDateTime, string EndDateTime)
         {
             string strSqlProcedureLog = "";
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             try
             {
 
@@ -1217,8 +1223,8 @@ namespace Gabriels.CRM.LeadManagement
                 List<SqlParameter> parameters = new List<SqlParameter>()
                                                {
                                                    new SqlParameter("@IdAvailability", IdAvailability),
-                                                   new SqlParameter("@StartDateTime", StartDateTime),
-                                                   new SqlParameter("@EndDateTime", EndDateTime)
+                                                   new SqlParameter("@StartDateTime", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDateTime), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+                                                   new SqlParameter("@EndDateTime", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDateTime), AuthenticationManager.CurrentUser.UTCOffsetMinutes))
 
                                                };
                 strSqlProcedureLog = "usp_AOD_UpdateAssistantAvailability " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
