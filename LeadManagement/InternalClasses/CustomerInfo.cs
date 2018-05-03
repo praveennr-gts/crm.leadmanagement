@@ -1,5 +1,8 @@
 ﻿using System;
 using System.Data;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.ModuleContainer;
+
 namespace Gabriels.CRM.LeadManagement
 {
     public class CustomerInfo
@@ -58,7 +61,8 @@ namespace Gabriels.CRM.LeadManagement
             BetaSiteStatus = Convert.ToInt32(Record["BetaSiteStatus"]);
             AdminGroupId = Convert.ToInt32(Record["AdminGroupId"]);
             CustomerTier = Convert.ToInt32(Record["CustomerTier"]);
-            EstimatedLaunchDate = Convert.ToDateTime(Record["EstimatedLaunchDate"]).ToShortDateString();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			EstimatedLaunchDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["EstimatedLaunchDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
             Monthly_AdvanceAgentWebsite = Convert.ToInt32(Record["Monthly_AdvanceAgentWebsite"]);
         }
 

@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.ModuleContainer;
 
 
 namespace Gabriels.CRM.LeadManagement
@@ -14,6 +16,7 @@ namespace Gabriels.CRM.LeadManagement
         public int IdAccount { get; set; }
         public int IdAccountGroup { get; set; }
         public string Company { get; set; }
+        public string Website { get; set; }
         public string Name { get; set; }
         public string Email { get; set; }
         public string Phone { get; set; }
@@ -33,11 +36,13 @@ namespace Gabriels.CRM.LeadManagement
                IdAccountGroup = (Record.Table.Columns.Contains("IdAccountGroup")) ? Convert.ToInt32(Record["IdAccountGroup"]) : 0;
                Category = (Record.Table.Columns.Contains("Category")) ? Convert.ToString(Record["Category"]) : "";
                Company = (Record.Table.Columns.Contains("Company")) ? Convert.ToString(Record["Company"]) : "";
-               Name = (Record.Table.Columns.Contains("Name")) ? Convert.ToString(Record["Name"]) : "";
+               Website = (!Record.Table.Columns.Contains("Website") || Record["Website"] is DBNull)  ? "": Convert.ToString(Record["Website"]);
+            Name = (Record.Table.Columns.Contains("Name")) ? Convert.ToString(Record["Name"]) : "";
                Email = (Record.Table.Columns.Contains("Email")) ? Convert.ToString(Record["Email"]) : "";
                Phone = (Record.Table.Columns.Contains("Phone")) ? Convert.ToString(Record["Phone"]) : "";
                ExtraInfo = (Record.Table.Columns.Contains("ExtraInfo")) ? Convert.ToString(Record["ExtraInfo"]) : "";
-               DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
+			   var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			   DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? String.Empty;
                Active = (Record.Table.Columns.Contains("Active")) &&
                         (Convert.ToString(Record["Active"]).ToUpper() == "Y" ? true : false);
                Tag = (Record.Table.Columns.Contains("Tag")) ? Convert.ToString(Record["Tag"]).ToUpper() : "";

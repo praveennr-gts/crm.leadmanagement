@@ -47,7 +47,7 @@ namespace Gabriels.CRM.LeadManagement
         public string RecordTypeDisplay { get; set; }
         public bool Active { get; set; }
         public bool LeadRoutingEnabled { get; set; }
-
+        public bool AllowLoginUserFullControl { get; set; }
         public AppUserInfo() : base()
         {
         }
@@ -59,7 +59,7 @@ namespace Gabriels.CRM.LeadManagement
             RecordType = (Record.Table.Columns.Contains("RecordType")) ? Convert.ToInt32(Record["RecordType"]) : 0;
             Active = Record.Table.Columns.Contains("Active")?(Convert.ToString(Record["Active"]) == "Y"):true;
             LeadRoutingEnabled = (Record.Table.Columns.Contains("LeadRoutingEnabled")) && Convert.ToString(Record["LeadRoutingEnabled"]) == "Y";
-            
+            AllowLoginUserFullControl = false;
         }
     }
 

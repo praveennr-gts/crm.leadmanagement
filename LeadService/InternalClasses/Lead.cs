@@ -323,13 +323,15 @@ namespace Gabriels.CRM.LeadService
             return idAccount;
         }
         private string RemoveSiteAndRecordTypePrefix(string ID){
-           
+            //CLM-5504 remove the validation for 3 valid parts, just remove first two
             string[] idListingParts = ID.Split('-');
-            if (idListingParts.Length > 3)  //valid id 
+            if (idListingParts.Length > 2)
             {
-                return String.Format("{0}-{1}", idListingParts[2], idListingParts[3]);
+                return String.Join("-", idListingParts.Skip(2).ToArray());
             }
-            return ID;
+            else {
+                return ID;
+            }
         }
 
         #endregion
