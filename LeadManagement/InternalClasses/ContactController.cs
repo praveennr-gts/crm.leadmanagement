@@ -509,7 +509,10 @@ namespace LeadManagement.InternalClasses
             string LeadFlag = null, 
             bool AutoConvertToLead = false, 
             string ContactFlag = null,
-            bool isShowingContact = false)
+            bool isShowingContact = false,            
+            string Type = null,
+            string Consultant = null,
+            decimal? Budget = null)
 		{
             var currentUser = AuthenticationManager.CurrentUser;
 
@@ -535,8 +538,11 @@ namespace LeadManagement.InternalClasses
 				new SqlParameter("@IdLeadStatus", LeadStatus),
 				new SqlParameter("@LeadFlag", LeadFlag),
 				new SqlParameter("@AutoConvertToLead", AutoConvertToLead ? "Y" : "N"),
-				new SqlParameter("@ContactFlag", ContactFlag)
-			};
+				new SqlParameter("@ContactFlag", ContactFlag),
+                new SqlParameter("@ContactType", Type),
+                new SqlParameter("@Consultant",Consultant),
+                new SqlParameter("@Budget", Budget)
+            };
 
 			try
 			{
@@ -603,7 +609,10 @@ namespace LeadManagement.InternalClasses
             int? IdEmailPreference = null, 
             string Tag = null, 
             string Active = null, 
-            string ContactFlag = null)
+            string ContactFlag = null,            
+            string Type = null,
+            string Consultant = null,
+            decimal? Budget = null)
 		{
             var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
@@ -627,8 +636,11 @@ namespace LeadManagement.InternalClasses
 				new SqlParameter("@Tag", Tag),
 				new SqlParameter("@IdEmailPreference", IdEmailPreference),
 				new SqlParameter("@ACTIVE", string.IsNullOrEmpty(Active) ? null : Convert.ToBoolean(Active) ? "Y" : "N"),
-				new SqlParameter("@ContactFlag", ContactFlag)
-			};
+				new SqlParameter("@ContactFlag", ContactFlag),
+                new SqlParameter("@ContactType", Type),
+                new SqlParameter("@Consultant",Consultant),
+                new SqlParameter("@Budget", Budget)
+            };
 
 			try
 			{
