@@ -42,7 +42,7 @@ namespace Gabriels.CRM.BusinessLayer.Saml
 
 			// get issuer node from the document
 			var issuerNode = saml2ResponseDocument.DocumentElement != null ? saml2ResponseDocument.DocumentElement.ChildNodes.OfType<XmlElement>().FirstOrDefault(element => element.LocalName.Equals("Issuer")) : null;
-			if (issuerNode != null &&string.IsNullOrEmpty(issuerNode.InnerText))
+			if (issuerNode != null && string.IsNullOrEmpty(issuerNode.InnerText))
 			{
 				throw new Exception("SAML response document is missing the issuer details.");
 			}
