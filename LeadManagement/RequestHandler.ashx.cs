@@ -104,6 +104,11 @@ namespace LeadManagement
 						{
 							redirectUrl = "MyOfflineListingManager";
 						}
+                        else if (redirectUrl == "ListingManager/NotOnMLSCompanyListings")
+                        {
+                            redirectUrl = "NotOnMLSCompanyListings";
+                        }
+                        
 						else if (redirectUrl == "OfflineListingManager/DBPrivate")
 						{
 							redirectUrl = "DBOfflineListingManager";
