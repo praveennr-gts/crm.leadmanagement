@@ -42,29 +42,7 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
-                #endregion
-                #region GetActivityCount
-                    //TODO:are we using this - maybe we should remove it?
-                case PageAction.GetActivityCount:
-                    {
-                        string [] idActivities = ActionParameters.GetString("IdActivityType").Split(',');
-                        List<KeyValuePair<string, int>> lookup = LeadController.GetActivityType();
-                        Dictionary<string, List<KeyValuePair<string, int>>> latestActivityCount =
-                            new Dictionary<string, List<KeyValuePair<string, int>>>();
-                        foreach (string id in idActivities)
-                        {
-                            KeyValuePair<string, int> activity =
-                                lookup.FirstOrDefault(A => A.Value == Convert.ToInt32(id));
-
-                            List<KeyValuePair<string, int>> activityCount = LeadController.GetLatestActivityCount(ActionParameters.GetInt("mode"), activity.Value, ActionParameters.GetString("IdAgent"));
-                            latestActivityCount.Add(activity.Key, activityCount);
-                        }
-                        actionResult = new ProcessActionResult
-                                           {Status = true, Data = new {activityCount = latestActivityCount}};
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-                    }
-                #endregion
+                #endregion               
                 #region GetAllActivityType
                 case PageAction.GetAllActivityType:
                     List<ActivityType> actTypes = LeadController.GetAllActivityType(ActionParameters.GetIntOrNull("IdTeam"));

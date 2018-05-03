@@ -131,9 +131,16 @@ namespace LeadManagement.Includes.ajax
 									groupLookup.FirstOrDefault(G => G.Key == u.IdPermissionGroup);
 								u.PermissionGroupName = group.Value;
 								u.RecordTypeDisplay = (u.RecordType == 3) ? "Administrator" : "Agent";
+                                u.AllowLoginUserFullControl = false;
+                                if(u.RecordType < (Int32)currentUser.RecordType || //user is an agent
+                                  (u.RecordType == (Int32)currentUser.RecordType && (Int32)currentUser.RecordType > 2 &&  u.IdPermissionGroup < currentUser.IdPermissionGroup))//user is an admin with lesser permission group
+                                {
+                                    u.AllowLoginUserFullControl = true;
+                                }
 							}
-							users = users.Where(U => (U.RecordType < (Int32)currentUser.RecordType) || (U.RecordType == (Int32)currentUser.RecordType) && U.IdPermissionGroup < currentUser.IdPermissionGroup).ToList();
-							actionResult = new ProcessActionResult { Status = true, Data = new { users = users.ToArray() } };
+							//users = users.Where(U => (U.RecordType < (Int32)currentUser.RecordType) || (U.RecordType == (Int32)currentUser.RecordType) && U.IdPermissionGroup < currentUser.IdPermissionGroup).ToList();
+
+                            actionResult = new ProcessActionResult { Status = true, Data = new { users = users.ToArray() } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}

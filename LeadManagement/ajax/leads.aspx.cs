@@ -793,8 +793,10 @@ namespace LeadManagement.Includes.ajax
                             ActionParameters.GetString("comments"),
                             ActionParameters.GetInt("leadstatus"),
                             ActionParameters.GetInt("leadtype"),
-                            ActionParameters.GetString("leadflag"));
-
+                            ActionParameters.GetString("leadflag"),
+                            Type: ActionParameters.GetString("Type"),
+                            Consultant: ActionParameters.GetString("Consultant"),
+                            Budget: ActionParameters.GetDecimalOrNull("Budget"));
 
                         if (idLead > 0)
                         {
@@ -984,7 +986,7 @@ namespace LeadManagement.Includes.ajax
 
                 #endregion
                 case PageAction.RequestFloorDuty:
-                    if (currentUser.RecordType == RecordType.Agent)
+                    if (currentUser.RecordType == RecordType.Broker)
                     {
                         HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot request floor duty");
                     }
