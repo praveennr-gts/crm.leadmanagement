@@ -405,6 +405,7 @@
         DeleteListingSearchCampaign,
         DeleteProjectAttachment,
         SSO,
+		CloneAQTask,
         InitiateXpressDocsPrintOrder
     }
 
