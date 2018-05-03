@@ -1028,7 +1028,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException($"CRM Getting Pocket listing {IdListing} Error ", ex));
+                ExceptionLogger.LogException(new CRMException($"CRM Getting Pocket listing {IdListing} Error", ex));
             }
 
             return new Listing("", "", "", "");

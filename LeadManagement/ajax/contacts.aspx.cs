@@ -229,7 +229,10 @@ namespace LeadManagement.Includes.ajax{
                             ActionParameters.GetIntOrNull("LeadStatus"),
                             ActionParameters.GetString("LeadFlag"),
                             autoConvertToLead,
-                            ActionParameters.GetString("ContactFlag"));
+                            ActionParameters.GetString("ContactFlag"),
+                            Type:ActionParameters.GetString("Type"),
+                            Consultant: ActionParameters.GetString("Consultant"),
+                            Budget:ActionParameters.GetDecimalOrNull("Budget") );
 
                         if (kvpResult.Key < 0)
                         {
@@ -311,7 +314,10 @@ namespace LeadManagement.Includes.ajax{
                             ActionParameters.GetIntOrNull("IdEmailPreference"),
                             ActionParameters.GetString("Tag"),
                             ActionParameters.GetString("Active"),
-                            ActionParameters.GetString("ContactFlag"));
+                            ActionParameters.GetString("ContactFlag"),
+                            Type: ActionParameters.GetString("Type"),
+                            Consultant: ActionParameters.GetString("Consultant"),
+                            Budget: ActionParameters.GetDecimalOrNull("Budget"));
 
                         var leadMode = ActionParameters.Exists("LeadMode") && ActionParameters.GetBool("LeadMode");
                         var includeLeadData = ActionParameters.GetInt("IdLead") > 0 && leadMode;

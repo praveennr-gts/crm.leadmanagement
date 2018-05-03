@@ -120,13 +120,16 @@ namespace LeadManagement.Includes.ajax
 
 							foreach (AppUserInfo u in users)
 							{
-
 								u.RecordTypeDisplay = (u.RecordType == 3) ? "Administrator" : "Agent";
+                                u.AllowLoginUserFullControl = false;
+                                if(AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers))//user is an admin with lesser permission group
+                                {
+                                    u.AllowLoginUserFullControl = true;
+                                }
 							}
-							users = AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers) 
-										? users.Where(U => U.RecordType <= (Int32)currentUser.RecordType).ToList()
-										: Enumerable.Empty<AppUserInfo>().ToList();
-							actionResult = new ProcessActionResult { Status = true, Data = new { users = users.ToArray() } };
+							//users = users.Where(U => (U.RecordType < (Int32)currentUser.RecordType) || (U.RecordType == (Int32)currentUser.RecordType) && U.IdPermissionGroup < currentUser.IdPermissionGroup).ToList();
+
+                            actionResult = new ProcessActionResult { Status = true, Data = new { users = users.ToArray() } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}

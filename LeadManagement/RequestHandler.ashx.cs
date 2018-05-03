@@ -47,7 +47,7 @@ namespace LeadManagement
 			{
 				var config = new Dictionary<string, object>
 				{
-					["view"] = (view + "View").ToLower()
+					{"view", (view + "View").ToLower()}
 				};
 
 				var temp = new List<string>();
@@ -108,6 +108,11 @@ namespace LeadManagement
 						{
 							redirectUrl = "MyOfflineListingManager";
 						}
+                        else if (redirectUrl == "ListingManager/NotOnMLSCompanyListings")
+                        {
+                            redirectUrl = "NotOnMLSCompanyListings";
+                        }
+                        
 						else if (redirectUrl == "OfflineListingManager/DBPrivate")
 						{
 							redirectUrl = "DBOfflineListingManager";

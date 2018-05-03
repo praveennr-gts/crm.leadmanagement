@@ -85,6 +85,45 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
+        #region CloneTask
+        /// <summary>
+        /// CloneTask - will create a copy of the AQ task associated with existing document
+        /// </summary>
+        /// <param name="IdPrintDocument"></param>
+        /// <returns></returns>
+        [RequiresAuthentication]
+        public static int CloneApprovalTask(int  IdPrintDocument, string DocumentName)
+        {
+            var currentUser = AuthenticationManager.CurrentUser;
+            int IdAppUser = currentUser.IdAppUser;
+            var timezoneBL = Container.Resolve<ITimeZoneBL>();
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@IdPrintDocument", IdPrintDocument),
+                                                new SqlParameter("@DocumentName", DocumentName)
+                                            };
+            try
+            {
+                
+                ExceptionLogger.LogException(new CRMException("usp_AQ_CloneApprovalTask_PrintDocument " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
+                DataSet aqclonetask = DbHelperSQL.RunProcedure("usp_AQ_CloneApprovalTask_PrintDocument", parameters.ToArray(), "aqcloneprojecttask");
+                if (aqclonetask != null && aqclonetask.Tables != null && aqclonetask.Tables.Count > 0)
+                {
+                    return Convert.ToInt32(aqclonetask.Tables[0].Rows[0]["IdTask"]);
+                }
+
+            }
+            catch (Exception ex)
+            {
+
+                ExceptionLogger.LogException(new CRMException(String.Format("CloneApprovalTask for {0} Error ", IdAppUser), ex));
+
+            }
+            return -1;
+        }
+
+        #endregion
 
         #region AddApprovalTaskPrint
 
