@@ -440,9 +440,6 @@
     <Compile Include="InternalClasses\PropertyWebsite.cs" />
     <Compile Include="InternalClasses\ReportController.cs" />
     <Compile Include="InternalClasses\ReportData.cs" />
-    <Compile Include="InternalClasses\SAML\CertificateUtility.cs" />
-    <Compile Include="InternalClasses\SAML\SAML20Assertion.cs" />
-    <Compile Include="InternalClasses\SAML\SAMLSchema.cs" />
     <Compile Include="InternalClasses\ServiceProvider.cs" />
     <Compile Include="InternalClasses\ServiceProviderController.cs" />
     <Compile Include="InternalClasses\ServiceProviderReview.cs" />

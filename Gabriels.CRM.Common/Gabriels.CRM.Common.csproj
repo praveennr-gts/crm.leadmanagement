@@ -94,6 +94,9 @@
     <Compile Include="Reflection\CachedReflector.cs" />
     <Compile Include="Reflection\IntPointerPair.cs" />
     <Compile Include="Reflection\IReflector.cs" />
+    <Compile Include="SAML\CertificateUtility.cs" />
+    <Compile Include="SAML\SAML20Assertion.cs" />
+    <Compile Include="SAML\SAMLSchema.cs" />
     <Compile Include="Utilities\Configuration.cs" />
     <Compile Include="Utilities\SignedXmlValidator.cs" />
   </ItemGroup>
