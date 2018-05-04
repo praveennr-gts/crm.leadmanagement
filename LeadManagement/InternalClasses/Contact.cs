@@ -63,6 +63,13 @@ namespace Gabriels.CRM.LeadManagement
         public bool Verified { get; set; }
         public bool Primary { get; set; }
         public ContactPhone() { }
+
+        public ContactPhone(string phone)
+        {
+            Phone = phone;
+            Primary = true;
+            Verified = false;
+        }
         public ContactPhone(DataRow Record)
         {
             IdContactPhone = Convert.ToInt32(Record["IdContactPhone"]);
@@ -83,6 +90,12 @@ namespace Gabriels.CRM.LeadManagement
         public bool Verified { get; set; }
         public bool Primary { get; set; }
         public ContactEmail() { }
+        public ContactEmail(string email)
+        {
+            Email = email;
+            Primary = true;
+            Verified = false;
+        }
         public ContactEmail(DataRow Record)
         {
             IdContactEmail = Convert.ToInt32(Record["IdContactEmail"]);
@@ -124,9 +137,9 @@ namespace Gabriels.CRM.LeadManagement
             CompanyName = Convert.ToString(Record["Name"]);
             EmployeeCount = Record.Field<int?>("EmployeeCount");
         }
-        public ContactCompany(int idCompany, string name, int? employeeCount)
+        public ContactCompany(string name, int idCompany=0, int? employeeCount = null)
         {
-            IdCompany = idCompany;           
+            IdCompany = idCompany;
             CompanyName = name;
             EmployeeCount = employeeCount;
         }
@@ -457,7 +470,7 @@ namespace Gabriels.CRM.LeadManagement
 
                 if (idCompany.HasValue && idCompany.Value > 0)
                 {
-                    Company = new ContactCompany(idCompany.Value,  Name, employeeCount);
+                    Company = new ContactCompany(Name, idCompany.Value,  employeeCount);
                 }
                 //else
                 //    Company = null;

@@ -813,7 +813,7 @@ namespace LeadManagement.InternalClasses
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            IdAgent = (currentUser.RecordType == RecordType.Agent) ? currentUser.IdUser : null;
+            IdAgent = (currentUser.RecordType == RecordType.Agent) ? currentUser.IdUser : IdAgent;
            
 
 			bool EnableAgentContactGroup = FeatureConfiguration.IsFeatureEnabled("enableAgentContactGroup");
@@ -840,8 +840,8 @@ namespace LeadManagement.InternalClasses
 				new SqlParameter("@SearchTerm", string.IsNullOrEmpty(SearchTerm) ? null : SearchTerm),
 				new SqlParameter("@OrderBy", string.IsNullOrEmpty(OrderBy) ? "name" : OrderBy),
 				new SqlParameter("@OrderAscending", OrderAscending),
-                new SqlParameter("@IncludeCompanyDetails", IncludeCompanyDetails.HasValue? (object)IncludeCompanyDetails.Value : null),
-                new SqlParameter("@IncludeLeadDetails", IncludeLeadDetails.HasValue? (object)IncludeLeadDetails.Value : null)
+                new SqlParameter("@IncludeCompanyDetails", IncludeCompanyDetails.HasValue? (object)IncludeCompanyDetails.Value : false),
+                new SqlParameter("@IncludeLeadDetails", IncludeLeadDetails.HasValue? (object)IncludeLeadDetails.Value : false)
             };
 
 			try
@@ -1289,7 +1289,7 @@ namespace LeadManagement.InternalClasses
 
                         var currentUser = AuthenticationManager.CurrentUser;
                         ContactCompany company = Contact.Company;
-                        if(Contact.Company != null && Contact.Company.IdCompany > 0)
+                        if(Contact.Company != null)
                         {
                             int IdCompany = AddCompany(currentUser.Website.IdWebsite, company.CompanyName, company.EmployeeCount);
                             if (IdCompany < 0)
@@ -1338,8 +1338,8 @@ namespace LeadManagement.InternalClasses
              new List<IDataParameter> {
                 new SqlParameter("@IdContactGroup", Contact.IdContactGroup),
                 new SqlParameter("@IdAgent", IdAgent),
-                new SqlParameter("@IdAccount", Contact.IdAccount),
-                new SqlParameter("@IdAccountGroup", Contact.IdAccountGroup),
+                new SqlParameter("@IdAccount", IdAccount),
+                new SqlParameter("@IdAccountGroup", IdAccountGroup),
                 new SqlParameter("@Title", Contact.Title),
                 new SqlParameter("@SubscribedToEmails", Contact.SubscribedToEmails),
                 new SqlParameter("@Email", Email),

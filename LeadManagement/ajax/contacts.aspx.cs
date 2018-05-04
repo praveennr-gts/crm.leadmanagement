@@ -321,7 +321,7 @@ namespace LeadManagement.Includes.ajax{
                         a.Anniversary = DateTime.Now.ToShortDateString();
                         a.Birthday  = DateTime.Now.ToShortDateString();
 
-                        ContactCompany cc = new ContactCompany(0,  "Gabriels", 100);
+                        ContactCompany cc = new ContactCompany("Gabriels");
                        
                         a.ContactGroupName = "Default";
                         a.DateCreated = DateTime.Now.ToShortDateString();
