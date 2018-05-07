@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
-using LeadManagement.Utilities;
+
 namespace Gabriels.CRM.LeadManagement
 {
     public class FormConfig {
@@ -42,7 +42,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<FormConfig> GetFormConfigurations()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             List<FormConfig> customForms = new List<FormConfig>();
@@ -112,7 +112,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool PushCustomFormSubmission(int IdCustomForm, string SubmissionData) {
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
 
             try

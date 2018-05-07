@@ -1,0 +1,11 @@
+﻿using System.Collections.Generic;
+
+namespace Gabriels.CRM.Common.Authorization
+{
+	public interface IAuthorizationManager
+	{
+		bool IsUserAuthorized(string permission, int? idAppUserContext = null);
+
+		bool IsUserAuthorized(IEnumerable<string> permissions, int? idAppUserContext = null);
+	}
+}

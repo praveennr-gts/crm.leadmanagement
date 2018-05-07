@@ -1,0 +1,44 @@
+﻿using System.Collections.Generic;
+using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.Base;
+
+namespace Gabriels.CRM.DataAccessLayer.Entities.Account
+{
+	public class ApplicationUserInfo : IEntity
+	{
+		public int IdAppUser { get; set; }
+		public int IdAccountGroup { get; set; }
+		public int IdAccount { get; set; }
+		public string IdRecord { get; set; }
+
+		public string FacebookUrl { get; set; }
+		public string TwitterUrl { get; set; }
+		public string LinkedInUrl { get; set; }
+		public string InstagramUrl { get; set; }
+		public string RealtorProfileUrl { get; set; }
+
+		public string ContactEmail { get; set; }
+		public string ContactMobile { get; set; }
+		public string ContactWebsite { get; set; }
+
+		public string FeatureConfiguration { get; set; }
+		public string UserFeatures { get; set; }
+
+		public string AuthenticationToken { get; set; }
+		public string Email { get; set; }
+
+		public string TemplateHeaderLogo { get; set; }
+		public string GoogleSyncEnabled { get; set; }
+		public int IdPermissionGroup { get; set; }
+		public string RestrictedViews { get; set; }
+		public string IdNotificationPreference { get; set; }
+		public string FirstName { get; set; }
+		public string LastName { get; set; }
+		
+		public int UTCOffsetMinutes { get; set; }
+
+		public int RecordType { get; set; }
+
+		public IEnumerable<ContextInfo> Contexts { get; set; }
+	}
+}

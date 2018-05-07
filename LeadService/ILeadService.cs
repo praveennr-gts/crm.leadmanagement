@@ -13,8 +13,8 @@ namespace Gabriels.CRM.LeadService
         /// Method used for posting email leads
         /// </summary>
         /// <returns>The string message.</returns>
-        [OperationContract(Name = "CRMPostLead"), WebInvoke(Method = "POST", ResponseFormat = WebMessageFormat.Xml, UriTemplate = "/crmpostlead", BodyStyle = WebMessageBodyStyle.Wrapped)]
-        ResponseMessage CRMPostLead();
+        [OperationContract(Name = "CRMPostLead"), WebInvoke(Method = "POST", RequestFormat = WebMessageFormat.Json, ResponseFormat = WebMessageFormat.Json,  UriTemplate = "/crmpostlead")]
+        ResponseMessage CRMPostLead(PostData leadPostData);
         /// <summary>
         ///  Method used for posting email leads
         /// </summary>

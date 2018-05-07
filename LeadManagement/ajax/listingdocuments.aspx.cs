@@ -11,7 +11,7 @@ namespace LeadManagement.Includes.ajax
 
         protected void Page_Load(object sender, EventArgs e)
         {
-			var currentUser = ApplicationUser.Current;
+			var currentUser = AuthenticationManager.CurrentUser;
 
 			var returnValue = "";
             ProcessActionResult actionResult = new ProcessActionResult();
@@ -106,20 +106,39 @@ namespace LeadManagement.Includes.ajax
                     break;
                 }
 
-				#endregion
+                #endregion
+                #region CloneApprovalTask
+                case PageAction.CloneAQTask:
+                    {
+                        int idCloneTask = ProjectTaskController.CloneApprovalTask(ActionParameters.GetInt("IdPrintDocument"), ActionParameters.GetString("DocumentName"));
+                        if (idCloneTask > 0)
+                        {
+                            status = true;
+                        }
 
-				#region AddListingDocument, AddApprovalTaskPrint, UpdateApprovalTaskPrint
-				case PageAction.AddListingDocument:
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = status,
+                            Message =
+                                status ? "New approval request is cloned in approval queue" : "Error cloning new approval request",
+                            Data = new { idTask = idCloneTask }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                #endregion
+                #region AddListingDocument, AddApprovalTaskPrint, UpdateApprovalTaskPrint
+                case PageAction.AddListingDocument:
                 case PageAction.AddApprovalTaskPrint:
                 case PageAction.UpdateApprovalTaskPrint:
 	            {
 		            var addApprovalTaskPrint = Action == PageAction.AddApprovalTaskPrint
 		                                       || (Action == PageAction.AddListingDocument
-		                                           && currentUser.Configuration.GetBool("enableApprovalQueue"));
+		                                           && FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue"));
 
 		            var updateApprovalTaskPrint = Action == PageAction.UpdateApprovalTaskPrint
 		                                          || (Action == PageAction.AddListingDocument
-		                                              && currentUser.Configuration.GetBool("enableApprovalQueue")
+													  && FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")
 		                                              && ActionParameters.Exists("idtask") && ActionParameters.GetInt("idtask") > 0);
 
 		            if (addApprovalTaskPrint)

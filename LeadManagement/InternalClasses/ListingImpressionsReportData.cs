@@ -1,10 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Globalization;
 using System.Linq;
-using Gabriels.CRM.LeadCore.Exceptions;
-using MS.Internal.Xml.XPath;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -14,10 +15,11 @@ namespace Gabriels.CRM.LeadManagement
         public static List<string> GetReportDates(DataTable ImpressionsData)
         {
             List<string> reportDates = new List<string>();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             try
             {
                reportDates = ImpressionsData.AsEnumerable().
-                     Select(R => new { formatted = Convert.ToString(R["ReportDate"]), date = Convert.ToDateTime(R["ReportDate"]) }).
+					 Select(R => new { formatted = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(R["ReportDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)), date = Convert.ToDateTime(R["ReportDate"]) }).
                      Distinct().
                      OrderBy(R => R.date).
                      Select(R => R.formatted).
@@ -68,20 +70,20 @@ namespace Gabriels.CRM.LeadManagement
             try
                 {
 
-                    //ImpressionsData.AsEnumerable().Where(R => !String.IsNullOrEmpty(Convert.ToString(R["WebsiteURL"]))).AsEnumerable();
-                    ImpressionsData = ImpressionsData.AsEnumerable()
-                      .Where(r => (Convert.ToDateTime(r.Field<string>("ReportDate"))) > DateTime.Now.AddYears(-1))
-                      .CopyToDataTable();
-                List<string> reportDates = new List<string>();
-                    
-                    reportDates = ImpressionsData.AsEnumerable().
-                         Select(R => new { formatted = Convert.ToString(R["ReportDate"]), date = Convert.ToDateTime(R["ReportDate"]) }).
-                         Distinct().
-                         OrderBy(R => R.date).
-                         Select(R => R.formatted).
-                         ToList();
-                    
-                    if (Mode > 1)
+					//ImpressionsData.AsEnumerable().Where(R => !String.IsNullOrEmpty(Convert.ToString(R["WebsiteURL"]))).AsEnumerable();
+					ImpressionsData = ImpressionsData.AsEnumerable()
+					  .Where(r => (Convert.ToDateTime(r.Field<string>("ReportDate"))) > DateTime.Now.AddYears(-1))
+					  .CopyToDataTable();
+					List<string> reportDates = new List<string>();
+
+					reportDates = ImpressionsData.AsEnumerable().
+						 Select(R => new { formatted = Convert.ToString(R["ReportDate"]), date = Convert.ToDateTime(R["ReportDate"]) }).
+						 Distinct().
+						 OrderBy(R => R.date).
+						 Select(R => R.formatted).
+						 ToList();
+
+					if (Mode > 1)
                     {
                         for (int ind = 0; ind < reportDates.Count; ind++)
                         {
@@ -89,7 +91,7 @@ namespace Gabriels.CRM.LeadManagement
                             string periodToCompareDate = reportDates[(ind == 0) ? ind : (ind - 1)];
 
                             List<SiteReport> lastPeriodReports = ImpressionsData.AsEnumerable()
-                                .Where(R => Convert.ToString(R["ReportDate"]) == lastPeriodDate)
+								.Where(R => Convert.ToString(R["ReportDate"]) == lastPeriodDate)
                                 .Select(W => new SiteReport(
                                     Convert.ToInt32(W["ResultPageViews"]),
                                      Convert.ToInt32(W["DetailsPageViews"]),
@@ -100,7 +102,7 @@ namespace Gabriels.CRM.LeadManagement
                                     lastPeriodDate)).ToList();
 
                             List<SiteReport> periodToCompareReports = ImpressionsData.AsEnumerable()
-                                .Where(R => Convert.ToString(R["ReportDate"]) == periodToCompareDate)
+								.Where(R => Convert.ToString(R["ReportDate"]) == periodToCompareDate)
                                 .Select(W => new SiteReport(
                                     Convert.ToInt32(W["ResultPageViews"]),
                                      Convert.ToInt32(W["DetailsPageViews"]),
@@ -121,7 +123,7 @@ namespace Gabriels.CRM.LeadManagement
                         foreach (string date in reportDates)
                         {
                             List<SiteReport> reports = ImpressionsData.AsEnumerable()
-                                .Where(R => Convert.ToString(R["ReportDate"]) == date)
+								.Where(R => Convert.ToString(R["ReportDate"]) == date)
                                 .Select(W => new SiteReport(
                                     Convert.ToInt32(W["ResultPageViews"]),
                                      Convert.ToInt32(W["DetailsPageViews"]),
@@ -195,8 +197,9 @@ namespace Gabriels.CRM.LeadManagement
             int detailsImpressionsTotal = 0;
             int clickTotalCount = 0;
             ClickThroughsTotal = 0;
-            
-            Date = ReportDate;
+
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			Date = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(ReportDate, AuthenticationManager.CurrentUser.UTCOffsetMinutes));
             //DateTime d = Convert.ToDateTime(Date);
             //DisplayDate = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(d.Month) + ", " + d.Year;
 
@@ -230,7 +233,8 @@ namespace Gabriels.CRM.LeadManagement
             int clickTotalCount = 0;
 
             ClickThroughsTotal = 0;
-            Date = ReportDate;
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			Date = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(ReportDate, AuthenticationManager.CurrentUser.UTCOffsetMinutes));
 
             SitesResultPageImpressions = new List<KeyValuePair<Website, int>>();
             SitesDetailPageImpressions = new List<KeyValuePair<Website, int>>();
@@ -318,7 +322,8 @@ namespace Gabriels.CRM.LeadManagement
             LeadStatus = Convert.ToInt32(LeadRecord["LeadStatus"]);
             InquiryDate = Convert.ToString(LeadRecord["InquiryDate"]);
             InquiryMessage = Convert.ToString(LeadRecord["InquiryMessage"]);
-            RequestDateTime = Convert.ToString(LeadRecord["RequestDateTime"]);
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			RequestDateTime = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(LeadRecord["RequestDateTime"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
             ReferrerURL = Convert.ToString(LeadRecord["ReferrerURL"]);
         }
         public ListingLead()

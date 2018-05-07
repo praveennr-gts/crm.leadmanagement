@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
-using LeadManagement.Utilities;
-using Gabriels.CRM.LeadCore;
+using Gabriels.CRM.ModuleContainer;
+
 namespace Gabriels.CRM.LeadManagement
 {
     public static class CampaignController
@@ -14,7 +16,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static QueueDripEmailPending GetQueueDripEmailPending(int IdCampaign)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             if (currentUser.RecordType == RecordType.Agent)
                 return null;
 
@@ -198,7 +200,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<ListingSearchCampaign> GetListingSearches()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -241,7 +243,7 @@ namespace Gabriels.CRM.LeadManagement
         /// 
         public static List<MassEmailCampaign> GetMassEmailCampaign()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;           
@@ -286,7 +288,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdCampaignType)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
@@ -320,7 +322,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static DripMarketingWorkflow GetDripMarketingWorkflowById(int IdDripMarketingWorkflow)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
 
             SqlParameter[] parameters = new SqlParameter[]
@@ -351,7 +353,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<DripMarketingCampaign> GetDripMarketingCampaigns()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -448,7 +450,7 @@ namespace Gabriels.CRM.LeadManagement
         public static List<DripMarketingCampaign> GetDripMarketingCampaignsByIdLead(int IdLead)
         {
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
 
             List<DripMarketingCampaign> lstCampaigns = new List<DripMarketingCampaign>();
@@ -479,7 +481,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<DripMarketingCampaign> GetDripMarketingCampaignsByIdListing(string IdListing)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             List<DripMarketingCampaign> lstCampaigns = new List<DripMarketingCampaign>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -540,7 +542,7 @@ namespace Gabriels.CRM.LeadManagement
         public static ListingSearchCampaign GetListingSearchById(int Id)
         {
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             
             SqlParameter[] parameters = new SqlParameter[]
@@ -802,7 +804,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             try
             {
-                var currentUser = ApplicationUser.Current;
+                var currentUser = AuthenticationManager.CurrentUser;
 
                 int IdAccount = currentUser.IdAccount;
                 int IdAccountGroup = currentUser.IdAccountGroup;
@@ -811,13 +813,14 @@ namespace Gabriels.CRM.LeadManagement
                 string CreatedBy = currentUser.IdUser;
                 int rowsAffected = 0;
 
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
                 SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAppUser", IdAppUser),
                                                 new SqlParameter("@IdLead", IdLead),
                                                 new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),
                                                 new SqlParameter("@CreatedBy ", CreatedBy),
-                                                new SqlParameter("@StartDate", StartDate),
+                                                new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes)),
                                                 new SqlParameter("@IdListing", IdListing),
                                                 new SqlParameter("@IdAccount", IdAccount),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
@@ -841,7 +844,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             List<CampaignStats> userGroups = new List<CampaignStats>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -868,18 +871,17 @@ namespace Gabriels.CRM.LeadManagement
             return userGroups;
         }
         [RequiresAuthentication]
-        public static int AddMassEmailCampaign(string CampaignName,int IdEmailTemplate,string PreviewEmailHTML, string PreviewEmailSubject)
+        public static int AddMassEmailCampaign(string CampaignName,int IdEmailTemplate,string PreviewEmailHTML, string PreviewEmailSubject, bool postToYapmo= false)
         {
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string IdUser = currentUser.IdUser;
             int IdAppUser = currentUser.IdAppUser;
 
-            Configuration Configuration = currentUser.Configuration;
-            int IdWebsite = currentUser.Website.IdWebsite;
+	        int IdWebsite = currentUser.Website.IdWebsite;
 
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
@@ -888,7 +890,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@PreviewEmailHTML", PreviewEmailHTML ),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup ),
                                                 new SqlParameter("@PreviewEmailSubject", PreviewEmailSubject ),
-                                                new SqlParameter("@IdAppUser", IdAppUser )
+                                                new SqlParameter("@IdAppUser", IdAppUser ),
+												new SqlParameter("@PostToYapmo", postToYapmo ? 1 : 0 )
                                             };
             if (IdEmailTemplate > 0)
             {
@@ -954,7 +957,7 @@ namespace Gabriels.CRM.LeadManagement
             string FixedDate = "N")
         {
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -1000,7 +1003,7 @@ namespace Gabriels.CRM.LeadManagement
             string CalendarEventTitle,
             string CalendarEventDescription)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
@@ -1022,7 +1025,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             if (!String.IsNullOrEmpty(ScheduledDate))
             {
-                parameters.Add(new SqlParameter("@ScheduledDate", ScheduledDate));
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
+                parameters.Add(new SqlParameter("@ScheduledDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(ScheduledDate), currentUser.UTCOffsetMinutes)));
             }           
 
             try
@@ -1053,7 +1057,7 @@ namespace Gabriels.CRM.LeadManagement
            string CalendarEventTitle,
            string CalendarEventDescription)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
 
             List<SqlParameter> parameters = new List<SqlParameter>
@@ -1076,7 +1080,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             if (!String.IsNullOrEmpty(ScheduledDate))
             {
-                parameters.Add(new SqlParameter("@ScheduledDate", ScheduledDate));
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
+				parameters.Add(new SqlParameter("@ScheduledDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(ScheduledDate), currentUser.UTCOffsetMinutes)));
             }
             try
             {
@@ -1119,7 +1124,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool RemoveWorkflowTask(int IdDripMarketingWorkflowTask, int IdDripMarketingWorkflow)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -1145,7 +1150,7 @@ namespace Gabriels.CRM.LeadManagement
         public static bool RemoveWorkflow(int IdDripMarketingWorkflow)
         {
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -1174,7 +1179,7 @@ namespace Gabriels.CRM.LeadManagement
             string Description,           
             char FixedDate = 'N')
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
 
 

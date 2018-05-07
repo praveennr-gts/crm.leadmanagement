@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Data;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -74,18 +75,19 @@ namespace Gabriels.CRM.LeadManagement
                }
                IdDealType = (Record.Table.Columns.Contains("IdDealType")) ? Convert.ToInt32(Record["IdDealType"]) : 0;
                IdDealStatus = (Record.Table.Columns.Contains("IdDealStatus")) ? Convert.ToInt32(Record["IdDealStatus"]) : 0;
-               ClosingDate = (Record.Table.Columns.Contains("ClosingDate")) ? Convert.ToString(Record["ClosingDate"]) : "";
+			   var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			   ClosingDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["ClosingDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? String.Empty;
 
                IdAgentBuy = (Record.Table.Columns.Contains("IdAgentBuy")) ? Convert.ToString(Record["IdAgentBuy"]) : "";
                IdAgentList = (Record.Table.Columns.Contains("IdAgentList")) ? Convert.ToString(Record["IdAgentList"]) : "";
-               DateCreated = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToString(Record["DateCreated"]) : "";
+			   DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? String.Empty;
                CreatedBy = (Record.Table.Columns.Contains("CreatedBy")) ? Convert.ToString(Record["CreatedBy"]) : "";
 
                CommissionBuy = (Record.Table.Columns.Contains("CommissionBuy")) ? Convert.ToDouble(Record["CommissionBuy"]) : 0;
                CommissionList = (Record.Table.Columns.Contains("CommissionList")) ? Convert.ToDouble(Record["CommissionList"]) : 0;
 
                //gts commission new parameter
-               PaidDate = (!Record.Table.Columns.Contains("PaidDate") || Record["PaidDate"] is DBNull || String.IsNullOrEmpty(Convert.ToString(Record["PaidDate"]))) ? null : Convert.ToDateTime(Record["PaidDate"]).ToShortDateString();
+			   PaidDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["PaidDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
 
         }
 

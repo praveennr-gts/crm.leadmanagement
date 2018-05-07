@@ -2,20 +2,25 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
+using Gabriels.CRM.ModuleContainer;
 using LeadManagement.InternalClasses;
-using Gabriels.CRM.LeadCore;
 using LeadManagement.Utilities;
+using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.Includes.ajax
 {
     public class CurrentUserLeads : BaseAjaxPage
     {
+		public IConfigurationBL ConfigurationBL { get; set; }
+
         protected override void OnLoad(EventArgs E)
         {
-	        var currentUser = ApplicationUser.Current;
+	        var currentUser = AuthenticationManager.CurrentUser;
 
 			base.OnLoad(E);
             string returnValue = "";
@@ -101,7 +106,7 @@ namespace LeadManagement.Includes.ajax
                         if (mode > 0)
 			            {
 				            List<AgentInfo> myagents = UserController.GetAgents();
-				            if (mode == 2 || currentUser.Configuration.GetBool("allowAgentAccessBrokerContacts"))
+				            if (mode == 2 || FeatureConfiguration.IsFeatureEnabled("allowAgentAccessBrokerContacts"))
 				            {
 					            myagents = UserController.GetBrokerAgents();
 				            }
@@ -506,7 +511,7 @@ namespace LeadManagement.Includes.ajax
 
                         List<ActivityType> lookup = LeadController.GetAllActivityType();
 						List<AgentInfo> myagents = UserController.GetBrokerAgents();
-						List<Activity> activities = LeadController.GetLeadActivities(lead.IdLead, currentUser.Configuration.GetBool("enableGTS"));
+						List<Activity> activities = LeadController.GetLeadActivities(lead.IdLead, FeatureConfiguration.IsFeatureEnabled("enableGTS"));
 
                         foreach (Activity act in activities)
                         {
@@ -527,7 +532,7 @@ namespace LeadManagement.Includes.ajax
                         }
                         lead.Activities = activities.ToArray();
 
-                        if (currentUser.Configuration.GetBool("enableLeadCalendar"))
+                        if (FeatureConfiguration.IsFeatureEnabled("enableLeadCalendar"))
                         {
                             var list = CalendarController.GetCalendarEvents().Where(C => C.IdLead == lead.IdLead).ToList();
                             list.Sort(new Comparison<CalendarEvent>( (X, Y) => DateTime.Compare(Convert.ToDateTime(Y.StartDate), Convert.ToDateTime(X.StartDate))));
@@ -788,8 +793,10 @@ namespace LeadManagement.Includes.ajax
                             ActionParameters.GetString("comments"),
                             ActionParameters.GetInt("leadstatus"),
                             ActionParameters.GetInt("leadtype"),
-                            ActionParameters.GetString("leadflag"));
-
+                            ActionParameters.GetString("leadflag"),
+                            Type: ActionParameters.GetString("Type"),
+                            Consultant: ActionParameters.GetString("Consultant"),
+                            Budget: ActionParameters.GetDecimalOrNull("Budget"));
 
                         if (idLead > 0)
                         {
@@ -979,7 +986,7 @@ namespace LeadManagement.Includes.ajax
 
                 #endregion
                 case PageAction.RequestFloorDuty:
-                    if (currentUser.RecordType == RecordType.Agent)
+                    if (currentUser.RecordType == RecordType.Broker)
                     {
                         HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot request floor duty");
                     }
@@ -1001,7 +1008,8 @@ namespace LeadManagement.Includes.ajax
 
                 #region GetLeadStatusTypeAndFlag
                 case PageAction.GetLeadStatusTypeAndFlag:
-                    returnValue = string.Format("{{ \"Status\" : \"{0}\", \"leadConfig\" : {1} }}", (!String.IsNullOrEmpty(currentUser.Configuration.JsonConfiguration)) ? "true" : "false", currentUser.Configuration.JsonConfiguration);
+				   var configuration = ConfigurationBL.GetJsonConfiguration(AuthenticationManager.CurrentUser.Configuration);
+				   returnValue = string.Format("{{ \"Status\" : \"{0}\", \"leadConfig\" : {1} }}", (!String.IsNullOrEmpty(configuration)) ? "true" : "false", configuration);
                     break;
                 #endregion
 

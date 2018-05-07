@@ -6,9 +6,30 @@ using Gabriels.CRM.Common.Utilities;
 
 namespace Gabriels.CRM.DataAccessLayer.Base
 {
-	public abstract class BaseDataAccessLayer
+	abstract class BaseDataAccessLayer
 	{
-		protected async Task<T> Query<T>(Func<IDbConnection, Task<T>> dataProvider)
+		protected T Query<T>(Func<IDbConnection, T> dataProvider)
+		{
+			try
+			{
+				using (var connection = new SqlConnection(Configuration.CRMConnectionString))
+				{
+					connection.Open();
+
+					return dataProvider(connection);
+				}
+			}
+			catch (TimeoutException)
+			{
+				throw;
+			}
+			catch (SqlException)
+			{
+				throw;
+			}
+		}
+
+		protected async Task<T> QueryAsync<T>(Func<IDbConnection, Task<T>> dataProvider)
 		{
 			try
 			{

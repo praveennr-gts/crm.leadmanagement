@@ -65,7 +65,8 @@
         ViewAllGroups,
         Detail,
         ViewAllPortfolioUsers,
-
+		GetContextData,
+		SetContextData,
 
 
         DeleteLead,
@@ -403,7 +404,8 @@
         UpdateListingSearchCampaign,
         DeleteListingSearchCampaign,
         DeleteProjectAttachment,
-        SSO
+        SSO,
+        CloneAQTask
     }
 
     public enum ListingFilterType

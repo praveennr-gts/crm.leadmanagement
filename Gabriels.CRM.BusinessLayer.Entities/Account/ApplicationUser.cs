@@ -1,0 +1,57 @@
+﻿using System.Collections.Generic;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+
+namespace Gabriels.CRM.BusinessLayer.Entities.Account
+{
+	public class ApplicationUser
+	{
+		public int IdAppUser { get; set; }
+		public int IdAccountGroup { get; set; }
+		public int IdAccount { get; set; }
+		public string IdAgent { get; set; }
+		public RecordType RecordType { get; set; }
+
+		public string FacebookUrl { get; set; }
+		public string TwitterUrl { get; set; }
+		public string LinkedInUrl { get; set; }
+		public string InstagramUrl { get; set; }
+		public string RealtorProfileUrl { get; set; }
+
+		public string ContactEmail { get; set; }
+		public string ContactMobile { get; set; }
+		public string ContactWebsite { get; set; }
+
+		public string UnparsedConfiguration { get; set; }
+		public Configuration Configuration { get; set; }
+
+		public string Token { get; set; }
+		public string Email { get; set; }
+
+		public string HeaderLogo { get; set; }
+		public bool GoogleSyncEnabled { get; set; }
+		public int IdPermissionGroup { get; set; }
+		public List<string> RestrictedViews { get; set; }
+		public string IdNotificationPreference { get; set; }
+
+		public string FirstName { get; set; }
+		public string LastName { get; set; }
+		public string AppUserName { get; set; }
+
+		public string LeadRoutingEnabled { get; set; }
+
+		public Website Website { get; set; }
+		public string IdUser { get; set; }
+		public string Name { get; set; }
+		public string Phone { get; set; }
+		public string OfficePhone { get; set; }
+		public string PhotoUrl { get; set; }
+		public string AgentDecodeSpokenLanguages { get; set; }
+		public string ProfileImageUrl { get; set; }
+		
+		public int UTCOffsetMinutes { get; set; }
+
+		public virtual int CurrentContext { get; set; }
+		public virtual IEnumerable<Context> Contexts { get; set; }
+	}
+}

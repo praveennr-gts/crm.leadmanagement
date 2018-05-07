@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using System.Text.RegularExpressions;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
-using LeadManagement.Utilities;
-using Gabriels.CRM.LeadCore;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -59,7 +59,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<PrintOrder> GetPrintOrders()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -117,7 +117,8 @@ public class PrintOrder{
             IdDocument = Convert.ToInt32(Record["IdDocument"]);
             DocumentContent = Convert.ToString(Record["DocumentContent"]);
             DocumentName = Convert.ToString(Record["DocumentName"]);
-            Date = Convert.ToDateTime(Record["DateCreated"]).ToShortDateString();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			Date = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
             IdListing = Convert.ToString(Record["IdListing"]);
         }
 

@@ -7,8 +7,9 @@
     <link href="/includes/css/application.css" media="screen" rel="stylesheet" type="text/css" />
 </head>
 <body id="pageContent">
-    <script src="/includes/js/libs/application-min.js" type="text/javascript"></script>
-  <script src="/includes/js/custom/extension.js" type="text/javascript"></script>
+   
+  <script src="/includes/js/application.min.js?v="<%= version %>" type="text/javascript"></script>
+  <script src="/includes/js/custom/extension.js?v="<%= version %>"" type="text/javascript"></script>
     <% if (LoginSSO.IsValid)
        {%>
     <% if (ssoType == "toolkitcma")

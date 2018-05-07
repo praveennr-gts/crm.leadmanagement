@@ -1,17 +1,19 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
-using Gabriels.CRM.LeadCore;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
-using Newtonsoft.Json;
+using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
+using Newtonsoft.Json;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -39,7 +41,8 @@ namespace Gabriels.CRM.LeadManagement
                 IdListing = (Record.Table.Columns.Contains("IdListing")) ? Convert.ToString(Record["IdListing"]) : null;
                 Category = (Record.Table.Columns.Contains("Category")) ? Convert.ToString(Record["Category"]) : null;
                 Comments = (Record.Table.Columns.Contains("Comments")) ? Convert.ToString(Record["Comments"]) : null;
-                Date = (Record.Table.Columns.Contains("DateCreated")) ? Convert.ToDateTime(Record["DateCreated"]).ToShortDateString() : null;
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
+				Date = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
                 Amount = (Record.Table.Columns.Contains("Amount")) ? Convert.ToDouble(Record["Amount"]) : 0;
                Attachments = (Record.Table.Columns.Contains("Attachments")) ? Convert.ToString(Record["Attachments"]) : null;
         }
@@ -210,7 +213,7 @@ namespace Gabriels.CRM.LeadManagement
         public static bool EnhanceListing(string IdListing,string IpAddress,ActionParams Parameters)
         {
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -268,7 +271,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             try
             {
-                var currentUser = ApplicationUser.Current;                
+                var currentUser = AuthenticationManager.CurrentUser;                
                 string AuthenticationToken = currentUser.Token;
 
                 SqlParameter[] parameters = new SqlParameter[]
@@ -299,7 +302,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static ListingImpressionsReportData GetListingImpressions(string IdListing, int Mode)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -422,7 +425,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static Listing GetListingByIdMLS(string IdMLS, Pipeline PipelineInfo = Pipeline.ActiveListings)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             Website Website = currentUser.Website;
 
             List<Dictionary<string, string>> eneListings = EndecaUtility.GetRecordsBySearchTerm(Website.IdWebsite, IdMLS, "IdMLS", RecordType.Listing, new List<string>
@@ -683,18 +686,17 @@ namespace Gabriels.CRM.LeadManagement
             ListingFilterType FilterType = ListingFilterType.All,
             Pipeline Pipeline = Pipeline.ActiveListings)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             Website Website = currentUser.Website;
 
-            Configuration Configuration = currentUser.Configuration;
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
 
             bool BrokerListingsOnly = false;
             bool IncludeRecentSales = false;
-            var UsePriceLocal = Configuration.GetBool("enableLocalCurrency");
+			var UsePriceLocal = FeatureConfiguration.IsFeatureEnabled("enableLocalCurrency");
             if(FilterType == ListingFilterType.AgentListings)
             {
                 BrokerListingsOnly = (currentUser.RecordType != RecordType.Agent);
@@ -939,17 +941,16 @@ namespace Gabriels.CRM.LeadManagement
             int loadedDaysAgo,
             bool UsePriceLocal = false)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             var Website = currentUser.Website;
-            var Configuration = currentUser.Configuration;
-
+            
             List<Listing> listings = new List<Listing>();
             long totalRecords = 0;
 
-            if (string.IsNullOrEmpty(AddressDisplay) && !Configuration.GetBool("enableExpiredListingsOnLoad"))
+			if (string.IsNullOrEmpty(AddressDisplay) && !FeatureConfiguration.IsFeatureEnabled("enableExpiredListingsOnLoad"))
             {
                 return new KeyValuePair<long, List<Listing>>(0, new List<Listing>());
             }
@@ -1005,7 +1006,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static Listing GetPocketListing(int IdListing)
         {
-            var currentUser = ApplicationUser.Current;          
+            var currentUser = AuthenticationManager.CurrentUser;          
             string AuthenticationToken = currentUser.Token;
 
             SqlParameter[] parameters = new SqlParameter[]
@@ -1041,7 +1042,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<Listing> GetPocketListings()
         {
-            var currentUser = ApplicationUser.Current;            
+            var currentUser = AuthenticationManager.CurrentUser;            
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
 
@@ -1071,7 +1072,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static int AddPocketListing(string ListingInfo)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
@@ -1101,7 +1102,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool UpdatePocketListing(int IdListing, string ListingInfo=null, string Active=null)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
 
             SqlParameter[] parameters = new SqlParameter[]
@@ -1135,11 +1136,12 @@ namespace Gabriels.CRM.LeadManagement
                                             string Note,
             string Buyer)
         {
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdShowingEvent", IdShowing),
-                                                new SqlParameter("@StartDate", StartDate ),
-                                                new SqlParameter("@EndDate", EndDate ),
+                                                new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes) ),
+                                                new SqlParameter("@EndDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes) ),
                                                 new SqlParameter("@IdContactShowingAgent", IdContactShowingAgent ),
                                                 new SqlParameter("@IdShowingStatusOption", IdShowingStatusOption ),
                                                 new SqlParameter("@Note", Note),
@@ -1219,11 +1221,12 @@ namespace Gabriels.CRM.LeadManagement
                 //remove the client-a- part from idagent
                 IdListingAgent = IdListingAgent.ToLower().Contains("-a-")
                     ? IdListingAgent.Split(new string[] {"-a-"}, StringSplitOptions.None)[1]:IdListingAgent;
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
                 SqlParameter[]  parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdListing", IdListing),
-                                                new SqlParameter("@StartDate", StartDate ),
-                                                new SqlParameter("@EndDate", EndDate ),
+                                                new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+                                                new SqlParameter("@EndDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
                                                 new SqlParameter("@IdContactShowingAgent", IdContactShowingAgent ),
                                                 new SqlParameter("@IdShowingStatusOption", IdShowingStatusOption ),
                                                 new SqlParameter("@Note", Note),
@@ -1246,7 +1249,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<Showing> GetAllShowings()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -1487,11 +1490,12 @@ namespace Gabriels.CRM.LeadManagement
                 amount.ParameterName = "@Amount";
                 amount.SqlDbType = SqlDbType.Money;
                 amount.Value = Amount;
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
                
                SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdListing", IdListing ),
-                                                new SqlParameter("@DateCreated", Date ),
+                                                new SqlParameter("@DateCreated", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Date), AuthenticationManager.CurrentUser.UTCOffsetMinutes) ),
                                                 new SqlParameter("@Comments", Comments ),
                                                 new SqlParameter("@Attachments", Attachments ),
                                                 new SqlParameter("@Category", Category ),
@@ -1555,7 +1559,8 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet listingRawData = DbHelperSQL.RunProcedure("usp_Listings_GetRawXMLDataById", parameters, "listingrawxml");
                 if(listingRawData!=null  && listingRawData.Tables.Count > 0 && listingRawData.Tables[0].Rows.Count > 0 )
                 {
-                    string date = Convert.ToString(listingRawData.Tables[0].Rows[0]["DateAvailable"])!=""?Convert.ToDateTime(listingRawData.Tables[0].Rows[0]["DateAvailable"]).ToLongDateString():"";
+					var timezoneBL = Container.Resolve<ITimeZoneBL>();
+					string date = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(listingRawData.Tables[0].Rows[0]["DateAvailable"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "dddd, MMMM dd, yyyy") ?? String.Empty;
                     string xml = "<Data>" + Convert.ToString(listingRawData.Tables[0].Rows[0]["RawData"]) +
                                  Convert.ToString(listingRawData.Tables[0].Rows[0]["Sellers"]) +
                                  "<DateAvailable>" + date + "</DateAvailable>" + "</Data>";
@@ -1602,14 +1607,14 @@ namespace Gabriels.CRM.LeadManagement
             {
                 Owner = Regex.Replace(Owner, @"\s+", " ");
             }
-            
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdAccount", IdAccount),
                                             new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                             new SqlParameter("@Owner", Owner),
-                                            new SqlParameter("@StartDate", StartDate),
-                                            new SqlParameter("@EndDate", EndDate),
+                                            new SqlParameter("@StartDate",  timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+                                            new SqlParameter("@EndDate",  timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
                                             new SqlParameter("@RentalTerms", RentalTerms)
                                         };
             try
@@ -1631,7 +1636,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<RecommendedListing> GetRecommendedListings(string RecommendedLeadToken)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             Website Website = currentUser.Website;
             List<Listing> result = new List<Listing>();
             List<string> Ids = new List<string>();
@@ -1789,7 +1794,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool CreateListingMarketingRequest(string IdListing, string MarketingRequestData, int PreferredDesigner, string Comments)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             string parametersValues = "";
             try

@@ -5,34 +5,23 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
-using Gabriels.CRM.LeadCore;
+using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.LeadManagement;
+using LeadManagement.Base;
 using LeadManagement.Utilities;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace LeadManagement
 {
 	/// <summary>
 	/// Summary description for RequestHandler
 	/// </summary>
-	public class RequestHandler : HttpTaskAsyncHandler, IReadOnlySessionState
+	public class RequestHandler : BaseHttpTaskAsyncHandler, IReadOnlySessionState
 	{
-		/// <summary>
-		/// When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.
-		/// </summary>
-		/// <returns>true if the handler can be reused; otherwise, false.  The default is false.</returns>
-		public override bool IsReusable => true;
-
-		/// <summary>
-		/// When overridden in a derived class, provides code that handles a synchronous task.
-		/// </summary>
-		/// <param name="context">The HTTP context.</param>
-		/// <exception cref="T:System.NotSupportedException">The method is implemented but does not provide any default handling for synchronous tasks.</exception>
-		public override void ProcessRequest(HttpContext context)
-		{
-			throw new Exception("The ProcessRequest method has no implementation.");
-		}
-
+		public IConfigurationBL ConfigurationBL { get; set; }
 
 		/// <summary>
 		/// When overridden in a derived class, provides code that handles an asynchronous task.
@@ -41,9 +30,11 @@ namespace LeadManagement
 		/// <param name="context">The HTTP context.</param>
 		public override async Task ProcessRequestAsync(HttpContext context)
 		{
+			await base.ProcessRequestAsync(context);
+
 			var currentSiteSettings = SiteSettings.Current;
 
-			var curLoginUser = ApplicationUser.Current;
+			var curLoginUser = AuthenticationManager.CurrentUser;
 
 			var template = "";
 			var configuration = "";
@@ -113,6 +104,11 @@ namespace LeadManagement
 						{
 							redirectUrl = "MyOfflineListingManager";
 						}
+                        else if (redirectUrl == "ListingManager/NotOnMLSCompanyListings")
+                        {
+                            redirectUrl = "NotOnMLSCompanyListings";
+                        }
+                        
 						else if (redirectUrl == "OfflineListingManager/DBPrivate")
 						{
 							redirectUrl = "DBOfflineListingManager";
@@ -124,7 +120,10 @@ namespace LeadManagement
 						else if (redirectUrl == "CustomerManager/Vendor")
 						{
 							redirectUrl = "VendorManager";
-						}
+						}else if(redirectUrl == "ProjectManager-PMP/PmpApprovals")
+                        {
+                            redirectUrl = "PMPTaskManager";
+                        }
 						else if (Regex.IsMatch(redirectUrl, @"CustomerDetail/([0-9]+)-vendor"))
 						{
 							redirectUrl = redirectUrl.Split('-')[0].Replace("CustomerDetail", "VendorDetail");
@@ -205,9 +204,16 @@ namespace LeadManagement
 				context.Response.Cache.SetNoStore();
 				context.Response.Cache.SetExpires(DateTime.UtcNow.AddHours(-1));
 
-				configuration = curLoginUser != null
-					? curLoginUser.Configuration.JsonConfiguration
-					: new Configuration().JsonConfiguration;
+				var config = new Configuration
+				{
+					Current = AuthenticationManager.CurrentUser?.Configuration?.Current != null
+						? AuthenticationManager.CurrentUser?.Configuration?.Current.ToDictionary(kvp => kvp.Key, kvp => kvp.Value)
+						: ConfigurationBL.GetConfiguration().Current
+				};
+				
+				if(!config.Current.ContainsKey("siteSettings")) config.Current.Add("siteSettings", JObject.FromObject(SiteSettings.Current));
+
+				configuration = ConfigurationBL.GetJsonConfiguration(config);
 
 				template = "~/includes/templates/js/userconfig.txt";
 			}

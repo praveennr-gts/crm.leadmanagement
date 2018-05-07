@@ -4,9 +4,10 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
-using Gabriels.CRM.LeadCore.Exceptions;
-using LeadManagement.Utilities;
+using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement
 {
@@ -49,7 +50,7 @@ namespace LeadManagement
 
 	        try
 	        {
-		        curLoginUser = ApplicationUser.Current;
+		        curLoginUser = AuthenticationManager.CurrentUser;
 		        if (curLoginUser == null)
 			        throw new CRMException("User not authenticated");
 	        }

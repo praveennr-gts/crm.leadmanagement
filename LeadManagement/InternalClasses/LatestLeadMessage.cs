@@ -1,6 +1,10 @@
 ﻿using System;
 using System.Data;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.LeadCore;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -43,8 +47,9 @@ namespace Gabriels.CRM.LeadManagement
             }
 
             Message = Convert.ToString(Record["Message"]);
-            DateCreated = (!String.IsNullOrEmpty(Record["DateCreated"].ToString())) ? String.Format("{0} {1}", Convert.ToDateTime(Record["DateCreated"]).ToShortDateString(), Convert.ToDateTime(Record["DateCreated"]).ToShortTimeString()) : "";
-            Message = Convert.ToString(Record["Message"]);
+
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt") ?? String.Empty;
         }
 
 

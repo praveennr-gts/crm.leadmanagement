@@ -3,9 +3,8 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
-using LeadManagement.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -16,7 +15,7 @@ namespace Gabriels.CRM.LeadManagement
         public static ServiceProvider GetServiceProvider(int IdServiceProvider)
         {
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
 
             SqlParameter[] parameters = new SqlParameter[]
@@ -49,7 +48,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<ServiceProvider> GetServiceProviders(int? IdServiceProviderCategory = null)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
 
@@ -84,7 +83,7 @@ namespace Gabriels.CRM.LeadManagement
 
         public static List<KeyValuePair<int, string>> GetServiceProviderCategories()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             List<KeyValuePair<int, string>> categories = new List<KeyValuePair<int, string>>();
@@ -123,10 +122,11 @@ namespace Gabriels.CRM.LeadManagement
                                         string Phone,
                                         string Company,
                                         string ExtraInfo,
+                                        string Website,
                                         string Tag = null
                                        )
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -139,6 +139,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Phone", Phone),
                                                 new SqlParameter("@Name", Name),
                                                 new SqlParameter("@Company", Company),
+                                                new SqlParameter("@Website", Website),
                                                 new SqlParameter("@ExtraInfo", String.IsNullOrEmpty(ExtraInfo)?"{}":ExtraInfo),
                                                 new SqlParameter("@Tag", Tag)
                                             };
@@ -165,11 +166,12 @@ namespace Gabriels.CRM.LeadManagement
                                         string Name,
                                         string Email,
                                         string Phone,
-                                        string Company,
+                                        string Company,                                        
                                         string ExtraInfo,
+                                        string Website,
                                         string Tag = null)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
             if (!String.IsNullOrEmpty(Tag))
@@ -186,6 +188,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Phone", Phone),
                                                 new SqlParameter("@Name", Name),
                                                 new SqlParameter("@Company", Company),
+                                                new SqlParameter("@Website", Website),
                                                 new SqlParameter("@ExtraInfo", String.IsNullOrEmpty(ExtraInfo)?"{}":ExtraInfo),
                                                 new SqlParameter("@Tag", Tag)
                                             };
@@ -235,7 +238,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool ReviewServiceProvider(int IdServiceProvider, int Rating, string Comments)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string IdAgent = currentUser.IdUser; 
 
             SqlParameter[] parameters = new SqlParameter[]

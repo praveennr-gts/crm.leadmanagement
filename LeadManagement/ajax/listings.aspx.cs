@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
+using Gabriels.CRM.ModuleContainer;
 using LeadManagement.InternalClasses;
 using LeadManagement.Utilities;
 
@@ -12,7 +14,7 @@ namespace LeadManagement.Includes.ajax
     {
         protected void Page_Load(object Sender, EventArgs E)
         {
-			var currentUser = ApplicationUser.Current;
+			var currentUser = AuthenticationManager.CurrentUser;
 
 			String returnValue = "";
             ProcessActionResult result;
@@ -82,7 +84,7 @@ namespace LeadManagement.Includes.ajax
                             mylistings = listingWithCount.Value;
                             totalListingCount = listingWithCount.Key;
 
-                            if (string.IsNullOrEmpty(addressDisplay) && !currentUser.Configuration.GetBool("enableExpiredListingsOnLoad"))
+                            if (string.IsNullOrEmpty(addressDisplay) && !FeatureConfiguration.IsFeatureEnabled("enableExpiredListingsOnLoad"))
                             {
                                 listingWithCount= new KeyValuePair<long, List<Listing>>(0, new List<Listing>());
                                 mylistings = listingWithCount.Value;
@@ -771,7 +773,8 @@ namespace LeadManagement.Includes.ajax
             returnValue = returnValue.Trim();
             if (Action == PageAction.FilteredAgentsToCSV)
             {
-                string attachment = String.Format("attachment; filename=SelectedListingsAgentInfo-{0}.csv", DateTime.Now.ToShortDateString());
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
+				string attachment = String.Format("attachment; filename=SelectedListingsAgentInfo-{0}.csv", timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(DateTime.Now, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy"));
                 Response.Clear();
                 Response.ClearHeaders();
                 Response.ClearContent();

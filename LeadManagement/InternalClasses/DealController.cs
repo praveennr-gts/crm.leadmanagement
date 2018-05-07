@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using System.Text.RegularExpressions;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
-using Gabriels.CRM.LeadCore;
-using LeadManagement.Utilities;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -30,12 +31,13 @@ namespace Gabriels.CRM.LeadManagement
                             int? IdDealType
                             )
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string IdUser = currentUser.IdUser;
             List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             try
             {
                 int rowsAffected = 0;
@@ -51,7 +53,7 @@ namespace Gabriels.CRM.LeadManagement
                                                    new SqlParameter("@ListingPrice", ListingPrice),
                                                    new SqlParameter("@MLSId", MLSId),
                                                    new SqlParameter("@ContractPrice", ContractPrice),
-                                                   new SqlParameter("@ClosingDate", ClosingDate),
+                                                   new SqlParameter("@ClosingDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(ClosingDate), currentUser.UTCOffsetMinutes)),
                                                    new SqlParameter("@IdDealSide", IdDealSide),
                                                    new SqlParameter("@IdAgentBuy ", IdAgentBuy),
                                                    new SqlParameter("@IdAgentList", IdAgentList),
@@ -109,6 +111,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             
             List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdDeal", IdDeal),
@@ -121,13 +124,13 @@ namespace Gabriels.CRM.LeadManagement
                                                new SqlParameter("@ListingPrice", ListingPrice),
                                                //new SqlParameter("@MLSId", MLSId),
                                                new SqlParameter("@ContractPrice", ContractPrice),
-                                               new SqlParameter("@ClosingDate", ClosingDate),
+                                               new SqlParameter("@ClosingDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(ClosingDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
                                                new SqlParameter("@IdDealSide", idDealSide),
                                                new SqlParameter("@IdAgentBuy ", IdAgentBuy),
                                                new SqlParameter("@IdAgentList", IdAgentList),
                                                new SqlParameter("@CommissionBuy", CommissionBuy),
                                                new SqlParameter("@CommissionList", CommissionList),
-                                               new SqlParameter("@PaidDate", String.IsNullOrEmpty(PaidDate)? null : PaidDate)
+                                               new SqlParameter("@PaidDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(PaidDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes))
                                            };
             try
             {
@@ -178,7 +181,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<Deal> GetDeals()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;            
@@ -212,7 +215,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static Deal GetDeal(int IdDeal)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             Website Website = currentUser.Website;
             Deal deal = null;
@@ -265,7 +268,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<KeyValuePair<string, int>> GetAllDealStatus()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;

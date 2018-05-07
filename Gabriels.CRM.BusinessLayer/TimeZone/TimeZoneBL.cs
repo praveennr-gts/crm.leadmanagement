@@ -1,43 +1,74 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using AutoMapper;
 using Gabriels.CRM.BusinessLayer.Base;
-using Gabriels.CRM.BusinessLayer.Entities.TimeZone;
-using Gabriels.CRM.DataAccessLayer.TimeZone;
-using TimeZoneInfo = Gabriels.CRM.DataAccessLayer.Entities.TimeZone.TimeZoneInfo;
 
 namespace Gabriels.CRM.BusinessLayer.TimeZone
 {
 	public class TimeZoneBL : BaseBL, ITimeZoneBL
 	{
-		private ITimeZoneDAL timeZoneDal;
+		// server time zone - EST
+		public readonly TimeZoneInfo ServerTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time");
 
-		static TimeZoneBL()
+
+		// converts datetime from server time zone (est) to local datetime based on the passed offset minutes from UTC
+		public DateTime? ConvertToLocalDateTime(Object dateTimeObj, Int32 utcOffsetMinutes)
 		{
-			var mapperConfiguration = new MapperConfiguration(cfg =>
+			// if object is null, return null
+			if (dateTimeObj == null) return null;
+
+			// convert object to DateTime
+			DateTime dateTime;
+			try
 			{
-				cfg.CreateMap<TimeZoneInfo, TimeZoneEntity>().ForMember(dest => dest.DisplayName, map => map.MapFrom(source => source.Name));
-			});
+				dateTime = Convert.ToDateTime(dateTimeObj);
+			}
+			catch (Exception)
+			{
+				return null;
+			}
 
-			mapper = mapperConfiguration.CreateMapper();
+			// if no offset minutes, return datetime
+			if (utcOffsetMinutes == 0) return dateTime;
+
+			// convert dateTime to UTC datetime
+			var dateTimeUTC = dateTime.Kind.Equals(DateTimeKind.Unspecified) 
+						? TimeZoneInfo.ConvertTime(dateTime, ServerTimeZone, TimeZoneInfo.Utc)
+						: dateTime.ToUniversalTime();
+
+			// return datetime with the offset minutes from UTC
+			return dateTimeUTC.AddMinutes(utcOffsetMinutes);
 		}
 
-		public TimeZoneBL(ITimeZoneDAL timeZoneDal)
+
+		// converts from local datetime to server time zone datetime
+		public DateTime? ConvertToServerTimeZone(DateTime? dateTime, Int32 utcOffsetMinutes)
 		{
-			this.timeZoneDal = timeZoneDal;
-		}
-		public DateTime ConvertTime(DateTime dateTime, TimeZoneEntity sourceTimeZone, TimeZoneEntity destinationTimeZone)
-		{
-			throw new NotImplementedException();
+			// if no value, return null
+			if (!dateTime.HasValue) return null;
+
+			// if no offset minutes, return datetime 
+			if (utcOffsetMinutes == 0) return dateTime;
+
+			// convert local datetime to UTC datetime by adding/substracting the passed offset minutes
+			dateTime = dateTime.Value.AddMinutes(utcOffsetMinutes * -1);
+
+			// return server time zone (EST) datetime by converting it from UTC datetime
+			return TimeZoneInfo.ConvertTime(dateTime.Value, TimeZoneInfo.Utc, ServerTimeZone);
 		}
 
-		public async Task<IEnumerable<TimeZoneEntity>> GetTimeZoneInfoByUser(int idUser)
+		// converts from datetime to string with a specific format; if datetime has no value, return null
+		public String ConvertDateTimeToString(DateTime? dateTime, String format = "yyyy-MM-dd HH:mm:ss")
 		{
-			var timeZoneInfos = await timeZoneDal.GetTimeZoneInfoByUser(idUser);
+			return dateTime.HasValue ? dateTime.Value.ToString(format) : null;
+		}
 
-			return timeZoneInfos.ToList().ConvertAll(mapper.Map<TimeZoneEntity>);
+		// converts from string to datetime; if string can't be parsed, return null
+		public DateTime? ConvertStringToDateTime(String dateTimeString)
+		{
+			DateTime dateTime;
+			if (!DateTime.TryParse(dateTimeString, out dateTime))
+				return null;
+
+			return dateTime;
 		}
 	}
 }

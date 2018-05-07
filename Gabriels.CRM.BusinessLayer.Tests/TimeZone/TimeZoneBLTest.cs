@@ -1,44 +1,150 @@
-﻿using System.Linq;
-using System.Threading.Tasks;
+﻿using System;
 using Gabriels.CRM.BusinessLayer.TimeZone;
-using Gabriels.CRM.DataAccessLayer.TimeZone;
-using Moq;
 using NUnit.Framework;
-using TimeZoneInfo = Gabriels.CRM.DataAccessLayer.Entities.TimeZone.TimeZoneInfo;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.TimeZone
 {
 	[TestFixture]
 	public class TestTimeZoneBLTest
 	{
+		// tests for ConvertToLocalDateTime method
 		[Test]
-		public void Test_ConvertTime()
+		public void Test_ConvertToLocalDateTime()
 		{
 			//Arrange
+			var timezoneBL = new TimeZoneBL();
 
 			//Act
+			var dateTime = new DateTime(2018, 3, 27, 10, 0, 0);
+			var utcOffsetMinutes = 120;
+			var result = timezoneBL.ConvertToLocalDateTime(dateTime , utcOffsetMinutes);
 
 			//Assert
+			Assert.AreEqual(result, TimeZoneInfo.ConvertTime(dateTime, timezoneBL.ServerTimeZone, TimeZoneInfo.Utc).AddMinutes(utcOffsetMinutes));
 		}
 
 		[Test]
-		public async Task Test_GetTimeZoneInfoByUser()
+		public void Test_ConvertToLocalDateTime_WhenUTCOffsetMinutesIs0_ShouldReturn_ObjectAsDateTime()
 		{
 			//Arrange
-			var collectionCount = 5;
-			var timezoneInfo = new TimeZoneInfo() { Name = "UTC" };
-			var timeZoneDALMock = new Mock<ITimeZoneDAL>();
+			var timezoneBL = new TimeZoneBL();
 
-			timeZoneDALMock.Setup(dal => dal.GetTimeZoneInfoByUser(It.IsAny<int>()))
-				.Returns(Task.FromResult(Enumerable.Repeat(timezoneInfo, collectionCount)));
-
-			var timezoneBL = new TimeZoneBL(timeZoneDALMock.Object);
-			
 			//Act
-			var result = await timezoneBL.GetTimeZoneInfoByUser(1);
+			var dateTime = new DateTime(2018, 3, 27, 10, 0, 0);
+			var result = timezoneBL.ConvertToLocalDateTime(dateTime, 0);
 
 			//Assert
-			Assert.AreEqual(result.Count(), collectionCount);
+			Assert.AreEqual(result, dateTime);
+		}
+
+		[Test]
+		public void Test_ConvertToLocalDateTime_WhenObjectNull_ShouldReturn_Null()
+		{
+			//Arrange
+			var timezoneBL = new TimeZoneBL();
+
+			//Act
+			var result = timezoneBL.ConvertToLocalDateTime(null, 120);
+
+			//Assert
+			Assert.AreEqual(result, null);
+		}
+
+		[Test]
+		public void Test_ConvertToLocalDateTime_WhenInvalidObject_ShouldReturn_Null()
+		{
+			//Arrange
+			var timezoneBL = new TimeZoneBL();
+
+			//Act
+			var result = timezoneBL.ConvertToLocalDateTime("3/27/test", 120);
+
+			//Assert
+			Assert.AreEqual(result, null);
+		}
+
+		// tests for ConvertToServerTimeZone method
+		[Test]
+		public void Test_ConvertToServerTimeZone()
+		{
+			//Arrange
+			var timezoneBL = new TimeZoneBL();
+
+			//Act
+			var dateTime = new DateTime(2018, 3, 27, 14, 0, 0);
+			var utcOffsetMinutes = 120;
+			var result = timezoneBL.ConvertToServerTimeZone(dateTime, utcOffsetMinutes);
+
+			//Assert
+			Assert.AreEqual(result, TimeZoneInfo.ConvertTime(dateTime.AddMinutes(utcOffsetMinutes * -1), TimeZoneInfo.Utc, timezoneBL.ServerTimeZone));
+		}
+
+		[Test]
+		public void Test_ConvertToServerTimeZone_WhenUTCOffsetMinutesIs0_ShouldReturn_DateTime()
+		{
+			//Arrange
+			var timezoneBL = new TimeZoneBL();
+
+			//Act
+			var dateTime = new DateTime(2018, 3, 27, 10, 0, 0);
+			var result = timezoneBL.ConvertToServerTimeZone(dateTime, 0);
+
+			//Assert
+			Assert.AreEqual(result, dateTime);
+		}
+
+		[Test]
+		public void Test_ConvertToServerTimeZone_WhenDateTimeNull_ShouldReturn_Null()
+		{
+			//Arrange
+			var timezoneBL = new TimeZoneBL();
+
+			//Act
+			var result = timezoneBL.ConvertToServerTimeZone(null, 120);
+
+			//Assert
+			Assert.AreEqual(result, null);
+		}
+
+		// test for ConvertDateTimeToString method
+		[Test]
+		public void Test_ConvertDateTimeToString_WhenDateTimeNull_ShouldReturn_Null()
+		{
+			//Arrange
+			var timezoneBL = new TimeZoneBL();
+
+			//Act
+			var result = timezoneBL.ConvertDateTimeToString(null);
+
+			//Assert
+			Assert.AreEqual(result, null);
+		}
+
+		// tests for ConvertStringToDateTime method
+		[Test]
+		public void Test_ConvertStringToDateTime_WhenIvalidString_ShouldReturn_Null()
+		{
+			//Arrange
+			var timezoneBL = new TimeZoneBL();
+
+			//Act
+			var result = timezoneBL.ConvertStringToDateTime("3/27/test");
+
+			//Assert
+			Assert.AreEqual(result, null);
+		}
+
+		[Test]
+		public void Test_ConvertStringToDateTime_WhenNullString_ShouldReturn_Null()
+		{
+			//Arrange
+			var timezoneBL = new TimeZoneBL();
+
+			//Act
+			var result = timezoneBL.ConvertStringToDateTime(null);
+
+			//Assert
+			Assert.AreEqual(result, null);
 		}
 	}
 }

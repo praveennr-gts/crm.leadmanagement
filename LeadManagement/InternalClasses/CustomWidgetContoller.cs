@@ -3,10 +3,9 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
-using LeadManagement.Utilities;
-using Gabriels.CRM.LeadCore;
 
 namespace Gabriels.CRM.LeadManagement{
     public class CustomWidgetConfig
@@ -38,7 +37,7 @@ namespace Gabriels.CRM.LeadManagement{
         [RequiresAuthentication]
         public static List<CustomWidgetConfig> GetCustomWidgetConfigurations ()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             if (currentUser.RecordType == RecordType.Agent)
                 return null;
 
@@ -71,7 +70,7 @@ namespace Gabriels.CRM.LeadManagement{
         [RequiresAuthentication]
         public static CustomWidgetConfig GetCustomWidgetByIdWidgetTemplate(int IdWidgetTemplate)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;

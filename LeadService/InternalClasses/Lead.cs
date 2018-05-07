@@ -1,9 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
-using Gabriels.CRM.LeadCore;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 
 namespace Gabriels.CRM.LeadService
@@ -326,12 +325,13 @@ namespace Gabriels.CRM.LeadService
         private string RemoveSiteAndRecordTypePrefix(string ID){
             //CLM-5504 remove the validation for 3 valid parts, just remove first two
             string[] idListingParts = ID.Split('-');
-            if (idListingParts.Length > 2)  
+            if (idListingParts.Length > 2)
             {
                 return String.Join("-", idListingParts.Skip(2).ToArray());
             }
-           
-            return ID;
+            else {
+                return ID;
+            }
         }
 
         #endregion

@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Transactions;
-using LeadManagement.Utilities;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -39,7 +40,8 @@ namespace Gabriels.CRM.LeadManagement
             OfficeName = (!Record.Table.Columns.Contains("OfficeName") || Record["OfficeName"] is DBNull) ? "" : Convert.ToString(Record["OfficeName"]);
             OfficeState = (!Record.Table.Columns.Contains("OfficeState") || Record["OfficeState"] is DBNull) ? "" : Convert.ToString(Record["OfficeState"]);
             ReporterName = (!Record.Table.Columns.Contains("ReporterName") || Record["ReporterName"] is DBNull) ? "" : Convert.ToString(Record["ReporterName"]);
-            CreatedDate = (!Record.Table.Columns.Contains("CreatedDate") || Record["CreatedDate"] is DBNull) ? "" : String.Format("{0:MM/dd/yyyy hh:mm tt}", Convert.ToDateTime(Record["CreatedDate"]));
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			CreatedDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["CreatedDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "MM/dd/yyyy hh:mm tt") ?? String.Empty;
          }
     }
 
@@ -56,7 +58,7 @@ namespace Gabriels.CRM.LeadManagement
             string OfficeState = null)
         {
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
             List<AQTask> tasks = new List<AQTask>();
@@ -91,6 +93,45 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
+        #region CloneTask
+        /// <summary>
+        /// CloneTask - will create a copy of the AQ task associated with existing document
+        /// </summary>
+        /// <param name="IdPrintDocument"></param>
+        /// <returns></returns>
+        [RequiresAuthentication]
+        public static int CloneApprovalTask(int  IdPrintDocument, string DocumentName)
+        {
+            var currentUser = AuthenticationManager.CurrentUser;
+            int IdAppUser = currentUser.IdAppUser;
+            var timezoneBL = Container.Resolve<ITimeZoneBL>();
+            List<SqlParameter> parameters = new List<SqlParameter>
+                                            {
+                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@IdPrintDocument", IdPrintDocument),
+                                                new SqlParameter("@DocumentName", DocumentName)
+                                            };
+            try
+            {
+                
+                ExceptionLogger.LogException(new CRMException("usp_AQ_CloneApprovalTask_PrintDocument " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
+                DataSet aqclonetask = DbHelperSQL.RunProcedure("usp_AQ_CloneApprovalTask_PrintDocument", parameters.ToArray(), "aqcloneprojecttask");
+                if (aqclonetask != null && aqclonetask.Tables != null && aqclonetask.Tables.Count > 0)
+                {
+                    return Convert.ToInt32(aqclonetask.Tables[0].Rows[0]["IdTask"]);
+                }
+
+            }
+            catch (Exception ex)
+            {
+
+                ExceptionLogger.LogException(new CRMException(String.Format("CloneApprovalTask for {0} Error ", IdAppUser), ex));
+
+            }
+            return -1;
+        }
+
+        #endregion
 
         #region AddApprovalTaskPrint
 
@@ -110,8 +151,9 @@ namespace Gabriels.CRM.LeadManagement
                 string Address
             )
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@IdAppUser", IdAppUser),
@@ -120,7 +162,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@OrderDescription", OrderDescription),
                                                 new SqlParameter("@FileType", FileType),
                                                 new SqlParameter("@NumberOfPages", NumberOfPages),
-                                                new SqlParameter("@DueDate", DueDate),
+                                                new SqlParameter("@DueDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(DueDate), currentUser.UTCOffsetMinutes)),
                                                 new SqlParameter("@IdDocumentTemplate", IdDocumentTemplate),
                                                 new SqlParameter("@IdDocumentType", IdDocumentType),
                                                 new SqlParameter("@DocumentName", DocumentName),
@@ -168,8 +210,9 @@ namespace Gabriels.CRM.LeadManagement
                 string Address
             )
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@UpdatedBy", IdAppUser),
@@ -178,7 +221,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@OrderDescription", OrderDescription),
                                                 new SqlParameter("@FileType", FileType),
                                                 new SqlParameter("@NumberOfPages", NumberOfPages),
-                                                new SqlParameter("@DueDate", DueDate),
+                                                new SqlParameter("@DueDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(DueDate), currentUser.UTCOffsetMinutes)),
                                                 new SqlParameter("@IdDocumentTemplate", IdDocumentTemplate),
                                                 new SqlParameter("@IdDocumentType", IdDocumentType),
                                                 new SqlParameter("@DocumentName", DocumentName),
@@ -224,25 +267,10 @@ namespace Gabriels.CRM.LeadManagement
                                           string CC,
                                           string BCC,
                                           string IdRecords,
-                                          string ScheduledDateTime,
-                                          int NumberOfReciepients,
                                           bool IncludeChildrenContactsOnly = false)
         {
-            var currentUser = ApplicationUser.Current;
-            int IdAppUser = currentUser.IdAppUser;
-
-            if (!String.IsNullOrEmpty(ScheduledDateTime))
-            {
-                try
-                {
-                    DateTime scheduled = Convert.ToDateTime(ScheduledDateTime);
-                }
-                catch (Exception ex)
-                {
-                    ScheduledDateTime = null;
-                }
-            }
-
+            var currentUser = AuthenticationManager.CurrentUser;
+            int IdAppUser = currentUser.IdAppUser;          
 
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
@@ -301,8 +329,7 @@ namespace Gabriels.CRM.LeadManagement
                                           string Subject,
                                           string From,
                                           string CC,
-                                          string BCC,
-                                          int NumberOfReciepients)
+                                          string BCC)
         {
 
             List<SqlParameter> parameters = new List<SqlParameter>
@@ -339,7 +366,7 @@ namespace Gabriels.CRM.LeadManagement
         #region ApproveAQTask
         [RequiresAuthentication]
         public static bool ApproveAQTask(int IdTask, int IdTransition) {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             string strSqlProcedureLog = "";
             try
@@ -383,7 +410,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool CancelAQTask( int IdTask, int IdTransition)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
              
             string strSqlProcedureLog = "";
@@ -431,7 +458,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool AssignAQTaskForReview( int IdTask, int IdTransition)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
             List<SqlParameter> parameters = new List<SqlParameter>

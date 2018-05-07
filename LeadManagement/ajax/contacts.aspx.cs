@@ -1,10 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Net;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
 using Gabriels.CRM.LeadCore;
-using LeadManagement.Utilities;
+using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.Includes.ajax{
    
@@ -12,7 +13,7 @@ namespace LeadManagement.Includes.ajax{
     {
         protected void Page_Load(object Sender, EventArgs E)
         {
-			var currentUser = ApplicationUser.Current;
+			var currentUser = AuthenticationManager.CurrentUser;
 
 			String returnValue = "";
             bool result = false;
@@ -229,7 +230,10 @@ namespace LeadManagement.Includes.ajax{
                             ActionParameters.GetIntOrNull("LeadStatus"),
                             ActionParameters.GetString("LeadFlag"),
                             autoConvertToLead,
-                            ActionParameters.GetString("ContactFlag"));
+                            ActionParameters.GetString("ContactFlag"),
+                            Type:ActionParameters.GetString("Type"),
+                            Consultant: ActionParameters.GetString("Consultant"),
+                            Budget:ActionParameters.GetDecimalOrNull("Budget") );
 
                         if (kvpResult.Key < 0)
                         {
@@ -311,7 +315,10 @@ namespace LeadManagement.Includes.ajax{
                             ActionParameters.GetIntOrNull("IdEmailPreference"),
                             ActionParameters.GetString("Tag"),
                             ActionParameters.GetString("Active"),
-                            ActionParameters.GetString("ContactFlag"));
+                            ActionParameters.GetString("ContactFlag"),
+                            Type: ActionParameters.GetString("Type"),
+                            Consultant: ActionParameters.GetString("Consultant"),
+                            Budget: ActionParameters.GetDecimalOrNull("Budget"));
 
                         var leadMode = ActionParameters.Exists("LeadMode") && ActionParameters.GetBool("LeadMode");
                         var includeLeadData = ActionParameters.GetInt("IdLead") > 0 && leadMode;

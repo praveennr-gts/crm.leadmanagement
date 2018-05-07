@@ -2,13 +2,17 @@
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Net;
-using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using System.Linq;
-using Template = Gabriels.CRM.LeadManagement.Template;
-using Gabriels.CRM.LeadCore;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
+using Template = Gabriels.CRM.LeadManagement.Template;
+using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -17,7 +21,7 @@ namespace LeadManagement.Includes.ajax
 
         protected void Page_Load(object Sender, EventArgs E)
         {
-	        var currentUser = ApplicationUser.Current;
+	        var currentUser = AuthenticationManager.CurrentUser;
 
 			bool childContactsOnly = false;
             bool status = false; 
@@ -70,13 +74,13 @@ namespace LeadManagement.Includes.ajax
                 #region Email
                 case PageAction.Email:
                 case PageAction.AddApprovalTaskEmail:
-                    {
+					{					
                         bool sendForApproval = (currentUser.RecordType == RecordType.Agent &&
-                            currentUser.Configuration.GetBool("enableApprovalQueue")) ||
+                            FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||
                             Action == PageAction.AddApprovalTaskEmail;
 
                         bool updateApprovalRequest = (ActionParameters.GetInt("IdTask") > 0
-                            && currentUser.Configuration.GetBool("enableApprovalQueue")) ||
+							&& FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||
                             Action == PageAction.UpdateApprovalTaskEmail;
 
                         if (updateApprovalRequest) sendForApproval = false;
@@ -135,19 +139,20 @@ namespace LeadManagement.Includes.ajax
                                                                                             "idlistings")));
 
                         int campaignId = 0;
-
+						bool postToYapmo = FeatureConfiguration.IsFeatureEnabled("enableYapmoIntegration") && ActionParameters.GetBool("postToYapmo");
                         if (ActionParameters.Exists("savecampaign") &&
                             ActionParameters.GetString("savecampaign") == "on" &&
                             !String.IsNullOrEmpty(ActionParameters.GetString("campaignname")))
                         {
                             campaignId =
-                            CampaignController.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), idtemplate, bodyNoContactRender, subject);
+							CampaignController.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), idtemplate, bodyNoContactRender, subject, postToYapmo);
                         }
-                        else if (numberofrecipients > 5 && currentUser.Configuration.GetBool("enableMassEmailAudit"))
+                        else if (numberofrecipients > 5 && FeatureConfiguration.IsFeatureEnabled("enableMassEmailAudit"))
                         {
-                            string campaignName = "[" + subject + "]" + DateTime.Now.ToShortDateString();
+							var timezoneBL = Container.Resolve<ITimeZoneBL>();
+							string campaignName = "[" + subject + "]" + timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(DateTime.Now, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
                             campaignId =
-                            CampaignController.AddMassEmailCampaign(campaignName, idtemplate, bodyNoContactRender, subject);
+							CampaignController.AddMassEmailCampaign(campaignName, idtemplate, bodyNoContactRender, subject, postToYapmo);
                         }
                         string auth_token = currentUser.Token;
 
@@ -185,8 +190,6 @@ namespace LeadManagement.Includes.ajax
                                     cc,
                                     bcc,
                                     idRecords,
-                                    scheduledDateTime,
-                                    numberofrecipients,
                                     childContactsOnly);
 
                             if (idTask > 0)
@@ -212,8 +215,7 @@ namespace LeadManagement.Includes.ajax
                                     subject,
                                     from,
                                     cc,
-                                    bcc,
-                                    numberofrecipients);
+                                    bcc);
                         }
                         else
                         {
@@ -414,19 +416,6 @@ namespace LeadManagement.Includes.ajax
                                             bool IncludeChildrenContactsOnly = false,
                                             string AgentAuthenticationToken = null)
         {
-            if (!String.IsNullOrEmpty(ScheduledDateTime))
-            {
-                try
-                {
-                    DateTime scheduled = Convert.ToDateTime(ScheduledDateTime);
-                }
-                catch (Exception ex)
-                {
-                    ScheduledDateTime = null;
-                }
-            }
-
-
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@IdAppUser", currentUser.IdAppUser),
@@ -448,9 +437,10 @@ namespace LeadManagement.Includes.ajax
                                             };
             if (!String.IsNullOrEmpty(ScheduledDateTime))
             {
-                parameters.Add(new SqlParameter("@ScheduledDateTime", ScheduledDateTime));
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
+				parameters.Add(new SqlParameter("@ScheduledDateTime", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(ScheduledDateTime), currentUser.UTCOffsetMinutes)));
             }
-            if (NumberOfReciepients > 5 && currentUser.Configuration.GetBool("enableMassEmailAudit") && Convert.ToInt32(IdCampaign) > 0)
+            if (NumberOfReciepients > 5 && FeatureConfiguration.IsFeatureEnabled("enableMassEmailAudit") && Convert.ToInt32(IdCampaign) > 0)
             {
                 parameters.Add(new SqlParameter("@ProcessStatus", 100));
             }

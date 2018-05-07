@@ -3,6 +3,8 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.LeadManagement;
+using LeadManagement.Base;
 using LeadManagement.Utilities;
 
 namespace LeadManagement
@@ -10,7 +12,7 @@ namespace LeadManagement
 	/// <summary>
 	/// Summary description for ResourcesHandler
 	/// </summary>
-	public class ResourcesHandler : HttpTaskAsyncHandler, IReadOnlySessionState
+	public class ResourcesHandler : BaseHttpTaskAsyncHandler, IReadOnlySessionState
 	{
 		/// <summary>
 		/// When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.
@@ -79,7 +81,7 @@ namespace LeadManagement
 			var idWebsite = 0;
 
 			// if the user is logged in, get the id website from the user
-			var currentUser = ApplicationUser.Current;
+			var currentUser = AuthenticationManager.CurrentUser;
 			if (currentUser != null)
 			{
 				idWebsite = currentUser.Website.IdWebsite;

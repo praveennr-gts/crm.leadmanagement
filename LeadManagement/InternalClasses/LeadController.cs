@@ -5,11 +5,14 @@ using System.Data.SqlClient;
 using System.Diagnostics;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.ModuleContainer;
 using LeadManagement.InternalClasses;
 using LeadManagement.Utilities;
-using Gabriels.CRM.LeadCore;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -100,14 +103,13 @@ namespace Gabriels.CRM.LeadManagement
         public static List<Lead> GetLeads(int Mode = 1, string IdLeads = null, string IdAgent = null)
         {
             
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            Configuration Configuration = currentUser.Configuration;
-
-            if (currentUser.RecordType == LeadCore.RecordType.Agent)
+            
+            if (currentUser.RecordType == RecordType.Agent)
             {
-                IdAgent = Configuration.GetBool("allowAgentAccessBrokerContacts") ? null : currentUser.IdUser;
+				IdAgent = FeatureConfiguration.IsFeatureEnabled("allowAgentAccessBrokerContacts") ? null : currentUser.IdUser;
             }
 
             List<Lead> leads = new List<Lead>();
@@ -141,14 +143,13 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static ProcessActionResult GetLatestLeadMessage(int RecordCount = 10)
        {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string AuthenticationToken = currentUser.Token;
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
-            Configuration Configuration = currentUser.Configuration;
-            Website Website = currentUser.Website;
+	        Website Website = currentUser.Website;
             ProcessActionResult result = new ProcessActionResult();
            List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
            SqlParameter[] parameters = new SqlParameter[]
@@ -211,7 +212,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<KeyValuePair<string, int>> GetLatestLeadCount (int Mode, string IdAgentPassed = null)
        {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -231,7 +232,12 @@ namespace Gabriels.CRM.LeadManagement
                DataSet latestLeadCounts = DbHelperSQL.RunProcedure("usp_Report_GetLastestLeadCount", parameters, "LatestLeadCounts");
                if (latestLeadCounts != null)
                {
-                   leadcounts.AddRange(from DataRow record in latestLeadCounts.Tables[0].Rows select new KeyValuePair<string, int>(DateTime.Parse(record["ReportDate"].ToString()).ToString("yyyy-MM-dd"), Convert.ToInt32(record["ReportCount"])));
+				   var timezoneBL = Container.Resolve<ITimeZoneBL>();
+                   leadcounts.AddRange(
+					from DataRow record in latestLeadCounts.Tables[0].Rows
+						select new KeyValuePair<string, int>(
+							timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(record["ReportDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "yyyy-MM-dd"),
+							 Convert.ToInt32(record["ReportCount"])));
                }
 
            }
@@ -247,7 +253,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<ActivitySummary> GetAgentActivitySummary(int TimeUnit, string IdTeam, int IdLeadStatus)
        {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
@@ -296,44 +302,7 @@ namespace Gabriels.CRM.LeadManagement
 
            return summary;
 
-       }
-        [RequiresAuthentication]
-        public static List<KeyValuePair<string, int>> GetLatestActivityCount(int Mode, int IdActivityType, string IdAgentPassed = null)
-       {
-            var currentUser = ApplicationUser.Current;
-          
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;            
-            string IdAgent = IdAgentPassed ?? (currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null);
-            List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
-           SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdAgent", IdAgent),
-                                               new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               new SqlParameter("@ActivityType",  IdActivityType ), 
-                                               new SqlParameter("@TimeUnit ", Mode)
-                                           };
-
-           try
-           {
-               DataSet latestActivityCounts = DbHelperSQL.RunProcedure("usp_Report_GetLeadActivityCount", parameters, "LatestActivitiesCounts");
-               if (latestActivityCounts != null)
-               {
-                   leadcounts.AddRange(from DataRow record in latestActivityCounts.Tables[0].Rows select new KeyValuePair<string, int>(DateTime.Parse(record["ReportDate"].ToString()).ToString("yyyy-MM-dd"), Convert.ToInt32(record["ReportCount"])));
-               }
-
-           }
-           catch (Exception ex)
-           {
-               ExceptionLogger.LogException(new CRMException(String.Format("LeadController GeLatestActivityCount  Error {0} {1} {2}", IdAgent ?? "", IdAccount, IdAccountGroup), ex));
-
-           }
-
-           return leadcounts;
-
-       }
-        
+       }       
         public static List<KeyValuePair<string, int>> GetLeadStatus(int IdAccount, int IdAccountGroup)
        {
             
@@ -398,7 +367,9 @@ namespace Gabriels.CRM.LeadManagement
                DataSet customerStatus = DbHelperSQL.RunProcedure("usp_GTS_GetCustomerLaunchStatus", parameters, "status");
                if (customerStatus != null)
                {
-                   temp.AddRange(from DataRow record in customerStatus.Tables[0].Rows select (new KeyValuePair<string, DateTime>(Convert.ToString(record["Name"]), Convert.ToDateTime(record["DateCreated"]))));
+					var timezoneBL = Container.Resolve<ITimeZoneBL>();
+
+					temp.AddRange(from DataRow record in customerStatus.Tables[0].Rows select (new KeyValuePair<string, DateTime>(Convert.ToString(record["Name"]), Convert.ToDateTime(record["DateCreated"]))));
                    //if not found then add as a last option 
                    bool launched = false;
                    temp.Add(new KeyValuePair<string, DateTime>("PresentTime", DateTime.Now));
@@ -411,10 +382,10 @@ namespace Gabriels.CRM.LeadManagement
                            {
                                duration = 0;
                            }
-                           result.Add(new GTSCustomerLaunchStatus {Status=temp[j].Key,
+						   result.Add(new GTSCustomerLaunchStatus {Status=temp[j].Key,
                                                                    Duration = duration,
-                                                                   Date = temp[j].Value.ToShortDateString()
-                           });
+																   Date = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(temp[j].Value, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty
+						   });
                        }
                    }
                }
@@ -430,7 +401,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<ActivityType> GetAllActivityType(int? IdTeam = null)
        {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -466,7 +437,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<KeyValuePair<string, int>> GetActivityType()
        {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -537,7 +508,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<KeyValuePair<string, int>>  GetLeadStatusCount(string IdAgentPassed = null )
        {
-            var currentUser = ApplicationUser.Current;            
+            var currentUser = AuthenticationManager.CurrentUser;            
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string IdAgent = IdAgentPassed ?? (currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null);
@@ -574,11 +545,10 @@ namespace Gabriels.CRM.LeadManagement
        {
             //get the lead by idlead
             //set it and call get savedentries for searches and listings
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             string Name = currentUser.AppUserName;            
-            Configuration Configuration = currentUser.Configuration;
-            bool AllowAccessBrokerContacts = Configuration.GetBool("allowAgentAccessBrokerContacts");
+            bool AllowAccessBrokerContacts = FeatureConfiguration.IsFeatureEnabled("allowAgentAccessBrokerContacts");
             if (currentUser.RecordType == RecordType.Agent)
             {
                 var Teams = TeamController.GetAgentTeams();
@@ -602,8 +572,8 @@ namespace Gabriels.CRM.LeadManagement
                    {
                        DataRow record = rows[0];
                        Lead lead = new Lead(record);
-                       
-                        if (Configuration.GetBool("enableGTS") || AllowAccessBrokerContacts || currentUser.RecordType != RecordType.Agent)
+
+					   if (FeatureConfiguration.IsFeatureEnabled("enableGTS") || AllowAccessBrokerContacts || currentUser.RecordType != RecordType.Agent)
                         {
                             AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(UserController.GetAgents(), lead.IdAgent);
                             lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
@@ -628,18 +598,19 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
         #region LeadRouting
         [RequiresAuthentication]
-        public static List<FloorDuty>  GetFloorDutySchedule (string StartDate = null, string EndDate = null)
-        {
-            var currentUser = ApplicationUser.Current;
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            List<FloorDuty> result = new List<FloorDuty>();
-            SqlParameter[] parameters = new SqlParameter[]
+		public static List<FloorDuty> GetFloorDutySchedule(string StartDate = null, string EndDate = null)
+		{
+			var currentUser = AuthenticationManager.CurrentUser;
+			int IdAccount = currentUser.IdAccount;
+			int IdAccountGroup = currentUser.IdAccountGroup;
+			List<FloorDuty> result = new List<FloorDuty>();
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@StartDate", StartDate),
-                                               new SqlParameter("@EndDate", EndDate)
+                                               new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes)),
+                                               new SqlParameter("@EndDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes))
                                            };
             try
             {
@@ -661,7 +632,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<KeyValuePair<int, string>> GetLeadRoutingType()
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             List<KeyValuePair<int, string>> lrTypes = new List<KeyValuePair<int, string>>();
@@ -690,7 +661,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static LeadRouting GetLeadRouting()
        {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
 
@@ -721,7 +692,7 @@ namespace Gabriels.CRM.LeadManagement
         
         [RequiresAuthentication]
         public static bool RequestFloorDuty() {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string UserId = currentUser.IdUser;
             string AuthenticationToken = currentUser.Token;
             return UpdateLeadRouting(true, 2, UserId, DateTime.Now, AuthenticationToken); 
@@ -734,11 +705,12 @@ namespace Gabriels.CRM.LeadManagement
                                             string AuthenticationToken = null)
        {
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             if (currentUser.RecordType == RecordType.Agent) return false;
-            
+
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
 
             SqlParameter[] parameters = new SqlParameter[]
                                         {
@@ -747,7 +719,11 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Active", Active ? 'Y':'N'),
                                             new SqlParameter("@RoutingMode", RoutingMode),
                                             new SqlParameter("@RoutingAgentList", RoutingAgentList),
-                                            new SqlParameter("@DateModified", DateTimeModified),
+
+											// transform the DateTime.Now timezone (which is the timezone of the server where the code is hosted) to server timezone (EST)
+											// that's why we need the offset between UTC and DateTime.Now timezone and not the offset set for the user in DB
+                                            new SqlParameter("@DateModified", timezoneBL.ConvertToServerTimeZone(DateTimeModified, (DateTimeModified.ToUniversalTime() - DateTimeModified).Minutes)),
+
                                             new SqlParameter("@AuthenticationToken", AuthenticationToken)
                                         };
            try
@@ -775,7 +751,7 @@ namespace Gabriels.CRM.LeadManagement
            string LFlag)
        {
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             LFlag = currentUser.RecordType == RecordType.Agent ? null : LFlag;
 
             string AuthenticationToken = currentUser.Token;
@@ -806,7 +782,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool UpdateLeadStatus(int IdLead, int LStatus, string Reason, string Competitor, string Comments)
        {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
 
             SqlParameter[] parameters = new SqlParameter[]
@@ -879,9 +855,12 @@ namespace Gabriels.CRM.LeadManagement
            string Comments, 
            int LStatus, 
            int LType, 
-           string LFlag)
+           string LFlag, 
+           string Type = null,
+           string Consultant = null,
+           decimal? Budget = null)
        {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -903,7 +882,10 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Comments", Comments),
                                             new SqlParameter("@IdLeadStatus", LStatus),
                                             new SqlParameter("@IdLeadType", LType),
-                                            new SqlParameter("@LeadFlag", LFlag)
+                                            new SqlParameter("@LeadFlag", LFlag),
+                                            new SqlParameter("@ContactType", Type),
+                                            new SqlParameter("@Consultant",Consultant),
+                                            new SqlParameter("@Budget", Budget)
                                         };
            try
            {
@@ -921,16 +903,15 @@ namespace Gabriels.CRM.LeadManagement
        }
         [RequiresAuthentication]
         public static bool IsAuthorizedReassignAgentLead() {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             var Teams = TeamController.GetAgentTeams();
-            var Configuration = currentUser.Configuration;
             return !(currentUser.RecordType == RecordType.Agent && Teams.Count == 0 &&
-                                !Configuration.GetBool("enableGTS"));
+								!FeatureConfiguration.IsFeatureEnabled("enableGTS"));
         }
         [RequiresAuthentication]
         public static bool ReassignAgentLead(int IdLead, string IdAgent, string Comments, string ShouldNotifyAgentByEmail = "Y")
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             SqlParameter[] parameters = new SqlParameter[]
                                         {
@@ -956,7 +937,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool AddLeadActivity(int IdLead, int ActivityType,string Comments, int IdContact, string IdRecord = null)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
             int IdAppUser = currentUser.IdAppUser;
@@ -1063,8 +1044,8 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<MyPortfolioUser> GetPortfolioUsers()
        {
-            var currentUser = ApplicationUser.Current;
-            if (currentUser.RecordType == LeadCore.RecordType.Agent)
+            var currentUser = AuthenticationManager.CurrentUser;
+            if (currentUser.RecordType == RecordType.Agent)
                 return new List<MyPortfolioUser>();
 
             int IdAppUser = currentUser.IdAppUser;
@@ -1100,7 +1081,7 @@ namespace Gabriels.CRM.LeadManagement
         public static int ConvertPortfolioUserToLead(int IdUser)
        {
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;            
@@ -1134,12 +1115,13 @@ namespace Gabriels.CRM.LeadManagement
        }
 
        public static bool UpdateLaunchStatus(int IdLead, int IdLaunchStatus, string DateCreated)
-        {            
+        {
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                         {
                                             new SqlParameter("@IdLead", IdLead),
                                             new SqlParameter("@IdLaunchStatus", IdLaunchStatus),
-                                            new SqlParameter("@DateCreated", string.IsNullOrEmpty(DateCreated) ? null : DateCreated)
+                                            new SqlParameter("@DateCreated", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(DateCreated),  AuthenticationManager.CurrentUser.UTCOffsetMinutes))
                                         };
             try
             {
@@ -1242,6 +1224,8 @@ namespace Gabriels.CRM.LeadManagement
                                             string ProductionLaunchUrl = null,
                                             string EstimatedLaunchDate = null)
         {
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdLead", IdLead),
@@ -1258,7 +1242,7 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@CustomerTier", CustomerTier),
                                             new SqlParameter("@BetaSiteUrl", BetaSiteUrl),
                                             new SqlParameter("@ProductionLaunchUrl", ProductionLaunchUrl),
-                                            new SqlParameter("@EstimatedLaunchDate", EstimatedLaunchDate),
+                                            new SqlParameter("@EstimatedLaunchDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EstimatedLaunchDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
                                             new SqlParameter("@Monthly_AdvanceAgentWebsite", Monthly_AdvanceAgentWebsite)
                                         };
             try
@@ -1337,7 +1321,7 @@ namespace Gabriels.CRM.LeadManagement
         public static bool DeleteLeadRecordAssociation(int IdLeadRecordAssociation)
         {
 
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             string strSqlProcedureLog = "";
             bool result = false;
@@ -1378,7 +1362,7 @@ namespace Gabriels.CRM.LeadManagement
             int RatingCustomerService, 
             string CommentsCustomerService)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string IdUser = currentUser.IdUser;
             string strSqlProcedureLog = "";
             bool result = false;
@@ -1415,7 +1399,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<FollowUpLead> GetFollowUpLeads()
         {
-            var currentUser = ApplicationUser.Current;           
+            var currentUser = AuthenticationManager.CurrentUser;           
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;           
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
@@ -1448,7 +1432,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool ForwardLead(int IdLead , string Email)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             List<SqlParameter> parameters = new List<SqlParameter>
                                         {
@@ -1601,7 +1585,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         [RequiresAuthentication]
         public static bool DeleteLeadReferral(int IdReferral) {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             List<SqlParameter> parameters = new List<SqlParameter>
                                         {
@@ -1633,7 +1617,7 @@ namespace Gabriels.CRM.LeadManagement
             string OrderBy = "Date", 
             bool OrderAscending = true)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             List<LeadReferralInfo> referrals = new List<LeadReferralInfo>();            
             var totalResults = 0;
@@ -1672,7 +1656,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static LeadReferralInfo GetLeadReferralInfo(int IdReferral)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
             SqlParameter[] parameters = new SqlParameter[]
@@ -1734,14 +1718,16 @@ namespace Gabriels.CRM.LeadManagement
                                                 int? Registered 
                                                 )
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			
             List<SqlParameter> parameters = new List<SqlParameter>
                                         {
                                             new SqlParameter("@IdAppUser", IdAppUser),
                                             new SqlParameter("@IdLead", IdLead),
-                                            new SqlParameter("@Date", Date),
+                                            new SqlParameter("@Date", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Date), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
                                             new SqlParameter("@ReferralSource", ReferralSource),
                                             new SqlParameter("@ReferringAgent", ReferringAgent),
                                             new SqlParameter("@ReceivingBroker", ReceivingBroker ),
@@ -1758,7 +1744,7 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Notes", Notes ),
                                             new SqlParameter("@Status", Status),
                                             new SqlParameter("@ContractPrice", ContractPrice),
-                                            new SqlParameter("@ClosingDate", ClosingDate),
+                                            new SqlParameter("@ClosingDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(ClosingDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
                                             new SqlParameter("@SalePrice", SalePrice),
                                             new SqlParameter("@ActionCommission", ActionCommission),
                                             new SqlParameter("@ReferralReceived", ReferralReceived),
@@ -1794,7 +1780,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public  static bool AddLeadReferralSources(string SourceNames)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
             List<SqlParameter> parameters = new List<SqlParameter>

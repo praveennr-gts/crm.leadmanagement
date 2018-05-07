@@ -1,15 +1,12 @@
 ﻿using System;
-using System.Data;
 using System.Data.SqlClient;
-using System.Diagnostics;
 using System.ServiceModel;
 using System.ServiceModel.Activation;
 using System.Web;
-using Gabriels.CRM.LeadService;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadService.Entities;
-using Gabriels.CRM.LeadCore;
 using Gabriels.CRM.LeadCore.Utilities;
+using System.Linq;
 
 namespace Gabriels.CRM.LeadService
 {
@@ -44,41 +41,27 @@ namespace Gabriels.CRM.LeadService
         /// Method used for posting leads.
         /// </summary>
         /// <returns>The string response message.</returns>
-        public ResponseMessage CRMPostLead()
+        public ResponseMessage CRMPostLead(PostData leadPostData)
         {
             //Debugger.Break();
-            string postInfo = "";
-            System.Collections.Specialized.NameValueCollection postData = HttpContext.Current.Request.QueryString;
-            try
-            {
-                postInfo = HttpContext.Current.Request.Form.ToString();
-                
-            }
-            catch(Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException("LeadService CRMPostLead paring post info", ex));
-                return new ResponseMessage() { Success = false, IdLead = -1, Message = "ParsingError" };
-            }
-            
-            Lead lead = new Lead();
-            lead.LeadDataRaw = postInfo;
-            if (!lead.Valid(postData))
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("Invalid Lead - Valid() returns false for :{0}", postInfo)), true);
-                return new ResponseMessage() { Success = false, IdLead = -1, Message = "InvalidLeadData" };
 
-            }
-                
+            System.Collections.Specialized.NameValueCollection postData = new System.Collections.Specialized.NameValueCollection();
             try
             {
-                lead.SetLead(postData);
-            }
-            catch (Exception ex)
+                leadPostData.GetType().GetProperties()
+               .ToList()
+               .Where(pi => !String.IsNullOrEmpty(Convert.ToString(pi.GetValue(leadPostData))))
+               .ToList()
+               .ForEach(pi => postData.Add(pi.Name, Convert.ToString(pi.GetValue(leadPostData))));
+
+                return SetProcessLead(postData);
+            }catch(Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Set Lead PostInfo:{0}", postInfo), ex));
+                ExceptionLogger.LogException(new CRMException("LeadService CRMPostLead parsing leadPostData ", ex));
                 return new ResponseMessage() { Success = false, IdLead = -1, Message = "ParsingError" };
             }
-            return LeadController.ProcessLead(lead);
+           
+           
             
         }
         /// <summary>
@@ -87,37 +70,10 @@ namespace Gabriels.CRM.LeadService
         /// <returns></returns>
         public ResponseMessage CRMSubmitLead()
         {
-            //Debugger.Break();
-            string postInfo = "";
+            //Debugger.Break();            
             System.Collections.Specialized.NameValueCollection postData = HttpContext.Current.Request.QueryString;
-            try
-            {
-                postInfo = HttpContext.Current.Request.QueryString.ToString();
-                
-                //lets leave the service if the site is not found in the list
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException("LeadService CRMSubmitLead parsing lead data ", ex));
-                return new ResponseMessage() { Success = false, IdLead=-1, Message="ParsingError"};
-            }
-            Lead lead = new Lead {LeadDataRaw = postInfo};
+            return SetProcessLead(postData);
 
-            if (!lead.Valid(postData))
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("Invalid Lead - Valid() returns false for :{0}", postInfo)), true);
-                return new ResponseMessage() { Success = false, IdLead = -1, Message = "InvalidLeadData" };
-            }
-            try
-            {
-                lead.SetLead(postData);
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("Set Lead PostInfo:{0}", postInfo), ex), true);
-                return new ResponseMessage() { Success = false, IdLead = -1, Message = "ParsingError" };
-            }
-            return LeadController.ProcessLead(lead);
         }
         public ResponseMessage CRMSubmitErrorCode()
         {
@@ -162,6 +118,38 @@ namespace Gabriels.CRM.LeadService
             }
             return new ResponseMessage() { Success = true, IdLead = -1, Message = errorCode };
 
+        }
+
+        private ResponseMessage SetProcessLead(System.Collections.Specialized.NameValueCollection postData) {
+            string postInfo = "";
+            try
+            {
+                postInfo = postData.ToString();
+
+                //lets leave the service if the site is not found in the list
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("LeadService SetProcessLead parsing lead data ", ex));
+                return new ResponseMessage() { Success = false, IdLead = -1, Message = "ParsingError" };
+            }
+            Lead lead = new Lead { LeadDataRaw = postInfo };
+
+            if (!lead.Valid(postData))
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Invalid Lead - Valid() returns false for :{0}", postInfo)), true);
+                return new ResponseMessage() { Success = false, IdLead = -1, Message = "InvalidLeadData" };
+            }
+            try
+            {
+                lead.SetLead(postData);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Set Lead PostInfo:{0}", postInfo), ex), true);
+                return new ResponseMessage() { Success = false, IdLead = -1, Message = "ParsingError" };
+            }
+            return LeadController.ProcessLead(lead);
         }
     }
 }

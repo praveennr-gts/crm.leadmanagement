@@ -1,21 +1,16 @@
 ﻿using System;
-using System;
 using System.Data;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Net;
-using System.Net.Mail;
 using System.Text;
-using Gabriels.CRM.LeadCore;
-using Gabriels.CRM.LeadCore.Exceptions;
 using Gabriels.CRM.LeadCore.Utilities;
-using Gabriels.CRM.LeadManagement;
 using System.Xml.Serialization;
 using System.Xml;
 using System.Web;
 using System.Data.SqlClient;
-using LeadManagement.Utilities;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -75,7 +70,7 @@ namespace Gabriels.CRM.LeadManagement
                                               ) {
             try
             {
-                var currentUser = ApplicationUser.Current;
+                var currentUser = AuthenticationManager.CurrentUser;
 
                 string Email = currentUser.Email;
                 string FirstName = currentUser.FirstName;

@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using Gabriels.CRM.LeadCore.Exceptions;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
-using LeadManagement.Utilities;
+using LeadManagement.InternalClasses;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -25,7 +25,7 @@ namespace Gabriels.CRM.LeadManagement
             
             try
             {
-                var currentUser = ApplicationUser.Current;
+                var currentUser = AuthenticationManager.CurrentUser;
                 int IdAppUser = currentUser.IdAppUser;
                 SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -67,7 +67,7 @@ namespace Gabriels.CRM.LeadManagement
                             string DocumentMetaData
                             )
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
 
             SqlParameter[] parameters = new SqlParameter[]
@@ -181,7 +181,7 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool DeleteListingDocument(int IdDocument)
         {
-            var currentUser = ApplicationUser.Current;
+            var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
 
             SqlParameter[] parameters = new SqlParameter[]

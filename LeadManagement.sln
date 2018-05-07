@@ -27,6 +27,25 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.BusinessLayer.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.BusinessLayer.Tests", "Gabriels.CRM.BusinessLayer.Tests\Gabriels.CRM.BusinessLayer.Tests.csproj", "{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.DataAccessLayerContracts", "Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj", "{D76E50A8-65AE-4E80-8869-357893D47399}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.ModuleContainer", "Gabriels.CRM.ModuleContainer\Gabriels.CRM.ModuleContainer.csproj", "{F2334E4C-7A4B-4412-AE17-8389C58AD275}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.Common.Tests", "Gabriels.CRM.Common.Tests\Gabriels.CRM.Common.Tests.csproj", "{54E07917-B5AB-4015-B830-D9BFBF0298EF}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{51076ECA-1C6B-460F-A0DA-DF60C33B09A7}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tools", "Tools", "{AACE1C19-A8B8-4AC3-BF3F-FE344F4B7D84}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.DbUp", "Gabriels.CRM.DbUp\Gabriels.CRM.DbUp.csproj", "{B3B96B24-CD75-4130-A184-2B90EE8031B9}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = ".nuget", ".nuget", "{26DCED2A-6D97-42C2-A7E8-957DC00FB6FC}"
+	ProjectSection(SolutionItems) = preProject
+		.nuget\NuGet.Config = .nuget\NuGet.Config
+		.nuget\NuGet.exe = .nuget\NuGet.exe
+		.nuget\NuGet.targets = .nuget\NuGet.targets
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -69,8 +88,29 @@ Global
 		{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D76E50A8-65AE-4E80-8869-357893D47399}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D76E50A8-65AE-4E80-8869-357893D47399}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D76E50A8-65AE-4E80-8869-357893D47399}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D76E50A8-65AE-4E80-8869-357893D47399}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F2334E4C-7A4B-4412-AE17-8389C58AD275}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F2334E4C-7A4B-4412-AE17-8389C58AD275}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F2334E4C-7A4B-4412-AE17-8389C58AD275}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F2334E4C-7A4B-4412-AE17-8389C58AD275}.Release|Any CPU.Build.0 = Release|Any CPU
+		{54E07917-B5AB-4015-B830-D9BFBF0298EF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{54E07917-B5AB-4015-B830-D9BFBF0298EF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{54E07917-B5AB-4015-B830-D9BFBF0298EF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{54E07917-B5AB-4015-B830-D9BFBF0298EF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B3B96B24-CD75-4130-A184-2B90EE8031B9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B3B96B24-CD75-4130-A184-2B90EE8031B9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B3B96B24-CD75-4130-A184-2B90EE8031B9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B3B96B24-CD75-4130-A184-2B90EE8031B9}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE} = {51076ECA-1C6B-460F-A0DA-DF60C33B09A7}
+		{54E07917-B5AB-4015-B830-D9BFBF0298EF} = {51076ECA-1C6B-460F-A0DA-DF60C33B09A7}
+		{B3B96B24-CD75-4130-A184-2B90EE8031B9} = {AACE1C19-A8B8-4AC3-BF3F-FE344F4B7D84}
 	EndGlobalSection
 EndGlobal
