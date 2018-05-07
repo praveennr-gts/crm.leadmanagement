@@ -12,7 +12,7 @@
 	<description>Database deployment scripts for the Gabriels.CRM.LeadManagement application.</description>
   </metadata>
   <files>
-	<file src="bin\debug\*.*" target="." />
+	<file src="bin\$configuration$\*.*" target="." />
 	<file src="scripts\**\*.*" target="Scripts" />
   </files>
 </package>
