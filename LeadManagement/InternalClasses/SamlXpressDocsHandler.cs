@@ -1,20 +1,20 @@
 ﻿using System;
 using System.IO;
-using System.Net;
-using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Security.Authentication;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
 using System.Xml.Serialization;
+using Gabriels.CRM.BusinessLayer.ContextDataProvider;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.SAML;
 using Microsoft.IdentityModel.Tokens;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using Gabriels.CRM.BusinessLayer.Entities.PrintProviders.XpressDocs;
+using Gabriels.CRM.BusinessLayer.Entities.Saml.XpressDocs;
 using Gabriels.CRM.BusinessLayer.PrintProviders.XpressDocs;
 using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
+using Gabriels.CRM.BusinessLayer.Serialization;
 
 namespace LeadManagement.InternalClasses
 {
@@ -23,8 +23,11 @@ namespace LeadManagement.InternalClasses
 		public IXpressDocsServiceProviderBL XpressDocsServiceProviderBL { get; set; }
 		public IXpressDocsPrintProviderBL XpressDocsPrintProviderBL { get; set; }
 		public IHttpBL HttpBL { get; set; }
+		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
+	    private IXmlSerializerBL XMLSerializerBL { get; set; }
 
-		#region SamlXpressDocsHandler Members
+
+	    #region SamlXpressDocsHandler Members
 
 		/// <summary>When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.</summary>
 		/// <returns>true if the handler can be reused; otherwise, false.  The default is false.</returns>
@@ -65,11 +68,12 @@ namespace LeadManagement.InternalClasses
 			    var rawSamlRequest = context.Request.Form["SAMLRequest"];
 			    if (string.IsNullOrEmpty(rawSamlRequest))
 			    {
-				    throw new ArgumentException("Empty SAML request received.");
+				    throw new NotSupportedException("Empty SAML request received.");
 			    }
 
 			    // decode saml request
 			    var samlRequest = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(rawSamlRequest));
+				ExceptionLogger.LogInfo(new SamlException($"SAMLRequest={samlRequest}&RelayState={relayState}"));
 
 			    // deserialize the request into an authentication request type
 			    var samlAuthenticationRequest = (AuthnRequestType)new XmlSerializer(typeof(AuthnRequestType)).Deserialize(new StringReader(samlRequest));
@@ -83,9 +87,7 @@ namespace LeadManagement.InternalClasses
 
 				// get the SSO session id
 			    var sessionId = await XpressDocsServiceProviderBL.GetSessionIdForAuthenticationRequest(xpressDocsProvider, curLoginUser, samlAuthenticationRequest, relayState);
-
-
-
+				
 				// get the issue configuration
 				var xpressDocsPrintProviderBL = await XpressDocsPrintProviderBL.GetXpressDocsPrintProviderAsync(curLoginUser.Website.IdWebsite);
 				if (xpressDocsPrintProviderBL == null)
@@ -94,10 +96,21 @@ namespace LeadManagement.InternalClasses
 				}
 
 				// get the print order details
-				var printOrderDetailsXml = BuildPrintOrderDetailsXml(sessionId);
+			    var order = new XpressDocsPrintOrder
+			    {
+				    Sessionid = sessionId,
+					ExternalOrderId = Guid.NewGuid().ToString(),
+					Productid = "SMPC",
+					Templatekey = "tri_broch_ship",
+					PdfUrl = DynamicDataProviderFactory.DynamicSessionDataProvider.PdfUrl
+
+			    };
+
+				var printOrderDetailsXml = XMLSerializerBL.Serialize(order);
 
 				// post to the print order API and get result
 				var orderApiCallResponseString = await HttpBL.GetPostResponseContentsAsync(xpressDocsPrintProviderBL.PrintApiEndpointUri, printOrderDetailsXml);
+				ExceptionLogger.LogInfo(new SamlException(string.Format("Print order response: {0}", orderApiCallResponseString)));
 
 				// deserialize response
 			    var orderApiCallResponse = (XpressDocsPrintOrderApiResult)new XmlSerializer(typeof(XpressDocsPrintOrderApiResult)).Deserialize(new StringReader(orderApiCallResponseString));
@@ -119,20 +132,6 @@ namespace LeadManagement.InternalClasses
             {
 				ExceptionLogger.LogException(new CRMException("SamlXpressDocsHandler try/catch block request", ex));
 			}
-		}
-
-		
-		private static string BuildPrintOrderDetailsXml(string sessionId)
-	    {
-			// build the post order data
-			return @"<?xml version=""1.0"" encoding=""UTF-8""?> 
-						<order> 
-							<sessionid>" + sessionId + @"</sessionid> 
-							<externalOrderId>RL1234</externalOrderId > 
-							<productid>SMPC</productid>
-							<templatekey>tri_broch_ship</templatekey>
-							<pdfUrl>http://unec.edu.az/application/uploads/2014/12/pdf-sample.pdf</pdfUrl> 
-						</order>";
 		}
 
 		#endregion

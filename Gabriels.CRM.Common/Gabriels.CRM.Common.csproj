@@ -83,6 +83,7 @@
     <Compile Include="Interceptors\SecurityInterceptor.cs" />
     <Compile Include="Interceptors\Setup\InterceptorSelector.cs" />
     <Compile Include="Interceptors\Setup\ProxyGenerationHook.cs" />
+    <Compile Include="Logging\SamlException.cs" />
     <Compile Include="Logging\AuthorizationException.cs" />
     <Compile Include="Logging\CRMException.cs" />
     <Compile Include="Logging\ExceptionLogger.cs" />

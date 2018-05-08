@@ -52,6 +52,7 @@
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProvider.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintOrderApiResult.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Saml\XpressDocs\XpressDocsPrintOrder.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProvider.cs" />
     <Compile Include="Saml\IdentityProvider.cs" />
     <Compile Include="Saml\ServiceProviderResponseRequestResult.cs" />

@@ -1,0 +1,11 @@
+﻿namespace Gabriels.CRM.BusinessLayer.ContextDataProvider.StaticContext
+{
+	public class StaticContextRemover : BaseStaticContext, IContextRemover
+	{
+		public bool RemoveData(string key)
+		{
+			object value;
+			return Store.TryRemove(key, out value);
+		}
+	}
+}

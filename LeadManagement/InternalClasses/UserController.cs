@@ -48,39 +48,6 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        public static Dictionary<string, object> GetXpressDocsSSOConfigurationByIssuer(string issuer)
-        {
-	        return new Dictionary<string, object>
-	        {
-		        { "XpressDocsSSOUrl", "https://www.stage.xpressdocs.com/next/sso/saml.php?company=289PRUDENT" },
-		        { "XpressDocsOrderPrintUrlTemplate", "https://www.stage.xpressdocs.com/next/web_services/restful/distribution.php" },
-		        { "IdWebsite", 526 },
-		        { "IdAccount", 537 },
-		        { "IdAccountGroup", 526 }
-	        };
-        }
-
-        [RequiresAuthentication]
-        public static Dictionary<string, object> GetXpressDocsSSOConfiguration()
-        {
-            // we should change the function to return idwebsite (or IdAccount, IdAccountGroup) and XD SSO URL
-            // the IdWebsite we can validate against the logged user ...
-            // how to convert this task to async - can we use new AccountDAL for it? 
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
-           
-            //we need procedure
-
-            Dictionary<string, object> config = new Dictionary<string, object>();
-            config.Add("XpressDocsSSOUrl", "https://www.stage.xpressdocs.com/next/sso/saml.php?company=289PRUDENT");
-            config.Add("XpressDocsOrderPrintUrlTemplate", "https://www.stage.xpressdocs.com/next/web_services/restful/distribution.php?uuid={0}&order={1}");
-            config.Add("IdWebsite", 526);
-            config.Add("IdAccount", 537);
-            config.Add("IdAccountGroup", 526);
-            return config;
-            //if not found return null;
-        }
-
         [RequiresAuthentication]
         public static AppUserInfo UpdateAppUser(int IdAppUserPassed, int? IdPermissionGroup, bool Active, string Password, bool SendNotification)
         {

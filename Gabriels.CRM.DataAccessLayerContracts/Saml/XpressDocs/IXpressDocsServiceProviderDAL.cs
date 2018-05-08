@@ -10,6 +10,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Saml.XpressDocs
 	{
 		Task<XpressDocsServiceProviderInfo> GetServiceProviderInfoByIssuerIdAsync(string issuerId);
 
+		Task<XpressDocsServiceProviderInfo> GetServiceProviderInfoByIdWebsiteAsync(int idWebsite);
+
 		Task<XpressDocsServiceProviderUserInfo> GetServiceProviderUserInfoAsync(int idServiceProvider, int idAppUserContext);
 	}
 }

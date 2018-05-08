@@ -12,6 +12,8 @@ namespace Gabriels.CRM.BusinessLayer.Saml.XpressDocs
 	{
 		Task<XpressDocsServiceProvider> GetServiceProviderByIssuerIdAsync(string issuerId);
 
+		Task<XpressDocsServiceProvider> GetServiceProviderByIdWebsiteAsync(int idWebsite);
+
 		Task<string> GetSessionIdForAuthenticationRequest(XpressDocsServiceProvider xpressDocsServiceProvider, ApplicationUser applicationUser, AuthnRequestType samlAuthenticationRequest, string relayState);
 	}
 }

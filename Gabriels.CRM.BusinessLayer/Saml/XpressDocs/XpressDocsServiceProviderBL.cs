@@ -8,6 +8,8 @@ using System.Web;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Saml.XpressDocs;
+using Gabriels.CRM.BusinessLayer.Serialization;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.SAML;
 using Gabriels.CRM.DataAccessLayerContracts.Saml.XpressDocs;
 using Microsoft.IdentityModel.Tokens;
@@ -18,7 +20,6 @@ namespace Gabriels.CRM.BusinessLayer.Saml.XpressDocs
 	{
 		private readonly IXpressDocsServiceProviderDAL _xpressDocsServiceProviderDAL;
 		private readonly IHttpBL _httpBL;
-
 
 		public XpressDocsServiceProviderBL(IXpressDocsServiceProviderDAL xpressDocsServiceProviderDAL, IHttpBL httpBL)
 		{
@@ -33,14 +34,24 @@ namespace Gabriels.CRM.BusinessLayer.Saml.XpressDocs
 			return mapper.Map<XpressDocsServiceProvider>(xpressDocsServiceProviderInfo);
 		}
 
+		public async Task<XpressDocsServiceProvider> GetServiceProviderByIdWebsiteAsync(int idWebsite)
+		{
+			var xpressDocsServiceProviderInfo = await _xpressDocsServiceProviderDAL.GetServiceProviderInfoByIdWebsiteAsync(idWebsite);
+
+			return mapper.Map<XpressDocsServiceProvider>(xpressDocsServiceProviderInfo);
+		}
+
 		public async Task<string> GetSessionIdForAuthenticationRequest(XpressDocsServiceProvider xpressDocsServiceProvider, ApplicationUser applicationUser, AuthnRequestType samlAuthenticationRequest, string relayState)
 		{
 			// build the saml response
 			var samlAuthenticationResponse = await BuildSamlResponseAsync(xpressDocsServiceProvider, applicationUser, samlAuthenticationRequest, relayState);
+			ExceptionLogger.LogInfo(new SamlException(samlAuthenticationResponse));
 
 			// get the contents returned from the saml authentication response returned to the service provider
-			var responseAsString = await _httpBL.GetPostResponseContentsAsync(samlAuthenticationRequest.AssertionConsumerServiceURL, samlAuthenticationResponse);
-			var sessionIdMatch = new Regex("name=\"rl_xd_session\" value=\"(?<sessionid>.+?)\"").Match(responseAsString);
+			var samlAuthResponse = await _httpBL.GetPostResponseContentsAsync(samlAuthenticationRequest.AssertionConsumerServiceURL, samlAuthenticationResponse);
+			ExceptionLogger.LogInfo(new SamlException(string.Format("Saml authentication response: {0}", samlAuthResponse)));
+
+			var sessionIdMatch = new Regex("name=\"rl_xd_session\" value=\"(?<sessionid>.+?)\"").Match(samlAuthResponse);
 
 			// check if the session was found in the response
 			if (!sessionIdMatch.Success || !sessionIdMatch.Groups["sessionid"].Success || string.IsNullOrEmpty(sessionIdMatch.Groups["sessionid"].Value))

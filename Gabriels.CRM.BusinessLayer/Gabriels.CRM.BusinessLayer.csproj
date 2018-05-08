@@ -96,6 +96,28 @@
     <Compile Include="Authorization\IAuthorizationBL.cs" />
     <Compile Include="Base\BaseBL.cs" />
     <Compile Include="BusinessLayerModule.cs" />
+    <Compile Include="ContextDataProvider\CacheContext\BaseCacheContext.cs" />
+    <Compile Include="ContextDataProvider\CacheContext\CacheContextGetter.cs" />
+    <Compile Include="ContextDataProvider\CacheContext\CacheContextRemover.cs" />
+    <Compile Include="ContextDataProvider\CacheContext\CacheContextSetter.cs" />
+    <Compile Include="ContextDataProvider\DynamicDataProviderFactory.cs" />
+    <Compile Include="ContextDataProvider\DynamicDataProvider.cs" />
+    <Compile Include="ContextDataProvider\HttpContext\HttpContextGetter.cs" />
+    <Compile Include="ContextDataProvider\HttpContext\HttpContextRemover.cs" />
+    <Compile Include="ContextDataProvider\HttpContext\HttpContextSetter.cs" />
+    <Compile Include="ContextDataProvider\IContextGetter.cs" />
+    <Compile Include="ContextDataProvider\IContextProvider.cs" />
+    <Compile Include="ContextDataProvider\IContextRemover.cs" />
+    <Compile Include="ContextDataProvider\IContextSetter.cs" />
+    <Compile Include="ContextDataProvider\IDynamicDataProvider.cs" />
+    <Compile Include="ContextDataProvider\IDynamicDataProviderFactory.cs" />
+    <Compile Include="ContextDataProvider\SessionContext\SessionContextGetter.cs" />
+    <Compile Include="ContextDataProvider\SessionContext\SessionContextRemover.cs" />
+    <Compile Include="ContextDataProvider\SessionContext\SessionContextSetter.cs" />
+    <Compile Include="ContextDataProvider\StaticContext\BaseStaticContext.cs" />
+    <Compile Include="ContextDataProvider\StaticContext\StaticContextGetter.cs" />
+    <Compile Include="ContextDataProvider\StaticContext\StaticContextRemover.cs" />
+    <Compile Include="ContextDataProvider\StaticContext\StaticContextSetter.cs" />
     <Compile Include="Http\HttpBL.cs" />
     <Compile Include="Http\IHttpBL.cs" />
     <Compile Include="PrintProviders\XpressDocs\IXpressDocsPrintProviderBL.cs" />
@@ -109,6 +131,8 @@
     <Compile Include="Saml\IServiceProviderBL.cs" />
     <Compile Include="Saml\ServiceProviderBL.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUserMapperProfile.cs" />
+    <Compile Include="Serialization\IXMLSerializerBL.cs" />
+    <Compile Include="Serialization\XmlSerializerBL.cs" />
     <Compile Include="TimeZone\TimeZoneBL.cs" />
     <Compile Include="TimeZone\ITimeZoneBL.cs" />
   </ItemGroup>
