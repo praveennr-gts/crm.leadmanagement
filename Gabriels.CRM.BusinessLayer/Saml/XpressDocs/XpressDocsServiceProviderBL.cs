@@ -17,7 +17,15 @@ namespace Gabriels.CRM.BusinessLayer.Saml.XpressDocs
 	public class XpressDocsServiceProviderBL : BaseBL, IXpressDocsServiceProviderBL
 	{
 		private readonly IXpressDocsServiceProviderDAL _xpressDocsServiceProviderDAL;
+		private readonly IHttpBL _httpBL;
 
+
+		public XpressDocsServiceProviderBL(IXpressDocsServiceProviderDAL xpressDocsServiceProviderDAL, IHttpBL httpBL)
+		{
+			_xpressDocsServiceProviderDAL = xpressDocsServiceProviderDAL;
+			_httpBL = httpBL;
+		}
+		
 		public async Task<XpressDocsServiceProvider> GetServiceProviderByIssuerIdAsync(string issuerId)
 		{
 			var xpressDocsServiceProviderInfo = await _xpressDocsServiceProviderDAL.GetServiceProviderInfoByIssuerIdAsync(issuerId);
@@ -25,16 +33,29 @@ namespace Gabriels.CRM.BusinessLayer.Saml.XpressDocs
 			return mapper.Map<XpressDocsServiceProvider>(xpressDocsServiceProviderInfo);
 		}
 
+		public async Task<string> GetSessionIdForAuthenticationRequest(XpressDocsServiceProvider xpressDocsServiceProvider, ApplicationUser applicationUser, AuthnRequestType samlAuthenticationRequest, string relayState)
+		{
+			// build the saml response
+			var samlAuthenticationResponse = await BuildSamlResponseAsync(xpressDocsServiceProvider, applicationUser, samlAuthenticationRequest, relayState);
+
+			// get the contents returned from the saml authentication response returned to the service provider
+			var responseAsString = await _httpBL.GetPostResponseContentsAsync(samlAuthenticationRequest.AssertionConsumerServiceURL, samlAuthenticationResponse);
+			var sessionIdMatch = new Regex("name=\"rl_xd_session\" value=\"(?<sessionid>.+?)\"").Match(responseAsString);
+
+			// check if the session was found in the response
+			if (!sessionIdMatch.Success || !sessionIdMatch.Groups["sessionid"].Success || string.IsNullOrEmpty(sessionIdMatch.Groups["sessionid"].Value))
+			{
+				throw new SecurityTokenValidationException("No session id found in the SSO response.");
+			}
+
+			return sessionIdMatch.Groups["sessionid"].Value;
+		}
+
 		private async Task<XpressDocsServiceProviderUser> GetServiceProviderUserInfoAsync(XpressDocsServiceProvider xpressDocsServiceProvider, int idAppUserContext)
 		{
 			var xpressDocsServiceProviderUserInfo = await _xpressDocsServiceProviderDAL.GetServiceProviderUserInfoAsync(xpressDocsServiceProvider.IdServiceProvider, idAppUserContext);
 
 			return mapper.Map<XpressDocsServiceProviderUser>(xpressDocsServiceProviderUserInfo);
-		}
-
-		public XpressDocsServiceProviderBL(IXpressDocsServiceProviderDAL xpressDocsServiceProviderDAL)
-		{
-			_xpressDocsServiceProviderDAL = xpressDocsServiceProviderDAL;
 		}
 
 		private async Task<string> BuildSamlResponseAsync(XpressDocsServiceProvider xpressDocsServiceProvider, ApplicationUser applicationUser, AuthnRequestType samlAuthenticationRequest, string relayState)
@@ -63,39 +84,6 @@ namespace Gabriels.CRM.BusinessLayer.Saml.XpressDocs
 			var samlResponse = SAML20Assertion.CreateSAML20Response(samlAuthenticationRequest.ID, samlAuthenticationRequest.Issuer.Value, 5, string.Empty, xpressDocsUserDetails.UserId, samlAuthenticationRequest.AssertionConsumerServiceURL, attributes);
 
 			return string.Format("SAMLResponse={0}&RelayState={1}", HttpUtility.UrlEncode(samlResponse), relayState);
-		}
-
-		public async Task<string> GetSessionIdForAuthenticationRequest(XpressDocsServiceProvider xpressDocsServiceProvider, ApplicationUser applicationUser, AuthnRequestType samlAuthenticationRequest, string relayState)
-		{
-			// build the saml response
-			var samlAuthenticationResponse = await BuildSamlResponseAsync(xpressDocsServiceProvider, applicationUser, samlAuthenticationRequest, relayState);
-
-			// get the contents returned from the saml authentication response returned to the service provider
-			var responseAsString = await GetPostResponseContentsAsync(samlAuthenticationRequest.AssertionConsumerServiceURL, samlAuthenticationResponse);
-			var sessionIdMatch = new Regex("name=\"rl_xd_session\" value=\"(?<sessionid>.+?)\"").Match(responseAsString);
-			
-			// check if the session was found in the response
-			if (!sessionIdMatch.Success || !sessionIdMatch.Groups["sessionid"].Success || string.IsNullOrEmpty(sessionIdMatch.Groups["sessionid"].Value))
-			{
-				throw new SecurityTokenValidationException("No session id found in the SSO response.");
-			}
-
-			return sessionIdMatch.Groups["sessionid"].Value;
-		}
-
-		private static async Task<string> GetPostResponseContentsAsync(string assertionConsumerServiceUrl, string postData)
-		{
-			// set SSL handling for requests 
-			ServicePointManager.Expect100Continue = true;
-			ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-
-			using (var client = new HttpClient())
-			{
-				var postContent = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(postData));
-				postContent.Headers.ContentType = new MediaTypeHeaderValue("application/x-www-form-urlencoded");
-
-				return await (await client.PostAsync(assertionConsumerServiceUrl, postContent)).Content.ReadAsStringAsync();
-			}
 		}
 	}
 }

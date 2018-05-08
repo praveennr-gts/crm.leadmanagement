@@ -2,6 +2,7 @@
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Authorization;
+using Gabriels.CRM.BusinessLayer.Http;
 using Gabriels.CRM.BusinessLayer.PrintProviders.XpressDocs;
 using Gabriels.CRM.BusinessLayer.Saml;
 using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
@@ -22,6 +23,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ServiceProviderBL>().As<IServiceProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<XpressDocsServiceProviderBL>().As<IXpressDocsServiceProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<XpressDocsPrintProviderBL>().As<IXpressDocsPrintProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<HttpBL>().As<IHttpBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 		}
 	}
 }

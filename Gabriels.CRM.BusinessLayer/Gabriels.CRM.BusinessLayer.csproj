@@ -96,6 +96,8 @@
     <Compile Include="Authorization\IAuthorizationBL.cs" />
     <Compile Include="Base\BaseBL.cs" />
     <Compile Include="BusinessLayerModule.cs" />
+    <Compile Include="Http\HttpBL.cs" />
+    <Compile Include="Http\IHttpBL.cs" />
     <Compile Include="PrintProviders\XpressDocs\IXpressDocsPrintProviderBL.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderBL.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderMapperProfile.cs" />

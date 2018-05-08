@@ -22,6 +22,7 @@ namespace LeadManagement.InternalClasses
     {
 		public IXpressDocsServiceProviderBL XpressDocsServiceProviderBL { get; set; }
 		public IXpressDocsPrintProviderBL XpressDocsPrintProviderBL { get; set; }
+		public IHttpBL HttpBL { get; set; }
 
 		#region SamlXpressDocsHandler Members
 
@@ -96,7 +97,7 @@ namespace LeadManagement.InternalClasses
 				var printOrderDetailsXml = BuildPrintOrderDetailsXml(sessionId);
 
 				// post to the print order API and get result
-				var orderApiCallResponseString = await GetPostResponseContentsAsync(xpressDocsPrintProviderBL.PrintApiEndpointUri, printOrderDetailsXml);
+				var orderApiCallResponseString = await HttpBL.GetPostResponseContentsAsync(xpressDocsPrintProviderBL.PrintApiEndpointUri, printOrderDetailsXml);
 
 				// deserialize response
 			    var orderApiCallResponse = (XpressDocsPrintOrderApiResult)new XmlSerializer(typeof(XpressDocsPrintOrderApiResult)).Deserialize(new StringReader(orderApiCallResponseString));
@@ -133,26 +134,6 @@ namespace LeadManagement.InternalClasses
 							<pdfUrl>http://unec.edu.az/application/uploads/2014/12/pdf-sample.pdf</pdfUrl> 
 						</order>";
 		}
-
-		private static async Task<string> GetPostResponseContentsAsync(string assertionConsumerServiceUrl, string postData = null)
-        {
-			// set SSL handling for requests 
-			ServicePointManager.Expect100Continue = true;
-			ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-
-			using (var client = new HttpClient())
-			{
-				HttpContent postContent = null;
-
-				if (!string.IsNullOrEmpty(postData))
-				{
-					postContent = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(postData));
-					postContent.Headers.ContentType = new MediaTypeHeaderValue("application/x-www-form-urlencoded");
-				}
-
-				return await (await client.PostAsync(assertionConsumerServiceUrl, postContent)).Content.ReadAsStringAsync();
-			}
-        }
 
 		#endregion
 	}
