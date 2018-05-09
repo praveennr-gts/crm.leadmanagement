@@ -232,7 +232,7 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.InitiateXpressDocsPrintOrder:
 						{
-							if (ActionParameters.GetInt("idDocument") <= 0 || String.IsNullOrEmpty(ActionParameters.GetString("pdfUrl")))
+							if (String.IsNullOrEmpty(ActionParameters.GetString("pdfUrl")))
 							{
 								HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters for action");
 								return;
@@ -241,11 +241,9 @@ namespace LeadManagement.Includes.ajax
 
 							var serviceProvider = await XpressDocsServiceProviderBL.GetServiceProviderByIdWebsiteAsync(currentUser.Website.IdWebsite);
 
-							DynamicDataProviderFactory.DynamicSessionDataProvider.IdDocument = ActionParameters.GetInt("idDocument");
+							DynamicDataProviderFactory.SessionDataProvider.PdfUrl = ActionParameters.GetString("pdfUrl");
 
-							DynamicDataProviderFactory.DynamicSessionDataProvider.PdfUrl = ActionParameters.GetString("pdfUrl");
-
-							actionResult = new ProcessActionResult { Status = true, Data = new { redirectURL = Convert.ToString(serviceProvider.SSOHttpRedirectBinding) } };
+							actionResult = new ProcessActionResult { Status = true, Data = new { redirectUrl = Convert.ToString(serviceProvider.SSOHttpRedirectBinding) } };
 
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 

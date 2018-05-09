@@ -24,7 +24,7 @@ namespace LeadManagement.InternalClasses
 		public IXpressDocsPrintProviderBL XpressDocsPrintProviderBL { get; set; }
 		public IHttpBL HttpBL { get; set; }
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
-	    private IXmlSerializerBL XMLSerializerBL { get; set; }
+	    public IXmlSerializerBL XMLSerializerBL { get; set; }
 
 
 	    #region SamlXpressDocsHandler Members
@@ -95,6 +95,8 @@ namespace LeadManagement.InternalClasses
 					throw new SecurityTokenInvalidIssuerException("Cannot find print provider configuration.");
 				}
 
+
+
 				// get the print order details
 			    var order = new XpressDocsPrintOrder
 			    {
@@ -102,7 +104,7 @@ namespace LeadManagement.InternalClasses
 					ExternalOrderId = Guid.NewGuid().ToString(),
 					Productid = "SMPC",
 					Templatekey = "tri_broch_ship",
-					PdfUrl = DynamicDataProviderFactory.DynamicSessionDataProvider.PdfUrl
+					PdfUrl = DynamicDataProviderFactory.SessionDataProvider.PdfUrl
 
 			    };
 
@@ -122,7 +124,7 @@ namespace LeadManagement.InternalClasses
 					return;
 				}
 
-				context.Response.Redirect(orderApiCallResponse.RedirectUrl, true);
+				context.Response.Redirect(HttpUtility.UrlDecode(orderApiCallResponse.RedirectUrl), true);
 			}
 			catch (AuthenticationException)
 		    {

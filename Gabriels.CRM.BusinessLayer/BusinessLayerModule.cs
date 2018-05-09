@@ -32,18 +32,18 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<HttpBL>().As<IHttpBL>();
 			builder.RegisterType<XmlSerializerBL>().As<IXmlSerializerBL>();
 
-			builder.RegisterType<CacheContextGetter>().As<IContextGetter>();
-			builder.RegisterType<HttpContextGetter>().As<IContextGetter>();
-			builder.RegisterType<SessionContextGetter>().As<IContextGetter>();
-			builder.RegisterType<StaticContextGetter>().As<IContextGetter>();
-			builder.RegisterType<CacheContextSetter>().As<IContextSetter>();
-			builder.RegisterType<HttpContextSetter>().As<IContextSetter>();
-			builder.RegisterType<SessionContextSetter>().As<IContextSetter>();
-			builder.RegisterType<StaticContextSetter>().As<IContextSetter>();
-			builder.RegisterType<CacheContextRemover>().As<IContextRemover>();
-			builder.RegisterType<HttpContextRemover>().As<IContextRemover>();
-			builder.RegisterType<SessionContextRemover>().As<IContextRemover>();
-			builder.RegisterType<StaticContextRemover>().As<IContextRemover>();
+			builder.RegisterType<CacheContextGetter>();
+			builder.RegisterType<HttpContextGetter>();
+			builder.RegisterType<SessionContextGetter>();
+			builder.RegisterType<StaticContextGetter>();
+			builder.RegisterType<CacheContextSetter>();
+			builder.RegisterType<HttpContextSetter>();
+			builder.RegisterType<SessionContextSetter>();
+			builder.RegisterType<StaticContextSetter>();
+			builder.RegisterType<CacheContextRemover>();
+			builder.RegisterType<HttpContextRemover>();
+			builder.RegisterType<SessionContextRemover>();
+			builder.RegisterType<StaticContextRemover>();
 			builder.RegisterType<DynamicDataProviderFactory>().As<IDynamicDataProviderFactory>();
 		}
 	}

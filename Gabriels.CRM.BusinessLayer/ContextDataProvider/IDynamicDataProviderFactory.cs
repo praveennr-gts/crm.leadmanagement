@@ -2,9 +2,9 @@
 {
 	public interface IDynamicDataProviderFactory
 	{
-		dynamic DynamicCacheDataProvider { get; set; }
-		dynamic DynamicHttpDataProvider { get; set; }
-		dynamic DynamicSessionDataProvider { get; set; }
-		dynamic DynamicStaticDataProvider { get; set; }
+		dynamic CacheDataProvider { get; set; }
+		dynamic HttpDataProvider { get; set; }
+		dynamic SessionDataProvider { get; set; }
+		dynamic StaticDataProvider { get; set; }
 	}
 }
