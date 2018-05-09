@@ -420,8 +420,8 @@
         SetContactPhonePrimary,
         RemoveContactPhoneByIdContactPhone,
         UpdateContactPhone,
-        TestContact,
-        ParseContact
+        ParseContact,
+		CloneAQTask,
     }
 
     public enum ListingFilterType

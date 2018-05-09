@@ -871,7 +871,7 @@ namespace Gabriels.CRM.LeadManagement
             return userGroups;
         }
         [RequiresAuthentication]
-        public static int AddMassEmailCampaign(string CampaignName,int IdEmailTemplate,string PreviewEmailHTML, string PreviewEmailSubject)
+        public static int AddMassEmailCampaign(string CampaignName,int IdEmailTemplate,string PreviewEmailHTML, string PreviewEmailSubject, bool postToYapmo= false)
         {
 
             var currentUser = AuthenticationManager.CurrentUser;
@@ -890,7 +890,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@PreviewEmailHTML", PreviewEmailHTML ),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup ),
                                                 new SqlParameter("@PreviewEmailSubject", PreviewEmailSubject ),
-                                                new SqlParameter("@IdAppUser", IdAppUser )
+                                                new SqlParameter("@IdAppUser", IdAppUser ),
+												new SqlParameter("@PostToYapmo", postToYapmo ? 1 : 0 )
                                             };
             if (IdEmailTemplate > 0)
             {

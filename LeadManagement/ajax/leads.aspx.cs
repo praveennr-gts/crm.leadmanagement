@@ -813,8 +813,10 @@ namespace LeadManagement.Includes.ajax
                             ActionParameters.GetString("comments"),
                             ActionParameters.GetInt("leadstatus"),
                             ActionParameters.GetInt("leadtype"),
-                            ActionParameters.GetString("leadflag"));
-
+                            ActionParameters.GetString("leadflag"),
+                            Type: ActionParameters.GetString("Type"),
+                            Consultant: ActionParameters.GetString("Consultant"),
+                            Budget: ActionParameters.GetDecimalOrNull("Budget"));
 
                         if (idLead > 0)
                         {
