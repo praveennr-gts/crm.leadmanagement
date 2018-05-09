@@ -282,7 +282,7 @@ namespace LeadManagement.InternalClasses
 
             return contactTypes;
         }
-
+        //TODO : need procedure
         public static bool RemoveContactContactType(int IdContact, int IdContactType)
         {
 
@@ -294,14 +294,14 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-                ExceptionLogger.LogException(new CRMException("usp_CRM_UpdateContact " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
-                var contacttype = DbHelperSQL.RunProcedure("usp_CRM_UpdateContact", parameters, "ContactTypes");
-                DbHelperSQL.RunProcedure("usp_CRM_UpdateContact", parameters, "result");
+                ExceptionLogger.LogException(new CRMException("Procedure " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
+                var contacttype = DbHelperSQL.RunProcedure("Procedure", parameters, "ContactTypes");
+                DbHelperSQL.RunProcedure("Procedure", parameters, "result");
                 return true;
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("CRM GetContactTypesByIdContact Result error", ex));
+                ExceptionLogger.LogException(new CRMException("CRM RemoveContactContactType Result error", ex));
             }
             return false;
         }
@@ -691,7 +691,7 @@ namespace LeadManagement.InternalClasses
         {
             List<ContactFamilyMember> familyMember = new List<ContactFamilyMember>();
             IDataParameter[] parameters =
-           {
+            {
                 new SqlParameter("@IdContact", IdContact)
             };
             try
@@ -712,8 +712,32 @@ namespace LeadManagement.InternalClasses
 
             return familyMember;
         }
+        public static List<ContactRelationshipType> GetContactRelationshipTypes()
+        {
+
+            List<ContactRelationshipType> types = new List<ContactRelationshipType>();
+            IDataParameter[] parameters = {};
+            try
+            {
+                ExceptionLogger.LogException(new CRMException("usp_CRM_GetContactRelationshipTypes " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
+                var relTypes = DbHelperSQL.RunProcedure("usp_CRM_GetContactRelationshipTypes", parameters, "ContactRelationshipTypes");
+
+                if (relTypes != null && relTypes.Tables.Count > 0)
+                {
+                    types.AddRange(from DataRow record in relTypes.Tables[0].Rows select new ContactRelationshipType(record));
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("CRM GetContactRelationshipTypes Result error", ex));
+            }
+
+
+            return types;
+        }
         #endregion
-        
+
+
 
         #region GetQuickSearchResult
         [RequiresAuthentication]
@@ -791,9 +815,11 @@ namespace LeadManagement.InternalClasses
 			return contactContext;
 		}
 
+      
+
         #endregion
         #region GetContacts
-       
+
         [RequiresAuthentication]
         public static FilteredTableSearchResult GetContacts(
             string IdContacts = null, 
@@ -1631,13 +1657,13 @@ namespace LeadManagement.InternalClasses
                         }
 
                     }
-
                     
+
                     if (!UpdateContact(Contact.IdContact,
                         Contact.SubscribedToEmails,
                         Contact.IdContactGroup,
-                        Contact.Name,                        
-                        Contact.ExtraInfo, 
+                        Contact.Name,
+                        Contact.ExtraInfo,
                         Contact.Tag,
                         Contact.Active,
                         Contact.IdAgent,
@@ -1647,12 +1673,13 @@ namespace LeadManagement.InternalClasses
                         Contact.Birthday,
                         Contact.Anniversary,
                         Contact.IdPurchaseType,
-                        Contact.PurchaseDate))
+                        Contact.PurchaseDate,
+                        Contact.Consultant)) {
+                        throw new Exception(String.Format("ProcessUpdateContact UpdateContact Error {0}", IdContact));
 
+                    }
                     tran.Complete();
                     return true;
-                    
-
                 }
             }
             catch (Exception ex)
@@ -1678,7 +1705,8 @@ namespace LeadManagement.InternalClasses
             string Birthday = null,
             string Anniversary = null,           
             int? IdPurchaseType = null,
-            string PurchaseDate = null
+            string PurchaseDate = null,
+            string Consultant = null
             )
         {
             string strSqlProcedureLog = "";
@@ -1702,7 +1730,7 @@ namespace LeadManagement.InternalClasses
                 new SqlParameter("@AuthenticationToken", AuthenticationToken),
                 new SqlParameter("@Title", Title),                
                 new SqlParameter("@IdCompany", IdCompany.HasValue ? (object)IdCompany.Value: null),
-                new SqlParameter("@Consultant", SubscribedToEmails.HasValue ? (object)SubscribedToEmails.Value : null),
+                new SqlParameter("@Consultant", Consultant),
                 new SqlParameter("@Budget", Budget.HasValue ? (object)Budget.Value : null),
                 new SqlParameter("@Birthday",   timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Birthday), currentUser.UTCOffsetMinutes)),
                 new SqlParameter("@Anniversary",   timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Anniversary), currentUser.UTCOffsetMinutes)),

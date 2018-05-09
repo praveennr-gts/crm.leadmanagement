@@ -25,6 +25,8 @@ namespace Gabriels.CRM.LeadManagement
     }
     public class ContactType
     {
+        [ScriptIgnore]
+        public string Action { get; set; }
 
         public int IdContactType { get; set; }
         public String Name { get; set; }
@@ -357,16 +359,6 @@ namespace Gabriels.CRM.LeadManagement
         /// Type - Buyer, Seller - different from ContactType (company or contact)
         /// </summary>
         public string Type { get; set; }
-
-        /// <summary>
-        /// Consultant
-        /// </summary>
-        public string Consultant { get; set; }
-
-        /// <summary>
-        /// Budget 
-        /// </summary>
-        public decimal Budget { get; set; }
 
         /// <summary>
         /// Date Create

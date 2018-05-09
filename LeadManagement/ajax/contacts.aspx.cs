@@ -729,6 +729,22 @@ namespace LeadManagement.Includes.ajax{
                         break;
                     }
                 #endregion
+                #region ContactRelationshipTypes
+                case PageAction.GetContactRelationshipTypes:
+                    {
+                        var contactRelationshipTypes = ContactController.GetContactRelationshipTypes();
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = new { contactRelationshipTypes }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                #endregion
                 #region ContactCompany
                 case PageAction.AddContactCompany:
                     {

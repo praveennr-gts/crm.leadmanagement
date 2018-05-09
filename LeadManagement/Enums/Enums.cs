@@ -422,6 +422,8 @@
         UpdateContactPhone,
         ParseContact,
 		CloneAQTask,
+        TestContact,
+        GetContactRelationshipTypes,
     }
 
     public enum ListingFilterType
