@@ -801,11 +801,7 @@ namespace LeadManagement.Includes.ajax{
                 
                 case PageAction.GetContactCompaniesByIdWebsite:
                     {
-                        if (ActionParameters.GetInt("idwebsite") == 0)
-                        {
-                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
-                        }
-                        var contactCompanies = ContactController.GetContactCompaniesByIdWebsite(ActionParameters.GetInt("idwebsite"));
+                        var contactCompanies = ContactController.GetContactCompaniesByIdWebsite();
 
                         actionResult = new ProcessActionResult
                         {
@@ -839,11 +835,8 @@ namespace LeadManagement.Includes.ajax{
                     }
                 case PageAction.GetContactTypesByIdWebsite:
                     {
-                        if (ActionParameters.GetInt("idwebsite") == 0)
-                        {
-                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
-                        }
-                        var contactTypes = ContactController.GetContactTypesByIdWebsite(ActionParameters.GetInt("idwebsite"));
+                       
+                        var contactTypes = ContactController.GetContactTypesByIdWebsite();
 
                         actionResult = new ProcessActionResult
                         {

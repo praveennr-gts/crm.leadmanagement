@@ -231,9 +231,13 @@ namespace LeadManagement.InternalClasses
         #region ContactTypes
 
         [RequiresAuthentication]
-        public static List<ContactType> GetContactTypesByIdWebsite(int IdWebsite)
+        public static List<ContactType> GetContactTypesByIdWebsite()
         {
             //should we require idwebsite as a parameter, or should we pass it from fe?
+
+            var currentUser = AuthenticationManager.CurrentUser;
+            int IdWebsite = currentUser.Website.IdWebsite;
+
             List<ContactType> contactTypes = new List<ContactType>();
             IDataParameter[] parameters =
             {
@@ -308,9 +312,11 @@ namespace LeadManagement.InternalClasses
         #endregion
 
         #region ContactCompanies
-        
-        public static List<ContactCompany> GetContactCompaniesByIdWebsite(int IdWebsite)
+        [RequiresAuthentication]
+        public static List<ContactCompany> GetContactCompaniesByIdWebsite()
         {
+            var currentUser = AuthenticationManager.CurrentUser;
+            int IdWebsite = currentUser.Website.IdWebsite;
             List<ContactCompany> contactcompanies = new List<ContactCompany>();
             
             IDataParameter[] parameters =
@@ -712,6 +718,7 @@ namespace LeadManagement.InternalClasses
 
             return familyMember;
         }
+
         public static List<ContactRelationshipType> GetContactRelationshipTypes()
         {
 
