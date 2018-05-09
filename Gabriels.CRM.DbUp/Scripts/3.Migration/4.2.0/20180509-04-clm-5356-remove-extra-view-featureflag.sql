@@ -1,0 +1,1 @@
+DELETE FROM ViewsFeatureFlags WHERE IdView = (SELECT TOP 1 IdView FROM Views WHERE Name ='contactmanager')
