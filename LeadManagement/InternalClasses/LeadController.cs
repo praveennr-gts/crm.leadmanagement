@@ -557,6 +557,13 @@ namespace Gabriels.CRM.LeadManagement
                             //agent no teams, allowaccess is false, no gts
                             lead.AgentName = Name;
                         }
+                        lead.ContactTypes = ContactController.GetContactTypesByIdContact(lead.IdContact);
+                        lead.Phones = ContactController.GetContactPhonesByIdContact(lead.IdContact);
+                        lead.Emails = ContactController.GetContactEmailsByIdContact(lead.IdContact);
+                        lead.Addresses = ContactController.GetContactAddressesByIdContact(lead.IdContact);
+                        lead.Listings = ContactController.GetContactListingsByIdContact(lead.IdContact);
+                        lead.FamilyMembers = ContactController.GetContactFamilyMembersByIdContact(lead.IdContact);
+
                         return lead;
                       
 
@@ -713,6 +720,7 @@ namespace Gabriels.CRM.LeadManagement
            return false;
        }
         #endregion
+
         [RequiresAuthentication]
 
         public static bool UpdateLead(int IdLead, 

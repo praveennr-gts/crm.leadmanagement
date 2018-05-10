@@ -255,54 +255,7 @@ namespace LeadManagement.Includes.ajax{
 
 
                     }
-                case PageAction.AddContact:
-                    {
-                        string contactData = ActionParameters.GetString("contact");
-                        bool leadmode = ActionParameters.GetBool("leadmode");
-
-                        actionResult = new ProcessActionResult { Status = false, Message = "Error Creating Contact", Data = null };
-                        if (leadmode)
-                        {
-                            actionResult.Message = "Error Creating Lead";
-                        }
-
-                        try
-                        {
-                            ExceptionLogger.LogException(
-                               new CRMException(String.Format("AddContact JSON [{0}]", contactData)));
-                            
-                            var contact = (Contact)LeadManagementHelper.Deserialize(ActionParameters.GetString("contact"), typeof(Contact));
-                            if (leadmode)
-                            {
-                                contact = (Lead)LeadManagementHelper.Deserialize(ActionParameters.GetString("contact"), typeof(Lead));
-                            }
-                            //we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
-                            if (contact == null || contact.Emails == null || contact.Emails.Count == 0 || String.IsNullOrEmpty(contact.Name) && !contact.Emails.Exists(m => !String.IsNullOrEmpty(m.Email) && m.Primary))
-                            {
-                                actionResult.Message = "Invalid Contact/Lead Data";
-                                returnValue = LeadManagementHelper.Serialize(actionResult);
-                                break;
-                            }
-                            int Id = ContactController.ProcessAddContact(contactData, LeadMode: leadmode);
-                            actionResult.Status = Id > 0;
-                            actionResult.Message = Id > 0 ? "" : "Error Creating Contact/Lead";
-
-                            if (leadmode)
-                                actionResult.Data = new { lead = LeadController.GetLead(LeadId: Id) };                           
-                            else
-                                actionResult.Data = new { contact = ContactController.GetContact(IdContact: Id) };
-                        }
-                        catch (Exception ex)
-                        {
-                            //errror parsing contact
-                            ExceptionLogger.LogException(
-                                new CRMException(String.Format("AddContact parsing error. JSON [{0}]", ActionParameters.GetString("contact")), ex));
-                        }
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-
-                      
-                    }
+                
                 case PageAction.TestContact:
                     {
                         var a = new Contact();
@@ -458,28 +411,92 @@ namespace LeadManagement.Includes.ajax{
                     }
 
                 #endregion
-                #region Case UpdateContact
-                case PageAction.UpdateContact:
+                #region AddContact, AddLead
+                case PageAction.AddContact:
                     {
-                        actionResult = new ProcessActionResult { Status = false, Message = "Error Updating Contact", Data = null };
+                        string contactData = ActionParameters.GetString("contact");
+                        bool leadmode = ActionParameters.GetBool("leadmode");
+
+                        actionResult = new ProcessActionResult { Status = false, Message = "Error Creating Contact", Data = null };
+                        if (leadmode)
+                        {
+                            actionResult.Message = "Error Creating Lead";
+                        }
 
                         try
                         {
                             ExceptionLogger.LogException(
-                               new CRMException(String.Format("UpdateContact JSON [{0}]", ActionParameters.GetString("contact"))));
+                               new CRMException(String.Format("AddContact JSON [{0}]", contactData)));
 
-                            var contact = (Contact)LeadManagementHelper.Deserialize(ActionParameters.GetString("contact"), typeof(Contact));
+                            var contact = (Contact)LeadManagementHelper.Deserialize(contactData, typeof(Contact));
+                            if (leadmode)
+                            {
+                                contact = (Lead)LeadManagementHelper.Deserialize(contactData, typeof(Lead));
+                            }
                             //we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
+                            if (contact == null || contact.Emails == null || contact.Emails.Count == 0 || String.IsNullOrEmpty(contact.Name) && !contact.Emails.Exists(m => !String.IsNullOrEmpty(m.Email) && m.Primary))
+                            {
+                                actionResult.Message = "Invalid Contact/Lead Data";
+                                returnValue = LeadManagementHelper.Serialize(actionResult);
+                                break;
+                            }
+                            int Id = ContactController.ProcessAddContact(contactData, LeadMode: leadmode);
+                            actionResult.Status = Id > 0;
+                            actionResult.Message = Id > 0 ? "" : "Error Creating Contact/Lead";
+
+                            if (leadmode)
+                                actionResult.Data = new { lead = LeadController.GetLead(LeadId: Id) };
+                            else
+                                actionResult.Data = new { contact = ContactController.GetContact(IdContact: Id) };
+                        }
+                        catch (Exception ex)
+                        {
+                            //errror parsing contact
+                            ExceptionLogger.LogException(
+                                new CRMException(String.Format("AddContact parsing error. JSON [{0}]", ActionParameters.GetString("contact")), ex));
+                        }
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+
+
+                    }
+                #endregion
+                #region Case UpdateContact, UpdateLead
+                case PageAction.UpdateContact:
+                    {
+                        string contactData = ActionParameters.GetString("contact");
+                        bool leadmode = ActionParameters.GetBool("leadmode");
+
+                        actionResult = new ProcessActionResult { Status = false, Message = "Error Updating Contact", Data = null };
+                        if (leadmode)
+                        {
+                            actionResult.Message = "Error Updating Lead";
+                        }
+                        try
+                        {
+                            ExceptionLogger.LogException(
+                               new CRMException(String.Format("UpdateContact JSON [{0}]", contactData)));
+
+                            var contact = (Contact)LeadManagementHelper.Deserialize(contactData, typeof(Contact));
+                            //we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
+                            if (leadmode)
+                            {
+                                contact = (Lead)LeadManagementHelper.Deserialize(contactData, typeof(Lead));
+                            }
                             if (contact == null || contact.IdContact <= 0 )
                             {
                                 actionResult.Message = "Invalid Contact Data";
                                 returnValue = LeadManagementHelper.Serialize(actionResult);
                                 break;
                             }
-                            bool statusProcess = ContactController.ProcessUpdateContact(contact);
+                            bool statusProcess = ContactController.ProcessUpdateContact(contactData, leadmode);
                             actionResult.Status = statusProcess;
                             actionResult.Message = statusProcess ? "" : "Error Updating Contact";
-                            actionResult.Data = new { contact = ContactController.GetContact(IdContact: contact.IdContact) };
+                            if (leadmode) 
+                                                           
+                                actionResult.Data = new { lead = LeadController.GetLead(LeadId: contact.IdLead) };
+                            else
+                                actionResult.Data = new { contact = ContactController.GetContact(IdContact: contact.IdContact) };
                         }
                         catch (Exception ex)
                         {
@@ -493,67 +510,7 @@ namespace LeadManagement.Includes.ajax{
 
                     }
                 #endregion
-
-                #region Case UpdatedContact - to be removed
-
-                /*case PageAction.UpdateContact:
-                    {
-                        if (ActionParameters.GetInt("idcontact") > 0)
-                        {
-                            Contact contact = ContactController.GetContact(ActionParameters.GetInt("idcontact"));
-                            if (contact == null)
-                            {
-                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
-                            }
-                        }
-                        result = ContactController.UpdateContact(
-                            ActionParameters.GetInt("IdContact"),
-                            ActionParameters.GetIntOrNull("IdContactGroup"),
-                            ActionParameters.GetString("Name"),
-                            ActionParameters.GetString("Email"),
-                            ActionParameters.GetString("Phone"),
-                            ActionParameters.GetString("ExtraInfo"),
-                            ActionParameters.GetString("IdAgent"),
-                            ActionParameters.GetIntOrNull("IdEmailPreference"),
-                            ActionParameters.GetString("Tag"),
-                            ActionParameters.GetString("Active"),
-                            ActionParameters.GetString("ContactFlag"),
-                            Type: ActionParameters.GetString("Type"),
-                            Consultant: ActionParameters.GetString("Consultant"),
-                            Budget: ActionParameters.GetDecimalOrNull("Budget"));
-
-                        var leadMode = ActionParameters.Exists("LeadMode") && ActionParameters.GetBool("LeadMode");
-                        var includeLeadData = ActionParameters.GetInt("IdLead") > 0 && leadMode;
-
-                        if (includeLeadData & result)
-                        {
-                            result = LeadController.UpdateLead(
-                                ActionParameters.GetInt("IdLead"),
-                                ActionParameters.GetString("Name"),
-                                ActionParameters.GetString("Email"),
-                                ActionParameters.GetString("Phone"),
-                                "",
-                                ActionParameters.GetInt("LeadStatus"),
-                                ActionParameters.GetInt("LeadType"),
-                                ActionParameters.GetString("LeadFlag"));
-                        }
-
-                        actionResult = new ProcessActionResult
-                        {
-                            Status = result,
-                            Message = result ? "Success Updating Contact" : "Error Updating Contact",
-                            Data = new
-                            {
-                                contact = result ? ContactController.GetContact(ActionParameters.GetInt("IdContact")) : null,
-                                lead = includeLeadData && result ? LeadController.GetLead(ActionParameters.GetInt("IdLead")) : null
-                            }
-                        };
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-
-                        break;
-                    }
-                    */
-                #endregion
+          
                 #region Case Delete Contact
 
                 case PageAction.DeleteContact:

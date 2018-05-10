@@ -1292,14 +1292,14 @@ namespace LeadManagement.InternalClasses
         #region ProcessAddContact
        
         [RequiresAuthentication]
-        public static int ProcessAddContact(string ContactLeadData, bool LeadMode = false) {
+        public static int ProcessAddContact(string JsonContactData, bool LeadMode = false) {
             //async would be nice here...
             int IdContact = 0;
             int IdLead = 0;
 
             try
             {
-                var Contact = (Contact)LeadManagementHelper.Deserialize(ContactLeadData, typeof(Contact));               
+                var Contact = (Contact)LeadManagementHelper.Deserialize(JsonContactData, typeof(Contact));               
                 using (TransactionScope tran = new TransactionScope())
                 {
                     IdContact = AddContact(Contact);
@@ -1369,7 +1369,7 @@ namespace LeadManagement.InternalClasses
                         if (LeadMode)
                         {
                             
-                            var Lead = (Lead)LeadManagementHelper.Deserialize(ContactLeadData, typeof(Lead));
+                            var Lead = (Lead)LeadManagementHelper.Deserialize(JsonContactData, typeof(Lead));
 
                             IdLead = AddLead(IdContact, Lead.LeadStatus, Lead.LeadType, Lead.Flag, "");
                             if (IdLead < 0)
@@ -1525,20 +1525,29 @@ namespace LeadManagement.InternalClasses
 
         #region ProcessUpdateContact 
         [RequiresAuthentication]
-        public static bool ProcessUpdateContact(Contact Contact)
+        public static bool ProcessUpdateContact(string JsonContactData, bool LeadMode = false)
         {
             //async would be nice here...
+            var Contact = (Contact)LeadManagementHelper.Deserialize(JsonContactData, typeof(Contact));
+
             int IdContact = Contact.IdContact;
             if (IdContact <= 0) return false;
             try
             {
+                var emails = Contact.Emails.Where(E => !String.IsNullOrEmpty(E.Action));
+                var phones = Contact.Phones.Where(E => !String.IsNullOrEmpty(E.Action));
+                var addresses = Contact.Addresses.Where(E => !String.IsNullOrEmpty(E.Action));
+                var familyMembers = Contact.FamilyMembers.Where(E => !String.IsNullOrEmpty(E.Action));
+                var listings = Contact.Listings.Where(E => !String.IsNullOrEmpty(E.Action));
+                var contacttypes = Contact.ContactTypes.Where(E => !String.IsNullOrEmpty(E.Action));
+
                 using (TransactionScope tran = new TransactionScope())
                 {
                     #region emails
                     //adding new emails
-                    
-                        
-                    foreach (ContactEmail E in Contact.Emails.Where(E => E.Action.ToLower() == "add"))
+                   
+
+                    foreach (ContactEmail E in emails.Where(E => E.Action.ToLower() == "add"))
                     {
                         int idcontactemail = AddContactEmail(IdContact, E.Email, E.Verified);
 
@@ -1552,13 +1561,13 @@ namespace LeadManagement.InternalClasses
                         }                            
                     }
                     //remove email
-                    foreach (ContactEmail E in Contact.Emails.Where(E => E.IdContactEmail > 0 && E.Action.ToLower() == "delete"))
+                    foreach (ContactEmail E in emails.Where(E => E.IdContactEmail > 0 && E.Action.ToLower() == "delete"))
                     {
                         if (!RemoveContactEmail(E.IdContactEmail))
                             throw new Exception(String.Format("ProcessUpdateContact RemoveContactEmail Error {0}", E.IdContactEmail));
                     }
                     //updating emails
-                    foreach (ContactEmail E in Contact.Emails.Where(E => E.IdContactEmail > 0 && E.Action.ToLower() == "update"))
+                    foreach (ContactEmail E in emails.Where(E => E.IdContactEmail > 0 && E.Action.ToLower() == "update"))
                     {
                         if (E.Primary)
                         {
@@ -1573,7 +1582,7 @@ namespace LeadManagement.InternalClasses
                     #region phones
                     //adding phones
                         
-                    foreach (ContactPhone P in Contact.Phones.Where(P => P.Action.ToLower() == "add"))
+                    foreach (ContactPhone P in phones.Where(P => P.Action.ToLower() == "add"))
                     {
                         int idcontactphone = AddContactPhone(IdContact, P.IdPhoneType, P.Phone, P.Verified);
                         if (idcontactphone < 0)
@@ -1587,13 +1596,13 @@ namespace LeadManagement.InternalClasses
 
                     }
                     //removing phones
-                    foreach (ContactPhone P in Contact.Phones.Where(P => P.IdContactPhone > 0 && P.Action.ToLower() == "delete"))
+                    foreach (ContactPhone P in phones.Where(P => P.IdContactPhone > 0 && P.Action.ToLower() == "delete"))
                     {
                         if (!RemoveContactPhone(P.IdContactPhone))
                             throw new Exception(String.Format("ProcessUpdateContact RemoveContactPhone Error {0}", P.IdContactPhone));
                     }
                     //updating existing phones
-                    foreach (ContactPhone P in Contact.Phones.Where(P => P.IdContactPhone > 0 && P.Action.ToLower() == "update"))
+                    foreach (ContactPhone P in phones.Where(P => P.IdContactPhone > 0 && P.Action.ToLower() == "update"))
                     {
                         if (P.Primary)
                         {
@@ -1607,19 +1616,19 @@ namespace LeadManagement.InternalClasses
 
                     #region addresses
                     //adding addresses
-                    foreach (ContactAddress P in Contact.Addresses.Where(A => A.IdContactAddress == 0))
+                    foreach (ContactAddress P in addresses.Where(A => A.IdContactAddress == 0))
                     {
                         if (AddContactAddress(IdContact, P.Address1, P.Address2, P.City, P.State, P.Zip, P.Country) < 0)
                             throw new Exception(String.Format("ProcessUpdateContact AddContactAddress Error {0}, {1}, {2}, {3}, {4}, {5}, {6}", IdContact, P.Address1, P.Address2, P.City, P.State, P.Zip, P.Country));
                     }
                     //updating addresses
-                    foreach (ContactAddress P in Contact.Addresses.Where(A => A.IdContactAddress > 0 &&  A.Action.ToLower() == "update"))
+                    foreach (ContactAddress P in addresses.Where(A => A.IdContactAddress > 0 &&  A.Action.ToLower() == "update"))
                     {
                         if (!UpdateContactAddress(P.IdContactAddress, P.Address1, P.Address2, P.City, P.State, P.Zip, P.Country))
                             throw new Exception(String.Format("ProcessUpdateContact UpdateContactAddress Error {0}, {1}, {2}, {3}, {4}, {5}, {6}", P.IdContactAddress, P.Address1, P.Address2, P.City, P.State, P.Zip, P.Country));
                     }
                     //adding addresses
-                    foreach (ContactAddress P in Contact.Addresses.Where(A => A.IdContactAddress > 0 && A.Action.ToLower() == "delete"))
+                    foreach (ContactAddress P in addresses.Where(A => A.IdContactAddress > 0 && A.Action.ToLower() == "delete"))
                     {
                         if (!RemoveContactAddress(P.IdContactAddress))
                             throw new Exception(String.Format("ProcessUpdateContact RemoveContactAddress Error {0}", P.IdContactAddress));
@@ -1628,14 +1637,14 @@ namespace LeadManagement.InternalClasses
 
                     #region listings
                     //adding listing
-                    foreach (ContactListingInfo P in Contact.Listings.Where(A => A.Action.ToLower()=="add")) //listing has not idcontactlisting
+                    foreach (ContactListingInfo P in listings.Where(A => A.Action.ToLower()=="add")) //listing has not idcontactlisting
                     {
                         if (!AddContactListing(IdContact, P.IdListing, P.ListingAddress))
 
                             throw new Exception(String.Format("ProcessUpdateContact AddContactAddress Error {0}, {1}, {2}", IdContact, P.IdListing, P.ListingAddress));
                     }
                     //removing listing
-                    foreach (ContactListingInfo P in Contact.Listings.Where(A => A.Action.ToLower() == "delete"))
+                    foreach (ContactListingInfo P in listings.Where(A => A.Action.ToLower() == "delete"))
                     {
                         if (!RemoveContactListing(Contact.IdContact, P.IdListing))
                             throw new Exception(String.Format("ProcessUpdateContact RemoveContactListing Error {0}, {1}", IdContact, P.IdListing));
@@ -1644,17 +1653,17 @@ namespace LeadManagement.InternalClasses
                     #endregion
 
                     #region familymembers
-                    foreach (ContactFamilyMember P in Contact.FamilyMembers.Where(P => P.IdContactFamilyMember==0)) //new one
+                    foreach (ContactFamilyMember P in familyMembers.Where(P => P.Action.ToLower() == "add")) //new one
                     {
                         if (AddContactFamilyMember(IdContact, P.Name, P.IdContactRelationshipType, P.Birthday, P.Notes) < 0)
                             throw new Exception(String.Format("ProcessUpdateContact AddContactAddress Error {0}, {1}, {2}", IdContact, P.Name, P.IdContactRelationshipType, P.Birthday, P.Notes));
                     }
-                    foreach (ContactFamilyMember P in Contact.FamilyMembers.Where(P => P.IdContactFamilyMember > 0 && P.Action.ToLower () == "delete"))
+                    foreach (ContactFamilyMember P in familyMembers.Where(P => P.IdContactFamilyMember > 0 && P.Action.ToLower () == "delete"))
                     {
                         if (!RemoveContactFamilyMember(P.IdContactFamilyMember) )
                             throw new Exception(String.Format("ProcessUpdateContact RemoveContactFamilyMember Error {0}", P.IdContactFamilyMember));
                     }
-                    foreach (ContactFamilyMember P in Contact.FamilyMembers.Where(P => P.IdContactFamilyMember > 0 && P.Action.ToLower() == "update"))
+                    foreach (ContactFamilyMember P in familyMembers.Where(P => P.IdContactFamilyMember > 0 && P.Action.ToLower() == "update"))
                     {
                         if (!UpdateContactFamilyMember(P.IdContactFamilyMember, P.Name, P.IdContactRelationshipType, P.Birthday, P.Notes))
                             throw new Exception(String.Format("ProcessUpdateContact RemoveContactFamilyMember Error {0}, {1}, {2}", P.IdContactFamilyMember, P.Name, P.IdContactRelationshipType, P.Birthday, P.Notes));
@@ -1664,13 +1673,13 @@ namespace LeadManagement.InternalClasses
 
                     #region contacttypes
                     //adding contacttypes
-                    foreach (ContactType P in Contact.ContactTypes.Where(A => A.Action.ToLower() == "add")) 
+                    foreach (ContactType P in contacttypes.Where(A => A.Action.ToLower() == "add")) 
                     {
                         if (!AddContactContactType(IdContact, P.IdContactType))
                             throw new Exception(String.Format("ProcessUpdateContact AddContactContactType Error {0}, {1}", IdContact, P.IdContactType ));
                     }
                     //removing contacttype
-                    foreach (ContactType P in Contact.ContactTypes.Where(A => A.Action.ToLower() == "delete"))
+                    foreach (ContactType P in contacttypes.Where(A => A.Action.ToLower() == "delete"))
                     {
                         if (!RemoveContactContactType(Contact.IdContact, P.IdContactType))
                             throw new Exception(String.Format("ProcessUpdateContact RemoveContactContactType Error {0}, {1}", IdContact, P.IdContactType));
@@ -1718,8 +1727,16 @@ namespace LeadManagement.InternalClasses
                         Contact.IdPurchaseType,
                         Contact.PurchaseDate,
                         Contact.Consultant)) {
+
                         throw new Exception(String.Format("ProcessUpdateContact UpdateContact Error {0}", IdContact));
 
+                    }
+                    if (LeadMode)
+                    {
+
+                        var Lead = (Lead)LeadManagementHelper.Deserialize(JsonContactData, typeof(Lead));                        
+                        if (!UpdateLead(Lead.IdLead, IdContact, Lead.LeadStatus, Lead.LeadType, Lead.Flag, Lead.Comments))
+                            throw new Exception(String.Format("ProcessUpdateContact UpdateLead Error {0}, {1}, {2}, {3}", IdContact, Lead.IdLead, Lead.LeadStatus, Lead.LeadType, Lead.Flag));
                     }
                     tran.Complete();
                     return true;
@@ -1731,7 +1748,35 @@ namespace LeadManagement.InternalClasses
             }
             return false;
         }
+        [RequiresAuthentication]
+        private static bool UpdateLead(int IdLead, int IdContact, int IdLeadStatus, int IdLeadType, string LeadFlag = null, string Comments = null)
+        {
 
+            var currentUser = AuthenticationManager.CurrentUser;
+           
+            List<IDataParameter> parameters =
+            new List<IDataParameter> {
+                new SqlParameter("@IdLead", IdLead),
+                new SqlParameter("@IdContact", IdContact),
+                new SqlParameter("@AuthenticationToken", currentUser.Token),
+                new SqlParameter("@IdLeadStatus", IdLeadStatus),
+                new SqlParameter("@IdLeadType", IdLeadType),
+                new SqlParameter("@LeadFlag", LeadFlag),
+                new SqlParameter("@Comments", Comments)
+           };
+
+            try
+            {
+                ExceptionLogger.LogException(new CRMException("usp_CRM_UpdateLead " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
+                var result = DbHelperSQL.RunProcedure("usp_CRM_UpdateLead", parameters.ToArray(), "lead");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(string.Format("UpdateLead  {0}", IdLead), ex));
+            }
+            return false;
+        }
 
         [RequiresAuthentication]
         private static bool UpdateContact(int IdContact, 
