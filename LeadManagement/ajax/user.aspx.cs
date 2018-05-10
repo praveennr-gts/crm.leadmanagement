@@ -304,8 +304,8 @@ namespace LeadManagement.Includes.ajax
 									currentUser.CurrentContext,
 									Contexts = currentUser.Contexts.Select(context => new { context.IdAppUserContext, context.IdAppUser, context.IdAccountGroup, context.IdAccount, context.IdAgent, context.Name, context.Permissions })
 								};
-							actionResult = new ProcessActionResult { Status = true, Data = new { contextData } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = true, Data = new { contextData } });
 							break;
 						}
 					case PageAction.SetContextData:
@@ -315,6 +315,8 @@ namespace LeadManagement.Includes.ajax
 						currentUser.CurrentContext = currentUser.Contexts.FirstOrDefault(ctx => ctx.IdAppUserContext == idAppUserContext);
 
 						await AccountBL.UpdateApplicationUserInfoContextAsync(currentUser.IdAppUser, currentUser.CurrentContext.IdAppUserContext);
+
+						returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = true });
 
 						break;
 					}
