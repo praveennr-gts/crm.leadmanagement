@@ -67,7 +67,7 @@ BEGIN
 				OR T.Assignee = @IdAppUser
 				OR ','+ISNULL(T.Watchers,'')+',' LIKE '%,'+CAST(@IdAppUser AS VARCHAR(10))+',%'
 				OR (T.Reporter=@IdAppUser AND dbo.udf_IsUserAuthorized(@IdAppUser, 'view-pmp-task') = 1)
-				OR dbo.udf_IsUserAuthorized(@IdAppUser, 'pmp-task-admin') = 1
+				OR dbo.udf_IsUserAuthorized(@IdAppUser, 'view-all-pmp-task-admin') = 1
 				)
 		AND T.IdStatus = CASE WHEN @Status IS NULL THEN T.IdStatus ELSE @Status END
 		AND T.IdListing=ISNULL(@IdListing,T.IdListing)
