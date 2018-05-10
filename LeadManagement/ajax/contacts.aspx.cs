@@ -220,65 +220,7 @@ namespace LeadManagement.Includes.ajax{
                     }
                 #endregion
 
-                /*#region AddContact
-                case PageAction.AddContact:
-                    {
-                        string errMessage;
-                        var autoConvertToLead = ActionParameters.Exists("LeadMode") && ActionParameters.GetBool("LeadMode");
-                        var kvpResult = ContactController.AddContact(ActionParameters.GetInt("IdContactGroup"),
-                            ActionParameters.GetString("Name"),
-                            ActionParameters.GetString("Email"),
-                            ActionParameters.GetString("Phone"),
-                            ActionParameters.GetString("ExtraInfo"),
-                            ActionParameters.GetString("Tag"),
-                            ActionParameters.Exists("IdParentContact")
-                                ? ActionParameters.GetInt("IdParentContact")
-                                : 0,
-                            ActionParameters.GetString("idagent"),
-                            ActionParameters.GetIntOrNull("LeadType"),
-                            ActionParameters.GetIntOrNull("LeadStatus"),
-                            ActionParameters.GetString("LeadFlag"),
-                            autoConvertToLead,
-                            ActionParameters.GetString("ContactFlag"),
-                            Type:ActionParameters.GetString("Type"),
-                            Consultant: ActionParameters.GetString("Consultant"),
-                            Budget:ActionParameters.GetDecimalOrNull("Budget") );
-
-                        if (kvpResult.Key < 0)
-                        {
-                            result = false;
-                            errMessage = kvpResult.Value;
-                        }
-                        else
-                        {
-                            result = true;
-                            errMessage = "";
-                        }
-
-                        ProcessActionResult actResult;
-                        if (autoConvertToLead)
-                        {
-                            actResult = new ProcessActionResult
-                            {
-                                Status = result,
-                                Message = errMessage,
-                                Data = new { lead = LeadController.GetLead(kvpResult.Key) }
-                            };
-                        }
-                        else
-                        {
-                            actResult = new ProcessActionResult
-                            {
-                                Status = result,
-                                Message = errMessage,
-                                Data = new { contact = ContactController.GetContact(kvpResult.Key) }
-                            };
-                        }
-                        returnValue = LeadManagementHelper.Serialize(actResult);
-                        break;
-                    }
-                #endregion
-    */
+               
                 #region AddContact
 
                 case PageAction.AddContact:
@@ -289,7 +231,7 @@ namespace LeadManagement.Includes.ajax{
                         {
                             ExceptionLogger.LogException(
                                new CRMException(String.Format("AddContact JSON [{0}]", ActionParameters.GetString("contact"))));
-
+                            
                             var contact = (Contact)LeadManagementHelper.Deserialize(ActionParameters.GetString("contact"), typeof(Contact));
                             //we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
                             if (contact == null || contact.Emails == null || contact.Emails.Count == 0 || String.IsNullOrEmpty(contact.Name) && !contact.Emails.Exists(m => !String.IsNullOrEmpty(m.Email) && m.Primary))

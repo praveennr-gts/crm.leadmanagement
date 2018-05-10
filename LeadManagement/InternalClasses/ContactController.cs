@@ -286,7 +286,7 @@ namespace LeadManagement.InternalClasses
 
             return contactTypes;
         }
-        //TODO : need procedure
+       
         public static bool RemoveContactContactType(int IdContact, int IdContactType)
         {
 
@@ -298,9 +298,8 @@ namespace LeadManagement.InternalClasses
             };
             try
             {
-                ExceptionLogger.LogException(new CRMException("Procedure " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
-                var contacttype = DbHelperSQL.RunProcedure("Procedure", parameters, "ContactTypes");
-                DbHelperSQL.RunProcedure("Procedure", parameters, "result");
+                ExceptionLogger.LogException(new CRMException("usp_RemovedContact_ContactType " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
+                DbHelperSQL.RunProcedure("usp_RemovedContact_ContactType", parameters, "result");
                 return true;
             }
             catch (Exception ex)
@@ -308,6 +307,31 @@ namespace LeadManagement.InternalClasses
                 ExceptionLogger.LogException(new CRMException("CRM RemoveContactContactType Result error", ex));
             }
             return false;
+        }
+
+        public static int AddContactContactType(int IdContact, int IdContactType)
+        {
+
+            List<ContactType> contactTypes = new List<ContactType>();
+            IDataParameter[] parameters =
+            {
+                new SqlParameter("@IdContact", IdContact),
+                new SqlParameter("@IdContactType", IdContactType)
+            };
+            try
+            {
+                ExceptionLogger.LogException(new CRMException("usp_AddContact_ContactType " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
+                var result = DbHelperSQL.RunProcedure("usp_AddContact_ContactType", parameters, "result");
+                if (result != null && result.Tables.Count > 0)
+                {
+                    return Convert.ToInt32(result.Tables[0].Rows[0]["IdContactType"]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException("CRM RemoveContactContactType Result error", ex));
+            }
+            return -1;
         }
         #endregion
 
@@ -744,8 +768,7 @@ namespace LeadManagement.InternalClasses
         }
         #endregion
 
-
-
+        
         #region GetQuickSearchResult
         [RequiresAuthentication]
         public static List<QuickSearchResult> GetQuickSearchResult(string Term)
@@ -1263,7 +1286,7 @@ namespace LeadManagement.InternalClasses
 
         #endregion
 
-        #region AddContact 
+        #region ProcessAddContact 
         [RequiresAuthentication]
         public static int ProcessAddContact(Contact Contact) {
             //async would be nice here...
@@ -1318,11 +1341,15 @@ namespace LeadManagement.InternalClasses
                             if (AddContactFamilyMember(IdContact, P.Name, P.IdContactRelationshipType, P.Birthday, P.Notes) < 0)
                                 throw new Exception(String.Format("ProcessAddContact AddContactAddress Error {0}, {1}, {2}", IdContact, P.Name, P.IdContactRelationshipType, P.Birthday, P.Notes));
                         }
-                        
+                        foreach (ContactType T in Contact.ContactTypes)
+                        {
+                            if (AddContactContactType(IdContact,T.IdContactType) < 0)
+                                throw new Exception(String.Format("ProcessAddContact AddContactContactType Error {0}, {1}", IdContact, T.IdContactType));
+                        }
 
                         var currentUser = AuthenticationManager.CurrentUser;
                         ContactCompany company = Contact.Company;
-                        if(Contact.Company != null)
+                        if(Contact.Company != null && !String.IsNullOrEmpty(Contact.Company.CompanyName))
                         {
                             int IdCompany = AddCompany(currentUser.Website.IdWebsite, company.CompanyName, company.EmployeeCount);
                             if (IdCompany < 0)
@@ -1407,68 +1434,7 @@ namespace LeadManagement.InternalClasses
         }
 
         #endregion
-
-        #region AddContact - this should be removed
-        [RequiresAuthentication]
-        public static KeyValuePair<int, string> AddContact(int IdContactGroup, 
-            string Name, 
-            string Email,
-			string Phone, 
-            string ExtraInfo, 
-            string Tag = null, 
-            int IdParentContact = 0, 
-            string IdAgentPassed = null, 
-            int? LeadType = null,
-			int? LeadStatus = null, 
-            string LeadFlag = null, 
-            bool AutoConvertToLead = false, 
-            string ContactFlag = null,
-            bool isShowingContact = false)
-		{
-            var currentUser = AuthenticationManager.CurrentUser;
-
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : IdAgentPassed;
-            LeadFlag = currentUser.RecordType == RecordType.Agent ? null : LeadFlag;
-            if (isShowingContact) IdAgent = null;
-
-            IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdContactGroup", IdContactGroup),
-				new SqlParameter("@IdAgent", IdAgent),
-				new SqlParameter("@IdAccount", IdAccount),
-				new SqlParameter("@IdAccountGroup", IdAccountGroup),
-				new SqlParameter("@Email", Email),
-				new SqlParameter("@Phone", Phone),
-				new SqlParameter("@Name", Name),
-				new SqlParameter("@IdParentContact", IdParentContact),
-				new SqlParameter("@ExtraInfo", string.IsNullOrEmpty(ExtraInfo) ? "{}" : ExtraInfo),
-				new SqlParameter("@Tag", Tag),
-				new SqlParameter("@IdLeadType", LeadType),
-				new SqlParameter("@IdLeadStatus", LeadStatus),
-				new SqlParameter("@LeadFlag", LeadFlag),
-				new SqlParameter("@AutoConvertToLead", AutoConvertToLead ? "Y" : "N"),
-				new SqlParameter("@ContactFlag", ContactFlag)
-			};
-
-			try
-			{
-				var ds = DbHelperSQL.RunProcedure("usp_CRM_CreateContact", parameters, "Contact");
-				var id = AutoConvertToLead
-					? Convert.ToInt32(ds.Tables[0].Rows[0]["IdLead"])
-					: Convert.ToInt32(ds.Tables[0].Rows[0]["IdContact"]);
-				return new KeyValuePair<int, string>(id, ds.Tables[0].Rows[0]["ErrorMessage"].ToString());
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(string.Format("AddContact IdAccount {0}", IdAccount), ex));
-			}
-
-			return new KeyValuePair<int, string>(-1, "Add Contact failed. Please retry.");
-		}
-
-        #endregion
+        
 
         #region AddShowingAgent
         [RequiresAuthentication]
@@ -1504,7 +1470,7 @@ namespace LeadManagement.InternalClasses
 
         #endregion
 
-        #region UpdateContact 
+        #region ProcessUpdateContact 
         [RequiresAuthentication]
         public static bool ProcessUpdateContact(Contact Contact)
         {
@@ -1642,6 +1608,24 @@ namespace LeadManagement.InternalClasses
                     }
                     #endregion
 
+
+                    #region contacttypes
+                    //adding contacttypes
+                    foreach (ContactType P in Contact.ContactTypes.Where(A => A.Action.ToLower() == "add")) 
+                    {
+                        if (AddContactContactType(IdContact, P.IdContactType) < 0)
+
+                            throw new Exception(String.Format("ProcessUpdateContact AddContactContactType Error {0}, {1}", IdContact, P.IdContactType ));
+                    }
+                    //removing contacttype
+                    foreach (ContactType P in Contact.ContactTypes.Where(A => A.Action.ToLower() == "delete"))
+                    {
+                        if (!RemoveContactContactType(Contact.IdContact, P.IdContactType))
+                            throw new Exception(String.Format("ProcessUpdateContact RemoveContactContactType Error {0}, {1}", IdContact, P.IdContactType));
+                    }
+
+                    #endregion
+
                     int? IdCompany = null;
                         
                     var currentUser = AuthenticationManager.CurrentUser;
@@ -1761,63 +1745,7 @@ namespace LeadManagement.InternalClasses
         }
 
         #endregion
-
-        #region UpdateContact - this should be removed
-        /*[RequiresAuthentication]
-        public static bool UpdateContact(int IdContact,
-            int? IdContactGroup = null,
-            string Name = null, 
-            string Email = null, 
-            string Phone = null,
-			string ExtraInfo  = null, 
-            string IdAgent = null, 
-            int? IdEmailPreference = null, 
-            string Tag = null, 
-            string Active = null, 
-            string ContactFlag = null,
-            int? IdCompany = null)
-		{
-            var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
-
-            if (!string.IsNullOrEmpty(Tag))
-			{
-				var tags = Tag.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(T => T.Trim()).ToArray();
-				Tag = string.Join(",", tags);
-			}
-
-			IDataParameter[] parameters =
-			{
-				new SqlParameter("@AuthenticationToken", AuthenticationToken),
-				new SqlParameter("@IdContactGroup", IdContactGroup),
-				new SqlParameter("@IdContact", IdContact),
-				new SqlParameter("@Name", Name),
-				new SqlParameter("@Email", Email),
-				new SqlParameter("@Phone", Phone),
-				new SqlParameter("@ExtraInfo", ExtraInfo),
-				new SqlParameter("@IdAgent", IdAgent),
-				new SqlParameter("@Tag", Tag),
-				new SqlParameter("@IdEmailPreference", IdEmailPreference),
-				new SqlParameter("@ACTIVE", string.IsNullOrEmpty(Active) ? null : Convert.ToBoolean(Active) ? "Y" : "N"),
-				//new SqlParameter("@ContactFlag", ContactFlag)
-			};
-
-			try
-			{
-				int rowsAffected;
-				DbHelperSQL.RunProcedure("usp_CRM_UpdateContact", parameters, out rowsAffected);
-				return rowsAffected > 0;
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(string.Format("UpdateContact IdContact {0}", IdContact), ex));
-			}
-
-			return false;
-		}
-        */
-        #endregion
-
+        
         #region MoveContactGroup
 
         public static bool MoveContactGroup(string IdContacts, string IdContactGroup)
