@@ -18,6 +18,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Authorization
 
 		public string Name { get; set; }
 
+		public bool IsDefault { get; set; }
+
 		public IEnumerable<RoleInfo> Roles { get; set; }
 	}
 }

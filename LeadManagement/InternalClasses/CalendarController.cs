@@ -5,6 +5,7 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
@@ -13,6 +14,12 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class CalendarController
     {
+		#region Authorization
+
+	    public static IAuthorizationManager AuthorizationManager => Container.Resolve<IAuthorizationManager>();
+
+	    #endregion
+
         #region Update Calendar Event
         [RequiresAuthentication]
         public static bool UpdateEvent(int IdCalendarEvent, 
@@ -122,6 +129,8 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<CalendarEvent> GetCalendarEvents(string IdListing = null)
         {
+			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewCalendar });
+
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
@@ -130,8 +139,7 @@ namespace Gabriels.CRM.LeadManagement
 
 
             List<CalendarEvent> events = new List<CalendarEvent>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
+            SqlParameter[] parameters = {
                                                 new SqlParameter("@IdAppUser", IdAppUser),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAccount", IdAccount),
@@ -147,12 +155,10 @@ namespace Gabriels.CRM.LeadManagement
                     //changes to Google Sync - now we return all events, for .net lets filter to only active events
                     events = events.Where(R => R.IdEventStatus > 0).ToList();
                 }
-
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM Retrieving Calendar Events for {0} Error ", IdAgent ?? IdAccount.ToString()), ex));
-
+                ExceptionLogger.LogException(new CRMException($"CRM Retrieving Calendar Events for {IdAgent ?? IdAccount.ToString()} Error ", ex));
             }
 
             return events;

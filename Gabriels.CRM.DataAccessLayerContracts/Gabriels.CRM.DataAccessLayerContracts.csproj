@@ -58,11 +58,14 @@
     <Compile Include="Authorization\IAuthorizationDAL.cs" />
     <Compile Include="Account\IAccountDAL.cs" />
     <Compile Include="Base\IDataAccessLayer.cs" />
+    <Compile Include="Listings\IListingsDAL.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="PrintProviders\XpressDocs\IXpressDocsPrintProviderDAL.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Saml\XpressDocs\IXpressDocsServiceProviderDAL.cs" />
     <Compile Include="Saml\IServiceProviderDAL.cs" />
     <Compile Include="Saml\IIdentityProviderDAL.cs" />
+    <Compile Include="Views\IViewsDAL.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">

@@ -1,9 +1,10 @@
 ﻿using System;
 using System.Data;
 using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
 
-namespace Gabriels.CRM.LeadManagement
+namespace LeadManagement.InternalClasses
 {
     public class ListingDocument
     {
@@ -20,26 +21,28 @@ namespace Gabriels.CRM.LeadManagement
         public string DateModified { get; set;  }
         public string DocumentMetaData { get; set; }
         public int PrintApprovalStatus { get; set; }
-        public int IdTask { get; set;  }
-        
+        public int IdTask { get; set; }
 
         #endregion
-        #region constructor
-        public ListingDocument(DataRow Record)
+
+        #region Constructor
+
+        public ListingDocument(DataRow record)
         {
-            IdDocument = (!Record.Table.Columns.Contains("IdDocument") || Record["IdDocument"] is DBNull) ?0 : Convert.ToInt32(Record["IdDocument"]) ;
-            IdAppUser = (!Record.Table.Columns.Contains("IdAppUser") || Record["IdAppUser"] is DBNull) ?  0 :Convert.ToInt32(Record["IdAppUser"]) ;
-            IdListing = (!Record.Table.Columns.Contains("IdListing") || Record["IdListing"] is DBNull) ? "": Convert.ToString(Record["IdListing"]) ;
-            IdDocumentTemplate = (!Record.Table.Columns.Contains("IdDocumentTemplate") || Record["IdDocumentTemplate"] is DBNull) ? "" : Convert.ToString(Record["IdDocumentTemplate"]);
-            IdDocumentType = (!Record.Table.Columns.Contains("IdDocumentType") || Record["IdDocumentType"] is DBNull) ? 0 : Convert.ToInt32(Record["IdDocumentType"]);
-            DocumentName = (!Record.Table.Columns.Contains("DocumentName") || Record["DocumentName"] is DBNull) ? "" : Convert.ToString(Record["DocumentName"]);
-            DocumentContent = (!Record.Table.Columns.Contains("DocumentContent") || Record["DocumentContent"] is DBNull) ? "" : Convert.ToString(Record["DocumentContent"]);
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
-			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;
-			DateModified = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateModified"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;
-            DocumentMetaData = (!Record.Table.Columns.Contains("DocumentMetaData") || Record["DocumentMetaData"] is DBNull) ? "": Convert.ToString(Record["DocumentMetaData"]);
-            PrintApprovalStatus = (!Record.Table.Columns.Contains("PrintApprovalStatus") || Record["PrintApprovalStatus"] is DBNull) ? 0 : Convert.ToInt32(Record["PrintApprovalStatus"]);
-            IdTask = (!Record.Table.Columns.Contains("IdTask") || Record["IdTask"] is DBNull) ? 0 : Convert.ToInt32(Record["IdTask"]);
+
+			IdDocument = !record.Table.Columns.Contains("IdDocument") || record["IdDocument"] is DBNull ? 0 : Convert.ToInt32(record["IdDocument"]) ;
+            IdAppUser = !record.Table.Columns.Contains("IdAppUser") || record["IdAppUser"] is DBNull ? 0 : Convert.ToInt32(record["IdAppUser"]) ;
+            IdListing = !record.Table.Columns.Contains("IdListing") || record["IdListing"] is DBNull ? "" : Convert.ToString(record["IdListing"]) ;
+            IdDocumentTemplate = !record.Table.Columns.Contains("IdDocumentTemplate") || record["IdDocumentTemplate"] is DBNull ? "" : Convert.ToString(record["IdDocumentTemplate"]);
+            IdDocumentType = !record.Table.Columns.Contains("IdDocumentType") || record["IdDocumentType"] is DBNull ? 0 : Convert.ToInt32(record["IdDocumentType"]);
+            DocumentName = !record.Table.Columns.Contains("DocumentName") || record["DocumentName"] is DBNull ? "" : Convert.ToString(record["DocumentName"]);
+            DocumentContent = !record.Table.Columns.Contains("DocumentContent") || record["DocumentContent"] is DBNull ? "" : Convert.ToString(record["DocumentContent"]);
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? string.Empty;
+			DateModified = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(record["DateModified"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? string.Empty;
+            DocumentMetaData = !record.Table.Columns.Contains("DocumentMetaData") || record["DocumentMetaData"] is DBNull ? "": Convert.ToString(record["DocumentMetaData"]);
+            PrintApprovalStatus = !record.Table.Columns.Contains("IdApprovalStatus") || record["IdApprovalStatus"] is DBNull ? 0 : Convert.ToInt32(record["IdApprovalStatus"]);
+            IdTask = !record.Table.Columns.Contains("IdTask") || record["IdTask"] is DBNull ? 0 : Convert.ToInt32(record["IdTask"]);
         }
 
         #endregion

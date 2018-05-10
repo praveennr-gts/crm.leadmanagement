@@ -3,17 +3,24 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
+using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
 
 namespace LeadManagement.InternalClasses
 {
 	public static class ContactController
 	{
+		#region Authorization
+
+	    public static IAuthorizationManager AuthorizationManager => Container.Resolve<IAuthorizationManager>();
+
+	    #endregion
+
         #region GetQuickSearchResult
         [RequiresAuthentication]
         public static List<QuickSearchResult> GetQuickSearchResult(string Term)
@@ -514,6 +521,8 @@ namespace LeadManagement.InternalClasses
             string Consultant = null,
             decimal? Budget = null)
 		{
+			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewCalendar });
+
             var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
@@ -815,7 +824,7 @@ namespace LeadManagement.InternalClasses
         public static bool RemoveContactsTag(string Tag)
 		{
             var currentUser = AuthenticationManager.CurrentUser;
-            if (currentUser.RecordType != RecordType.Agent)
+            if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RemoveTags))
                 return false;
 
             int IdAppUser = currentUser.IdAppUser;

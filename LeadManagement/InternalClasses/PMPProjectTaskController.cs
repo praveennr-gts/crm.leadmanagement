@@ -5,6 +5,7 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Transactions;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.LeadManagement
@@ -203,6 +204,8 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static string GetTaskPropertyWebsiteDomain(int IdTask)
         {
+			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin, PermissionKey.ViewPmpTask });
+
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             try
@@ -217,7 +220,6 @@ namespace Gabriels.CRM.LeadManagement
                 if (pmDomain != null && pmDomain.Tables != null && pmDomain.Tables.Count > 0 && pmDomain.Tables[0].Rows.Count > 0)
                 {
                     return Convert.ToString(pmDomain.Tables[0].Rows[0]["WebsiteDomain"]);
-
                 }
             }
 
@@ -508,6 +510,8 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool PMP_GetListingHasPackageRequest(string IdListing )
         {
+			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin, PermissionKey.ViewPmpTask });
+
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
@@ -701,17 +705,13 @@ namespace Gabriels.CRM.LeadManagement
                                                    new SqlParameter("@IdAppUser", IdAppUser)
 
                                                };
-                //strSqlProcedureLog = "usp_PMP_ReassignParentTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                //ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
 
-                DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_ReassignParentTask", parameters.ToArray(), "ds");
+				DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_ReassignParentTask", parameters.ToArray(), "ds");
                 return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
-
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_ReassignParentTask   Error [{0}]", strSqlProcedureLog), ex));
-
+                ExceptionLogger.LogException(new CRMException($"usp_PMP_ReassignParentTask   Error [{strSqlProcedureLog}]", ex));
             }
             return false;
         }
@@ -826,9 +826,10 @@ namespace Gabriels.CRM.LeadManagement
         #region  GetPackageUploadPdfs
         public static List<Attachment> GetPackageUploadPdfs(int IdTask, int IdAppUser)
         {
+			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin, PermissionKey.ViewPmpTask });
+
             List<Attachment> attachments = new List<Attachment>();               
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
+            SqlParameter[] parameters = {
                                                 new SqlParameter("@IdTask", IdTask),
                                                 new SqlParameter("@IdAppUser", IdAppUser)
                                             };
@@ -846,8 +847,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Get Package Upload Pdfs for {0} Error ", IdTask), ex));
-
+                ExceptionLogger.LogException(new CRMException($"Get Package Upload Pdfs for {IdTask} Error ", ex));
             }
             return attachments;
         }

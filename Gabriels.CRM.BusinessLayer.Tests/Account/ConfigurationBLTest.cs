@@ -19,12 +19,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		private const string LeadStatus = "leadStatus";
 		private const string Templates = "templates";
 
-		private Configuration config;
+		private Configuration _config;
 
 		[SetUp]
 		public void Setup()
 		{
-			config = new Configuration
+			_config = new Configuration
 			{
 				Current = new Dictionary<string, object>
 				{
@@ -39,11 +39,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		public void Test_GetJsonConfiguration()
 		{
 			//Arrange
-			var serializedConfig = JsonConvert.SerializeObject(config.Current);
-			var timezoneBL = new ConfigurationBL();
+			var serializedConfig = JsonConvert.SerializeObject(_config.Current);
+			var configurationBL = new ConfigurationBL();
 
 			//Act
-			var result = timezoneBL.GetJsonConfiguration(config);
+			var result = configurationBL.GetJsonConfiguration(_config);
 
 			//Assert
 			Assert.AreEqual(result, serializedConfig);
@@ -53,10 +53,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		public void Test_GetJsonConfiguration_ShouldReturnNullString_OnNull_Configuration()
 		{
 			//Arrange
-			var timezoneBL = new ConfigurationBL();
+			var configurationBL = new ConfigurationBL();
 
 			//Act
-			var result = timezoneBL.GetJsonConfiguration(It.IsAny<Configuration>());
+			var result = configurationBL.GetJsonConfiguration(It.IsAny<Configuration>());
 
 			//Assert
 			Assert.AreEqual(result, "null");
@@ -67,28 +67,28 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		{
 			//Arrange
 			var serializedDefaultConfig = JsonConvert.SerializeObject(Configuration.DefaultConfiguration);
-			var timezoneBL = new ConfigurationBL();
+			var configurationBL = new ConfigurationBL();
 
 			//Act
-			var result = timezoneBL.GetConfiguration();
+			var result = configurationBL.GetConfiguration();
 
 			//Assert
-			Assert.AreEqual(serializedDefaultConfig, timezoneBL.GetJsonConfiguration(result));
+			Assert.AreEqual(serializedDefaultConfig, configurationBL.GetJsonConfiguration(result));
 		}
 
 		[Test]
 		public void Test_GetConfiguration()
 		{
 			//Arrange
-			var timezoneBL = new ConfigurationBL();
-			var serializedConfig = JsonConvert.SerializeObject(config.Current);
+			var configurationBL = new ConfigurationBL();
+			var serializedConfig = JsonConvert.SerializeObject(_config.Current);
 			var configJObject = JObject.Parse(serializedConfig);
 
 			var mergedonfigurationJson = JObject.FromObject(Configuration.DefaultConfiguration);
 			mergedonfigurationJson.Merge(configJObject, new JsonMergeSettings { MergeArrayHandling = MergeArrayHandling.Union });
 
 			//Act
-			var result = timezoneBL.GetConfiguration(serializedConfig);
+			var result = configurationBL.GetConfiguration(serializedConfig);
 
 			//Assert
 			Assert.AreEqual(JsonConvert.SerializeObject(result.Current), JsonConvert.SerializeObject(mergedonfigurationJson.ToObject<Dictionary<string, object>>()));
@@ -98,31 +98,31 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		public void Test_GetConfiguration_When_IdAccountInfoIsPresent()
 		{
 			//Arrange
-			var timezoneBL = new ConfigurationBL();
-			var serializedConfig = JsonConvert.SerializeObject(config.Current);
+			var configurationBL = new ConfigurationBL();
+			var serializedConfig = JsonConvert.SerializeObject(_config.Current);
 			var configJObject = JObject.Parse(serializedConfig);
 
 			var mergedonfigurationJson = JObject.FromObject(Configuration.DefaultConfiguration);
 			mergedonfigurationJson.Merge(configJObject, new JsonMergeSettings { MergeArrayHandling = MergeArrayHandling.Union });
 
 			//Act
-			var result = timezoneBL.GetConfiguration(serializedConfig, JToken.FromObject(It.IsAny<int>()), JToken.FromObject(It.IsAny<int>()), JToken.FromObject(It.IsAny<int>()), JToken.FromObject(It.IsAny<int>()), It.IsAny<int>(), It.IsAny<int>());
+			var result = configurationBL.GetConfiguration(serializedConfig, JToken.FromObject(It.IsAny<int>()), JToken.FromObject(It.IsAny<int>()), JToken.FromObject(It.IsAny<int>()), JToken.FromObject(It.IsAny<int>()), It.IsAny<int>(), It.IsAny<int>());
 			
 			//Assert
-			Assert.True(timezoneBL.ExistsKeyInConfiguration(result, LeadType) 
-				&& timezoneBL.ExistsKeyInConfiguration(result, LeadFlag) 
-				&& timezoneBL.ExistsKeyInConfiguration(result, LeadStatus) 
-				&& timezoneBL.ExistsKeyInConfiguration(result, Templates));
+			Assert.True(configurationBL.ExistsKeyInConfiguration(result, LeadType)
+				&& configurationBL.ExistsKeyInConfiguration(result, LeadFlag)
+				&& configurationBL.ExistsKeyInConfiguration(result, LeadStatus)
+				&& configurationBL.ExistsKeyInConfiguration(result, Templates));
 		}
 
 		[Test]
 		public void Test_ExistsKeyInConfiguration_ShouldReturnTrue_OnPresentKey()
 		{
 			//Arrange
-			var timezoneBL = new ConfigurationBL();
+			var configurationBL = new ConfigurationBL();
 
 			//Act
-			var result = timezoneBL.ExistsKeyInConfiguration(config, EnabledConfigurationKey);
+			var result = configurationBL.ExistsKeyInConfiguration(_config, EnabledConfigurationKey);
 
 			//Assert
 			Assert.IsTrue(result);
@@ -132,10 +132,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		public void Test_IsConfigurationFeatureEnabled_ShouldReturnTrue_OnEnabledConfiguration()
 		{
 			//Arrange
-			var timezoneBL = new ConfigurationBL();
+			var configurationBL = new ConfigurationBL();
 
 			//Act
-			var result = timezoneBL.IsConfigurationFeatureEnabled(config, EnabledConfigurationKey);
+			var result = configurationBL.IsConfigurationFeatureEnabled(_config, EnabledConfigurationKey);
 
 			//Assert
 			Assert.True(result);
@@ -145,10 +145,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		public void Test_IsConfigurationFeatureEnabled_ShouldReturnFalse_OnDisabledConfiguration()
 		{
 			//Arrange
-			var timezoneBL = new ConfigurationBL();
+			var configurationBL = new ConfigurationBL();
 
 			//Act
-			var result = timezoneBL.IsConfigurationFeatureEnabled(config, DisabledConfigurationKey);
+			var result = configurationBL.IsConfigurationFeatureEnabled(_config, DisabledConfigurationKey);
 
 			//Assert
 			Assert.False(result);
@@ -158,10 +158,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		public void Test_IsConfigurationFeatureEnabled_ShouldReturnFalse_OnMissingConfigurationKey()
 		{
 			//Arrange
-			var timezoneBL = new ConfigurationBL();
+			var configurationBL = new ConfigurationBL();
 
 			//Act
-			var result = timezoneBL.IsConfigurationFeatureEnabled(config, Guid.NewGuid().ToString());
+			var result = configurationBL.IsConfigurationFeatureEnabled(_config, Guid.NewGuid().ToString());
 
 			//Assert
 			Assert.False(result);

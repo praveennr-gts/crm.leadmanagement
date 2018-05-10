@@ -1,4 +1,5 @@
 ﻿using System.Threading.Tasks;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
 using JetBrains.Annotations;
 using Microsoft.AspNet.SignalR;
@@ -57,6 +58,20 @@ namespace LeadManagement.Utilities
 			}
 
 			Clients.Groups(new[] { string.Format("IdAccountGroup:{0},IdAccount:{1}", user.IdAccountGroup, user.IdAccount) }).Notify(string.Format("{0} ({1}): {2}", Context.User.Identity.Name, user.Name, message));
+		}
+
+		[UsedImplicitly]
+		public void LogAuthorizationException(string[] permissions)
+		{
+			var user = AuthenticationManager.CurrentUser;
+
+			if (user == null)
+			{
+				Clients.Caller.LogError("error: user is null");
+				return;
+			}
+
+			ExceptionLogger.LogInfo(new AuthorizationException(user.IdAppUser, string.Join(",", permissions)));
 		}
 
 		/// <summary>

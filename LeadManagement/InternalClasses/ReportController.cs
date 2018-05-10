@@ -4,23 +4,32 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
    
     public static class ReportController
     {
+		#region Authorization
+
+	    public static IAuthorizationManager AuthorizationManager => Container.Resolve<IAuthorizationManager>();
+
+	    #endregion
+
         #region GetReports
         [RequiresAuthentication]
         public static List<ReportConfig> GetReports()
         {
+			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewReports });
+
             var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             List<ReportConfig> reports = new List<ReportConfig>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
+            SqlParameter[] parameters = {
                                                new SqlParameter("@AuthenticationToken", AuthenticationToken)
                                                
                                            };
@@ -29,16 +38,14 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet reportlist = DbHelperSQL.RunProcedure("usp_Report_GetReports", parameters, "Reports");
                 if (reportlist != null)
                 {
-                    reports.AddRange(from DataRow record in reportlist.Tables[0].Rows
-                                     select
-                                         new ReportConfig(record));
+                    reports.AddRange(from DataRow record in reportlist.Tables[0].Rows 
+									 select new ReportConfig(record));
                 }
 
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException("GetReports", ex));
-
             }
 
             return reports;

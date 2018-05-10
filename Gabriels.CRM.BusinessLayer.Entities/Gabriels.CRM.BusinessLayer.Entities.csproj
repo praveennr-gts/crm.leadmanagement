@@ -46,6 +46,7 @@
     <Compile Include="Account\Website.cs" />
     <Compile Include="Authorization\Context.cs" />
     <Compile Include="Authorization\Permission.cs" />
+    <Compile Include="Authorization\View.cs" />
     <Compile Include="Authorization\Role.cs" />
     <Compile Include="Base\IBusinessEntity.cs" />
     <Compile Include="Enums\RecordType.cs" />
@@ -56,6 +57,8 @@
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProvider.cs" />
     <Compile Include="Saml\IdentityProvider.cs" />
     <Compile Include="Saml\ServiceProviderResponseRequestResult.cs" />
+    <Compile Include="Views\FeatureFlag.cs" />
+    <Compile Include="Views\ViewFeatureFlags.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUser.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

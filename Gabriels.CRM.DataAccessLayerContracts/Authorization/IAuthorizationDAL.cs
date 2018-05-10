@@ -10,5 +10,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Authorization
 	public interface IAuthorizationDAL
 	{
 		Task<IEnumerable<ContextInfo>> GetApplicationUserContextsAsync(int idAppUser);
+
+		Task<IEnumerable<ViewInfo>> GetViewsAsync();
 	}
 }

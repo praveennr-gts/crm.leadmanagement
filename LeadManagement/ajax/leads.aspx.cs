@@ -4,10 +4,10 @@ using System.Linq;
 using System.Net;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
-using Gabriels.CRM.ModuleContainer;
 using LeadManagement.InternalClasses;
 using LeadManagement.Utilities;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
@@ -94,7 +94,7 @@ namespace LeadManagement.Includes.ajax
 
                     string leadFlag = ActionParameters.GetString("flag");
 
-                    bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && currentUser.RecordType != RecordType.Agent && currentUser.IdPermissionGroup == 1050);                                                                                                                     //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
+					bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && currentUser.RecordType != RecordType.Agent && AuthorizationManager.IsUserAuthorized(PermissionKey.ViewAllLeads));                                                                                                                     //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
                     List<string> flags = new List<string>();
                     bool leadflagmatch = false;
 
@@ -429,7 +429,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         string leadFlag = ActionParameters.GetString("flag");
                         
-                        bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && currentUser.RecordType != RecordType.Agent && currentUser.IdPermissionGroup == 1050);                                                                                                                     //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
+                        bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && currentUser.RecordType != RecordType.Agent && AuthorizationManager.IsUserAuthorized(PermissionKey.ViewLead));                                                                                                                     //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
                         List<string> flags;
                         bool leadflagmatch = false;
 						if (ActionParameters.GetInt("idlead") <= 0)
@@ -844,7 +844,7 @@ namespace LeadManagement.Includes.ajax
                 #region ViewAllPortfolioUsers
                 case PageAction.ViewAllPortfolioUsers:
                     {
-                        if(currentUser.RecordType == RecordType.Agent)
+						if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewMyPortfolioUsers)) 
                         {
                             //not permitted
                             HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - view all portfolio users not allowed to agent account");
@@ -920,29 +920,16 @@ namespace LeadManagement.Includes.ajax
 
                 #region LeadRouting
                 case PageAction.GetLeadRoutingList:
-                    if (currentUser.RecordType == RecordType.Agent)
-                    {
-                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
-                    }
                     NotificationController.GetLeadRoutingList();
                     //no return ?
                     break;
                 case PageAction.StartLeadRouting:
-                    if (currentUser.RecordType == RecordType.Agent)
-                    {
-                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
-                    }
                     bool stat = LeadController.StartLeadRouting(ActionParameters.GetInt("idlead"));
 
                     actionResult = new ProcessActionResult { Status = stat, Message = stat ? "" : "Error starting lead routing" };                    
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 case PageAction.GetLeadRouting:
-                
-                    if (currentUser.RecordType == RecordType.Agent)
-                    {
-                       HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
-                    }
                     LeadRouting lRouter = LeadController.GetLeadRouting();
                     List<KeyValuePair<int, string>> routingTypes = LeadController.GetLeadRoutingType();
                     actionResult = new ProcessActionResult { Status = true, Data = new { routing = lRouter, routingType = routingTypes.ToArray() } };
@@ -959,11 +946,6 @@ namespace LeadManagement.Includes.ajax
 
                 case PageAction.UpdateLeadRouting:
                     {
-                        if (currentUser.RecordType == RecordType.Agent)
-                        {
-                            HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot update lead routing");
-                        }
-                       
                             var listIds = new List<string>(ActionParameters.GetString("RoutingAgentList").Split(','));
                             if (listIds.Count > 0)
                             {
@@ -986,10 +968,6 @@ namespace LeadManagement.Includes.ajax
 
                 #endregion
                 case PageAction.RequestFloorDuty:
-                    if (currentUser.RecordType == RecordType.Broker)
-                    {
-                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot request floor duty");
-                    }
                     Status = LeadController.RequestFloorDuty();
                     actionResult = new ProcessActionResult
                     {
@@ -1015,7 +993,7 @@ namespace LeadManagement.Includes.ajax
 
                 #region RequestLeadUpdate
                 case PageAction.RequestLeadUpdate:
-                    if (currentUser.RecordType == RecordType.Agent)
+                    if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead))
                     {
                         HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
                     }
@@ -1026,7 +1004,7 @@ namespace LeadManagement.Includes.ajax
 
                 #region ForwardLead
                 case PageAction.ForwardLead:
-                    if (currentUser.RecordType == RecordType.Agent)
+					if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead))
                     {
                         HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot forward lead");
                     }

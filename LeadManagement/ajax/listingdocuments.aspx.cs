@@ -1,6 +1,10 @@
 ﻿using System;
 using Gabriels.CRM.LeadManagement;
 using System.Collections.Generic;
+using System.Web.UI;
+using Gabriels.CRM.BusinessLayer.Listings;
+using Gabriels.CRM.Common.Authorization;
+using LeadManagement.Utilities;
 using LeadManagement.Utilities;
 using System.Net;
 using System.Web.UI;
@@ -12,6 +16,8 @@ namespace LeadManagement.Includes.ajax
 {
 	public class ListingDocuments : BaseAjaxPage
 	{
+		public IListingsBL ListingsBL { get; set; }
+
 
 		public IXpressDocsServiceProviderBL XpressDocsServiceProviderBL { get; set; }
 
@@ -33,7 +39,41 @@ namespace LeadManagement.Includes.ajax
 							var idlisting = ActionParameters.GetString("idlisting");
 							var listingDocuments = ListingDocumentController.GetListingDocuments(idlisting);
 
-							actionResult = new ProcessActionResult { Status = true, Data = new { listingDocuments = listingDocuments.ToArray() } };
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { listingDocuments = listingDocuments.ToArray() }
+							};
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+							break;
+						}
+
+					#endregion
+
+					#region DeleteEmailListingTemplate
+
+					case PageAction.DeleteEmailListingTemplate:
+						{
+							if (AuthorizationManager.IsUserAuthorized(PermissionKey.DeleteEmailListingTemplate))
+							{
+								var idlisting = ActionParameters.GetString("idlisting");
+								var idEmailTemplate = ActionParameters.GetInt("idEmailTemplate");
+
+								await ListingsBL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(idlisting, idEmailTemplate);
+
+								actionResult = new ProcessActionResult
+								{
+									Status = true
+								};
+							}
+							else
+							{
+								actionResult = new ProcessActionResult
+								{
+									Status = false
+								};
+							}
+
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
@@ -41,6 +81,7 @@ namespace LeadManagement.Includes.ajax
 					#endregion
 
 					#region UpdateListingDocument
+
 					case PageAction.UpdateListingDocument:
 						{
 							status = ListingDocumentController.UpdateListingDocument(
@@ -61,6 +102,7 @@ namespace LeadManagement.Includes.ajax
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
+
 					#endregion
 
 					#region Delete
