@@ -315,7 +315,7 @@ namespace LeadManagement.InternalClasses
             return false;
         }
 
-        public static int AddContactContactType(int IdContact, int IdContactType)
+        public static bool AddContactContactType(int IdContact, int IdContactType)
         {
 
             List<ContactType> contactTypes = new List<ContactType>();
@@ -328,16 +328,13 @@ namespace LeadManagement.InternalClasses
             {
                 ExceptionLogger.LogException(new CRMException("usp_AddContact_ContactType " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
                 var result = DbHelperSQL.RunProcedure("usp_AddContact_ContactType", parameters, "result");
-                if (result != null && result.Tables.Count > 0)
-                {
-                    return Convert.ToInt32(result.Tables[0].Rows[0]["IdContactType"]);
-                }
+                return true;
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException("CRM RemoveContactContactType Result error", ex));
             }
-            return -1;
+            return false;
         }
         #endregion
 
@@ -714,7 +711,7 @@ namespace LeadManagement.InternalClasses
                 var result = DbHelperSQL.RunProcedure("usp_AddcontactFamilyMember", parameters, "result");                
                 if (result != null && result.Tables.Count > 0)
                 {
-                    return Convert.ToInt32(result.Tables[1].Rows[0]["IdContactFamilyMember"]);
+                    return Convert.ToInt32(result.Tables[0].Rows[0]["IdContactFamilyMember"]);
                 }
             }
             catch (Exception ex)
@@ -1329,11 +1326,11 @@ namespace LeadManagement.InternalClasses
                             if (idcontactemail < 0)
                                 throw new Exception(String.Format("ProcessAddContact AddContactEmail Error {0}, {1}, {2}", IdContact, E.Email, E.Verified));
 
-                            if (E.Primary)
+                            /*if (E.Primary)
                             {
                                 if(!SetContactEmailPrimary(IdContact, idcontactemail))
-                                    throw new Exception(String.Format("ProcessAddContact SetContactEmailPrimary Error {0}, {1}, {2}", IdContact, idcontactemail));
-                            }
+                                    throw new Exception(String.Format("ProcessAddContact SetContactEmailPrimary Error {0}, {1}", IdContact, idcontactemail));
+                            }*/
                         }
                        
                         foreach (ContactAddress P in Contact.Addresses)
@@ -1353,7 +1350,7 @@ namespace LeadManagement.InternalClasses
                         }
                         foreach (ContactType T in Contact.ContactTypes)
                         {
-                            if (AddContactContactType(IdContact,T.IdContactType) < 0)
+                            if (!AddContactContactType(IdContact,T.IdContactType))
                                 throw new Exception(String.Format("ProcessAddContact AddContactContactType Error {0}, {1}", IdContact, T.IdContactType));
                         }
 
@@ -1405,6 +1402,7 @@ namespace LeadManagement.InternalClasses
 
             List<IDataParameter> parameters =
             new List<IDataParameter> {
+                new SqlParameter("@IdContact", IdContact),
                 new SqlParameter("@AuthenticationToken", currentUser.Token),
                 new SqlParameter("@IdLeadStatus", IdLeadStatus),
                 new SqlParameter("@IdLeadType", IdLeadType),
@@ -1668,8 +1666,7 @@ namespace LeadManagement.InternalClasses
                     //adding contacttypes
                     foreach (ContactType P in Contact.ContactTypes.Where(A => A.Action.ToLower() == "add")) 
                     {
-                        if (AddContactContactType(IdContact, P.IdContactType) < 0)
-
+                        if (!AddContactContactType(IdContact, P.IdContactType))
                             throw new Exception(String.Format("ProcessUpdateContact AddContactContactType Error {0}, {1}", IdContact, P.IdContactType ));
                     }
                     //removing contacttype

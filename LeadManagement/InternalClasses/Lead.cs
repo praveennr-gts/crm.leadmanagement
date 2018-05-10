@@ -54,8 +54,7 @@ namespace Gabriels.CRM.LeadManagement
         public int IdWebsite { get; set; }
 
         public string LastActive { get; set; }
-        public int LeadStatus { get; set; }
-        public int LeadType { get; set; }
+        
         public string LeadStatusName { get; set; }
         
         public bool IsRegistered { get; set; }
@@ -71,11 +70,15 @@ namespace Gabriels.CRM.LeadManagement
         public ListingSearchCampaign[] ListingSearchCampaigns { get; set; }
         public DripMarketingCampaign[] DripMarketingCampaigns { get; set; }
         public CalendarEvent[] CalendarEvents { get; set; }
-        public string LeadTypeName { get; set; }
-        public string Flag { get; set; }
+        public string LeadTypeName { get; set; }       
         public string LeadRoutingVerificationCode { get; set; }
         public string RecommendedLeadToken { get; set; }
-        
+
+        public string Flag { get; set; }
+        public string Comments { get; set; }
+        public int LeadStatus { get; set; }
+        public int LeadType { get; set; }
+
         public LeadWrapper ToWrapper()
         {
             LeadWrapper lw = new LeadWrapper();
