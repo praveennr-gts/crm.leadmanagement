@@ -60,7 +60,6 @@
     <Compile Include="Views\FeatureFlagInfo.cs" />
     <Compile Include="Views\ViewFeatureFlagsInfo.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderInfo.cs" />
-    <Compile Include="Saml\IdentityProviderInfo.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUserInfo.cs" />
   </ItemGroup>
   <ItemGroup>

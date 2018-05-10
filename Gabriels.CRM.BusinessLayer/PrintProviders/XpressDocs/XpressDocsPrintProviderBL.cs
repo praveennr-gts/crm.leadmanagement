@@ -18,7 +18,7 @@ namespace Gabriels.CRM.BusinessLayer.PrintProviders.XpressDocs
 		{
 			var xpressDocsPrintProviderInfo = await _xpressDocsPrintProviderDAL.GetXpressDocsPrintProviderInfoByIdWebsiteAsync(idWebsite);
 
-			return mapper.Map<XpressDocsPrintProvider>(xpressDocsPrintProviderInfo);
+			return Mapper.Map<XpressDocsPrintProvider>(xpressDocsPrintProviderInfo);
 		}
 	}
 }

@@ -31,14 +31,14 @@ namespace Gabriels.CRM.BusinessLayer.Saml.XpressDocs
 		{
 			var xpressDocsServiceProviderInfo = await _xpressDocsServiceProviderDAL.GetServiceProviderInfoByIssuerIdAsync(issuerId);
 
-			return mapper.Map<XpressDocsServiceProvider>(xpressDocsServiceProviderInfo);
+			return Mapper.Map<XpressDocsServiceProvider>(xpressDocsServiceProviderInfo);
 		}
 
 		public async Task<XpressDocsServiceProvider> GetServiceProviderByIdWebsiteAsync(int idWebsite)
 		{
 			var xpressDocsServiceProviderInfo = await _xpressDocsServiceProviderDAL.GetServiceProviderInfoByIdWebsiteAsync(idWebsite);
 
-			return mapper.Map<XpressDocsServiceProvider>(xpressDocsServiceProviderInfo);
+			return Mapper.Map<XpressDocsServiceProvider>(xpressDocsServiceProviderInfo);
 		}
 
 		public async Task<string> GetSessionIdForAuthenticationRequestAsync(XpressDocsServiceProvider xpressDocsServiceProvider, ApplicationUser applicationUser, AuthnRequestType samlAuthenticationRequest, string relayState)
@@ -66,12 +66,12 @@ namespace Gabriels.CRM.BusinessLayer.Saml.XpressDocs
 		{
 			var xpressDocsServiceProviderUserInfo = await _xpressDocsServiceProviderDAL.GetServiceProviderUserInfoAsync(xpressDocsServiceProvider.IdServiceProvider, idAppUserContext);
 
-			return mapper.Map<XpressDocsServiceProviderUser>(xpressDocsServiceProviderUserInfo);
+			return Mapper.Map<XpressDocsServiceProviderUser>(xpressDocsServiceProviderUserInfo);
 		}
 
 		private async Task<string> BuildSamlResponseAsync(XpressDocsServiceProvider xpressDocsServiceProvider, ApplicationUser applicationUser, AuthnRequestType samlAuthenticationRequest, string relayState)
 		{
-			var xpressDocsUserDetails = await GetServiceProviderUserInfoAsync(xpressDocsServiceProvider, applicationUser.CurrentContext);
+			var xpressDocsUserDetails = await GetServiceProviderUserInfoAsync(xpressDocsServiceProvider, applicationUser.CurrentContext.IdAppUserContext);
 
 			var attributes = new Dictionary<string, string>
 			{

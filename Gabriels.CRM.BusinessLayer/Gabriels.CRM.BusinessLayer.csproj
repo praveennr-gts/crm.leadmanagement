@@ -130,7 +130,6 @@
     <Compile Include="PrintProviders\XpressDocs\IXpressDocsPrintProviderBL.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderBL.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderMapperProfile.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Saml\XpressDocs\IXpressDocsServiceProviderBL.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderBL.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderMapperProfile.cs" />

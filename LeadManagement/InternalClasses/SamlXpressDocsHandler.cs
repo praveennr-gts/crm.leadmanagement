@@ -61,7 +61,7 @@ namespace LeadManagement.InternalClasses
 			    }
 				
 				// TODO: remove before commit
-			    curLoginUser.CurrentContext = 1038;
+			    curLoginUser.CurrentContext.IdAppUserContext = 1038;
 
 				// get the SAML details
 				var relayState = context.Request.Form["RelayState"];
