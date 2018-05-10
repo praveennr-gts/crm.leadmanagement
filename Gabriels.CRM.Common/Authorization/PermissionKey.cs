@@ -201,6 +201,8 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string PropertyWebsite = "property-website";
 		[JsonProperty]
+		public const string ViewPropertyWebsite = "view-property-website";
+		[JsonProperty]
 		public const string ViewListings = "view-listings";
 		[JsonProperty]
 		public const string DownloadLead = "download-lead";
