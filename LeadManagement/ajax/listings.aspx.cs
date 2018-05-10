@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
@@ -12,6 +14,12 @@ namespace LeadManagement.Includes.ajax
 {
     public class Listings : BaseAjaxPage
     {
+		#region Account
+
+	    public IAccountBL AccountBL { get; set; }
+
+	    #endregion
+
         protected void Page_Load(object Sender, EventArgs E)
         {
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -492,45 +500,51 @@ namespace LeadManagement.Includes.ajax
                 #region AddShowing
 
                 case PageAction.AddShowing:
+	            {
+					var idAccountGroup = ActionParameters.GetInt("IdAccountGroup");
+					var idAccount = ActionParameters.GetInt("IdAccount");
+					var idAgents = ActionParameters.GetString("IdAgents");
+
+					if ((AccountBL.IsAccountDataMatchedByCurrentContext(idAccountGroup, idAccount, idAgents) && AuthorizationManager.IsUserAuthorized(PermissionKey.ScheduleShowings))
+						|| AuthorizationManager.IsUserAuthorized(PermissionKey.ScheduleShowingsForExternalListings))
+	                {
+		                var idContact = ActionParameters.GetInt("agentName");
+                            if (idContact == -1)
+                            {
+                                //create a new contact first and pass the id of a new contact 
+                                Contact showingAgent = new Contact();
+                                showingAgent.IdContactGroup = 1;
+                                showingAgent.Tag = "Showing Agent";
+                                showingAgent.Name = ActionParameters.GetString("Name");
+                                showingAgent.Emails = new List<ContactEmail> { new ContactEmail(ActionParameters.GetString("Email")) };
+                                showingAgent.Phones = new List<ContactPhone> { new ContactPhone(ActionParameters.GetString("Phone")) };
+                                showingAgent.Company = new ContactCompany(ActionParameters.GetString("Company"));
+                                idContact = ContactController.ProcessAddContact(showingAgent);
+                            }
+
+                            if (idContact > 0)
+                            {
+                                status = ListingController.AddShowing(ActionParameters.GetString("idlisting"),
+                                    ActionParameters.GetString("startDate"),
+                                    ActionParameters.GetString("endDate"),
+                                    idContact,
+                                    ActionParameters.GetInt("status"),
+                                    ActionParameters.GetString("note"),
+                                    ActionParameters.GetString("IdListingAgent"),
+                                    ActionParameters.GetString("Buyer"));
+                            }
+                            else
+                                status = false;
+                        }
+
+	                result =  new ProcessActionResult
                     {
-                        var idContact = ActionParameters.GetInt("agentName");
-                       
-                        if (idContact == -1)
-                        {
-                            //create a new contact first and pass the id of a new contact 
-                            Contact showingAgent = new Contact();
-                            showingAgent.IdContactGroup = 1;
-                            showingAgent.Tag = "Showing Agent";
-                            showingAgent.Name = ActionParameters.GetString("Name");
-                            showingAgent.Emails = new List<ContactEmail> { new ContactEmail(ActionParameters.GetString("Email")) };
-                            showingAgent.Phones = new List<ContactPhone> { new ContactPhone(ActionParameters.GetString("Phone")) };
-                            showingAgent.Company = new ContactCompany(ActionParameters.GetString("Company"));
-                            idContact = ContactController.ProcessAddContact(showingAgent);
-                        }
-
-
-                        if (idContact > 0)
-                        {
-                            status = ListingController.AddShowing(ActionParameters.GetString("idlisting"),
-                                ActionParameters.GetString("startDate"),
-                                ActionParameters.GetString("endDate"),
-                                idContact,
-                                ActionParameters.GetInt("status"),
-                                ActionParameters.GetString("note"),
-                                ActionParameters.GetString("IdListingAgent"),
-                                ActionParameters.GetString("Buyer"));
-                        }
-                        else
-                            status = false;
-
-                        result =  new ProcessActionResult
-                        {
-                            Status = status,
-                            Message = status ? "Success adding showing" : "Error adding showing"
-                        };
-                        returnValue = LeadManagementHelper.Serialize(result);
-                        break;
-                    }
+                        Status = status,
+                        Message = status ? "Success adding showing" : "Error adding showing"
+                    };
+                    returnValue = LeadManagementHelper.Serialize(result);
+                    break;
+                }
 
                 #endregion
                         

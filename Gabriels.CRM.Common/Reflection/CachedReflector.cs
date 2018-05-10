@@ -2,7 +2,6 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Reflection;
-using Gabriels.CMS.Serialization.Reflection;
 
 namespace Gabriels.CRM.Common.Reflection
 {

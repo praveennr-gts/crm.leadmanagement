@@ -40,9 +40,7 @@ namespace Gabriels.CRM.LeadManagement
 
     public class AppUserInfo: AppUserBase
     {
-               
-        public string PermissionGroupName { get; set; }
-        public int IdPermissionGroup { get; set; }
+        public string ContextName { get; set; }
         public int RecordType { get; set; }
         public string RecordTypeDisplay { get; set; }
         public bool Active { get; set; }
@@ -53,9 +51,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         public AppUserInfo(DataRow Record) : base(Record)
         {
-            
-            PermissionGroupName = "";
-            IdPermissionGroup = (Record.Table.Columns.Contains("IdPermissionGroup")) ? Convert.ToInt32(Record["IdPermissionGroup"]) : 0;
+			ContextName = (Record.Table.Columns.Contains("ContextName")) ? Convert.ToString(Record["ContextName"]) : string.Empty;
             RecordType = (Record.Table.Columns.Contains("RecordType")) ? Convert.ToInt32(Record["RecordType"]) : 0;
             Active = Record.Table.Columns.Contains("Active")?(Convert.ToString(Record["Active"]) == "Y"):true;
             LeadRoutingEnabled = (Record.Table.Columns.Contains("LeadRoutingEnabled")) && Convert.ToString(Record["LeadRoutingEnabled"]) == "Y";

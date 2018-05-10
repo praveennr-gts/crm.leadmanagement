@@ -5,7 +5,7 @@ namespace Gabriels.CRM.BusinessLayer.Base
 {
 	public class BaseBL
 	{
-		protected static IMapper mapper;
+		protected static IMapper Mapper;
 
 		static BaseBL()
 		{
@@ -14,7 +14,7 @@ namespace Gabriels.CRM.BusinessLayer.Base
 				cfg.AddProfiles(Assembly.GetExecutingAssembly());
 			});
 
-			mapper = mapperConfiguration.CreateMapper();
+			Mapper = mapperConfiguration.CreateMapper();
 		}
 	}
 }

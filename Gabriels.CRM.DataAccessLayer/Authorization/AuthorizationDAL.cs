@@ -20,5 +20,15 @@ namespace Gabriels.CRM.DataAccessLayer.Authorization
 				return Slapper.AutoMapper.MapDynamic<ContextInfo>(contexts);
 			});
 		}
+
+		public async Task<IEnumerable<ViewInfo>> GetViewsAsync()
+		{
+			return await QueryAsync(async connection =>
+			{
+				var contexts = await connection.QueryAsync("usp_CRM_GetViews", null, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
+
+				return Slapper.AutoMapper.MapDynamic<ViewInfo>(contexts);
+			});
+		}
 	}
 }

@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
@@ -18,6 +18,12 @@ namespace LeadManagement.InternalClasses
 {
 	public static class ContactController
 	{
+		#region Authorization
+
+	    	public static IAuthorizationManager AuthorizationManager => Container.Resolve<IAuthorizationManager>();
+
+	    #endregion
+
         #region ContactPhones
         public static bool RemoveContactPhone(int IdContactPhone)
         {
@@ -1376,6 +1382,7 @@ namespace LeadManagement.InternalClasses
         [RequiresAuthentication]
         private static int AddContact(Contact Contact)
         {
+			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewCalendar });
             string strSqlProcedureLog = "";
             int IdContact = 0;
             string Email = "";
@@ -1903,7 +1910,7 @@ namespace LeadManagement.InternalClasses
         public static bool RemoveContactsTag(string Tag)
 		{
             var currentUser = AuthenticationManager.CurrentUser;
-            if (currentUser.RecordType != RecordType.Agent)
+            if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RemoveTags))
                 return false;
 
             int IdAppUser = currentUser.IdAppUser;

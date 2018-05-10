@@ -14,6 +14,7 @@
     <TargetFrameworkProfile />
     <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
     <RestorePackages>true</RestorePackages>
+    <NuGetPackageImportStamp>dd96932d</NuGetPackageImportStamp>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -92,14 +93,29 @@
     <Compile Include="Authorization\AuthorizationBL.cs" />
     <Compile Include="Authorization\AuthorizationMapperProfile.cs" />
     <Compile Include="Authorization\IAuthorizationBL.cs" />
+    <Compile Include="Authorization\IViewPermissionsDictionaryProvider.cs" />
+    <Compile Include="Authorization\ViewsPermissionsDictionaryProvider.cs" />
     <Compile Include="Base\BaseBL.cs" />
     <Compile Include="BusinessLayerModule.cs" />
+    <Compile Include="Exceptions\ConfigurationException.cs" />
+    <Compile Include="Listings\IListingsBL.cs" />
+    <Compile Include="Listings\ListingsBL.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Saml\IdentityProviderMapperProfile.cs" />
     <Compile Include="Saml\IServiceProviderBL.cs" />
     <Compile Include="Saml\ServiceProviderBL.cs" />
     <Compile Include="TimeZone\TimeZoneBL.cs" />
     <Compile Include="TimeZone\ITimeZoneBL.cs" />
+    <Compile Include="Views\IViewFeatureFlagsDictionaryProvider.cs" />
+    <Compile Include="Views\Validators\IViewValidatorFactory.cs" />
+    <Compile Include="Views\Validators\ViewValidatorFactory.cs" />
+    <Compile Include="Views\Validators\IViewValidator.cs" />
+    <Compile Include="Views\Validators\ViewFeatureValidator.cs" />
+    <Compile Include="Views\Validators\ViewPermissionValidator.cs" />
+    <Compile Include="Views\ViewFeatureFlagsDictionaryProvider.cs" />
+    <Compile Include="Views\ViewsMapperProfile.cs" />
+    <Compile Include="Views\IViewsBL.cs" />
+    <Compile Include="Views\ViewsBL.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">

@@ -5,17 +5,15 @@ namespace Gabriels.CRM.Common.Authorization.Validators
 {
 	public class AuthorizationAttributeValidator : AuthenticationAttributeValidator
 	{
-		private readonly IAuthorizationManager authorizationManager;
+		private readonly IAuthorizationManager _authorizationManager;
 
-		private readonly IApplicationUserProvider applicationUserProvider;
-
-		public AuthorizationAttributeValidator(IAuthorizationManager authorizationManager, IApplicationUserProvider applicationUserProvider)
+	    public AuthorizationAttributeValidator(IAuthorizationManager authorizationManager, IApplicationUserProvider applicationUserProvider)
 			: base(applicationUserProvider)
 		{
-			this.authorizationManager = authorizationManager;
+			_authorizationManager = authorizationManager;
 		}
 
-		public void Validate(IEnumerable<AuthorizeAttribute> attributes)
+		public override void Validate(IEnumerable<AuthorizeAttribute> attributes)
 		{
 			base.Validate(attributes);
 
@@ -23,7 +21,7 @@ namespace Gabriels.CRM.Common.Authorization.Validators
 
 			foreach (var attribute in attributes)
 			{
-				if (!authorizationManager.IsUserAuthorized(attribute.Permissions)) throw new AuthorizationException();
+				if (!_authorizationManager.IsUserAuthorized(attribute.Permissions)) throw new AuthorizationException();
 			}
 		}
 	}

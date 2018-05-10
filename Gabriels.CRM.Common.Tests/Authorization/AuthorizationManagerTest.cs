@@ -1,22 +1,22 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Logging;
 using Moq;
 using NUnit.Framework;
 
-namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
+namespace Gabriels.CRM.Common.Tests.Authorization
 {
 	[TestFixture]
 	public class AuthorizationManagerTest
 	{
-		private IEnumerable<Context> contexts;
+		private IEnumerable<Context> _contexts;
 
 		[SetUp]
 		public void Setup()
 		{
-			contexts = new List<Context>
+			_contexts = new List<Context>
 			{
 				new Context
 				{
@@ -51,9 +51,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 		public void Test_IsUserAuthorized_ReturnsFalse_When_NoContextsArePresent_WithSinglePermission()
 		{
 			//Arrange
+			var context = new Mock<Context>();
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object); 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -69,10 +71,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 		public void Test_IsUserAuthorized_ReturnsTrue_When_UserIsAuthorized_WithSinglePermission()
 		{
 			//Arrange
+			var context = new Mock<Context>();
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object); 
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -88,10 +92,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 		public void Test_IsUserAuthorized_ReturnsFalse_When_UserIsNotAuthorized_WithSinglePermission()
 		{
 			//Arrange
+			var context = new Mock<Context>();
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object); 
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -110,8 +116,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
-			appUser.Setup(user => user.CurrentContext).Returns(1);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
+			appUser.Setup(user => user.CurrentContext).Returns(new Context { IdAppUserContext = 1 });
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
@@ -145,9 +151,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 		public void Test_IsUserAuthorized_ReturnsFalse_When_NoContextsArePresent_WithMultiplePermissions()
 		{
 			//Arrange
+			var context = new Mock<Context>();
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object); 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -163,10 +171,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 		public void Test_IsUserAuthorized_ReturnsTrue_When_UserIsAuthorized_WithMultiplePermissions()
 		{
 			//Arrange
+			var context = new Mock<Context>();
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object); 
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -182,17 +192,19 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 		public void Test_IsUserAuthorized_ReturnsFalse_When_UserIsNotAuthorized_WithMultiplePermissions()
 		{
 			//Arrange
+			var context = new Mock<Context>();
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object); 
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
 
 			//Act
 			var result = authManager.IsUserAuthorized(new[] { PermissionKey.ViewCalendar, PermissionKey.AddEditDeal });
-			
+
 			//Assert
 			Assert.False(result);
 		}
@@ -204,8 +216,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
-			appUser.Setup(user => user.CurrentContext).Returns(1);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
+			appUser.Setup(user => user.CurrentContext).Returns(new Context { IdAppUserContext = 1 });
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -259,7 +271,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -278,7 +290,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -297,7 +309,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -351,7 +363,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -370,7 +382,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -381,7 +393,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 			//Assert
 			Assert.False(result);
 		}
-		
+
 		[Test]
 		public void Test_IsUserAuthorized_ReturnsFalse_When_ContextNotFound_WithMultiplePermissions_OnGivenContext()
 		{
@@ -389,7 +401,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.Setup(user => user.Contexts).Returns(contexts);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -399,6 +411,101 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 
 			//Assert
 			Assert.False(result);
+		}
+
+		[Test]
+		public void Test_UserHasPermissions_ReturnsFalse_When_NullPermissions()
+		{
+			//Arrange
+			var appUser = new Mock<ApplicationUser>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			appUser.Setup(user => user.Permissions).Returns(() => new HashSet<string> { PermissionKey.ViewCalendar });
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+
+			var authManager = new AuthorizationManager(appUserProvider.Object);
+
+			//Act
+			var result = authManager.UserHasPermissions(null);
+
+			//Assert
+			Assert.False(result);
+		}
+
+		[Test]
+		public void Test_UserHasPermissions_ReturnsFalse_When_EmptyPermissions()
+		{
+			//Arrange
+			var appUser = new Mock<ApplicationUser>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			appUser.Setup(user => user.Permissions).Returns(() => new HashSet<string> { PermissionKey.ViewCalendar });
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+
+			var authManager = new AuthorizationManager(appUserProvider.Object);
+
+			//Act
+			var result = authManager.UserHasPermissions(Enumerable.Empty<string>());
+
+			//Assert
+			Assert.False(result);
+		}
+
+		[Test]
+		public void Test_UserHasPermissions_ReturnsFalse_When_MissingUser()
+		{
+			//Arrange
+			var appUser = new Mock<ApplicationUser>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			appUser.Setup(user => user.Permissions).Returns(() => new HashSet<string> { PermissionKey.ViewCalendar });
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => null);
+
+			var authManager = new AuthorizationManager(appUserProvider.Object);
+
+			//Act
+			var result = authManager.UserHasPermissions(new[] { PermissionKey.ViewCalendar });
+
+			//Assert
+			Assert.False(result);
+		}
+
+		[Test]
+		public void Test_UserHasPermissions_ReturnsFalse_When_MissingPermissions()
+		{
+			//Arrange
+			var appUser = new Mock<ApplicationUser>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			appUser.Setup(user => user.Permissions).Returns(() => new HashSet<string> { PermissionKey.ViewCalendar });
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+
+			var authManager = new AuthorizationManager(appUserProvider.Object);
+
+			//Act
+			var result = authManager.UserHasPermissions(new[] { PermissionKey.AddEditEvent });
+
+			//Assert
+			Assert.False(result);
+		}
+
+		[Test]
+		public void Test_UserHasPermissions_ReturnsTrue_When_PermissionsArePresent()
+		{
+			//Arrange
+			var appUser = new Mock<ApplicationUser>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			appUser.Setup(user => user.Permissions).Returns(() => new HashSet<string> { PermissionKey.ViewCalendar });
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+
+			var authManager = new AuthorizationManager(appUserProvider.Object);
+
+			//Act
+			var result = authManager.UserHasPermissions(new[] { PermissionKey.ViewCalendar });
+
+			//Assert
+			Assert.True(result);
 		}
 	}
 }

@@ -1,0 +1,1 @@
+﻿The "Migration" folder contains custom sql scripts that will be executed one time only.

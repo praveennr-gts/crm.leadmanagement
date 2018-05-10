@@ -55,7 +55,7 @@ namespace Gabriels.CRM.BusinessLayer.Saml
 			{
 				throw new Exception("The SAML response is issued by an unrecognized identity provider.");
 			}
-			IdentityProvider = mapper.Map<IdentityProvider>(identityProviderInfo);
+			IdentityProvider = Mapper.Map<IdentityProvider>(identityProviderInfo);
 
 
 			// validate that the document is signed correctly and that the signature is trusted (matches the identity provider certificate if exists)

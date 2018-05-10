@@ -6,18 +6,18 @@ namespace Gabriels.CRM.Common.Authorization.Validators
 {
 	public class AuthenticationAttributeValidator : IAuthorizationAttributeValidator
 	{
-		private readonly IApplicationUserProvider applicationUserProvider;
+		private readonly IApplicationUserProvider _applicationUserProvider;
 
 		public AuthenticationAttributeValidator(IApplicationUserProvider applicationUserProvider)
 		{
-			this.applicationUserProvider = applicationUserProvider;
+			_applicationUserProvider = applicationUserProvider;
 		}
 
-		public void Validate(IEnumerable<AuthorizeAttribute> attributes)
+		public virtual void Validate(IEnumerable<AuthorizeAttribute> attributes)
 		{
 			if (attributes == null || !attributes.Any()) return;
 
-			if (applicationUserProvider.GetApplicationUser() == null)
+			if (_applicationUserProvider.GetApplicationUser() == null)
 			{
 				throw new AuthorizationException();
 			}

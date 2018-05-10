@@ -87,19 +87,6 @@ namespace LeadManagement
                         //
                     }
             }
-
-            switch  (currentUser.RecordType)
-            {
-                case RecordType.Agent :
-                    LoginSSO.UserType = "Agent";
-                    break;
-                case RecordType.Virtual:
-                    LoginSSO.UserType = "Company";
-                    break;
-                case RecordType.Broker:
-                    LoginSSO.UserType = "Office";
-                    break;
-            }
         }
     }
 }

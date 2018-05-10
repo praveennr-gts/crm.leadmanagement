@@ -6,6 +6,7 @@ using System.Linq;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Transactions;
 using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.ModuleContainer;
 
@@ -50,21 +51,14 @@ namespace Gabriels.CRM.LeadManagement
 
         #region AQ_GetProjectTasks
         [RequiresAuthentication]
-        public static List<AQTask> GetAQTasks( 
-            int IdDocumentType, 
-            int? IdOffice, 
-            int? Status = null, 
-            bool? ExcludeApprovedTasks = false,
-            string OfficeState = null)
+        public static List<AQTask> GetAQTasks(int IdDocumentType, int? IdOffice, int? Status = null, bool? ExcludeApprovedTasks = false,string OfficeState = null)
         {
-
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
+	        AuthorizationManager.UserHasPermissions(new[] { PermissionKey.AqTaskAdmin });
 
             List<AQTask> tasks = new List<AQTask>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
-                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser),
                                                 new SqlParameter("@IdDocumentType", IdDocumentType),
                                                 new SqlParameter("@IdStatus", Status),
                                                 new SqlParameter("@IdOffice", IdOffice),
@@ -85,9 +79,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                
-               ExceptionLogger.LogException(new CRMException(String.Format("CRM User Retrieving approval queue requests for {0} Error ", IdAppUser), ex));
-               
+				ExceptionLogger.LogException(new CRMException($"CRM User Retrieving approval queue requests for {AuthenticationManager.CurrentUser.IdAppUser} Error ", ex));
             }
             return tasks;
         }
@@ -487,12 +479,11 @@ namespace Gabriels.CRM.LeadManagement
         #region GetAQProjectStatus
         public static List<KeyValuePair<int, string>> GetAQProjectStatus(int IdAppUser)
         {
+			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewAqTask });
+
             List<KeyValuePair<int, string>> projectStatus = new List<KeyValuePair<int, string>>();
 
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdAppUser", IdAppUser)
-                                            };
+            SqlParameter[] parameters = { new SqlParameter("@IdAppUser", IdAppUser) };
             try
             {
                 DataSet statusDS = DbHelperSQL.RunProcedure("usp_AQ_GetTaskStatuses", parameters, "statusAQ");
@@ -500,16 +491,12 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     projectStatus.AddRange(from DataRow record in statusDS.Tables[0].Rows select new KeyValuePair<int, string>(Convert.ToInt32(record["IdStatus"]), Convert.ToString(record["Name"])));
                 }
-
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM AQ Project Statuses for {0} user Error ", IdAppUser), ex));
-
+                ExceptionLogger.LogException(new CRMException($"CRM AQ Project Statuses for {IdAppUser} user Error ", ex));
             }
             return projectStatus;
-           
         }
         #endregion
 

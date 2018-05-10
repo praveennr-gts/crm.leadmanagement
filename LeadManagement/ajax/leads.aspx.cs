@@ -4,10 +4,10 @@ using System.Linq;
 using System.Net;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
-using Gabriels.CRM.ModuleContainer;
 using LeadManagement.InternalClasses;
 using LeadManagement.Utilities;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
@@ -61,15 +61,16 @@ namespace LeadManagement.Includes.ajax
 			        break;
 		        }
 
-                #endregion
+			    #endregion
 
-                #region ViewAll, LeadLookup
+			    #region ViewAll, ToCSV
 
-                case PageAction.LeadLookup:
+		        case PageAction.LeadLookup:
 		        {
 			        var match = ActionParameters.GetString("match");
-			        
-			        List<Lead> leadsresult = LeadController.GetLeads(Mode:0);
+			        int mode = ActionParameters.GetInt("mode");
+
+			        List<Lead> leadsresult = LeadController.GetLeads(mode);
 
 			        ProcessActionResult lookupresult = new ProcessActionResult
 			        {
@@ -89,72 +90,51 @@ namespace LeadManagement.Includes.ajax
 		        case PageAction.ViewAll:
 		        {
 			        int mode = ActionParameters.GetInt("mode");
-                        //List<Lead> leadResult = LeadController.GetLeads(mode, ActionParameters.GetString("idleads"));
-                        //List<Lead> leadResult = LeadController.GetLeads(mode, ActionParameters.GetString("idleads"));
-                        /*var leadsResult = ContactController.GetContacts(IdAgent: ActionParameters.GetString("agentId")
-                                                                        , IdContactGroup: ActionParameters.GetIntOrNull("contactGroupId")
-                                                                        , Tag: ActionParameters.GetString("tag")
-                                                                        , RecordsFrom: ActionParameters.GetInt("from")
-                                                                        , RecordsTo: ActionParameters.GetIntOrNull("to")
-                                                                        , OrderBy: ActionParameters.GetString("orderBy")
-                                                                        , OrderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
-                                                                        , SearchTerm: ActionParameters.GetString("searchTerm")
-                                                                        , IncludeCompanyDetails: ActionParameters.GetBoolorNull("includeCompanyDetails")
-                                                                        , IncludeLeadDetails: ActionParameters.GetBoolorNull("IncludeLeadDetails")
-                                                                    );
-
-                            // remove extra info from results page
-                            actionResult = new ProcessActionResult
-                            {
-                                Message = "",
-                                Status = true,
-                                Data = new
-                                {
-                                    leads = (List<Lead>)leadsResult.Data,
-                                    totalResults = leadsResult.TotalResults,
-                                    draw = ActionParameters.GetInt("draw")
-                                }
-                            };
-                            returnValue = LeadManagementHelper.Serialize(actionResult);
-                            */
-                    var leads = ContactController.GetContacts(RecordsTo: 100000, IncludeLeadDetails: true );
-                    List<Lead> leadResult = (List<Lead>)leads.Data;
+			        List<Lead> leadResult = LeadController.GetLeads(mode, ActionParameters.GetString("idleads"));
 
                     string leadFlag = ActionParameters.GetString("flag");
-                    bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && currentUser.RecordType != RecordType.Agent && currentUser.IdPermissionGroup == 1050);                                                                                                                     //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
+
+					bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && currentUser.RecordType != RecordType.Agent && AuthorizationManager.IsUserAuthorized(PermissionKey.ViewAllLeads));                                                                                                                     //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
                     List<string> flags = new List<string>();
-                   
+                    bool leadflagmatch = false;
 
-                    if (filterByFlag)
-                    {
-                        flags = leadFlag.Contains(",") ? leadFlag.ToLower().Split(',').ToList<string>() : new List<string> { leadFlag.ToLower() };                            
-                    }
+                        if (filterByFlag)
+                        {
+                            flags = leadFlag.Contains(",") ? leadFlag.ToLower().Split(',').ToList<string>() : new List<string> { leadFlag.ToLower() };                            
+                        }
 
-                    if (mode > 0)
-			        {
-				        List<AgentInfo> myagents = UserController.GetAgents();
-				           
+                        if (mode > 0)
+			            {
+				            List<AgentInfo> myagents = UserController.GetAgents();
+				            if (mode == 2 || FeatureConfiguration.IsFeatureEnabled("allowAgentAccessBrokerContacts"))
+				            {
+					            myagents = UserController.GetBrokerAgents();
+				            }
 
-				        foreach (Lead lead in leadResult)
-				        {
-					        AgentInfo agentInfo =
-						        LeadManagementHelper.AgentLookupById(myagents, lead.IdAgent);
+				            foreach (Lead lead in leadResult)
+				            {
+					            AgentInfo agentInfo =
+						            LeadManagementHelper.AgentLookupById(myagents, lead.IdAgent);
 
-					        lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
-					        if (lead.AgentName == "[unassigned]")
-					        {
-						        //set idagent to empty string
-						        lead.IdAgent = "";
-					        }
-				        }
-			        }
+					            lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
+					            if (lead.AgentName == "[unassigned]")
+					            {
+						            //set idagent to empty string
+						            lead.IdAgent = "";
+					            }
+				            }
+			            }
 
                        
-                    List<LeadWrapper> myleads =
-				    leadResult.Where(L => (filterByFlag ? flags.Any(s => L.Flag.ToLower().Contains(s)) : true))
-					    .Select(L => L.ToWrapper())
-					    .ToList();
-			  
+                        List<LeadWrapper> myleads =
+				        leadResult.Where(L => (filterByFlag ? flags.Any(s => L.Flag.ToLower().Contains(s)) : true))
+					        .Select(L => L.ToWrapper())
+					        .ToList();
+			        //object[] arrLeads = LeadManagementHelper.SerializeToArray<LeadWrapper>(myleads);
+			        //string[] serializedProperties = LeadManagementHelper.SerializeToType<LeadWrapper>();
+			        //leadResult.Data = new { serializedObjectArr = arrLeads };
+			        //leadResult.SerializedProperties = serializedProperties;
+
 			        returnValue =
 				        LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {leads = myleads}, Status = true});
 
@@ -211,7 +191,7 @@ namespace LeadManagement.Includes.ajax
                             }
                             string searchterm = String.IsNullOrEmpty(ActionParameters.GetString("searchTerm")) ? null : ActionParameters.GetString("searchTerm");
                             string idagent = String.IsNullOrEmpty(ActionParameters.GetString("IdAgent")) ? null : ActionParameters.GetString("IdAgent");
-                        var contactsResult = ContactController.GetContacts(SearchTerm: searchterm, OrderBy:orderBy, IdAgent: idagent, IncludeCompanyDetails: ActionParameters.GetBoolorNull("includeCompanyDetails"), IncludeLeadDetails: ActionParameters.GetBoolorNull("IncludeLeadDetails"));
+                        var contactsResult = ContactController.GetContacts(SearchTerm: searchterm, OrderBy:orderBy, IdAgent: idagent);
 				        var allContacts = ((List<Contact>) contactsResult.Data).AsEnumerable();
 
 				        // if only contacts that are leads, filter non-lead contacts
@@ -221,7 +201,7 @@ namespace LeadManagement.Includes.ajax
 				        // build the response object for contacts
 				        var contacts = allContacts.Select(Contact => new
 				        {
-					        Name = String.Format("{0} [{1}]", Contact.Name, (Contact.Emails.Count>0 ? Contact.Emails.Where(e => e.Primary).FirstOrDefault().Email:"")),
+					        Name = String.Format("{0} [{1}]", Contact.Name, Contact.Email),
 					        Contact.IdContact,
 					        Contact.IdLead
 				        }).ToArray();
@@ -449,7 +429,7 @@ namespace LeadManagement.Includes.ajax
                     {
                         string leadFlag = ActionParameters.GetString("flag");
                         
-                        bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && currentUser.RecordType != RecordType.Agent && currentUser.IdPermissionGroup == 1050);                                                                                                                     //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
+                        bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && currentUser.RecordType != RecordType.Agent && AuthorizationManager.IsUserAuthorized(PermissionKey.ViewLead));                                                                                                                     //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
                         List<string> flags;
                         bool leadflagmatch = false;
 						if (ActionParameters.GetInt("idlead") <= 0)
@@ -864,7 +844,7 @@ namespace LeadManagement.Includes.ajax
                 #region ViewAllPortfolioUsers
                 case PageAction.ViewAllPortfolioUsers:
                     {
-                        if(currentUser.RecordType == RecordType.Agent)
+						if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewMyPortfolioUsers)) 
                         {
                             //not permitted
                             HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - view all portfolio users not allowed to agent account");
@@ -940,29 +920,16 @@ namespace LeadManagement.Includes.ajax
 
                 #region LeadRouting
                 case PageAction.GetLeadRoutingList:
-                    if (currentUser.RecordType == RecordType.Agent)
-                    {
-                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
-                    }
                     NotificationController.GetLeadRoutingList();
                     //no return ?
                     break;
                 case PageAction.StartLeadRouting:
-                    if (currentUser.RecordType == RecordType.Agent)
-                    {
-                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
-                    }
                     bool stat = LeadController.StartLeadRouting(ActionParameters.GetInt("idlead"));
 
                     actionResult = new ProcessActionResult { Status = stat, Message = stat ? "" : "Error starting lead routing" };                    
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 case PageAction.GetLeadRouting:
-                
-                    if (currentUser.RecordType == RecordType.Agent)
-                    {
-                       HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
-                    }
                     LeadRouting lRouter = LeadController.GetLeadRouting();
                     List<KeyValuePair<int, string>> routingTypes = LeadController.GetLeadRoutingType();
                     actionResult = new ProcessActionResult { Status = true, Data = new { routing = lRouter, routingType = routingTypes.ToArray() } };
@@ -979,11 +946,6 @@ namespace LeadManagement.Includes.ajax
 
                 case PageAction.UpdateLeadRouting:
                     {
-                        if (currentUser.RecordType == RecordType.Agent)
-                        {
-                            HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot update lead routing");
-                        }
-                       
                             var listIds = new List<string>(ActionParameters.GetString("RoutingAgentList").Split(','));
                             if (listIds.Count > 0)
                             {
@@ -1006,10 +968,6 @@ namespace LeadManagement.Includes.ajax
 
                 #endregion
                 case PageAction.RequestFloorDuty:
-                    if (currentUser.RecordType == RecordType.Broker)
-                    {
-                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot request floor duty");
-                    }
                     Status = LeadController.RequestFloorDuty();
                     actionResult = new ProcessActionResult
                     {
@@ -1035,7 +993,7 @@ namespace LeadManagement.Includes.ajax
 
                 #region RequestLeadUpdate
                 case PageAction.RequestLeadUpdate:
-                    if (currentUser.RecordType == RecordType.Agent)
+                    if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead))
                     {
                         HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
                     }
@@ -1046,7 +1004,7 @@ namespace LeadManagement.Includes.ajax
 
                 #region ForwardLead
                 case PageAction.ForwardLead:
-                    if (currentUser.RecordType == RecordType.Agent)
+					if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead))
                     {
                         HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot forward lead");
                     }
