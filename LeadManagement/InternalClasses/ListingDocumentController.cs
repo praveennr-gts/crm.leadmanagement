@@ -5,6 +5,7 @@ using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
+using LeadManagement.InternalClasses;
 
 namespace Gabriels.CRM.LeadManagement
 {
