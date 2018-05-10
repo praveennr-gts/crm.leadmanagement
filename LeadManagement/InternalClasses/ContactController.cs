@@ -1292,13 +1292,17 @@ namespace LeadManagement.InternalClasses
 
         #endregion
 
-        #region ProcessAddContact 
+        #region ProcessAddContact
+       
         [RequiresAuthentication]
-        public static int ProcessAddContact(Contact Contact) {
+        public static int ProcessAddContact(string ContactLeadData, bool LeadMode = false) {
             //async would be nice here...
             int IdContact = 0;
+            int IdLead = 0;
+
             try
             {
+                var Contact = (Contact)LeadManagementHelper.Deserialize(ContactLeadData, typeof(Contact));               
                 using (TransactionScope tran = new TransactionScope())
                 {
                     IdContact = AddContact(Contact);
@@ -1365,6 +1369,15 @@ namespace LeadManagement.InternalClasses
                                 throw new Exception(String.Format("ProcessAddContact UpdateContact set IdCompany Error {0}, {1}", IdContact, IdCompany));
 
                         }
+                        if (LeadMode)
+                        {
+                            
+                            var Lead = (Lead)LeadManagementHelper.Deserialize(ContactLeadData, typeof(Lead));
+
+                            IdLead = AddLead(IdContact, Lead.LeadStatus, Lead.LeadType, Lead.Flag, "");
+                            if (IdLead < 0)
+                                throw new Exception(String.Format("ProcessAddContact AddLead Error {0}, {1}, {2}", IdContact, Lead.LeadStatus, Lead.LeadType, Lead.Flag));
+                        }
 
                         tran.Complete();
                     }
@@ -1375,10 +1388,45 @@ namespace LeadManagement.InternalClasses
             {
                 ExceptionLogger.LogException(new CRMException("AddContactData  error", ex));
             }
-            return IdContact;
+            if (LeadMode)
+            {
+                return IdLead;
+            }else
+            {
+                return IdContact;
+            }
+                
         }
+        [RequiresAuthentication]
+        private static int AddLead(int IdContact, int IdLeadStatus, int IdLeadType, string LeadFlag = null, string Comments = null) {
+           
+            var currentUser = AuthenticationManager.CurrentUser;
+            int IdLead = -1;
 
-        
+            List<IDataParameter> parameters =
+            new List<IDataParameter> {
+                new SqlParameter("@AuthenticationToken", currentUser.Token),
+                new SqlParameter("@IdLeadStatus", IdLeadStatus),
+                new SqlParameter("@IdLeadType", IdLeadType),
+                new SqlParameter("@LeadFlag", LeadFlag),
+                new SqlParameter("@Comments", Comments)
+           };
+
+            try
+            {
+                ExceptionLogger.LogException(new CRMException("usp_CRM_CreateLead " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
+                var result = DbHelperSQL.RunProcedure("usp_CRM_CreateLead", parameters.ToArray(), "lead");
+                if (result != null && result.Tables.Count > 0)
+                {
+                    IdLead = Convert.ToInt32(result.Tables[0].Rows[0]["IdLead"]);
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(string.Format("AddLead  {0}", IdContact), ex));
+            }
+            return IdLead;
+        }
         [RequiresAuthentication]
         private static int AddContact(Contact Contact)
         {

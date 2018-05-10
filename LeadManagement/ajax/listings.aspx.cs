@@ -454,7 +454,9 @@ namespace LeadManagement.Includes.ajax
                             showingAgent.Emails = new List<ContactEmail> { new ContactEmail(ActionParameters.GetString("Email")) };
                             showingAgent.Phones = new List<ContactPhone> { new ContactPhone(ActionParameters.GetString("Phone")) };
                             showingAgent.Company = new ContactCompany(ActionParameters.GetString("Company"));
-                            idContct = ContactController.ProcessAddContact(showingAgent);
+
+                            
+                            idContct = ContactController.ProcessAddContact(LeadManagementHelper.Serialize(showingAgent));
                         }
 
                         if (idContct > 0)
@@ -519,7 +521,7 @@ namespace LeadManagement.Includes.ajax
                                 showingAgent.Emails = new List<ContactEmail> { new ContactEmail(ActionParameters.GetString("Email")) };
                                 showingAgent.Phones = new List<ContactPhone> { new ContactPhone(ActionParameters.GetString("Phone")) };
                                 showingAgent.Company = new ContactCompany(ActionParameters.GetString("Company"));
-                                idContact = ContactController.ProcessAddContact(showingAgent);
+                                idContact = ContactController.ProcessAddContact(LeadManagementHelper.Serialize(showingAgent), LeadMode:false);
                             }
 
                             if (idContact > 0)

@@ -130,7 +130,7 @@ namespace Gabriels.CRM.LeadManagement
                     String.Empty;
                     
                 LeadRoutingVerificationCode = (!Record.Table.Columns.Contains("LeadRoutingVerificationCode") || Record["LeadRoutingVerificationCode"] is DBNull) ? "": Convert.ToString(Record["LeadRoutingVerificationCode"]);
-                RecommendedLeadToken = (Record.Table.Columns.Contains("RecommendedLeadToken") || Record["RecommendedLeadToken"] is DBNull) ? "":Convert.ToString(Record["RecommendedLeadToken"]);
+                RecommendedLeadToken = (!Record.Table.Columns.Contains("RecommendedLeadToken") || Record["RecommendedLeadToken"] is DBNull) ? "":Convert.ToString(Record["RecommendedLeadToken"]);
                 IsRegistered = IdUser > 0 ? true : false;
                 if (!IsRegistered)
                 {

@@ -61,11 +61,11 @@ namespace LeadManagement.Includes.ajax
 			        break;
 		        }
 
-			    #endregion
+                #endregion
 
-			    #region ViewAll, ToCSV
+                #region ViewAll, LeadLookup
 
-		        case PageAction.LeadLookup:
+                case PageAction.LeadLookup:
 		        {
 			        var match = ActionParameters.GetString("match");
 			        int mode = ActionParameters.GetInt("mode");
@@ -86,67 +86,71 @@ namespace LeadManagement.Includes.ajax
 				        LeadManagementHelper.Serialize(lookupresult);
 			        break;
 		        }
+                case PageAction.ViewAll:
+                    {
+                        var mode = ActionParameters.GetInt("mode");
+                        var leadResults = ContactController.GetContacts(
+                                              IdAgent: ActionParameters.GetString("agentId")
+                                            , IdContactGroup: ActionParameters.GetIntOrNull("contactGroupId")
+                                            , Tag: ActionParameters.GetString("tag")
+                                            , RecordsFrom: ActionParameters.GetInt("from")
+                                            , RecordsTo: 100000 //ActionParameters.GetIntOrNull("to")
+                                            , OrderBy: ActionParameters.GetString("orderBy")
+                                            , OrderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
+                                            , SearchTerm: ActionParameters.GetString("searchTerm")
+                                            , IncludeCompanyDetails: false
+                                            , IncludeLeadDetails: true
+                                        );
 
-		        case PageAction.ViewAll:
-		        {
-			        int mode = ActionParameters.GetInt("mode");
-			        List<Lead> leadResult = LeadController.GetLeads(mode, ActionParameters.GetString("idleads"));
+                        // remove extra info from results page
+                        List<Lead>  leads = (List<Lead>)leadResults.Data;
 
-                    string leadFlag = ActionParameters.GetString("flag");
+                        List<LeadWrapper> myleads =
+                        leads.Select(L => L.ToWrapper())
+                            .ToList();
+                        List<AgentInfo> myagents = UserController.GetAgents();
 
-					bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && currentUser.RecordType != RecordType.Agent && AuthorizationManager.IsUserAuthorized(PermissionKey.ViewAllLeads));                                                                                                                     //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
-                    List<string> flags = new List<string>();
-                    bool leadflagmatch = false;
-
-                        if (filterByFlag)
+                        if (mode == 2)
                         {
-                            flags = leadFlag.Contains(",") ? leadFlag.ToLower().Split(',').ToList<string>() : new List<string> { leadFlag.ToLower() };                            
+                            myagents = UserController.GetBrokerAgents();
+                        }
+                        
+                        foreach (LeadWrapper lead in myleads)
+                        {
+                            AgentInfo agentInfo =
+                                LeadManagementHelper.AgentLookupById(myagents, lead.IdAgent);
+
+                            lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
+                            if (lead.AgentName == "[unassigned]")
+                            {
+                                //set idagent to empty string
+                                lead.IdAgent = "";
+                            }
                         }
 
-                        if (mode > 0)
-			            {
-				            List<AgentInfo> myagents = UserController.GetAgents();
-				            if (mode == 2 || FeatureConfiguration.IsFeatureEnabled("allowAgentAccessBrokerContacts"))
-				            {
-					            myagents = UserController.GetBrokerAgents();
-				            }
+                        actionResult = new ProcessActionResult
+                        {
+                            Message = "",
+                            Status = true,
+                            Data = new
+                            {
+                                leads = myleads,
+                                totalResults = leadResults.TotalResults,
+                                draw = ActionParameters.GetInt("draw")
+                            }
+                        };
 
-				            foreach (Lead lead in leadResult)
-				            {
-					            AgentInfo agentInfo =
-						            LeadManagementHelper.AgentLookupById(myagents, lead.IdAgent);
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                        
 
-					            lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
-					            if (lead.AgentName == "[unassigned]")
-					            {
-						            //set idagent to empty string
-						            lead.IdAgent = "";
-					            }
-				            }
-			            }
 
-                       
-                        List<LeadWrapper> myleads =
-				        leadResult.Where(L => (filterByFlag ? flags.Any(s => L.Flag.ToLower().Contains(s)) : true))
-					        .Select(L => L.ToWrapper())
-					        .ToList();
-			        //object[] arrLeads = LeadManagementHelper.SerializeToArray<LeadWrapper>(myleads);
-			        //string[] serializedProperties = LeadManagementHelper.SerializeToType<LeadWrapper>();
-			        //leadResult.Data = new { serializedObjectArr = arrLeads };
-			        //leadResult.SerializedProperties = serializedProperties;
+                    }
+                #endregion
 
-			        returnValue =
-				        LeadManagementHelper.Serialize(new ProcessActionResult {Data = new {leads = myleads}, Status = true});
+                #region GetChildContacts
 
-			        break;
-
-		        }
-
-			    #endregion
-
-			    #region GetChildContacts
-
-		        case PageAction.GetChildContacts:
+                case PageAction.GetChildContacts:
 		        {
 			        if (ActionParameters.GetInt("idlead") > 0)
 			        {
@@ -676,6 +680,7 @@ namespace LeadManagement.Includes.ajax
                         }
                         break;
                     }
+                #endregion
                 #region DeleteLeads
                 case PageAction.DeleteLeads:
                     {
@@ -808,7 +813,7 @@ namespace LeadManagement.Includes.ajax
                         returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
                     }
-                #endregion
+            
                 case PageAction.AddLeadListingAssociation:                
                 {
                         Status = LeadController.AddLeadListingAssociation(ActionParameters.GetInt("IdLead"),

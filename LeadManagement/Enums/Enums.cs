@@ -60,7 +60,6 @@
 
 
         GetAccounts,
-
         ViewAll,
         ViewAllGroups,
         Detail,
@@ -424,6 +423,7 @@
 		CloneAQTask,
         TestContact,
         GetContactRelationshipTypes,
+        AddLead,
     }
 
     public enum ListingFilterType

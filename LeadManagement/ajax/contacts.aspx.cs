@@ -219,30 +219,78 @@ namespace LeadManagement.Includes.ajax{
                     }
                 #endregion
 
-               
-                #region AddContact
 
-                case PageAction.AddContact:
+                #region AddLead
+                case PageAction.AddLead:
                     {
-                        actionResult = new ProcessActionResult { Status = false, Message = "Error Creating Contact", Data = null };
-                        
+                        var leadData = ActionParameters.GetString("lead"); 
+                        actionResult = new ProcessActionResult { Status = false, Message = "Error Creating Lead", Data = null };
                         try
                         {
                             ExceptionLogger.LogException(
-                               new CRMException(String.Format("AddContact JSON [{0}]", ActionParameters.GetString("contact"))));
-                            
-                            var contact = (Contact)LeadManagementHelper.Deserialize(ActionParameters.GetString("contact"), typeof(Contact));
+                               new CRMException(String.Format("AddLead JSON [{0}]", leadData)));
+
+                            var lead = (Lead)LeadManagementHelper.Deserialize(leadData, typeof(Lead));
                             //we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
-                            if (contact == null || contact.Emails == null || contact.Emails.Count == 0 || String.IsNullOrEmpty(contact.Name) && !contact.Emails.Exists(m => !String.IsNullOrEmpty(m.Email) && m.Primary))
+                            if (lead == null || lead.Emails == null || lead.Emails.Count == 0 || String.IsNullOrEmpty(lead.Name) && !lead.Emails.Exists(m => !String.IsNullOrEmpty(m.Email) && m.Primary))
                             {
-                                actionResult.Message = "Invalid Contact Data";
+                                actionResult.Message = "Invalid Lead Data";
                                 returnValue = LeadManagementHelper.Serialize(actionResult);
                                 break;
                             }
-                            int IdContact = ContactController.ProcessAddContact(contact);
-                            actionResult.Status = IdContact > 0;
-                            actionResult.Message = IdContact > 0 ? "" : "Error Creating Contact";
-                            actionResult.Data = new { contact = ContactController.GetContact(IdContact: IdContact) };
+
+                            int IdLead = ContactController.ProcessAddContact(leadData, LeadMode:true);
+                            actionResult.Status = IdLead > 0;
+                            actionResult.Message = IdLead > 0 ? "" : "Error Creating Lead";
+                            actionResult.Data = new { lead = LeadController.GetLead(IdLead) };
+                        }
+                        catch (Exception ex)
+                        {
+                            //errror parsing contact
+                            ExceptionLogger.LogException(
+                                new CRMException(String.Format("AddLead parsing error. JSON [{0}]", ActionParameters.GetString("lead")), ex));
+                        }
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+
+
+                    }
+                case PageAction.AddContact:
+                    {
+                        string contactData = ActionParameters.GetString("contact");
+                        bool leadmode = ActionParameters.GetBool("leadmode");
+
+                        actionResult = new ProcessActionResult { Status = false, Message = "Error Creating Contact", Data = null };
+                        if (leadmode)
+                        {
+                            actionResult.Message = "Error Creating Lead";
+                        }
+
+                        try
+                        {
+                            ExceptionLogger.LogException(
+                               new CRMException(String.Format("AddContact JSON [{0}]", contactData)));
+                            
+                            var contact = (Contact)LeadManagementHelper.Deserialize(ActionParameters.GetString("contact"), typeof(Contact));
+                            if (leadmode)
+                            {
+                                contact = (Lead)LeadManagementHelper.Deserialize(ActionParameters.GetString("contact"), typeof(Lead));
+                            }
+                            //we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
+                            if (contact == null || contact.Emails == null || contact.Emails.Count == 0 || String.IsNullOrEmpty(contact.Name) && !contact.Emails.Exists(m => !String.IsNullOrEmpty(m.Email) && m.Primary))
+                            {
+                                actionResult.Message = "Invalid Contact/Lead Data";
+                                returnValue = LeadManagementHelper.Serialize(actionResult);
+                                break;
+                            }
+                            int Id = ContactController.ProcessAddContact(contactData, LeadMode: leadmode);
+                            actionResult.Status = Id > 0;
+                            actionResult.Message = Id > 0 ? "" : "Error Creating Contact/Lead";
+
+                            if (leadmode)
+                                actionResult.Data = new { lead = LeadController.GetLead(LeadId: Id) };                           
+                            else
+                                actionResult.Data = new { contact = ContactController.GetContact(IdContact: Id) };
                         }
                         catch (Exception ex)
                         {
