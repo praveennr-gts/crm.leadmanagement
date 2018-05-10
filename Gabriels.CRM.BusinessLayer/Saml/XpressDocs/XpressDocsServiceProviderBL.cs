@@ -19,12 +19,12 @@ namespace Gabriels.CRM.BusinessLayer.Saml.XpressDocs
 	public class XpressDocsServiceProviderBL : BaseBL, IXpressDocsServiceProviderBL
 	{
 		private readonly IXpressDocsServiceProviderDAL _xpressDocsServiceProviderDAL;
-		private readonly IHttpBL _httpBL;
+		private readonly IHttpRequestor _httpRequestor;
 
-		public XpressDocsServiceProviderBL(IXpressDocsServiceProviderDAL xpressDocsServiceProviderDAL, IHttpBL httpBL)
+		public XpressDocsServiceProviderBL(IXpressDocsServiceProviderDAL xpressDocsServiceProviderDAL, IHttpRequestor httpRequestor)
 		{
 			_xpressDocsServiceProviderDAL = xpressDocsServiceProviderDAL;
-			_httpBL = httpBL;
+			_httpRequestor = httpRequestor;
 		}
 		
 		public async Task<XpressDocsServiceProvider> GetServiceProviderByIssuerIdAsync(string issuerId)
@@ -41,20 +41,20 @@ namespace Gabriels.CRM.BusinessLayer.Saml.XpressDocs
 			return mapper.Map<XpressDocsServiceProvider>(xpressDocsServiceProviderInfo);
 		}
 
-		public async Task<string> GetSessionIdForAuthenticationRequest(XpressDocsServiceProvider xpressDocsServiceProvider, ApplicationUser applicationUser, AuthnRequestType samlAuthenticationRequest, string relayState)
+		public async Task<string> GetSessionIdForAuthenticationRequestAsync(XpressDocsServiceProvider xpressDocsServiceProvider, ApplicationUser applicationUser, AuthnRequestType samlAuthenticationRequest, string relayState)
 		{
 			// build the saml response
 			var samlAuthenticationResponse = await BuildSamlResponseAsync(xpressDocsServiceProvider, applicationUser, samlAuthenticationRequest, relayState);
 			ExceptionLogger.LogInfo(new SamlException(samlAuthenticationResponse));
 
 			// get the contents returned from the saml authentication response returned to the service provider
-			var samlAuthResponse = await _httpBL.GetPostResponseContentsAsync(samlAuthenticationRequest.AssertionConsumerServiceURL, samlAuthenticationResponse);
+			var samlAuthResponse = await _httpRequestor.GetPostResponseContentsAsync(samlAuthenticationRequest.AssertionConsumerServiceURL, samlAuthenticationResponse);
 			ExceptionLogger.LogInfo(new SamlException(string.Format("Saml authentication response: {0}", samlAuthResponse)));
 
 			var sessionIdMatch = new Regex("name=\"rl_xd_session\" value=\"(?<sessionid>.+?)\"").Match(samlAuthResponse);
 
 			// check if the session was found in the response
-			if (!sessionIdMatch.Success || !sessionIdMatch.Groups["sessionid"].Success || string.IsNullOrEmpty(sessionIdMatch.Groups["sessionid"].Value))
+			if (!sessionIdMatch.Success)
 			{
 				throw new SecurityTokenValidationException("No session id found in the SSO response.");
 			}

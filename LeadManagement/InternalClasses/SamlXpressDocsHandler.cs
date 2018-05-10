@@ -22,7 +22,7 @@ namespace LeadManagement.InternalClasses
     {
 		public IXpressDocsServiceProviderBL XpressDocsServiceProviderBL { get; set; }
 		public IXpressDocsPrintProviderBL XpressDocsPrintProviderBL { get; set; }
-		public IHttpBL HttpBL { get; set; }
+		public IHttpRequestor HttpRequestor { get; set; }
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 	    public IXmlSerializerBL XMLSerializerBL { get; set; }
 
@@ -86,7 +86,7 @@ namespace LeadManagement.InternalClasses
 				}
 
 				// get the SSO session id
-			    var sessionId = await XpressDocsServiceProviderBL.GetSessionIdForAuthenticationRequest(xpressDocsProvider, curLoginUser, samlAuthenticationRequest, relayState);
+			    var sessionId = await XpressDocsServiceProviderBL.GetSessionIdForAuthenticationRequestAsync(xpressDocsProvider, curLoginUser, samlAuthenticationRequest, relayState);
 				
 				// get the issue configuration
 				var xpressDocsPrintProviderBL = await XpressDocsPrintProviderBL.GetXpressDocsPrintProviderAsync(curLoginUser.Website.IdWebsite);
@@ -111,7 +111,7 @@ namespace LeadManagement.InternalClasses
 				var printOrderDetailsXml = XMLSerializerBL.Serialize(order);
 
 				// post to the print order API and get result
-				var orderApiCallResponseString = await HttpBL.GetPostResponseContentsAsync(xpressDocsPrintProviderBL.PrintApiEndpointUri, printOrderDetailsXml);
+				var orderApiCallResponseString = await HttpRequestor.GetPostResponseContentsAsync(xpressDocsPrintProviderBL.PrintApiEndpointUri, printOrderDetailsXml);
 				ExceptionLogger.LogInfo(new SamlException(string.Format("Print order response: {0}", orderApiCallResponseString)));
 
 				// deserialize response

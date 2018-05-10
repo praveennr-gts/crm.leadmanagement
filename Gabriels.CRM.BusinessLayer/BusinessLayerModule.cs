@@ -29,7 +29,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ServiceProviderBL>().As<IServiceProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<XpressDocsServiceProviderBL>().As<IXpressDocsServiceProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<XpressDocsPrintProviderBL>().As<IXpressDocsPrintProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<HttpBL>().As<IHttpBL>();
+			builder.RegisterType<HttpRequestor>().As<IHttpRequestor>();
 			builder.RegisterType<XmlSerializerBL>().As<IXmlSerializerBL>();
 
 			builder.RegisterType<CacheContextGetter>();

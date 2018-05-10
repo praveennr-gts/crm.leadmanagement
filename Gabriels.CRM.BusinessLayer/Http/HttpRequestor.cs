@@ -7,7 +7,7 @@ using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
 
 namespace Gabriels.CRM.BusinessLayer.Http
 {
-	public class HttpBL : BaseBL, IHttpBL
+	public class HttpRequestor : BaseBL, IHttpRequestor
 	{
 		public async Task<string> GetPostResponseContentsAsync(string requestUri, string postData)
 		{
