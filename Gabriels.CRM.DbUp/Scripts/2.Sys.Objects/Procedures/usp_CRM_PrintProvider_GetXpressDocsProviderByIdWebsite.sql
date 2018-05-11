@@ -23,7 +23,7 @@ END
 
 GO
 
-GRANT EXEC ON [dbo].[usp_CRM_PrintProvider_GetXpressDocsProviderByIdWebsite] TO [crm
+GRANT EXEC ON [dbo].[usp_CRM_PrintProvider_GetXpressDocsProviderByIdWebsite] TO [crm]
 
 
 
