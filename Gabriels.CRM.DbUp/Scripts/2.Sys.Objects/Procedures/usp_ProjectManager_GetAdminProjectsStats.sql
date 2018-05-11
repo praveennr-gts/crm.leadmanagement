@@ -28,7 +28,7 @@ BEGIN
 				ON a.Assignee=b.IdAppUser  
 			INNER JOIN Project_TaskStatuses c WITH(NOLOCK)  
 				ON a.IdStatus=c.IdStatus  
-		WHERE (a.Assignee=@IdAppUser  OR  dbo.udf_IsUserAuthorized(@IdAppUser, 'pmp-task-admin') = 1)
+		WHERE (a.Assignee=@IdAppUser  OR  dbo.udf_IsUserAuthorized(@IdAppUser, 'view-all-pmp-task-admin') = 1)
 			AND 1=CASE WHEN a.IdStatus=9 AND DATEDIFF(mm,a.DateUpdated,getdate())=0 THEN 1 WHEN a.IdStatus<>9 THEN 1 ELSE 0 END  
 			AND (@IdTaskType IS NULL OR a.IdTaskType IN (SELECT [value] FROM fn_split (@IdTaskType, ',')))
 		GROUP BY c.Name  
