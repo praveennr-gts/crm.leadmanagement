@@ -10,13 +10,14 @@ using Newtonsoft.Json;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.Common.Logging;
+using LeadManagement.Base;
 
 namespace LeadManagement.sso
 {
 	/// <summary>
 	/// Summary description for SAMLHandler
 	/// </summary>
-	public class SamlHandler : HttpTaskAsyncHandler
+	public class SamlHandler : BaseHttpTaskAsyncHandler
 	{
 		public IServiceProviderBL ServiceProviderBL { get; set; }
 
@@ -117,52 +118,5 @@ namespace LeadManagement.sso
 			}
 		}
 
-		/// <summary>
-		/// Helper method to render the single sign on page
-		/// </summary>
-		/// <param name="context"></param>
-		/// <param name="renderData"></param>
-		/// <returns></returns>
-		private async Task RenderSingleSignOnPageAsync(HttpContext context, IDictionary<string, string> renderData) 
-		{
-			var currentSiteSettings = SiteSettings.Current;
-
-			var template = "~/includes/templates/index.txt";
-			var view = "ssoview";
-			var version = LeadManagementHelper.GetRefreshVersion(context.Cache);
-
-			// add view to the render information
-			renderData.Add("view", view);
-
-			context.Response.Write(await ProcessTemplate(template, new Dictionary<string, string>
-				{
-					{ "options", JsonConvert.SerializeObject(renderData) },
-					{ "version", version },
-					{ "theme", currentSiteSettings.Theme },
-					{ "title", currentSiteSettings.Name },
-					{ "title_as_string", JsonConvert.SerializeObject(currentSiteSettings.Name, Formatting.None) },
-					{ "favicon", currentSiteSettings.FavIconUrl },
-					{ "idWebsite", currentSiteSettings.IdWebsite.ToString() }
-				})
-			);
-
-			// stop context processing
-			context.Response.End();
-		}
-
-		/// <summary>
-		/// Helper method to process a mustache template using Nustache.
-		/// </summary>
-		/// <param name="relativeTemplatePath">Relative path to the template.</param>
-		/// <param name="data"></param>
-		/// <returns>The contents of the rendered template through Nustache.</returns>
-		private static async Task<string> ProcessTemplate(string relativeTemplatePath, object data)
-		{
-			// get the template contents
-			var templateContents = await ResourcesHandler.GetResourceFile(System.Web.Hosting.HostingEnvironment.MapPath(relativeTemplatePath));
-
-			// transform it using Nustache
-			return Nustache.Core.Render.StringToString(templateContents, data);
-		}
 	}
 }

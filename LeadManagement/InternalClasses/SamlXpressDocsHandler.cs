@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Security.Authentication;
 using System.Threading.Tasks;
@@ -15,10 +16,11 @@ using Gabriels.CRM.BusinessLayer.Entities.Saml.XpressDocs;
 using Gabriels.CRM.BusinessLayer.PrintProviders.XpressDocs;
 using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
 using Gabriels.CRM.BusinessLayer.Serialization;
+using LeadManagement.Base;
 
 namespace LeadManagement.InternalClasses
 {
-    public class SamlXpressDocsHandler : HttpTaskAsyncHandler, IReadOnlySessionState
+    public class SamlXpressDocsHandler : BaseHttpTaskAsyncHandler, IReadOnlySessionState
     {
 		public IXpressDocsServiceProviderBL XpressDocsServiceProviderBL { get; set; }
 		public IXpressDocsPrintProviderBL XpressDocsPrintProviderBL { get; set; }
@@ -51,6 +53,8 @@ namespace LeadManagement.InternalClasses
 	    /// <param name="context">The HTTP context.</param>
 	    public override async Task ProcessRequestAsync(HttpContext context)
         {
+			await base.ProcessRequestAsync(context);
+		
 		    try
 		    {
 				// check if the current user is authenticated
@@ -120,7 +124,7 @@ namespace LeadManagement.InternalClasses
 				// there was an error, so handle it
 				if (!orderApiCallResponse.Status.Equals("success", StringComparison.InvariantCultureIgnoreCase))
 				{
-					context.Response.Write(orderApiCallResponseString);
+					await RenderSingleSignOnPageAsync(context, new Dictionary<string, string> { { "error", orderApiCallResponseString } });
 					return;
 				}
 
