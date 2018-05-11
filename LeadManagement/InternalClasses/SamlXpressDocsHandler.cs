@@ -102,8 +102,8 @@ namespace LeadManagement.InternalClasses
 			    {
 				    Sessionid = sessionId,
 					ExternalOrderId = Guid.NewGuid().ToString(),
-					Productid = "SMPC",
-					Templatekey = "tri_broch_ship",
+					Productid = DynamicDataProviderFactory.SessionDataProvider.ProductId,
+					Templatekey = DynamicDataProviderFactory.SessionDataProvider.TemplateKey,
 					PdfUrl = DynamicDataProviderFactory.SessionDataProvider.PdfUrl
 
 			    };

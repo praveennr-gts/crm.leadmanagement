@@ -284,6 +284,8 @@ namespace LeadManagement.Includes.ajax
 							var serviceProvider = await XpressDocsServiceProviderBL.GetServiceProviderByIdWebsiteAsync(currentUser.Website.IdWebsite);
 
 							DynamicDataProviderFactory.SessionDataProvider.PdfUrl = ActionParameters.GetString("pdfUrl");
+							DynamicDataProviderFactory.SessionDataProvider.ProductId = ActionParameters.GetString("productid");
+							DynamicDataProviderFactory.SessionDataProvider.TemplateKey = ActionParameters.GetString("templatekey");
 
 							actionResult = new ProcessActionResult { Status = true, Data = new { redirectUrl = Convert.ToString(serviceProvider.SSOHttpRedirectBinding) } };
 
