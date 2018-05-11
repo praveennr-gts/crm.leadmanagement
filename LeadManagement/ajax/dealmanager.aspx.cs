@@ -148,7 +148,7 @@ namespace LeadManagement.ajax
                             Lead lead = LeadController.GetLead(d.IdLead);
                             if (lead != null)
                             {
-                                d.LeadContactData = ContactController.GetContact(lead.IdContact);
+                                d.LeadContactData = lead; // ContactController.GetContact(lead.IdContact);
                             }
 
                             actionResult = new ProcessActionResult { Status = true, Data = new { deal = d } };

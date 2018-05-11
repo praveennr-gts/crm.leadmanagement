@@ -509,19 +509,19 @@ namespace Gabriels.CRM.LeadManagement
             //set it and call get savedentries for searches and listings
             var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
-            string Name = currentUser.AppUserName;            
-            bool AllowAccessBrokerContacts = FeatureConfiguration.IsFeatureEnabled("allowAgentAccessBrokerContacts");
+            string Name = currentUser.AppUserName;
+            bool AllowAccessBrokerContacts = false;
             if (currentUser.RecordType == RecordType.Agent)
             {
                 var Teams = TeamController.GetAgentTeams();
-                AllowAccessBrokerContacts = Teams.Count > 0 || AllowAccessBrokerContacts;
+                AllowAccessBrokerContacts = Teams.Count > 0 ;
             }
 
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdLead", LeadId),
                                             new SqlParameter("@AuthenticationToken", AuthenticationToken),
-                                            new SqlParameter("@AllowAgentAccessBrokerContacts", AllowAccessBrokerContacts?"Y":"N")
+                                            new SqlParameter("@AllowAgentAccessBrokerContacts", AllowAccessBrokerContacts ? "Y":"N")
                                         };
            try
            {
