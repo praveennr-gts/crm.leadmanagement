@@ -71,48 +71,36 @@ namespace Gabriels.CRM.LeadManagement
             return types;
         }
         #endregion
-      
-        #region GetLeadsById
+        #region LeadLookup
         [RequiresAuthentication]
-        public static List<Lead> GetLeads(int Mode = 1, string IdLeads = null, string IdAgent = null)
-        {
-            
+        public static List<LeadSuggestResult> GetLeadLookup(string SearchTerm) {
             var currentUser = AuthenticationManager.CurrentUser;
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            
-            if (currentUser.RecordType == RecordType.Agent)
-            {
-				IdAgent = FeatureConfiguration.IsFeatureEnabled("allowAgentAccessBrokerContacts") ? null : currentUser.IdUser;
-            }
-
-            List<Lead> leads = new List<Lead>();
+            int IdAppUser = currentUser.IdAppUser;
+           
+            List<LeadSuggestResult> leads = new List<LeadSuggestResult>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
-                                               new SqlParameter("@IdAgent", IdAgent),
-                                               new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               new SqlParameter("@Mode", Mode), 
-                                               new SqlParameter("@IdLeads", IdLeads )
+                                               new SqlParameter("@IdAppUser", IdAppUser),
+                                               new SqlParameter("@SearchTerm", SearchTerm)
                                            };
             try
             {
-                DataSet agentLeads = DbHelperSQL.RunProcedure("usp_CRM_GetSavedLeads", parameters, "Leads");
-                if (agentLeads != null)
+                DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetLeadLookup", parameters, "Leads");
+                if (result != null && result.Tables != null && result.Tables[0] != null)
                 {
-                    leads.AddRange(from DataRow record in agentLeads.Tables[0].Rows select new Lead(record));
+                    leads.AddRange(from DataRow record in result.Tables[0].Rows select new LeadSuggestResult(record));
                 }
 
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM Agent Retrieving Leads for {0} Error ", IdAgent), ex));
-
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM GetLeadLookup for {0} {1} Error ", IdAppUser, SearchTerm), ex));
             }
 
             return leads;
         }
         #endregion
+       
         #region LatestLeadMessages
         [RequiresAuthentication]
         public static ProcessActionResult GetLatestLeadMessage(int RecordCount = 10)

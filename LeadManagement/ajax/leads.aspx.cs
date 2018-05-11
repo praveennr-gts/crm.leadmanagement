@@ -67,10 +67,8 @@ namespace LeadManagement.Includes.ajax
 
                 case PageAction.LeadLookup:
 		        {
-			        var match = ActionParameters.GetString("match");
-			        int mode = ActionParameters.GetInt("mode");
-
-			        List<Lead> leadsresult = LeadController.GetLeads(mode);
+                    var match = ActionParameters.GetString("match");
+                    List<LeadSuggestResult> leads = LeadController.GetLeadLookup(match);
 
 			        ProcessActionResult lookupresult = new ProcessActionResult
 			        {
@@ -78,8 +76,7 @@ namespace LeadManagement.Includes.ajax
 				        Data =
 					        new
 					        {
-						        leads = leadsresult.Where(
-							        L => L.Name.ToLower().Contains(match.ToLower())).Select(L => L)
+						        leads 
 					        }
 			        };
 			        returnValue =

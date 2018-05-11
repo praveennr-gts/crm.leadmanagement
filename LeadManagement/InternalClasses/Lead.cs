@@ -7,6 +7,7 @@ using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
+
     public class LeadWrapper
     {
 
@@ -33,7 +34,7 @@ namespace Gabriels.CRM.LeadManagement
         public string ExtraInfo { get; set;  }
         
     }
-
+    
     public class Lead : Contact
     {
 
