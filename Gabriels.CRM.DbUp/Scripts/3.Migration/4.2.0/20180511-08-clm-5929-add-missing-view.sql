@@ -4,6 +4,6 @@ BEGIN
 	VALUES('projectmanager-aq')
 
 	INSERT INTO ViewsPermissions(IdView, IdPermission)
-	VALUES((SELECT IdView FROM Views WHERE Name = 'projectmanager-aq'),(SELECT IdPermission FROM Permissions WHERE [Key]='view-lead'))
+	VALUES((SELECT IdView FROM Views WHERE Name = 'projectmanager-aq'),(SELECT IdPermission FROM Permissions WHERE [Key]='aq-approval'))
 END
 
