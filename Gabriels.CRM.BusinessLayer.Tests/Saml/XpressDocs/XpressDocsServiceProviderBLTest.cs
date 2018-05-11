@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Saml.XpressDocs;
 using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
 using Gabriels.CRM.Common.SAML;
@@ -68,7 +69,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Saml.XpressDocs
 			var xpressDocsServiceProviderBL = new XpressDocsServiceProviderBL(xpressDocsServiceProviderDAL.Object, httpRequestor.Object);
 
 			//Act
-			var result = await xpressDocsServiceProviderBL.GetSessionIdForAuthenticationRequestAsync(new XpressDocsServiceProvider(), new ApplicationUser(), new AuthnRequestType { Issuer = new NameIDType { Value = String.Empty }, AssertionConsumerServiceURL = String.Empty }, It.IsAny<string>());
+			var result = await xpressDocsServiceProviderBL.GetSessionIdForAuthenticationRequestAsync(new XpressDocsServiceProvider(), new ApplicationUser { CurrentContext = new Context() }, new AuthnRequestType { Issuer = new NameIDType { Value = String.Empty }, AssertionConsumerServiceURL = String.Empty }, It.IsAny<string>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -90,8 +91,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Saml.XpressDocs
 			var xpressDocsServiceProviderBL = new XpressDocsServiceProviderBL(xpressDocsServiceProviderDAL.Object, httpRequestor.Object);
 
 			//Act
-			AsyncTestDelegate testDelegate = async () => await xpressDocsServiceProviderBL.GetSessionIdForAuthenticationRequestAsync(new XpressDocsServiceProvider(), new ApplicationUser(), new AuthnRequestType { Issuer = new NameIDType { Value = String.Empty }, AssertionConsumerServiceURL = String.Empty }, It.IsAny<string>());
-			
+			AsyncTestDelegate testDelegate = async () => await xpressDocsServiceProviderBL.GetSessionIdForAuthenticationRequestAsync(new XpressDocsServiceProvider(), new ApplicationUser{ CurrentContext = new Context() }, new AuthnRequestType { Issuer = new NameIDType { Value = String.Empty }, AssertionConsumerServiceURL = String.Empty }, It.IsAny<string>());
+
 			//Assert
 			Assert.ThrowsAsync<SecurityTokenValidationException>(testDelegate);
 		}
