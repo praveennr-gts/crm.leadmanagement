@@ -123,6 +123,14 @@
       <HintPath>..\packages\Microsoft.IdentityModel.Tokens.5.2.1\lib\net451\Microsoft.IdentityModel.Tokens.dll</HintPath>
       <Private>True</Private>
     </Reference>
+    <Reference Include="Microsoft.IdentityModel.Tokens.Saml, Version=5.2.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.IdentityModel.Tokens.Saml.5.2.1\lib\net451\Microsoft.IdentityModel.Tokens.Saml.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Microsoft.IdentityModel.Xml, Version=5.2.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.IdentityModel.Xml.5.2.1\lib\net451\Microsoft.IdentityModel.Xml.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="Microsoft.Owin, Version=2.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Owin.2.1.0\lib\net45\Microsoft.Owin.dll</HintPath>
       <Private>True</Private>
@@ -157,6 +165,7 @@
     <Reference Include="System.IdentityModel" />
     <Reference Include="System.identitymodel.services" />
     <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Net.Http" />
     <Reference Include="System.Numerics" />
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
@@ -382,6 +391,7 @@
     <Compile Include="InternalClasses\ContactCompany.cs" />
     <Compile Include="InternalClasses\ContactPhone.cs" />
     <Compile Include="InternalClasses\ContactType.cs" />
+    <Compile Include="InternalClasses\SamlXpressDocsHandler.cs" />
     <Compile Include="PresentationModule.cs" />
     <Compile Include="InternalClasses\AEProject.cs" />
     <Compile Include="InternalClasses\AETask.cs" />
@@ -436,9 +446,6 @@
     <Compile Include="InternalClasses\PropertyWebsite.cs" />
     <Compile Include="InternalClasses\ReportController.cs" />
     <Compile Include="InternalClasses\ReportData.cs" />
-    <Compile Include="InternalClasses\SAML\CertificateUtility.cs" />
-    <Compile Include="InternalClasses\SAML\SAML20Assertion.cs" />
-    <Compile Include="InternalClasses\SAML\SAMLSchema.cs" />
     <Compile Include="InternalClasses\ServiceProvider.cs" />
     <Compile Include="InternalClasses\ServiceProviderController.cs" />
     <Compile Include="InternalClasses\ServiceProviderReview.cs" />

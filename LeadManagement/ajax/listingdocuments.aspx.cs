@@ -5,6 +5,11 @@ using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.Common.Authorization;
 using LeadManagement.Utilities;
+using LeadManagement.Utilities;
+using System.Net;
+using System.Web.UI;
+using Gabriels.CRM.BusinessLayer.ContextDataProvider;
+using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
 
 // ReSharper disable once CheckNamespace
 namespace LeadManagement.Includes.ajax
@@ -12,6 +17,11 @@ namespace LeadManagement.Includes.ajax
 	public class ListingDocuments : BaseAjaxPage
 	{
 		public IListingsBL ListingsBL { get; set; }
+
+
+		public IXpressDocsServiceProviderBL XpressDocsServiceProviderBL { get; set; }
+
+		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
 		protected void Page_Load(object sender, EventArgs e)
 		{
@@ -259,6 +269,33 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 					#endregion
+
+					#region InitiateXpressDocsPrintOrder
+
+					case PageAction.InitiateXpressDocsPrintOrder:
+						{
+							if (String.IsNullOrEmpty(ActionParameters.GetString("pdfUrl")))
+							{
+								HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters for action");
+								return;
+							}
+							var currentUser = Gabriels.CRM.LeadManagement.AuthenticationManager.CurrentUser;
+
+							var serviceProvider = await XpressDocsServiceProviderBL.GetServiceProviderByIdWebsiteAsync(currentUser.Website.IdWebsite);
+
+							DynamicDataProviderFactory.SessionDataProvider.PdfUrl = ActionParameters.GetString("pdfUrl");
+							DynamicDataProviderFactory.SessionDataProvider.ProductId = ActionParameters.GetString("productid");
+							DynamicDataProviderFactory.SessionDataProvider.TemplateKey = ActionParameters.GetString("templatekey");
+
+							actionResult = new ProcessActionResult { Status = true, Data = new { redirectUrl = Convert.ToString(serviceProvider.SSOHttpRedirectBinding) } };
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+
+					#endregion
+
 				}
 
 				if (!Response.IsClientConnected)

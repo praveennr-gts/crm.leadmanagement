@@ -7,6 +7,17 @@ using Gabriels.CRM.BusinessLayer.Saml;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BusinessLayer.Views;
 using Gabriels.CRM.BusinessLayer.Views.Validators;
+using Gabriels.CRM.BusinessLayer.ContextDataProvider;
+using Gabriels.CRM.BusinessLayer.ContextDataProvider.CacheContext;
+using Gabriels.CRM.BusinessLayer.ContextDataProvider.HttpContext;
+using Gabriels.CRM.BusinessLayer.ContextDataProvider.SessionContext;
+using Gabriels.CRM.BusinessLayer.ContextDataProvider.StaticContext;
+using Gabriels.CRM.BusinessLayer.Http;
+using Gabriels.CRM.BusinessLayer.PrintProviders.XpressDocs;
+using Gabriels.CRM.BusinessLayer.Saml;
+using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
+using Gabriels.CRM.BusinessLayer.Serialization;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Module = Autofac.Module;
 
@@ -32,6 +43,24 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ViewFeatureValidator>();
 			builder.RegisterType<ViewPermissionValidator>();
 			builder.RegisterType<ViewValidatorFactory>().As<IViewValidatorFactory>();
+			builder.RegisterType<XpressDocsServiceProviderBL>().As<IXpressDocsServiceProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<XpressDocsPrintProviderBL>().As<IXpressDocsPrintProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<HttpRequestor>().As<IHttpRequestor>();
+			builder.RegisterType<XmlSerializerBL>().As<IXmlSerializerBL>();
+
+			builder.RegisterType<CacheContextGetter>();
+			builder.RegisterType<HttpContextGetter>();
+			builder.RegisterType<SessionContextGetter>();
+			builder.RegisterType<StaticContextGetter>();
+			builder.RegisterType<CacheContextSetter>();
+			builder.RegisterType<HttpContextSetter>();
+			builder.RegisterType<SessionContextSetter>();
+			builder.RegisterType<StaticContextSetter>();
+			builder.RegisterType<CacheContextRemover>();
+			builder.RegisterType<HttpContextRemover>();
+			builder.RegisterType<SessionContextRemover>();
+			builder.RegisterType<StaticContextRemover>();
+			builder.RegisterType<DynamicDataProviderFactory>().As<IDynamicDataProviderFactory>();
 		}
 	}
 }

@@ -136,7 +136,7 @@ namespace LeadManagement
 						redirectUrl += string.IsNullOrEmpty(qs) ? "" : "?" + qs;
 						context.Response.Redirect(AuthenticationManager.DefaultLoginPage + "?redirectUrl=" + redirectUrl, true);
 						return;
-					}
+					} 
 				}
 				else
 				{

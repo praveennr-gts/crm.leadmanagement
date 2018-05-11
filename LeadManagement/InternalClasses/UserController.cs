@@ -55,6 +55,7 @@ namespace Gabriels.CRM.LeadManagement
             return agents;
         }
         #endregion
+
         [RequiresAuthentication]
         public static AppUserInfo UpdateAppUser(int IdAppUserPassed, bool Active, string Password, bool SendNotification)
         {

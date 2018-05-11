@@ -421,9 +421,9 @@
         UpdateContactPhone,
         ParseContact,
 		CloneAQTask,
-        TestContact,
         GetContactRelationshipTypes,
-        AddLead,
+		AddLead,
+		InitiateXpressDocsPrintOrder
     }
 
     public enum ListingFilterType
