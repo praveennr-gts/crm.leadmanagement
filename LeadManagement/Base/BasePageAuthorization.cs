@@ -42,7 +42,7 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(Calendar), PageAction.UpdateAssistantAvailability), new List<string> { PermissionKey.AddEditAvailability } },
 			
 			//Campaigns
-			{ new Tuple<Type, PageAction>(typeof(Campaigns), PageAction.ViewAll), new List<string> { PermissionKey.ViewWorkflows } },
+			{ new Tuple<Type, PageAction>(typeof(Campaigns), PageAction.ViewAll), new List<string> { PermissionKey.ViewListingAlert } },
 			{ new Tuple<Type, PageAction>(typeof(Campaigns), PageAction.GetWorkflows), new List<string> { PermissionKey.ViewWorkflows } },
 			{ new Tuple<Type, PageAction>(typeof(Campaigns), PageAction.CreateDripMarketingWorkflow), new List<string> { PermissionKey.AddEditWorkflow } },
 			{ new Tuple<Type, PageAction>(typeof(Campaigns), PageAction.UpdateDripMarketingWorkflow), new List<string> { PermissionKey.AddEditWorkflow } },
