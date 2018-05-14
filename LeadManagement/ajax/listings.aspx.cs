@@ -503,12 +503,7 @@ namespace LeadManagement.Includes.ajax
 
                 case PageAction.AddShowing:
 	            {
-					var idAccountGroup = ActionParameters.GetInt("IdAccountGroup");
-					var idAccount = ActionParameters.GetInt("IdAccount");
-					var idAgents = ActionParameters.GetString("IdAgents");
-
-					if ((AccountBL.IsAccountDataMatchedByCurrentContext(idAccountGroup, idAccount, idAgents) && AuthorizationManager.IsUserAuthorized(PermissionKey.ScheduleShowings))
-						|| AuthorizationManager.IsUserAuthorized(PermissionKey.ScheduleShowingsForExternalListings))
+					if(AuthorizationManager.IsUserAuthorized(PermissionKey.ScheduleShowings))
 	                {
 		                var idContact = ActionParameters.GetInt("agentName");
                             if (idContact == -1)

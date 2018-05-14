@@ -191,6 +191,8 @@ namespace LeadManagement
 				}
 
 				config["siteSettings"] = currentSiteSettings;
+				config["AdminMode"] = curLoginUser != null && curLoginUser.RecordType == RecordType.Broker;
+				
 				configuration = LeadManagementHelper.Serialize(config);
 				template = "~/includes/templates/index.txt";
 			}
@@ -210,6 +212,8 @@ namespace LeadManagement
 				
 				if(!config.Current.ContainsKey("siteSettings")) config.Current.Add("siteSettings", JObject.FromObject(SiteSettings.Current));
 
+				config.Current.Add("AdminMode", curLoginUser != null && curLoginUser.RecordType == RecordType.Broker);
+				
 				configuration = ConfigurationBL.GetJsonConfiguration(config);
 
 				template = "~/includes/templates/js/userconfig.txt";
