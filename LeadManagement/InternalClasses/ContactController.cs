@@ -1303,11 +1303,7 @@ namespace LeadManagement.InternalClasses
                 using (TransactionScope tran = new TransactionScope())
                 {
                     IdContact = AddContact(Contact);
-                    //TODO : remove this logic after the changes for custom procedure for utility
-                    //we are passing primary email and it seems the addcontact creates the email
-                    var primaryemail = Contact.Emails.FirstOrDefault(x => x.Primary);
-                    if (primaryemail != null) Contact.Emails.Remove(primaryemail);
-
+                   
                     if (IdContact > 0)
                     {
 
@@ -1330,12 +1326,12 @@ namespace LeadManagement.InternalClasses
 
                             if (idcontactemail < 0)
                                 throw new Exception(String.Format("ProcessAddContact AddContactEmail Error {0}, {1}, {2}", IdContact, E.Email, E.Verified));
-                            //TODO: remove the comments after the changes for custom procedure for utility
-                            /*if (E.Primary)
+                            
+                            if (E.Primary)
                             {
                                 if(!SetContactEmailPrimary(IdContact, idcontactemail))
                                     throw new Exception(String.Format("ProcessAddContact SetContactEmailPrimary Error {0}, {1}", IdContact, idcontactemail));
-                            }*/
+                            }
                         }
                        
                         foreach (ContactAddress P in Contact.Addresses)
