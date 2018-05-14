@@ -356,7 +356,7 @@ namespace Gabriels.CRM.LeadManagement
         public string Title { get; set; }
 
         /// <summary>
-        /// Type - Buyer, Seller - different from ContactType (company or contact)
+        /// Type - (company or contact)
         /// </summary>
         public string Type { get; set; }
 
@@ -436,7 +436,7 @@ namespace Gabriels.CRM.LeadManagement
                 IdLead = (Record.Table.Columns.Contains("IdLead")) ? Convert.ToInt32(Record["IdLead"]) : -1;
                 IdParentContact = Record.Table.Columns.Contains("IdParentContact") ? Record.Field<int?>("IdParentContact"):null;
                 //question regarding contacttype
-                //ContactType = (IdParentContact != -1) ? (IdParentContact > 0 ? "Contact" : "Company") : "";
+                Type = (IdParentContact != -1) ? (IdParentContact > 0 ? "Contact" : "Company") : "";
                 
                 ParentContactName = (Record.Table.Columns.Contains("ParentContactName")) ? Convert.ToString(Record["ParentContactName"]) : "";
                 IdContactGroup = (Record.Table.Columns.Contains("IdContactGroup"))
@@ -491,7 +491,7 @@ namespace Gabriels.CRM.LeadManagement
                     string[] tags = Tag.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(T => T.Trim()).ToArray();
                     Tag = String.Format(",{0},", String.Join(",", tags));
                 }
-                Type = (!Record.Table.Columns.Contains("ContactType") || Record["ContactType"] is DBNull) ? null : Convert.ToString(Record["ContactType"]);
+                
                 Consultant = (!Record.Table.Columns.Contains("Consultant") || Record["Consultant"] is DBNull) ? null : Convert.ToString(Record["Consultant"]);
                 Budget = (!Record.Table.Columns.Contains("Budget") || Record["Budget"] is DBNull) ? 0 : Convert.ToDecimal(Record["Budget"]);
 
