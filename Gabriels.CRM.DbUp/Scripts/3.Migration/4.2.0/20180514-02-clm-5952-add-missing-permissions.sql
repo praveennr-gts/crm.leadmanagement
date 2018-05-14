@@ -1,0 +1,6 @@
+IF NOT EXISTS(SELECT 1 FROM RolePermissions WHERE IdRole = (SELECT IDROLE FROM ROLES WHERE ROLENAME ='Master Admin') 
+AND IdPermission = (SELECT IDPERMISSION FROM PERMISSIONS WHERE [KEY] = 'schedule-showings-for-external-listings'))
+BEGIN
+	INSERT INTO dbo.RolePermissions(IDROLE, IDPERMISSION) 
+	VALUES((SELECT IDROLE FROM ROLES WHERE ROLENAME ='Master Admin'), (SELECT IDPERMISSION FROM PERMISSIONS WHERE [KEY] = 'schedule-showings-for-external-listings'))
+END
