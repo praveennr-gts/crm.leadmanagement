@@ -406,7 +406,8 @@
         DeleteProjectAttachment,
         SSO,
 		CloneAQTask,
-        InitiateXpressDocsPrintOrder
+        InitiateXpressDocsPrintOrder,
+		ManageBilling
     }
 
     public enum ListingFilterType
