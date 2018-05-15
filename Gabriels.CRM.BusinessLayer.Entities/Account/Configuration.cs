@@ -62,7 +62,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		    {"enableAssistanceOnDemandManager", false},
 		    {"enablePropertyMarketingImageUpload", false},
 		    {"enablePrintOrderRadiusSupport", false},
-		    {"enableApprovalQueue", false}
+		    {"enableApprovalQueue", false},
+			{"enableYapmoIntegration", false}
 	    };
     }
 }

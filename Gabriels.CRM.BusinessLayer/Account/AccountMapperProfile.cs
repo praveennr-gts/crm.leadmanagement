@@ -1,7 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using AutoMapper;
+﻿using AutoMapper;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
@@ -22,7 +19,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				.ForMember(dst => dst.GoogleSyncEnabled, map => map.MapFrom(src => src.GoogleSyncEnabled == "Y"))
 				.ForMember(dst => dst.RecordType, map => map.MapFrom(src => (RecordType)src.RecordType))
 				.ForMember(dst => dst.AppUserName, map => map.MapFrom(src => src.FirstName + " " + src.LastName))
-				.ForMember(dst => dst.RestrictedViews, map => map.ResolveUsing(src => string.IsNullOrEmpty(src.RestrictedViews) ? new List<string>() : src.RestrictedViews.Split(',').ToList()))
 				.ForMember(dst => dst.HeaderLogo, map => map.MapFrom(src => src.TemplateHeaderLogo))
 				.ForMember(dst => dst.Token, map => map.MapFrom(src => src.AuthenticationToken))
 				.ForMember(dst => dst.IdUser, map => map.ResolveUsing(src =>

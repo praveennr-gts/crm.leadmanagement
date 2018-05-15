@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Net;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.LeadCore;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
@@ -21,7 +22,7 @@ namespace LeadManagement.Includes.ajax{
             {
                 case PageAction.ViewAllNotifications:
                     {
-                        if (currentUser.RecordType != RecordType.Agent)
+						if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead))
                         {
                            HandleError((int)HttpStatusCode.InternalServerError, "Not supported");
                         }
@@ -34,7 +35,7 @@ namespace LeadManagement.Includes.ajax{
 
                 case PageAction.AcknowledgeLeadRouting:
                     {
-                        if (currentUser.RecordType != RecordType.Agent)
+						if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead))
                         {
                             HandleError((int)HttpStatusCode.InternalServerError, "Not supported");
                         }                       

@@ -5,18 +5,18 @@ namespace Gabriels.CRM.Common.Authorization
 	[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method , AllowMultiple = true)]
 	public class AuthorizeAttribute : Attribute
 	{
-		private readonly string[] permissions;
+		private readonly string[] _permissions;
 
 		public string[] Permissions
 		{
-			get { return permissions; }
+			get { return _permissions; }
 		}
 
 		public AuthorizeAttribute() { }
 
 		public AuthorizeAttribute(string[] permissions)
 		{
-			this.permissions = permissions;
+			_permissions = permissions;
 		}
 	}
 }

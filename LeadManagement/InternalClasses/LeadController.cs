@@ -8,9 +8,11 @@ using System.Text.RegularExpressions;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
+using LeadManagement.Includes.ajax;
 using LeadManagement.InternalClasses;
 using LeadManagement.Utilities;
 
@@ -18,6 +20,11 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class LeadController
     {
+		#region Authorization
+
+	    public static IAuthorizationManager AuthorizationManager => Container.Resolve<IAuthorizationManager>();
+
+	    #endregion
 
         #region RequestLeadUpdate
         public static bool RequestLeadUpdate(int IdLead, string Comments)
@@ -707,7 +714,7 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            if (currentUser.RecordType == RecordType.Agent) return false;
+            if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead)) return false;
 
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
 
@@ -854,7 +861,10 @@ namespace Gabriels.CRM.LeadManagement
            string Comments, 
            int LStatus, 
            int LType, 
-           string LFlag)
+           string LFlag, 
+           string Type = null,
+           string Consultant = null,
+           decimal? Budget = null)
        {
             var currentUser = AuthenticationManager.CurrentUser;
 
@@ -878,7 +888,10 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@Comments", Comments),
                                             new SqlParameter("@IdLeadStatus", LStatus),
                                             new SqlParameter("@IdLeadType", LType),
-                                            new SqlParameter("@LeadFlag", LFlag)
+                                            new SqlParameter("@LeadFlag", LFlag),
+                                            new SqlParameter("@ContactType", Type),
+                                            new SqlParameter("@Consultant",Consultant),
+                                            new SqlParameter("@Budget", Budget)
                                         };
            try
            {
@@ -894,13 +907,15 @@ namespace Gabriels.CRM.LeadManagement
            }
            return idLead; 
        }
+
         [RequiresAuthentication]
-        public static bool IsAuthorizedReassignAgentLead() {
-            var currentUser = AuthenticationManager.CurrentUser;
-            var Teams = TeamController.GetAgentTeams();
-            return !(currentUser.RecordType == RecordType.Agent && Teams.Count == 0 &&
-								!FeatureConfiguration.IsFeatureEnabled("enableGTS"));
+        public static bool IsAuthorizedReassignAgentLead() 
+		{
+            var teams = TeamController.GetAgentTeams();
+
+            return AuthorizationManager.IsUserAuthorized(PermissionKey.ReassignLead) && (teams.Count != 0 || FeatureConfiguration.IsFeatureEnabled("enableGTS"));
         }
+
         [RequiresAuthentication]
         public static bool ReassignAgentLead(int IdLead, string IdAgent, string Comments, string ShouldNotifyAgentByEmail = "Y")
         {
@@ -1038,7 +1053,7 @@ namespace Gabriels.CRM.LeadManagement
         public static List<MyPortfolioUser> GetPortfolioUsers()
        {
             var currentUser = AuthenticationManager.CurrentUser;
-            if (currentUser.RecordType == RecordType.Agent)
+            if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewMyPortfolioUsers))
                 return new List<MyPortfolioUser>();
 
             int IdAppUser = currentUser.IdAppUser;

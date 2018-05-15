@@ -127,7 +127,7 @@ namespace Gabriels.CRM.LeadManagement
             Address = (!Record.Table.Columns.Contains("Address") || Record["Address"] is DBNull) ? "" : Convert.ToString(Record["Address"]);
             Title = (Record.Table.Columns.Contains("Title")) ? Convert.ToString(Record["Title"]) : "";
             Description = (Record.Table.Columns.Contains("Description")) ? Convert.ToString(Record["Description"]) : "";
-            Status = (Record.Table.Columns.Contains("IdStatus")) ? Convert.ToInt32(Record["IdStatus"]) : 0;
+			Status = (Record.Table.Columns.Contains("IdStatus")) ? Convert.ToInt32(Record["IdStatus"] is DBNull ? 0 : Record["IdStatus"]) : 0;
             StatusName = (!Record.Table.Columns.Contains("StatusName") || Record["StatusName"] is DBNull) ? "" : Convert.ToString(Record["StatusName"]);
 			DateUpdated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateUpdated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "MM/dd/yyyy hh:mm tt") ?? String.Empty;
 			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "MM/dd/yyyy hh:mm tt") ?? String.Empty;
@@ -165,12 +165,13 @@ namespace Gabriels.CRM.LeadManagement
         public int CreatedBy { get; set; }
         public string CreatedByName { get; set; }
         public bool IsEdited { get; set; }
-
+        public bool AllowDelete { get; set; }
         #endregion
         #region Constructor
         public ProjectSubmission(DataRow Record)
         {
             IdSubmission = (!Record.Table.Columns.Contains("IdSubmission") || Record["IdSubmission"] is DBNull) ? 0 : Convert.ToInt32(Record["IdSubmission"]);
+            AllowDelete = (!Record.Table.Columns.Contains("AllowDelete") || Record["AllowDelete"] is DBNull) ? false : Convert.ToInt32(Record["AllowDelete"])==1;
             Attachments = new List<Attachment>();
             
             string[]  AttachmentUrl = (Record.Table.Columns.Contains("AttachmentUrl") && !String.IsNullOrEmpty(Convert.ToString(Record["AttachmentUrl"]))) ? Convert.ToString(Record["AttachmentUrl"]).Split(',') : new string[] { };

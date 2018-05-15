@@ -1,10 +1,10 @@
 ﻿using System;
-using Gabriels.CRM.LeadManagement.SAML;
 using System.Security.Cryptography.X509Certificates;
 using Gabriels.CRM.LeadManagement;
 using System.Collections.Generic;
 using System.Web.UI.HtmlControls;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.SAML;
 
 
 namespace LeadManagement

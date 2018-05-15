@@ -14,7 +14,7 @@ namespace Gabriels.CRM.Common.Reflection
 
 		public virtual IEnumerable<T> GetAttributes<T>(MethodInfo methodInfo) where T : Attribute, new()
         {
-			return methodInfo.GetCustomAttributes(typeof(T), false).ToList().ConvertAll(item => item as T); ;
+			return methodInfo.GetCustomAttributes(typeof(T), false).ToList().ConvertAll(item => item as T); 
         }
     }
 }

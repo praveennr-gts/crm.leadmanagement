@@ -325,12 +325,13 @@ namespace Gabriels.CRM.LeadService
         private string RemoveSiteAndRecordTypePrefix(string ID){
             //CLM-5504 remove the validation for 3 valid parts, just remove first two
             string[] idListingParts = ID.Split('-');
-            if (idListingParts.Length > 2)  
+            if (idListingParts.Length > 2)
             {
                 return String.Join("-", idListingParts.Skip(2).ToArray());
             }
-           
-            return ID;
+            else {
+                return ID;
+            }
         }
 
         #endregion

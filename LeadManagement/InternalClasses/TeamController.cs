@@ -54,7 +54,6 @@ namespace Gabriels.CRM.LeadManagement
         {
             var currentUser = AuthenticationManager.CurrentUser;
             
-
             var IdAccount = currentUser.IdAccount;
             var IdAccountGroup = currentUser.IdAccountGroup;
             var IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;

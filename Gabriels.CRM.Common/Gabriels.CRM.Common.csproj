@@ -23,6 +23,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -83,6 +84,7 @@
     <Compile Include="Interceptors\SecurityInterceptor.cs" />
     <Compile Include="Interceptors\Setup\InterceptorSelector.cs" />
     <Compile Include="Interceptors\Setup\ProxyGenerationHook.cs" />
+    <Compile Include="Logging\SamlException.cs" />
     <Compile Include="Logging\AuthorizationException.cs" />
     <Compile Include="Logging\CRMException.cs" />
     <Compile Include="Logging\ExceptionLogger.cs" />
@@ -94,6 +96,9 @@
     <Compile Include="Reflection\CachedReflector.cs" />
     <Compile Include="Reflection\IntPointerPair.cs" />
     <Compile Include="Reflection\IReflector.cs" />
+    <Compile Include="SAML\CertificateUtility.cs" />
+    <Compile Include="SAML\SAML20Assertion.cs" />
+    <Compile Include="SAML\SAMLSchema.cs" />
     <Compile Include="Utilities\Configuration.cs" />
     <Compile Include="Utilities\SignedXmlValidator.cs" />
   </ItemGroup>

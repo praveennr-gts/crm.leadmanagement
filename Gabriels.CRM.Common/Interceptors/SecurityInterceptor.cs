@@ -10,26 +10,26 @@ namespace Gabriels.CRM.Common.Interceptors
 	[Serializable]
 	public class SecurityInterceptor : IInterceptor
 	{
-		private IAuthorizationAttributeValidatorFactory authorizationAttributeValidatorFactory { get; set; }
+		private IAuthorizationAttributeValidatorFactory _authorizationAttributeValidatorFactory { get; set; }
 
-		private readonly IReflector reflector;
+		private readonly IReflector _reflector;
 
 		public SecurityInterceptor(IAuthorizationAttributeValidatorFactory authorizationAttributeValidatorFactory, IReflector reflector)
 		{
-			this.authorizationAttributeValidatorFactory = authorizationAttributeValidatorFactory;
-			this.reflector = reflector;
+			_authorizationAttributeValidatorFactory = authorizationAttributeValidatorFactory;
+			_reflector = reflector;
 		}
 
 		public void Intercept(IInvocation invocation)
 		{
-			var attributes = reflector.GetAttributes<AuthorizeAttribute>(invocation.MethodInvocationTarget);
+			var attributes = _reflector.GetAttributes<AuthorizeAttribute>(invocation.MethodInvocationTarget);
 
 			if (attributes == null || !attributes.Any())
 			{
-				attributes = reflector.GetAttributes<AuthorizeAttribute>(invocation.TargetType);
+				attributes = _reflector.GetAttributes<AuthorizeAttribute>(invocation.TargetType);
 			}
 
-			authorizationAttributeValidatorFactory.AuthorizationAttributeValidator.Validate(attributes);
+			_authorizationAttributeValidatorFactory.AuthorizationAttributeValidator.Validate(attributes);
 
 			invocation.Proceed();
 		}

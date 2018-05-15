@@ -70,10 +70,14 @@
     <Compile Include="Authorization\AuthorizationDAL.cs" />
     <Compile Include="Base\BaseDataAccessLayer.cs" />
     <Compile Include="DataAccessLayerModule.cs" />
+    <Compile Include="Listings\ListingsDAL.cs" />
+    <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderDAL.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Account\AccountDAL.cs" />
     <Compile Include="Saml\ServiceProviderDAL.cs" />
     <Compile Include="Saml\IdentityProviderDAL.cs" />
+    <Compile Include="Views\ViewsDAL.cs" />
+    <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderDAL.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">

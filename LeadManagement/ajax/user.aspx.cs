@@ -5,7 +5,9 @@ using System.Linq;
 using System.Net;
 using System.Net.Mail;
 using System.Web.UI;
+using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
@@ -13,9 +15,11 @@ using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.Includes.ajax
 {
-    public class user : BaseAjaxPage
+    public class User : BaseAjaxPage
     {
-        protected void Page_Load(object Sender, EventArgs E)
+		public IAccountBL AccountBL { get; set; }
+
+	    protected void Page_Load(object Sender, EventArgs E)
         {
 			RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
 			{
@@ -87,11 +91,10 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.UpdateAppUser:
 						{
 							int idAppUserPassed = ActionParameters.GetInt("IdAppUser");
-							int? IdPermissionGroup = ActionParameters.GetIntOrNull("IdPermissionGroup");
 							bool Active = ActionParameters.GetBool("Active");
 							string password = ActionParameters.GetString("password");
 							bool sendNotification = ActionParameters.Exists("ShouldNotifyAgentByEmail") && ActionParameters.GetString("ShouldNotifyAgentByEmail") == "Y";
-							AppUserInfo appUser = UserController.UpdateAppUser(idAppUserPassed, IdPermissionGroup, Active, password, sendNotification);
+							AppUserInfo appUser = UserController.UpdateAppUser(idAppUserPassed, Active, password, sendNotification);
 							if (appUser != null)
 							{
 
@@ -110,30 +113,23 @@ namespace LeadManagement.Includes.ajax
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
-					case PageAction.GetPermissionGroupsLookup:
-						{
-							//gets permission groups lookup
-							actionResult = new ProcessActionResult { Status = true, Data = new { permissionGroupsLookup = UserController.GetPermissionGroupsLookup().ToArray() } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-
-						}
-					case PageAction.ViewAllUsers:
+				case PageAction.ViewAllUsers:
 						{
 							//gets the app users
 							List<AppUserInfo> users = UserController.GetAppUsers();
-							List<KeyValuePair<int, string>> groupLookup = UserController.GetPermissionGroupsLookup();
 
 							foreach (AppUserInfo u in users)
 							{
-
-								KeyValuePair<int, string> group =
-									groupLookup.FirstOrDefault(G => G.Key == u.IdPermissionGroup);
-								u.PermissionGroupName = group.Value;
 								u.RecordTypeDisplay = (u.RecordType == 3) ? "Administrator" : "Agent";
+                                u.AllowLoginUserFullControl = false;
+                                if(AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers))//user is an admin with lesser permission group
+                                {
+                                    u.AllowLoginUserFullControl = true;
+                                }
 							}
-							users = users.Where(U => (U.RecordType < (Int32)currentUser.RecordType) || (U.RecordType == (Int32)currentUser.RecordType) && U.IdPermissionGroup < currentUser.IdPermissionGroup).ToList();
-							actionResult = new ProcessActionResult { Status = true, Data = new { users = users.ToArray() } };
+							//users = users.Where(U => (U.RecordType < (Int32)currentUser.RecordType) || (U.RecordType == (Int32)currentUser.RecordType) && U.IdPermissionGroup < currentUser.IdPermissionGroup).ToList();
+
+                            actionResult = new ProcessActionResult { Status = true, Data = new { users = users.ToArray() } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
@@ -275,7 +271,6 @@ namespace LeadManagement.Includes.ajax
 									ProfileImageUrl = currentUser.ProfileImageUrl,
 									//UserType = Enum.GetName(typeof(UserType), currentUser.UserType),
 									RecordType = Enum.GetName(typeof(RecordType), currentUser.RecordType),
-									IdPermissionGroup = currentUser.IdPermissionGroup,
 									Name = currentUser.Name,
 									LastName = currentUser.LastName,
 									FirstName = currentUser.FirstName,
@@ -309,13 +304,20 @@ namespace LeadManagement.Includes.ajax
 									currentUser.CurrentContext,
 									Contexts = currentUser.Contexts.Select(context => new { context.IdAppUserContext, context.IdAppUser, context.IdAccountGroup, context.IdAccount, context.IdAgent, context.Name, context.Permissions })
 								};
-							actionResult = new ProcessActionResult { Status = true, Data = new { contextData } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = true, Data = new { contextData } });
 							break;
 						}
 					case PageAction.SetContextData:
 					{
-						currentUser.CurrentContext = ActionParameters.GetInt("currentContext");
+					    var idAppUserContext = ActionParameters.GetInt("currentContext");
+
+						currentUser.CurrentContext = currentUser.Contexts.FirstOrDefault(ctx => ctx.IdAppUserContext == idAppUserContext);
+
+						await AccountBL.UpdateApplicationUserInfoContextAsync(currentUser.IdAppUser, currentUser.CurrentContext.IdAppUserContext);
+
+						returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = true });
+
 						break;
 					}
 
@@ -380,7 +382,6 @@ namespace LeadManagement.Includes.ajax
 									ProfileImageUrl = currentUser.ProfileImageUrl,
 									//UserType = Enum.GetName(typeof(UserType), currentUser.UserType),
 									RecordType = Enum.GetName(typeof(RecordType), currentUser.RecordType),
-									IdPermissionGroup = currentUser.IdPermissionGroup,
 									Name = currentUser.Name,
 									LastName = currentUser.LastName,
 									FirstName = currentUser.FirstName,
@@ -630,7 +631,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.GetUserAdminSSOLoginToken:
 						{
 							string section = ActionParameters.GetString("section");
-							if (section == "paw.templates" && currentUser.RecordType != RecordType.Agent)
+							if (section == "paw.templates" && !AuthorizationManager.IsUserAuthorized(PermissionKey.ViewTemplate))
 							{
 								returnValue =
 										LeadManagementHelper.Serialize(new ProcessActionResult()

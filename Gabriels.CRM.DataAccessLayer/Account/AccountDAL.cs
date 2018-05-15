@@ -49,5 +49,13 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				return connection.QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetAgentByAuthenticationToken", new { authenticationtoken = token }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
 			});
 		}
+
+		public async Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext)
+		{
+			await ExecuteAsync(async connection =>
+			{
+				await connection.ExecuteAsync("usp_CRM_UpdateApplicationUserInfoContext", new { idAppUser, idAppUserContext }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
+			});
+		}
 	}
 }

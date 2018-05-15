@@ -10,12 +10,12 @@ namespace Gabriels.CRM.ModuleContainer
 {
 	public static class Container
 	{
-		private static IContainer container;
-		private static IContainerProvider containerProvider;
+		private static IContainer _container;
+		private static IContainerProvider _containerProvider;
 
 		public static IContainerProvider ContainerProvider
 		{
-			get { return containerProvider; }
+			get { return _containerProvider; }
 		}
 
 		public static void Initialize(IEnumerable<Module> modules = null)
@@ -34,18 +34,18 @@ namespace Gabriels.CRM.ModuleContainer
 				}
 			}
 
-			container = builder.Build();
-			containerProvider = new ContainerProvider(container);
+			_container = builder.Build();
+			_containerProvider = new ContainerProvider(_container);
 		}
 
 		public static T Resolve<T>()
 		{
-			return container.Resolve<T>();
+			return _container.Resolve<T>();
 		}
 
 		public static T Resolve<T>(params Parameter[] parameters)
 		{
-			return container.Resolve<T>(parameters);
+			return _container.Resolve<T>(parameters);
 		}
 	}
 }
