@@ -6,9 +6,9 @@ using System.Security.Cryptography.X509Certificates;
 using System.Security.Cryptography.Xml;
 using System.IO;
 using System.Web.SessionState;
-using Gabriels.CRM.LeadManagement.SAML.Schema;
 using System.IO.Compression;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.SAML;
 
 namespace Gabriels.CRM.LeadManagement
 {

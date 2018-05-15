@@ -7,9 +7,9 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 	public class ApplicationUser
 	{
 		public int IdAppUser { get; set; }
-		public int IdAccountGroup { get; set; }
-		public int IdAccount { get; set; }
-		public string IdAgent { get; set; }
+		public virtual int IdAccountGroup { get; set; }
+		public virtual int IdAccount { get; set; }
+		public virtual string IdAgent { get; set; }
 		public RecordType RecordType { get; set; }
 
 		public string FacebookUrl { get; set; }
@@ -30,8 +30,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 
 		public string HeaderLogo { get; set; }
 		public bool GoogleSyncEnabled { get; set; }
-		public int IdPermissionGroup { get; set; }
-		public List<string> RestrictedViews { get; set; }
 		public string IdNotificationPreference { get; set; }
 
 		public string FirstName { get; set; }
@@ -51,7 +49,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		
 		public int UTCOffsetMinutes { get; set; }
 
-		public virtual int CurrentContext { get; set; }
+		public virtual Context CurrentContext { get; set; }
 		public virtual IEnumerable<Context> Contexts { get; set; }
+		public virtual HashSet<string> Permissions { get; set; }
 	}
 }

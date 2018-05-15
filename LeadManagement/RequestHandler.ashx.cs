@@ -8,6 +8,7 @@ using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Views.Validators;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Base;
 using LeadManagement.Utilities;
@@ -22,6 +23,8 @@ namespace LeadManagement
 	public class RequestHandler : BaseHttpTaskAsyncHandler, IReadOnlySessionState
 	{
 		public IConfigurationBL ConfigurationBL { get; set; }
+
+		public IViewValidatorFactory ViewValidatorFactory { get; set; }
 
 		/// <summary>
 		/// When overridden in a derived class, provides code that handles an asynchronous task.
@@ -38,12 +41,13 @@ namespace LeadManagement
 
 			var template = "";
 			var configuration = "";
+			var view = context.Request["view"]?.ToLower() ?? string.Empty;
 
-			if (!string.IsNullOrEmpty(context.Request["view"]))
+			if (!string.IsNullOrEmpty(view))
 			{
 				var config = new Dictionary<string, object>
 				{
-					["view"] = (context.Request["view"] + "View").ToLower()
+					{"view", (view + "View").ToLower()}
 				};
 
 				var temp = new List<string>();
@@ -62,7 +66,7 @@ namespace LeadManagement
 				{
 					if (config["view"].ToString() != "homeview" && config["view"].ToString() != "signupview")
 					{
-						var redirectUrl = context.Request["view"] + (!string.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"] : "");
+						var redirectUrl = view + (!string.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"] : "");
 
 						if (redirectUrl == "CalendarManager/AvailabilityAdminView")
 						{
@@ -132,18 +136,13 @@ namespace LeadManagement
 						redirectUrl += string.IsNullOrEmpty(qs) ? "" : "?" + qs;
 						context.Response.Redirect(AuthenticationManager.DefaultLoginPage + "?redirectUrl=" + redirectUrl, true);
 						return;
-					}
+					} 
 				}
 				else
 				{
-					if (curLoginUser.RestrictedViews.Contains(context.Request["view"].ToLower()))
-					{
-						//TODO: should we create different page? PermissionError perhaps?
-						context.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
-						return;
-					}
 
-					if (config["view"].ToString() == "homeview" || config["view"].ToString() == "signupview")
+					if (!await ViewValidatorFactory.ViewFeatureValidator.IsValidAsync(view) 
+					|| !await ViewValidatorFactory.ViewPermissionValidator.IsValidAsync(view))
 					{
 						context.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
 						return;
@@ -155,7 +154,6 @@ namespace LeadManagement
 
                     //config["curUserTeam"] = curLoginUser.UserType == UserType.Agent ? string.Join(",", curLoginUser.Teams.Select(team => team.Name)) : "";
                     
-                    config["RestrictedViews"] = curLoginUser.RestrictedViews;
 					config["UserDetail"] =
 						new
 						{
@@ -182,7 +180,6 @@ namespace LeadManagement
 							ContactEmail = curLoginUser.ContactEmail,
 							ContactMobile = curLoginUser.ContactMobile,
 							ContactWebsite = curLoginUser.ContactWebsite,
-							IdPermissionGroup = curLoginUser.IdPermissionGroup,
 							TemplateHeaderLogo = curLoginUser.HeaderLogo,
 							IdNotificationPreference = curLoginUser.IdNotificationPreference,
 							AgentDecodeSpokenLanguages = curLoginUser.AgentDecodeSpokenLanguages
@@ -194,6 +191,8 @@ namespace LeadManagement
 				}
 
 				config["siteSettings"] = currentSiteSettings;
+				config["AdminMode"] = curLoginUser != null && curLoginUser.RecordType == RecordType.Broker;
+				
 				configuration = LeadManagementHelper.Serialize(config);
 				template = "~/includes/templates/index.txt";
 			}
@@ -213,6 +212,8 @@ namespace LeadManagement
 				
 				if(!config.Current.ContainsKey("siteSettings")) config.Current.Add("siteSettings", JObject.FromObject(SiteSettings.Current));
 
+				config.Current.Add("AdminMode", curLoginUser != null && curLoginUser.RecordType == RecordType.Broker);
+				
 				configuration = ConfigurationBL.GetJsonConfiguration(config);
 
 				template = "~/includes/templates/js/userconfig.txt";
@@ -229,7 +230,7 @@ namespace LeadManagement
 				{ "title", currentSiteSettings.Name },
 				{ "title_as_string", JsonConvert.SerializeObject(currentSiteSettings.Name, Formatting.None) },
 				{ "favicon", currentSiteSettings.FavIconUrl },
-				{ "view", (context.Request["view"] ?? "").ToLower() },
+				{ "view", (view ?? "").ToLower() },
 				{ "idWebsite", currentSiteSettings.IdWebsite.ToString() }
 			}));
 		}

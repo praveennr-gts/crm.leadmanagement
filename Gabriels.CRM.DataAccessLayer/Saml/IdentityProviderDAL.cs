@@ -8,14 +8,11 @@ using Gabriels.CRM.DataAccessLayerContracts.Saml;
 
 namespace Gabriels.CRM.DataAccessLayer.Saml
 {
-	class IdentityProviderDAL : BaseDataAccessLayer, IIdentityProviderDAL
+	internal class IdentityProviderDAL : BaseDataAccessLayer, IIdentityProviderDAL
 	{
 		public async Task<IdentityProviderInfo> GetIdentityProviderInfoAsync(string issuerId)
 		{
-			return await QueryAsync(async connection =>
-			{
-				return await connection.QueryFirstOrDefaultAsync<IdentityProviderInfo>("usp_CRM_SAML_GetIdentityProvider", new { issuerId }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
-			});
+			return await QueryAsync(async connection => await connection.QueryFirstOrDefaultAsync<IdentityProviderInfo>("usp_CRM_SAML_GetIdentityProvider", new { issuerId }, null, Configuration.SqlTimeout, CommandType.StoredProcedure));
 		}
 	}
 }

@@ -137,6 +137,7 @@
         GetProtectedFiles,
         GetFiles,
         DeleteTemplate,
+        DeleteEmailListingTemplate,
         RunReport,
         GetLaunchAllStatus,
         GetLaunchStatusById,
@@ -243,7 +244,6 @@
         ViewAllUsers,
         GetAEProjectUsers,
         GetAllAssistants,
-        GetPermissionGroupsLookup,
         UpdateAppUser,
         GetTempAuthenticationToken,
         ViewCompanyListings,
@@ -405,7 +405,8 @@
         DeleteListingSearchCampaign,
         DeleteProjectAttachment,
         SSO,
-        CloneAQTask
+		CloneAQTask,
+        InitiateXpressDocsPrintOrder
     }
 
     public enum ListingFilterType

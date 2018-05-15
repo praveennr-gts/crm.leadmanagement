@@ -84,3 +84,4 @@ END
 
 GO
 
+GRANT EXEC ON [dbo].[usp_CRM_GetAppUser] TO [crm]

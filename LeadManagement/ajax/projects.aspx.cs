@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Gabriels.CRM.LeadManagement;
 using System.Collections;
-using LeadManagement.Utilities;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -862,7 +861,7 @@ namespace LeadManagement.Includes.ajax
 				case PageAction.GetAssistantAvailabilityCalendarAdminView:
 				{
 					var assistantAvailability = ProjectTaskController.GetAssistantAvailabilityCalendarAdminView();
-                        var assistants = ProjectTaskController.GetAllAssistants();
+                    var assistants = ProjectTaskController.GetAllAssistants();
 
                     returnValue =
 						LeadManagementHelper.Serialize(new ProcessActionResult

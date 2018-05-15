@@ -4,8 +4,11 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.ModuleContainer;
+using LeadManagement.Includes.ajax;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -19,13 +22,19 @@ namespace Gabriels.CRM.LeadManagement
     }
     public static class NotificationController
     {
+		#region Authorization
+
+	    public static IAuthorizationManager AuthorizationManager => Container.Resolve<IAuthorizationManager>();
+
+	    #endregion
+
         #region Get LeadRouting List
 
         [RequiresAuthentication]
         public static Notification GetLeadRoutingList()
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            if (currentUser.RecordType != RecordType.Agent)
+            if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead))
                 throw new CRMException("Not Supported");
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
@@ -68,8 +77,8 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static int AcknowledgeLeadRouting(string VerificationCode )
         {
-            var currentUser = AuthenticationManager.CurrentUser;
-            if (currentUser.RecordType != RecordType.Agent) return -1;
+            if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead)) return -1;
+
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@VerificationCode", VerificationCode),

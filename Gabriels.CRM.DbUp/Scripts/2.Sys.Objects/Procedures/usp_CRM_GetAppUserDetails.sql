@@ -46,10 +46,6 @@ BEGIN
 		IdWebsite					= c.IdWebsite,
 		WebsiteURL					= c.WebsiteURL,
 		LeadRoutingEnabled			= a.LeadRoutingEnabled,
-		IdPermissionGroup			= a.IdPermissionGroup,
-		RestrictedViews				= 
-			CASE WHEN RecordType = 2 THEN 'usermanager' -- ENUM all restricted views for agents
-			ELSE d.RestrictedViews END,
 		UTCOffsetMinutes			= b.UTCOffsetMinutes,
 		IdNotificationPreference	= a.IdNotificationPreference,
 		InstagramUrl				= ISNULL(a.InstagramUrl, ''),
@@ -71,8 +67,6 @@ BEGIN
 			ON a.IdAppUser = af.IdAppUser
 		INNER JOIN dbo.Cache_ParentAccounts c
 			ON a.IdAccountGroup = c.IdAccountGroup AND a.IdAccount = c.IdAccount
-		INNER JOIN dbo.PermissionGroup d
-			ON a.IdPermissionGroup = d.IdPermissionGroup
 
 END
 

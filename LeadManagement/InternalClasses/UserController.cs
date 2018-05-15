@@ -9,7 +9,9 @@ using System.Text;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.ModuleContainer;
 
 
 namespace Gabriels.CRM.LeadManagement
@@ -17,6 +19,12 @@ namespace Gabriels.CRM.LeadManagement
     
     public static class UserController
     {
+		#region Authorization
+
+	    public static IAuthorizationManager AuthorizationManager => Container.Resolve<IAuthorizationManager>();
+
+	    #endregion
+
         #region helper methods
         private static List<AgentInfo> GetDbAgents(string IdAgent, int IdAccountGroup, int IdAccount, bool SetToken = false,  int Mode = 10)
         {
@@ -47,8 +55,9 @@ namespace Gabriels.CRM.LeadManagement
             return agents;
         }
         #endregion
+
         [RequiresAuthentication]
-        public static AppUserInfo UpdateAppUser(int IdAppUserPassed, int? IdPermissionGroup, bool Active, string Password, bool SendNotification)
+        public static AppUserInfo UpdateAppUser(int IdAppUserPassed, bool Active, string Password, bool SendNotification)
         {
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser; //used to log
@@ -65,7 +74,6 @@ namespace Gabriels.CRM.LeadManagement
             IDataParameter[] parameters =                {
                             new SqlParameter("@IdAppUser", IdAppUserPassed),
                             new SqlParameter("@Password", hashedPwd),
-                            new SqlParameter("@IdPermissionGroup", IdPermissionGroup),
                             new SqlParameter("@Active", Active ? "Y" : "N")
                         };
 
@@ -97,7 +105,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(string.Format("usp_Admin_UpdateUser {0}", IdAppUser.ToString()), ex));
+                ExceptionLogger.LogException(new CRMException(string.Format("usp_Admin_UpdateUser {0}", IdAppUser), ex));
             }
 
             return null;
@@ -199,8 +207,9 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static string GetTempAuthenticationToken(int idAppUserPassed)
         {
-            var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
+	        if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers)) return null;
+
+            string AuthenticationToken = AuthenticationManager.CurrentUser.Token;
             IDataParameter[] parameters =
             {
                 new SqlParameter("@IdAppUser", idAppUserPassed),
@@ -209,55 +218,20 @@ namespace Gabriels.CRM.LeadManagement
 
             try
             {
-                var token = DbHelperSQL.RunProcedure("usp_Admin_GetTempAuthenticationToken", parameters, "token");
-                if (token != null && token.Tables.Count > 0 && token.Tables[0].Rows.Count > 0)
-                {
-                    return Convert.ToString(token.Tables[0].Rows[0]["TempAuthenticationToken"]);
-                }
+		            var token = DbHelperSQL.RunProcedure("usp_Admin_GetTempAuthenticationToken", parameters, "token");
+		            if (token != null && token.Tables.Count > 0 && token.Tables[0].Rows.Count > 0)
+		            {
+			            return Convert.ToString(token.Tables[0].Rows[0]["TempAuthenticationToken"]);
+		            }
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(
-                    new CRMException(string.Format("CRM GetTempAuthenticationToken  {0} Error ", idAppUserPassed), ex));
-
+                ExceptionLogger.LogException(new CRMException($"CRM GetTempAuthenticationToken  {idAppUserPassed} Error ", ex));
             }
 
             return null;
         }
 
-        [RequiresAuthentication]
-        public static List<KeyValuePair<int, string>> GetPermissionGroupsLookup()
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            var groups = new List<KeyValuePair<int, string>>();
-
-            IDataParameter[] parameters =
-            {
-                new SqlParameter("@IdAccount", IdAccount),
-                new SqlParameter("@IdAccountGroup", IdAccountGroup)
-            };
-
-            try
-            {
-                var grouplist = DbHelperSQL.RunProcedure("usp_Admin_GetUserPermissionGroups", parameters, "agents");
-                if (grouplist != null)
-                {
-                    groups.AddRange(from DataRow record in grouplist.Tables[0].Rows
-                                    select
-                                        new KeyValuePair<int, string>(Convert.ToInt32(record["IdPermissionGroup"]),
-                                            Convert.ToString(record["GroupName"])));
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException("CRM usp_Admin_GetUserPermissionGroups Error", ex));
-            }
-            return groups;
-        }
         [RequiresAuthentication]
         public static List<AppUserInfo> GetAppUsers()
         {
@@ -283,8 +257,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(
-                    new CRMException(string.Format("CRM usp_Admin_GetUsers {0} Error", IdAccount), ex));
+                ExceptionLogger.LogException(new CRMException($"CRM usp_Admin_GetUsers {IdAccount} Error", ex));
 
             }
             return users;
