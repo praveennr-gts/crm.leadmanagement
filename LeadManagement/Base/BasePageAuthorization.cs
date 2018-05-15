@@ -70,7 +70,6 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.GetLeadRouting), new List<string> { PermissionKey.RouteLead} },
 			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.UpdateLeadRouting), new List<string> { PermissionKey.RouteLead} },
 			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.ViewAllPortfolioUsers), new List<string> { PermissionKey.ViewMyPortfolioUsers} },
-			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.ViewAll), new List<string> { PermissionKey.ViewAllLeads} },
 
 			//Listings
 			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.ViewMyListings), new List<string> { PermissionKey.ViewMylisting} },
