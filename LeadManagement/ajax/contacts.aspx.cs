@@ -283,7 +283,7 @@ namespace LeadManagement.Includes.ajax{
                 case PageAction.AddContact:
                     {
                         string contactData = ActionParameters.GetString("contact");
-                        bool leadmode = ActionParameters.GetBool("leadmode");
+                        bool leadmode = ActionParameters.Exists("leadmode") && ActionParameters.GetBool("leadmode") ;
 
                         actionResult = new ProcessActionResult { Status = false, Message = "Error Creating Contact", Data = null };
                         if (leadmode)

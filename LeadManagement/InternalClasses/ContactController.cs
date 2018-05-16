@@ -1832,7 +1832,8 @@ namespace LeadManagement.InternalClasses
             {
                 strSqlProcedureLog = "usp_CRM_UpdateContact " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
                 DbHelperSQL.RunProcedure("usp_CRM_UpdateContact", parameters.ToArray(), "Contact");
-              
+                return true;
+
             }
             catch (Exception ex)
             {
