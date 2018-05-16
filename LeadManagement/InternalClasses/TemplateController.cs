@@ -153,7 +153,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : "";
-
+            int  IdAppUser = currentUser.IdAppUser;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccount", IdAccount),
@@ -169,13 +169,14 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Subject", Subject),
                                                 new SqlParameter("@Body", Body),
                                                 new SqlParameter("@IdListing", IdListing),
-                                                new SqlParameter("@NoOfPages", NoOfPages)
-                                                //new SqlParameter("@IdAppuser", IdAppUser),
+                                                new SqlParameter("@NoOfPages", NoOfPages),
+                                                new SqlParameter("@IdAppuser", IdAppUser)
                                                 
                                             };
 
             try
             {
+                ExceptionLogger.LogException(new CRMException("usp_CRM_CreateEmailTemplates " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
                 DataSet newTemplate = DbHelperSQL.RunProcedure("usp_CRM_CreateEmailTemplates", parameters, "Template");
                 if (newTemplate != null)
                 {
