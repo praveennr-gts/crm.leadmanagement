@@ -95,9 +95,9 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			// add configuration
 			user.Configuration = Container.Resolve<IConfigurationBL>().GetConfiguration(user.UnparsedConfiguration,
-					JToken.FromObject(LeadController.GetLeadType(user.IdAccountGroup, user.IdAccount, user.Website.WebsiteUrl == null ? null : user.Website.WebsiteUrl.Replace("www.", "").Split('?')[0])),
-					JToken.FromObject(LeadController.GetLeadFlag(user.IdAccountGroup, user.IdAccount)),
-					JToken.FromObject(LeadController.GetLeadStatus(user.IdAccountGroup, user.IdAccount)),
+					JToken.FromObject(LeadController.GetLeadType(user.IdAccount, user.IdAccountGroup, user.Website.WebsiteUrl == null ? null : user.Website.WebsiteUrl.Replace("www.", "").Split('?')[0])),
+					JToken.FromObject(LeadController.GetLeadFlag(user.IdAccount, user.IdAccountGroup)),
+					JToken.FromObject(LeadController.GetLeadStatus(user.IdAccount, user.IdAccountGroup)),
 					LeadManagementHelper.CustomTemplateCollection.ContainsKey(user.Website.IdWebsite) ? JToken.FromObject(LeadManagementHelper.CustomTemplateCollection[user.Website.IdWebsite]) : null,
 					user.IdAccountGroup, user.IdAccount
 					);
