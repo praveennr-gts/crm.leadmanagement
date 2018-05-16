@@ -423,9 +423,7 @@
 		CloneAQTask,
         GetContactRelationshipTypes,
 		AddLead,
-		InitiateXpressDocsPrintOrder
-		CloneAQTask,
-        InitiateXpressDocsPrintOrder,
+		InitiateXpressDocsPrintOrder,
 		ManageBilling
     }
 
