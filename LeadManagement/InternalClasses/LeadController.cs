@@ -510,19 +510,12 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
             string Name = currentUser.AppUserName;
-            bool AllowAccessBrokerContacts = false;
-
-            if (currentUser.RecordType == RecordType.Agent)
-            {
-                var Teams = TeamController.GetAgentTeams();
-                AllowAccessBrokerContacts = Teams.Count > 0 ;
-            }
+                      
 
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@IdLead", LeadId),
-                                            new SqlParameter("@AuthenticationToken", AuthenticationToken),
-                                            new SqlParameter("@AllowAgentAccessBrokerContacts", AllowAccessBrokerContacts ? "Y":"N")
+                                            new SqlParameter("@AuthenticationToken", AuthenticationToken)
                                         };
            try
            {
@@ -536,7 +529,7 @@ namespace Gabriels.CRM.LeadManagement
                        DataRow record = rows[0];
                        Lead lead = new Lead(record);
 
-					   if (FeatureConfiguration.IsFeatureEnabled("enableGTS") || AllowAccessBrokerContacts || currentUser.RecordType != RecordType.Agent)
+					   if (FeatureConfiguration.IsFeatureEnabled("enableGTS") || currentUser.RecordType != RecordType.Agent)
                         {
                             AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(UserController.GetAgents(), lead.IdAgent);
                             lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
