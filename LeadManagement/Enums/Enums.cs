@@ -424,6 +424,9 @@
         GetContactRelationshipTypes,
 		AddLead,
 		InitiateXpressDocsPrintOrder
+		CloneAQTask,
+        InitiateXpressDocsPrintOrder,
+		ManageBilling
     }
 
     public enum ListingFilterType

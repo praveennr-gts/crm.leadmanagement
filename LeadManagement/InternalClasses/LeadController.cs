@@ -511,6 +511,7 @@ namespace Gabriels.CRM.LeadManagement
             string AuthenticationToken = currentUser.Token;
             string Name = currentUser.AppUserName;
             bool AllowAccessBrokerContacts = false;
+
             if (currentUser.RecordType == RecordType.Agent)
             {
                 var Teams = TeamController.GetAgentTeams();

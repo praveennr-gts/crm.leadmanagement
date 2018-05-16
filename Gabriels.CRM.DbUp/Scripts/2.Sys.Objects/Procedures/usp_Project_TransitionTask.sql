@@ -7,7 +7,7 @@ IF OBJECT_ID('usp_Project_TransitionTask') IS NOT NULL
     DROP PROCEDURE usp_Project_TransitionTask
 GO
 
-CREATE PROCEDURE [dbo].[usp_Project_TransitionTask]-- 1061, 13,4270,NULL
+CREATE PROCEDURE [dbo].[usp_Project_TransitionTask]
 
 @IdTask INT,
 @IdTransition INT,
@@ -49,7 +49,7 @@ SELECT @IdStatusDestination= IdStatusDestination ,
 @DefaultAssignee=ISNULL(DefaultAssignee,0)
 FROM Project_WorkflowTransitions
 WHERE IdWorkflow=@IdWorkflow
-AND IdStatus=@IdStatus 
+AND ISNULL(IdStatus,'')=ISNULL(@IdStatus,'')
 AND IdTransition=@IdTransition
 
 ---select  @IdStatusDestination
@@ -84,6 +84,9 @@ ELSE IF @DefaultRole=4
 SET @AssigneeNew=@InitialAssignee
 ELSE SET @AssigneeNew=@Assignee
 
+SET @IdStatusDestination= CASE WHEN @IdTransition=13 THEN @IdStatus
+							 WHEN  @IdTaskType=2 AND ISNULL(@AssigneeNew,'')='' THEN 11 
+							ELSE @IdStatusDestination END
 EXEC [usp_Project_ProcessNotificationEmail] @IdTask,@IdTransition,0,@IdAppUser
 EXEC [usp_Project_ProcessNotificationSMS] @IdTask,@IdTransition,0 
 
@@ -93,6 +96,8 @@ SELECT [Value]
 				(SELECT Value FROM dbo.Split(@Watchers ,',')
 				UNION 
 				 SELECT @AssigneeNew AS Value) AS WatchersList
+If @IdTransition=15
+	Delete FROM #Watchers WHERE Value=@Assignee
 		 
 		SET @Watchers ='';
 		SELECT @Watchers = STUFF((SELECT ',' + CAST(Value AS VARCHAR(10)) FROM #Watchers FOR XML PATH('')), 1, 1, '') 
