@@ -144,11 +144,11 @@ namespace LeadManagement.Includes.ajax
                             
                             if(!String.IsNullOrEmpty(campaign.IdContacts) )
                             {
-                                var contactsResult = ContactController.GetContacts(IdContacts:campaign.IdContacts);
-                                List<BaseContact> contacts = (List<BaseContact>)contactsResult.Data;
+                                var contactsResult = ContactController.GetContacts(IdContacts:campaign.IdContacts, IncludeCompanyDetails: ActionParameters.GetBoolorNull("includeCompanyDetails"), IncludeLeadDetails: ActionParameters.GetBoolorNull("IncludeLeadDetails"));
+                                List<Contact> contacts = (List<Contact>)contactsResult.Data;
                                 contactsInfo = contacts.Where(
                                     A => campaign.IdContacts.Split(',').Contains(Convert.ToString(A.IdContact))).Select(
-                                        C => !String.IsNullOrEmpty(C.Name)? new KeyValuePair<int, string>(C.IdContact, C.Name): new KeyValuePair<int, string>(C.IdContact, C.Email)).ToList();
+                                        C => !String.IsNullOrEmpty(C.Name)? new KeyValuePair<int, string>(C.IdContact, C.Name): new KeyValuePair<int, string>(C.IdContact, "Email")).ToList();
                                 campaign.ContactsInfo = contactsInfo;
                             }
                             actionResult = new ProcessActionResult { Status = true, Data = new { groups = campaign } };

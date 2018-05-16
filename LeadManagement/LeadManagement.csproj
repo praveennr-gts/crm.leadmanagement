@@ -388,6 +388,9 @@
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Billing\InternalClasses\BillingController.cs" />
+    <Compile Include="InternalClasses\ContactCompany.cs" />
+    <Compile Include="InternalClasses\ContactPhone.cs" />
+    <Compile Include="InternalClasses\ContactType.cs" />
     <Compile Include="InternalClasses\SamlXpressDocsHandler.cs" />
     <Compile Include="PresentationModule.cs" />
     <Compile Include="InternalClasses\AEProject.cs" />

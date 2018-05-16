@@ -60,7 +60,6 @@
 
 
         GetAccounts,
-
         ViewAll,
         ViewAllGroups,
         Detail,
@@ -405,8 +404,26 @@
         DeleteListingSearchCampaign,
         DeleteProjectAttachment,
         SSO,
+        GetContactTypesByIdContact,
+        GetContactTypesByIdWebsite,
+        RemoveContactContactType,
+        GetContactCompaniesByIdWebsite,
+        UpdateContactCompany,
+        AddContactCompany,
+        GetContactListingsByIdContact,
+        RemoveContactListing,
+        AddContactListing,
+        GetContactPhoneTypes,
+        GetContactPhonesByIdContact,
+        AddContactPhone,
+        SetContactPhonePrimary,
+        RemoveContactPhoneByIdContactPhone,
+        UpdateContactPhone,
+        ParseContact,
 		CloneAQTask,
-        InitiateXpressDocsPrintOrder,
+        GetContactRelationshipTypes,
+		AddLead,
+		InitiateXpressDocsPrintOrder,
 		ManageBilling
     }
 

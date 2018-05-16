@@ -5,6 +5,8 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
+using System.Runtime.Serialization;
+using Gabriels.CRM.Common.Logging;
 
 namespace LeadManagement.Includes.ajax{
    
@@ -30,9 +32,11 @@ namespace LeadManagement.Includes.ajax{
 											, RecordsFrom: ActionParameters.GetInt("from")
 											, RecordsTo: ActionParameters.GetIntOrNull("to")
 											, OrderBy: ActionParameters.GetString("orderBy")
-											, OrderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
+                                            , OrderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
 											, SearchTerm: ActionParameters.GetString("searchTerm")
-										);
+                                            , IncludeCompanyDetails: ActionParameters.GetBoolorNull("includeCompanyDetails")
+                                            , IncludeLeadDetails: ActionParameters.GetBoolorNull("IncludeLeadDetails")
+                                        );
 
 		            // remove extra info from results page
 		            actionResult = new ProcessActionResult
@@ -41,7 +45,7 @@ namespace LeadManagement.Includes.ajax{
 			            Status = true,
 			            Data = new
 			            {
-				            contacts = (List<BaseContact>)contactsResult.Data,
+				            contacts = (List<Contact>)contactsResult.Data,
 							totalResults = contactsResult.TotalResults,
 							draw = ActionParameters.GetInt("draw")
 						}
@@ -133,10 +137,13 @@ namespace LeadManagement.Includes.ajax{
                 #region Detail
                 case PageAction.Detail:
                         {
-                            Contact contact = ContactController.GetContact(ActionParameters.GetInt("idcontact"));
+                            int IdContact = ActionParameters.GetInt("idcontact");
+                            
+                            Contact contact = ContactController.GetContact(IdContact);
                             if (contact==null)
                             {
-                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
+                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
+                                break;
                             }
                         
                             List<AgentInfo> myagents = UserController.GetAgents();
@@ -146,6 +153,8 @@ namespace LeadManagement.Includes.ajax{
                                     LeadManagementHelper.AgentLookupById(myagents, contact.IdAgent);
 
                             contact.AgentName = agentInfo.AgentName;
+                          
+
                             actionResult = new ProcessActionResult {Status = true, Data = new {contact = contact}};
                             returnValue = LeadManagementHelper.Serialize(actionResult);
                             break;
@@ -210,65 +219,45 @@ namespace LeadManagement.Includes.ajax{
                     }
                 #endregion
 
-                #region AddContact
-                case PageAction.AddContact:
+
+                #region AddLead
+                case PageAction.AddLead:
                     {
-                        string errMessage;
-                        var autoConvertToLead = ActionParameters.Exists("LeadMode") && ActionParameters.GetBool("LeadMode");
-                        var kvpResult = ContactController.AddContact(ActionParameters.GetInt("IdContactGroup"),
-                            ActionParameters.GetString("Name"),
-                            ActionParameters.GetString("Email"),
-                            ActionParameters.GetString("Phone"),
-                            ActionParameters.GetString("ExtraInfo"),
-                            ActionParameters.GetString("Tag"),
-                            ActionParameters.Exists("IdParentContact")
-                                ? ActionParameters.GetInt("IdParentContact")
-                                : 0,
-                            ActionParameters.GetString("idagent"),
-                            ActionParameters.GetIntOrNull("LeadType"),
-                            ActionParameters.GetIntOrNull("LeadStatus"),
-                            ActionParameters.GetString("LeadFlag"),
-                            autoConvertToLead,
-                            ActionParameters.GetString("ContactFlag"),
-                            Type:ActionParameters.GetString("Type"),
-                            Consultant: ActionParameters.GetString("Consultant"),
-                            Budget:ActionParameters.GetDecimalOrNull("Budget") );
+                        var leadData = ActionParameters.GetString("lead"); 
+                        actionResult = new ProcessActionResult { Status = false, Message = "Error Creating Lead", Data = null };
+                        try
+                        {
+                            ExceptionLogger.LogException(
+                               new CRMException(String.Format("AddLead JSON [{0}]", leadData)));
 
-                        if (kvpResult.Key < 0)
-                        {
-                            result = false;
-                            errMessage = kvpResult.Value;
-                        }
-                        else
-                        {
-                            result = true;
-                            errMessage = "";
-                        }
+                            var lead = (Lead)LeadManagementHelper.Deserialize(leadData, typeof(Lead));
+                            //we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
+                            if (lead == null || lead.Emails == null || lead.Emails.Count == 0 || String.IsNullOrEmpty(lead.Name) && !lead.Emails.Exists(m => !String.IsNullOrEmpty(m.Email) && m.Primary))
+                            {
+                                actionResult.Message = "Invalid Lead Data";
+                                returnValue = LeadManagementHelper.Serialize(actionResult);
+                                break;
+                            }
 
-                        ProcessActionResult actResult;
-                        if (autoConvertToLead)
-                        {
-                            actResult = new ProcessActionResult
-                            {
-                                Status = result,
-                                Message = errMessage,
-                                Data = new { lead = LeadController.GetLead(kvpResult.Key) }
-                            };
+                            int IdLead = ContactController.ProcessAddContact(leadData, LeadMode:true);
+                            actionResult.Status = IdLead > 0;
+                            actionResult.Message = IdLead > 0 ? "" : "Error Creating Lead";
+                            actionResult.Data = new { lead = LeadController.GetLead(IdLead) };
                         }
-                        else
+                        catch (Exception ex)
                         {
-                            actResult = new ProcessActionResult
-                            {
-                                Status = result,
-                                Message = errMessage,
-                                Data = new { contact = ContactController.GetContact(kvpResult.Key) }
-                            };
+                            //errror parsing contact
+                            ExceptionLogger.LogException(
+                                new CRMException(String.Format("AddLead parsing error. JSON [{0}]", ActionParameters.GetString("lead")), ex));
                         }
-                        returnValue = LeadManagementHelper.Serialize(actResult);
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
                         break;
+
+
                     }
-                #endregion
                 
+                
+                #endregion
 
                 #region Case MoveContactGroup
 
@@ -290,67 +279,106 @@ namespace LeadManagement.Includes.ajax{
                     }
 
                 #endregion
+                #region AddContact, AddLead
+                case PageAction.AddContact:
+                    {
+                        string contactData = ActionParameters.GetString("contact");
+                        bool leadmode = ActionParameters.GetBool("leadmode");
 
-                #region Case UpdatedContact
+                        actionResult = new ProcessActionResult { Status = false, Message = "Error Creating Contact", Data = null };
+                        if (leadmode)
+                        {
+                            actionResult.Message = "Error Creating Lead";
+                        }
 
+                        try
+                        {
+                            ExceptionLogger.LogException(
+                               new CRMException(String.Format("AddContact JSON [{0}]", contactData)));
+
+                            var contact = (Contact)LeadManagementHelper.Deserialize(contactData, typeof(Contact));
+                            if (leadmode)
+                            {
+                                contact = (Lead)LeadManagementHelper.Deserialize(contactData, typeof(Lead));
+                            }
+                            //we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
+                            if (contact == null || contact.Emails == null || contact.Emails.Count == 0 || String.IsNullOrEmpty(contact.Name) && !contact.Emails.Exists(m => !String.IsNullOrEmpty(m.Email) && m.Primary))
+                            {
+                                actionResult.Message = "Invalid Contact/Lead Data";
+                                returnValue = LeadManagementHelper.Serialize(actionResult);
+                                break;
+                            }
+                            int Id = ContactController.ProcessAddContact(contactData, LeadMode: leadmode);
+                            actionResult.Status = Id > 0;
+                            actionResult.Message = Id > 0 ? "" : "Error Creating Contact/Lead";
+
+                            if (leadmode)
+                                actionResult.Data = new { lead = LeadController.GetLead(LeadId: Id) };
+                            else
+                                actionResult.Data = new { contact = ContactController.GetContact(IdContact: Id) };
+                        }
+                        catch (Exception ex)
+                        {
+                            //errror parsing contact
+                            ExceptionLogger.LogException(
+                                new CRMException(String.Format("AddContact parsing error. JSON [{0}]", ActionParameters.GetString("contact")), ex));
+                        }
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+
+
+                    }
+                #endregion
+                #region Case UpdateContact, UpdateLead
                 case PageAction.UpdateContact:
                     {
-                        if (ActionParameters.GetInt("idcontact") > 0)
+                        string contactData = ActionParameters.GetString("contact");
+                        bool leadmode = ActionParameters.GetBool("leadmode");
+
+                        actionResult = new ProcessActionResult { Status = false, Message = "Error Updating Contact", Data = null };
+                        if (leadmode)
                         {
-                            Contact contact = ContactController.GetContact(ActionParameters.GetInt("idcontact"));
-                            if (contact == null)
-                            {
-                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
-                            }
+                            actionResult.Message = "Error Updating Lead";
                         }
-                        result = ContactController.UpdateContact(
-                            ActionParameters.GetInt("IdContact"),
-                            ActionParameters.GetInt("IdContactGroup"),
-                            ActionParameters.GetString("Name"),
-                            ActionParameters.GetString("Email"),
-                            ActionParameters.GetString("Phone"),
-                            ActionParameters.GetString("ExtraInfo"),
-                            ActionParameters.GetString("IdAgent"),
-                            ActionParameters.GetIntOrNull("IdEmailPreference"),
-                            ActionParameters.GetString("Tag"),
-                            ActionParameters.GetString("Active"),
-                            ActionParameters.GetString("ContactFlag"),
-                            Type: ActionParameters.GetString("Type"),
-                            Consultant: ActionParameters.GetString("Consultant"),
-                            Budget: ActionParameters.GetDecimalOrNull("Budget"));
-
-                        var leadMode = ActionParameters.Exists("LeadMode") && ActionParameters.GetBool("LeadMode");
-                        var includeLeadData = ActionParameters.GetInt("IdLead") > 0 && leadMode;
-
-                        if (includeLeadData & result)
+                        try
                         {
-                            result = LeadController.UpdateLead(
-                                ActionParameters.GetInt("IdLead"),
-                                ActionParameters.GetString("Name"),
-                                ActionParameters.GetString("Email"),
-                                ActionParameters.GetString("Phone"),
-                                "",
-                                ActionParameters.GetInt("LeadStatus"),
-                                ActionParameters.GetInt("LeadType"),
-                                ActionParameters.GetString("LeadFlag"));
-                        }
+                            ExceptionLogger.LogException(
+                               new CRMException(String.Format("UpdateContact JSON [{0}]", contactData)));
 
-                        actionResult = new ProcessActionResult
-                        {
-                            Status = result,
-                            Message = result ? "Success Updating Contact" : "Error Updating Contact",
-                            Data = new
+                            var contact = (Contact)LeadManagementHelper.Deserialize(contactData, typeof(Contact));
+                            //we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
+                            if (leadmode)
                             {
-                                contact = result ? ContactController.GetContact(ActionParameters.GetInt("IdContact")) : null,
-                                lead = includeLeadData && result ? LeadController.GetLead(ActionParameters.GetInt("IdLead")) : null
+                                contact = (Lead)LeadManagementHelper.Deserialize(contactData, typeof(Lead));
                             }
-                        };
+                            if (contact == null || contact.IdContact <= 0 )
+                            {
+                                actionResult.Message = "Invalid Contact Data";
+                                returnValue = LeadManagementHelper.Serialize(actionResult);
+                                break;
+                            }
+                            bool statusProcess = ContactController.ProcessUpdateContact(contactData, leadmode);
+                            actionResult.Status = statusProcess;
+                            actionResult.Message = statusProcess ? "" : "Error Updating Contact";
+                            if (leadmode) 
+                                                           
+                                actionResult.Data = new { lead = LeadController.GetLead(LeadId: contact.IdLead) };
+                            else
+                                actionResult.Data = new { contact = ContactController.GetContact(IdContact: contact.IdContact) };
+                        }
+                        catch (Exception ex)
+                        {
+                            //errror parsing contact
+                            ExceptionLogger.LogException(
+                                new CRMException(String.Format("UpdateContact parsing error. JSON [{0}]", ActionParameters.GetString("contact")), ex));
+                        }
                         returnValue = LeadManagementHelper.Serialize(actionResult);
-
                         break;
-                    }
 
+
+                    }
                 #endregion
+          
                 #region Case Delete Contact
 
                 case PageAction.DeleteContact:
@@ -434,7 +462,331 @@ namespace LeadManagement.Includes.ajax{
                         break;
                     }
 
+                #endregion
+
+                #region ContactListing
+                case PageAction.AddContactListing:
+                    {
+                        if (ActionParameters.GetInt("idcontact") == 0 || 
+                            String.IsNullOrEmpty(ActionParameters.GetString("idlisting")) || 
+                            String.IsNullOrEmpty(ActionParameters.GetString("listingaddress")))
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+                        }
+
+                        if (ActionParameters.GetInt("idcontact") > 0)
+                        {
+                            Contact contact = ContactController.GetContact(ActionParameters.GetInt("idcontact"));
+                            if (contact == null)
+                            {
+                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
+                            }
+                        }
+                        var successAddListing = ContactController.AddContactListing(ActionParameters.GetInt("idcontact"), ActionParameters.GetString("idlisting"), ActionParameters.GetString("listingaddress") );
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = successAddListing,
+                            Message = "",
+                            Data = null
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+              
+                case PageAction.RemoveContactListing:
+                    {
+                        if (ActionParameters.GetInt("idcontact") == 0 || String.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+                        }
+                        var successRemoveListing = ContactController.RemoveContactListing(ActionParameters.GetInt("idcontact"), ActionParameters.GetString("idlisting"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = successRemoveListing,
+                            Message = "",
+                            Data = null
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+             
+                case PageAction.GetContactListingsByIdContact:
+                    {
+                        int idcontact = ActionParameters.GetInt("idcontact");
+                        if (idcontact == 0)
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+                        }
+
+                        if (idcontact > 0)
+                        {
+                            Contact contact = ContactController.GetContact(idcontact);
+                            if (contact == null)
+                            {
+                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
+                            }
+                        }
+                        var contactListings = ContactController.GetContactListingsByIdContact(idcontact);
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = new { contactListings }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                #endregion
+                #region ContactRelationshipTypes
+                case PageAction.GetContactRelationshipTypes:
+                    {
+                        var contactRelationshipTypes = ContactController.GetContactRelationshipTypes();
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = new { contactRelationshipTypes }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                #endregion
+                #region ContactCompany
+                case PageAction.AddContactCompany:
+                    {
+                        if (ActionParameters.GetInt("idcontact") == 0 || 
+                            ActionParameters.GetInt("idwebsite") == 0 ||
+                            String.IsNullOrEmpty("name")) 
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+                        }                        
+                        bool resultAddCompany = ContactController.AddContactCompany(ActionParameters.GetInt("idcontact"), 
+                            ActionParameters.GetInt("idwebsite"),ActionParameters.GetString("name"), 
+                            ActionParameters.GetIntOrNull("EmployeeCount"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = resultAddCompany,
+                            Message = resultAddCompany ? "Success Adding Contact Company":"Error Adding Contact Company",
+                            Data = null
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                case PageAction.UpdateContactCompany:
+                    {
+                        if (ActionParameters.GetInt("idcontact") == 0 ||
+                            ActionParameters.GetInt("idcompany") == 0 ||
+                            String.IsNullOrEmpty("name"))
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+                        }
+
+                        if (ActionParameters.GetInt("idcontact") > 0)
+                        {
+                            Contact contact = ContactController.GetContact(ActionParameters.GetInt("idcontact"));
+                            if (contact == null)
+                            {
+                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
+                            }
+                        }
+                        var successAdd = ContactController.UpdateContactCompany(ActionParameters.GetInt("idcompany"), ActionParameters.GetString("name"), ActionParameters.GetIntOrNull("EmployeeCount"));
+
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = successAdd,
+                            Message = "",
+                            Data = null
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                
+                case PageAction.GetContactCompaniesByIdWebsite:
+                    {
+                        var contactCompanies = ContactController.GetContactCompaniesByIdWebsite();
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = new { contactCompanies}
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                #endregion
+                #region ContactType
+                case PageAction.RemoveContactContactType:
+                    {
+                        if (ActionParameters.GetInt("idcontact") == 0 || ActionParameters.GetInt("idcontacttype") == 0)
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+                        }
+                        var successRemove = ContactController.RemoveContactContactType(ActionParameters.GetInt("idcontact"), ActionParameters.GetInt("idcontacttype"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = successRemove,
+                            Message = "",
+                            Data = null
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                case PageAction.GetContactTypesByIdWebsite:
+                    {
+                       
+                        var contactTypes = ContactController.GetContactTypesByIdWebsite();
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = new { contactTypes }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                case PageAction.GetContactTypesByIdContact:
+                    {
+                        if (ActionParameters.GetInt("idcontact") == 0)
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+                        }
+                        
+                        var contactTypes = ContactController.GetContactTypesByIdContact(ActionParameters.GetInt("IdContact"));
+                        
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = new { contactTypes }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+
+                #endregion
+                #region ContactPhone
+                case PageAction.SetContactPhonePrimary: {
+                        //not implemented yet
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = null
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                case PageAction.RemoveContactPhoneByIdContactPhone:
+                    {
+                        //not implemented yet
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = null
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                case PageAction.UpdateContactPhone:
+                    {
+                        //not implemented yet
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = null
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                case PageAction.AddContactPhone:
+                    {
+                        if (ActionParameters.GetInt("IdContact") == 0 ||
+                            ActionParameters.GetInt("IdPhoneType") ==0 ||
+                            String.IsNullOrEmpty(ActionParameters.GetString("Phone")) ||
+                            !ActionParameters.Exists("Verified")
+                            )
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+                        }
+
+                        var idcontactphone = ContactController.AddContactPhone(ActionParameters.GetInt("idcontact"),
+                            ActionParameters.GetInt("IdPhoneType"), 
+                            ActionParameters.GetString("Phone"),
+                            ActionParameters.GetBool("Verified"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = idcontactphone > 0,
+                            Message = "",
+                            Data = null
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+
+                case PageAction.GetContactPhoneTypes:
+                    {
+
+                        var contactPhoneTypes = ContactController.GetContactPhoneTypes();
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = new { contactPhoneTypes }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
+                case PageAction.GetContactPhonesByIdContact:
+                    {
+                        if (ActionParameters.GetInt("idcontact") == 0)
+                        {
+                            HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+                        }
+
+                        var contactPhones = ContactController.GetContactPhonesByIdContact(ActionParameters.GetInt("idcontact"));
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = new { contactPhones }
+                        };
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+
+                        break;
+                    }
                     #endregion
+
+
+
             }
 
 

@@ -7,6 +7,7 @@ using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
+
     public class LeadWrapper
     {
 
@@ -31,9 +32,9 @@ namespace Gabriels.CRM.LeadManagement
         public string LeadTypeName { get; set; }
         public string Flag { get; set; }
         public string ExtraInfo { get; set;  }
-        public string ContactFlag { get; set; }
+        
     }
-
+    
     public class Lead : Contact
     {
 
@@ -54,8 +55,7 @@ namespace Gabriels.CRM.LeadManagement
         public int IdWebsite { get; set; }
 
         public string LastActive { get; set; }
-        public int LeadStatus { get; set; }
-        public int LeadType { get; set; }
+        
         public string LeadStatusName { get; set; }
         
         public bool IsRegistered { get; set; }
@@ -71,11 +71,15 @@ namespace Gabriels.CRM.LeadManagement
         public ListingSearchCampaign[] ListingSearchCampaigns { get; set; }
         public DripMarketingCampaign[] DripMarketingCampaigns { get; set; }
         public CalendarEvent[] CalendarEvents { get; set; }
-        public string LeadTypeName { get; set; }
-        public string Flag { get; set; }
+        public string LeadTypeName { get; set; }       
         public string LeadRoutingVerificationCode { get; set; }
         public string RecommendedLeadToken { get; set; }
-        
+
+        public string Flag { get; set; }
+        public string Comments { get; set; }
+        public int LeadStatus { get; set; }
+        public int LeadType { get; set; }
+
         public LeadWrapper ToWrapper()
         {
             LeadWrapper lw = new LeadWrapper();
@@ -100,27 +104,37 @@ namespace Gabriels.CRM.LeadManagement
             lw.ListingSearchesCount = ListingSearchesCount;
             lw.Flag = Flag;
             lw.ExtraInfo = ExtraInfo;
-            lw.ContactFlag = ContactFlag;
+            //lw.ContactFlag = ContactFlag;
             return lw;
         }
        
         public Lead(DataRow Record):base(Record)
         {
+
+            //these are the field that will be returned along the contact new details when @IncludeLeadDetails is passed to it
+            //IdLeadStatus, IdLeadType, LeadFlag, ContactListingsCount, SavedListingsCount, SavedSearchesCount, ListingSearchesCount
+
             try
             {
+                //(!Record.Table.Columns.Contains("IdAttachment") || Record["IdAttachment"] is DBNull)
+
                 IdLead = Convert.ToInt32(Record["IdLead"]);
 
-                IdUser = (Record.Table.Columns.Contains("IdUser")) ? Convert.ToInt32(Record["IdUser"]) : 0;
+                IdUser = (!Record.Table.Columns.Contains("IdUser") || Record["IdUser"] is DBNull) ? 0: Convert.ToInt32(Record["IdUser"]);
 
-                IdWebsite = (Record.Table.Columns.Contains("IdWebsite")) ? Convert.ToInt32(Record["IdWebsite"]) : 0;
-                LeadStatus = (Record.Table.Columns.Contains("IdLeadStatus")) ? Convert.ToInt32(Record["IdLeadStatus"]) : 0;
-                LeadType = (Record.Table.Columns.Contains("IdLeadType")) ? Convert.ToInt32(Record["IdLeadType"]) : 0;
+                IdWebsite = (!Record.Table.Columns.Contains("IdWebsite") || Record["IdWebsite"] is DBNull) ? 0 : Convert.ToInt32(Record["IdWebsite"]);
+
+                LeadStatus = (!Record.Table.Columns.Contains("IdLeadStatus") || Record["IdLeadStatus"] is DBNull) ? 0 : Convert.ToInt32(Record["IdLeadStatus"]);
+                LeadType = (!Record.Table.Columns.Contains("IdLeadType") || Record["IdLeadStatus"] is DBNull) ? 0 : Convert.ToInt32(Record["IdLeadType"]);
                 LeadTypeName = "";
-                LeadStatusName = (Record.Table.Columns.Contains("LeadStatusName")) ? Convert.ToString(Record["LeadStatusName"]) : "";
+                LeadStatusName = (!Record.Table.Columns.Contains("LeadStatusName") || Record["LeadStatusName"] is DBNull) ? "" : Convert.ToString(Record["LeadStatusName"]);
 				var timezoneBL = Container.Resolve<ITimeZoneBL>();
-				LastActive = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["LastActive"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
-                LeadRoutingVerificationCode = (Record.Table.Columns.Contains("LeadRoutingVerificationCode")) ? Convert.ToString(Record["LeadRoutingVerificationCode"]) : "";
-                RecommendedLeadToken = (Record.Table.Columns.Contains("RecommendedLeadToken")) ? Convert.ToString(Record["RecommendedLeadToken"]) : "";
+                LastActive = (Record.Table.Columns.Contains("LastActive")) ?
+                    timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["LastActive"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty :
+                    String.Empty;
+                    
+                LeadRoutingVerificationCode = (!Record.Table.Columns.Contains("LeadRoutingVerificationCode") || Record["LeadRoutingVerificationCode"] is DBNull) ? "": Convert.ToString(Record["LeadRoutingVerificationCode"]);
+                RecommendedLeadToken = (!Record.Table.Columns.Contains("RecommendedLeadToken") || Record["RecommendedLeadToken"] is DBNull) ? "":Convert.ToString(Record["RecommendedLeadToken"]);
                 IsRegistered = IdUser > 0 ? true : false;
                 if (!IsRegistered)
                 {
@@ -134,8 +148,9 @@ namespace Gabriels.CRM.LeadManagement
                 }
 
                 ContactListingsCount = (!Record.Table.Columns.Contains("ContactListingsCount") || Record["ContactListingsCount"] is DBNull) ? 0 : Convert.ToInt32(Record["ContactListingsCount"]);
-                ListingSearchesCount = (!Record.Table.Columns.Contains("ListingSearchesCount") || Record["ListingSearchesCount"] is DBNull) ? 0 : Convert.ToInt32(Record["ListingSearchesCount"]); 
-                Flag = (Record.Table.Columns.Contains("LeadFlag")) ? Convert.ToString(Record["LeadFlag"]) : "";
+                ListingSearchesCount = (!Record.Table.Columns.Contains("ListingSearchesCount") || Record["ListingSearchesCount"] is DBNull) ? 0 : Convert.ToInt32(Record["ListingSearchesCount"]);
+
+                Flag = (!Record.Table.Columns.Contains("LeadFlag")|| Record["LeadFlag"] is DBNull) ? "":Convert.ToString(Record["LeadFlag"]);
 
                 if (!String.IsNullOrEmpty(Flag))
                 {

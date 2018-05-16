@@ -442,19 +442,24 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.UpdateShowing:
                     {
                         var idContct = ActionParameters.GetInt("agentName");
+                        //create a new contact first and pass the id of a new contact 
+                                          
 
                         if (idContct == -1)
                         {
-                            //create a new contact first and pass the id of a new contact 
-                            var kvpIdErrorMessage = ContactController.AddContact(0,
-                                ActionParameters.GetString("Name"),
-                                ActionParameters.GetString("Email"),
-                                ActionParameters.GetString("Phone"),
-                                ActionParameters.GetString("extrainfo"), "Showing Agent", isShowingContact: true);
-                            idContct = kvpIdErrorMessage.Key;
+                            Contact showingAgent = new Contact();
+                            showingAgent.IdContactGroup = 1;
+                            showingAgent.Tag = "Showing Agent";
+                            showingAgent.Name = ActionParameters.GetString("Name");
+                            showingAgent.Emails = new List<ContactEmail> { new ContactEmail(ActionParameters.GetString("Email")) };
+                            showingAgent.Phones = new List<ContactPhone> { new ContactPhone(ActionParameters.GetString("Phone")) };
+                            showingAgent.Company = new ContactCompany(ActionParameters.GetString("Company"));
+
+                            
+                            idContct = ContactController.ProcessAddContact(LeadManagementHelper.Serialize(showingAgent));
                         }
 
-                        if (idContct > -1)
+                        if (idContct > 0)
                         {
                             status = ListingController.UpdateShowing(ActionParameters.GetInt("IdShowing"),
                                 ActionParameters.GetString("startDate"),
@@ -501,31 +506,33 @@ namespace LeadManagement.Includes.ajax
 					if(AuthorizationManager.IsUserAuthorized(PermissionKey.ScheduleShowings))
 	                {
 		                var idContact = ActionParameters.GetInt("agentName");
-		                if (idContact == -1)
-		                {
-			                //create a new contact first and pass the id of a new contact 
-			                idContact = ContactController.AddShowingAgent(
-				                ActionParameters.GetString("Name"),
-				                ActionParameters.GetString("Email"),
-				                ActionParameters.GetString("Phone"),
-				                ActionParameters.GetString("extrainfo"));
+                            if (idContact == -1)
+                            {
+                                //create a new contact first and pass the id of a new contact 
+                                Contact showingAgent = new Contact();
+                                showingAgent.IdContactGroup = 1;
+                                showingAgent.Tag = "Showing Agent";
+                                showingAgent.Name = ActionParameters.GetString("Name");
+                                showingAgent.Emails = new List<ContactEmail> { new ContactEmail(ActionParameters.GetString("Email")) };
+                                showingAgent.Phones = new List<ContactPhone> { new ContactPhone(ActionParameters.GetString("Phone")) };
+                                showingAgent.Company = new ContactCompany(ActionParameters.GetString("Company"));
+                                idContact = ContactController.ProcessAddContact(LeadManagementHelper.Serialize(showingAgent), LeadMode:false);
+                            }
 
-		                }
-
-		                if (idContact > -1)
-		                {
-			                status = ListingController.AddShowing(ActionParameters.GetString("idlisting"),
-				                ActionParameters.GetString("startDate"),
-				                ActionParameters.GetString("endDate"),
-				                idContact,
-				                ActionParameters.GetInt("status"),
-				                ActionParameters.GetString("note"),
-				                ActionParameters.GetString("IdListingAgent"),
-				                ActionParameters.GetString("Buyer"));
-		                }
-		                else
-			                status = false;
-	                }
+                            if (idContact > 0)
+                            {
+                                status = ListingController.AddShowing(ActionParameters.GetString("idlisting"),
+                                    ActionParameters.GetString("startDate"),
+                                    ActionParameters.GetString("endDate"),
+                                    idContact,
+                                    ActionParameters.GetInt("status"),
+                                    ActionParameters.GetString("note"),
+                                    ActionParameters.GetString("IdListingAgent"),
+                                    ActionParameters.GetString("Buyer"));
+                            }
+                            else
+                                status = false;
+                        }
 
 	                result =  new ProcessActionResult
                     {

@@ -70,7 +70,6 @@ namespace Gabriels.CRM.LeadManagement
                     }
                     else
                     {
-
                         string[] parts = IdRecord.Split('-');
                         SEOUrl = parts.Length > 3 ?
                             String.Format("http://{0}/id/{1}-{2}", WebsiteUrl, parts[2], parts[3]) :
@@ -85,8 +84,6 @@ namespace Gabriels.CRM.LeadManagement
             }
             IdLeadRecordAssociation = (!Record.Table.Columns.Contains("IdLeadRecordAssociation") || Record["IdLeadRecordAssociation"] is DBNull) ? 0 : Convert.ToInt32(Record["IdLeadRecordAssociation"]);
         }
-
-
     }
-
+    
 }
