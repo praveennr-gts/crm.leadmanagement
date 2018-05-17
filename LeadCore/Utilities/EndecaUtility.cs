@@ -783,7 +783,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             string eqlMatchSelectedIds = "";
             string eqlRecordType = "RecordType=\"L\"";
             //master accounts having 0 as idaccount - should not be passed, there are no listings with IdAccount=0 in endeca       
-            string eqlMatchSelectedIdAccounts = String.IsNullOrEmpty(IdOffice) || Convert.ToInt16(IdOffice)== 0 ? "": String.Format(" and ({0})", String.Join(" or ", IdOffice.Split(',').Select(S => String.Format("IdAccount={0}", S)).ToList()));
+            string eqlMatchSelectedIdAccounts = String.IsNullOrEmpty(IdOffice) || Convert.ToInt32(IdOffice)== 0 ? "": String.Format(" and ({0})", String.Join(" or ", IdOffice.Split(',').Select(S => String.Format("IdAccount={0}", S)).ToList()));
             string eqlMatchKeyword = "";
             
 
