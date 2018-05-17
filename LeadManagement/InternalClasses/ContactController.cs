@@ -1443,8 +1443,7 @@ namespace LeadManagement.InternalClasses
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : Contact.IdAgent;
-            //LeadFlag = currentUser.RecordType == RecordType.Agent ? null : LeadFlag;
-            //if (isShowingContact) IdAgent = null;
+            if (IdAgent == "0") IdAgent = null;
 
             var timezoneBL = Container.Resolve<ITimeZoneBL>();
           
