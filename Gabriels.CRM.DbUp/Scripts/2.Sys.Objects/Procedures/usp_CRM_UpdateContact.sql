@@ -1,11 +1,13 @@
-USE [CRM_Dev]
-GO
-/****** Object:  StoredProcedure [dbo].[usp_CRM_UpdateContact]    Script Date: 5/17/2018 11:31:05 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-ALTER PROCEDURE [dbo].[usp_CRM_UpdateContact]
+
+IF OBJECT_ID('usp_CRM_UpdateContact') IS NOT NULL
+    DROP PROCEDURE usp_CRM_UpdateContact
+GO
+
+CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact]
 	@IdContact INT,
 	@SubscribedToEmails BIT = NULL,
 	@IdContactGroup INT = NULL,
@@ -32,6 +34,8 @@ ALTER PROCEDURE [dbo].[usp_CRM_UpdateContact]
 
 AS
 BEGIN
+
+Set NoCount On;
 
 	DECLARE	@IdUser VARCHAR(500),
 			@IdAccount INT,
@@ -350,7 +354,6 @@ INSERT INTO #Tag (IdNo, TagName)
 		DateModified =  @DateModified,
 		ExternalSyncId = ISNULL(@ExternalSyncId, ExternalSyncId),
 		IdAgent = ISNULL(@IdAgent, IdAgent),
-		IdContact	= ISNULL(@ContactType,ContactType),
 		Consultant	= ISNULL(@Consultant,Consultant),
 		Budget		= ISNULL(@Budget,Budget),
 		Title		= ISNULL(@Title,Title),
@@ -420,4 +423,24 @@ AND Tag Not In(SELECT TagName FROM #Tag) AND ISNULL(Tag,'')<>''
 	Where Phone not in(
 						Select Phone from ContactPhones Where IdContact=@IdContact)
 
+	IF ISNULL(@ContactType,'')<>''
+	Begin
+
+	Delete from ContactTypes WHERE idContact=@IdContact
+	
+	Insert Into  ContactTypes
+	SELECT
+		@IdContact,ContactType		= Convert(int,a.Value)
+	FROM dbo.Split(@ContactType,'^') a
+	WHERE ISNULL(a.Value,'') <> ''
+
+	END
+
+
 END
+
+
+
+GO
+
+GRANT EXEC ON [dbo].[usp_Admin_UpdateUser] TO [crm]
