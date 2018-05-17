@@ -104,6 +104,14 @@ BEGIN
 	WHERE Email = @Email
 
 	SELECT @IdAppUser AS IdAppUser
+
+
+	Insert into AppUser_Contexts(IdappUser,IdAccountGroup,IdAccount,IdAgent,Name,IsDefault)
+	Select @IdAppUser,@IdAccountGroup,@IdAccount,@IdRecord,'Default Agent',1
+
+
+	Insert into AppUser_Context_Roles(IdAppUserContext,IdRole)
+	Select IdAppUserContext,1 from AppUser_Contexts Where IdAppUser=@IdAppUser
 	
 	EXEC dbo.usp_Utility_GetAgentByAuthenticationToken 
 	@AuthenticationToken = @AuthenticationToken -- varchar(500)
