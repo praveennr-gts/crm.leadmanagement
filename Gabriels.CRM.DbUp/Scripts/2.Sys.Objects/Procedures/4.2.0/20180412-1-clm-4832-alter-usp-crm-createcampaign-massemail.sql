@@ -3,7 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [dbo].[usp_CRM_CreateCampaign_MassEmail]
+IF OBJECT_ID('usp_CRM_CreateCampaign_MassEmail') IS NOT NULL
+    DROP PROCEDURE usp_CRM_CreateCampaign_MassEmail
+GO
+
+CREATE PROCEDURE [dbo].[usp_CRM_CreateCampaign_MassEmail]
 	@Name VARCHAR(500),
     @CreatedBy varchar(50),
     @PreviewEmailSubject VARCHAR(500) = '',
@@ -15,9 +19,10 @@ ALTER PROCEDURE [dbo].[usp_CRM_CreateCampaign_MassEmail]
 AS
 BEGIN	    
 
-DECLARE @IdWebsite INT
+DECLARE @IdWebsite INT,@IdAccount INT
 
-	SELECT @IdWebsite=b.IdWebsite
+	SELECT @IdWebsite=b.IdWebsite,
+	@IdAccount=dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup,a.IdAccount)
 	FROM dbo.AppUser a
 	INNER JOIN dbo.Cache_ParentAccounts b
 	ON a.IdAccountGroup=b.IdAccountGroup AND a.IdAccount=b.IdAccount
@@ -31,7 +36,8 @@ DECLARE @IdWebsite INT
 			  DateCreated ,
 			  CreatedBy ,
 			  IdAccountGroup,
-			  IdAppuser
+			  IdAppuser,
+			  IdAccount
 			)
 	VALUES  ( @Name , -- Name - varchar(500)
 			  1000,
@@ -39,7 +45,8 @@ DECLARE @IdWebsite INT
 			  GETDATE() , -- DateCreated - datetime
 			  @CreatedBy,
 			  @IdAccountGroup,
-			  ISNULL(@IdAppuser,'')
+			  ISNULL(@IdAppuser,''),
+			  @IdAccount
 			 )
 	
 	DECLARE @IdCampaign AS INT
@@ -66,4 +73,8 @@ DECLARE @IdWebsite INT
 
 	          
 	SELECT @IdCampaign AS IdCampaign
-END        
+END
+
+GO
+
+GRANT EXEC ON [dbo].[usp_CRM_CreateCampaign_MassEmail] TO [crm]
