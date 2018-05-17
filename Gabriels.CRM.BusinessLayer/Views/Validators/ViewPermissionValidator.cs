@@ -22,14 +22,12 @@ namespace Gabriels.CRM.BusinessLayer.Views.Validators
 		{
 			var viewsDictionary = await _viewPermissionsDictionaryProvider.GetViewPermissionsDictionaryAsync();
 
-			if (!viewsDictionary.ContainsKey(view))
+			if (viewsDictionary.ContainsKey(view))
 			{
-				ExceptionLogger.LogException(new AuthorizationException(view));
-			}
-
-			if (!string.Equals(view, "dashboard", StringComparison.CurrentCultureIgnoreCase) && !(viewsDictionary.ContainsKey(view) && _authorizationManager.IsUserAuthorized(viewsDictionary[view].PermissionKeys)))
-			{
-				return false;
+				if (!string.Equals(view, "dashboard", StringComparison.CurrentCultureIgnoreCase) && !_authorizationManager.IsUserAuthorized(viewsDictionary[view].PermissionKeys))
+				{
+					return false;
+				}
 			}
 
 			if (string.Equals(view, "home", StringComparison.InvariantCultureIgnoreCase) || string.Equals(view, "signup", StringComparison.InvariantCultureIgnoreCase))

@@ -33,7 +33,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Views.Validators
 		}
 
 		[Test]
-		public async Task Test_IsValidAsync_Returns_False_When_View_Is_Missing()
+		public async Task Test_IsValidAsync_Returns_True_When_View_Is_Missing()
 		{
 			//Arrange
 			var viewPermissionsDictionaryProvider = new Mock<IViewPermissionsDictionaryProvider>();
@@ -48,7 +48,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Views.Validators
 			var result = await validator.IsValidAsync(string.Empty);
 
 			//Assert
-			Assert.IsFalse(result);
+			Assert.IsTrue(result);
 		}
 
 		[Test]
@@ -94,7 +94,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Views.Validators
 		}
 
 		[Test]
-		public async Task Test_IsValidAsync_Returns_False_When_Checking_Home_View()
+		public async Task Test_IsValidAsync_Returns_True_When_Checking_Home_View()
 		{
 			//Arrange
 			var viewPermissionsDictionaryProvider = new Mock<IViewPermissionsDictionaryProvider>();

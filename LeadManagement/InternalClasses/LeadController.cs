@@ -871,7 +871,7 @@ namespace Gabriels.CRM.LeadManagement
 		{
             var teams = TeamController.GetAgentTeams();
 
-            return AuthorizationManager.IsUserAuthorized(PermissionKey.ReassignLead) && (teams.Count != 0 || FeatureConfiguration.IsFeatureEnabled("enableGTS"));
+            return AuthorizationManager.IsUserAuthorized(PermissionKey.ReassignLead) || teams.Count != 0 || FeatureConfiguration.IsFeatureEnabled("enableGTS");
         }
 
         [RequiresAuthentication]

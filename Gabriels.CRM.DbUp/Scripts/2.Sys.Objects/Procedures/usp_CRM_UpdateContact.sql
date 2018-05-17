@@ -1,3 +1,4 @@
+/*
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -419,3 +420,4 @@ END
 GO
 
 GRANT EXEC ON [dbo].[usp_CRM_UpdateContact] TO [crm]
+*/

@@ -57,7 +57,7 @@ BEGIN
 		SELECT IdAppUser FROM dbo.AppUser WITH(NOLOCK)
 			WHERE IdAccountGroup = @IdAccountGroup
 				AND (IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount) OR IdAccount = 0)
-				AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1) AND a.IsPrivate='N')
+				AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar-public-events') = 1) AND a.IsPrivate='N')
 	OR
 	(a.IdAppUser IN ( -- GGSIR public event access to Decker and Dreyfus
 	SELECT IdAppUser FROM dbo.AppUser WITH(NOLOCK)
@@ -68,7 +68,7 @@ BEGIN
 							END
 							OR IdAccount = @IdAccount)
 		--AND (83246 = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount))
-		AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1) AND a.IsPrivate='N'
+		AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar-public-events') = 1) AND a.IsPrivate='N'
 		--AND @IdAccountGroup=10 AND dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount) IN(517,3001,689)
 		)
 	)
