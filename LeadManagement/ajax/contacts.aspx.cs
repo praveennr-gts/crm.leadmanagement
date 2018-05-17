@@ -333,7 +333,7 @@ namespace LeadManagement.Includes.ajax{
                 case PageAction.UpdateContact:
                     {
                         string contactData = ActionParameters.GetString("contact");
-                        bool leadmode = ActionParameters.GetBool("leadmode");
+                        bool leadmode = ActionParameters.Exists("leadmode") && ActionParameters.GetBool("leadmode");
 
                         actionResult = new ProcessActionResult { Status = false, Message = "Error Updating Contact", Data = null };
                         if (leadmode)
