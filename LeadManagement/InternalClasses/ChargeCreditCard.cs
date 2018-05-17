@@ -555,7 +555,7 @@ namespace Gabriels.CRM.LeadManagement
             string range = "";
             int orderQty = Convert.ToInt32(orderSummary["Ship Quantity"]);
             
-            string type = Convert.ToString(orderSummary["Document Size"]);
+            string type = Convert.ToString(orderSummary["DocumentSizeType"]);
             //type = type.Replace("x", "×");
             string shipping = Convert.ToString(orderSummary["Shipping Method"]);
             if(type.Contains("8.5x11") || type.Contains("11x8.5")) 
