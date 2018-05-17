@@ -1,14 +1,11 @@
-
+USE [CRM_Dev]
+GO
+/****** Object:  StoredProcedure [dbo].[usp_CRM_UpdateContact]    Script Date: 5/17/2018 11:31:05 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-
-IF OBJECT_ID('usp_CRM_UpdateContact') IS NOT NULL
-    DROP PROCEDURE usp_CRM_UpdateContact
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact]
+ALTER PROCEDURE [dbo].[usp_CRM_UpdateContact]
 	@IdContact INT,
 	@SubscribedToEmails BIT = NULL,
 	@IdContactGroup INT = NULL,
@@ -56,11 +53,11 @@ BEGIN
 	FROM Contact
 	WHERE IdContact=@IdContact
 
-	Update CalendarEvent set IdEventStatus=-10 where idlead=@Idlead And (Title like '%Birthday%' OR Title like '%Anniversary%' OR Title like '%purchase type%')
+	---Update CalendarEvent set IdEventStatus=-10 where idlead=@Idlead And (Title like '%Birthday%' OR Title like '%Anniversary%' OR Title like '%purchase type%')
 
-	select @ExistingBirthDate=Convert(date,dbo.udf_CRM_GetExtraInfoKeyValue_Birthday(@ExistingExtraInfo,'birthday'))
+	---select @ExistingBirthDate=Convert(date,dbo.udf_CRM_GetExtraInfoKeyValue_Birthday(@ExistingExtraInfo,'birthday'))
 
-	select @NewBirthDate=Convert(date,dbo.udf_CRM_GetExtraInfoKeyValue_Birthday(@ExtraInfo,'birthday'))
+	----select @NewBirthDate=Convert(date,dbo.udf_CRM_GetExtraInfoKeyValue_Birthday(@ExtraInfo,'birthday'))
 
 
 	SELECT
@@ -75,10 +72,12 @@ BEGIN
 
 		DECLARE @BirthDate Date,@CurrentYear INT,@CurrentMonth INT,@CurrentDay INT,@StartDate DateTime,@EndDate DateTime,@IdAppUser INT
 
-	select @BirthDate=Convert(date,dbo.udf_CRM_GetExtraInfoKeyValue_Birthday(@ExtraInfo,'birthday'))
+	select @BirthDate=@Birthday
 
 IF @Birthday IS NOT NULL
 BEGIN
+
+Update CalendarEvent set IdEventStatus=-10 where idlead=@Idlead And Title like '%Birthday%'
 
 DECLARE @Birthday1 INT,@BirthMonth INT
 
@@ -155,6 +154,8 @@ END
 IF @Anniversary IS NOT NULL
 BEGIN
 
+Update CalendarEvent set IdEventStatus=-10 where idlead=@Idlead And Title like '%Anniversary%'
+
 DECLARE @AnniversaryDay INT,@AnniversaryMonth INT
 
 SELECT @CurrentYear=DATEPART(year,getdate()),@CurrentMonth=DATEPART(month,getdate()),@CurrentDay=DATEPART(day,getdate())
@@ -230,6 +231,10 @@ END
 
 IF @PurchaseDate IS NOT NULL
 BEGIN
+
+
+Update CalendarEvent set IdEventStatus=-10 where idlead=@Idlead And Title like '%purchase%'
+
 
 DECLARE @PurchaseDay INT,@PurchaseMonth INT
 
@@ -345,15 +350,15 @@ INSERT INTO #Tag (IdNo, TagName)
 		DateModified =  @DateModified,
 		ExternalSyncId = ISNULL(@ExternalSyncId, ExternalSyncId),
 		IdAgent = ISNULL(@IdAgent, IdAgent),
-		ContactType	= ISNULL(@ContactType,ContactType),
+		IdContact	= ISNULL(@ContactType,ContactType),
 		Consultant	= ISNULL(@Consultant,Consultant),
 		Budget		= ISNULL(@Budget,Budget),
 		Title		= ISNULL(@Title,Title),
-		Birthday	= @Birthday,
-		Anniversary = @Anniversary,
-		IdCompany	= @IdCompany,
-		IdPurchaseType = @IdPurchaseType,
-		PurchaseDate = @PurchaseDate 
+		Birthday	= ISNULL(@Birthday,Birthday),
+		Anniversary = ISNULL(@Anniversary,Anniversary),
+		IdCompany	= ISNULL(@IdCompany,IdCompany),
+		IdPurchaseType = ISNULL(@IdPurchaseType,IdPurchaseType),
+		PurchaseDate = ISNULL(@PurchaseDate ,PurchaseDate)
 	WHERE IdContact = @IdContact
 		AND (IdAgent=ISNULL(@IdUser,IdAgent) OR IdAgent IN (Select IdAgent from #Cache_AgentTeamIdAgents))
 		AND (IdAccount = @IdAccount OR @IdAccount = 0)
@@ -416,7 +421,3 @@ AND Tag Not In(SELECT TagName FROM #Tag) AND ISNULL(Tag,'')<>''
 						Select Phone from ContactPhones Where IdContact=@IdContact)
 
 END
-
-GO
-
-GRANT EXEC ON [dbo].[usp_CRM_UpdateContact] TO [crm]
