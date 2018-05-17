@@ -464,7 +464,7 @@ namespace Gabriels.CRM.LeadManagement
 
 
                 IdPurchaseType = Record.Table.Columns.Contains("IdPurchaseType") ? Record.Field<int?>("IdPurchaseType"):null;
-                PurchaseDate = Record.Table.Columns.Contains("PurchaseDate") ? 
+				PurchaseDate = Record.Table.Columns.Contains("PurchaseDate") && Record["PurchaseDate"] != DBNull.Value? 
                     timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["PurchaseDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty: 
                     String.Empty ;
                     
