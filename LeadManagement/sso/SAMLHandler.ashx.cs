@@ -5,8 +5,6 @@ using Gabriels.CRM.BusinessLayer.Saml;
 using Gabriels.CRM.ModuleContainer;
 using System.Collections.Generic;
 using System.Text;
-using LeadManagement.Utilities;
-using Newtonsoft.Json;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.Common.Logging;
@@ -52,10 +50,12 @@ namespace LeadManagement.sso
 			//	5. redirects the user to the landing apge
 
 			var rawSamlResponse = context.Request.Form["SAMLResponse"];
-			var samlResponseString = Encoding.UTF8.GetString(Convert.FromBase64String(rawSamlResponse));
+			string samlResponseString = null;
 
 			try
 			{
+				samlResponseString = Encoding.UTF8.GetString(Convert.FromBase64String(rawSamlResponse));
+				
 				// parse saml response
 				await ServiceProviderBL.ParseSamlResponseAsync(samlResponseString);
 			}
