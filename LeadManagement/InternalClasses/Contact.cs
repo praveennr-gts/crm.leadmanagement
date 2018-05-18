@@ -416,6 +416,11 @@ namespace Gabriels.CRM.LeadManagement
         /// </summary>
         public string Email { get; set; }
 
+        /// <summary>
+        /// Notes 
+        /// </summary>
+        public string Notes { get; set; }
+
         #endregion
         public Contact[] ChildContacts { get; set; }
 
@@ -501,6 +506,7 @@ namespace Gabriels.CRM.LeadManagement
                 //only for result sets
                 Phone = (! Record.Table.Columns.Contains("Phone") || Record["Phone"] is DBNull) ? "": Convert.ToString(Record["Phone"]) ;
                 Email = (!Record.Table.Columns.Contains("Email") || Record["Email"] is DBNull) ? "": Convert.ToString(Record["Email"]);
+                Notes = (!Record.Table.Columns.Contains("Notes") || Record["Notes"] is DBNull) ? "" : Convert.ToString(Record["Notes"]);
             }
             catch (Exception ex)
             {

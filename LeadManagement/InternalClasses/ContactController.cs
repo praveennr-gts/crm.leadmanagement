@@ -1465,7 +1465,8 @@ namespace LeadManagement.InternalClasses
                 new SqlParameter("@Birthday",   timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Contact.Birthday), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
                 new SqlParameter("@Anniversary",   timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Contact.Anniversary), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
                 new SqlParameter("@IdPurchaseType", Contact.IdPurchaseType),
-                new SqlParameter("@PurchaseDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Contact.PurchaseDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes))
+                new SqlParameter("@PurchaseDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Contact.PurchaseDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+                new SqlParameter("@Notes", Contact.Notes)
             };
             
             try
@@ -1726,7 +1727,8 @@ namespace LeadManagement.InternalClasses
                         Contact.Anniversary,
                         Contact.IdPurchaseType,
                         Contact.PurchaseDate,
-                        Contact.Consultant)) {
+                        Contact.Consultant,
+                        Contact.Notes)) {
 
                         throw new Exception(String.Format("ProcessUpdateContact UpdateContact Error {0}", IdContact));
 
@@ -1794,7 +1796,8 @@ namespace LeadManagement.InternalClasses
             string Anniversary = null,           
             int? IdPurchaseType = null,
             string PurchaseDate = null,
-            string Consultant = null
+            string Consultant = null,
+            string Notes = null
             )
         {
             string strSqlProcedureLog = "";
@@ -1823,8 +1826,9 @@ namespace LeadManagement.InternalClasses
                 new SqlParameter("@Birthday",   timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Birthday), currentUser.UTCOffsetMinutes)),
                 new SqlParameter("@Anniversary",   timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Anniversary), currentUser.UTCOffsetMinutes)),
                 new SqlParameter("@IdPurchaseType", IdPurchaseType.HasValue ? (object)IdPurchaseType.Value : null),
-                new SqlParameter("@PurchaseDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(PurchaseDate), currentUser.UTCOffsetMinutes))
-                
+                new SqlParameter("@PurchaseDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(PurchaseDate), currentUser.UTCOffsetMinutes)),
+                new SqlParameter("@Notes", Notes)
+
             };
             
             try

@@ -29,7 +29,8 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact]
 	@PurchaseDate Date=NULL,
 	@DateModified DateTime= NULL,
 	@Phone Varchar(128)=NULL,
-	@Email Varchar(128)=NULL
+	@Email Varchar(128)=NULL,
+	@Notes Varchar(Max)=NULL
 
 
 AS
@@ -361,7 +362,8 @@ INSERT INTO #Tag (IdNo, TagName)
 		Anniversary = ISNULL(@Anniversary,Anniversary),
 		IdCompany	= ISNULL(@IdCompany,IdCompany),
 		IdPurchaseType = ISNULL(@IdPurchaseType,IdPurchaseType),
-		PurchaseDate = ISNULL(@PurchaseDate ,PurchaseDate)
+		PurchaseDate = ISNULL(@PurchaseDate ,PurchaseDate),
+		Notes=ISNULL(@Notes,Notes)
 	WHERE IdContact = @IdContact
 		AND (IdAgent=ISNULL(@IdUser,IdAgent) OR IdAgent IN (Select IdAgent from #Cache_AgentTeamIdAgents))
 		AND (IdAccount = @IdAccount OR @IdAccount = 0)

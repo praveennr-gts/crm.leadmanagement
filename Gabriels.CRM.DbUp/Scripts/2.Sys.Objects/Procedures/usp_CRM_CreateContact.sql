@@ -20,7 +20,6 @@
 --	@IdParentContact INT = NULL,
 --	@ShowResult CHAR(1) = 'Y',
 --	@AllowOverwrite bit = 0,
---	@ContactType VARCHAR(100)=NULL,
 --	@Consultant VARCHAR(200)=NULL,
 --	@Budget Decimal(14,2)=0,
 --	@Title VARCHAR(32)=NULL,
@@ -29,7 +28,7 @@
 --	@IdCompany INT=NULL,
 --	@IdPurchaseType INT=NULL,
 --	@PurchaseDate DATE=NULL,
---	@SubscribedToEmails BIT = 0,
+--	@SubscribedToEmails BIT = 1,
 --	@DateModified DateTime  = NULL,
 --	@ExternalSyncId VARCHAR(200) = NULL,
 --	@Phone VARCHAR(100) = NULL,
@@ -40,7 +39,8 @@
 --	@City varchar(50)=NULL,
 --	@State varchar(50)=NULL,
 --	@Zip varchar(20)=NULL,
---	@Country varchar(30)=NULL
+--	@Country varchar(30)=NULL,
+--	@Notes Varchar(Max)=NULL
 
 --AS
 --BEGIN	
@@ -206,8 +206,8 @@
 --					(
 --						IdContactGroup, IdParentContact, IdAgent, IdAccount, IdAccountGroup, Name,
 --						ExtraInfo, DateCreated, Active, DateModified,
---						ContactType,Consultant,Budget,SubscribedToEmails,Title,Birthday,Anniversary,
---						IdCompany,IdPurchaseType,PurchaseDate,ExternalSyncId
+--						Consultant,Budget,SubscribedToEmails,Title,Birthday,Anniversary,
+--						IdCompany,IdPurchaseType,PurchaseDate,ExternalSyncId,Notes
 --					)
 --					VALUES
 --					(
@@ -221,7 +221,6 @@
 --						GETDATE(), -- DateCreated - datetime
 --						1,  -- Active - char(1)
 --						@DateModified,
---						ISNULL(@ContactType,''),
 --						ISNULL(@Consultant,''),
 --						@Budget,
 --						@SubscribedToEmails,
@@ -231,7 +230,8 @@
 --						@IdCompany,
 --						@IdPurchaseType,
 --						@PurchaseDate,
---						@ExternalSyncId
+--						@ExternalSyncId,
+--						@Notes
 --					)
 
 
@@ -258,16 +258,16 @@
 --					END
 
 
---					Insert into ContactPhones(IdContact,IdPhoneType,Phone,Verified,[Primary])
---					Select @IdContact,0,Phone,0,Case When IdPhone=1 THEN 1 ELSE 0 END
---					FROM #Phone
+--					--Insert into ContactPhones(IdContact,IdPhoneType,Phone,Verified,[Primary])
+--					--Select @IdContact,0,Phone,0,Case When IdPhone=1 THEN 1 ELSE 0 END
+--					--FROM #Phone
 
 
 					
 
---					Insert Into ContactEmails(IdContact,Email,Verified,[Primary])
---					Select @IdContact,Email,0,Case When IdEmail=1 THEN 1 ELSE 0 END
---					From #Email
+--					--Insert Into ContactEmails(IdContact,Email,Verified,[Primary])
+--					--Select @IdContact,Email,0,Case When IdEmail=1 THEN 1 ELSE 0 END
+--					--From #Email
 
 
 		
@@ -345,7 +345,7 @@
 
 --			DECLARE @BirthDate Date,@CurrentYear INT,@CurrentMonth INT,@CurrentDay INT,@StartDate DateTime,@EndDate DateTime,@IdAppUser INT
 
---			select @BirthDate=Convert(date,dbo.udf_CRM_GetExtraInfoKeyValue_Birthday(@ExtraInfo,'birthday'))
+--			select @BirthDate=@Birthday
 
 --			IF @Birthday IS NOT NULL
 --			BEGIN
