@@ -4,7 +4,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 IF OBJECT_ID('usp_CRM_GetSavedLeadById') IS NOT NULL
-    DROP PROCEDURE usp_CRM_UpdateContact
+    DROP PROCEDURE usp_CRM_GetSavedLeadById
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetSavedLeadById]
