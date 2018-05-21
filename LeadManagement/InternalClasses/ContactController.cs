@@ -1363,7 +1363,7 @@ namespace LeadManagement.InternalClasses
                             if (IdCompany < 0)
                                 throw new Exception(String.Format("ProcessAddContact AddCompany Error {0}, {1}, {2}", currentUser.Website.IdWebsite, company.CompanyName, company.EmployeeCount));
 
-                            if (!UpdateContact(IdContact, IdCompany: IdCompany))
+                            if (!UpdateContact(IdContact, IdCompany: IdCompany, Tag: Contact.Tag))
                                 throw new Exception(String.Format("ProcessAddContact UpdateContact set IdCompany Error {0}, {1}", IdContact, IdCompany));
 
                         }
@@ -1815,7 +1815,7 @@ namespace LeadManagement.InternalClasses
                 new SqlParameter("@IdContactGroup", IdContactGroup.HasValue ? (object)IdContactGroup.Value : null),
                 new SqlParameter("@Name", Name),
                 new SqlParameter("@ExtraInfo", ExtraInfo),
-                new SqlParameter("@Tag", SubscribedToEmails.HasValue ? (object)SubscribedToEmails.Value : null),
+                new SqlParameter("@Tag", Tag),
                 new SqlParameter("@Active", Active.HasValue ? (object)Active.Value : null),
                 new SqlParameter("@IdAgent", IdAgent),
                 new SqlParameter("@AuthenticationToken", AuthenticationToken),
