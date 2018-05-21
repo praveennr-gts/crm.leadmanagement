@@ -2008,15 +2008,12 @@ namespace LeadManagement.InternalClasses
             if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RemoveTags))
                 return false;
 
-            int IdAppUser = currentUser.IdAppUser;
-            int IdAccount = currentUser.IdAccount;
+	        int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string AuthenticationToken = currentUser.Token;
-            string IdAgent = currentUser.IdUser;
 
-            IDataParameter[] parameters =
+	        IDataParameter[] parameters =
 			{
-				new SqlParameter("@IdAgent", IdAgent),
+				new SqlParameter("@IdAgent", !string.IsNullOrEmpty(currentUser.IdAgent) ? currentUser.IdAgent : string.Empty),
 				new SqlParameter("@IdAccountGroup", IdAccountGroup),
 				new SqlParameter("@IdAccount", IdAccount),
 				new SqlParameter("@Tag", Tag)
@@ -2031,7 +2028,7 @@ namespace LeadManagement.InternalClasses
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(new CRMException(
-					string.Format("RemoveContactsTag agent [{0}] - tag {1}", IdAgent, Tag), ex));
+					string.Format("RemoveContactsTag agent [{0}] - tag {1}", currentUser.IdAgent, Tag), ex));
 			}
 
 			return false;
