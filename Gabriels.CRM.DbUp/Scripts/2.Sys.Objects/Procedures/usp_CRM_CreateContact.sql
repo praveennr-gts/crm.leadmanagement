@@ -40,7 +40,9 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] -- @IdContactGroup=0,@IdAgent='49
 	@State varchar(50)=NULL,
 	@Zip varchar(20)=NULL,
 	@Country varchar(30)=NULL,
-	@Notes Varchar(Max)=NULL
+	@Notes Varchar(Max)=NULL,
+	@Website Varchar(255)=NULL,
+	@OfficeLocation Varchar(255)=NULL
 
 AS
 BEGIN	
@@ -207,7 +209,8 @@ BEGIN
 						IdContactGroup, IdParentContact, IdAgent, IdAccount, IdAccountGroup, Name,
 						ExtraInfo, DateCreated, Active, DateModified,
 						Consultant,Budget,SubscribedToEmails,Title,Birthday,Anniversary,
-						IdCompany,IdPurchaseType,PurchaseDate,ExternalSyncId,Notes
+						IdCompany,IdPurchaseType,PurchaseDate,ExternalSyncId,Notes,
+						Website,OfficeLocation
 					)
 					VALUES
 					(
@@ -231,7 +234,9 @@ BEGIN
 						@IdPurchaseType,
 						@PurchaseDate,
 						@ExternalSyncId,
-						@Notes
+						@Notes,
+						@Website,
+						@OfficeLocation
 					)
 
 
