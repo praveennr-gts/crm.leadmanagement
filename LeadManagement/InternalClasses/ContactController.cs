@@ -1363,7 +1363,7 @@ namespace LeadManagement.InternalClasses
                             if (IdCompany < 0)
                                 throw new Exception(String.Format("ProcessAddContact AddCompany Error {0}, {1}, {2}", currentUser.Website.IdWebsite, company.CompanyName, company.EmployeeCount));
 
-                            if (!UpdateContact(IdContact, IdCompany: IdCompany, Tag: Contact.Tag))
+                            if (!UpdateContact(IdContact, IdCompany: IdCompany))
                                 throw new Exception(String.Format("ProcessAddContact UpdateContact set IdCompany Error {0}, {1}", IdContact, IdCompany));
 
                         }

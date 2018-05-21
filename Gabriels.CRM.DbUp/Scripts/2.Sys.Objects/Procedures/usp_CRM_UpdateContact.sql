@@ -386,6 +386,8 @@ SET @MinId=@MinId+1
 
 END
 
+
+IF @Tag IS NOT NULL
 Update ContactTag Set Active=0 
 WHERE IdContact =@IdContact
 AND Tag Not In(SELECT TagName FROM #Tag) AND ISNULL(Tag,'')<>''
@@ -441,8 +443,6 @@ AND Tag Not In(SELECT TagName FROM #Tag) AND ISNULL(Tag,'')<>''
 
 END
 
-
-
 GO
 
-GRANT EXEC ON [dbo].[usp_Admin_UpdateUser] TO [crm]
+GRANT EXEC ON [dbo].[usp_CRM_UpdateContact] TO [crm]
