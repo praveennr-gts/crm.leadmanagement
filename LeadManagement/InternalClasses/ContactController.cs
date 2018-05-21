@@ -1466,8 +1466,10 @@ namespace LeadManagement.InternalClasses
                 new SqlParameter("@Anniversary",   timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Contact.Anniversary), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
                 new SqlParameter("@IdPurchaseType", Contact.IdPurchaseType),
                 new SqlParameter("@PurchaseDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Contact.PurchaseDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
-                new SqlParameter("@Notes", Contact.Notes)
-            };
+                new SqlParameter("@Notes", Contact.Notes),
+				new SqlParameter("@Website", Contact.Website),
+				new SqlParameter("@OfficeLocation", Contact.OfficeLocation)
+			};
             
             try
             {
@@ -1728,18 +1730,21 @@ namespace LeadManagement.InternalClasses
                         Contact.IdPurchaseType,
                         Contact.PurchaseDate,
                         Contact.Consultant,
-                        Contact.Notes)) {
+                        Contact.Notes,
+						Contact.Website,
+						Contact.OfficeLocation)) {
 
                         throw new Exception(String.Format("ProcessUpdateContact UpdateContact Error {0}", IdContact));
 
                     }
-                    if (LeadMode)
+                    
+					if (LeadMode)
                     {
-
                         var Lead = (Lead)LeadManagementHelper.Deserialize(JsonContactData, typeof(Lead));                        
                         if (!UpdateLead(Lead.IdLead, IdContact, Lead.LeadStatus, Lead.LeadType, Lead.Flag, Lead.Comments))
                             throw new Exception(String.Format("ProcessUpdateContact UpdateLead Error {0}, {1}, {2}, {3}", IdContact, Lead.IdLead, Lead.LeadStatus, Lead.LeadType, Lead.Flag));
                     }
+
                     tran.Complete();
                     return true;
                 }
@@ -1797,7 +1802,9 @@ namespace LeadManagement.InternalClasses
             int? IdPurchaseType = null,
             string PurchaseDate = null,
             string Consultant = null,
-            string Notes = null
+            string Notes = null,
+			string Website = null,
+			string OfficeLocation = null
             )
         {
             string strSqlProcedureLog = "";
@@ -1827,9 +1834,10 @@ namespace LeadManagement.InternalClasses
                 new SqlParameter("@Anniversary",   timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Anniversary), currentUser.UTCOffsetMinutes)),
                 new SqlParameter("@IdPurchaseType", IdPurchaseType.HasValue ? (object)IdPurchaseType.Value : null),
                 new SqlParameter("@PurchaseDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(PurchaseDate), currentUser.UTCOffsetMinutes)),
-                new SqlParameter("@Notes", Notes)
-
-            };
+                new SqlParameter("@Notes", Notes),
+				new SqlParameter("@Website", Website),
+				new SqlParameter("@OfficeLocation", OfficeLocation)
+			};
             
             try
             {

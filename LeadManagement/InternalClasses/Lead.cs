@@ -80,7 +80,7 @@ namespace Gabriels.CRM.LeadManagement
         public int LeadStatus { get; set; }
         public int LeadType { get; set; }
 
-        public LeadWrapper ToWrapper()
+		public LeadWrapper ToWrapper()
         {
             LeadWrapper lw = new LeadWrapper();
             lw.Name = Name;

@@ -198,6 +198,7 @@ namespace Gabriels.CRM.LeadManagement
 
     
     public class Contact {
+
         #region Fields And Properties
         [ScriptIgnore]
         public string Action { get; set; }
@@ -420,8 +421,18 @@ namespace Gabriels.CRM.LeadManagement
         /// </summary>
         public string Notes { get; set; }
 
-        #endregion
-        public Contact[] ChildContacts { get; set; }
+		/// <summary>
+		/// Office location
+		/// </summary>
+		public string OfficeLocation { get; set; }
+
+		/// <summary>
+		/// Website URL
+		/// </summary>
+		public string Website { get; set; }
+
+		#endregion
+		public Contact[] ChildContacts { get; set; }
 
         /// <summary>
         /// used to instantiate Lead and Contact
@@ -431,7 +442,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             try
             {
-                var CurrentUser = AuthenticationManager.CurrentUser; 
+                var currentUser = AuthenticationManager.CurrentUser; 
                 IdContact = (Record.Table.Columns.Contains("IdContact")) ? Convert.ToInt32(Record["IdContact"]) : 0;
                 Title = (Record.Table.Columns.Contains("Title"))
                                      ? Convert.ToString(Record["Title"])
@@ -460,12 +471,11 @@ namespace Gabriels.CRM.LeadManagement
              
                 var timezoneBL = Container.Resolve<ITimeZoneBL>();
                 DateCreated =
-                    timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime((Record.Table.Columns.Contains("DateCreated") ? Record["DateCreated"] : null), CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
+                    timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime((Record.Table.Columns.Contains("DateCreated") ? Record["DateCreated"] : null), currentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
 
-                Birthday = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime((Record.Table.Columns.Contains("Birthday") ? Record["Birthday"] : null), CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
-                Anniversary = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime((Record.Table.Columns.Contains("Anniversary") ? Record["Anniversary"] : null), CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
+                Birthday = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime((Record.Table.Columns.Contains("Birthday") ? Record["Birthday"] : null), currentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
+                Anniversary = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime((Record.Table.Columns.Contains("Anniversary") ? Record["Anniversary"] : null), currentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty;
                 
-
 
                 IdPurchaseType = Record.Table.Columns.Contains("IdPurchaseType") ? Record.Field<int?>("IdPurchaseType"):null;
 				PurchaseDate = Record.Table.Columns.Contains("PurchaseDate") && Record["PurchaseDate"] != DBNull.Value? 
@@ -497,14 +507,16 @@ namespace Gabriels.CRM.LeadManagement
                 Consultant = (!Record.Table.Columns.Contains("Consultant") || Record["Consultant"] is DBNull) ? null : Convert.ToString(Record["Consultant"]);
                 Budget = (!Record.Table.Columns.Contains("Budget") || Record["Budget"] is DBNull) ? 0 : Convert.ToDecimal(Record["Budget"]);
 
+				OfficeLocation = (!Record.Table.Columns.Contains("OfficeLocation") || Record["OfficeLocation"] is DBNull) ? "" : Convert.ToString(Record["OfficeLocation"]);
+				Website = (!Record.Table.Columns.Contains("Website") || Record["Website"] is DBNull) ? "" : Convert.ToString(Record["Website"]);
 
-                ExtraInfo = (Record.Table.Columns.Contains("ExtraInfo")) ? Convert.ToString(Record["ExtraInfo"]) :null;
+				ExtraInfo = (Record.Table.Columns.Contains("ExtraInfo")) ? Convert.ToString(Record["ExtraInfo"]) :null;
 
-                //only for result sets
+                // only for result sets
                 Phone = (! Record.Table.Columns.Contains("Phone") || Record["Phone"] is DBNull) ? "": Convert.ToString(Record["Phone"]) ;
                 Email = (!Record.Table.Columns.Contains("Email") || Record["Email"] is DBNull) ? "": Convert.ToString(Record["Email"]);
                 Notes = (!Record.Table.Columns.Contains("Notes") || Record["Notes"] is DBNull) ? "" : Convert.ToString(Record["Notes"]);
-            }
+			}
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("Contact Constructor - DbRecord" + LeadManagementHelper.Serialize(Record.ItemArray)), ex));
@@ -563,8 +575,6 @@ namespace Gabriels.CRM.LeadManagement
                 IdAgent = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
                 AgentName = (Record.Table.Columns.Contains("AgentName")) ? Convert.ToString(Record["AgentName"]) : "";
                 Email = (Record.Table.Columns.Contains("Email")) ? Convert.ToString(Record["Email"]) : "";
-               
-
             }
             catch (Exception ex)
             {
@@ -575,10 +585,10 @@ namespace Gabriels.CRM.LeadManagement
         public LeadSuggestResult()
         {
         }
-
     }
 
     public class QuickSearchResult {
+
         #region Fields And Properties
         /// <summary>
         /// ResultId
