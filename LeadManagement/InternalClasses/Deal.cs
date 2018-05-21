@@ -80,14 +80,14 @@ namespace Gabriels.CRM.LeadManagement
 
                IdAgentBuy = (Record.Table.Columns.Contains("IdAgentBuy")) ? Convert.ToString(Record["IdAgentBuy"]) : "";
                IdAgentList = (Record.Table.Columns.Contains("IdAgentList")) ? Convert.ToString(Record["IdAgentList"]) : "";
-			   DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? String.Empty;
+			   DateCreated = Record.Table.Columns.Contains("DateCreated") ? (timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? string.Empty) : string.Empty;
                CreatedBy = (Record.Table.Columns.Contains("CreatedBy")) ? Convert.ToString(Record["CreatedBy"]) : "";
 
                CommissionBuy = (Record.Table.Columns.Contains("CommissionBuy")) ? Convert.ToDouble(Record["CommissionBuy"]) : 0;
                CommissionList = (Record.Table.Columns.Contains("CommissionList")) ? Convert.ToDouble(Record["CommissionList"]) : 0;
 
                //gts commission new parameter
-			   PaidDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["PaidDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
+			   PaidDate = Record.Table.Columns.Contains("PaidDate") ? (timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["PaidDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty): string.Empty;
 
         }
 
