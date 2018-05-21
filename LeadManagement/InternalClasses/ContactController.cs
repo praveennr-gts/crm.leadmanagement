@@ -1449,7 +1449,7 @@ namespace LeadManagement.InternalClasses
           
             List<IDataParameter> parameters =
              new List<IDataParameter> {
-                new SqlParameter("@IdContactGroup", Contact.IdContactGroup),
+                new SqlParameter("@IdContactGroup", Contact.IdContactGroup.HasValue ? (object) Contact.IdContactGroup.Value : 0 ),
                 new SqlParameter("@IdAgent", IdAgent),
                 new SqlParameter("@IdAccount", IdAccount),
                 new SqlParameter("@IdAccountGroup", IdAccountGroup),

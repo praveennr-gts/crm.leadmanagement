@@ -300,7 +300,7 @@ namespace Gabriels.CRM.LeadManagement
         /// <summary>
         /// Id Group 
         /// </summary>
-        public int IdContactGroup { get; set; }
+        public int? IdContactGroup { get; set; }
         /// <summary>
         /// Contact Group Name
         /// </summary>
