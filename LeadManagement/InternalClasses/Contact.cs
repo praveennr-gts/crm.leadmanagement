@@ -313,8 +313,7 @@ namespace Gabriels.CRM.LeadManagement
         /// <summary>
         /// IdCompany - comes as part of a listing id
         /// </summary>
-        /// 
-        public ContactCompany Company = new ContactCompany();
+        public ContactCompany Company;
       
         /// <summary>
         /// IdAccountGroup 
@@ -475,17 +474,15 @@ namespace Gabriels.CRM.LeadManagement
                     
                 PurchaseName = Record.Table.Columns.Contains("PurchaseName") ? Record.Field<string>("PurchaseName"): null;
                 
-                //for results sets not all will return company details...
+                // for results sets not all will return company details...
                 int? idCompany = Record.Table.Columns.Contains("IdCompany") ? Record.Field<int?>("IdCompany"):null;
                 string companyName = Record.Table.Columns.Contains("CompanyName") ? Convert.ToString(Record["CompanyName"]) : null;
                 int? employeeCount = Record.Table.Columns.Contains("EmployeeCount") ? Record.Field<int?>("EmployeeCount") : null;
 
                 if (idCompany.HasValue && idCompany.Value > 0)
                 {
-                    Company = new ContactCompany(Name, idCompany.Value,  employeeCount);
+                    Company = new ContactCompany(companyName, idCompany.Value, employeeCount);
                 }
-                //else
-                //    Company = null;
 
                 Active = (Record.Table.Columns.Contains("Active")) ? Record.Field<bool?>("Active") : null;
 
