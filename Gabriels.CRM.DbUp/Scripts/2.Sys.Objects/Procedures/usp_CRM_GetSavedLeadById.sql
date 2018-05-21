@@ -145,7 +145,13 @@ BEGIN
 													FOR XML PATH('')),1,1,''),
 				RecommendedLeadToken			= ISNULL(r.RecommendedLeadToken, ''),
 				LeadRoutingVertificationCode	= @VerificationCode,
-				ContactFlag                     = ISNULL(ct.ContactFlag,'')
+				ContactFlag                     = ISNULL(ct.ContactFlag,''),
+				ct.Website,
+				ct.OfficeLocation,
+				ct.Title,
+				ct.Budget,
+				ct.IdCompany,
+				ct.Consultant
 			FROM dbo.Lead a  WITH(NOLOCK)
 				INNER JOIN dbo.Contact ct  WITH(NOLOCK)
 					ON a.IdContact = ct.IdContact
@@ -170,8 +176,6 @@ BEGIN
 		END
 
 END
-
-
 
 GO
 

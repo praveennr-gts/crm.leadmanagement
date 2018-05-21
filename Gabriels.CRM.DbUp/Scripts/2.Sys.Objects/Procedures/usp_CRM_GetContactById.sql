@@ -104,7 +104,9 @@ BEGIN
 				Country					= ca.Country,
 				a.Consultant,
 				a.Budget,
-				a.Notes
+				a.Notes,
+				a.Website,
+				a.OfficeLocation
 
 
 				
@@ -144,7 +146,7 @@ BEGIN
 				AND a.Active = 1
 		END
 
-END 
+END
 
 GO
 
