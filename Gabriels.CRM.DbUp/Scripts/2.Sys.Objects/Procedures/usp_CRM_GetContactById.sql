@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -6,8 +7,7 @@ GO
 IF OBJECT_ID('usp_CRM_GetContactById') IS NOT NULL
     DROP PROCEDURE usp_CRM_GetContactById
 GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetContactById]--- 947241,'ABC27152-C2FC-49C9-A9B8-7B0F5C84F06C'
+Create PROCEDURE [dbo].[usp_CRM_GetContactById]--- 947241,'ABC27152-C2FC-49C9-A9B8-7B0F5C84F06C'
 	@IdContact INT,
 	@AuthenticationToken VARCHAR(500) = NULL,
 	@AllowAgentAccessBrokerContacts CHAR(1) = 'N'
@@ -86,7 +86,7 @@ BEGIN
 				Active					= a.Active,
 				IdLead					= COALESCE(d.IdLead, e.IdLead, -1),
 				IdLeadStatus			= d.IdLeadStatus,
-				SubscribedToEmails		= CASE WHEN (a.Email = CU.Email AND (CU.IdAgent = ISNULL(@IdAgent,'') OR CU.IdAgent='')) THEN -1 ELSE a.SubscribedToEmails END,
+				SubscribedToEmails		= CASE WHEN (cee.Email = CU.Email AND (CU.IdAgent = ISNULL(@IdAgent,'') OR CU.IdAgent='')) THEN -1 ELSE a.SubscribedToEmails END,
 				a.Title,
 				a.Birthday,
 				a.Anniversary,
@@ -119,8 +119,6 @@ BEGIN
 					ON a.IdContact = d.IdContact AND d.IdLeadStatus > 0
 				LEFT JOIN dbo.Lead e WITH(NOLOCK)
 					ON c.IdContact = e.IdContact AND e.IdLeadStatus > 0
-				LEFT JOIN dbo.Configuration_UnsubscribedEmails CU WITH(NOLOCK)
-					ON a.Email = CU.Email AND CU.IdWebsite=@IdWebsite
 				left Join ContactPurchaseType cpt
 					ON a.IdPurchaseType=cpt.IdPurchaseType
 				left Join ContactCompanies cc
@@ -135,6 +133,8 @@ BEGIN
 						ROW_NUMBER() OVER(PARTITION BY IdContactAddress ORDER BY IdContactAddress) as RowNo 
 						from ContactAddresses) ca
 					ON a.IdContact=ca.IdContact  AND RowNo=1
+				LEFT JOIN dbo.Configuration_UnsubscribedEmails CU WITH(NOLOCK)
+					ON cee.Email = CU.Email AND CU.IdWebsite=@IdWebsite
 			WHERE a.IdContact = @IdContact
 				AND (a.IdAccount = @IdAccount OR @IdAccount = 0)
 				AND a.IdAccountGroup = @IdAccountGroup
@@ -148,6 +148,7 @@ BEGIN
 
 END
 
+
 GO
 
-GRANT EXEC ON [dbo].[usp_CRM_GetContactById] TO [crm]
+GRANT EXEC ON [dbo].usp_CRM_GetContactById TO [crm]

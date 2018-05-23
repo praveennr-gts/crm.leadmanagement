@@ -7,7 +7,7 @@ IF OBJECT_ID('usp_CRM_CreateContact') IS NOT NULL
     DROP PROCEDURE usp_CRM_CreateContact
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] -- @IdContactGroup=0,@IdAgent='495-me2984371',@IdAccount=495,@IdAccountGroup=493,@Name='settu sundaram praveen tr',@Email='settusundarampraveen1@gabriels.net',
+Create PROCEDURE [dbo].[usp_CRM_CreateContact] -- @IdContactGroup=0,@IdAgent='495-me2984371',@IdAccount=495,@IdAccountGroup=493,@Name='settu sundaram praveen tr',@Email='settusundarampraveen1@gabriels.net',
 --@Phone='123456',@AllowOverwrite='Y'
 	@IdContactGroup INT,
 	@IdAgent VARCHAR(50),
@@ -651,6 +651,7 @@ END
 
 
 END
+
 
 GO
 

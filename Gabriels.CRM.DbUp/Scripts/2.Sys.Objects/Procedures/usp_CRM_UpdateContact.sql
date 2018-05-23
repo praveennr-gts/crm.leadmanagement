@@ -1,13 +1,12 @@
+
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-
 IF OBJECT_ID('usp_CRM_UpdateContact') IS NOT NULL
     DROP PROCEDURE usp_CRM_UpdateContact
 GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact]
+Create PROCEDURE [dbo].[usp_CRM_UpdateContact]
 	@IdContact INT,
 	@SubscribedToEmails BIT = NULL,
 	@IdContactGroup INT = NULL,
@@ -446,7 +445,6 @@ AND Tag Not In(SELECT TagName FROM #Tag) AND ISNULL(Tag,'')<>''
 
 
 END
+Go
 
-GO
-
-GRANT EXEC ON [dbo].[usp_CRM_UpdateContact] TO [crm]
+GRANT EXEC ON [dbo].usp_CRM_UpdateContact TO [crm]
