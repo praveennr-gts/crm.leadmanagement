@@ -658,7 +658,8 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             string UserId = currentUser.IdUser;
             string AuthenticationToken = currentUser.Token;
-            return UpdateLeadRouting(true, 2, UserId, DateTime.Now, AuthenticationToken); 
+            if (!AuthorizationManager.IsUserAuthorized(PermissionKey.FloorDuty)) return false;
+            return UpdateLeadRoutingConfiguration(true, 2, UserId, DateTime.Now, AuthenticationToken); 
         }
         [RequiresAuthentication]
         public static bool UpdateLeadRouting(bool Active, 
@@ -673,7 +674,21 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccountGroup = currentUser.IdAccountGroup;
             if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead)) return false;
 
-			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+            return UpdateLeadRoutingConfiguration(Active, RoutingMode, RoutingAgentList, DateTimeModified, AuthenticationToken);
+       }
+        [RequiresAuthentication]
+        private static bool UpdateLeadRoutingConfiguration(bool Active,
+                                            int RoutingMode,
+                                            string RoutingAgentList,
+                                            DateTime DateTimeModified,
+                                            string AuthenticationToken = null)
+        {
+
+            var currentUser = AuthenticationManager.CurrentUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+
+            var timezoneBL = Container.Resolve<ITimeZoneBL>();
 
             SqlParameter[] parameters = new SqlParameter[]
                                         {
@@ -689,18 +704,19 @@ namespace Gabriels.CRM.LeadManagement
 
                                             new SqlParameter("@AuthenticationToken", AuthenticationToken)
                                         };
-           try
-           {
-               int rowsAffected = 0;
-               DbHelperSQL.RunProcedure("usp_CRM_UpdateLeadRoutingConfiguration", parameters, out rowsAffected);
-               return (rowsAffected > 0);
-           }
-           catch (Exception ex)
-           {
-               ExceptionLogger.LogException(new CRMException(String.Format("Update Lead Routing for {0}-{1}", IdAccountGroup, IdAccount), ex));
-           }
-           return false;
-       }
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateLeadRoutingConfiguration", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Update Lead Routing for {0}-{1}", IdAccountGroup, IdAccount), ex));
+            }
+            return false;
+        }
+
         #endregion
 
         [RequiresAuthentication]
