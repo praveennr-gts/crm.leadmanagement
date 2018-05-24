@@ -657,8 +657,7 @@ namespace Gabriels.CRM.LeadManagement
         public static bool RequestFloorDuty() {
             var currentUser = AuthenticationManager.CurrentUser;
             string UserId = currentUser.IdUser;
-            string AuthenticationToken = currentUser.Token;
-            if (!AuthorizationManager.IsUserAuthorized(PermissionKey.FloorDuty)) return false;
+            string AuthenticationToken = currentUser.Token;            
             return UpdateLeadRoutingConfiguration(true, 2, UserId, DateTime.Now, AuthenticationToken); 
         }
         [RequiresAuthentication]
@@ -672,8 +671,6 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead)) return false;
-
             return UpdateLeadRoutingConfiguration(Active, RoutingMode, RoutingAgentList, DateTimeModified, AuthenticationToken);
        }
         [RequiresAuthentication]
