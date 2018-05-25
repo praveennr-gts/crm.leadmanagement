@@ -1619,7 +1619,7 @@ namespace LeadManagement.InternalClasses
 
                     #region addresses
                     //adding addresses
-                    foreach (ContactAddress P in addresses.Where(A => A.IdContactAddress == 0))
+                    foreach (ContactAddress P in addresses.Where(A => A.Action.ToLower() == "add"))
                     {
                         if (AddContactAddress(IdContact, P.Address1, P.Address2, P.City, P.State, P.Zip, P.Country) < 0)
                             throw new Exception(String.Format("ProcessUpdateContact AddContactAddress Error {0}, {1}, {2}, {3}, {4}, {5}, {6}", IdContact, P.Address1, P.Address2, P.City, P.State, P.Zip, P.Country));
