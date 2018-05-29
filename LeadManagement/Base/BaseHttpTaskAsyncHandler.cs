@@ -46,7 +46,7 @@ namespace LeadManagement.Base
 		/// <param name="context"></param>
 		/// <param name="renderData"></param>
 		/// <returns></returns>
-		protected async Task RenderSingleSignOnPageAsync(HttpContext context, IDictionary<string, string> renderData, string view = "ssoview") 
+		protected async Task RenderPageAsync(HttpContext context, IDictionary<string, object> renderData, string view) 
 		{
 			var currentSiteSettings = SiteSettings.Current;
 
@@ -54,9 +54,9 @@ namespace LeadManagement.Base
 			var version = LeadManagementHelper.GetRefreshVersion(context.Cache);
 
 			// add view to the render information
-			renderData.Add("view", view);
+			renderData["view"] = view;
 
-			context.Response.Write(await ProcessTemplate(template, new Dictionary<string, string>
+			context.Response.Write(await ProcessTemplate(template, new Dictionary<string, object>
 				{
 					{ "options", JsonConvert.SerializeObject(renderData) },
 					{ "version", version },

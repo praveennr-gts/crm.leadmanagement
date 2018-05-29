@@ -92,41 +92,5 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Views.Validators
 			//Assert
 			Assert.IsTrue(result);
 		}
-
-		[Test]
-		public async Task Test_IsValidAsync_Returns_True_When_Checking_Home_View()
-		{
-			//Arrange
-			var viewPermissionsDictionaryProvider = new Mock<IViewPermissionsDictionaryProvider>();
-			var authorizationManager = new Mock<IAuthorizationManager>();
-
-			var validator = new ViewPermissionValidator(viewPermissionsDictionaryProvider.Object, authorizationManager.Object);
-
-			viewPermissionsDictionaryProvider.Setup(provider => provider.GetViewPermissionsDictionaryAsync()).Returns(() => Task.FromResult((IReadOnlyDictionary<string, View>)new ReadOnlyDictionary<string, View>(new Dictionary<string, View>())));
-
-			//Act
-			var result = await validator.IsValidAsync("home");
-
-			//Assert
-			Assert.IsFalse(result);
-		}
-
-		[Test]
-		public async Task Test_IsValidAsync_Returns_False_When_Checking_Signup_View()
-		{
-			//Arrange
-			var viewPermissionsDictionaryProvider = new Mock<IViewPermissionsDictionaryProvider>();
-			var authorizationManager = new Mock<IAuthorizationManager>();
-
-			var validator = new ViewPermissionValidator(viewPermissionsDictionaryProvider.Object, authorizationManager.Object);
-
-			viewPermissionsDictionaryProvider.Setup(provider => provider.GetViewPermissionsDictionaryAsync()).Returns(() => Task.FromResult((IReadOnlyDictionary<string, View>)new ReadOnlyDictionary<string, View>(new Dictionary<string, View>())));
-
-			//Act
-			var result = await validator.IsValidAsync("signup");
-
-			//Assert
-			Assert.IsFalse(result);
-		}
 	}
 }

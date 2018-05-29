@@ -9,6 +9,7 @@ using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.Common.Logging;
 using LeadManagement.Base;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.sso
 {
@@ -63,7 +64,7 @@ namespace LeadManagement.sso
 			{
 				ExceptionLogger.LogException(new CRMException(
 					$"SAML ServiceProvider SSO Process Error. SAML Response: {samlResponseString}", ex));
-				await RenderSingleSignOnPageAsync(context, new Dictionary<string, string> { { "error", "Invalid SAML request." } });
+				await RenderPageAsync(context, new Dictionary<string, object> { { "error", "Invalid SAML request." } }, ViewName.SSO);
 				return;
 			}
 
@@ -76,14 +77,14 @@ namespace LeadManagement.sso
 			{
 				ExceptionLogger.LogException(new CRMException(
 					$"SAML ServiceProvider SSO Process Error. SAML Response: {samlResponseString}", ex));
-				await RenderSingleSignOnPageAsync(context, new Dictionary<string, string> { { "error", "Authentication request invalid." }, { "ssoRedirectUrl", ServiceProviderBL.IdentityProvider.SSOHttpRedirectBinding } });
+				await RenderPageAsync(context, new Dictionary<string, object> { { "error", "Authentication request invalid." }, { "ssoRedirectUrl", ServiceProviderBL.IdentityProvider.SSOHttpRedirectBinding } }, ViewName.SSO);
 				return;
 			}
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(new CRMException(
 					$"SAML ServiceProvider SSO Process Error. SAML Response: {samlResponseString}", ex));
-				await RenderSingleSignOnPageAsync(context, new Dictionary<string, string> { { "error", "Authentication request invalid." } });
+				await RenderPageAsync(context, new Dictionary<string, object> { { "error", "Authentication request invalid." } }, ViewName.SSO);
 				return;
 			}
 
@@ -114,7 +115,7 @@ namespace LeadManagement.sso
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(new CRMException("SAML ServiceProvider SSO Process Error", ex));
-				await RenderSingleSignOnPageAsync(context, new Dictionary<string, string> { { "error", "Invalid user or user is not authorized." }, { "ssoRedirectUrl", ServiceProviderBL.IdentityProvider.SSOHttpRedirectBinding } });
+				await RenderPageAsync(context, new Dictionary<string, object> { { "error", "Invalid user or user is not authorized." }, { "ssoRedirectUrl", ServiceProviderBL.IdentityProvider.SSOHttpRedirectBinding } }, ViewName.SSO);
 			}
 		}
 

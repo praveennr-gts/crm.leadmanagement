@@ -17,6 +17,7 @@ using Gabriels.CRM.BusinessLayer.PrintProviders.XpressDocs;
 using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
 using Gabriels.CRM.BusinessLayer.Serialization;
 using LeadManagement.Base;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.InternalClasses
 {
@@ -124,7 +125,7 @@ namespace LeadManagement.InternalClasses
 				// there was an error, so handle it
 				if (!orderApiCallResponse.Status.Equals("success", StringComparison.InvariantCultureIgnoreCase))
 				{
-					await RenderSingleSignOnPageAsync(context, new Dictionary<string, string> { { "error", orderApiCallResponseString } });
+					await RenderPageAsync(context, new Dictionary<string, object> { { "error", orderApiCallResponseString } }, ViewName.SSO);
 					return;
 				}
 
