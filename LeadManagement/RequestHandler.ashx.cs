@@ -140,9 +140,7 @@ namespace LeadManagement
 				}
 				else
 				{
-
-					if (!await ViewValidatorFactory.ViewFeatureValidator.IsValidAsync(view) 
-					|| !await ViewValidatorFactory.ViewPermissionValidator.IsValidAsync(view))
+					if (string.Equals(view, "home", StringComparison.InvariantCultureIgnoreCase) || string.Equals(view, "signup", StringComparison.InvariantCultureIgnoreCase))
 					{
 						context.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
 						return;
@@ -151,9 +149,6 @@ namespace LeadManagement
 					config["curUser"] = curLoginUser.AppUserName;
 					config["PhotoUrl"] = curLoginUser.PhotoUrl;
 					config["ProfileImageUrl"] = curLoginUser.ProfileImageUrl;
-
-                    //config["curUserTeam"] = curLoginUser.UserType == UserType.Agent ? string.Join(",", curLoginUser.Teams.Select(team => team.Name)) : "";
-                    
 					config["UserDetail"] =
 						new
 						{
@@ -188,6 +183,14 @@ namespace LeadManagement
 
 					config["id"] = context.Request["id"];
 					config["action"] = context.Request["action"];
+
+					if (!await ViewValidatorFactory.ViewFeatureValidator.IsValidAsync(view) 
+					|| !await ViewValidatorFactory.ViewPermissionValidator.IsValidAsync(view))
+					{
+						config["error"] = "Not authorized!";
+						await RenderPageAsync(context, config, ViewName.Error);
+						return;
+					}
 				}
 
 				config["siteSettings"] = currentSiteSettings;

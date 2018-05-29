@@ -30,11 +30,6 @@ namespace Gabriels.CRM.BusinessLayer.Views.Validators
 				}
 			}
 
-			if (string.Equals(view, "home", StringComparison.InvariantCultureIgnoreCase) || string.Equals(view, "signup", StringComparison.InvariantCultureIgnoreCase))
-			{
-				return false;
-			}
-
 			return true;
 		}
 	}
