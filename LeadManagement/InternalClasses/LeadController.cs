@@ -822,62 +822,7 @@ namespace Gabriels.CRM.LeadManagement
            }
            return false;
        }
-       
-        [RequiresAuthentication]
-        public static int CreateLead(
-           string Name, 
-           string Email, 
-           string Phone, 
-           string IdAgentPassed, 
-           string Comments, 
-           int LStatus, 
-           int LType, 
-           string LFlag, 
-           string Type = null,
-           string Consultant = null,
-           decimal? Budget = null)
-       {
-            var currentUser = AuthenticationManager.CurrentUser;
-
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : IdAgentPassed;
-            string AuthenticationToken = currentUser.Token;
-            LFlag = currentUser.RecordType == RecordType.Agent ? null : LFlag;
-            
-           int idLead = -1;
-           SqlParameter[] parameters = new SqlParameter[]
-                                        {
-
-                                            new SqlParameter("@AuthenticationToken", AuthenticationToken),
-                                            new SqlParameter("@IdAccount", IdAccount),
-                                            new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                            new SqlParameter("@Name", Name),
-                                            new SqlParameter("@Email", Email),
-                                            new SqlParameter("@Phone", Phone),
-                                            new SqlParameter("@IdAgent", IdAgent),
-                                            new SqlParameter("@Comments", Comments),
-                                            new SqlParameter("@IdLeadStatus", LStatus),
-                                            new SqlParameter("@IdLeadType", LType),
-                                            new SqlParameter("@LeadFlag", LFlag),
-                                            new SqlParameter("@ContactType", Type),
-                                            new SqlParameter("@Consultant",Consultant),
-                                            new SqlParameter("@Budget", Budget)
-                                        };
-           try
-           {
-               DataSet result = DbHelperSQL.RunProcedure("usp_CRM_CreateLead", parameters, "lead");
-               if (result.Tables[0].Rows.Count > 0)
-               {
-                   idLead = Convert.ToInt32(result.Tables[0].Rows[0]["IdLead"]);
-               }
-           }
-           catch (Exception ex)
-           {
-               ExceptionLogger.LogException(new CRMException(String.Format("Update Lead {0}{1}{2}{3} by {4}", IdAccount, Name, Email, Phone, AuthenticationToken), ex));
-           }
-           return idLead; 
-       }
+   
 
         [RequiresAuthentication]
         public static bool IsAuthorizedReassignAgentLead() 

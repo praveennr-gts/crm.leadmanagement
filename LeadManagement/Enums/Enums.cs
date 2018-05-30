@@ -94,7 +94,7 @@
 
 
         MoveContactGroup,
-        CreateLead,
+        
 
         RegisterPushNotification,
         UnRegisterPushNotification,
