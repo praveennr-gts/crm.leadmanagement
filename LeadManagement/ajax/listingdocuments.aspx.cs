@@ -131,7 +131,7 @@ namespace LeadManagement.Includes.ajax
 							var useragent = Request.Url.Host;
 							var idListing = ActionParameters.GetString("IdListing");
 							var idDocument = ActionParameters.GetString("IdDocument");
-							var artworkUrl = ActionParameters.GetString("artworkUrl");
+							var artworkUrl = ActionParameters.GetString("pdfUrl");
 							var supplierPartId = ActionParameters.GetString("supplierPartID");
 							var returnUrl = string.Format("{0}{1}/ListingDetail/{2}?referer=mylistingmanager", (Request.IsSecureConnection ? "https://" : "http://"), Request.Url.Host, idListing);
 							var buyerSessionId = Session.SessionID;
