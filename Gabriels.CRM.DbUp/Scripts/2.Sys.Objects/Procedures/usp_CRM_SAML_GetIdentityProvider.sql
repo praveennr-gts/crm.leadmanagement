@@ -22,6 +22,7 @@ BEGIN
 		,Certificate
 		,NameIdFormat
 		,SSOHttpRedirectBinding
+		,AllowUnsignedSamlResponse
 	FROM Configuration_SAML_IdentityProviders
 	WHERE IssuerId = @IssuerId
 END

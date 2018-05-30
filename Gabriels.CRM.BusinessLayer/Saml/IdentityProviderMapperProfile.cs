@@ -17,6 +17,7 @@ namespace Gabriels.CRM.BusinessLayer.Saml
 					.ForMember(dst => dst.ServiceProviderEntityId, map => map.MapFrom(src => src.ServiceProviderEntityId))
 					.ForMember(dst => dst.Certificate, map => map.MapFrom(src => string.IsNullOrEmpty(src.Certificate) ? null : new X509Certificate2(Encoding.UTF8.GetBytes(src.Certificate))))
 					.ForMember(dst => dst.NameIdFormat, map => map.MapFrom(src => src.NameIdFormat))
+					.ForMember(dst => dst.AllowUnsignedSamlResponse, map => map.MapFrom(src => src.AllowUnsignedSamlResponse))
 					.ForMember(dst => dst.SSOHttpRedirectBinding, map => map.MapFrom(src => src.SSOHttpRedirectBinding));
 		}
 	}

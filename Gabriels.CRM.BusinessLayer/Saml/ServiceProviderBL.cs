@@ -42,7 +42,7 @@ namespace Gabriels.CRM.BusinessLayer.Saml
 
 			// get issuer node from the document
 			var issuerNode = saml2ResponseDocument.DocumentElement != null ? saml2ResponseDocument.DocumentElement.ChildNodes.OfType<XmlElement>().FirstOrDefault(element => element.LocalName.Equals("Issuer")) : null;
-			if (issuerNode != null && string.IsNullOrEmpty(issuerNode.InnerText))
+			if (issuerNode == null || string.IsNullOrEmpty(issuerNode.InnerText))
 			{
 				throw new Exception("SAML response document is missing the issuer details.");
 			}
@@ -59,7 +59,7 @@ namespace Gabriels.CRM.BusinessLayer.Saml
 
 
 			// validate that the document is signed correctly and that the signature is trusted (matches the identity provider certificate if exists)
-			if (!saml2ResponseDocument.IsDocumentSignatureValid(IdentityProvider.Certificate))
+			if (!saml2ResponseDocument.IsDocumentSignatureValid(IdentityProvider.Certificate, IdentityProvider.AllowUnsignedSamlResponse))
 			{
 				throw new Exception("Invalid SAML response document signature.");
 			}
@@ -89,7 +89,27 @@ namespace Gabriels.CRM.BusinessLayer.Saml
 
 		public string GetSaml2AssertionSubject()
 		{
-			return _saml2Assertion.Subject.NameId.Value;
+			// if the identity provider name-id format is claims based
+			if (IdentityProvider.NameIdFormat.StartsWith("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/"))
+			{
+				// get the first attribute statement that has an attribute with the name-id format required by the identity provider
+				var matchingAttributeStatement = _saml2Assertion.Statements.OfType<Saml2AttributeStatement>()
+						.FirstOrDefault(attributeStatement => attributeStatement.Attributes.Any(attribute => attribute.Name.Equals(IdentityProvider.NameIdFormat) && attribute.Values.Any()));
+
+				var nameIdFormatAttribute = matchingAttributeStatement != null ? matchingAttributeStatement.Attributes.FirstOrDefault(attribute => attribute.Name.Equals(IdentityProvider.NameIdFormat)) : null;
+				if (nameIdFormatAttribute != null)
+				{
+					return nameIdFormatAttribute.Values.First();
+				}
+			}
+
+			// for non claims based identity provider, the subject should be in the subject node
+			if (IdentityProvider.NameIdFormat == "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress")
+			{
+				return _saml2Assertion.Subject.NameId.Value;
+			}
+
+			return null;
 		}
 
 		public async Task<int> GetIdAppUserFromAssertionSubjectAsync(string samlAssertionSubject)
