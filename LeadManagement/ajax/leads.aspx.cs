@@ -783,58 +783,7 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
 
-                #region CreateLead
-                case PageAction.CreateLead:
-                    {
-                        Status = false;
-                        var idLead = LeadController.CreateLead(
-                            ActionParameters.GetString("name"),
-                            ActionParameters.GetString("email"),
-                            ActionParameters.GetString("phone"),
-                            ActionParameters.GetString("idagent"),
-                            ActionParameters.GetString("comments"),
-                            ActionParameters.GetInt("leadstatus"),
-                            ActionParameters.GetInt("leadtype"),
-                            ActionParameters.GetString("leadflag"),
-                            Type: ActionParameters.GetString("Type"),
-                            Consultant: ActionParameters.GetString("Consultant"),
-                            Budget: ActionParameters.GetDecimalOrNull("Budget"));
-
-                        if (idLead > 0)
-                        {
-                            Status = true;
-                        }
-
-                        string message = Status ? "" : "Error Creating Lead";
-                        actionResult = new ProcessActionResult() { Status = Status, Message = message, Data = LeadController.GetLead(idLead) };
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-                    }
-            
-                case PageAction.AddLeadListingAssociation:                
-                {
-                        Status = LeadController.AddLeadListingAssociation(ActionParameters.GetInt("IdLead"),
-                            ActionParameters.GetString("message"),
-                            ActionParameters.GetString("IdListing"),
-                            ActionParameters.GetString("title"),
-                            ActionParameters.GetString("PropertyThumbnail"),
-                            ActionParameters.GetString("Channel")
-
-                            );
-                        actionResult =  new ProcessActionResult
-                        {
-                            Status = Status,
-                            Message = Status ? "Success adding lead listing association" : "",
-                            Data = null
-                        };
-                        
-                    returnValue = LeadManagementHelper.Serialize(actionResult);
-                    break;
-                }
-
-
-                #endregion
-
+              
                 #region GetSmsTemplates
                 case PageAction.GetSmsTemplates:
                     {

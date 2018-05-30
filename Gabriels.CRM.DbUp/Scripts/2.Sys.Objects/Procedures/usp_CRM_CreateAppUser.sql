@@ -105,13 +105,22 @@ BEGIN
 
 	SELECT @IdAppUser AS IdAppUser
 
+	Declare @IdRole INT=NULL
+
+	Select @IdRole=IdRole From roles Where Rolename='Default Agent' and IdWebsite=@IdWebsite
+
+	IF @IdRole IS NULL
+	Begin
+	Select @IdRole=IdRole From roles Where Rolename='Default Agent' and IdWebsite=0
+	End
+
 
 	Insert into AppUser_Contexts(IdappUser,IdAccountGroup,IdAccount,IdAgent,Name,IsDefault)
 	Select @IdAppUser,@IdAccountGroup,@IdAccount,@IdRecord,'Default Agent',1
 
 
 	Insert into AppUser_Context_Roles(IdAppUserContext,IdRole)
-	Select IdAppUserContext,1 from AppUser_Contexts Where IdAppUser=@IdAppUser
+	Select IdAppUserContext,@IdRole from AppUser_Contexts Where IdAppUser=@IdAppUser
 	
 	EXEC dbo.usp_Utility_GetAgentByAuthenticationToken 
 	@AuthenticationToken = @AuthenticationToken -- varchar(500)
@@ -145,7 +154,8 @@ BEGIN
 	--SELECT SCOPE_IDENTITY() AS IdAppUser
 	
 END
-
 GO
+
+
 
 GRANT EXEC ON [dbo].[usp_CRM_CreateAppUser] TO [crm]

@@ -7,7 +7,7 @@ IF OBJECT_ID('usp_CRM_CreateContact') IS NOT NULL
     DROP PROCEDURE usp_CRM_CreateContact
 GO
 
-Create PROCEDURE [dbo].[usp_CRM_CreateContact] -- @IdContactGroup=0,@IdAgent='495-me2984371',@IdAccount=495,@IdAccountGroup=493,@Name='settu sundaram praveen tr',@Email='settusundarampraveen1@gabriels.net',
+CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] -- @IdContactGroup=0,@IdAgent='495-me2984371',@IdAccount=495,@IdAccountGroup=493,@Name='settu sundaram praveen tr',@Email='settusundarampraveen1@gabriels.net',
 --@Phone='123456',@AllowOverwrite='Y'
 	@IdContactGroup INT,
 	@IdAgent VARCHAR(50),
@@ -54,7 +54,8 @@ BEGIN
 	@MinId INT=0,
 	@MaxId INT=0,
 	@TagValue VARCHAR(100),
-	@EventName Varchar(1000)
+	@EventName Varchar(1000),
+	@IsDuplicate Bit=0
 
 
 	CREATE TABLE #Tag(IdNo INT,TagName VARCHAR(100))
@@ -630,7 +631,10 @@ END
 		ELSE IF @UnSubscribed=1
 		SET @ErrorMessage = 'The Contact email is already unsubscribed : ' +@Email
 		ELSE
-			SET @ErrorMessage = 'Duplicated Contact : ' + @Name + ' / ' + @Email		
+		Begin
+			SET @ErrorMessage = 'Duplicated Contact : ' + @Name + ' / ' + @Email
+			SET @IsDuplicate=1
+		END		
 		END
 
 	END
@@ -643,7 +647,8 @@ END
 		BEGIN
 			SELECT ISNULL(@IdContact, -1) AS IdContact, 
 			---ISNULL(@IdLead, -1) AS IdLead, 
-			@ErrorMessage AS ErrorMessage
+			@ErrorMessage AS ErrorMessage,
+			@IsDuplicate AS IsDuplicate
 		END
 
 	
@@ -651,7 +656,6 @@ END
 
 
 END
-
 
 GO
 

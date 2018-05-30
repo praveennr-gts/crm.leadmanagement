@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -8,7 +7,7 @@ IF OBJECT_ID('usp_CRM_CreateLead') IS NOT NULL
     DROP PROCEDURE usp_CRM_CreateLead
 GO
 
-Create PROCEDURE [dbo].[usp_CRM_CreateLead]
+CREATE PROCEDURE [dbo].[usp_CRM_CreateLead]
 	@Comments NVARCHAR(MAX),
 	@IdLeadStatus INT,
 	@IdLeadType INT,
@@ -22,7 +21,7 @@ BEGIN
 	-- Temp Variables
 	-------------------------------------------------------------------------------------------------------------------------
 
-	DECLARE @IdLead INT,
+	DECLARE @IdLead INT=NULL,
 			@IdWebsite INT,
 			@FlagNameCheck INT,
 			@FlagAgentCheck INT,
@@ -32,7 +31,8 @@ BEGIN
 			@Email NVARCHAR(150),
 			@IdAgent NVARCHAR(50),
 			@IdAccount INT,
-			@IdAccountGroup INT
+			@IdAccountGroup INT,
+			@IsDuplicate Bit=0
 
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Get Website
@@ -67,7 +67,7 @@ BEGIN
 
 	IF ISNULL(@Email,'')<>''
 	BEGIN
-	SET @FlagNameCheck = CASE WHEN @IdWebsite IN (449,487,295) THEN 1 ELSE 0 END
+	SET @FlagNameCheck = 1
 	SET @FlagAgentCheck = CASE WHEN @IdWebsite IN (288,295,561,470,279) THEN 1 ELSE 0 END
 
 
@@ -85,6 +85,13 @@ BEGIN
 		AND ISNULL(ct.IdAgent,'') = ISNULL((CASE WHEN @FlagAgentCheck = 1 THEN @IdAgent ELSE ct.IdAgent END),'')
 		AND ISNULL(cee.Email,'') <> 'none@none.com'
 		AND ct.Active = 1
+	END
+
+	Declare @ErrorMessage Varchar(MAX)=NULL
+	IF ISNULL(@IdLead,'')<>''
+	Begin
+	SET @ErrorMessage= 'Duplicated Contact : ' + @Name + ' / ' + @Email	
+	SET @IsDuplicate=1
 	END
 
 
@@ -199,13 +206,12 @@ BEGIN
 	-- Return IdLead
 	-------------------------------------------------------------------------------------------------------------------------
 
-	SELECT @IdLead AS IdLead
+	SELECT @IdLead AS IdLead,@ErrorMessage AS ErrorMessage,@IsDuplicate AS IsDuplicate
 
 
 END
 
-
-
 GO
 
-GRANT EXEC ON [dbo].usp_CRM_CreateLead TO [crm]
+GRANT EXEC ON [dbo].[usp_CRM_CreateLead] TO [crm]
+
