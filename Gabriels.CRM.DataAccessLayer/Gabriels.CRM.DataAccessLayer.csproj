@@ -70,6 +70,7 @@
     <Compile Include="Authorization\AuthorizationDAL.cs" />
     <Compile Include="Base\BaseDataAccessLayer.cs" />
     <Compile Include="DataAccessLayerModule.cs" />
+    <Compile Include="Instrumentation\DapperStatsMessageProvider.cs" />
     <Compile Include="Listings\ListingsDAL.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderDAL.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

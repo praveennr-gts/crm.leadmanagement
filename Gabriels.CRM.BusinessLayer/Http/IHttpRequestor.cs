@@ -1,6 +1,6 @@
 using System.Threading.Tasks;
 
-namespace Gabriels.CRM.BusinessLayer.Saml.XpressDocs
+namespace Gabriels.CRM.BusinessLayer.Http
 {
 	public interface IHttpRequestor
 	{

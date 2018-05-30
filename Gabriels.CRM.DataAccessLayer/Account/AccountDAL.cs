@@ -1,61 +1,47 @@
-﻿using System.Data;
-using System.Threading.Tasks;
-using Dapper;
-using Gabriels.CRM.Common.Utilities;
+﻿using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
+using Gabriels.CRM.DataAccessLayer.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
+using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 
 namespace Gabriels.CRM.DataAccessLayer.Account
 {
 	class AccountDAL : BaseDataAccessLayer, IAccountDAL
 	{
+		public AccountDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(queryStatsMessageProvider)
+		{
+		}
+
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByTokenAsync(string token)
 		{
-			return await QueryAsync(connection =>
-			{
-				return connection.QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser", new { authenticationtoken = token }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
-			});
+			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser", new { authenticationtoken = token });
 		}
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
 		{
-			return await QueryAsync(connection =>
-			{
-				return connection.QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser", new { email, password }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
-			});
+			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser", new { email, password });
 		}
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByIdAppUserAsync(int idAppUser)
 		{
-			return await QueryAsync(connection =>
-			{
-				return connection.QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserDetails", new { idAppUser }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
-			});
+			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserDetails", new { idAppUser });
 		}
 
 		public async Task<WebsiteInfo> GetAccountWebsiteInfoAsync(int idAccountGroup, int idAccount)
 		{
-			return await QueryAsync(connection =>
-			{
-				return connection.QueryFirstOrDefaultAsync<WebsiteInfo>("usp_CRM_GetAccountWebsite", new { idAccountGroup, idAccount }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
-			});
+			return await QueryFirstOrDefaultAsync<WebsiteInfo>("usp_CRM_GetAccountWebsite", new { idAccountGroup, idAccount });
 		}
 
 		public async Task<AgentInfo> GetAgentInfoByAuthenticationTokenAsync(string token)
 		{
-			return await QueryAsync(connection =>
-			{
-				return connection.QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetAgentByAuthenticationToken", new { authenticationtoken = token }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
-			});
+			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetAgentByAuthenticationToken", new { authenticationtoken = token });
 		}
 
 		public async Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext)
 		{
-			await ExecuteAsync(async connection =>
-			{
-				await connection.ExecuteAsync("usp_CRM_UpdateApplicationUserInfoContext", new { idAppUser, idAppUserContext }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
-			});
+			await ExecuteAsync("usp_CRM_UpdateApplicationUserInfoContext", new { idAppUser, idAppUserContext });
 		}
 	}
 }

@@ -1,34 +1,32 @@
 ﻿using System.Collections.Generic;
-using System.Data;
 using System.Threading.Tasks;
-using Dapper;
-using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
+using Gabriels.CRM.DataAccessLayer.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Authorization;
+using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 
 namespace Gabriels.CRM.DataAccessLayer.Authorization
 {
 	class AuthorizationDAL : BaseDataAccessLayer, IAuthorizationDAL
 	{
+		public AuthorizationDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(queryStatsMessageProvider)
+		{
+		}
+
 		public async Task<IEnumerable<ContextInfo>> GetApplicationUserContextsAsync(int idAppUser)
 		{
-			return await QueryAsync(async connection =>
-			{
-				var contexts = await connection.QueryAsync("usp_CRM_GetAppUserContexts", new { idAppUser }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
+			var contexts = await QueryAsync<dynamic>("usp_CRM_GetAppUserContexts", new { idAppUser });
 
-				return Slapper.AutoMapper.MapDynamic<ContextInfo>(contexts);
-			});
+			return Slapper.AutoMapper.MapDynamic<ContextInfo>(contexts);
 		}
 
 		public async Task<IEnumerable<ViewInfo>> GetViewsAsync()
 		{
-			return await QueryAsync(async connection =>
-			{
-				var contexts = await connection.QueryAsync("usp_CRM_GetViews", null, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
+			var contexts = await QueryAsync<dynamic>("usp_CRM_GetViews");
 
-				return Slapper.AutoMapper.MapDynamic<ViewInfo>(contexts);
-			});
+			return Slapper.AutoMapper.MapDynamic<ViewInfo>(contexts);
 		}
 	}
 }

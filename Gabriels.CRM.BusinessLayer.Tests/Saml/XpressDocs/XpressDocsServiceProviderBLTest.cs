@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Saml.XpressDocs;
+using Gabriels.CRM.BusinessLayer.Http;
 using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
 using Gabriels.CRM.Common.SAML;
 using Gabriels.CRM.DataAccessLayer.Entities.Saml.XpressDocs;
