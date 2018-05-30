@@ -31,7 +31,8 @@ BEGIN
 			@Email NVARCHAR(150),
 			@IdAgent NVARCHAR(50),
 			@IdAccount INT,
-			@IdAccountGroup INT
+			@IdAccountGroup INT,
+			@IsDuplicate Bit=0
 
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Get Website
@@ -88,7 +89,10 @@ BEGIN
 
 	Declare @ErrorMessage Varchar(MAX)=NULL
 	IF ISNULL(@IdLead,'')<>''
+	Begin
 	SET @ErrorMessage= 'Duplicated Contact : ' + @Name + ' / ' + @Email	
+	SET @IsDuplicate=1
+	END
 
 
 	-------------------------------------------------------------------------------------------------------------------------
@@ -202,13 +206,12 @@ BEGIN
 	-- Return IdLead
 	-------------------------------------------------------------------------------------------------------------------------
 
-	SELECT @IdLead AS IdLead,@ErrorMessage AS ErrorMessage
+	SELECT @IdLead AS IdLead,@ErrorMessage AS ErrorMessage,@IsDuplicate AS IsDuplicate
 
 
 END
+
 GO
-
-
 
 GRANT EXEC ON [dbo].[usp_CRM_CreateLead] TO [crm]
 
