@@ -2,7 +2,6 @@
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.BusinessLayer.Views.Validators
 {

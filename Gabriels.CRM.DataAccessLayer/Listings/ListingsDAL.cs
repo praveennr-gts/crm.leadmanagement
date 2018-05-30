@@ -1,20 +1,21 @@
-﻿using System.Data;
-using System.Threading.Tasks;
-using Dapper;
-using Gabriels.CRM.Common.Utilities;
+﻿using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.DataAccessLayer.Instrumentation;
+using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
 {
 	class ListingsDAL : BaseDataAccessLayer, IListingsDAL
 	{
+		public ListingsDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(queryStatsMessageProvider)
+		{
+		}
+
 		public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
 		{
-			await ExecuteAsync(async connection =>
-			{
-				await connection.ExecuteAsync("usp_CRM_DeleteListingEmailTemplateByIdListingAndIdEmailTemplate", new { IdListing = idListing, IdEmailTemplate = idEmailTemplate }, null, Configuration.SqlTimeout, CommandType.StoredProcedure);
-			});
+			await ExecuteAsync("usp_CRM_DeleteListingEmailTemplateByIdListingAndIdEmailTemplate", new { IdListing = idListing, IdEmailTemplate = idEmailTemplate });
 		}
 	}
 }

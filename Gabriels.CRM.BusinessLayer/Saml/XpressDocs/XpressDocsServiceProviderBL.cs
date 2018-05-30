@@ -1,14 +1,11 @@
 ﻿using System.Collections.Generic;
-using System.Net;
-using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Saml.XpressDocs;
-using Gabriels.CRM.BusinessLayer.Serialization;
+using Gabriels.CRM.BusinessLayer.Http;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.SAML;
 using Gabriels.CRM.DataAccessLayerContracts.Saml.XpressDocs;

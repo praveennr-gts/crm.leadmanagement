@@ -1,18 +1,22 @@
-﻿using System.Data;
-using System.Threading.Tasks;
-using Dapper;
-using Gabriels.CRM.Common.Utilities;
+﻿using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Saml;
+using Gabriels.CRM.DataAccessLayer.Instrumentation;
+using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Saml;
 
 namespace Gabriels.CRM.DataAccessLayer.Saml
 {
 	internal class IdentityProviderDAL : BaseDataAccessLayer, IIdentityProviderDAL
 	{
+		public IdentityProviderDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(queryStatsMessageProvider)
+		{
+		}
+
 		public async Task<IdentityProviderInfo> GetIdentityProviderInfoAsync(string issuerId)
 		{
-			return await QueryAsync(async connection => await connection.QueryFirstOrDefaultAsync<IdentityProviderInfo>("usp_CRM_SAML_GetIdentityProvider", new { issuerId }, null, Configuration.SqlTimeout, CommandType.StoredProcedure));
+			return await QueryFirstOrDefaultAsync<IdentityProviderInfo>("usp_CRM_SAML_GetIdentityProvider", new { issuerId });
 		}
 	}
 }

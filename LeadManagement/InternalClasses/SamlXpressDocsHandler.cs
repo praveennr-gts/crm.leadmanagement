@@ -13,6 +13,7 @@ using Microsoft.IdentityModel.Tokens;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using Gabriels.CRM.BusinessLayer.Entities.PrintProviders.XpressDocs;
 using Gabriels.CRM.BusinessLayer.Entities.Saml.XpressDocs;
+using Gabriels.CRM.BusinessLayer.Http;
 using Gabriels.CRM.BusinessLayer.PrintProviders.XpressDocs;
 using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
 using Gabriels.CRM.BusinessLayer.Serialization;
