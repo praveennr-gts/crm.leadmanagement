@@ -63,7 +63,7 @@ namespace LeadManagement.Includes.ajax
 
                 #endregion
 
-                #region ViewAll, LeadLookup
+                #region ViewAll, LeadLookuP
 
                 case PageAction.LeadLookup:
 		        {
@@ -85,7 +85,7 @@ namespace LeadManagement.Includes.ajax
 		        }
                 case PageAction.ViewAll:
                     {
-                        var mode = ActionParameters.GetInt("mode");
+                        
                         var leadResults = ContactController.GetContacts(
                                               IdAgent: ActionParameters.GetString("agentId")
                                             , IdContactGroup: ActionParameters.GetIntOrNull("contactGroupId")
@@ -97,6 +97,7 @@ namespace LeadManagement.Includes.ajax
                                             , SearchTerm: ActionParameters.GetString("searchTerm")
                                             , IncludeCompanyDetails: false
                                             , IncludeLeadDetails: true
+                                            
                                         );
 
                         // remove extra info from results page
@@ -106,11 +107,6 @@ namespace LeadManagement.Includes.ajax
                         leads.Select(L => L.ToWrapper())
                             .ToList();
                         List<AgentInfo> myagents = UserController.GetAgents();
-
-                        if (mode == 2)
-                        {
-                            myagents = UserController.GetBrokerAgents();
-                        }
                         
                         foreach (LeadWrapper lead in myleads)
                         {
@@ -145,6 +141,52 @@ namespace LeadManagement.Includes.ajax
                     }
                 #endregion
 
+                #region GetCustomerLeads                    
+                case PageAction.GetCustomerLeads:
+                    {
+                        
+                        var leadResults = ContactController.GetCustomerLeads(
+                                              IdAgent: ActionParameters.GetString("agentId")                                                                                 
+                                        );
+
+                        // remove extra info from results page
+                        List<Lead> leads = (List<Lead>)leadResults.Data;
+
+                        List<LeadWrapper> myleads =
+                        leads.Select(L => L.ToWrapper())
+                            .ToList();
+                        List<AgentInfo> myagents = UserController.GetAgents();
+                        myagents = UserController.GetBrokerAgents();
+                        foreach (LeadWrapper lead in myleads)
+                        {
+                            AgentInfo agentInfo =
+                                LeadManagementHelper.AgentLookupById(myagents, lead.IdAgent);
+
+                            lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
+                            if (lead.AgentName == "[unassigned]")
+                            {
+                                //set idagent to empty string
+                                lead.IdAgent = "";
+                            }
+                        }
+
+                        actionResult = new ProcessActionResult
+                        {
+                            Message = "",
+                            Status = true,
+                            Data = new
+                            {
+                                leads = myleads,
+                                totalResults = leadResults.TotalResults,
+                                draw = ActionParameters.GetInt("draw")
+                            }
+                        };
+
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                        
+                    }
+                #endregion
                 #region GetChildContacts
 
                 case PageAction.GetChildContacts:
