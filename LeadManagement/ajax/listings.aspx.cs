@@ -441,11 +441,11 @@ namespace LeadManagement.Includes.ajax
 
                 case PageAction.UpdateShowing:
                     {
-                        var idContct = ActionParameters.GetInt("agentName");
+                        var idContact = ActionParameters.GetInt("agentName");
                         //create a new contact first and pass the id of a new contact 
                                           
 
-                        if (idContct == -1)
+                        if (idContact == -1)
                         {
                             Contact showingAgent = new Contact();
                             showingAgent.IdContactGroup = 1;
@@ -455,16 +455,16 @@ namespace LeadManagement.Includes.ajax
                             showingAgent.Phones = new List<ContactPhone> { new ContactPhone(ActionParameters.GetString("Phone")) };
                             showingAgent.Company = new ContactCompany(ActionParameters.GetString("Company"));
 
-                            
-                            idContct = ContactController.ProcessAddContact(LeadManagementHelper.Serialize(showingAgent));
+							var contactResult = ContactController.ProcessAddContact(LeadManagementHelper.Serialize(showingAgent));
+	                        idContact = contactResult.Id;
                         }
 
-                        if (idContct > 0)
+                        if (idContact > 0)
                         {
                             status = ListingController.UpdateShowing(ActionParameters.GetInt("IdShowing"),
                                 ActionParameters.GetString("startDate"),
                                 ActionParameters.GetString("endDate"),
-                                idContct,
+                                idContact,
                                 ActionParameters.GetInt("status"),
                                 ActionParameters.GetString("note"),
                                 ActionParameters.GetString("Buyer"));
@@ -516,7 +516,10 @@ namespace LeadManagement.Includes.ajax
                                 showingAgent.Emails = new List<ContactEmail> { new ContactEmail(ActionParameters.GetString("Email")) };
                                 showingAgent.Phones = new List<ContactPhone> { new ContactPhone(ActionParameters.GetString("Phone")) };
                                 showingAgent.Company = new ContactCompany(ActionParameters.GetString("Company"));
-                                idContact = ContactController.ProcessAddContact(LeadManagementHelper.Serialize(showingAgent), LeadMode:false);
+								
+								var contactResult = ContactController.ProcessAddContact(LeadManagementHelper.Serialize(showingAgent), LeadMode:false);
+								idContact = contactResult.Id;
+
                             }
 
                             if (idContact > 0)
