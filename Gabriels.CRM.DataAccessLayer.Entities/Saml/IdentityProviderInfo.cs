@@ -18,6 +18,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Saml
 
 		public string NameIdFormat { get; set; }
 
+		public bool AllowUnsignedSamlResponse { get; set; }
+
 		public string SSOHttpRedirectBinding { get; set; }
 	}
 }

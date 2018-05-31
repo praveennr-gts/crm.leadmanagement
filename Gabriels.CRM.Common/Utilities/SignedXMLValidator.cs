@@ -16,8 +16,9 @@ namespace Gabriels.CRM.Common.Utilities
 		/// If provided, the public key of the certificate used to sign the <paramref name="document"/> should match the public key of the trusted certificate.
 		/// If not provided, then the <paramref name="document"/> signature is considered to be trusted.
 		/// </param>
+		/// <param name="unsignedDocumentIsValid">Specifies if a document without signature is considered valid.</param>
 		/// <returns>Returns true if the document is signed and the signature is valid, and optionally checks whether the signature is trusted (if <paramref name="trustedCertificate"/> is specified).</returns>
-		public static bool IsDocumentSignatureValid(this XmlDocument document, X509Certificate2 trustedCertificate = null)
+		public static bool IsDocumentSignatureValid(this XmlDocument document, X509Certificate2 trustedCertificate = null, bool acceptUnsignedDocuments = false)
 		{
 			// get signatures in the document
 			var signatures = document.DocumentElement == null 
@@ -27,6 +28,11 @@ namespace Gabriels.CRM.Common.Utilities
 			// if no signatures
 			if (signatures == null || signatures.Count == 0)
 			{
+				if (acceptUnsignedDocuments)
+				{
+					return true;
+				}
+
 				throw new Exception("No signatures found to validate the XML Document.");
 			}
 
