@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using Dapper;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
-using Gabriels.CRM.DataAccessLayer.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 
 namespace Gabriels.CRM.DataAccessLayer.Base

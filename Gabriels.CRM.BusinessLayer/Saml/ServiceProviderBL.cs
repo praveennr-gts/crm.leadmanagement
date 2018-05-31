@@ -89,6 +89,12 @@ namespace Gabriels.CRM.BusinessLayer.Saml
 
 		public string GetSaml2AssertionSubject()
 		{
+			// if no nameid format, then return null
+			if (string.IsNullOrEmpty(IdentityProvider.NameIdFormat))
+			{
+				return null;
+			}
+
 			// if the identity provider name-id format is claims based
 			if (IdentityProvider.NameIdFormat.StartsWith("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/"))
 			{
