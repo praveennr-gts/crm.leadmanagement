@@ -1292,21 +1292,21 @@ namespace LeadManagement.InternalClasses
         #region ProcessAddContact
        
         [RequiresAuthentication]
-        public static int ProcessAddContact(string JsonContactData, bool LeadMode = false) {
+        public static ContactResult ProcessAddContact(string JsonContactData, bool LeadMode = false) {
             //async would be nice here...
-            int IdContact = 0;
-            int IdLead = 0;
+            var contactResult = new ContactResult();
+            var leadResult = new ContactResult();
 
             try
             {
                 var Contact = (Contact)LeadManagementHelper.Deserialize(JsonContactData, typeof(Contact));               
                 using (TransactionScope tran = new TransactionScope())
                 {
-                    IdContact = AddContact(Contact);
+                    contactResult = AddContact(Contact);
                    
-                    if (IdContact > 0)
+                    if (contactResult.Id > 0)
                     {
-
+	                    var IdContact = contactResult.Id;
                         foreach (ContactPhone P in Contact.Phones)
                         {
                             int idcontactphone = AddContactPhone(IdContact, P.IdPhoneType, P.Phone, P.Verified);
@@ -1349,13 +1349,17 @@ namespace LeadManagement.InternalClasses
                             if (AddContactFamilyMember(IdContact, P.Name, P.IdContactRelationshipType, P.Birthday, P.Notes) < 0)
                                 throw new Exception(String.Format("ProcessAddContact AddContactAddress Error {0}, {1}, {2}", IdContact, P.Name, P.IdContactRelationshipType, P.Birthday, P.Notes));
                         }
-                        foreach (ContactType T in Contact.ContactTypes)
-                        {
-                            if (!AddContactContactType(IdContact,T.IdContactType))
-                                throw new Exception(String.Format("ProcessAddContact AddContactContactType Error {0}, {1}", IdContact, T.IdContactType));
-                        }
+	                    if (!contactResult.IsDuplicate)
+	                    {
+		                    foreach (ContactType T in Contact.ContactTypes)
+		                    {
+			                    if (!AddContactContactType(IdContact, T.IdContactType))
+				                    throw new Exception(String.Format("ProcessAddContact AddContactContactType Error {0}, {1}",
+					                    IdContact, T.IdContactType));
+		                    }
+	                    }
 
-                        var currentUser = AuthenticationManager.CurrentUser;
+	                    var currentUser = AuthenticationManager.CurrentUser;
                         ContactCompany company = Contact.Company;
                         if(Contact.Company != null && !String.IsNullOrEmpty(Contact.Company.CompanyName))
                         {
@@ -1369,11 +1373,11 @@ namespace LeadManagement.InternalClasses
                         }
                         if (LeadMode)
                         {
-                            
                             var Lead = (Lead)LeadManagementHelper.Deserialize(JsonContactData, typeof(Lead));
 
-                            IdLead = AddLead(IdContact, Lead.LeadStatus, Lead.LeadType, Lead.Flag, "");
-                            if (IdLead < 0)
+                            leadResult = AddLead(IdContact, Lead.LeadStatus, Lead.LeadType, Lead.Flag, "");
+	                        
+							if (leadResult.Id< 0)
                                 throw new Exception(String.Format("ProcessAddContact AddLead Error {0}, {1}, {2}", IdContact, Lead.LeadStatus, Lead.LeadType, Lead.Flag));
                         }
 
@@ -1388,18 +1392,16 @@ namespace LeadManagement.InternalClasses
             }
             if (LeadMode)
             {
-                return IdLead;
-            }else
-            {
-                return IdContact;
+                return leadResult;
             }
-                
+
+	        return contactResult;
         }
         [RequiresAuthentication]
-        private static int AddLead(int IdContact, int IdLeadStatus, int IdLeadType, string LeadFlag = null, string Comments = null) {
+        private static ContactResult AddLead(int IdContact, int IdLeadStatus, int IdLeadType, string LeadFlag = null, string Comments = null) {
            
             var currentUser = AuthenticationManager.CurrentUser;
-            int IdLead = -1;
+	        var result = new ContactResult();
 
             List<IDataParameter> parameters =
             new List<IDataParameter> {
@@ -1414,25 +1416,28 @@ namespace LeadManagement.InternalClasses
             try
             {
                 ExceptionLogger.LogException(new CRMException("usp_CRM_CreateLead " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
-                var result = DbHelperSQL.RunProcedure("usp_CRM_CreateLead", parameters.ToArray(), "lead");
-                if (result != null && result.Tables.Count > 0)
+                var resultSet = DbHelperSQL.RunProcedure("usp_CRM_CreateLead", parameters.ToArray(), "lead");
+                if (resultSet != null && resultSet.Tables.Count > 0)
                 {
-                    IdLead = Convert.ToInt32(result.Tables[0].Rows[0]["IdLead"]);
-                }
+                    result.Id = Convert.ToInt32(resultSet.Tables[0].Rows[0]["IdLead"]);
+                    result.IsDuplicate = Convert.ToBoolean(resultSet.Tables[0].Rows[0]["IsDuplicate"]);
+					result.Message = !(resultSet.Tables[0].Rows[0]["ErrorMessage"] is DBNull) ? Convert.ToString(resultSet.Tables[0].Rows[0]["ErrorMessage"]) : String.Empty;
+				}
             }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(string.Format("AddLead  {0}", IdContact), ex));
             }
-            return IdLead;
+            return result;
         }
+
         [RequiresAuthentication]
-        private static int AddContact(Contact Contact)
+        private static ContactResult AddContact(Contact Contact)
         {
 			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewCalendar });
             string strSqlProcedureLog = "";
-            int IdContact = 0;
-            string Email = "";
+  	        var result = new ContactResult();
+			string Email = "";
             var primaryEmail = Contact.Emails.Where(e => e.Primary).FirstOrDefault();
             if (primaryEmail != null)
             {
@@ -1475,10 +1480,12 @@ namespace LeadManagement.InternalClasses
             {
                 strSqlProcedureLog = "usp_CRM_CreateContact " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
                 ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
-                var result = DbHelperSQL.RunProcedure("usp_CRM_CreateContact", parameters.ToArray(), "Contact");
-                if (result != null && result.Tables.Count > 0)
+                var resultSet = DbHelperSQL.RunProcedure("usp_CRM_CreateContact", parameters.ToArray(), "Contact");
+                if (resultSet != null && resultSet.Tables.Count > 0)
                 {
-                    IdContact =  Convert.ToInt32(result.Tables[0].Rows[0]["IdContact"]);
+					result.Id = Convert.ToInt32(resultSet.Tables[0].Rows[0]["IdContact"]);
+					result.IsDuplicate = Convert.ToBoolean(resultSet.Tables[0].Rows[0]["IsDuplicate"]);
+					result.Message = !(resultSet.Tables[0].Rows[0]["ErrorMessage"] is DBNull) ? Convert.ToString(resultSet.Tables[0].Rows[0]["ErrorMessage"]) : String.Empty;
                 }
             }
             catch (Exception ex)
@@ -1486,7 +1493,7 @@ namespace LeadManagement.InternalClasses
                 ExceptionLogger.LogException(new CRMException(string.Format("AddContact IdAccount {0}", IdAccount), ex));
             }
 
-            return IdContact;
+            return result;
         }
 
         #endregion

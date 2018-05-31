@@ -239,10 +239,11 @@ namespace LeadManagement.Includes.ajax{
                                 break;
                             }
 
-                            int IdLead = ContactController.ProcessAddContact(leadData, LeadMode:true);
-                            actionResult.Status = IdLead > 0;
-                            actionResult.Message = IdLead > 0 ? "" : "Error Creating Lead";
-                            actionResult.Data = new { lead = LeadController.GetLead(IdLead) };
+                            var contactResult = ContactController.ProcessAddContact(leadData, LeadMode:true);
+
+							actionResult.Status = contactResult.Id > 0;
+							actionResult.Message = contactResult.Id > 0 ? contactResult.Message : "Error Creating Lead";
+							actionResult.Data = new { lead = LeadController.GetLead(contactResult.Id) };
                         }
                         catch (Exception ex)
                         {
@@ -313,14 +314,15 @@ namespace LeadManagement.Includes.ajax{
                                 returnValue = LeadManagementHelper.Serialize(actionResult);
                                 break;
                             }
-                            int Id = ContactController.ProcessAddContact(contactData, LeadMode: leadmode);
-                            actionResult.Status = Id > 0;
-                            actionResult.Message = Id > 0 ? "" : "Error Creating Contact/Lead";
+
+							var contactResult = ContactController.ProcessAddContact(contactData, LeadMode: leadmode);
+							actionResult.Status = contactResult.Id > 0;
+							actionResult.Message = contactResult.Id > 0 ? contactResult.Message : "Error Creating Contact/Lead";
 
                             if (leadmode)
-                                actionResult.Data = new { lead = LeadController.GetLead(LeadId: Id) };
+                                actionResult.Data = new { lead = LeadController.GetLead(LeadId: contactResult.Id) };
                             else
-                                actionResult.Data = new { contact = ContactController.GetContact(IdContact: Id) };
+								actionResult.Data = new { contact = ContactController.GetContact(IdContact: contactResult.Id) };
                         }
                         catch (Exception ex)
                         {
