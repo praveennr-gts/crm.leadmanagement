@@ -100,9 +100,11 @@ BEGIN
 	-- Check Contact Exists
 	---------------------------------------------------
 	
-	SELECT @IdContact = IdContact
-	FROM dbo.Contact 
-	WHERE ISNULL(Email,'') = ISNULL(@EmailCheck,'')
+	SELECT @IdContact = a.IdContact
+	FROM dbo.Contact a
+	Inner Join ContactEmails b
+	on a.idcontact=b.idcontact AND b.[Primary]=1
+	WHERE ISNULL(b.Email,'') = ISNULL(@EmailCheck,'')
 		AND (ISNULL(Name,'') = ISNULL(@Name,'') OR (@AllowOverwrite=1 AND ISNULL(@EmailCheck,'')<>''))
 		AND IdAccount = @IdAccount
 		AND IdAccountGroup = @IdAccountGroup
