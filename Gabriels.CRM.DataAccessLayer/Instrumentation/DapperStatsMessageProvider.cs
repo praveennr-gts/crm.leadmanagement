@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections;
+using System.Data;
+using System.Reflection;
 using System.Text;
+using Dapper;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 
 namespace Gabriels.CRM.DataAccessLayer.Instrumentation
@@ -22,6 +25,8 @@ namespace Gabriels.CRM.DataAccessLayer.Instrumentation
 		public string GetStatsMessage(string sql, object parameters, IDictionary stats)
 		{
 			var result = new StringBuilder();
+
+			
 
 			result.AppendFormat(@"
 								  SQL: {0}
@@ -46,15 +51,44 @@ namespace Gabriels.CRM.DataAccessLayer.Instrumentation
 			var props = parameters.GetType().GetProperties();
 			foreach (var prop in props)
 			{
-				result.AppendFormat("@{0}='{1}', ", prop.Name, prop.GetValue(parameters));
+				if (prop is SqlMapper.ICustomQueryParameter)
+				{
+					result.AppendFormat("@{0}='({1})', ", prop.Name, GetTableValuedParameterInfo((SqlMapper.ICustomQueryParameter)prop.GetValue(parameters)));
+				}
+				else
+				{
+					result.AppendFormat("@{0}='{1}', ", prop.Name, prop.GetValue(parameters));
+				}
 			}
 
-			if (result.Length > 0)
-			{
-				result.Replace(", ", String.Empty, result.Length - 2, 2);
-			}
+			result.Replace(", ", String.Empty, result.Length - 2, 2);
 
 			return result.ToString();
 		}
+
+		private string GetTableValuedParameterInfo(SqlMapper.ICustomQueryParameter parameter)
+		{
+			var result = new StringBuilder();
+			var table = (DataTable)parameter.GetType().GetField("table", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(parameter);
+
+			foreach (var column in table.Columns)
+			{
+				result.AppendFormat(@"{0}, ", column);
+			}
+			result.Replace(", ", String.Empty, result.Length - 2, 2);
+			result.Append(Environment.NewLine);
+
+			foreach (DataRow row in table.Rows)
+			{
+				foreach (DataColumn column in table.Columns)
+				{
+					result.AppendFormat(@"{0}, ", row[column]);
+				}
+				result.Replace(", ", String.Empty, result.Length - 2, 2);
+				result.Append(Environment.NewLine);
+			}
+			return result.ToString();
+		}
+
 	}
 }

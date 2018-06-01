@@ -69,6 +69,8 @@
   <ItemGroup>
     <Compile Include="Authorization\AuthorizationDAL.cs" />
     <Compile Include="Base\BaseDataAccessLayer.cs" />
+    <Compile Include="Leads\LeadsDAL.cs" />
+    <Compile Include="Contacts\ContactsDAL.cs" />
     <Compile Include="DataAccessLayerModule.cs" />
     <Compile Include="Instrumentation\DapperStatsMessageProvider.cs" />
     <Compile Include="Listings\ListingsDAL.cs" />
@@ -77,6 +79,9 @@
     <Compile Include="Account\AccountDAL.cs" />
     <Compile Include="Saml\ServiceProviderDAL.cs" />
     <Compile Include="Saml\IdentityProviderDAL.cs" />
+    <Compile Include="Utilities\Extensions.cs" />
+    <Compile Include="Utilities\TVPColumnDefinition.cs" />
+    <Compile Include="Utilities\TVPType.cs" />
     <Compile Include="Views\ViewsDAL.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderDAL.cs" />
   </ItemGroup>

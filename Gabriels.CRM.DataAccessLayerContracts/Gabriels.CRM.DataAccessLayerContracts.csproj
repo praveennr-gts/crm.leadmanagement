@@ -58,7 +58,9 @@
     <Compile Include="Authorization\IAuthorizationDAL.cs" />
     <Compile Include="Account\IAccountDAL.cs" />
     <Compile Include="Base\IDataAccessLayer.cs" />
+    <Compile Include="Contacts\IContactsDAL.cs" />
     <Compile Include="Instrumentation\IQueryStatsMessageProvider.cs" />
+    <Compile Include="Leads\ILeadsDAL.cs" />
     <Compile Include="Listings\IListingsDAL.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="PrintProviders\XpressDocs\IXpressDocsPrintProviderDAL.cs" />
