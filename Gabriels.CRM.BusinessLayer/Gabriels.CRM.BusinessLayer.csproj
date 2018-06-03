@@ -101,6 +101,7 @@
     <Compile Include="Base\BaseBL.cs" />
     <Compile Include="BusinessLayerModule.cs" />
     <Compile Include="Contacts\IContactsBL.cs" />
+    <Compile Include="Leads\ILeadsBL.cs" />
     <Compile Include="Leads\LeadsBL.cs" />
     <Compile Include="Leads\LeadsMapperProfile.cs" />
     <Compile Include="Contacts\ContactsBL.cs" />

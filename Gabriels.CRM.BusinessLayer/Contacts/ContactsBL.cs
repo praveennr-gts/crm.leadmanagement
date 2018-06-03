@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
@@ -22,12 +23,19 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_applicationUserProvider = applicationUserProvider;
 		}
 
+		public async Task<Contact> GetContactAsync(int idContact)
+		{
+			var contactInfo = await _contactsDAL.GetContactAsync(idContact);
+
+			return Mapper.Map<Contact>(contactInfo);
+		}
+		
 		public async Task<ContactResult> CreateContactAsync(Contact contact)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			string IdAgent = user.RecordType == RecordType.Agent ? user.IdAgent : contact.IdAgent;
-			if (IdAgent == "0")  IdAgent = null;
+			string idAgent = user.RecordType == RecordType.Agent ? user.IdAgent : contact.IdAgent;
+			if (idAgent == "0")  idAgent = null;
 
 			contact.Birthday = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.Birthday), user.UTCOffsetMinutes).ToString();
 			contact.Anniversary = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.Anniversary), user.UTCOffsetMinutes).ToString();
@@ -35,10 +43,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
-			return Mapper.Map<ContactResult>(await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAccountGroup, user.IdAccount, IdAgent));
+			var result = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAccountGroup, user.IdAccount, idAgent);
+
+			return Mapper.Map<ContactResult>(result);
 		}
 
-		public async Task<bool> UpdateContactAsync(Contact contact)
+		public async Task UpdateContactAsync(Contact contact)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -48,7 +58,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
-			return await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.Token);
+			await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.Token);
 		}
 	}
 }

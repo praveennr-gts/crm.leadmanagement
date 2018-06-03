@@ -19,7 +19,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			CreateMap<ContactResultInfo, ContactResult>();
 
 			CreateMap<Contact, ContactInfo>()
-				.ForMember(dst => dst.IdContactGroup, map => map.ResolveUsing(src => src.IdContactGroup.HasValue ? (object) src.IdContactGroup.Value : 0));
+				.ForMember(dst => dst.IdContactGroup, map => map.NullSubstitute(0));
 
 			CreateMap<ContactCompany, ContactCompanyInfo>();
 			CreateMap<ContactPhone, ContactPhoneInfo>();

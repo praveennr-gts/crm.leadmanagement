@@ -5,7 +5,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 {
 	public interface IContactsBL
 	{
+		Task<Contact> GetContactAsync(int idContact);
 		Task<ContactResult> CreateContactAsync(Contact contact);
-		Task<bool> UpdateContactAsync(Contact contact);
+		Task UpdateContactAsync(Contact contact);
 	}
 }

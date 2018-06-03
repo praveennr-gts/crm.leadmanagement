@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Utilities;
@@ -12,6 +13,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public ContactsDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
 			: base(queryStatsMessageProvider)
 		{
+		}
+
+		public async Task<ContactInfo> GetContactAsync(int idContact)
+		{
+			return new ContactInfo();
 		}
 
 		public async Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAccountGroup, int idAccount, string idAgent)
@@ -49,9 +55,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				});
 		}
 
-		public async Task<bool> UpdateContactAsync(ContactInfo contactInfo, int idWebsite, string authenticationToken)
+		public async Task UpdateContactAsync(ContactInfo contactInfo, int idWebsite, string authenticationToken)
 		{
-			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_UpdateContact",
+			await ExecuteAsync("usp_CRM_UpdateContact",
 				new
 				{
 					contactInfo.IdContact,

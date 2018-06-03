@@ -8,8 +8,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Leads
     [Intercept(InterceptorService.Security)]
     public interface ILeadsDAL
     {
+		Task<LeadInfo> GetLeadAsync(int idLead);
+
 		Task<LeadResultInfo> CreateLeadAsync(LeadInfo leadInfo, int idContact, string authenticationToken);
 
-		Task<bool> UpdateLeadAsync(LeadInfo leadInfo, int idContact, string authenticationToken);
+		Task UpdateLeadAsync(LeadInfo leadInfo, int idContact, string authenticationToken);
     }
 }

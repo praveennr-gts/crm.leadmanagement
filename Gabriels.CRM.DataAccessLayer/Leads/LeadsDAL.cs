@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Leads;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
@@ -11,6 +12,11 @@ namespace Gabriels.CRM.DataAccessLayer.Leads
 		public LeadsDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
 			: base(queryStatsMessageProvider)
 		{
+		}
+
+		public async Task<LeadInfo> GetLeadAsync(int idLead)
+		{
+			return new LeadInfo();
 		}
 
 		public async Task<LeadResultInfo> CreateLeadAsync(LeadInfo leadInfo, int idContact, string authenticationToken)
@@ -27,9 +33,9 @@ namespace Gabriels.CRM.DataAccessLayer.Leads
 				});
 		}
 
-		public async Task<bool> UpdateLeadAsync(LeadInfo leadInfo, int idContact, string authenticationToken)
+		public async Task UpdateLeadAsync(LeadInfo leadInfo, int idContact, string authenticationToken)
 		{
-			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_UpdateLead",
+			await ExecuteAsync("usp_CRM_UpdateLead",
 				new
 				{
 					AuthenticationToken = authenticationToken,

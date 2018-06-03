@@ -11,7 +11,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Leads;
 
 namespace Gabriels.CRM.BusinessLayer.Leads
 {
-	public class LeadsBL : BaseBL
+	public class LeadsBL : BaseBL, ILeadsBL
 	{
 		private readonly ILeadsDAL _leadsDAL;
 		private readonly IContactsBL _contactsBL;
@@ -22,6 +22,13 @@ namespace Gabriels.CRM.BusinessLayer.Leads
 			_leadsDAL = leadsDAL;
 			_contactsBL = contactsBL;
 			_applicationUserProvider = applicationUserProvider;
+		}
+
+		public async Task<Lead> GetLeadAsync(int idLead)
+		{
+			var leadInfo = await _leadsDAL.GetLeadAsync(idLead);
+
+			return Mapper.Map<Lead>(leadInfo);
 		}
 
 		public async Task<LeadResult> CreateLeadAsync(Lead lead)
@@ -45,9 +52,8 @@ namespace Gabriels.CRM.BusinessLayer.Leads
 			return result;
 		}
 
-		public async Task<LeadResult> UpdateLeadAsync(Lead lead)
+		public async Task UpdateLeadAsync(Lead lead)
 		{
-			LeadResult result;
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			using (var transaction = new TransactionScope())
@@ -56,14 +62,10 @@ namespace Gabriels.CRM.BusinessLayer.Leads
 
 				var leadInfo = Mapper.Map<LeadInfo>(lead);
 
-				var leadResult = await _leadsDAL.UpdateLeadAsync(leadInfo, lead.IdContact, user.Token);
-
-				result = Mapper.Map<LeadResult>(leadResult);
+				await _leadsDAL.UpdateLeadAsync(leadInfo, lead.IdContact, user.Token);
 
 				transaction.Complete();
 			}
-
-			return result;
 		}
 	}
 }
