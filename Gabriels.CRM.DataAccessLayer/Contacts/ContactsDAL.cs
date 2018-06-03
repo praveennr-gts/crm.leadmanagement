@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
@@ -15,9 +16,23 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 		}
 
-		public async Task<ContactInfo> GetContactAsync(int idContact)
+		public async Task<ContactInfo> GetContactAsync(int idContact, string authenticationToken)
 		{
-			return new ContactInfo();
+			var tuple = await QueryMultipleAsync<ContactInfo, ContactTypeInfo, ContactPhoneInfo, ContactEmailInfo, ContactAddressInfo, ContactListingInfo, ContactFamilyMemberInfo, ContactCompanyInfo>("usp_CRM_GetContactById", new { IdContact = idContact, AuthenticationToken = authenticationToken });
+
+			var result = tuple.Item1.FirstOrDefault();
+			
+			if (result == null) return null;
+
+			result.ContactTypes = tuple.Item2.ToList();
+			result.Phones = tuple.Item3.ToList();
+			result.Emails = tuple.Item4.ToList();
+			result.Addresses = tuple.Item5.ToList();
+			result.Listings = tuple.Item6.ToList();
+			result.FamilyMembers = tuple.Item7.Item1.ToList();
+			result.Company = tuple.Item7.Item2.FirstOrDefault();
+
+			return result;
 		}
 
 		public async Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAccountGroup, int idAccount, string idAgent)

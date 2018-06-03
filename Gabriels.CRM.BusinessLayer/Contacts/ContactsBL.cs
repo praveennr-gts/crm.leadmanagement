@@ -25,9 +25,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public async Task<Contact> GetContactAsync(int idContact)
 		{
-			var contactInfo = await _contactsDAL.GetContactAsync(idContact);
+			var user = _applicationUserProvider.GetApplicationUser();
 
-			return Mapper.Map<Contact>(contactInfo);
+			var contactInfo = await _contactsDAL.GetContactAsync(idContact, user.Token);
+
+			var contact = Mapper.Map<Contact>(contactInfo);
+
+			contact.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(contact.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+			contact.Birthday = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(contact.Birthday, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+			contact.Anniversary = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(contact.Anniversary, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+			contact.PurchaseDate = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(contact.PurchaseDate, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+
+			return contact;
 		}
 		
 		public async Task<ContactResult> CreateContactAsync(Contact contact)

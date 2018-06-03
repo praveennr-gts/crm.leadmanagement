@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 {
@@ -22,10 +23,10 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
         public decimal? Budget { get; set; }
         public string Title { get; set; }
         public string Type { get; set; }
-        public string DateCreated { get; set; }
-        public string Birthday { get; set; }
-        public string Anniversary { get; set; }
-        public string PurchaseDate { get; set; }
+        public DateTime DateCreated { get; set; }
+		public DateTime? Birthday { get; set; }
+		public DateTime? Anniversary { get; set; }
+		public DateTime? PurchaseDate { get; set; }
         public string PurchaseName { get; set; }
         public int? IdPurchaseType { get; set; }
         public bool? Active { get; set; }

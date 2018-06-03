@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+﻿using System;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.Leads
 {
@@ -6,7 +7,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Leads
     {
         public int IdUser { get; set; }
         public int IdWebsite { get; set; }
-        public string LastActive { get; set; }
+		public DateTime? LastActive { get; set; }
         public string LeadStatusName { get; set; }
         public bool IsRegistered { get; set; }
         public int ContactListingsCount { get; set; }

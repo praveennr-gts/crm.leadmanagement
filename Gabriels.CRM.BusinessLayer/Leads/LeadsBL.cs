@@ -5,6 +5,7 @@ using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Leads;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Leads;
 using Gabriels.CRM.DataAccessLayerContracts.Leads;
@@ -14,21 +15,33 @@ namespace Gabriels.CRM.BusinessLayer.Leads
 	public class LeadsBL : BaseBL, ILeadsBL
 	{
 		private readonly ILeadsDAL _leadsDAL;
+		private readonly ITimeZoneBL _timeZoneBL;
 		private readonly IContactsBL _contactsBL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
 
-		public LeadsBL(ILeadsDAL leadsDAL, IContactsBL contactsBL, IApplicationUserProvider applicationUserProvider)
+		public LeadsBL(ILeadsDAL leadsDAL, ITimeZoneBL timeZoneBL, IContactsBL contactsBL, IApplicationUserProvider applicationUserProvider)
 		{
 			_leadsDAL = leadsDAL;
+			_timeZoneBL = timeZoneBL;
 			_contactsBL = contactsBL;
 			_applicationUserProvider = applicationUserProvider;
 		}
 
 		public async Task<Lead> GetLeadAsync(int idLead)
 		{
-			var leadInfo = await _leadsDAL.GetLeadAsync(idLead);
+			var user = _applicationUserProvider.GetApplicationUser();
 
-			return Mapper.Map<Lead>(leadInfo);
+			var leadInfo = await _leadsDAL.GetLeadAsync(idLead, user.Token);
+
+			var lead =  Mapper.Map<Lead>(leadInfo);
+
+			lead.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(lead.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+			lead.Birthday = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(lead.Birthday, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+			lead.Anniversary = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(lead.Anniversary, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+			lead.PurchaseDate = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(lead.PurchaseDate, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+			lead.LastActive = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(lead.LastActive, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+
+			return lead;
 		}
 
 		public async Task<LeadResult> CreateLeadAsync(Lead lead)
