@@ -516,7 +516,9 @@ namespace Gabriels.CRM.LeadManagement
                 Phone = (! Record.Table.Columns.Contains("Phone") || Record["Phone"] is DBNull) ? "": Convert.ToString(Record["Phone"]) ;
                 Email = (!Record.Table.Columns.Contains("Email") || Record["Email"] is DBNull) ? "": Convert.ToString(Record["Email"]);
                 Notes = (!Record.Table.Columns.Contains("Notes") || Record["Notes"] is DBNull) ? "" : Convert.ToString(Record["Notes"]);
-			}
+                SubscribedToEmails = (!Record.Table.Columns.Contains("SubscribedToEmails") || Record["SubscribedToEmails"] is DBNull) ? false : Convert.ToBoolean(Record["SubscribedToEmails"]);
+
+            }
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(String.Format("Contact Constructor - DbRecord" + LeadManagementHelper.Serialize(Record.ItemArray)), ex));

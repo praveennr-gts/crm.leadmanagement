@@ -86,7 +86,7 @@ BEGIN
 				Active					= a.Active,
 				IdLead					= COALESCE(d.IdLead, e.IdLead, -1),
 				IdLeadStatus			= d.IdLeadStatus,
-				SubscribedToEmails		= CASE WHEN (cee.Email = CU.Email AND (CU.IdAgent = ISNULL(@IdAgent,'') OR CU.IdAgent='')) THEN -1 ELSE a.SubscribedToEmails END,
+				SubscribedToEmails		= CASE WHEN (cee.Email = CU.Email AND (CU.IdAgent = ISNULL(@IdAgent,'') OR CU.IdAgent='')) THEN 0 ELSE a.SubscribedToEmails END,
 				a.Title,
 				a.Birthday,
 				a.Anniversary,
