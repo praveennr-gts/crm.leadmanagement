@@ -25,7 +25,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			CreateMap<ContactEmailInfo, ContactEmail>();
 			CreateMap<ContactAddressInfo, ContactAddress>();
 			CreateMap<ContactListingInfo, ContactListing>();
-			CreateMap<ContactFamilyMemberInfo, ContactFamilyMember>();
+			CreateMap<ContactFamilyMemberInfo, ContactFamilyMember>()
+				.ForMember(dst => dst.Birthday,
+					map => map.ResolveUsing(src => src.Birthday.ToString(CultureInfo.InvariantCulture)));
 			CreateMap<ContactTypeInfo, ContactType>();
 			CreateMap<ContactResultInfo, ContactResult>();
 
@@ -43,7 +45,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			CreateMap<ContactEmail, ContactEmailInfo>();
 			CreateMap<ContactAddress, ContactAddressInfo>();
 			CreateMap<ContactListing, ContactListingInfo>();
-			CreateMap<ContactFamilyMember, ContactFamilyMemberInfo>();
+			CreateMap<ContactFamilyMember, ContactFamilyMemberInfo>()
+				.ForMember(dst => dst.Birthday,
+					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Birthday) ? Convert.ToDateTime(src.Birthday) : (DateTime?) null));
 			CreateMap<ContactType, ContactTypeInfo>();
 		}
 	}

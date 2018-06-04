@@ -36,6 +36,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			contact.Anniversary = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(contact.Anniversary, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
 			contact.PurchaseDate = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(contact.PurchaseDate, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
 
+			if (contact.FamilyMembers != null)
+			{
+				contact.FamilyMembers.ForEach(familyMember =>
+				{
+					familyMember.Birthday = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(familyMember.Birthday, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+				});
+			}
+
 			return contact;
 		}
 		

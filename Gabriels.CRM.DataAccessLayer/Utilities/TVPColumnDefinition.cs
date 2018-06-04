@@ -4,7 +4,7 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 {
 	static class TVPColumnDefinition
 	{
-		//TODO: use name of when defining columns
+		//TODO: use nameof when defining columns
 		private static readonly List<string> contactPhone = new List<string> { "IdContactPhone", "IdContact", "IdPhoneType", "Phone", "Verified", "Primary", "Action" };
 		private static readonly List<string> contactEmail = new List<string> { "IdContactEmail", "IdContact", "Email", "Verified", "Primary", "Action" };
 		private static readonly List<string> contactAddress = new List<string> { "IdContactAddress", "IdContact", "Address1", "Address2", "City", "State", "Zip", "Country", "Action" };

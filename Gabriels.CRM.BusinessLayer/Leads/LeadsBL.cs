@@ -41,6 +41,14 @@ namespace Gabriels.CRM.BusinessLayer.Leads
 			lead.PurchaseDate = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(lead.PurchaseDate, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
 			lead.LastActive = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(lead.LastActive, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
 
+			if (lead.FamilyMembers != null)
+			{
+				lead.FamilyMembers.ForEach(familyMember =>
+				{
+					familyMember.Birthday = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(familyMember.Birthday, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+				});
+			}
+
 			return lead;
 		}
 
