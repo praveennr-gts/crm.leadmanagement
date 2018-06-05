@@ -59,8 +59,6 @@
     <Compile Include="Contacts\ContactResult.cs" />
     <Compile Include="Contacts\ContactType.cs" />
     <Compile Include="Enums\RecordType.cs" />
-    <Compile Include="Leads\LeadResult.cs" />
-    <Compile Include="Leads\Lead.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProvider.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintOrderApiResult.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

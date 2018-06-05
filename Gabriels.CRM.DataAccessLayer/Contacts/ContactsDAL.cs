@@ -35,7 +35,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return result;
 		}
 
-		public async Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAccountGroup, int idAccount, string idAgent)
+		public async Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAccountGroup, int idAccount, string idAgent, string authenticationToken)
 		{
 			return await QueryFirstOrDefaultAsync<ContactResultInfo>("usp_CRM_CreateContact",
 				new
@@ -67,6 +67,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					ContactListings = contactInfo.Listings.AsTableValuedParameter(TVPType.ContactListing, TVPColumnDefinition.ContactListing),
 					ContactFamilyMembers = contactInfo.FamilyMembers.AsTableValuedParameter(TVPType.ContactFamilyMember, TVPColumnDefinition.ContactFamilyMember),
 					ContactTypes = contactInfo.ContactTypes.AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
+					AuthenticationToken = authenticationToken,
+					IdLeadStatus = contactInfo.LeadStatus,
+					IdLeadType = contactInfo.LeadType,
+					LeadFlag = contactInfo.Flag,
+					Comments = contactInfo.Comments
 				});
 		}
 
@@ -103,6 +108,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					ContactListings = contactInfo.Listings.AsTableValuedParameter(TVPType.ContactListing, TVPColumnDefinition.ContactListing),
 					ContactFamilyMembers = contactInfo.FamilyMembers.AsTableValuedParameter(TVPType.ContactFamilyMember, TVPColumnDefinition.ContactFamilyMember),
 					ContactTypes = contactInfo.ContactTypes.AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
+					IdLead = contactInfo.IdLead,
+					IdLeadStatus = contactInfo.LeadStatus,
+					IdLeadType = contactInfo.LeadType,
+					LeadFlag = contactInfo.Flag,
+					Comments = contactInfo.Comments
 				});
 		}
 	}

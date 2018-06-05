@@ -62,8 +62,6 @@
     <Compile Include="Contacts\ContactPhoneInfo.cs" />
     <Compile Include="Contacts\ContactResultInfo.cs" />
     <Compile Include="Contacts\ContactTypeInfo.cs" />
-    <Compile Include="Leads\LeadResultInfo.cs" />
-    <Compile Include="Leads\LeadInfo.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderInfo.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Account\ApplicationUserInfo.cs" />

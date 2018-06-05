@@ -6,7 +6,6 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
 using Gabriels.CRM.BusinessLayer.Contacts;
-using Gabriels.CRM.BusinessLayer.Leads;
 using Gabriels.CRM.Common.Logging;
 
 namespace LeadManagement.Includes.ajax
@@ -15,7 +14,6 @@ namespace LeadManagement.Includes.ajax
 	public class Contacts : BaseAjaxPage
 	{
 		public IContactsBL ContactsBL { get; set; }
-		public ILeadsBL LeadsBL { get; set; }
 
 		protected void Page_Load(object Sender, EventArgs E)
 		{
@@ -240,42 +238,6 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
-
-					#region AddLead
-
-					case PageAction.AddLead:
-						{
-							var leadData = ActionParameters.GetString("lead");
-							actionResult = new ProcessActionResult { Status = false, Message = "Error Creating Lead", Data = null };
-							try
-							{
-								ExceptionLogger.LogException(new CRMException(String.Format("AddLead JSON [{0}]", leadData)));
-
-								var lead = (Gabriels.CRM.BusinessLayer.Entities.Leads.Lead)LeadManagementHelper.Deserialize(leadData, typeof(Gabriels.CRM.BusinessLayer.Entities.Leads.Lead));
-
-								//we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
-								if (lead == null || lead.Emails == null || lead.Emails.Count == 0 || String.IsNullOrEmpty(lead.Name) && !lead.Emails.Exists(m => !String.IsNullOrEmpty(m.Email) && m.Primary))
-								{
-									actionResult.Message = "Invalid Lead Data";
-									returnValue = LeadManagementHelper.Serialize(actionResult);
-									break;
-								}
-
-								var leadResult = await LeadsBL.CreateLeadAsync(lead);
-
-								actionResult.Status = leadResult.Id > 0;
-								actionResult.Message = leadResult.Id > 0 ? leadResult.Message : "Error Creating Lead";
-								actionResult.Data = new { lead = await LeadsBL.GetLeadAsync(leadResult.Id) };
-							}
-							catch (Exception ex)
-							{
-								ExceptionLogger.LogException(new CRMException(String.Format("AddLead parsing error. JSON [{0}]", ActionParameters.GetString("lead")), ex));
-							}
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
-					#endregion
-
 					#region Case MoveContactGroup
 
 					case PageAction.MoveContactGroup:
@@ -302,23 +264,15 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.AddContact:
 						{
 							string contactData = ActionParameters.GetString("contact");
-							bool leadmode = ActionParameters.Exists("leadmode") && ActionParameters.GetBool("leadmode");
 
 							actionResult = new ProcessActionResult { Status = false, Message = "Error Creating Contact", Data = null };
-							if (leadmode)
-							{
-								actionResult.Message = "Error Creating Lead";
-							}
 
 							try
 							{
 								ExceptionLogger.LogException(new CRMException(String.Format("AddContact JSON [{0}]", contactData)));
 
 								var contact = (Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact)LeadManagementHelper.Deserialize(contactData, typeof(Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact));
-								if (leadmode)
-								{
-									contact = (Gabriels.CRM.BusinessLayer.Entities.Leads.Lead)LeadManagementHelper.Deserialize(contactData, typeof(Gabriels.CRM.BusinessLayer.Entities.Leads.Lead));
-								}
+
 								//we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
 								if (contact == null || contact.IdAgent == null || contact.Emails == null || contact.Emails.Count == 0 || String.IsNullOrEmpty(contact.Name) || !contact.Emails.Exists(m => !String.IsNullOrEmpty(m.Email) && m.Primary))
 								{
@@ -327,17 +281,12 @@ namespace LeadManagement.Includes.ajax
 									break;
 								}
 
-								var contactResult = leadmode
-									? await LeadsBL.CreateLeadAsync((Gabriels.CRM.BusinessLayer.Entities.Leads.Lead)contact)
-									: await ContactsBL.CreateContactAsync(contact);
+								var contactResult = await ContactsBL.CreateContactAsync(contact);
 
 								actionResult.Status = contactResult.Id > 0;
 								actionResult.Message = contactResult.Id > 0 ? contactResult.Message : "Error Creating Contact/Lead";
 
-								if (leadmode)
-									actionResult.Data = new { lead = await LeadsBL.GetLeadAsync(contactResult.Id) };
-								else
-									actionResult.Data = new { contact = await ContactsBL.GetContactAsync(contactResult.Id) };
+								actionResult.Data = new { contact = await ContactsBL.GetContactAsync(contactResult.Id) };
 							}
 							catch (Exception ex)
 							{
@@ -354,44 +303,27 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.UpdateContact:
 						{
 							string contactData = ActionParameters.GetString("contact");
-							bool leadmode = ActionParameters.Exists("leadmode") && ActionParameters.GetBool("leadmode");
 
 							actionResult = new ProcessActionResult { Status = false, Message = "Error Updating Contact", Data = null };
-							if (leadmode)
-							{
-								actionResult.Message = "Error Updating Lead";
-							}
+
 							try
 							{
 								ExceptionLogger.LogException(new CRMException(String.Format("UpdateContact JSON [{0}]", contactData)));
 
 								var contact = (Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact)LeadManagementHelper.Deserialize(contactData, typeof(Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact));
 								//we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
-								if (leadmode)
-								{
-									contact = (Gabriels.CRM.BusinessLayer.Entities.Leads.Lead)LeadManagementHelper.Deserialize(contactData, typeof(Gabriels.CRM.BusinessLayer.Entities.Leads.Lead));
-								}
+
 								if (contact == null || contact.IdContact <= 0)
 								{
 									actionResult.Message = "Invalid Contact Data";
 									returnValue = LeadManagementHelper.Serialize(actionResult);
 									break;
 								}
-								if (leadmode)
-								{
-									await LeadsBL.UpdateLeadAsync((Gabriels.CRM.BusinessLayer.Entities.Leads.Lead)contact);
-								}
-								else
-								{
-									await ContactsBL.UpdateContactAsync(contact);
-								}
+								await ContactsBL.UpdateContactAsync(contact);
 
 								actionResult.Status = true;
 								actionResult.Message = String.Empty;
-								if (leadmode)
-									actionResult.Data = new { lead = LeadsBL.GetLeadAsync(contact.IdLead) };
-								else
-									actionResult.Data = new { contact = ContactsBL.GetContactAsync(contact.IdContact) };
+								actionResult.Data = new { contact = ContactsBL.GetContactAsync(contact.IdContact) };
 							}
 							catch (Exception ex)
 							{
@@ -400,8 +332,6 @@ namespace LeadManagement.Includes.ajax
 							}
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
-
-
 						}
 
 					#endregion
