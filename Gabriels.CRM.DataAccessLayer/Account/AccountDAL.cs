@@ -1,7 +1,6 @@
 ﻿using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
-using Gabriels.CRM.DataAccessLayer.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 
