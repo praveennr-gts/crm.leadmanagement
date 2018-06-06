@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 {
@@ -13,6 +14,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
         public string ContactGroupName { get; set; }
         public int IdAccount { get; set; }
         public ContactCompany Company;
+		public ContactPreference Preference { get; set; }
         public int IdAccountGroup { get; set; }
         public string IdAgent { get; set; }
         public string AgentName { get; set; }
@@ -33,7 +35,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
         public string ExtraInfo { get; set; }
         public string Phone { get; set; }
         public string Email { get; set; }
-        public string Notes { get; set; }
+		public string AdditionalInfo { get; set; }
 		public string OfficeLocation { get; set; }
 		public string Website { get; set; }
 
@@ -45,6 +47,14 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public List<ContactListing> Listings { get; set; }
 		public List<ContactFamilyMember> FamilyMembers { get; set; }
 		public List<ContactType> ContactTypes { get; set; }
+		public List<ContactLocation> Locations { get; set; }
+		public List<ContactArea> Areas { get; set; }
+		public List<PropertyType> PropertyTypes { get; set; }
+		public List<LifeStyle> LifeStyles { get; set; }
+		public List<Channel> Channels { get; set; }
+		public List<ClientCustomerType> ClientCustomerTypes { get; set; }
+		public List<PropertyDescriptionType> PropertyDescriptionTypes { get; set; }
+		public List<ContactNote> Notes { get; set; }
 
 		public int IdUser { get; set; }
 		public int IdWebsite { get; set; }

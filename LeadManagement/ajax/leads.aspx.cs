@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;

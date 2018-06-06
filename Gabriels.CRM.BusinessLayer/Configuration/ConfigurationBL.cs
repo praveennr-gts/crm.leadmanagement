@@ -1,0 +1,106 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using Gabriels.CRM.DataAccessLayerContracts.Configuration;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+
+namespace Gabriels.CRM.BusinessLayer.Configuration
+{
+	public class ConfigurationBL : BaseBL, IConfigurationBL
+	{
+
+		private readonly IConfigurationDAL _configurationDAL;
+
+		public ConfigurationBL(IConfigurationDAL configurationDAL)
+		{
+			_configurationDAL = configurationDAL;
+		}
+
+		public string GetJsonConfiguration(Entities.Configuration.Configuration configuration)
+		{
+			return configuration != null ? JsonConvert.SerializeObject(configuration.Current) : "null";
+		}
+
+		public Entities.Configuration.Configuration GetConfiguration(string configuration = "{}",
+			JToken leadType = null,
+			JToken leadFlag = null,
+			JToken leadStatus = null,
+			JToken templates = null,
+			int idAccountGroup = -1, int idAccount = -1)
+		{
+			// parse the seed configuration
+			var configurationJson = JObject.Parse(configuration);
+
+			// if account and account group are specified
+			if (idAccount > -1 && idAccountGroup > -1)
+			{
+				configurationJson.Add("leadType", leadType);
+				configurationJson.Add("leadFlag", leadFlag);
+				configurationJson.Add("leadStatus", leadStatus);
+			}
+
+			// add website custom templates if they exist
+			if (templates != null)
+			{
+				configurationJson.Add("templates", templates);
+			}
+
+			// get the default configuration JSON
+			var defaultConfigurationJson = JObject.FromObject(Entities.Configuration.Configuration.DefaultConfiguration);
+
+			// merge account features with user features
+			defaultConfigurationJson.Merge(configurationJson, new JsonMergeSettings { MergeArrayHandling = MergeArrayHandling.Union });
+
+			// return the current configuration
+			return new Entities.Configuration.Configuration { Current = defaultConfigurationJson.ToObject<Dictionary<string, object>>() };
+		}
+
+		public bool IsConfigurationFeatureEnabled(Entities.Configuration.Configuration configuration, string key)
+		{
+			return ExistsKeyInConfiguration(configuration, key) && Convert.ToBoolean(configuration.Current[key]);
+		}
+
+		public bool ExistsKeyInConfiguration(Entities.Configuration.Configuration configuration, string key)
+		{
+			return configuration != null && configuration.Current.ContainsKey(key);
+		}
+
+		public async Task<IEnumerable<PropertyType>> GetPropertyTypesAsync()
+		{
+			var result = await _configurationDAL.GetPropertyTypesAsync();
+
+			return Mapper.Map<IEnumerable<PropertyType>>(result);
+		}
+
+		public async Task<IEnumerable<LifeStyle>> GetLifeStylesAsync()
+		{
+			var result = await _configurationDAL.GetLifeStylesAsync();
+
+			return Mapper.Map<IEnumerable<LifeStyle>>(result);
+		}
+
+		public async Task<IEnumerable<Channel>> GetChannelsAsync()
+		{
+			var result = await _configurationDAL.GetChannelsAsync();
+
+			return Mapper.Map<IEnumerable<Channel>>(result);
+		}
+
+		public async Task<IEnumerable<ClientCustomerType>> GetClientCustomerTypesAsync(int idWebsite)
+		{
+			var result = await _configurationDAL.GetClientCustomerTypesAsync(idWebsite);
+
+			return Mapper.Map<IEnumerable<ClientCustomerType>>(result);
+		}
+
+		public async Task<IEnumerable<PropertyDescriptionType>> GetPropertyDescriptionTypesAsync()
+		{
+			var result = await _configurationDAL.GetPropertyDescriptionTypesAsync();
+
+			return Mapper.Map<IEnumerable<PropertyDescriptionType>>(result);
+		}
+	}
+}

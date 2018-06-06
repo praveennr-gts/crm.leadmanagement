@@ -42,20 +42,29 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Account\ApplicationUser.cs" />
-    <Compile Include="Account\Configuration.cs" />
+    <Compile Include="Configuration\Configuration.cs" />
     <Compile Include="Account\Website.cs" />
     <Compile Include="Authorization\Context.cs" />
     <Compile Include="Authorization\Permission.cs" />
     <Compile Include="Authorization\View.cs" />
     <Compile Include="Authorization\Role.cs" />
     <Compile Include="Base\IBusinessEntity.cs" />
+    <Compile Include="Configuration\Channel.cs" />
+    <Compile Include="Configuration\ClientCustomerType.cs" />
+    <Compile Include="Configuration\LifeStyle.cs" />
+    <Compile Include="Configuration\PropertyDescriptionType.cs" />
+    <Compile Include="Configuration\PropertyType.cs" />
+    <Compile Include="Contacts\ContactArea.cs" />
     <Compile Include="Contacts\ContactAddress.cs" />
     <Compile Include="Contacts\ContactCompany.cs" />
     <Compile Include="Contacts\ContactEmail.cs" />
     <Compile Include="Contacts\ContactFamilyMember.cs" />
     <Compile Include="Contacts\Contact.cs" />
     <Compile Include="Contacts\ContactListing.cs" />
+    <Compile Include="Contacts\ContactLocation.cs" />
+    <Compile Include="Contacts\ContactNote.cs" />
     <Compile Include="Contacts\ContactPhone.cs" />
+    <Compile Include="Contacts\ContactPreference.cs" />
     <Compile Include="Contacts\ContactResult.cs" />
     <Compile Include="Contacts\ContactType.cs" />
     <Compile Include="Enums\RecordType.cs" />

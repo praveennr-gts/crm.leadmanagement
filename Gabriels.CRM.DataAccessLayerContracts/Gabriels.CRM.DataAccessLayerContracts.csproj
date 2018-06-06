@@ -58,6 +58,7 @@
     <Compile Include="Authorization\IAuthorizationDAL.cs" />
     <Compile Include="Account\IAccountDAL.cs" />
     <Compile Include="Base\IDataAccessLayer.cs" />
+    <Compile Include="Configuration\IConfigurationDAL.cs" />
     <Compile Include="Contacts\IContactsDAL.cs" />
     <Compile Include="Instrumentation\IQueryStatsMessageProvider.cs" />
     <Compile Include="Listings\IListingsDAL.cs" />

@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
@@ -10,9 +11,12 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 	{
 
 		Task<ContactInfo> GetContactAsync(int idContact, string authenticationToken);
-
 		Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAccountGroup, int idAccount, string idAgent, string authenticationToken);
-
 		Task UpdateContactAsync(ContactInfo contactInfo, int idWebsite, string authenticationToken);
+		Task<IEnumerable<ContactFamilyMemberInfo>> GetContactFamilyMembersByIdContactAsync(int idContact);
+		Task AddContactNoteAsync(ContactNoteInfo contactNote);
+		Task UpdateContactNoteAsync(ContactNoteInfo contactNote);
+		Task DeleteContactNoteAsync(int idContactNote);
+		Task<IEnumerable<ContactNoteInfo>> GetContactsNotesAsync(int idContact);
 	}
 }

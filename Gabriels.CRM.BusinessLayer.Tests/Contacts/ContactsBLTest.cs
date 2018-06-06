@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
@@ -71,6 +72,97 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			//Assert
 			Assert.DoesNotThrowAsync(testDelegate);
+		}
+
+		[Test]
+		public async Task Test_GetContactFamilyMembersByIdContactAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			contactsDAL.Setup(dal => dal.GetContactFamilyMembersByIdContactAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<ContactFamilyMemberInfo>>(new List<ContactFamilyMemberInfo>()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await contactsBL.GetContactFamilyMembersByIdContactAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_AddContactNoteAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+
+			//Act
+			AsyncTestDelegate testDelegate = async () => await contactsBL.AddContactNoteAsync(new ContactNote());
+
+			//Assert
+			Assert.DoesNotThrowAsync(testDelegate);
+		}
+
+		[Test]
+		public async Task Test_UpdateContactNoteAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+
+			//Act
+			AsyncTestDelegate testDelegate = async () => await contactsBL.UpdateContactNoteAsync(new ContactNote());
+
+			//Assert
+			Assert.DoesNotThrowAsync(testDelegate);
+		}
+
+		[Test]
+		public async Task Test_DeleteContactNoteAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+
+			//Act
+			AsyncTestDelegate testDelegate = async () => await contactsBL.DeleteContactNoteAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.DoesNotThrowAsync(testDelegate);
+		}
+
+		[Test]
+		public async Task Test_GetContactsNotesAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			contactsDAL.Setup(dal => dal.GetContactsNotesAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<ContactNoteInfo>>(new List<ContactNoteInfo>()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await contactsBL.GetContactsNotesAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
 		}
 	}
 }

@@ -4,7 +4,7 @@ using System.Threading;
 
 namespace Gabriels.CRM.Common.Utilities
 {
-	public static class Configuration
+	public static class Config
 	{
 		private static readonly Lazy<string> CRMConnectionStringProvider = new Lazy<string>(() => ConfigurationManager.ConnectionStrings["CRMConnectionString"].ConnectionString, LazyThreadSafetyMode.ExecutionAndPublication);
 

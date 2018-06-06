@@ -53,6 +53,14 @@
     <Compile Include="Authorization\RoleInfo.cs" />
     <Compile Include="Account\WebsiteInfo.cs" />
     <Compile Include="Base\IEntity.cs" />
+    <Compile Include="Contacts\ContactNoteInfo.cs" />
+    <Compile Include="Contacts\ContactPreferenceInfo.cs" />
+    <Compile Include="Contacts\ContactLocationInfo.cs" />
+    <Compile Include="Configuration\PropertyDescriptionTypeInfo.cs" />
+    <Compile Include="Configuration\ClientCustomerTypeInfo.cs" />
+    <Compile Include="Configuration\LifeStyleInfo.cs" />
+    <Compile Include="Configuration\ChannelInfo.cs" />
+    <Compile Include="Configuration\PropertyTypeInfo.cs" />
     <Compile Include="Contacts\ContactAddressInfo.cs" />
     <Compile Include="Contacts\ContactCompanyInfo.cs" />
     <Compile Include="Contacts\ContactEmailInfo.cs" />
@@ -61,6 +69,7 @@
     <Compile Include="Contacts\ContactListingInfo.cs" />
     <Compile Include="Contacts\ContactPhoneInfo.cs" />
     <Compile Include="Contacts\ContactResultInfo.cs" />
+    <Compile Include="Contacts\ContactAreaInfo.cs" />
     <Compile Include="Contacts\ContactTypeInfo.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderInfo.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

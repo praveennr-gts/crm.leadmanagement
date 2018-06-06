@@ -3,6 +3,8 @@ using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Account;
 using Gabriels.CRM.DataAccessLayer.Authorization;
+using Gabriels.CRM.DataAccessLayer.ConfigConfiguration;
+using Gabriels.CRM.DataAccessLayer.Contacts;
 using Gabriels.CRM.DataAccessLayer.Instrumentation;
 using Gabriels.CRM.DataAccessLayer.Listings;
 using Gabriels.CRM.DataAccessLayer.Saml;
@@ -11,6 +13,8 @@ using Gabriels.CRM.DataAccessLayer.PrintProviders.XpressDocs;
 using Gabriels.CRM.DataAccessLayer.Saml.XpressDocs;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Authorization;
+using Gabriels.CRM.DataAccessLayerContracts.Configuration;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.DataAccessLayerContracts.Saml;
@@ -35,6 +39,10 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<XpressDocsPrintProviderDAL>().As<IXpressDocsPrintProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<DapperStatsMessageProvider>().As<IQueryStatsMessageProvider>();
+
+			builder.RegisterType<ContactsDAL>().As<IContactsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ConfigurationDAL>().As<IConfigurationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+
 
 		}
 	}

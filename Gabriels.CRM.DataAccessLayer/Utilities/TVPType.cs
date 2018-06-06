@@ -8,5 +8,14 @@
 		public const string ContactListing = "dbo.ContactListingTVP";
 		public const string ContactFamilyMember = "dbo.ContactFamilyMemberTVP";
 		public const string ContactType = "dbo.ContactTypeTVP";
+		public const string ContactLocation = "dbo.ContactLocationTVP";
+		public const string ContactArea = "dbo.ContactAreaTVP";
+		public const string ContactPropertyType = "dbo.ContactPropertyTypeTVP";
+		public const string ContactLifeStyle = "dbo.ContactLifeStyleTVP";
+		public const string ContactChannel = "dbo.ContactChannelTVP";
+		public const string ContactClientCustomerType = "dbo.ContactClientCustomerTypeTVP";
+		public const string ContactPropertyDescriptionType = "dbo.ContactPropertyDescriptionTypeTVP";
+		public const string ContactNoteType = "dbo.ContactNoteTVP";
+
 	}
 }

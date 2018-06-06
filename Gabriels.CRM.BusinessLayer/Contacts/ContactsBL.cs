@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
@@ -77,6 +78,35 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
 			await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.Token);
+		}
+
+		public async Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact)
+		{
+			var result = await _contactsDAL.GetContactFamilyMembersByIdContactAsync(idContact);
+
+			return Mapper.Map<IEnumerable<ContactFamilyMember>>(result);
+		}
+
+		public async Task AddContactNoteAsync(ContactNote contactNote)
+		{
+			await _contactsDAL.AddContactNoteAsync(Mapper.Map<ContactNoteInfo>(contactNote));
+		}
+
+		public async Task UpdateContactNoteAsync(ContactNote contactNote)
+		{
+			await _contactsDAL.UpdateContactNoteAsync(Mapper.Map<ContactNoteInfo>(contactNote));
+		}
+
+		public async Task DeleteContactNoteAsync(int idContactNote)
+		{
+			await _contactsDAL.DeleteContactNoteAsync(idContactNote);
+		}
+
+		public async Task<IEnumerable<ContactNote>> GetContactsNotesAsync(int idContact)
+		{
+			var result = await _contactsDAL.GetContactsNotesAsync(idContact);
+
+			return Mapper.Map<IEnumerable<ContactNote>>(result);
 		}
 	}
 }

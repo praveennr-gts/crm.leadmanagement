@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Globalization;
 using AutoMapper;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
@@ -21,6 +23,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					map => map.ResolveUsing(src => src.PurchaseDate.HasValue ? src.PurchaseDate.ToString() : null));
 
 			CreateMap<ContactCompanyInfo, ContactCompany>();
+			CreateMap<ContactPreferenceInfo, ContactPreference>();
 			CreateMap<ContactPhoneInfo, ContactPhone>();
 			CreateMap<ContactEmailInfo, ContactEmail>();
 			CreateMap<ContactAddressInfo, ContactAddress>();
@@ -29,7 +32,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				.ForMember(dst => dst.Birthday,
 					map => map.ResolveUsing(src => src.Birthday.ToString(CultureInfo.InvariantCulture)));
 			CreateMap<ContactTypeInfo, ContactType>();
+			CreateMap<ContactNoteInfo, ContactNote>();
 			CreateMap<ContactResultInfo, ContactResult>();
+
+			CreateMap<ContactLocationInfo, ContactLocation>();
+			CreateMap<ContactAreaInfo, ContactArea>();
+			CreateMap<PropertyTypeInfo, PropertyType>();
+			CreateMap<LifeStyleInfo, LifeStyle>();
+			CreateMap<ChannelInfo, Channel>();
+			CreateMap<ClientCustomerTypeInfo, ClientCustomerType>();
+			CreateMap<PropertyDescriptionTypeInfo, PropertyDescriptionType>();
 
 			CreateMap<Contact, ContactInfo>()
 				.ForMember(dst => dst.IdContactGroup, map => map.NullSubstitute(0))
@@ -41,6 +53,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.PurchaseDate) ? Convert.ToDateTime(src.PurchaseDate) : (DateTime?)null));
 
 			CreateMap<ContactCompany, ContactCompanyInfo>();
+			CreateMap<ContactPreference, ContactPreferenceInfo>();
 			CreateMap<ContactPhone, ContactPhoneInfo>();
 			CreateMap<ContactEmail, ContactEmailInfo>();
 			CreateMap<ContactAddress, ContactAddressInfo>();
@@ -49,6 +62,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				.ForMember(dst => dst.Birthday,
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Birthday) ? Convert.ToDateTime(src.Birthday) : (DateTime?) null));
 			CreateMap<ContactType, ContactTypeInfo>();
+			CreateMap<ContactNote, ContactNoteInfo>();
+
+			CreateMap<ContactLocation, ContactLocationInfo>();
+			CreateMap<ContactArea, ContactAreaInfo>();
+			CreateMap<PropertyType, PropertyTypeInfo>();
+			CreateMap<LifeStyle, LifeStyleInfo>();
+			CreateMap<Channel, ChannelInfo>();
+			CreateMap<ClientCustomerType, ClientCustomerTypeInfo>();
+			CreateMap<PropertyDescriptionType, PropertyDescriptionTypeInfo>();
 		}
 	}
 }

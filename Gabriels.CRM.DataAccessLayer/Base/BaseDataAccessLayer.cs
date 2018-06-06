@@ -12,18 +12,18 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 {
 	abstract class BaseDataAccessLayer
 	{
-		private readonly IQueryStatsMessageProvider _queryStatsMessageProvider;
+		protected readonly IQueryStatsMessageProvider QueryStatsMessageProvider;
 
 		protected BaseDataAccessLayer(IQueryStatsMessageProvider queryStatsMessageProvider)
 		{
-			_queryStatsMessageProvider = queryStatsMessageProvider;
+			QueryStatsMessageProvider = queryStatsMessageProvider;
 		}
 
 		protected async Task<T> QueryFirstOrDefaultAsync<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			T result;
 
-			using (var connection = new SqlConnection(Configuration.CRMConnectionString))
+			using (var connection = new SqlConnection(Config.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -31,14 +31,14 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					result = await connection.QueryFirstOrDefaultAsync<T>(sql, parameters, null, Configuration.SqlTimeout, commandType);
+					result = await connection.QueryFirstOrDefaultAsync<T>(sql, parameters, null, Config.SqlTimeout, commandType);
 				}
 				catch (Exception ex)
 				{
-					throw new CRMException(_queryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
+					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-				ExceptionLogger.LogInfo(new CRMException(_queryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
 			return result;
 		}
@@ -47,7 +47,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 		{
 			IEnumerable<T> result;
 
-			using (var connection = new SqlConnection(Configuration.CRMConnectionString))
+			using (var connection = new SqlConnection(Config.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -55,14 +55,14 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					result = await connection.QueryAsync<T>(sql, parameters, null, Configuration.SqlTimeout, commandType);
+					result = await connection.QueryAsync<T>(sql, parameters, null, Config.SqlTimeout, commandType);
 				}
 				catch (Exception ex)
 				{
-					throw new CRMException(_queryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
+					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-				ExceptionLogger.LogInfo(new CRMException(_queryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
 			return result;
 		}
@@ -73,7 +73,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T2> result2;
 
 
-			using (var connection = new SqlConnection(Configuration.CRMConnectionString))
+			using (var connection = new SqlConnection(Config.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -81,7 +81,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Configuration.SqlTimeout, commandType))
+					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Config.SqlTimeout, commandType))
 					{
 						result1 = await resultSets.ReadAsync<T1>();
 						result2 = await resultSets.ReadAsync<T2>();
@@ -89,10 +89,10 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 				}
 				catch (Exception ex)
 				{
-					throw new CRMException(_queryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
+					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-				ExceptionLogger.LogInfo(new CRMException(_queryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>>(result1, result2);
 		}
@@ -102,8 +102,8 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T1> result1;
 			IEnumerable<T2> result2;
 			IEnumerable<T3> result3;
-			
-			using (var connection = new SqlConnection(Configuration.CRMConnectionString))
+
+			using (var connection = new SqlConnection(Config.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -111,7 +111,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Configuration.SqlTimeout, commandType))
+					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Config.SqlTimeout, commandType))
 					{
 						result1 = await resultSets.ReadAsync<T1>();
 						result2 = await resultSets.ReadAsync<T2>();
@@ -120,10 +120,10 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 				}
 				catch (Exception ex)
 				{
-					throw new CRMException(_queryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
+					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-				ExceptionLogger.LogInfo(new CRMException(_queryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>>(result1, result2, result3);
 		}
@@ -135,7 +135,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T3> result3;
 			IEnumerable<T4> result4;
 
-			using (var connection = new SqlConnection(Configuration.CRMConnectionString))
+			using (var connection = new SqlConnection(Config.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -143,7 +143,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Configuration.SqlTimeout, commandType))
+					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Config.SqlTimeout, commandType))
 					{
 						result1 = await resultSets.ReadAsync<T1>();
 						result2 = await resultSets.ReadAsync<T2>();
@@ -153,10 +153,10 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 				}
 				catch (Exception ex)
 				{
-					throw new CRMException(_queryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
+					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-				ExceptionLogger.LogInfo(new CRMException(_queryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>>(result1, result2, result3, result4);
 		}
@@ -169,7 +169,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T4> result4;
 			IEnumerable<T5> result5;
 
-			using (var connection = new SqlConnection(Configuration.CRMConnectionString))
+			using (var connection = new SqlConnection(Config.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -177,7 +177,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Configuration.SqlTimeout, commandType))
+					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Config.SqlTimeout, commandType))
 					{
 						result1 = await resultSets.ReadAsync<T1>();
 						result2 = await resultSets.ReadAsync<T2>();
@@ -188,10 +188,10 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 				}
 				catch (Exception ex)
 				{
-					throw new CRMException(_queryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
+					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-				ExceptionLogger.LogInfo(new CRMException(_queryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>>(result1, result2, result3, result4, result5);
 		}
@@ -205,7 +205,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T5> result5;
 			IEnumerable<T6> result6;
 
-			using (var connection = new SqlConnection(Configuration.CRMConnectionString))
+			using (var connection = new SqlConnection(Config.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -213,7 +213,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Configuration.SqlTimeout, commandType))
+					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Config.SqlTimeout, commandType))
 					{
 						result1 = await resultSets.ReadAsync<T1>();
 						result2 = await resultSets.ReadAsync<T2>();
@@ -225,10 +225,10 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 				}
 				catch (Exception ex)
 				{
-					throw new CRMException(_queryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
+					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-				ExceptionLogger.LogInfo(new CRMException(_queryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>>(result1, result2, result3, result4, result5, result6);
 		}
@@ -243,7 +243,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T6> result6;
 			IEnumerable<T7> result7;
 
-			using (var connection = new SqlConnection(Configuration.CRMConnectionString))
+			using (var connection = new SqlConnection(Config.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -251,7 +251,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Configuration.SqlTimeout, commandType))
+					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Config.SqlTimeout, commandType))
 					{
 						result1 = await resultSets.ReadAsync<T1>();
 						result2 = await resultSets.ReadAsync<T2>();
@@ -264,10 +264,10 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 				}
 				catch (Exception ex)
 				{
-					throw new CRMException(_queryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
+					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-				ExceptionLogger.LogInfo(new CRMException(_queryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>, IEnumerable<T7>>(result1, result2, result3, result4, result5, result6, result7);
 		}
@@ -283,7 +283,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T7> result7;
 			IEnumerable<T8> result8;
 
-			using (var connection = new SqlConnection(Configuration.CRMConnectionString))
+			using (var connection = new SqlConnection(Config.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -291,7 +291,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Configuration.SqlTimeout, commandType))
+					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Config.SqlTimeout, commandType))
 					{
 						result1 = await resultSets.ReadAsync<T1>();
 						result2 = await resultSets.ReadAsync<T2>();
@@ -305,17 +305,17 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 				}
 				catch (Exception ex)
 				{
-					throw new CRMException(_queryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
+					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-				ExceptionLogger.LogInfo(new CRMException(_queryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>, Tuple<IEnumerable<T7>, IEnumerable<T8>>>(result1, result2, result3, result4, result5, result6, new Tuple<IEnumerable<T7>, IEnumerable<T8>>(result7, result8));
 		}
 
 		protected async Task ExecuteAsync(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
-			using (var connection = new SqlConnection(Configuration.CRMConnectionString))
+			using (var connection = new SqlConnection(Config.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -323,14 +323,14 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					await connection.ExecuteAsync(sql, parameters, null, Configuration.SqlTimeout, commandType);
+					await connection.ExecuteAsync(sql, parameters, null, Config.SqlTimeout, commandType);
 				}
 				catch (Exception ex)
 				{
-					throw new CRMException(_queryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
+					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-				ExceptionLogger.LogInfo(new CRMException(_queryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
 		}
 	}

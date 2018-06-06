@@ -1,7 +1,14 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Threading.Tasks;
+using Dapper;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
@@ -18,19 +25,47 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<ContactInfo> GetContactAsync(int idContact, string authenticationToken)
 		{
-			var tuple = await QueryMultipleAsync<ContactInfo, ContactTypeInfo, ContactPhoneInfo, ContactEmailInfo, ContactAddressInfo, ContactListingInfo, ContactFamilyMemberInfo, ContactCompanyInfo>("usp_CRM_GetContactById", new { IdContact = idContact, AuthenticationToken = authenticationToken });
+			ContactInfo result;
+			var sql = "usp_CRM_GetContactById";
+			var parameters = new {IdContact = idContact, AuthenticationToken = authenticationToken};
 
-			var result = tuple.Item1.FirstOrDefault();
-			
-			if (result == null) return null;
+			using (var connection = new SqlConnection(Config.CRMConnectionString))
+			{
+				connection.StatisticsEnabled = true;
 
-			result.ContactTypes = tuple.Item2.ToList();
-			result.Phones = tuple.Item3.ToList();
-			result.Emails = tuple.Item4.ToList();
-			result.Addresses = tuple.Item5.ToList();
-			result.Listings = tuple.Item6.ToList();
-			result.FamilyMembers = tuple.Item7.Item1.ToList();
-			result.Company = tuple.Item7.Item2.FirstOrDefault();
+				await connection.OpenAsync();
+
+				try
+				{
+					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Config.SqlTimeout, CommandType.StoredProcedure))
+					{
+						result = (await resultSets.ReadAsync<ContactInfo>()).FirstOrDefault();
+						if (result == null) return null;
+
+						result.ContactTypes = (await resultSets.ReadAsync<ContactTypeInfo>()).ToList();
+						result.Phones = (await resultSets.ReadAsync<ContactPhoneInfo>()).ToList();
+						result.Emails = (await resultSets.ReadAsync<ContactEmailInfo>()).ToList();
+						result.Addresses = (await resultSets.ReadAsync<ContactAddressInfo>()).ToList();
+						result.Listings = (await resultSets.ReadAsync<ContactListingInfo>()).ToList();
+						result.FamilyMembers = (await resultSets.ReadAsync<ContactFamilyMemberInfo>()).ToList();
+						result.Company = (await resultSets.ReadAsync<ContactCompanyInfo>()).FirstOrDefault();
+						result.Locations = (await resultSets.ReadAsync<ContactLocationInfo>()).ToList();
+						result.Areas = (await resultSets.ReadAsync<ContactAreaInfo>()).ToList();
+						result.PropertyTypes = (await resultSets.ReadAsync<PropertyTypeInfo>()).ToList();
+						result.LifeStyles = (await resultSets.ReadAsync<LifeStyleInfo>()).ToList();
+						result.Channels = (await resultSets.ReadAsync<ChannelInfo>()).ToList();
+						result.ClientCustomerTypes = (await resultSets.ReadAsync<ClientCustomerTypeInfo>()).ToList();
+						result.PropertyDescriptionTypes = (await resultSets.ReadAsync<PropertyDescriptionTypeInfo>()).ToList();
+						result.Preference = (await resultSets.ReadAsync<ContactPreferenceInfo>()).FirstOrDefault();
+					}
+				}
+				catch (Exception ex)
+				{
+					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
+				}
+
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
+			}
 
 			return result;
 		}
@@ -40,24 +75,24 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await QueryFirstOrDefaultAsync<ContactResultInfo>("usp_CRM_CreateContact",
 				new
 				{
-					contactInfo.IdContactGroup,
+					IdContactGroup = contactInfo.IdContactGroup,
 					IdAgent = idAgent,
 					IdAccountGroup = idAccountGroup,
-					contactInfo.Title,
-					contactInfo.SubscribedToEmails,
-					contactInfo.Name,
-					contactInfo.IdParentContact,
-					contactInfo.ExtraInfo,
-					contactInfo.Tag,
-					contactInfo.Consultant,
-					contactInfo.Budget,
-					contactInfo.Birthday,
-					contactInfo.Anniversary, 
-					contactInfo.IdPurchaseType,
-					contactInfo.PurchaseDate,
-					contactInfo.Notes,
-					contactInfo.Website,
-					contactInfo.OfficeLocation,
+					Title = contactInfo.Title,
+					SubscribedToEmails = contactInfo.SubscribedToEmails,
+					Name = contactInfo.Name,
+					IdParentContact = contactInfo.IdParentContact,
+					ExtraInfo = contactInfo.ExtraInfo,
+					Tag = contactInfo.Tag,
+					Consultant = contactInfo.Consultant,
+					Budget = contactInfo.Budget,
+					Birthday = contactInfo.Birthday,
+					Anniversary = contactInfo.Anniversary,
+					IdPurchaseType = contactInfo.IdPurchaseType,
+					PurchaseDate = contactInfo.PurchaseDate,
+					AdditionalInfo = contactInfo.AdditionalInfo,
+					Website = contactInfo.Website,
+					OfficeLocation = contactInfo.OfficeLocation,
 					IdWebsite = idWebsite,
 					contactInfo.Company.CompanyName,
 					CompanyEmployeeCount = contactInfo.Company.EmployeeCount,
@@ -67,11 +102,40 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					ContactListings = contactInfo.Listings.AsTableValuedParameter(TVPType.ContactListing, TVPColumnDefinition.ContactListing),
 					ContactFamilyMembers = contactInfo.FamilyMembers.AsTableValuedParameter(TVPType.ContactFamilyMember, TVPColumnDefinition.ContactFamilyMember),
 					ContactTypes = contactInfo.ContactTypes.AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
+					ContactLocations = contactInfo.Areas.AsTableValuedParameter(TVPType.ContactLocation, TVPColumnDefinition.ContactLocation),
+					ContactAreas = contactInfo.Areas.AsTableValuedParameter(TVPType.ContactArea, TVPColumnDefinition.ContactArea),
+					ContactPropertyTypes = contactInfo.PropertyTypes.AsTableValuedParameter(TVPType.ContactPropertyType, TVPColumnDefinition.ContactPropertyType),
+					ContactLifeStyles = contactInfo.LifeStyles.AsTableValuedParameter(TVPType.ContactLifeStyle, TVPColumnDefinition.ContactLifeStyle),
+					ContactChannels = contactInfo.Channels.AsTableValuedParameter(TVPType.ContactChannel, TVPColumnDefinition.ContactChannel),
+					ContactClientCustomerTypes = contactInfo.ClientCustomerTypes.AsTableValuedParameter(TVPType.ContactClientCustomerType, TVPColumnDefinition.ContactClientCustomerType),
+					ContactPropertyDescriptionTypes = contactInfo.PropertyDescriptionTypes.AsTableValuedParameter(TVPType.ContactPropertyDescriptionType, TVPColumnDefinition.ContactPropertyDescriptionType),
+					ContactNotes = contactInfo.Notes.AsTableValuedParameter(TVPType.ContactNoteType, TVPColumnDefinition.ContactNoteType),
 					AuthenticationToken = authenticationToken,
-					IdLeadStatus = contactInfo.LeadStatus,
+					//IdLeadStatus = contactInfo.LeadStatus,
 					IdLeadType = contactInfo.LeadType,
 					LeadFlag = contactInfo.Flag,
-					Comments = contactInfo.Comments
+					Comments = contactInfo.Comments,
+
+					Bedrooms = contactInfo.Preference.Bedrooms,
+					Bathrooms = contactInfo.Preference.Bathrooms,
+					MinPrice = contactInfo.Preference.MinPrice,
+					MaxPrice = contactInfo.Preference.MaxPrice,
+					MinSqFt = contactInfo.Preference.MinSqFt,
+					MaxSqFt = contactInfo.Preference.MaxSqFt,
+					LotAcreage = contactInfo.Preference.LotAcreage,
+					IsDoormanRequired = contactInfo.Preference.IsDoormanRequired,
+					PetsAllowed = contactInfo.Preference.PetsAllowed,
+					IsPrimaryResidence = contactInfo.Preference.IsPrimaryResidence,
+					IsIncomeProperty = contactInfo.Preference.IsIncomeProperty,
+					IdLeadStatus = contactInfo.Preference.IdLeadStatus,
+					IsCurrentlyRenting = contactInfo.Preference.IsCurrentlyRenting,
+					MinCeilingHeight = contactInfo.Preference.MinCeilingHeight,
+					MaxCeilingHeight = contactInfo.Preference.MaxCeilingHeight,
+					HasLoadingDock = contactInfo.Preference.HasLoadingDock,
+					MinPercentageOfOffice = contactInfo.Preference.MinPercentageOfOffice,
+					MaxPercentageOfOffice = contactInfo.Preference.MaxPercentageOfOffice,
+					MinCapRate = contactInfo.Preference.MinCapRate,
+					MaxCapRate = contactInfo.Preference.MaxCapRate,
 				});
 		}
 
@@ -96,7 +160,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					contactInfo.Anniversary,
 					contactInfo.IdPurchaseType,
 					contactInfo.PurchaseDate,
-					contactInfo.Notes,
+					contactInfo.AdditionalInfo,
 					contactInfo.Website,
 					contactInfo.OfficeLocation,
 					IdWebsite = idWebsite,
@@ -108,12 +172,45 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					ContactListings = contactInfo.Listings.AsTableValuedParameter(TVPType.ContactListing, TVPColumnDefinition.ContactListing),
 					ContactFamilyMembers = contactInfo.FamilyMembers.AsTableValuedParameter(TVPType.ContactFamilyMember, TVPColumnDefinition.ContactFamilyMember),
 					ContactTypes = contactInfo.ContactTypes.AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
+					ContactLocations = contactInfo.Areas.AsTableValuedParameter(TVPType.ContactLocation, TVPColumnDefinition.ContactLocation),
+					ContactAreas = contactInfo.Areas.AsTableValuedParameter(TVPType.ContactArea, TVPColumnDefinition.ContactArea),
+					ContactPropertyTypes = contactInfo.PropertyTypes.AsTableValuedParameter(TVPType.ContactPropertyType, TVPColumnDefinition.ContactPropertyType),
+					ContactLifeStyles = contactInfo.LifeStyles.AsTableValuedParameter(TVPType.ContactLifeStyle, TVPColumnDefinition.ContactLifeStyle),
+					ContactChannels = contactInfo.Channels.AsTableValuedParameter(TVPType.ContactChannel, TVPColumnDefinition.ContactChannel),
+					ContactClientCustomerTypes = contactInfo.ClientCustomerTypes.AsTableValuedParameter(TVPType.ContactClientCustomerType, TVPColumnDefinition.ContactClientCustomerType),
+					ContactPropertyDescriptionTypes = contactInfo.PropertyDescriptionTypes.AsTableValuedParameter(TVPType.ContactPropertyDescriptionType, TVPColumnDefinition.ContactPropertyDescriptionType),
+					ContactNotes = contactInfo.Notes.AsTableValuedParameter(TVPType.ContactNoteType, TVPColumnDefinition.ContactNoteType),
 					IdLead = contactInfo.IdLead,
 					IdLeadStatus = contactInfo.LeadStatus,
 					IdLeadType = contactInfo.LeadType,
 					LeadFlag = contactInfo.Flag,
 					Comments = contactInfo.Comments
 				});
+		}
+
+		public async Task<IEnumerable<ContactFamilyMemberInfo>> GetContactFamilyMembersByIdContactAsync(int idContact)
+		{
+			return await QueryAsync<ContactFamilyMemberInfo>("usp_GetContactFamilyMembersByIdContact", new { IdContact = idContact });
+		}
+
+		public async Task AddContactNoteAsync(ContactNoteInfo contactNote)
+		{
+			await ExecuteAsync("usp_CRM_AddContactNote", new { IdContact = contactNote.IdContact, Note = contactNote.Note });
+		}
+
+		public async Task UpdateContactNoteAsync(ContactNoteInfo contactNote)
+		{
+			await ExecuteAsync("usp_CRM_UpdateContactNote", new { IdContactNote = contactNote.IdContactNote, Note = contactNote.Note });
+		}
+
+		public async Task DeleteContactNoteAsync(int idContactNote)
+		{
+			await ExecuteAsync("usp_CRM_DeleteContactNote", new { IdContactNote = idContactNote });
+		}
+
+		public async Task<IEnumerable<ContactNoteInfo>> GetContactsNotesAsync(int idContact)
+		{
+			return await QueryAsync<ContactNoteInfo>("usp_CRM_GetContactsNotes", new { IdContact = idContact });
 		}
 	}
 }

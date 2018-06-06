@@ -89,10 +89,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Account\AccountMapperProfile.cs" />
-    <Compile Include="Account\ConfigurationBL.cs" />
     <Compile Include="Account\IAccountBL.cs" />
     <Compile Include="Account\AccountBL.cs" />
-    <Compile Include="Account\IConfigurationBL.cs" />
     <Compile Include="Authorization\AuthorizationBL.cs" />
     <Compile Include="Authorization\AuthorizationMapperProfile.cs" />
     <Compile Include="Authorization\IAuthorizationBL.cs" />
@@ -100,6 +98,9 @@
     <Compile Include="Authorization\ViewsPermissionsDictionaryProvider.cs" />
     <Compile Include="Base\BaseBL.cs" />
     <Compile Include="BusinessLayerModule.cs" />
+    <Compile Include="Configuration\ConfigurationMapperProfile.cs" />
+    <Compile Include="Configuration\ConfigurationBL.cs" />
+    <Compile Include="Configuration\IConfigurationBL.cs" />
     <Compile Include="Contacts\IContactsBL.cs" />
     <Compile Include="Contacts\ContactsBL.cs" />
     <Compile Include="Contacts\ContactsMapperProfile.cs" />

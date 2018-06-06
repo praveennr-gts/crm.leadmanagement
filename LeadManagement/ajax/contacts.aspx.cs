@@ -758,7 +758,24 @@ namespace LeadManagement.Includes.ajax
 
 							break;
 						}
+					case PageAction.GetContactFamilyMembersByIdContact:
+						{
+							if (ActionParameters.GetInt("idcontact") == 0)
+							{
+								HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+							}
 
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Message = "",
+								Data = new { familyMembers = await ContactsBL.GetContactFamilyMembersByIdContactAsync(ActionParameters.GetInt("idcontact")) }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
 					#endregion
 
 

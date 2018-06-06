@@ -1,13 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
-using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
+using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
+using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Moq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 
-namespace Gabriels.CRM.BusinessLayer.Tests.Account
+namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 {
 	[TestFixture]
 	public class ConfigurationBLTest
@@ -19,12 +22,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		private const string LeadStatus = "leadStatus";
 		private const string Templates = "templates";
 
-		private Configuration _config;
+		private Entities.Configuration.Configuration _config;
 
 		[SetUp]
 		public void Setup()
 		{
-			_config = new Configuration
+			_config = new Entities.Configuration.Configuration
 			{
 				Current = new Dictionary<string, object>
 				{
@@ -40,7 +43,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		{
 			//Arrange
 			var serializedConfig = JsonConvert.SerializeObject(_config.Current);
-			var configurationBL = new ConfigurationBL();
+			var configurationBL = new ConfigurationBL(It.IsAny<IConfigurationDAL>());
 
 			//Act
 			var result = configurationBL.GetJsonConfiguration(_config);
@@ -53,10 +56,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		public void Test_GetJsonConfiguration_ShouldReturnNullString_OnNull_Configuration()
 		{
 			//Arrange
-			var configurationBL = new ConfigurationBL();
+			var configurationBL = new ConfigurationBL(It.IsAny<IConfigurationDAL>());
 
 			//Act
-			var result = configurationBL.GetJsonConfiguration(It.IsAny<Configuration>());
+			var result = configurationBL.GetJsonConfiguration(It.IsAny<Entities.Configuration.Configuration>());
 
 			//Assert
 			Assert.AreEqual(result, "null");
@@ -66,8 +69,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		public void Test_GetConfiguration_DefaultConfig()
 		{
 			//Arrange
-			var serializedDefaultConfig = JsonConvert.SerializeObject(Configuration.DefaultConfiguration);
-			var configurationBL = new ConfigurationBL();
+			var serializedDefaultConfig = JsonConvert.SerializeObject(Entities.Configuration.Configuration.DefaultConfiguration);
+			var configurationBL = new ConfigurationBL(It.IsAny<IConfigurationDAL>());
 
 			//Act
 			var result = configurationBL.GetConfiguration();
@@ -80,11 +83,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		public void Test_GetConfiguration()
 		{
 			//Arrange
-			var configurationBL = new ConfigurationBL();
+			var configurationBL = new ConfigurationBL(It.IsAny<IConfigurationDAL>());
 			var serializedConfig = JsonConvert.SerializeObject(_config.Current);
 			var configJObject = JObject.Parse(serializedConfig);
 
-			var mergedonfigurationJson = JObject.FromObject(Configuration.DefaultConfiguration);
+			var mergedonfigurationJson = JObject.FromObject(Entities.Configuration.Configuration.DefaultConfiguration);
 			mergedonfigurationJson.Merge(configJObject, new JsonMergeSettings { MergeArrayHandling = MergeArrayHandling.Union });
 
 			//Act
@@ -98,11 +101,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		public void Test_GetConfiguration_When_IdAccountInfoIsPresent()
 		{
 			//Arrange
-			var configurationBL = new ConfigurationBL();
+			var configurationBL = new ConfigurationBL(It.IsAny<IConfigurationDAL>());
 			var serializedConfig = JsonConvert.SerializeObject(_config.Current);
 			var configJObject = JObject.Parse(serializedConfig);
 
-			var mergedonfigurationJson = JObject.FromObject(Configuration.DefaultConfiguration);
+			var mergedonfigurationJson = JObject.FromObject(Entities.Configuration.Configuration.DefaultConfiguration);
 			mergedonfigurationJson.Merge(configJObject, new JsonMergeSettings { MergeArrayHandling = MergeArrayHandling.Union });
 
 			//Act
@@ -119,7 +122,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		public void Test_ExistsKeyInConfiguration_ShouldReturnTrue_OnPresentKey()
 		{
 			//Arrange
-			var configurationBL = new ConfigurationBL();
+			var configurationBL = new ConfigurationBL(It.IsAny<IConfigurationDAL>());
 
 			//Act
 			var result = configurationBL.ExistsKeyInConfiguration(_config, EnabledConfigurationKey);
@@ -132,7 +135,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		public void Test_IsConfigurationFeatureEnabled_ShouldReturnTrue_OnEnabledConfiguration()
 		{
 			//Arrange
-			var configurationBL = new ConfigurationBL();
+			var configurationBL = new ConfigurationBL(It.IsAny<IConfigurationDAL>());
 
 			//Act
 			var result = configurationBL.IsConfigurationFeatureEnabled(_config, EnabledConfigurationKey);
@@ -145,7 +148,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		public void Test_IsConfigurationFeatureEnabled_ShouldReturnFalse_OnDisabledConfiguration()
 		{
 			//Arrange
-			var configurationBL = new ConfigurationBL();
+			var configurationBL = new ConfigurationBL(It.IsAny<IConfigurationDAL>());
 
 			//Act
 			var result = configurationBL.IsConfigurationFeatureEnabled(_config, DisabledConfigurationKey);
@@ -158,13 +161,93 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		public void Test_IsConfigurationFeatureEnabled_ShouldReturnFalse_OnMissingConfigurationKey()
 		{
 			//Arrange
-			var configurationBL = new ConfigurationBL();
+			var configurationBL = new ConfigurationBL(It.IsAny<IConfigurationDAL>());
 
 			//Act
 			var result = configurationBL.IsConfigurationFeatureEnabled(_config, Guid.NewGuid().ToString());
 
 			//Assert
 			Assert.False(result);
+		}
+
+		[Test]
+		public void Test_GetPropertyTypesAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var configurationBL = new ConfigurationBL(configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetPropertyTypesAsync()).Returns(Task.FromResult<IEnumerable<PropertyTypeInfo>>(new List<PropertyTypeInfo>()));
+
+			//Act
+			var result = configurationBL.GetPropertyTypesAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetLifeStylesAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var configurationBL = new ConfigurationBL(configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetLifeStylesAsync()).Returns(Task.FromResult<IEnumerable<LifeStyleInfo>>(new List<LifeStyleInfo>()));
+
+			//Act
+			var result = configurationBL.GetLifeStylesAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetChannelsAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var configurationBL = new ConfigurationBL(configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetChannelsAsync()).Returns(Task.FromResult<IEnumerable<ChannelInfo>>(new List<ChannelInfo>()));
+
+			//Act
+			var result = configurationBL.GetChannelsAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetClientCustomerTypesAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var configurationBL = new ConfigurationBL(configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetClientCustomerTypesAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<ClientCustomerTypeInfo>>(new List<ClientCustomerTypeInfo>()));
+
+			//Act
+			var result = configurationBL.GetClientCustomerTypesAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetPropertyDescriptionTypesAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var configurationBL = new ConfigurationBL(configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetPropertyDescriptionTypesAsync()).Returns(Task.FromResult<IEnumerable<PropertyDescriptionTypeInfo>>(new List<PropertyDescriptionTypeInfo>()));
+
+			//Act
+			var result = configurationBL.GetPropertyDescriptionTypesAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
 		}
 	}
 }

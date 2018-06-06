@@ -101,7 +101,6 @@
 
         //stats
         GetLeadStatusCount,
-        GetLeadStatus,
         GetLeadType,
         GetLeadCount,
         GetLeadMessage,
@@ -425,7 +424,8 @@
 		AddLead,
 		InitiateXpressDocsPrintOrder,
 		ManageBilling,
-        GetCustomerLeads
+        GetCustomerLeads,
+		GetContactFamilyMembersByIdContact
     }
 
     public enum ListingFilterType
