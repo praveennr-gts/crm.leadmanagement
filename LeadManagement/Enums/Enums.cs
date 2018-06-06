@@ -425,7 +425,11 @@
 		InitiateXpressDocsPrintOrder,
 		ManageBilling,
         GetCustomerLeads,
-		GetContactFamilyMembersByIdContact
+		GetContactFamilyMembersByIdContact,
+		AddContactNote,
+		UpdateContactNote,
+		DeleteContactNote,
+		GetContactsNotes
     }
 
     public enum ListingFilterType

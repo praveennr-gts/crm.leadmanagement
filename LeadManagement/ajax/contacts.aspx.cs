@@ -6,7 +6,9 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Logging;
+using Contact = Gabriels.CRM.LeadManagement.Contact;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -758,6 +760,8 @@ namespace LeadManagement.Includes.ajax
 
 							break;
 						}
+
+					#endregion
 					case PageAction.GetContactFamilyMembersByIdContact:
 						{
 							if (ActionParameters.GetInt("idcontact") == 0)
@@ -776,10 +780,54 @@ namespace LeadManagement.Includes.ajax
 
 							break;
 						}
-					#endregion
+					case PageAction.AddContactNote:
+						{
+							var contactNoteData = ActionParameters.GetString("contactNote");
+							var contactNote = (ContactNote)LeadManagementHelper.Deserialize(contactNoteData, typeof(ContactNote));
+							
+							await ContactsBL.AddContactNoteAsync(contactNote);
 
+							actionResult = new ProcessActionResult { Status = true };
 
+							returnValue = LeadManagementHelper.Serialize(actionResult);
 
+							break;
+						}
+					case PageAction.UpdateContactNote:
+						{
+							var contactNoteData = ActionParameters.GetString("contactNote");
+							var contactNote = (ContactNote)LeadManagementHelper.Deserialize(contactNoteData, typeof(ContactNote));
+
+							await ContactsBL.UpdateContactNoteAsync(contactNote);
+
+							actionResult = new ProcessActionResult { Status = true };
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+					case PageAction.DeleteContactNote:
+						{
+							await ContactsBL.DeleteContactNoteAsync(ActionParameters.GetInt("idContact"));
+
+							actionResult = new ProcessActionResult { Status = true };
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+					case PageAction.GetContactsNotes:
+						{
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { contactNotes = await ContactsBL.GetContactsNotesAsync(ActionParameters.GetInt("idContact")) }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
 				}
 
 
