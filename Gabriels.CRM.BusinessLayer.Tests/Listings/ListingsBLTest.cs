@@ -1,5 +1,7 @@
 ﻿using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Listings;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
+using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Moq;
 using NUnit.Framework;
@@ -25,5 +27,21 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			//Assert
 			Assert.DoesNotThrowAsync(testDelegate);
 		}
-	}
+
+        [Test]
+        public void Test_GetListingsSummaryAsync()
+        {
+            //Arrange
+            var listingDAL = new Mock<IListingsDAL>();
+
+            listingDAL.Setup(dal => dal.GetListingsSummaryAsync(It.IsAny<string>())).Returns(Task.FromResult(new ListingsInfo()));
+            var listingsBL = new ListingsBL(listingDAL.Object);
+
+            //Act
+            AsyncTestDelegate testDelegate = async () => await listingsBL.GetListingsSummaryAsync(It.IsAny<string>());
+
+            //Assert
+            Assert.DoesNotThrowAsync(testDelegate);
+        }
+    }
 }

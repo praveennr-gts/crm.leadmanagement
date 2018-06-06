@@ -71,6 +71,7 @@
     <Compile Include="Contacts\ContactResultInfo.cs" />
     <Compile Include="Contacts\ContactAreaInfo.cs" />
     <Compile Include="Contacts\ContactTypeInfo.cs" />
+    <Compile Include="Listings\ListingsInfo.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderInfo.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Account\ApplicationUserInfo.cs" />
