@@ -214,10 +214,14 @@ namespace LeadManagement
 					config.Current.Add("siteSettings", JObject.FromObject(SiteSettings.Current));
 
 				if (!config.Current.ContainsKey("templates"))
-					config.Current.Add("templates",
-						LeadManagementHelper.CustomTemplateCollection.ContainsKey(currentSiteSettings.IdWebsite)
-							? LeadManagementHelper.CustomTemplateCollection[currentSiteSettings.IdWebsite]
-							: null);
+				{
+					var siteCustomTemplates = LeadManagementHelper.CustomTemplateCollection.ContainsKey(currentSiteSettings.IdWebsite)
+						? LeadManagementHelper.CustomTemplateCollection[currentSiteSettings.IdWebsite]
+						: null;
+					
+					if (siteCustomTemplates != null)
+						config.Current.Add("templates", siteCustomTemplates);
+				}
 
 				config.Current.Add("AdminMode", curLoginUser != null && curLoginUser.RecordType == RecordType.Broker);
 				
