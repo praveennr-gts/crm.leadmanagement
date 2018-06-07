@@ -430,7 +430,7 @@
 		UpdateContactNote,
 		DeleteContactNote,
 		GetContactsNotes,
-        GetListingsSummary
+        GetContactListingsSummary
     }
 
     public enum ListingFilterType

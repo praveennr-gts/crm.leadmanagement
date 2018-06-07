@@ -1,10 +1,13 @@
 ﻿using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Listings;
-using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Moq;
 using NUnit.Framework;
+
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 {
@@ -16,10 +19,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		{
 			//Arrange
 			var listingDAL = new Mock<IListingsDAL>();
+            var timeZoneBL = new Mock<ITimeZoneBL>();
+            var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			listingDAL.Setup(dal => dal.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(false));
+            listingDAL.Setup(dal => dal.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(false));
 
-			var listingsBL = new ListingsBL(listingDAL.Object);
+            applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+
+            var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate = async () => await listingsBL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(It.IsAny<string>(), It.IsAny<int>());
@@ -33,9 +40,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
         {
             //Arrange
             var listingDAL = new Mock<IListingsDAL>();
+            var timeZoneBL = new Mock<ITimeZoneBL>();
+            var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
             listingDAL.Setup(dal => dal.GetListingsSummaryAsync(It.IsAny<string>())).Returns(Task.FromResult(new ListingsInfo()));
-            var listingsBL = new ListingsBL(listingDAL.Object);
+            applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+
+            var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
 
             //Act
             AsyncTestDelegate testDelegate = async () => await listingsBL.GetListingsSummaryAsync(It.IsAny<string>());
