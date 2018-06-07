@@ -87,12 +87,17 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static ReportData RunReport(int IdReport, ActionParams ActionParameters)
          {
+
             var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             int IdAppUser = currentUser.IdAppUser;
             int IdWebsite = currentUser.Website.IdWebsite;
+
+            //add permission support to view reports for all agents
+            if(ActionParameters.Exists("IdAgent") && String.IsNullOrEmpty(ActionParameters.GetString("IdAgent")))
+                AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewReportsAllAgentsAdmin });
 
             var config = GetReportConfigById(IdReport);
             if (config.IdReport <= 0) return null;
