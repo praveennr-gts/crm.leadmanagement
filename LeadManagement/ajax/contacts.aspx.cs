@@ -6,7 +6,10 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
+
 using Gabriels.CRM.Common.Logging;
 using Contact = Gabriels.CRM.LeadManagement.Contact;
 
@@ -16,8 +19,8 @@ namespace LeadManagement.Includes.ajax
 	public class Contacts : BaseAjaxPage
 	{
 		public IContactsBL ContactsBL { get; set; }
-
-		protected void Page_Load(object Sender, EventArgs E)
+        public IListingsBL ListingsBL { get; set; }
+        protected void Page_Load(object Sender, EventArgs E)
 		{
 			RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
 			{
@@ -761,8 +764,25 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 
-					#endregion
-					case PageAction.GetContactFamilyMembersByIdContact:
+                    #endregion
+
+                    #region GetContactListingsSummary
+                    case PageAction.GetContactListingsSummary:
+                        {
+                            var listingSummaryResult = await ListingsBL.GetListingsSummaryAsync(ActionParameters.GetString("email"));
+                            //question to Robert how do we know listingSummaryResult is not failed                  
+
+                            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+                            {
+                                Status = true,
+                                Data = new { listingSummaryResult },
+                                Message = ""
+                            });
+                            break;
+                        }
+                    #endregion
+
+                    case PageAction.GetContactFamilyMembersByIdContact:
 						{
 							if (ActionParameters.GetInt("idcontact") == 0)
 							{
