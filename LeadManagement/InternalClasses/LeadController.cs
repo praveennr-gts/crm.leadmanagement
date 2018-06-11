@@ -531,14 +531,14 @@ namespace Gabriels.CRM.LeadManagement
 
 					   if (FeatureConfiguration.IsFeatureEnabled("enableGTS") || currentUser.RecordType != RecordType.Agent)
                         {
-                            AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(UserController.GetAgents(), lead.IdAgent);
-                            lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
-                            if (lead.AgentName == "[unassigned]") lead.IdAgent = "";
-                        }else
+							lead.AgentName = record.Table.Columns.Contains("AgentName") ? Convert.ToString(record["AgentName"]) : "[unassigned]";
+                        }
+						else
                         {
-                            //agent no teams, allowaccess is false, no gts
+                            // agent no teams, allowaccess is false, no gts
                             lead.AgentName = Name;
                         }
+
                         lead.ContactTypes = ContactController.GetContactTypesByIdContact(lead.IdContact);
                         lead.Phones = ContactController.GetContactPhonesByIdContact(lead.IdContact);
                         lead.Emails = ContactController.GetContactEmailsByIdContact(lead.IdContact);
@@ -916,8 +916,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             return entries;
         }
-       public static List<Activity> GetLeadActivities(int IdLead, bool EnableGTS)
-        {
+       public static List<Activity> GetLeadActivities(int IdLead)
+		{
             List<Activity> activities = new List<Activity>();
             SqlParameter[] parameters = new SqlParameter[]
                                         {
@@ -928,7 +928,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet activitiesData = DbHelperSQL.RunProcedure("usp_CRM_GetLeadActivities", parameters, "Activities");
                 if (activitiesData != null)
                 {
-                    activities.AddRange(from DataRow record in activitiesData.Tables[0].Rows select new Activity(record, EnableGTS));
+                    activities.AddRange(from DataRow record in activitiesData.Tables[0].Rows select new Activity(record));
                    
                 }
             }
