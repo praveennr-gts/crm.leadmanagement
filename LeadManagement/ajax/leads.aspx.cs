@@ -554,7 +554,7 @@ namespace LeadManagement.Includes.ajax
 
                         List<ActivityType> lookup = LeadController.GetAllActivityType();
 						List<AgentInfo> myagents = UserController.GetBrokerAgents();
-						List<Activity> activities = LeadController.GetLeadActivities(lead.IdLead, FeatureConfiguration.IsFeatureEnabled("enableGTS"));
+						List<Activity> activities = LeadController.GetLeadActivities(lead.IdLead);
 
                         foreach (Activity act in activities)
                         {
