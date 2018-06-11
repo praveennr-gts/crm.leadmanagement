@@ -89,7 +89,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public async Task AddContactNoteAsync(ContactNote contactNote)
 		{
-			await _contactsDAL.AddContactNoteAsync(Mapper.Map<ContactNoteInfo>(contactNote));
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			await _contactsDAL.AddContactNoteAsync(user.IdAppUser, Mapper.Map<ContactNoteInfo>(contactNote));
 		}
 
 		public async Task UpdateContactNoteAsync(ContactNote contactNote)

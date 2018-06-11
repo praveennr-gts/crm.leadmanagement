@@ -194,9 +194,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await QueryAsync<ContactFamilyMemberInfo>("usp_GetContactFamilyMembersByIdContact", new { IdContact = idContact });
 		}
 
-		public async Task AddContactNoteAsync(ContactNoteInfo contactNote)
+		public async Task AddContactNoteAsync(int idAppUser, ContactNoteInfo contactNote)
 		{
-			await ExecuteAsync("usp_CRM_AddContactNote", new { IdContact = contactNote.IdContact, Note = contactNote.Note });
+			await ExecuteAsync("usp_CRM_AddContactNote", new { IdAppUser = idAppUser, IdContact = contactNote.IdContact, Note = contactNote.Note });
 		}
 
 		public async Task UpdateContactNoteAsync(ContactNoteInfo contactNote)

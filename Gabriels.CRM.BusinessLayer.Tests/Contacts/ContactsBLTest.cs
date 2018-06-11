@@ -219,6 +219,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
 			contactsDAL.Setup(dal => dal.GetContactNotesAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<ContactNoteInfo>>(new List<ContactNoteInfo>()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
 
