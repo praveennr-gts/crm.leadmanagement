@@ -170,6 +170,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		public async Task Test_GetContactsWithFilterAsync()
 		{
 			//Arrange
+			//test
 			var contactsDAL = new Mock<IContactsDAL>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
