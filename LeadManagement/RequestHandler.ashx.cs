@@ -212,8 +212,19 @@ namespace LeadManagement
 						? AuthenticationManager.CurrentUser?.Configuration?.Current.ToDictionary(kvp => kvp.Key, kvp => kvp.Value)
 						: ConfigurationBL.GetConfiguration().Current
 				};
-				
-				if(!config.Current.ContainsKey("siteSettings")) config.Current.Add("siteSettings", JObject.FromObject(SiteSettings.Current));
+
+				if (!config.Current.ContainsKey("siteSettings"))
+					config.Current.Add("siteSettings", JObject.FromObject(SiteSettings.Current));
+
+				if (!config.Current.ContainsKey("templates"))
+				{
+					var siteCustomTemplates = LeadManagementHelper.CustomTemplateCollection.ContainsKey(currentSiteSettings.IdWebsite)
+						? LeadManagementHelper.CustomTemplateCollection[currentSiteSettings.IdWebsite]
+						: null;
+					
+					if (siteCustomTemplates != null)
+						config.Current.Add("templates", siteCustomTemplates);
+				}
 
 				config.Current.Add("AdminMode", curLoginUser != null && curLoginUser.RecordType == RecordType.Broker);
 				
