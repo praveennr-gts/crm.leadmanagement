@@ -111,12 +111,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public async Task<Tuple<IEnumerable<Contact>, int>> GetContactsWithFilterAsync(string idAgent = null, string idContacts = null, int? idContactGroup = null,
 																		 string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name",
-																		 bool orderAscending = true, bool? includeCompanyDetails = null, int? idContactType = null)
+																		 bool orderAscending = true, bool? includeCompanyDetails = null, string contactType = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _contactsDAL.GetContactsWithFilterAsync(user.IdAccountGroup, user.IdAccount, !string.IsNullOrEmpty(user.IdAgent) ? user.IdAgent : idAgent, idContacts, idContactGroup, tag, recordsFrom,
-																	recordsTo, searchTerm, orderBy, orderAscending, includeCompanyDetails, idContactType);
+																	recordsTo, searchTerm, orderBy, orderAscending, includeCompanyDetails, contactType);
 
 			return new Tuple<IEnumerable<Contact>, int>(Mapper.Map<IEnumerable<Contact>>(result.Item1), result.Item2);
 		}

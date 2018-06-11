@@ -20,6 +20,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<IEnumerable<ContactNote>> GetContactNotesAsync(int idContact);
 		Task<Tuple<IEnumerable<Contact>, int>> GetContactsWithFilterAsync(string idAgent = null, string idContacts = null, int? idContactGroup = null,
 																		 string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name",
-																		 bool orderAscending = true, bool? includeCompanyDetails = null, int? idContactType = null);
+																		 bool orderAscending = true, bool? includeCompanyDetails = null, string contactType = null);
 	}
 }

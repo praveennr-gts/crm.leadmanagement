@@ -216,7 +216,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<Tuple<IEnumerable<ContactInfo>, int>> GetContactsWithFilterAsync(int idAccountGroup, int idAccount, string idAgent, string idContacts, int? idContactGroup,
 																		 string tag, int recordsFrom, int? recordsTo, string searchTerm, string orderBy,
-																		 bool orderAscending, bool? includeCompanyDetails, int? idContactType)
+																		 bool orderAscending, bool? includeCompanyDetails, string contactType)
 		{
 			var result = await QueryMultipleAsync<ContactInfo, int>("usp_CRM_GetContactsWithFilter", new
 			{
@@ -232,7 +232,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				OrderBy = orderBy,
 				OrderAscending = orderAscending,
 				IncludeCompanyDetails = includeCompanyDetails,
-				IdContactType = idContactType
+				ContactType = contactType
 			});
 
 			return new Tuple<IEnumerable<ContactInfo>, int>(result.Item1, result.Item2.FirstOrDefault());

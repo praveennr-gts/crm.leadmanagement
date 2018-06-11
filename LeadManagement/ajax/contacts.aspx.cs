@@ -44,7 +44,7 @@ namespace LeadManagement.Includes.ajax
 								, orderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
 								, searchTerm: ActionParameters.GetString("searchTerm")
 								, includeCompanyDetails: ActionParameters.GetBoolorNull("includeCompanyDetails")
-								, idContactType: ActionParameters.GetIntOrNull("idContactType")
+								, contactType: ActionParameters.GetString("contactType")
 								);
 
 							// remove extra info from results page
