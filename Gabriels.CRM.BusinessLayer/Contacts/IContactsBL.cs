@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
@@ -16,6 +17,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task AddContactNoteAsync(ContactNote contactNote);
 		Task UpdateContactNoteAsync(ContactNote contactNote);
 		Task DeleteContactNoteAsync(int idContactNote);
-		Task<IEnumerable<ContactNote>> GetContactsNotesAsync(int idContact);
+		Task<IEnumerable<ContactNote>> GetContactNotesAsync(int idContact);
+		Task<Tuple<IEnumerable<Contact>, int>> GetContactsWithFilterAsync(string idAgent = null, string idContacts = null, int? idContactGroup = null,
+																		 string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name",
+																		 bool orderAscending = true, bool? includeCompanyDetails = null, int? idContactType = null);
 	}
 }

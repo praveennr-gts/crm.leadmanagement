@@ -102,11 +102,23 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			await _contactsDAL.DeleteContactNoteAsync(idContactNote);
 		}
 
-		public async Task<IEnumerable<ContactNote>> GetContactsNotesAsync(int idContact)
+		public async Task<IEnumerable<ContactNote>> GetContactNotesAsync(int idContact)
 		{
-			var result = await _contactsDAL.GetContactsNotesAsync(idContact);
+			var result = await _contactsDAL.GetContactNotesAsync(idContact);
 
 			return Mapper.Map<IEnumerable<ContactNote>>(result);
+		}
+
+		public async Task<Tuple<IEnumerable<Contact>, int>> GetContactsWithFilterAsync(string idAgent = null, string idContacts = null, int? idContactGroup = null,
+																		 string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name",
+																		 bool orderAscending = true, bool? includeCompanyDetails = null, int? idContactType = null)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetContactsWithFilterAsync(user.IdAccountGroup, user.IdAccount, !string.IsNullOrEmpty(user.IdAgent) ? user.IdAgent : idAgent, idContacts, idContactGroup, tag, recordsFrom,
+																	recordsTo, searchTerm, orderBy, orderAscending, includeCompanyDetails, idContactType);
+
+			return new Tuple<IEnumerable<Contact>, int>(Mapper.Map<IEnumerable<Contact>>(result.Item1), result.Item2);
 		}
 	}
 }

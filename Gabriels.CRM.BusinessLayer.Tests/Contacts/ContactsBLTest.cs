@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
@@ -153,13 +154,37 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			contactsDAL.Setup(dal => dal.GetContactsNotesAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<ContactNoteInfo>>(new List<ContactNoteInfo>()));
+			contactsDAL.Setup(dal => dal.GetContactNotesAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<ContactNoteInfo>>(new List<ContactNoteInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
 
 			//Act
-			var result = await contactsBL.GetContactsNotesAsync(It.IsAny<int>());
+			var result = await contactsBL.GetContactNotesAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetContactsWithFilterAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			contactsDAL.Setup(dal => dal.GetContactsWithFilterAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(),
+																	It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool?>(),
+																	It.IsAny<int?>())).Returns(Task.FromResult(new Tuple<IEnumerable<ContactInfo>, int>(It.IsAny<IEnumerable<ContactInfo>>(), It.IsAny<int>())));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await contactsBL.GetContactsWithFilterAsync( It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(),
+																	It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool?>(),
+																	It.IsAny<int?>());
 
 			//Assert
 			Assert.IsNotNull(result);

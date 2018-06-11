@@ -27,7 +27,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			ContactInfo result;
 			var sql = "usp_CRM_GetContactById";
-			var parameters = new {IdContact = idContact, AuthenticationToken = authenticationToken};
+			var parameters = new { IdContact = idContact, AuthenticationToken = authenticationToken };
 
 			using (var connection = new SqlConnection(Config.CRMConnectionString))
 			{
@@ -164,6 +164,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					contactInfo.Website,
 					contactInfo.OfficeLocation,
 					IdWebsite = idWebsite,
+					contactInfo.Company.IdCompany,
 					contactInfo.Company.CompanyName,
 					CompanyEmployeeCount = contactInfo.Company.EmployeeCount,
 					ContactPhones = contactInfo.Phones.AsTableValuedParameter(TVPType.ContactPhone, TVPColumnDefinition.ContactPhone),
@@ -208,9 +209,33 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			await ExecuteAsync("usp_CRM_DeleteContactNote", new { IdContactNote = idContactNote });
 		}
 
-		public async Task<IEnumerable<ContactNoteInfo>> GetContactsNotesAsync(int idContact)
+		public async Task<IEnumerable<ContactNoteInfo>> GetContactNotesAsync(int idContact)
 		{
 			return await QueryAsync<ContactNoteInfo>("usp_CRM_GetContactsNotes", new { IdContact = idContact });
+		}
+
+		public async Task<Tuple<IEnumerable<ContactInfo>, int>> GetContactsWithFilterAsync(int idAccountGroup, int idAccount, string idAgent, string idContacts, int? idContactGroup,
+																		 string tag, int recordsFrom, int? recordsTo, string searchTerm, string orderBy,
+																		 bool orderAscending, bool? includeCompanyDetails, int? idContactType)
+		{
+			var result = await QueryMultipleAsync<ContactInfo, int>("usp_CRM_GetContactsWithFilter", new
+			{
+				IdAccountGroup = idAccountGroup,
+				IdAccount = idAccount,
+				IdAgent = idAgent,
+				IdContacts = idContacts,
+				IdContactGroup = idContactGroup,
+				Tag  = tag,
+				RecordsFrom = recordsFrom,
+				RecordsTo = recordsTo,
+				SearchTerm = searchTerm,
+				OrderBy = orderBy,
+				OrderAscending = orderAscending,
+				IncludeCompanyDetails = includeCompanyDetails,
+				IdContactType = idContactType
+			});
+
+			return new Tuple<IEnumerable<ContactInfo>, int>(result.Item1, result.Item2.FirstOrDefault());
 		}
 	}
 }

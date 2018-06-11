@@ -34,17 +34,17 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.ViewAll:
 						{
-							var contactsResult = ContactController.GetContacts(
-								IdAgent: ActionParameters.GetString("agentId")
-								, IdContactGroup: ActionParameters.GetIntOrNull("contactGroupId")
-								, Tag: ActionParameters.GetString("tag")
-								, RecordsFrom: ActionParameters.GetInt("from")
-								, RecordsTo: ActionParameters.GetIntOrNull("to")
-								, OrderBy: ActionParameters.GetString("orderBy")
-								, OrderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
-								, SearchTerm: ActionParameters.GetString("searchTerm")
-								, IncludeCompanyDetails: ActionParameters.GetBoolorNull("includeCompanyDetails")
-								, IncludeLeadDetails: ActionParameters.GetBoolorNull("IncludeLeadDetails")
+							var contacts = await ContactsBL.GetContactsWithFilterAsync(
+								idAgent: ActionParameters.GetString("agentId")
+								, idContactGroup: ActionParameters.GetIntOrNull("contactGroupId")
+								, tag: ActionParameters.GetString("tag")
+								, recordsFrom: ActionParameters.GetInt("from")
+								, recordsTo: ActionParameters.GetIntOrNull("to")
+								, orderBy: ActionParameters.GetString("orderBy")
+								, orderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
+								, searchTerm: ActionParameters.GetString("searchTerm")
+								, includeCompanyDetails: ActionParameters.GetBoolorNull("includeCompanyDetails")
+								, idContactType: ActionParameters.GetIntOrNull("idContactType")
 								);
 
 							// remove extra info from results page
@@ -54,8 +54,8 @@ namespace LeadManagement.Includes.ajax
 								Status = true,
 								Data = new
 								{
-									contacts = (List<Contact>)contactsResult.Data,
-									totalResults = contactsResult.TotalResults,
+									contacts = contacts.Item1,
+									totalResults = contacts.Item2,
 									draw = ActionParameters.GetInt("draw")
 								}
 							};
@@ -157,7 +157,7 @@ namespace LeadManagement.Includes.ajax
 						{
 							int IdContact = ActionParameters.GetInt("idcontact");
 
-							Contact contact = ContactController.GetContact(IdContact);
+							var contact = await ContactsBL.GetContactAsync(IdContact);
 							if (contact == null)
 							{
 								HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
@@ -841,7 +841,7 @@ namespace LeadManagement.Includes.ajax
 							actionResult = new ProcessActionResult
 							{
 								Status = true,
-								Data = new { contactNotes = await ContactsBL.GetContactsNotesAsync(ActionParameters.GetInt("idContact")) }
+								Data = new { contactNotes = await ContactsBL.GetContactNotesAsync(ActionParameters.GetInt("idContact")) }
 							};
 
 							returnValue = LeadManagementHelper.Serialize(actionResult);

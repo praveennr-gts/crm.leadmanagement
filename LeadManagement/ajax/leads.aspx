@@ -1,1 +1,1 @@
-﻿<%@ Page Language="C#" Inherits="LeadManagement.Includes.ajax.CurrentUserLeads" %>
+﻿<%@ Page Language="C#" Inherits="LeadManagement.Includes.ajax.CurrentUserLeads" Async="true"%>
