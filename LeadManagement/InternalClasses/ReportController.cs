@@ -96,8 +96,13 @@ namespace Gabriels.CRM.LeadManagement
             int IdWebsite = currentUser.Website.IdWebsite;
 
             //add permission support to view reports for all agents
-            if(ActionParameters.Exists("IdAgent") && String.IsNullOrEmpty(ActionParameters.GetString("IdAgent")))
-                AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewReportsAllAgents });
+            if(ActionParameters.Exists("IdAgent") && 
+                String.IsNullOrEmpty(ActionParameters.GetString("IdAgent")) &&
+                !AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewReportsAllAgents }))
+            {
+                throw new Exception("PermissionsViewAllAgentsReport");
+            }
+                
 
             var config = GetReportConfigById(IdReport);
             if (config.IdReport <= 0) return null;
