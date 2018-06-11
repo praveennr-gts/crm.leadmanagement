@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
@@ -23,11 +24,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsDAL = new Mock<IContactsDAL>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
 
 			contactsDAL.Setup(dal => dal.GetContactByIdContactAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(new ContactInfo()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
-			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
 
 			//Act
 			var result = await contactsBL.GetContactByIdContactAsync(It.IsAny<int>());
@@ -43,11 +45,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsDAL = new Mock<IContactsDAL>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
 
 			contactsDAL.Setup(dal => dal.GetContactByIdLeadAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(new ContactInfo()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
-			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
 
 			//Act
 			var result = await contactsBL.GetContactByIdLeadAsync(It.IsAny<int>());
@@ -63,11 +66,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsDAL = new Mock<IContactsDAL>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
 
 			contactsDAL.Setup(dal => dal.CreateContactAsync(It.IsAny<ContactInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(new ContactResultInfo()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
-			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
 
 			//Act
 			var result = await contactsBL.CreateContactAsync(new Contact());
@@ -83,10 +87,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsDAL = new Mock<IContactsDAL>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
-			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate = async () => await contactsBL.UpdateContactAsync(new Contact());
@@ -102,11 +107,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsDAL = new Mock<IContactsDAL>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
 
 			contactsDAL.Setup(dal => dal.GetContactFamilyMembersByIdContactAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<ContactFamilyMemberInfo>>(new List<ContactFamilyMemberInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
-			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
 
 			//Act
 			var result = await contactsBL.GetContactFamilyMembersByIdContactAsync(It.IsAny<int>());
@@ -122,10 +128,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsDAL = new Mock<IContactsDAL>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
-			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate = async () => await contactsBL.AddContactNoteAsync(new ContactNote());
@@ -141,8 +148,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsDAL = new Mock<IContactsDAL>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
 
-			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate = async () => await contactsBL.UpdateContactNoteAsync(new ContactNote());
@@ -158,8 +166,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsDAL = new Mock<IContactsDAL>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
 
-			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate = async () => await contactsBL.DeleteContactNoteAsync(It.IsAny<int>());
@@ -175,11 +184,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsDAL = new Mock<IContactsDAL>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
 
 			contactsDAL.Setup(dal => dal.GetContactNotesAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<ContactNoteInfo>>(new List<ContactNoteInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
-			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
 
 			//Act
 			var result = await contactsBL.GetContactNotesAsync(It.IsAny<int>());
@@ -195,16 +205,17 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsDAL = new Mock<IContactsDAL>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
 
-			contactsDAL.Setup(dal => dal.GetContactsWithFilterAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(),
+			contactsDAL.Setup(dal => dal.GetContactsWithFilterAsync(It.IsAny<bool>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(),
 																	It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool?>(),
 																	It.IsAny<string>())).Returns(Task.FromResult(new Tuple<IEnumerable<ContactInfo>, int>(It.IsAny<IEnumerable<ContactInfo>>(), It.IsAny<int>())));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
-			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
 
 			//Act
-			var result = await contactsBL.GetContactsWithFilterAsync( It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(),
+			var result = await contactsBL.GetContactsWithFilterAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(),
 																	It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool?>(),
 																	It.IsAny<string>());
 
@@ -219,11 +230,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsDAL = new Mock<IContactsDAL>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
 
 			contactsDAL.Setup(dal => dal.GetContactNotesAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<ContactNoteInfo>>(new List<ContactNoteInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
-			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
 
 			//Act
 			var result = await contactsBL.GetContactTypesAsync();
@@ -239,11 +251,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsDAL = new Mock<IContactsDAL>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
 
 			contactsDAL.Setup(dal => dal.GetContactNotesAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<ContactNoteInfo>>(new List<ContactNoteInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
-			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
 
 			//Act
 			var result = await contactsBL.GetContactTypesByIdContactAsync(It.IsAny<int>());
@@ -259,13 +272,96 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsDAL = new Mock<IContactsDAL>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
 
 			contactsDAL.Setup(dal => dal.GetContactFamilyMembersByIdContactAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<ContactFamilyMemberInfo>>(new List<ContactFamilyMemberInfo>()));
 
-			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
 
 			//Act
 			var result = await contactsBL.GetContactsByParentContactIdAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetContactPhoneTypesAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+
+			contactsDAL.Setup(dal => dal.GetContactPhoneTypesAsync()).Returns(Task.FromResult<IEnumerable<ContactPhoneTypeInfo>>(new List<ContactPhoneTypeInfo>()));
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
+
+			//Act
+			var result = await contactsBL.GetContactPhoneTypesAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetContactRelationshipTypesAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+
+			contactsDAL.Setup(dal => dal.GetContactRelationshipTypesAsync()).Returns(Task.FromResult<IEnumerable<ContactRelationshipTypeInfo>>(new List<ContactRelationshipTypeInfo>()));
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
+
+			//Act
+			var result = await contactsBL.GetContactRelationshipTypesAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetContactCompaniesByIdWebsiteAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+
+			contactsDAL.Setup(dal => dal.GetContactCompaniesByIdWebsiteAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<ContactCompanyInfo>>(new List<ContactCompanyInfo>()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
+
+			//Act
+			var result = await contactsBL.GetContactCompaniesAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetShowingAgentsAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+
+			contactsDAL.Setup(dal => dal.GetShowingAgentsAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<ContactInfo>>(new List<ContactInfo>()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
+
+			//Act
+			var result = await contactsBL.GetShowingAgentsAsync();
 
 			//Assert
 			Assert.IsNotNull(result);

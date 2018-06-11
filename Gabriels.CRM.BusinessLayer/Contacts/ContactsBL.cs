@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.TimeZone;
@@ -16,12 +17,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IContactsDAL _contactsDAL;
 		private readonly ITimeZoneBL _timeZoneBL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
+		private readonly IConfigurationBL _configurationBL;
 
-		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider)
+		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL)
 		{
 			_contactsDAL = contactsDAL;
 			_timeZoneBL = timeZoneBL;
 			_applicationUserProvider = applicationUserProvider;
+			_configurationBL = configurationBL;
 		}
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact)
@@ -114,9 +117,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 																		 string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name",
 																		 bool orderAscending = true, bool? includeCompanyDetails = null, string contactType = null)
 		{
+
+		
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _contactsDAL.GetContactsWithFilterAsync(user.IdAccountGroup, user.IdAccount, !string.IsNullOrEmpty(user.IdAgent) ? user.IdAgent : idAgent, idContacts, idContactGroup, tag, recordsFrom,
+			var enableAgentContactGroup = _configurationBL.IsConfigurationFeatureEnabled(user.Configuration, "enableAgentContactGroup");
+
+			var result = await _contactsDAL.GetContactsWithFilterAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, !string.IsNullOrEmpty(user.IdAgent) ? user.IdAgent : idAgent, idContacts, idContactGroup, tag, recordsFrom,
 																	recordsTo, searchTerm, orderBy, orderAscending, includeCompanyDetails, contactType);
 
 			return new Tuple<IEnumerable<Contact>, int>(Mapper.Map<IEnumerable<Contact>>(result.Item1), result.Item2);
@@ -141,6 +148,38 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task<IEnumerable<Contact>> GetContactsByParentContactIdAsync(int idContact)
 		{
 			var result = await _contactsDAL.GetContactsByParentContactIdAsync(idContact);
+
+			return Mapper.Map<IEnumerable<Contact>>(result);
+		}
+
+		public async Task<IEnumerable<ContactPhoneType>> GetContactPhoneTypesAsync()
+		{
+			var result = await _contactsDAL.GetContactPhoneTypesAsync();
+
+			return Mapper.Map<IEnumerable<ContactPhoneType>>(result);
+		}
+
+		public async Task<IEnumerable<ContactRelationshipType>> GetContactRelationshipTypesAsync()
+		{
+			var result = await _contactsDAL.GetContactRelationshipTypesAsync();
+
+			return Mapper.Map<IEnumerable<ContactRelationshipType>>(result);
+		}
+
+		public async Task<IEnumerable<ContactCompany>> GetContactCompaniesAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetContactCompaniesByIdWebsiteAsync(user.Website.IdWebsite);
+
+			return Mapper.Map<IEnumerable<ContactCompany>>(result);
+		}
+
+		public async Task<IEnumerable<Contact>> GetShowingAgentsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetShowingAgentsAsync(user.IdAccountGroup, user.IdAccount);
 
 			return Mapper.Map<IEnumerable<Contact>>(result);
 		}

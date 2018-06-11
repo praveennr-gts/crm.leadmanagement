@@ -54,6 +54,7 @@
     <Compile Include="Account\WebsiteInfo.cs" />
     <Compile Include="Base\IEntity.cs" />
     <Compile Include="Contacts\ContactNoteInfo.cs" />
+    <Compile Include="Contacts\ContactPhoneTypeInfo.cs" />
     <Compile Include="Contacts\ContactPreferenceInfo.cs" />
     <Compile Include="Contacts\ContactLocationInfo.cs" />
     <Compile Include="Configuration\PropertyDescriptionTypeInfo.cs" />
@@ -70,6 +71,7 @@
     <Compile Include="Contacts\ContactPhoneInfo.cs" />
     <Compile Include="Contacts\ContactResultInfo.cs" />
     <Compile Include="Contacts\ContactAreaInfo.cs" />
+    <Compile Include="Contacts\ContactRelationshipTypeInfo.cs" />
     <Compile Include="Contacts\ContactTypeInfo.cs" />
     <Compile Include="Listings\ListingsInfo.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderInfo.cs" />

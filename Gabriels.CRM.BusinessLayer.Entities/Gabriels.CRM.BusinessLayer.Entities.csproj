@@ -64,7 +64,9 @@
     <Compile Include="Contacts\ContactLocation.cs" />
     <Compile Include="Contacts\ContactNote.cs" />
     <Compile Include="Contacts\ContactPhone.cs" />
+    <Compile Include="Contacts\ContactPhoneType.cs" />
     <Compile Include="Contacts\ContactPreference.cs" />
+    <Compile Include="Contacts\ContactRelationshipType.cs" />
     <Compile Include="Contacts\ContactResult.cs" />
     <Compile Include="Contacts\ContactType.cs" />
     <Compile Include="Enums\RecordType.cs" />

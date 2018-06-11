@@ -10,19 +10,6 @@ using System.Web.Script.Serialization;
 
 namespace Gabriels.CRM.LeadManagement
 {
-    public class ContactPhoneType
-    {
-        public int IdPhoneType { get; set; }
-        public String Name { get; set; }
-
-        public ContactPhoneType() { }
-        public ContactPhoneType(DataRow Record)
-        {
-            IdPhoneType = Convert.ToInt32(Record["IdPhoneType"]);
-            Name = Convert.ToString(Record["Name"]);
-
-        }
-    }
     public class ContactType
     {
         [ScriptIgnore]

@@ -206,19 +206,20 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await QueryAsync<ContactNoteInfo>("usp_CRM_GetContactsNotes", new { IdContact = idContact });
 		}
 
-		public async Task<Tuple<IEnumerable<ContactInfo>, int>> GetContactsWithFilterAsync(int idAccountGroup, int idAccount, string idAgent, string idContacts, int? idContactGroup,
+		public async Task<Tuple<IEnumerable<ContactInfo>, int>> GetContactsWithFilterAsync(bool enableAgentContactGroup, int idAccountGroup, int idAccount, string idAgent, string idContacts, int? idContactGroup,
 																		 string tag, int recordsFrom, int? recordsTo, string searchTerm, string orderBy,
 																		 bool orderAscending, bool? includeCompanyDetails, string contactType)
 		{
 			var result = await QueryMultipleAsync<ContactInfo, int>("usp_CRM_GetContactsWithFilter", new
 			{
+				EnableAgentContactGroup = enableAgentContactGroup,
 				IdAccountGroup = idAccountGroup,
 				IdAccount = idAccount,
 				IdAgent = idAgent,
 				IdContacts = idContacts,
 				IdContactGroup = idContactGroup,
-				Tag  = tag,
-				RecordsFrom = recordsFrom,
+				Tag = tag,
+				RecordsFrom = recordsFrom + 1,
 				RecordsTo = recordsTo,
 				SearchTerm = searchTerm,
 				OrderBy = orderBy,
@@ -243,6 +244,26 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public async Task<IEnumerable<ContactInfo>> GetContactsByParentContactIdAsync(int idContact)
 		{
 			return await QueryAsync<ContactInfo>("usp_CRM_GetContactByParentContactId", new { IdContact = idContact });
+		}
+
+		public async Task<IEnumerable<ContactPhoneTypeInfo>> GetContactPhoneTypesAsync()
+		{
+			return await QueryAsync<ContactPhoneTypeInfo>("usp_GetContactPhoneTypes");
+		}
+
+		public async Task<IEnumerable<ContactRelationshipTypeInfo>> GetContactRelationshipTypesAsync()
+		{
+			return await QueryAsync<ContactRelationshipTypeInfo>("usp_CRM_GetContactRelationshipTypes");
+		}
+
+		public async Task<IEnumerable<ContactCompanyInfo>> GetContactCompaniesByIdWebsiteAsync(int idWebsite)
+		{
+			return await QueryAsync<ContactCompanyInfo>("usp_GetContactCompaniesByIdWebsite", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<IEnumerable<ContactInfo>> GetShowingAgentsAsync(int idAccountGroup, int idAccount)
+		{
+			return await QueryAsync<ContactInfo>("usp_Listing_GetShowingAgents", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount });
 		}
 
 		private async Task<ContactInfo> GetContactAsync(string sql, object parameters)

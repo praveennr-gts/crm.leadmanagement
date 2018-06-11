@@ -501,64 +501,6 @@ namespace Gabriels.CRM.LeadManagement
        }
 
         #endregion
-        #region GetUserLead
-        [RequiresAuthentication]
-        public static Lead GetLead(int LeadId)
-       {
-            //get the lead by idlead
-            //set it and call get savedentries for searches and listings
-            var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
-            string Name = currentUser.AppUserName;
-                      
-
-            SqlParameter[] parameters = new SqlParameter[]
-                                        {
-                                            new SqlParameter("@IdLead", LeadId),
-                                            new SqlParameter("@AuthenticationToken", AuthenticationToken)
-                                        };
-           try
-           {
-               DataSet leadset = DbHelperSQL.RunProcedure("usp_CRM_GetSavedLeadById", parameters, "Lead");
-               if (leadset.Tables.Count > 0)
-               {
-                   DataRowCollection rows = leadset.Tables[0].Rows;
-                   //the id is unique identifier we should have one lead
-                   if (rows.Count > 0)
-                   {
-                       DataRow record = rows[0];
-                       Lead lead = new Lead(record);
-
-					   if (FeatureConfiguration.IsFeatureEnabled("enableGTS") || currentUser.RecordType != RecordType.Agent)
-                        {
-                            AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(UserController.GetAgents(), lead.IdAgent);
-                            lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
-                            if (lead.AgentName == "[unassigned]") lead.IdAgent = "";
-                        }else
-                        {
-                            //agent no teams, allowaccess is false, no gts
-                            lead.AgentName = Name;
-                        }
-                        //lead.ContactTypes = ContactController.GetContactTypesByIdContact(lead.IdContact);
-                        lead.Phones = ContactController.GetContactPhonesByIdContact(lead.IdContact);
-                        lead.Emails = ContactController.GetContactEmailsByIdContact(lead.IdContact);
-                        lead.Addresses = ContactController.GetContactAddressesByIdContact(lead.IdContact);
-                        lead.Listings = ContactController.GetContactListingsByIdContact(lead.IdContact);
-                        lead.FamilyMembers = ContactController.GetContactFamilyMembersByIdContact(lead.IdContact);
-
-                        return lead;
-                      
-
-                    }
-               }
-           }
-           catch (Exception ex)
-           {
-               ExceptionLogger.LogException(new CRMException(String.Format("CRM Lead {0}", LeadId), ex));
-           }
-           return null;
-       }
-        #endregion
         #region LeadRouting
         [RequiresAuthentication]
 		public static List<FloorDuty> GetFloorDutySchedule(string StartDate = null, string EndDate = null)

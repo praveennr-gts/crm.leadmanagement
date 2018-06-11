@@ -735,11 +735,9 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.GetShowingAgents:
 						{
-							List<AgentInfo> myagents = UserController.GetAgents();
-
-							List<Contact> showingAgents = ContactController.GetShowingAgents().OrderBy(C => C.Name).ToList();
-							returnValue =
-								LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { contacts = showingAgents }, Message = "", Status = true });
+							var showingAgents = (await ContactsBL.GetShowingAgentsAsync()).ToList().OrderBy(contact => contact.Name).ToList();
+							
+							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { contacts = showingAgents }, Message = "", Status = true });
 							break;
 						}
 

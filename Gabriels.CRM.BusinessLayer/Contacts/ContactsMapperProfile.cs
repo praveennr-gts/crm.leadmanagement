@@ -42,6 +42,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			CreateMap<ChannelInfo, Channel>();
 			CreateMap<ClientCustomerTypeInfo, ClientCustomerType>();
 			CreateMap<PropertyDescriptionTypeInfo, PropertyDescriptionType>();
+			CreateMap<ContactPhoneTypeInfo, ContactPhoneType>();
+			CreateMap<ContactRelationshipTypeInfo, ContactRelationshipType>();
 
 			CreateMap<Contact, ContactInfo>()
 				.ForMember(dst => dst.IdContactGroup, map => map.NullSubstitute(0))

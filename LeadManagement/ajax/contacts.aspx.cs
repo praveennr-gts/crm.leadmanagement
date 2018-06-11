@@ -8,10 +8,7 @@ using LeadManagement.InternalClasses;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
-using Gabriels.CRM.BusinessLayer.Entities.Listings;
-
 using Gabriels.CRM.Common.Logging;
-using Contact = Gabriels.CRM.LeadManagement.Contact;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -19,8 +16,8 @@ namespace LeadManagement.Includes.ajax
 	public class Contacts : BaseAjaxPage
 	{
 		public IContactsBL ContactsBL { get; set; }
-        public IListingsBL ListingsBL { get; set; }
-        protected void Page_Load(object Sender, EventArgs E)
+		public IListingsBL ListingsBL { get; set; }
+		protected void Page_Load(object Sender, EventArgs E)
 		{
 			RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
 			{
@@ -480,42 +477,13 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 
-					case PageAction.GetContactListingsByIdContact:
-						{
-							int idcontact = ActionParameters.GetInt("idcontact");
-							if (idcontact == 0)
-							{
-								HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
-							}
-
-							if (idcontact > 0)
-							{
-								var contact = await ContactsBL.GetContactByIdContactAsync(idcontact);
-								if (contact == null)
-								{
-									HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
-								}
-							}
-							var contactListings = ContactController.GetContactListingsByIdContact(idcontact);
-
-							actionResult = new ProcessActionResult
-							{
-								Status = true,
-								Message = "",
-								Data = new { contactListings }
-							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-
-							break;
-						}
-
 					#endregion
 
 					#region ContactRelationshipTypes
 
 					case PageAction.GetContactRelationshipTypes:
 						{
-							var contactRelationshipTypes = ContactController.GetContactRelationshipTypes();
+							var contactRelationshipTypes = await ContactsBL.GetContactRelationshipTypesAsync();
 
 							actionResult = new ProcessActionResult
 							{
@@ -532,28 +500,6 @@ namespace LeadManagement.Includes.ajax
 
 					#region ContactCompany
 
-					case PageAction.AddContactCompany:
-						{
-							if (ActionParameters.GetInt("idcontact") == 0 ||
-								ActionParameters.GetInt("idwebsite") == 0 ||
-								String.IsNullOrEmpty("name"))
-							{
-								HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
-							}
-							bool resultAddCompany = ContactController.AddContactCompany(ActionParameters.GetInt("idcontact"),
-								ActionParameters.GetInt("idwebsite"), ActionParameters.GetString("name"),
-								ActionParameters.GetIntOrNull("EmployeeCount"));
-
-							actionResult = new ProcessActionResult
-							{
-								Status = resultAddCompany,
-								Message = resultAddCompany ? "Success Adding Contact Company" : "Error Adding Contact Company",
-								Data = null
-							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-
-							break;
-						}
 					case PageAction.UpdateContactCompany:
 						{
 							if (ActionParameters.GetInt("idcontact") == 0 ||
@@ -588,7 +534,7 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.GetContactCompaniesByIdWebsite:
 						{
-							var contactCompanies = ContactController.GetContactCompaniesByIdWebsite();
+							var contactCompanies = await ContactsBL.GetContactCompaniesAsync();
 
 							actionResult = new ProcessActionResult
 							{
@@ -732,7 +678,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.GetContactPhoneTypes:
 						{
 
-							var contactPhoneTypes = ContactController.GetContactPhoneTypes();
+							var contactPhoneTypes = await ContactsBL.GetContactPhoneTypesAsync();
 
 							actionResult = new ProcessActionResult
 							{
@@ -744,45 +690,26 @@ namespace LeadManagement.Includes.ajax
 
 							break;
 						}
-					case PageAction.GetContactPhonesByIdContact:
+
+					#endregion
+
+					#region GetContactListingsSummary
+					case PageAction.GetContactListingsSummary:
 						{
-							if (ActionParameters.GetInt("idcontact") == 0)
-							{
-								HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
-							}
+							var listingSummaryResult = await ListingsBL.GetListingsSummaryAsync(ActionParameters.GetString("email"));
+							//question to Robert how do we know listingSummaryResult is not failed                  
 
-							var contactPhones = ContactController.GetContactPhonesByIdContact(ActionParameters.GetInt("idcontact"));
-
-							actionResult = new ProcessActionResult
+							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
 							{
 								Status = true,
-								Message = "",
-								Data = new { contactPhones }
-							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-
+								Data = new { listingSummaryResult },
+								Message = ""
+							});
 							break;
 						}
+					#endregion
 
-                    #endregion
-
-                    #region GetContactListingsSummary
-                    case PageAction.GetContactListingsSummary:
-                        {
-                            var listingSummaryResult = await ListingsBL.GetListingsSummaryAsync(ActionParameters.GetString("email"));
-                            //question to Robert how do we know listingSummaryResult is not failed                  
-
-                            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
-                            {
-                                Status = true,
-                                Data = new { listingSummaryResult },
-                                Message = ""
-                            });
-                            break;
-                        }
-                    #endregion
-
-                    case PageAction.GetContactFamilyMembersByIdContact:
+					case PageAction.GetContactFamilyMembersByIdContact:
 						{
 							if (ActionParameters.GetInt("idcontact") == 0)
 							{
@@ -804,7 +731,7 @@ namespace LeadManagement.Includes.ajax
 						{
 							var contactNoteData = ActionParameters.GetString("contactNote");
 							var contactNote = (ContactNote)LeadManagementHelper.Deserialize(contactNoteData, typeof(ContactNote));
-							
+
 							await ContactsBL.AddContactNoteAsync(contactNote);
 
 							actionResult = new ProcessActionResult { Status = true };

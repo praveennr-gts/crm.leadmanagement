@@ -664,7 +664,7 @@ namespace LeadManagement.Includes.ajax
 									{
 										Status = reassignStatus,
 										Message = "",
-										Data = new { lead = LeadController.GetLead(ActionParameters.GetInt("idlead")) }
+										Data = new { lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead")) }
 									};
 									returnValue = LeadManagementHelper.Serialize(actionResult);
 								}
