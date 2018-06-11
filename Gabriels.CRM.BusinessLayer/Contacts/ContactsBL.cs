@@ -120,5 +120,21 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return new Tuple<IEnumerable<Contact>, int>(Mapper.Map<IEnumerable<Contact>>(result.Item1), result.Item2);
 		}
+
+		public async Task<IEnumerable<ContactType>> GetContactTypesAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetContactTypesByIdWebsiteAsync(user.Website.IdWebsite);
+
+			return Mapper.Map<IEnumerable<ContactType>>(result);
+		}
+
+		public async Task<IEnumerable<ContactType>> GetContactTypesByIdContactAsync(int idContact)
+		{
+			var result = await _contactsDAL.GetContactTypesByIdContactAsync(idContact);
+
+			return Mapper.Map<IEnumerable<ContactType>>(result);
+		}
 	}
 }

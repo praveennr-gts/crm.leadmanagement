@@ -22,5 +22,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<Tuple<IEnumerable<ContactInfo>, int>> GetContactsWithFilterAsync(int idAccountGroup, int idAccount, string idAgent, string idContacts, int? idContactGroup,
 																		 string tag, int recordsFrom, int? recordsTo, string searchTerm, string orderBy,
 																		 bool orderAscending, bool? includeCompanyDetails, string contactType);
+
+		Task<IEnumerable<ContactTypeInfo>> GetContactTypesByIdWebsiteAsync(int idWebsite);
+		Task<IEnumerable<ContactTypeInfo>> GetContactTypesByIdContactAsync(int idContact);
 	}
 }

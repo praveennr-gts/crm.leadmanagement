@@ -500,7 +500,7 @@ namespace LeadManagement.Includes.ajax
 								return;
 							}
 
-							Contact contact = ContactController.GetContact(lead.IdContact);
+							var contact = await ContactsBL.GetContactAsync(lead.IdContact);
 							if (contact != null)
 							{
 								lead.ExtraInfo = contact.ExtraInfo;

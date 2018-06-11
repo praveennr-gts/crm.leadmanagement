@@ -539,7 +539,7 @@ namespace Gabriels.CRM.LeadManagement
                             //agent no teams, allowaccess is false, no gts
                             lead.AgentName = Name;
                         }
-                        lead.ContactTypes = ContactController.GetContactTypesByIdContact(lead.IdContact);
+                        //lead.ContactTypes = ContactController.GetContactTypesByIdContact(lead.IdContact);
                         lead.Phones = ContactController.GetContactPhonesByIdContact(lead.IdContact);
                         lead.Emails = ContactController.GetContactEmailsByIdContact(lead.IdContact);
                         lead.Addresses = ContactController.GetContactAddressesByIdContact(lead.IdContact);

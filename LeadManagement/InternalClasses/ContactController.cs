@@ -236,63 +236,6 @@ namespace LeadManagement.InternalClasses
 
         #region ContactTypes
 
-        [RequiresAuthentication]
-        public static List<ContactType> GetContactTypesByIdWebsite()
-        {
-            //should we require idwebsite as a parameter, or should we pass it from fe?
-
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdWebsite = currentUser.Website.IdWebsite;
-
-            List<ContactType> contactTypes = new List<ContactType>();
-            IDataParameter[] parameters =
-            {
-                new SqlParameter("@IdWebsite", IdWebsite)
-            };
-            try
-            {
-                ExceptionLogger.LogException(new CRMException("usp_Configuration_ContactTypes " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
-                var contacttype = DbHelperSQL.RunProcedure("usp_Configuration_ContactTypes", parameters, "ContactTypes");
-
-                if (contacttype != null && contacttype.Tables.Count > 0)
-                {
-                    contactTypes.AddRange(from DataRow record in contacttype.Tables[0].Rows select new ContactType(record));
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException("CRM GetContactTypes Result error", ex));
-            }
-
-            return contactTypes;
-        }
-
-        public static List<ContactType> GetContactTypesByIdContact(int IdContact)
-        {
-            
-            List<ContactType> contactTypes = new List<ContactType>();
-            IDataParameter[] parameters =
-            {
-                new SqlParameter("@IdContact", IdContact)
-            };
-            try
-            {
-                ExceptionLogger.LogException(new CRMException("usp_GetContactTypesByIdContact " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
-                var contacttype = DbHelperSQL.RunProcedure("usp_GetContactTypesByIdContact", parameters, "ContactTypes");
-
-                if (contacttype != null && contacttype.Tables.Count > 0)
-                {
-                    contactTypes.AddRange(from DataRow record in contacttype.Tables[0].Rows select new ContactType(record));
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException("CRM GetContactTypesByIdContact Result error", ex));
-            }
-
-            return contactTypes;
-        }
-       
         public static bool RemoveContactContactType(int IdContact, int IdContactType)
         {
 
@@ -1001,59 +944,6 @@ namespace LeadManagement.InternalClasses
         }
 
         #endregion
-
-        #region GetContact
-        [RequiresAuthentication]
-        public static Contact GetContact(int IdContact)
-		{
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
-            
-            string AuthenticationToken = currentUser.Token;
-            
-
-            IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdContact", IdContact),
-				new SqlParameter("@AuthenticationToken", AuthenticationToken)
-			};
-
-			try
-			{
-                ExceptionLogger.LogException(new CRMException("usp_CRM_GetContactById " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
-                var contacts = DbHelperSQL.RunProcedure("usp_CRM_GetContactById", parameters, "Contact");
-				if (contacts.Tables.Count > 0)
-				{
-					var rows = contacts.Tables[0].Rows;
-
-					// the id is unique identifier we should have one contact
-					if (rows.Count > 0)
-					{
-						var record = rows[0];
-						Contact contact =  new Contact(record);
-                        if (contact.IdContact > 0)
-                        {
-                            contact.ContactTypes = GetContactTypesByIdContact(IdContact);
-                            contact.Phones = GetContactPhonesByIdContact(IdContact);
-                            contact.Emails = GetContactEmailsByIdContact(IdContact);
-                            contact.Addresses = GetContactAddressesByIdContact(IdContact);
-                            contact.Listings = GetContactListingsByIdContact(IdContact);
-                            contact.FamilyMembers = GetContactFamilyMembersByIdContact(IdContact);
-                        }
-                        return contact;
-                        //ask about contacttype - company or contact
-                    }
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(string.Format("CRM GetContact {0}", IdContact), ex));
-			}
-
-			return null;
-		}
-
-		#endregion
 
 		#region GetChildContacts
 

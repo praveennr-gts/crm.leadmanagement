@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.ModuleContainer;
 using LeadManagement.InternalClasses;
@@ -21,7 +22,7 @@ namespace Gabriels.CRM.LeadManagement
         public int IdCampaignEmail { get; set; }
         public int IdDripEmail { get; set; }
 
-        private Contact Contact { get; set; }
+        private BusinessLayer.Entities.Contacts.Contact Contact { get; set; }
        
 
         public Activity(DataRow Record, bool EnableGTS)
@@ -29,9 +30,11 @@ namespace Gabriels.CRM.LeadManagement
             this.Type = Convert.ToInt32(Record["ActivityType"]);
             if(EnableGTS)
             {
+				var contactsBL = Container.Resolve<IContactsBL>();
+
                 this.Contact = (Record["IdContact"] is DBNull)
                                ? null
-                               : ContactController.GetContact(Convert.ToInt32(Record["IdContact"]));
+							   : contactsBL.GetContactAsync(Convert.ToInt32(Record["IdContact"])).Result;
             }
             ContactName = (Contact != null && !String.IsNullOrEmpty(Contact.Name)) ? Contact.Name : "";
             DisplayType = "";

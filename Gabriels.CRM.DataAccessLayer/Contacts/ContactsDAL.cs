@@ -237,5 +237,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 			return new Tuple<IEnumerable<ContactInfo>, int>(result.Item1, result.Item2.FirstOrDefault());
 		}
+
+		public async Task<IEnumerable<ContactTypeInfo>> GetContactTypesByIdWebsiteAsync(int idWebsite)
+		{
+			return await QueryAsync<ContactTypeInfo>("usp_Configuration_ContactTypes", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<IEnumerable<ContactTypeInfo>> GetContactTypesByIdContactAsync(int idContact)
+		{
+			return await QueryAsync<ContactTypeInfo>("usp_GetContactTypesByIdContact", new { IdContact = idContact });
+		}
 	}
 }
