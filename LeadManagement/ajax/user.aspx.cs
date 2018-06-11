@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Mail;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
@@ -18,6 +19,7 @@ namespace LeadManagement.Includes.ajax
     public class User : BaseAjaxPage
     {
 		public IAccountBL AccountBL { get; set; }
+		public IContactsBL ContactsBL { get; set; }
 
 	    protected void Page_Load(object Sender, EventArgs E)
         {
@@ -167,7 +169,7 @@ namespace LeadManagement.Includes.ajax
 					#endregion
 					#region Teams
 					case PageAction.AllowSiteSetup:
-						Lead lead = LeadController.GetLead(ActionParameters.GetInt("idlead"));
+						var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
 						List<AgentInfo> agents = TeamController.GetTeamAgentsByTeamId(2);
 						AgentInfo a = agents.FirstOrDefault(A => A.AgentId == currentUser.IdUser);
 

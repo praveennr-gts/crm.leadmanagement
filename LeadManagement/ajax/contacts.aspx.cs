@@ -157,7 +157,7 @@ namespace LeadManagement.Includes.ajax
 						{
 							int IdContact = ActionParameters.GetInt("idcontact");
 
-							var contact = await ContactsBL.GetContactAsync(IdContact);
+							var contact = await ContactsBL.GetContactByIdContactAsync(IdContact);
 							if (contact == null)
 							{
 								HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
@@ -291,7 +291,7 @@ namespace LeadManagement.Includes.ajax
 								actionResult.Status = contactResult.Id > 0;
 								actionResult.Message = contactResult.Id > 0 ? contactResult.Message : "Error Creating Contact/Lead";
 
-								actionResult.Data = new { contact = await ContactsBL.GetContactAsync(contactResult.Id) };
+								actionResult.Data = new { contact = await ContactsBL.GetContactByIdContactAsync(contactResult.Id) };
 							}
 							catch (Exception ex)
 							{
@@ -328,7 +328,7 @@ namespace LeadManagement.Includes.ajax
 
 								actionResult.Status = true;
 								actionResult.Message = String.Empty;
-								actionResult.Data = new { contact = ContactsBL.GetContactAsync(contact.IdContact) };
+								actionResult.Data = new { contact = ContactsBL.GetContactByIdContactAsync(contact.IdContact) };
 							}
 							catch (Exception ex)
 							{
@@ -347,7 +347,7 @@ namespace LeadManagement.Includes.ajax
 						{
 							if (ActionParameters.GetInt("idcontact") > 0)
 							{
-								var contact = await ContactsBL.GetContactAsync(ActionParameters.GetInt("idcontact"));
+								var contact = await ContactsBL.GetContactByIdContactAsync(ActionParameters.GetInt("idcontact"));
 								if (contact == null)
 								{
 									HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
@@ -372,7 +372,7 @@ namespace LeadManagement.Includes.ajax
 						{
 							if (ActionParameters.GetInt("idcontact") > 0)
 							{
-								var contact = await ContactsBL.GetContactAsync(ActionParameters.GetInt("idcontact"));
+								var contact = await ContactsBL.GetContactByIdContactAsync(ActionParameters.GetInt("idcontact"));
 								if (contact == null)
 								{
 									HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
@@ -406,7 +406,7 @@ namespace LeadManagement.Includes.ajax
 						{
 							if (ActionParameters.GetInt("idcontact") > 0)
 							{
-								var contact = await ContactsBL.GetContactAsync(ActionParameters.GetInt("idcontact"));
+								var contact = await ContactsBL.GetContactByIdContactAsync(ActionParameters.GetInt("idcontact"));
 								if (contact == null)
 								{
 									HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
@@ -440,7 +440,7 @@ namespace LeadManagement.Includes.ajax
 
 							if (ActionParameters.GetInt("idcontact") > 0)
 							{
-								var contact = await ContactsBL.GetContactAsync(ActionParameters.GetInt("idcontact"));
+								var contact = await ContactsBL.GetContactByIdContactAsync(ActionParameters.GetInt("idcontact"));
 								if (contact == null)
 								{
 									HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
@@ -490,7 +490,7 @@ namespace LeadManagement.Includes.ajax
 
 							if (idcontact > 0)
 							{
-								var contact = await ContactsBL.GetContactAsync(idcontact);
+								var contact = await ContactsBL.GetContactByIdContactAsync(idcontact);
 								if (contact == null)
 								{
 									HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
@@ -565,7 +565,7 @@ namespace LeadManagement.Includes.ajax
 
 							if (ActionParameters.GetInt("idcontact") > 0)
 							{
-								var contact = await ContactsBL.GetContactAsync(ActionParameters.GetInt("idcontact"));
+								var contact = await ContactsBL.GetContactByIdContactAsync(ActionParameters.GetInt("idcontact"));
 								if (contact == null)
 								{
 									HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");

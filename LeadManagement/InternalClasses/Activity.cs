@@ -34,7 +34,7 @@ namespace Gabriels.CRM.LeadManagement
 
                 this.Contact = (Record["IdContact"] is DBNull)
                                ? null
-							   : contactsBL.GetContactAsync(Convert.ToInt32(Record["IdContact"])).Result;
+							   : contactsBL.GetContactByIdContactAsync(Convert.ToInt32(Record["IdContact"])).Result;
             }
             ContactName = (Contact != null && !String.IsNullOrEmpty(Contact.Name)) ? Contact.Name : "";
             DisplayType = "";

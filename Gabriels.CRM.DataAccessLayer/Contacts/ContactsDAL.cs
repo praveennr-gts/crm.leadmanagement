@@ -23,51 +23,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 		}
 
-		public async Task<ContactInfo> GetContactAsync(int idContact, string authenticationToken)
+		public async Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken)
 		{
-			ContactInfo result;
-			var sql = "usp_CRM_GetContactById";
-			var parameters = new { IdContact = idContact, AuthenticationToken = authenticationToken };
+			return await GetContactAsync("usp_CRM_GetContactById", new { IdContact = idContact, AuthenticationToken = authenticationToken });
+		}
 
-			using (var connection = new SqlConnection(Config.CRMConnectionString))
-			{
-				connection.StatisticsEnabled = true;
-
-				await connection.OpenAsync();
-
-				try
-				{
-					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Config.SqlTimeout, CommandType.StoredProcedure))
-					{
-						result = (await resultSets.ReadAsync<ContactInfo>()).FirstOrDefault();
-						if (result == null) return null;
-
-						result.ContactTypes = (await resultSets.ReadAsync<ContactTypeInfo>()).ToList();
-						result.Phones = (await resultSets.ReadAsync<ContactPhoneInfo>()).ToList();
-						result.Emails = (await resultSets.ReadAsync<ContactEmailInfo>()).ToList();
-						result.Addresses = (await resultSets.ReadAsync<ContactAddressInfo>()).ToList();
-						result.Listings = (await resultSets.ReadAsync<ContactListingInfo>()).ToList();
-						result.FamilyMembers = (await resultSets.ReadAsync<ContactFamilyMemberInfo>()).ToList();
-						result.Company = (await resultSets.ReadAsync<ContactCompanyInfo>()).FirstOrDefault();
-						result.Locations = (await resultSets.ReadAsync<ContactLocationInfo>()).ToList();
-						result.Areas = (await resultSets.ReadAsync<ContactAreaInfo>()).ToList();
-						result.PropertyTypes = (await resultSets.ReadAsync<PropertyTypeInfo>()).ToList();
-						result.LifeStyles = (await resultSets.ReadAsync<LifeStyleInfo>()).ToList();
-						result.Channels = (await resultSets.ReadAsync<ChannelInfo>()).ToList();
-						result.ClientCustomerTypes = (await resultSets.ReadAsync<ClientCustomerTypeInfo>()).ToList();
-						result.PropertyDescriptionTypes = (await resultSets.ReadAsync<PropertyDescriptionTypeInfo>()).ToList();
-						result.Preference = (await resultSets.ReadAsync<ContactPreferenceInfo>()).FirstOrDefault();
-					}
-				}
-				catch (Exception ex)
-				{
-					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
-				}
-
-				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
-			}
-
-			return result;
+		public async Task<ContactInfo> GetContactByIdLeadAsync(int idLead, string authenticationToken)
+		{
+			return await GetContactAsync("usp_CRM_GetContactByIdLead", new { idLead = idLead, AuthenticationToken = authenticationToken });
 		}
 
 		public async Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAccountGroup, int idAccount, string idAgent, string authenticationToken)
@@ -275,6 +238,56 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public async Task<IEnumerable<ContactTypeInfo>> GetContactTypesByIdContactAsync(int idContact)
 		{
 			return await QueryAsync<ContactTypeInfo>("usp_GetContactTypesByIdContact", new { IdContact = idContact });
+		}
+
+		public async Task<IEnumerable<ContactInfo>> GetContactsByParentContactIdAsync(int idContact)
+		{
+			return await QueryAsync<ContactInfo>("usp_CRM_GetContactByParentContactId", new { IdContact = idContact });
+		}
+
+		private async Task<ContactInfo> GetContactAsync(string sql, object parameters)
+		{
+			ContactInfo result;
+
+			using (var connection = new SqlConnection(Config.CRMConnectionString))
+			{
+				connection.StatisticsEnabled = true;
+
+				await connection.OpenAsync();
+
+				try
+				{
+					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Config.SqlTimeout, CommandType.StoredProcedure))
+					{
+						result = (await resultSets.ReadAsync<ContactInfo>()).FirstOrDefault();
+						if (result == null) return null;
+
+						result.ContactTypes = (await resultSets.ReadAsync<ContactTypeInfo>()).ToList();
+						result.Phones = (await resultSets.ReadAsync<ContactPhoneInfo>()).ToList();
+						result.Emails = (await resultSets.ReadAsync<ContactEmailInfo>()).ToList();
+						result.Addresses = (await resultSets.ReadAsync<ContactAddressInfo>()).ToList();
+						result.Listings = (await resultSets.ReadAsync<ContactListingInfo>()).ToList();
+						result.FamilyMembers = (await resultSets.ReadAsync<ContactFamilyMemberInfo>()).ToList();
+						result.Company = (await resultSets.ReadAsync<ContactCompanyInfo>()).FirstOrDefault();
+						result.Locations = (await resultSets.ReadAsync<ContactLocationInfo>()).ToList();
+						result.Areas = (await resultSets.ReadAsync<ContactAreaInfo>()).ToList();
+						result.PropertyTypes = (await resultSets.ReadAsync<PropertyTypeInfo>()).ToList();
+						result.LifeStyles = (await resultSets.ReadAsync<LifeStyleInfo>()).ToList();
+						result.Channels = (await resultSets.ReadAsync<ChannelInfo>()).ToList();
+						result.ClientCustomerTypes = (await resultSets.ReadAsync<ClientCustomerTypeInfo>()).ToList();
+						result.PropertyDescriptionTypes = (await resultSets.ReadAsync<PropertyDescriptionTypeInfo>()).ToList();
+						result.Preference = (await resultSets.ReadAsync<ContactPreferenceInfo>()).FirstOrDefault();
+					}
+				}
+				catch (Exception ex)
+				{
+					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
+				}
+
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
+			}
+
+			return result;
 		}
 	}
 }

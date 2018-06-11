@@ -24,31 +24,30 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_applicationUserProvider = applicationUserProvider;
 		}
 
-		public async Task<Contact> GetContactAsync(int idContact)
+		public async Task<Contact> GetContactByIdContactAsync(int idContact)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var contactInfo = await _contactsDAL.GetContactAsync(idContact, user.Token);
-
-			var contact = Mapper.Map<Contact>(contactInfo);
-
-			contact.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(contact.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
-			contact.Birthday = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(contact.Birthday, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
-			contact.Anniversary = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(contact.Anniversary, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
-			contact.PurchaseDate = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(contact.PurchaseDate, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
-			contact.LastActive = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(contact.LastActive, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
-
-			if (contact.FamilyMembers != null)
+			return await GetContact(async () =>
 			{
-				contact.FamilyMembers.ForEach(familyMember =>
-				{
-					familyMember.Birthday = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(familyMember.Birthday, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
-				});
-			}
+				var user = _applicationUserProvider.GetApplicationUser();
 
-			return contact;
+				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.Token);
+
+				return Mapper.Map<Contact>(contactInfo);
+			});
 		}
-		
+
+		public async Task<Contact> GetContactByIdLeadAsync(int idLead)
+		{
+			return await GetContact(async () =>
+			{
+				var user = _applicationUserProvider.GetApplicationUser();
+
+				var contactInfo = await _contactsDAL.GetContactByIdLeadAsync(idLead, user.Token);
+
+				return Mapper.Map<Contact>(contactInfo);
+			});
+		}
+
 		public async Task<ContactResult> CreateContactAsync(Contact contact)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -137,6 +136,36 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var result = await _contactsDAL.GetContactTypesByIdContactAsync(idContact);
 
 			return Mapper.Map<IEnumerable<ContactType>>(result);
+		}
+
+		public async Task<IEnumerable<Contact>> GetContactsByParentContactIdAsync(int idContact)
+		{
+			var result = await _contactsDAL.GetContactsByParentContactIdAsync(idContact);
+
+			return Mapper.Map<IEnumerable<Contact>>(result);
+		}
+
+		private async Task<Contact> GetContact(Func<Task<Contact>> contactProvider)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var contact = await contactProvider();
+
+			contact.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(contact.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+			contact.Birthday = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(contact.Birthday, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+			contact.Anniversary = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(contact.Anniversary, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+			contact.PurchaseDate = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(contact.PurchaseDate, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+			contact.LastActive = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(contact.LastActive, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+
+			if (contact.FamilyMembers != null)
+			{
+				contact.FamilyMembers.ForEach(familyMember =>
+				{
+					familyMember.Birthday = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(familyMember.Birthday, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+				});
+			}
+
+			return contact;
 		}
 	}
 }

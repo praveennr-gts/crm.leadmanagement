@@ -10,7 +10,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 	[Intercept(InterceptorService.Security)]
 	public interface IContactsBL
 	{
-		Task<Contact> GetContactAsync(int idContact);
+		Task<Contact> GetContactByIdContactAsync(int idContact);
+		Task<Contact> GetContactByIdLeadAsync(int idLead);
 		Task<ContactResult> CreateContactAsync(Contact contact);
 		Task UpdateContactAsync(Contact contact);
 		Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact);
@@ -23,5 +24,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 																		 bool orderAscending = true, bool? includeCompanyDetails = null, string contactType = null);
 		Task<IEnumerable<ContactType>> GetContactTypesAsync();
 		Task<IEnumerable<ContactType>> GetContactTypesByIdContactAsync(int idContact);
+		Task<IEnumerable<Contact>> GetContactsByParentContactIdAsync(int idContact);
 	}
 }
