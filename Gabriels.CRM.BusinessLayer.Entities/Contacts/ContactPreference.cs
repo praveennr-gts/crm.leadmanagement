@@ -4,10 +4,14 @@
 	{
 		public int? Bedrooms { get; set; }
 		public int? Bathrooms { get; set; }
-		public decimal? MinPrice { get; set; }
-		public decimal? MaxPrice { get; set; }
-		public double? MinSqFt { get; set; }
-		public double? MaxSqFt { get; set; }
+		public decimal? MinPriceResidential { get; set; }
+		public decimal? MaxPriceResidential { get; set; }
+		public double? MinSqFtResidential { get; set; }
+		public double? MaxSqFtResidential { get; set; }
+		public decimal? MinPriceCommercial { get; set; }
+		public decimal? MaxPriceCommercial { get; set; }
+		public double? MinSqFtCommercial { get; set; }
+		public double? MaxSqFtCommercial { get; set; }
 		public double? LotAcreage { get; set; }
 		public bool? IsDoormanRequired { get; set; }
 		public bool? PetsAllowed { get; set; }
