@@ -424,61 +424,6 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
-					#region ContactListing
-
-					case PageAction.AddContactListing:
-						{
-							if (ActionParameters.GetInt("idcontact") == 0 ||
-								String.IsNullOrEmpty(ActionParameters.GetString("idlisting")) ||
-								String.IsNullOrEmpty(ActionParameters.GetString("listingaddress")))
-							{
-								HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
-							}
-
-							if (ActionParameters.GetInt("idcontact") > 0)
-							{
-								var contact = await ContactsBL.GetContactByIdContactAsync(ActionParameters.GetInt("idcontact"));
-								if (contact == null)
-								{
-									HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
-								}
-							}
-							var successAddListing = ContactController.AddContactListing(ActionParameters.GetInt("idcontact"),
-								ActionParameters.GetString("idlisting"), ActionParameters.GetString("listingaddress"));
-
-							actionResult = new ProcessActionResult
-							{
-								Status = successAddListing,
-								Message = "",
-								Data = null
-							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-
-							break;
-						}
-
-					case PageAction.RemoveContactListing:
-						{
-							if (ActionParameters.GetInt("idcontact") == 0 || String.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
-							{
-								HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
-							}
-							var successRemoveListing = ContactController.RemoveContactListing(ActionParameters.GetInt("idcontact"),
-								ActionParameters.GetString("idlisting"));
-
-							actionResult = new ProcessActionResult
-							{
-								Status = successRemoveListing,
-								Message = "",
-								Data = null
-							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-
-							break;
-						}
-
-					#endregion
-
 					#region ContactRelationshipTypes
 
 					case PageAction.GetContactRelationshipTypes:
@@ -500,37 +445,6 @@ namespace LeadManagement.Includes.ajax
 
 					#region ContactCompany
 
-					case PageAction.UpdateContactCompany:
-						{
-							if (ActionParameters.GetInt("idcontact") == 0 ||
-								ActionParameters.GetInt("idcompany") == 0 ||
-								String.IsNullOrEmpty("name"))
-							{
-								HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
-							}
-
-							if (ActionParameters.GetInt("idcontact") > 0)
-							{
-								var contact = await ContactsBL.GetContactByIdContactAsync(ActionParameters.GetInt("idcontact"));
-								if (contact == null)
-								{
-									HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
-								}
-							}
-							var successAdd = ContactController.UpdateContactCompany(ActionParameters.GetInt("idcompany"),
-								ActionParameters.GetString("name"), ActionParameters.GetIntOrNull("EmployeeCount"));
-
-
-							actionResult = new ProcessActionResult
-							{
-								Status = successAdd,
-								Message = "",
-								Data = null
-							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-
-							break;
-						}
 
 					case PageAction.GetContactCompaniesByIdWebsite:
 						{
@@ -551,25 +465,6 @@ namespace LeadManagement.Includes.ajax
 
 					#region ContactType
 
-					case PageAction.RemoveContactContactType:
-						{
-							if (ActionParameters.GetInt("idcontact") == 0 || ActionParameters.GetInt("idcontacttype") == 0)
-							{
-								HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
-							}
-							var successRemove = ContactController.RemoveContactContactType(ActionParameters.GetInt("idcontact"),
-								ActionParameters.GetInt("idcontacttype"));
-
-							actionResult = new ProcessActionResult
-							{
-								Status = successRemove,
-								Message = "",
-								Data = null
-							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-
-							break;
-						}
 					case PageAction.GetContactTypesByIdWebsite:
 						{
 
@@ -648,33 +543,6 @@ namespace LeadManagement.Includes.ajax
 
 							break;
 						}
-					case PageAction.AddContactPhone:
-						{
-							if (ActionParameters.GetInt("IdContact") == 0 ||
-								ActionParameters.GetInt("IdPhoneType") == 0 ||
-								String.IsNullOrEmpty(ActionParameters.GetString("Phone")) ||
-								!ActionParameters.Exists("Verified")
-								)
-							{
-								HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
-							}
-
-							var idcontactphone = ContactController.AddContactPhone(ActionParameters.GetInt("idcontact"),
-								ActionParameters.GetInt("IdPhoneType"),
-								ActionParameters.GetString("Phone"),
-								ActionParameters.GetBool("Verified"));
-
-							actionResult = new ProcessActionResult
-							{
-								Status = idcontactphone > 0,
-								Message = "",
-								Data = null
-							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-
-							break;
-						}
-
 					case PageAction.GetContactPhoneTypes:
 						{
 
