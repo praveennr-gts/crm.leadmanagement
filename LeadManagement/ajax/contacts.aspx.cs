@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Web.UI;
 using Gabriels.CRM.Common.Authorization;
@@ -51,8 +52,8 @@ namespace LeadManagement.Includes.ajax
 								Status = true,
 								Data = new
 								{
-									contacts = contacts.Item1,
-									totalResults = contacts.Item2,
+									contacts = contacts,
+									totalResults = contacts.Any() ? contacts.First().TotalResults : 0,
 									draw = ActionParameters.GetInt("draw")
 								}
 							};

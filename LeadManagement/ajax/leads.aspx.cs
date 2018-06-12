@@ -105,7 +105,7 @@ namespace LeadManagement.Includes.ajax
 											);
 
 							// remove extra info from results page
-							List<Lead> leads = (List<Lead>)leadResults.Item1;
+							List<Lead> leads = (List<Lead>)leadResults;
 
 							List<LeadWrapper> myleads =
 							leads.Select(L => L.ToWrapper())
@@ -132,7 +132,7 @@ namespace LeadManagement.Includes.ajax
 								Data = new
 								{
 									leads = myleads,
-									totalResults = leadResults.Item2,
+									totalResults = leadResults.Any() ? leadResults.First().TotalResults : 0,
 									draw = ActionParameters.GetInt("draw")
 								}
 							};
@@ -239,7 +239,7 @@ namespace LeadManagement.Includes.ajax
 								string searchterm = String.IsNullOrEmpty(ActionParameters.GetString("searchTerm")) ? null : ActionParameters.GetString("searchTerm");
 								string idagent = String.IsNullOrEmpty(ActionParameters.GetString("IdAgent")) ? null : ActionParameters.GetString("IdAgent");
 								var allContactsResult = await ContactsBL.GetContactsWithFilterAsync(searchTerm: searchterm, orderBy: orderBy, idAgent: idagent);
-								var allContacts = allContactsResult.Item1;
+								var allContacts = allContactsResult;
 
 								// if only contacts that are leads, filter non-lead contacts
 								if (onlyleads)
@@ -263,7 +263,7 @@ namespace LeadManagement.Includes.ajax
 										new
 										{
 											contacts,
-											totalContactsCount = allContactsResult.Item2,
+											totalContactsCount = allContactsResult.Any() ? allContactsResult.First().TotalResults : 0,
 										}
 								};
 							}

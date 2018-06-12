@@ -209,7 +209,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			contactsDAL.Setup(dal => dal.GetContactsWithFilterAsync(It.IsAny<bool>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(),
 																	It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool?>(),
-																	It.IsAny<string>())).Returns(Task.FromResult(new Tuple<IEnumerable<ContactInfo>, int>(It.IsAny<IEnumerable<ContactInfo>>(), It.IsAny<int>())));
+																	It.IsAny<string>())).Returns(Task.FromResult<IEnumerable<ContactInfo>>(new List<ContactInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);

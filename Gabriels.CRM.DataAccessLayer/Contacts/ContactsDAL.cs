@@ -213,11 +213,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return new Tuple<IEnumerable<ContactNoteInfo>, int>(result.Item1, result.Item2.FirstOrDefault());
 		}
 
-		public async Task<Tuple<IEnumerable<ContactInfo>, int>> GetContactsWithFilterAsync(bool enableAgentContactGroup, int idAccountGroup, int idAccount, string idAgent, string idContacts, int? idContactGroup,
+		public async Task<IEnumerable<ContactInfo>> GetContactsWithFilterAsync(bool enableAgentContactGroup, int idAccountGroup, int idAccount, string idAgent, string idContacts, int? idContactGroup,
 																		 string tag, int recordsFrom, int? recordsTo, string searchTerm, string orderBy,
 																		 bool orderAscending, bool? includeCompanyDetails, string contactType)
 		{
-			var result = await QueryMultipleAsync<ContactInfo, int>("usp_CRM_GetContactsWithFilter", new
+			return await QueryAsync<ContactInfo>("usp_CRM_GetContactsWithFilter", new
 			{
 				EnableAgentContactGroup = enableAgentContactGroup,
 				IdAccountGroup = idAccountGroup,
@@ -234,8 +234,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				IncludeCompanyDetails = includeCompanyDetails,
 				ContactType = contactType
 			});
-
-			return new Tuple<IEnumerable<ContactInfo>, int>(result.Item1, result.Item2.FirstOrDefault());
 		}
 
 		public async Task<IEnumerable<ContactTypeInfo>> GetContactTypesByIdWebsiteAsync(int idWebsite)

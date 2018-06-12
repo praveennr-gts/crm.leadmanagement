@@ -72,5 +72,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public string Comments { get; set; }
 		public int LeadStatus { get; set; }
 		public int LeadType { get; set; }
+
+		public int TotalResults { get; set; }
 	}
 }
