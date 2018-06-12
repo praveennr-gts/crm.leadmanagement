@@ -501,6 +501,11 @@ namespace Gabriels.CRM.LeadManagement
        }
 
         #endregion
+                            lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
+                            if (lead.AgentName == "[unassigned]") lead.IdAgent = "";
+                        }else
+                            //agent no teams, allowaccess is false, no gts
+
         #region LeadRouting
         [RequiresAuthentication]
 		public static List<FloorDuty> GetFloorDutySchedule(string StartDate = null, string EndDate = null)
@@ -858,8 +863,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             return entries;
         }
-       public static List<Activity> GetLeadActivities(int IdLead, bool EnableGTS)
-        {
+       public static List<Activity> GetLeadActivities(int IdLead)
+		{
             List<Activity> activities = new List<Activity>();
             SqlParameter[] parameters = new SqlParameter[]
                                         {
@@ -870,7 +875,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet activitiesData = DbHelperSQL.RunProcedure("usp_CRM_GetLeadActivities", parameters, "Activities");
                 if (activitiesData != null)
                 {
-                    activities.AddRange(from DataRow record in activitiesData.Tables[0].Rows select new Activity(record, EnableGTS));
+                    activities.AddRange(from DataRow record in activitiesData.Tables[0].Rows select new Activity(record));
                    
                 }
             }
