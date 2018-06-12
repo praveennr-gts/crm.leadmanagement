@@ -201,9 +201,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			await ExecuteAsync("usp_CRM_DeleteContactNote", new { IdContactNote = idContactNote });
 		}
 
-		public async Task<IEnumerable<ContactNoteInfo>> GetContactNotesAsync(int idContact)
+		public async Task<IEnumerable<ContactNoteInfo>> GetContactNotesAsync(int idContact, int recordsFrom = 0, int? recordsTo = null)
 		{
-			return await QueryAsync<ContactNoteInfo>("usp_CRM_GetContactsNotes", new { IdContact = idContact });
+			return await QueryAsync<ContactNoteInfo>("usp_CRM_GetContactsNotes", new 
+			{ 
+				IdContact = idContact, 
+				RecordsFrom = recordsFrom + 1,
+				RecordsTo = recordsTo
+			});
 		}
 
 		public async Task<Tuple<IEnumerable<ContactInfo>, int>> GetContactsWithFilterAsync(bool enableAgentContactGroup, int idAccountGroup, int idAccount, string idAgent, string idContacts, int? idContactGroup,

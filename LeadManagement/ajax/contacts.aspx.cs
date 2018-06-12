@@ -636,7 +636,11 @@ namespace LeadManagement.Includes.ajax
 							actionResult = new ProcessActionResult
 							{
 								Status = true,
-								Data = new { contactNotes = await ContactsBL.GetContactNotesAsync(ActionParameters.GetInt("idContact")) }
+								Data = new { contactNotes = await ContactsBL.GetContactNotesAsync(
+																				ActionParameters.GetInt("idContact"),
+																				ActionParameters.GetInt("from"), 
+																				ActionParameters.GetIntOrNull("to"))
+								}
 							};
 
 							returnValue = LeadManagementHelper.Serialize(actionResult);

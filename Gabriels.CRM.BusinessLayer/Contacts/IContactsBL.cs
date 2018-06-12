@@ -18,7 +18,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task AddContactNoteAsync(ContactNote contactNote);
 		Task UpdateContactNoteAsync(ContactNote contactNote);
 		Task DeleteContactNoteAsync(int idContactNote);
-		Task<IEnumerable<ContactNote>> GetContactNotesAsync(int idContact);
+		Task<IEnumerable<ContactNote>> GetContactNotesAsync(int idContact, int recordsFrom = 0, int? recordsTo = null);
 		Task<Tuple<IEnumerable<Contact>, int>> GetContactsWithFilterAsync(string idAgent = null, string idContacts = null, int? idContactGroup = null,
 																		 string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name",
 																		 bool orderAscending = true, bool? includeCompanyDetails = null, string contactType = null);

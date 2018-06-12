@@ -106,9 +106,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			await _contactsDAL.DeleteContactNoteAsync(idContactNote);
 		}
 
-		public async Task<IEnumerable<ContactNote>> GetContactNotesAsync(int idContact)
+		public async Task<IEnumerable<ContactNote>> GetContactNotesAsync(int idContact, int recordsFrom = 0, int? recordsTo = null)
 		{
-			var result = await _contactsDAL.GetContactNotesAsync(idContact);
+			var result = await _contactsDAL.GetContactNotesAsync(idContact, recordsFrom, recordsTo);
 
 			return Mapper.Map<IEnumerable<ContactNote>>(result);
 		}
