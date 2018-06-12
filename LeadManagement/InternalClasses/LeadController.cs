@@ -501,10 +501,6 @@ namespace Gabriels.CRM.LeadManagement
        }
 
         #endregion
-                            lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
-                            if (lead.AgentName == "[unassigned]") lead.IdAgent = "";
-                        }else
-                            //agent no teams, allowaccess is false, no gts
 
         #region LeadRouting
         [RequiresAuthentication]
