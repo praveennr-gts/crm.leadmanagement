@@ -632,14 +632,16 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 					case PageAction.GetContactsNotes:
-						{
+					{
+						var notes = await ContactsBL.GetContactNotesAsync(ActionParameters.GetInt("idContact"), ActionParameters.GetInt("from"), ActionParameters.GetIntOrNull("to"));
+
 							actionResult = new ProcessActionResult
 							{
 								Status = true,
-								Data = new { contactNotes = await ContactsBL.GetContactNotesAsync(
-																				ActionParameters.GetInt("idContact"),
-																				ActionParameters.GetInt("from"), 
-																				ActionParameters.GetIntOrNull("to"))
+								Data = new
+								{
+									contactNotes = notes.Item1,
+									totalResults = notes.Item2,
 								}
 							};
 
