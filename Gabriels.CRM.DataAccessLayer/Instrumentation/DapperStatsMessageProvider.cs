@@ -57,7 +57,15 @@ namespace Gabriels.CRM.DataAccessLayer.Instrumentation
 				}
 				else
 				{
-					result.AppendFormat("@{0}='{1}', ", prop.Name, prop.GetValue(parameters));
+					var value = prop.GetValue(parameters);
+					if (value != null)
+					{
+						result.AppendFormat("@{0}='{1}', ", prop.Name, value);
+					}
+					else
+					{
+						result.AppendFormat("@{0}=null, ", prop.Name);
+					}
 				}
 			}
 

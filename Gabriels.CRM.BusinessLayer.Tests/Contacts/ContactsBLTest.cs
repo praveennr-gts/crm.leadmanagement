@@ -366,5 +366,23 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			//Assert
 			Assert.IsNotNull(result);
 		}
+
+		[Test]
+		public void Test_ConvertContactFamilyMemberToContactAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
+
+			//Act
+			AsyncTestDelegate testDelegate = async () => await contactsBL.ConvertContactFamilyMemberToContactAsync(It.IsAny<int>(), It.IsAny<string>(),It.IsAny<string>(),It.IsAny<IEnumerable<ContactType>>());
+
+			//Assert
+			Assert.DoesNotThrowAsync(testDelegate);
+		}
 	}
 }

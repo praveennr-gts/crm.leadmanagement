@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
@@ -180,6 +181,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var result = await _contactsDAL.GetShowingAgentsAsync(user.IdAccountGroup, user.IdAccount);
 
 			return Mapper.Map<IEnumerable<Contact>>(result);
+		}
+
+		public async Task ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name, string email, IEnumerable<ContactType> contactTypes)
+		{
+			await _contactsDAL.ConvertContactFamilyMemberToContactAsync(idContactFamilyMember, name, email, Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes));
 		}
 
 		private async Task<Contact> GetContact(Func<Task<Contact>> contactProvider)

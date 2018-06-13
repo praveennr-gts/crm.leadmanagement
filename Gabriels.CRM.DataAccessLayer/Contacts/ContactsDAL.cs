@@ -271,6 +271,18 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await QueryAsync<ContactInfo>("usp_Listing_GetShowingAgents", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount });
 		}
 
+		public async Task ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name, string email, IEnumerable<ContactTypeInfo> contactTypes)
+		{
+			await ExecuteAsync("usp_CRM_ConvertFamilyMemberToContact",
+				new
+				{
+					IdContactFamilyMember = idContactFamilyMember,
+					Name = name,
+					Email = email,
+					ContactTypes = contactTypes.AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
+				});
+		}
+
 		private async Task<ContactInfo> GetContactAsync(string sql, object parameters)
 		{
 			ContactInfo result;

@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using AutoMapper;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
@@ -29,8 +31,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			CreateMap<ContactAddressInfo, ContactAddress>();
 			CreateMap<ContactListingInfo, ContactListing>();
 			CreateMap<ContactFamilyMemberInfo, ContactFamilyMember>()
-				.ForMember(dst => dst.Birthday,
-					map => map.ResolveUsing(src => src.Birthday.ToString(CultureInfo.InvariantCulture)));
+				.ForMember(dst => dst.Birthday, map => map.ResolveUsing(src => src.Birthday.ToString(CultureInfo.InvariantCulture)))
+				.ForMember(dst => dst.ContactTypeIds, map => map.ResolveUsing(src =>
+				{
+					var result = new List<int>();
+					if (!string.IsNullOrEmpty(src.ContactsTypes))
+					{
+						src.ContactsTypes.Split('^').ToList().ConvertAll(int.Parse);
+					}
+					return result;
+				}));
 			CreateMap<ContactTypeInfo, ContactType>();
 			CreateMap<ContactNoteInfo, ContactNote>();
 			CreateMap<ContactResultInfo, ContactResult>();

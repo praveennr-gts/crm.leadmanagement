@@ -633,8 +633,8 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 					case PageAction.GetContactsNotes:
-					{
-						var notes = await ContactsBL.GetContactNotesAsync(ActionParameters.GetInt("idContact"), ActionParameters.GetInt("from"), ActionParameters.GetIntOrNull("to"));
+						{
+							var notes = await ContactsBL.GetContactNotesAsync(ActionParameters.GetInt("idContact"), ActionParameters.GetInt("from"), ActionParameters.GetIntOrNull("to"));
 
 							actionResult = new ProcessActionResult
 							{
@@ -645,6 +645,22 @@ namespace LeadManagement.Includes.ajax
 									totalResults = notes.Item2,
 								}
 							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+					case PageAction.ConvertContactFamilyMemberToContact:
+						{
+							await ContactsBL.ConvertContactFamilyMemberToContactAsync(
+															ActionParameters.GetInt("idContactFamilyMember"),
+															ActionParameters.GetString("name"),
+															ActionParameters.GetString("email"),
+															(Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType[])
+																LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes"), typeof(Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType[]))
+															);
+
+							actionResult = new ProcessActionResult { Status = true };
 
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 

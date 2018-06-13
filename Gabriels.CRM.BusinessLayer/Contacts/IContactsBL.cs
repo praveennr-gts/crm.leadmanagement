@@ -29,5 +29,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<IEnumerable<ContactRelationshipType>> GetContactRelationshipTypesAsync();
 		Task<IEnumerable<ContactCompany>> GetContactCompaniesAsync();
 		Task<IEnumerable<Contact>> GetShowingAgentsAsync();
+		Task ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name, string email, IEnumerable<ContactType> contactTypes);
 	}
 }
