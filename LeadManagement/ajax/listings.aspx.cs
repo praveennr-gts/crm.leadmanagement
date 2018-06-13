@@ -9,7 +9,6 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
-using LeadManagement.InternalClasses;
 using LeadManagement.Utilities;
 
 namespace LeadManagement.Includes.ajax
@@ -533,7 +532,7 @@ namespace LeadManagement.Includes.ajax
 								showingAgent.Name = ActionParameters.GetString("Name");
 								showingAgent.Emails = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail { Email = ActionParameters.GetString("Email") } };
 								showingAgent.Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone { Phone = ActionParameters.GetString("Phone") } };
-								showingAgent.Company = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany { CompanyName = ActionParameters.GetString("Company") };
+								showingAgent.Company = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany { Name = ActionParameters.GetString("Company") };
 
 								var contactResult = await ContactsBL.CreateContactAsync(showingAgent);
 								idContact = contactResult.Id;
@@ -595,7 +594,7 @@ namespace LeadManagement.Includes.ajax
 									showingAgent.Name = ActionParameters.GetString("Name");
 									showingAgent.Emails = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail { Email = ActionParameters.GetString("Email") } };
 									showingAgent.Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone { Phone = ActionParameters.GetString("Phone") } };
-									showingAgent.Company = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany { CompanyName = ActionParameters.GetString("Company") };
+									showingAgent.Company = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany { Name = ActionParameters.GetString("Company") };
 
 									var contactResult = ContactsBL.CreateContactAsync(showingAgent);
 									idContact = contactResult.Id;

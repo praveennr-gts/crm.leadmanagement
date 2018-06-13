@@ -51,13 +51,14 @@ namespace Gabriels.CRM.DataAccessLayer.Instrumentation
 			var props = parameters.GetType().GetProperties();
 			foreach (var prop in props)
 			{
-				if (prop is SqlMapper.ICustomQueryParameter)
+				var value = prop.GetValue(parameters);
+
+				if (value is SqlMapper.ICustomQueryParameter)
 				{
 					result.AppendFormat("@{0}='({1})', ", prop.Name, GetTableValuedParameterInfo((SqlMapper.ICustomQueryParameter)prop.GetValue(parameters)));
 				}
 				else
 				{
-					var value = prop.GetValue(parameters);
 					if (value != null)
 					{
 						result.AppendFormat("@{0}='{1}', ", prop.Name, value);

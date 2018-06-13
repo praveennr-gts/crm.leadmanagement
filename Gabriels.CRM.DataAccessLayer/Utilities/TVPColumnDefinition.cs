@@ -9,7 +9,7 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		private static readonly List<string> contactEmail = new List<string> { "IdContactEmail", "Email", "Verified", "Primary", "Action" };
 		private static readonly List<string> contactAddress = new List<string> { "IdContactAddress", "Address1", "Address2", "City", "State", "Zip", "Country", "Action" };
 		private static readonly List<string> contactListing = new List<string> { "IdListing", "ListingAddress", "Action" };
-		private static readonly List<string> contactFamilyMember = new List<string> { "IdContactFamilyMember", "Name", "IdContactRelationshipType", "Birtday", "Notes", "Action" };
+		private static readonly List<string> contactFamilyMember = new List<string> { "IdContactFamilyMember", "Name", "IdContactRelationshipType", "Birthday", "Notes", "Action" };
 		private static readonly List<string> contactType = new List<string> { "IdContactType", "Action" };
 		private static readonly List<string> contactLocation = new List<string> { "IdContactLocation", "Name", "Action" };
 		private static readonly List<string> contactArea = new List<string> { "IdContactArea", "Name", "Action" };
