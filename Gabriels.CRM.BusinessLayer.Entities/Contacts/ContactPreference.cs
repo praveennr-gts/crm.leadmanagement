@@ -12,7 +12,7 @@
 		public decimal? MaxPriceCommercial { get; set; }
 		public double? MinSqFtCommercial { get; set; }
 		public double? MaxSqFtCommercial { get; set; }
-		public double? LotAcreage { get; set; }
+		public string LotAcreage { get; set; }
 		public bool? IsDoormanRequired { get; set; }
 		public bool? PetsAllowed { get; set; }
 		public bool? IsPrimaryResidence { get; set; }
