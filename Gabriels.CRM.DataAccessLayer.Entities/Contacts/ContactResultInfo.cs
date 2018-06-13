@@ -2,7 +2,7 @@
 {
 	public class ContactResultInfo
 	{
-		public int Id { get; set; }
+		public int IdContact { get; set; }
 
 		public bool IsDuplicate { get; set; }
 

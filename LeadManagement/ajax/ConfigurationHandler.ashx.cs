@@ -49,7 +49,7 @@ namespace LeadManagement.ajax
 		{
 			var action = context.Request["action"];
 
-			var result = LeadManagementHelper.Serialize(GetActionResult(action));
+			var result = LeadManagementHelper.Serialize(await GetActionResult(action));
 
 			context.Response.Write(result);
 			context.Response.End();

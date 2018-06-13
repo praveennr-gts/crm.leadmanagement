@@ -279,17 +279,17 @@ namespace LeadManagement.Includes.ajax
 								//we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
 								if (contact == null || contact.IdAgent == null || contact.Emails == null || contact.Emails.Count == 0 || String.IsNullOrEmpty(contact.Name) || !contact.Emails.Exists(m => !String.IsNullOrEmpty(m.Email) && m.Primary))
 								{
-									actionResult.Message = "Invalid Contact/Lead Data";
+									actionResult.Message = "Invalid Contact";
 									returnValue = LeadManagementHelper.Serialize(actionResult);
 									break;
 								}
 
 								var contactResult = await ContactsBL.CreateContactAsync(contact);
 
-								actionResult.Status = contactResult.Id > 0;
-								actionResult.Message = contactResult.Id > 0 ? contactResult.Message : "Error Creating Contact/Lead";
+								actionResult.Status = contactResult.IdContact > 0;
+								actionResult.Message = contactResult.IdContact > 0 ? contactResult.Message : "Error Creating Contact";
 
-								actionResult.Data = new { contact = await ContactsBL.GetContactByIdContactAsync(contactResult.Id) };
+								actionResult.Data = new { contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact) };
 							}
 							catch (Exception ex)
 							{
