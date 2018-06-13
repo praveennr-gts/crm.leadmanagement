@@ -11,7 +11,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 	public interface IContactsDAL
 	{
 
-		Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken);
+		Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken, int IdWebsite);
 		Task<ContactInfo> GetContactByIdLeadAsync(int idLead, string authenticationToken);
 		Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAccountGroup, int idAccount, string idAgent, string authenticationToken);
 		Task UpdateContactAsync(ContactInfo contactInfo, int idWebsite, string authenticationToken);
@@ -32,5 +32,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<IEnumerable<ContactCompanyInfo>> GetContactCompaniesByIdWebsiteAsync(int idWebsite);
 		Task<IEnumerable<ContactInfo>> GetShowingAgentsAsync(int idAccountGroup, int idAccount);
 		Task ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name, string email, IEnumerable<ContactTypeInfo> contactTypes);
-	}
+        Task<List<Dictionary<string, string>>> GetContactsViewedEneListingsByIdsAsync(string IDs, int idWebsite);
+
+    }
 }

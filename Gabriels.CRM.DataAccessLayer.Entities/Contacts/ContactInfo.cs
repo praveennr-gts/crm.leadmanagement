@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
+using Gabriels.CRM.DataAccessLayer.Entities.Listings;
+using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
+using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 {
@@ -40,8 +43,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public string OfficeLocation { get; set; }
 		public string Website { get; set; }
 
-		public ContactInfo[] ChildContacts { get; set; }
-
 		public List<ContactPhoneInfo> Phones { get; set; }
 		public List<ContactEmailInfo> Emails { get; set; }
 		public List<ContactAddressInfo> Addresses { get; set; }
@@ -75,5 +76,14 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public int LeadType { get; set; }
 
 		public int TotalResults { get; set; }
-	}
+
+        public List<ContactInquiryInfo> ContactInquiries { get; set; }
+        public ContactInfo[] ChildContacts { get; set; }
+        public List<SavedListingInfo> SavedListings { get; set; }
+        public List<SavedSearchInfo> SavedSearches { get; set; }
+        public List<ContactActivityInfo> Activities { get; set; }
+        public List<CalendarEventInfo> CalendarEvents { get; set; }
+        public List<DripMarketingCampaignInfo> DripMarketingCampaigns { get; set; }
+        public List<ListingSearchCampaignInfo> ListingSearchCampaigns { get; set; }
+    }
 }

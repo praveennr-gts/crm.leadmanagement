@@ -14,6 +14,11 @@ using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 
+using Gabriels.CRM.DataAccessLayer.Entities.Listings;
+using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
+using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
+using Gabriels.CRM.LeadCore.Utilities;
+
 namespace Gabriels.CRM.DataAccessLayer.Contacts
 {
 	class ContactsDAL : BaseDataAccessLayer, IContactsDAL
@@ -22,10 +27,26 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			: base(queryStatsMessageProvider)
 		{
 		}
-
-		public async Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken)
+        public  async Task<List<Dictionary<string, string>>> GetContactsViewedEneListingsByIdsAsync(string IDs, int idWebsite)
+        {
+           List<Dictionary<string, string>> eneRecords = EndecaUtility.GetRecords(idWebsite, 
+                IDs.Split(','), 
+                new List<string>{
+                "Address",
+                "AddressCity",
+                "AddrStateAbbr",
+                "AddrZip",
+                "Price",
+                "PriceUnformatted",
+                "Bedroom",
+                "BathsFull",
+                "IdRecord"}, Pipeline.ExpiredListings);
+                       
+            return await Task.FromResult(eneRecords);
+        }
+        public async Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken, int idWebsite)
 		{
-			return await GetContactAsync("usp_CRM_GetContactById", new { IdContact = idContact, AuthenticationToken = authenticationToken });
+			return await GetContactAsync("usp_CRM_GetContactById", new { IdContact = idContact, AuthenticationToken = authenticationToken, IdWebsite = idWebsite });
 		}
 
 		public async Task<ContactInfo> GetContactByIdLeadAsync(int idLead, string authenticationToken)
@@ -316,7 +337,19 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 						result.ClientCustomerTypes = (await resultSets.ReadAsync<ClientCustomerTypeInfo>()).ToList();
 						result.PropertyDescriptionTypes = (await resultSets.ReadAsync<PropertyDescriptionTypeInfo>()).ToList();
 						result.Preference = (await resultSets.ReadAsync<ContactPreferenceInfo>()).FirstOrDefault();
-					}
+                        
+                        //lead related - add the new resultsets to procedure 
+
+                        result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();
+                        result.ChildContacts = (await resultSets.ReadAsync<ContactInfo>()).ToArray();
+                        result.SavedListings = (await resultSets.ReadAsync<SavedListingInfo>()).ToList();
+                        result.SavedSearches = (await resultSets.ReadAsync<SavedSearchInfo>()).ToList();
+                        result.CalendarEvents = (await resultSets.ReadAsync<CalendarEventInfo>()).ToList();
+                        result.ListingSearchCampaigns = (await resultSets.ReadAsync<ListingSearchCampaignInfo>()).ToList();
+                        result.DripMarketingCampaigns = (await resultSets.ReadAsync<DripMarketingCampaignInfo>()).ToList();
+                        result.Activities = (await resultSets.ReadAsync<ContactActivityInfo>()).ToList();
+
+                    }
 				}
 				catch (Exception ex)
 				{

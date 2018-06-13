@@ -12,7 +12,6 @@ namespace Gabriels.CRM.LeadManagement
 
         public int Frequency { get; set; }
         public string SerializedFilters { get; set; }
-        public string OriginalSerializedFilters { get; set; }
         public int IdLead { get; set; }
         public string LeadName { get; set; }
 

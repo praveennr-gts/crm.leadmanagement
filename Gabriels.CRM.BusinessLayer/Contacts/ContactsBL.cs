@@ -10,6 +10,7 @@ using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
+using System.Linq;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -33,8 +34,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return await GetContact(async () =>
 			{
 				var user = _applicationUserProvider.GetApplicationUser();
-
-				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.Token);
+                
+                var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.Token, user.Website.IdWebsite);
 
 				return Mapper.Map<Contact>(contactInfo);
 			});
@@ -211,7 +212,121 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 			}
 
-			return contact;
+            if(contact.ContactInquiries != null)
+            {
+                contact.ContactInquiries.ForEach(contactInquiry =>
+                {
+                    contactInquiry.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(contactInquiry.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+                    if (contactInquiry.RecordType == RecordType.Listing && String.IsNullOrEmpty(contactInquiry.SEOUrl))
+                    {
+                        string[] parts = contactInquiry.IdRecord.Split('-');                            
+                        contactInquiry.SEOUrl = parts.Length > 3 ?
+                            String.Format("http://{0}/id/{1}-{2}", user.Website.WebsiteUrl, parts[2], parts[3]) :
+                            String.Format("http://{0}/id/{1}", user.Website.WebsiteUrl, contactInquiry.IdRecord);
+                    }
+                    
+                });
+            }
+
+            if(contact.SavedSearches != null)
+            {
+                contact.SavedSearches.ForEach(search =>
+                {
+                    search.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(search.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+                    if (!String.IsNullOrEmpty(search.SearchLocation))
+                    {
+                        string[] locations = Convert.ToString(search.SearchLocation).Split(';');
+                        List<string> locationParts = locations.Select(Loc => Loc.Contains(":") ? Loc.Split(':')[0].Replace("^", ", ") : Loc.Replace("^", ", ")).ToList();
+                        search.SearchLocation = String.Join(";", locationParts.ToArray());
+                    }else
+                    {
+                        search.SearchLocation = "";
+                    }
+
+                    search.DisplayTitle = (String.IsNullOrEmpty(search.SearchLocation)
+                                ? search.DisplayTitle
+                                : String.Format("{0} - {1}", search.DisplayTitle, search.SearchLocation));
+                });
+            }
+
+            if (contact.SavedListings != null)
+            {
+                
+                List<Entities.Listings.SavedListing> viewedlistings = contact.SavedListings.Where(L => !L.IsSaved).ToList();
+                List<string> savedIds = contact.SavedListings.Where(L => L.IsSaved).Select(L => L.IdListing).ToList();
+                
+                //removing viewed listings from saved
+                string ids = String.Join(",", (from s in viewedlistings where !savedIds.Contains(s.IdListing) select s.IdListing).ToArray());
+                
+                //Should be reviewed by Robert
+                List<Dictionary<string, string>> listings = await _contactsDAL.GetContactsViewedEneListingsByIdsAsync(ids, user.Website.IdWebsite);
+                foreach(Dictionary<string, string> l in listings)
+                {
+                   Entities.Listings.SavedListing s = contact.SavedListings.FirstOrDefault(M => M.IdListing == l["IdRecord"] && String.IsNullOrEmpty(M.Title));
+                    if (s != null)
+                    {
+                       
+                        var titleParts = new List<string>
+                                              {
+                                                  l.FirstOrDefault(kvp => kvp.Key.Contains("Address")).Value,
+                                                  l.FirstOrDefault(kvp => kvp.Key.Contains("AddrCity")).Value,
+                                                  l.FirstOrDefault(kvp => kvp.Key.Contains("AddrStateAbbr")).Value,
+                                                  l.FirstOrDefault(kvp => kvp.Key.Contains("AddrZip")).Value                                                  
+                                              };
+                        titleParts.RemoveAll(String.IsNullOrEmpty);
+                        var r = string.Join(", ", titleParts);
+                        r += " " + l.FirstOrDefault(kvp => kvp.Key.Contains("Price")).Value;
+                        r += String.Format(" {0} BD / {1} BA", l.FirstOrDefault(kvp => kvp.Key.Contains("Bedroom")).Value, l.FirstOrDefault(kvp => kvp.Key.Contains("BathsFull")).Value);
+
+                        s.Title = r;
+                        s.DisplayTitle = r;
+                        s.Channel = "rentals";
+                        int priceformatted = 0;
+                        if (int.TryParse(l.FirstOrDefault(kvp => kvp.Key.Contains("PriceUnformatted")).Value, out priceformatted) && priceformatted > 5000)
+                          s.Channel = "sales";
+                           
+                    }
+                }
+                contact.SavedListings = contact.SavedListings.Where(L => !String.IsNullOrEmpty(L.Title)).ToList();
+                contact.SavedListings.ForEach(savedlisting =>
+                {
+                    savedlisting.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(savedlisting.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+
+                });
+
+            }
+
+            if (contact.CalendarEvents != null)
+            {
+                contact.CalendarEvents.ForEach(calendarEvent =>
+                {
+                    calendarEvent.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(calendarEvent.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+                    calendarEvent.StartDate = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(calendarEvent.StartDate, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+                    calendarEvent.EndDate = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(calendarEvent.EndDate, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+                    
+                });
+            }
+
+            if (contact.DripMarketingCampaigns != null)
+            {
+                contact.DripMarketingCampaigns.ForEach(dripCampaign =>
+                {
+                    dripCampaign.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(dripCampaign.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+                   
+                });
+            }
+            if (contact.ListingSearchCampaigns != null)
+            {
+                contact.ListingSearchCampaigns.ForEach(listingSearchCampaign =>
+                {
+                    listingSearchCampaign.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingSearchCampaign.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+                    listingSearchCampaign.DateUnsubscribed = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingSearchCampaign.DateUnsubscribed, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+                    //listingSearchCampaign.SerializedFilters 
+                });
+            }
+            return contact;
 		}
+
+        
 	}
 }

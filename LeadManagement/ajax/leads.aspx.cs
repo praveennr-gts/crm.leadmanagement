@@ -474,11 +474,7 @@ namespace LeadManagement.Includes.ajax
 					#region Detail
 					case PageAction.Detail:
 						{
-							string leadFlag = ActionParameters.GetString("flag");
-
-							bool filterByFlag = (!String.IsNullOrEmpty(leadFlag) && currentUser.RecordType != RecordType.Agent && AuthorizationManager.IsUserAuthorized(PermissionKey.ViewLead));                                                                                                                     //List<LeadWrapper> myleads = leadResult.Select(L => L.ToWrapper()).ToList() ;
-							List<string> flags;
-							bool leadflagmatch = false;
+													
 							if (ActionParameters.GetInt("idlead") <= 0)
 							{
 								// set error 500
@@ -487,13 +483,9 @@ namespace LeadManagement.Includes.ajax
 							}
 
 							var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-							if (filterByFlag)
-							{
-								flags = leadFlag.Contains(",") ? leadFlag.ToLower().Split(',').ToList<string>() : new List<string> { leadFlag.ToLower() };
-								leadflagmatch = flags.Any(s => lead.Flag.ToLower().Contains(s));
-							}
+							
 
-							if (lead == null || (filterByFlag && !leadflagmatch))
+							if (lead == null )
 							{
 								// set error 500
 								HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");

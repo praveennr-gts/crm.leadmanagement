@@ -398,33 +398,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Get Campaigns By IdLead
-        public static List<Campaign> GetCampaignsByIdLead(int IdLead, string AuthenticationToken, CampaignType CType = CampaignType.ListingSearch)
-        {
-            List<Campaign> lstCampaigns = new List<Campaign>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdLead", IdLead),
-                                               new SqlParameter("@IdCampaignType", (int)CType),
-                                               new SqlParameter("@AuthenticationToken", AuthenticationToken)
-                                           };
-
-            try
-            {
-                DataSet leadCampaigns = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignByIdLead", parameters, "LeadCampaigns");
-                if (leadCampaigns != null)
-                {
-                    lstCampaigns.AddRange(from DataRow record in leadCampaigns.Tables[0].Rows select new Campaign(record, CType));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Lead Campaigns for {0} Error ", IdLead), ex));
-
-            }
-
-            return lstCampaigns;
-        }
+        
         public static List<ListingSearchCampaign> GetListingSearchCampaignsByIdLead(int IdLead, string AuthenticationToken)
         {
             List<ListingSearchCampaign> lstCampaigns = new List<ListingSearchCampaign>();
