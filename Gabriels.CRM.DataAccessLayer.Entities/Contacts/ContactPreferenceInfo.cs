@@ -26,5 +26,6 @@
 		public double? MaxPercentageOfOffice { get; set; }
 		public double? MinCapRate { get; set; }
 		public double? MaxCapRate { get; set; }
+		public int? LevelOfInterest { get; set; }
 	}
 }

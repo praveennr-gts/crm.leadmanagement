@@ -543,7 +543,7 @@ namespace LeadManagement.Includes.ajax
 							//			}
 							//		}
 							//		lead.SavedListings = lead.SavedListings.Where(X => !String.IsNullOrEmpty(X.Title)).ToArray();
-							//		lead.SavedListingsCount = lead.SavedListings.Count();
+							//		lead.SavedLinstingsCount = lead.SavedListings.Count();
 							//	}
 
 							//	lead.SavedSearches =
