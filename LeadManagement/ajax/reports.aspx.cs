@@ -5,7 +5,7 @@ using CsvHelper;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
-
+using Gabriels.CRM.Common.Logging;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -53,24 +53,43 @@ namespace LeadManagement.Includes.ajax
 
 				case PageAction.RunReport:
 				{
-					var actionResult = new ProcessActionResult();
-					var idReport = ActionParameters.GetInt("IdReport");
-					var rd = ReportController.RunReport(idReport, ActionParameters);
+                        var actionResult = new ProcessActionResult();
+                        try
+                        {
 
-					if (rd == null)
-					{
-						actionResult = new ProcessActionResult {Data = null, Message = "No report", Status = false};
-						returnValue = LeadManagementHelper.Serialize(actionResult);
-						break;
-					}
+                            var idReport = ActionParameters.GetInt("IdReport");
+                            var rd = ReportController.RunReport(idReport, ActionParameters);
 
-					if (rd.DataRows.Count > 0)
-					{
-						actionResult = new ProcessActionResult {Data = new {reportData = rd}, Message = "", Status = true};
-					}
+                            if (rd == null)
+                            {
+                                actionResult = new ProcessActionResult { Data = null, Message = "No report", Status = false };
+                                returnValue = LeadManagementHelper.Serialize(actionResult);
+                                break;
+                            }
 
-					returnValue = LeadManagementHelper.Serialize(actionResult);
-					break;
+                            if (rd.DataRows.Count > 0)
+                            {
+                                actionResult = new ProcessActionResult { Data = new { reportData = rd }, Message = "", Status = true };
+                            }
+
+                           
+                        }catch(Exception ex)
+                        {
+                            string message = "Error retrieving report. Please contact techsupport.";
+                            if (ex.Message == "PermissionsViewAllAgentsReport")
+                            {
+                                message = "No permissions to view all agents reports.";
+                            }
+                            actionResult = new ProcessActionResult
+                            {
+                                Status = false,
+                                Message = message
+                            };
+                            ExceptionLogger.LogException(
+                                new CRMException(String.Format("RunReport {0}", LeadManagementHelper.Serialize(ActionParameters)), ex));
+                        }
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
 				}
 
 				#endregion
@@ -108,7 +127,6 @@ namespace LeadManagement.Includes.ajax
 						{
 							csv.WriteField(c);
 						}
-
 						csv.NextRecord();
 						foreach (var row in rows)
 						{
@@ -118,7 +136,6 @@ namespace LeadManagement.Includes.ajax
 							}
 							csv.NextRecord();
 						}
-
 						returnValue = strWriter.ToString();
 					}
 					catch (Exception)
