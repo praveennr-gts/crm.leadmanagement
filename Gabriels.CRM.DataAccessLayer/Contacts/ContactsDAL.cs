@@ -27,23 +27,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			: base(queryStatsMessageProvider)
 		{
 		}
-        public  async Task<List<Dictionary<string, string>>> GetContactsViewedEneListingsByIdsAsync(string IDs, int idWebsite)
-        {
-           List<Dictionary<string, string>> eneRecords = EndecaUtility.GetRecords(idWebsite, 
-                IDs.Split(','), 
-                new List<string>{
-                "Address",
-                "AddressCity",
-                "AddrStateAbbr",
-                "AddrZip",
-                "Price",
-                "PriceUnformatted",
-                "Bedroom",
-                "BathsFull",
-                "IdRecord"}, Pipeline.ExpiredListings);
-                       
-            return await Task.FromResult(eneRecords);
-        }
+
         public async Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken)
 		{
 			return await GetContactAsync("usp_CRM_GetContactById", new { IdContact = idContact, AuthenticationToken = authenticationToken});
@@ -361,5 +345,22 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 			return result;
 		}
+
+		public async Task<IEnumerable<Dictionary<string, string>>> GetContactsViewedEneListingsByIdsAsync(int idWebsite, IEnumerable<string> ids)
+		{
+			return await GetEndecaRecords(idWebsite, ids, new List<string>
+	        {
+		        "Address",
+		        "AddressCity",
+		        "AddrStateAbbr",
+		        "AddrZip",
+		        "Price",
+		        "PriceUnformatted",
+		        "Bedroom",
+		        "BathsFull",
+		        "IdRecord"
+	        }, Pipeline.ExpiredListings);
+		}
+
 	}
 }

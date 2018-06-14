@@ -2,15 +2,17 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Linq;
 using System.Threading.Tasks;
 using Dapper;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
+using Gabriels.CRM.LeadCore.Utilities;
 
 namespace Gabriels.CRM.DataAccessLayer.Base
 {
-	abstract class BaseDataAccessLayer
+	abstract class BaseDataAccessLayer : ISqlDataAccessLayer, IEndecaDataAccessLayer
 	{
 		protected readonly IQueryStatsMessageProvider QueryStatsMessageProvider;
 
@@ -19,7 +21,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			QueryStatsMessageProvider = queryStatsMessageProvider;
 		}
 
-		protected async Task<T> QueryFirstOrDefaultAsync<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
+		public async Task<T> QueryFirstOrDefaultAsync<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			T result;
 
@@ -43,7 +45,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			return result;
 		}
 
-		protected async Task<IEnumerable<T>> QueryAsync<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
+		public async Task<IEnumerable<T>> QueryAsync<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			IEnumerable<T> result;
 
@@ -67,7 +69,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			return result;
 		}
 
-		protected async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>>> QueryMultipleAsync<T1, T2>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
+		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>>> QueryMultipleAsync<T1, T2>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			IEnumerable<T1> result1;
 			IEnumerable<T2> result2;
@@ -97,7 +99,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>>(result1, result2);
 		}
 
-		protected async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>>> QueryMultipleAsync<T1, T2, T3>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
+		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>>> QueryMultipleAsync<T1, T2, T3>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			IEnumerable<T1> result1;
 			IEnumerable<T2> result2;
@@ -128,7 +130,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>>(result1, result2, result3);
 		}
 
-		protected async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>>> QueryMultipleAsync<T1, T2, T3, T4>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
+		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>>> QueryMultipleAsync<T1, T2, T3, T4>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			IEnumerable<T1> result1;
 			IEnumerable<T2> result2;
@@ -161,7 +163,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>>(result1, result2, result3, result4);
 		}
 
-		protected async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>>> QueryMultipleAsync<T1, T2, T3, T4, T5>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
+		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>>> QueryMultipleAsync<T1, T2, T3, T4, T5>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			IEnumerable<T1> result1;
 			IEnumerable<T2> result2;
@@ -196,7 +198,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>>(result1, result2, result3, result4, result5);
 		}
 
-		protected async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>>> QueryMultipleAsync<T1, T2, T3, T4, T5, T6>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
+		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>>> QueryMultipleAsync<T1, T2, T3, T4, T5, T6>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			IEnumerable<T1> result1;
 			IEnumerable<T2> result2;
@@ -233,7 +235,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>>(result1, result2, result3, result4, result5, result6);
 		}
 
-		protected async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>, IEnumerable<T7>>> QueryMultipleAsync<T1, T2, T3, T4, T5, T6, T7>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
+		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>, IEnumerable<T7>>> QueryMultipleAsync<T1, T2, T3, T4, T5, T6, T7>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			IEnumerable<T1> result1;
 			IEnumerable<T2> result2;
@@ -272,7 +274,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>, IEnumerable<T7>>(result1, result2, result3, result4, result5, result6, result7);
 		}
 
-		protected async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>, Tuple<IEnumerable<T7>, IEnumerable<T8>>>> QueryMultipleAsync<T1, T2, T3, T4, T5, T6, T7, T8>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
+		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>, Tuple<IEnumerable<T7>, IEnumerable<T8>>>> QueryMultipleAsync<T1, T2, T3, T4, T5, T6, T7, T8>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			IEnumerable<T1> result1;
 			IEnumerable<T2> result2;
@@ -313,7 +315,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>, Tuple<IEnumerable<T7>, IEnumerable<T8>>>(result1, result2, result3, result4, result5, result6, new Tuple<IEnumerable<T7>, IEnumerable<T8>>(result7, result8));
 		}
 
-		protected async Task ExecuteAsync(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
+		public async Task ExecuteAsync(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			using (var connection = new SqlConnection(Config.CRMConnectionString))
 			{
@@ -332,6 +334,11 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
+		}
+
+		public async Task<IEnumerable<Dictionary<string, string>>> GetEndecaRecords(int idWebsite, IEnumerable<string> ids, IEnumerable<string> attributes, Pipeline pipeline)
+		{
+			return await Task.FromResult(EndecaUtility.GetRecords(idWebsite, ids.ToList(), attributes.ToList(), Pipeline.ExpiredListings));
 		}
 	}
 }

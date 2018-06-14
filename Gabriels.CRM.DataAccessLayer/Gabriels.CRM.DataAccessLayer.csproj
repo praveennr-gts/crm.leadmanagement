@@ -69,6 +69,8 @@
   <ItemGroup>
     <Compile Include="Authorization\AuthorizationDAL.cs" />
     <Compile Include="Base\BaseDataAccessLayer.cs" />
+    <Compile Include="Base\IEndecaDataAccessLayer.cs" />
+    <Compile Include="Base\ISqlDataAccessLayer.cs" />
     <Compile Include="Configuration\ConfigurationDAL.cs" />
     <Compile Include="Contacts\ContactsDAL.cs" />
     <Compile Include="DataAccessLayerModule.cs" />

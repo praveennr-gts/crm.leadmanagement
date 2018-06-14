@@ -256,10 +256,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
                 List<string> savedIds = contact.SavedListings.Where(L => L.IsSaved).Select(L => L.IdListing).ToList();
                 
                 //removing viewed listings from saved
-                string ids = String.Join(",", (from s in viewedlistings where !savedIds.Contains(s.IdListing) select s.IdListing).ToArray());
+                IEnumerable<string> ids = (from s in viewedlistings where !savedIds.Contains(s.IdListing) select s.IdListing).ToArray();
                 
                 //Should be reviewed by Robert
-                List<Dictionary<string, string>> listings = await _contactsDAL.GetContactsViewedEneListingsByIdsAsync(ids, user.Website.IdWebsite);
+				IEnumerable<Dictionary<string, string>> listings = await _contactsDAL.GetContactsViewedEneListingsByIdsAsync(user.Website.IdWebsite, ids);
                 foreach(Dictionary<string, string> l in listings)
                 {
                    Entities.Listings.SavedListing s = contact.SavedListings.FirstOrDefault(M => M.IdListing == l["IdRecord"] && String.IsNullOrEmpty(M.Title));
