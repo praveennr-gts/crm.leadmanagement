@@ -596,8 +596,8 @@ namespace LeadManagement.Includes.ajax
 									showingAgent.Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone { Phone = ActionParameters.GetString("Phone") } };
 									showingAgent.Company = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany { Name = ActionParameters.GetString("Company") };
 
-									var contactResult = ContactsBL.CreateContactAsync(showingAgent);
-									idContact = contactResult.Id;
+									var contactResult = await ContactsBL.CreateContactAsync(showingAgent);
+									idContact = contactResult.IdContact;
 								}
 
 								if (idContact > 0)

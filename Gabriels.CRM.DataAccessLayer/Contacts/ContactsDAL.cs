@@ -154,7 +154,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					ContactClientCustomerTypes = contactInfo.ClientCustomerTypes.AsTableValuedParameter(TVPType.ContactClientCustomerType, TVPColumnDefinition.ContactClientCustomerType),
 					ContactPropertyDescriptionTypes = contactInfo.PropertyDescriptionTypes.AsTableValuedParameter(TVPType.ContactPropertyDescriptionType, TVPColumnDefinition.ContactPropertyDescriptionType),
 					ContactNotes = contactInfo.Notes.AsTableValuedParameter(TVPType.ContactNoteType, TVPColumnDefinition.ContactNoteType),
-					IdLead = contactInfo.IdLead,
 					IdLeadStatus = contactInfo.LeadStatus,
 					IdLeadType = contactInfo.LeadType,
 					LeadFlag = contactInfo.Flag,

@@ -326,7 +326,7 @@ namespace LeadManagement.Includes.ajax
 
 								actionResult.Status = true;
 								actionResult.Message = String.Empty;
-								actionResult.Data = new { contact = ContactsBL.GetContactByIdContactAsync(contact.IdContact) };
+								actionResult.Data = new { contact = await ContactsBL.GetContactByIdContactAsync(contact.IdContact) };
 							}
 							catch (Exception ex)
 							{
@@ -488,7 +488,7 @@ namespace LeadManagement.Includes.ajax
 								HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
 							}
 
-							var contactTypes = ContactsBL.GetContactTypesByIdContactAsync(ActionParameters.GetInt("IdContact"));
+							var contactTypes = await ContactsBL.GetContactTypesByIdContactAsync(ActionParameters.GetInt("IdContact"));
 
 							actionResult = new ProcessActionResult
 							{
