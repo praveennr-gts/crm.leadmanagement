@@ -27,7 +27,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var configurationBL = new Mock<IConfigurationBL>();
 
 			contactsDAL.Setup(dal => dal.GetContactByIdContactAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(new ContactInfo()));
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
 
@@ -48,7 +48,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var configurationBL = new Mock<IConfigurationBL>();
 
 			contactsDAL.Setup(dal => dal.GetContactByIdLeadAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(new ContactInfo()));
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
 
@@ -379,7 +379,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object);
 
 			//Act
-			AsyncTestDelegate testDelegate = async () => await contactsBL.ConvertContactFamilyMemberToContactAsync(It.IsAny<int>(), It.IsAny<string>(),It.IsAny<string>(),It.IsAny<IEnumerable<ContactType>>());
+			AsyncTestDelegate testDelegate = async () => await contactsBL.ConvertContactFamilyMemberToContactAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IEnumerable<ContactType>>());
 
 			//Assert
 			Assert.DoesNotThrowAsync(testDelegate);
