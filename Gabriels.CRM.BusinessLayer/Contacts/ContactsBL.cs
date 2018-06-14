@@ -110,7 +110,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public async Task<Tuple<IEnumerable<ContactNote>, int>> GetContactNotesAsync(int idContact, int recordsFrom = 0, int? recordsTo = null)
 		{
-			var result = await _contactsDAL.GetContactNotesAsync(idContact, recordsFrom, recordsTo);
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetContactNotesAsync(idContact, user.IdAppUser, recordsFrom, recordsTo);
 
 			return new Tuple<IEnumerable<ContactNote>, int>(Mapper.Map<IEnumerable<ContactNote>>(result.Item1), result.Item2);
 		}
