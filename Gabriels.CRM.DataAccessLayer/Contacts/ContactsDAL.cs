@@ -44,9 +44,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
                        
             return await Task.FromResult(eneRecords);
         }
-        public async Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken, int idWebsite)
+        public async Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken)
 		{
-			return await GetContactAsync("usp_CRM_GetContactById", new { IdContact = idContact, AuthenticationToken = authenticationToken, IdWebsite = idWebsite });
+			return await GetContactAsync("usp_CRM_GetContactById", new { IdContact = idContact, AuthenticationToken = authenticationToken});
 		}
 
 		public async Task<ContactInfo> GetContactByIdLeadAsync(int idLead, string authenticationToken)
@@ -340,14 +340,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
                         
                         //lead related - add the new resultsets to procedure 
 
-                        result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();
-                        result.ChildContacts = (await resultSets.ReadAsync<ContactInfo>()).ToArray();
-                        result.SavedListings = (await resultSets.ReadAsync<SavedListingInfo>()).ToList();
-                        result.SavedSearches = (await resultSets.ReadAsync<SavedSearchInfo>()).ToList();
-                        result.CalendarEvents = (await resultSets.ReadAsync<CalendarEventInfo>()).ToList();
-                        result.ListingSearchCampaigns = (await resultSets.ReadAsync<ListingSearchCampaignInfo>()).ToList();
-                        result.DripMarketingCampaigns = (await resultSets.ReadAsync<DripMarketingCampaignInfo>()).ToList();
-                        result.Activities = (await resultSets.ReadAsync<ContactActivityInfo>()).ToList();
+						//result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();
+						//result.ChildContacts = (await resultSets.ReadAsync<ContactInfo>()).ToArray();
+						//result.SavedListings = (await resultSets.ReadAsync<SavedListingInfo>()).ToList();
+						//result.SavedSearches = (await resultSets.ReadAsync<SavedSearchInfo>()).ToList();
+						//result.CalendarEvents = (await resultSets.ReadAsync<CalendarEventInfo>()).ToList();
+						//result.ListingSearchCampaigns = (await resultSets.ReadAsync<ListingSearchCampaignInfo>()).ToList();
+						//result.DripMarketingCampaigns = (await resultSets.ReadAsync<DripMarketingCampaignInfo>()).ToList();
+						//result.Activities = (await resultSets.ReadAsync<ContactActivityInfo>()).ToList();
 
                     }
 				}

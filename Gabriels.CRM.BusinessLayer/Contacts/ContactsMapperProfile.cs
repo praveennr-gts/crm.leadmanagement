@@ -91,68 +91,68 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			CreateMap<Channel, ChannelInfo>();
 			CreateMap<ClientCustomerType, ClientCustomerTypeInfo>();
 			CreateMap<PropertyDescriptionType, PropertyDescriptionTypeInfo>();
-            CreateMap<ContactInquiryInfo, ContactInquiry>()
-                .ForMember(dst => dst.RecordType, map => map.MapFrom(src => (RecordType)src.RecordType))
-                .ForMember(dst => dst.Channel, map => map.ResolveUsing(src =>
-                 {
-                     switch ((RecordType)src.RecordType)
-                     {
-                         case RecordType.Agent:
-                             return "Associates";
-                         case RecordType.Broker:
-                             return "Broker or Office";
-                         case RecordType.Listing:
-                             return src.Channel;
-                     }
-                     return string.Empty;
-                 }))
-                 .ForMember(dst => dst.IdLeadRecordAssociation, map => map.NullSubstitute(0))
-                 .ForMember(dst => dst.SEOUrl, map => map.ResolveUsing(src =>
-                 {
-                     switch ((RecordType)src.RecordType)
-                     {
-                         case RecordType.Agent:                            
-                         case RecordType.Broker:
-                             return string.IsNullOrEmpty(src.ReferrerUrl) ? "" : src.ReferrerUrl;
-                         case RecordType.Listing:
-                             return src.PropertyLink;
-                     }
-                     return string.Empty;
-                 }));
+			//CreateMap<ContactInquiryInfo, ContactInquiry>()
+			//	.ForMember(dst => dst.RecordType, map => map.MapFrom(src => (RecordType)src.RecordType))
+			//	.ForMember(dst => dst.Channel, map => map.ResolveUsing(src =>
+			//	 {
+			//		 switch ((RecordType)src.RecordType)
+			//		 {
+			//			 case RecordType.Agent:
+			//				 return "Associates";
+			//			 case RecordType.Broker:
+			//				 return "Broker or Office";
+			//			 case RecordType.Listing:
+			//				 return src.Channel;
+			//		 }
+			//		 return string.Empty;
+			//	 }))
+			//	 .ForMember(dst => dst.IdLeadRecordAssociation, map => map.NullSubstitute(0))
+			//	 .ForMember(dst => dst.SEOUrl, map => map.ResolveUsing(src =>
+			//	 {
+			//		 switch ((RecordType)src.RecordType)
+			//		 {
+			//			 case RecordType.Agent:                            
+			//			 case RecordType.Broker:
+			//				 return string.IsNullOrEmpty(src.ReferrerUrl) ? "" : src.ReferrerUrl;
+			//			 case RecordType.Listing:
+			//				 return src.PropertyLink;
+			//		 }
+			//		 return string.Empty;
+			//	 }));
 
-            CreateMap<SavedSearchInfo, SavedSearch>()
-                .ForMember(dst => dst.DisplayTitle, map => map.MapFrom(src => src.Title))
-                .ForMember(dst => dst.SearchLocation, map => map.NullSubstitute(""));
+			//CreateMap<SavedSearchInfo, SavedSearch>()
+			//	.ForMember(dst => dst.DisplayTitle, map => map.MapFrom(src => src.Title))
+			//	.ForMember(dst => dst.SearchLocation, map => map.NullSubstitute(""));
 
-            CreateMap<SavedListingInfo, SavedListing>()
-                .ForMember(dst => dst.DisplayTitle, map => map.MapFrom(src => src.Title))
-                .ForMember(dst => dst.SearchLocation, map => map.NullSubstitute(""));
+			//CreateMap<SavedListingInfo, SavedListing>()
+			//	.ForMember(dst => dst.DisplayTitle, map => map.MapFrom(src => src.Title))
+			//	.ForMember(dst => dst.SearchLocation, map => map.NullSubstitute(""));
 
-            CreateMap<ContactActivityInfo, ContactActivity>()
-                .ForMember(dst => dst.Description, map => map.MapFrom(src => src.ActivityDescription))
-                .ForMember(dst => dst.Type, map => map.MapFrom(src => src.ActivityType))
-                .ForMember(dst => dst.DisplayType, map => map.ResolveUsing(src =>
-                {
-                    switch (src.ActivityType)
-                    {
-                        case 1:
-                            return src.ActivityDescription + " to " + src.AgentName;
-                        default:
-                            return String.Format("[{0}] {1} {2}", src.AgentName, src.ActivityDescription, (src.ContactName != "") ? " - " + src.ContactName : "");
-                    }
+			//CreateMap<ContactActivityInfo, ContactActivity>()
+			//	.ForMember(dst => dst.Description, map => map.MapFrom(src => src.ActivityDescription))
+			//	.ForMember(dst => dst.Type, map => map.MapFrom(src => src.ActivityType))
+			//	.ForMember(dst => dst.DisplayType, map => map.ResolveUsing(src =>
+			//	{
+			//		switch (src.ActivityType)
+			//		{
+			//			case 1:
+			//				return src.ActivityDescription + " to " + src.AgentName;
+			//			default:
+			//				return String.Format("[{0}] {1} {2}", src.AgentName, src.ActivityDescription, (src.ContactName != "") ? " - " + src.ContactName : "");
+			//		}
                    
-                }));
+			//	}));
 
-            CreateMap<CalendarEventInfo, CalendarEvent>();
+			//CreateMap<CalendarEventInfo, CalendarEvent>();
 
-            CreateMap<CampaignInfo, Campaign>()                      
-            .ForMember(dest => dest.Type, opt => opt.MapFrom(src => (CampaignType)src.Type));
+			//CreateMap<CampaignInfo, Campaign>()                      
+			//.ForMember(dest => dest.Type, opt => opt.MapFrom(src => (CampaignType)src.Type));
                        
-            CreateMap<ListingSearchCampaignInfo, ListingSearchCampaign>()
-                .IncludeBase<CampaignInfo, Campaign>(); 
+			//CreateMap<ListingSearchCampaignInfo, ListingSearchCampaign>()
+			//	.IncludeBase<CampaignInfo, Campaign>(); 
 
-            CreateMap<DripMarketingCampaignInfo, DripMarketingCampaign>()
-                .IncludeBase<CampaignInfo, Campaign>(); 
+			//CreateMap<DripMarketingCampaignInfo, DripMarketingCampaign>()
+			//	.IncludeBase<CampaignInfo, Campaign>(); 
         }
 	}
 }
