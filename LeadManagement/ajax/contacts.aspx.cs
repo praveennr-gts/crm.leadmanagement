@@ -624,7 +624,7 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.DeleteContactNote:
 						{
-							await ContactsBL.DeleteContactNoteAsync(ActionParameters.GetInt("idContact"));
+							await ContactsBL.DeleteContactNoteAsync(ActionParameters.GetInt("idContactNote"));
 
 							actionResult = new ProcessActionResult { Status = true };
 
