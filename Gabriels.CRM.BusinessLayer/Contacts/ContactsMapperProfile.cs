@@ -50,7 +50,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					return result;
 				}));
 			CreateMap<ContactTypeInfo, ContactType>();
-			CreateMap<ContactNoteInfo, ContactNote>();
+			CreateMap<ContactNoteInfo, ContactNote>()
+				.ForMember(dst => dst.DateCreated,
+					map => map.ResolveUsing(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)));
 			CreateMap<ContactResultInfo, ContactResult>();
 
 			CreateMap<ContactLocationInfo, ContactLocation>();
@@ -80,7 +82,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			CreateMap<ContactListing, ContactListingInfo>();
 			CreateMap<ContactFamilyMember, ContactFamilyMemberInfo>()
 				.ForMember(dst => dst.Birthday,
-					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Birthday) ? Convert.ToDateTime(src.Birthday) : (DateTime?) null));
+					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Birthday) ? Convert.ToDateTime(src.Birthday) : (DateTime?)null));
 			CreateMap<ContactType, ContactTypeInfo>();
 			CreateMap<ContactNote, ContactNoteInfo>();
 
@@ -140,19 +142,19 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			//			default:
 			//				return String.Format("[{0}] {1} {2}", src.AgentName, src.ActivityDescription, (src.ContactName != "") ? " - " + src.ContactName : "");
 			//		}
-                   
+
 			//	}));
 
 			//CreateMap<CalendarEventInfo, CalendarEvent>();
 
 			//CreateMap<CampaignInfo, Campaign>()                      
 			//.ForMember(dest => dest.Type, opt => opt.MapFrom(src => (CampaignType)src.Type));
-                       
+
 			//CreateMap<ListingSearchCampaignInfo, ListingSearchCampaign>()
 			//	.IncludeBase<CampaignInfo, Campaign>(); 
 
 			//CreateMap<DripMarketingCampaignInfo, DripMarketingCampaign>()
 			//	.IncludeBase<CampaignInfo, Campaign>(); 
-        }
+		}
 	}
 }
