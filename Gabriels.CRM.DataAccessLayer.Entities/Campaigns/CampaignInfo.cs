@@ -8,8 +8,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Campaigns
 {
     public class CampaignInfo
     {
-        public int Id { get; set; }
-        public string Name { get; set; }
+        public int IdCampaign { get; set; }
+        public string CampaignName { get; set; }
         public string DateCreated { get; set; }
         public string CreatedBy { get; set; }
         public string CreatorName { get; set; }

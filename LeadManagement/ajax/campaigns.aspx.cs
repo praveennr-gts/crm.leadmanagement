@@ -8,15 +8,15 @@ using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
-using LeadManagement.InternalClasses;
+using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 
 namespace LeadManagement.Includes.ajax
 {
 	public class Campaigns : BaseAjaxPage
 	{
 		public IContactsBL ContactsBL { get; set; }
-
-		protected void Page_Load(object Sender, EventArgs E)
+        public IListingSearchFilters ListingSearchFiltersBL { get; set; }
+        protected void Page_Load(object Sender, EventArgs E)
 		{
 			RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
 			{
@@ -65,7 +65,12 @@ namespace LeadManagement.Includes.ajax
 							if (type == CampaignType.ListingSearch)
 							{
 								List<ListingSearchCampaign> searches = CampaignController.GetListingSearches();
-								actionResult = new ProcessActionResult { Status = true, Data = new { campaigns = searches } };
+                                searches.ForEach(search =>
+                                {
+                                    search.SerializedFilters =
+                                        ListingSearchFiltersBL.ToJson(search.SerializedFilters);
+                                });
+                                actionResult = new ProcessActionResult { Status = true, Data = new { campaigns = searches } };
 								returnValue = LeadManagementHelper.Serialize(actionResult);
 							}
 							else if (type == CampaignType.MassEmail)
@@ -126,8 +131,9 @@ namespace LeadManagement.Includes.ajax
 						{
 							ListingSearchCampaign lSearch = CampaignController.GetListingSearchById(ActionParameters.GetInt("idcampaign"));
 							if (lSearch != null)
-							{
-								actionResult = new ProcessActionResult { Status = true, Data = new { campaign = lSearch } };
+                            {
+                                lSearch.SerializedFilters = ListingSearchFiltersBL.ToJson(lSearch.SerializedFilters);
+                                actionResult = new ProcessActionResult { Status = true, Data = new { campaign = lSearch } };
 								returnValue = LeadManagementHelper.Serialize(actionResult);
 							}
 							else
@@ -171,7 +177,8 @@ namespace LeadManagement.Includes.ajax
 							ListingSearchCampaign campaign = CampaignController.GetListingSearchById(ActionParameters.GetInt("idcampaign"));
 							if (campaign != null)
 							{
-								DataRowCollection data = CampaignController.GetCampaignEmails(id);
+                                campaign.SerializedFilters = ListingSearchFiltersBL.ToJson(campaign.SerializedFilters);
+                                DataRowCollection data = CampaignController.GetCampaignEmails(id);
 								DataRowCollection impressions = CampaignController.GetCampaignEmailImpressions(id);
 
 								List<DataRow> impressionsData = impressions.OfType<DataRow>().ToList();
@@ -284,7 +291,7 @@ namespace LeadManagement.Includes.ajax
 							   ? "{}"
 							   : ActionParameters.GetString("filters");
 
-							KeyValuePair<string, string> temp = ListingAlertSearchParametersConverter.ToXml(serializedFilters);
+							KeyValuePair<string, string> temp = ListingSearchFiltersBL.ToXml(serializedFilters);
 
 							if (temp.Key == "") //no errors
 							{
@@ -519,7 +526,7 @@ namespace LeadManagement.Includes.ajax
 							string filters = ActionParameters.GetString("filters");
 							if (!String.IsNullOrEmpty(filters))
 							{
-								KeyValuePair<string, string> temp = ListingAlertSearchParametersConverter.ToXml(ActionParameters.GetString("filters"));
+								KeyValuePair<string, string> temp = ListingSearchFiltersBL.ToXml(ActionParameters.GetString("filters"));
 								if (temp.Key == String.Empty) //no error
 									filters = temp.Value;
 								else

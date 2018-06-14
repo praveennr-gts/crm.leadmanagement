@@ -31,9 +31,14 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="Newtonsoft.Json, Version=11.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.11.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.IdentityModel" />
+    <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -46,6 +51,17 @@
     <Compile Include="Campaigns\Campaign.cs" />
     <Compile Include="Campaigns\DripMarketingCampaign.cs" />
     <Compile Include="Campaigns\ListingSearchCampaign.cs" />
+    <Compile Include="ListingSearchFilters\area.cs" />
+    <Compile Include="ListingSearchFilters\lifeStyle.cs" />
+    <Compile Include="ListingSearchFilters\ListingSearchFilters.cs" />
+    <Compile Include="ListingSearchFilters\location.cs" />
+    <Compile Include="ListingSearchFilters\nameIdField.cs" />
+    <Compile Include="ListingSearchFilters\nameValueField.cs" />
+    <Compile Include="ListingSearchFilters\neighborhood.cs" />
+    <Compile Include="ListingSearchFilters\parking.cs" />
+    <Compile Include="ListingSearchFilters\petPolicy.cs" />
+    <Compile Include="ListingSearchFilters\propertyType.cs" />
+    <Compile Include="ListingSearchFilters\searchLocation.cs" />
     <Compile Include="Configuration\Configuration.cs" />
     <Compile Include="Account\Website.cs" />
     <Compile Include="Authorization\Context.cs" />
@@ -90,6 +106,9 @@
     <Compile Include="Views\FeatureFlag.cs" />
     <Compile Include="Views\ViewFeatureFlags.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUser.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
