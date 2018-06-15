@@ -224,7 +224,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
             contactsDAL.Setup(dal => dal.GetContactsWithFilterAsync(It.IsAny<bool>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(),
 																	It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool?>(),
-																	It.IsAny<string>())).Returns(Task.FromResult<IEnumerable<ContactInfo>>(new List<ContactInfo>()));
+																	It.IsAny<IEnumerable<ContactTypeInfo>>())).Returns(Task.FromResult<IEnumerable<ContactInfo>>(new List<ContactInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingSearchFiltersBL.Object);
@@ -232,7 +232,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			//Act
 			var result = await contactsBL.GetContactsWithFilterAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(),
 																	It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool?>(),
-																	It.IsAny<string>());
+																	It.IsAny<IEnumerable<ContactType>>());
 
 			//Assert
 			Assert.IsNotNull(result);

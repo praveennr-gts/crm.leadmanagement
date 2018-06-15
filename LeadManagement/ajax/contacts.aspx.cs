@@ -42,9 +42,9 @@ namespace LeadManagement.Includes.ajax
 								, orderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
 								, searchTerm: ActionParameters.GetString("searchTerm")
 								, includeCompanyDetails: ActionParameters.GetBoolorNull("includeCompanyDetails")
-								, contactType: ActionParameters.GetString("contactType")
+								, contactTypes: (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes"), typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>))
 								);
-
+							;
 							// remove extra info from results page
 							actionResult = new ProcessActionResult
 							{

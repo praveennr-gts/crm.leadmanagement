@@ -221,7 +221,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<IEnumerable<ContactInfo>> GetContactsWithFilterAsync(bool enableAgentContactGroup, int idAccountGroup, int idAccount, string idAgent, string idContacts, int? idContactGroup,
 																		 string tag, int recordsFrom, int? recordsTo, string searchTerm, string orderBy,
-																		 bool orderAscending, bool? includeCompanyDetails, string contactType)
+																		 bool orderAscending, bool? includeCompanyDetails, IEnumerable<ContactTypeInfo> contactTypes)
 		{
 			return await QueryAsync<ContactInfo>("usp_CRM_GetContactsWithFilter", new
 			{
@@ -238,7 +238,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				OrderBy = orderBy,
 				OrderAscending = orderAscending,
 				IncludeCompanyDetails = includeCompanyDetails,
-				ContactType = contactType
+				ContactTypes = contactTypes.AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
 			});
 		}
 
@@ -304,35 +304,35 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Config.SqlTimeout, CommandType.StoredProcedure))
 					{
 						result = (await resultSets.ReadAsync<ContactInfo>()).FirstOrDefault();
-						if (result == null) return null;
+						if (result != null)
+						{
+							result.ContactTypes = (await resultSets.ReadAsync<ContactTypeInfo>()).ToList();
+							result.Phones = (await resultSets.ReadAsync<ContactPhoneInfo>()).ToList();
+							result.Emails = (await resultSets.ReadAsync<ContactEmailInfo>()).ToList();
+							result.Addresses = (await resultSets.ReadAsync<ContactAddressInfo>()).ToList();
+							result.Listings = (await resultSets.ReadAsync<ContactListingInfo>()).ToList();
+							result.FamilyMembers = (await resultSets.ReadAsync<ContactFamilyMemberInfo>()).ToList();
+							result.Company = (await resultSets.ReadAsync<ContactCompanyInfo>()).FirstOrDefault();
+							result.Locations = (await resultSets.ReadAsync<ContactLocationInfo>()).ToList();
+							result.Areas = (await resultSets.ReadAsync<ContactAreaInfo>()).ToList();
+							result.PropertyTypes = (await resultSets.ReadAsync<PropertyTypeInfo>()).ToList();
+							result.LifeStyles = (await resultSets.ReadAsync<LifeStyleInfo>()).ToList();
+							result.Channels = (await resultSets.ReadAsync<ChannelInfo>()).ToList();
+							result.ClientCustomerTypes = (await resultSets.ReadAsync<ClientCustomerTypeInfo>()).ToList();
+							result.PropertyDescriptionTypes = (await resultSets.ReadAsync<PropertyDescriptionTypeInfo>()).ToList();
+							result.Preference = (await resultSets.ReadAsync<ContactPreferenceInfo>()).FirstOrDefault();
 
-						result.ContactTypes = (await resultSets.ReadAsync<ContactTypeInfo>()).ToList();
-						result.Phones = (await resultSets.ReadAsync<ContactPhoneInfo>()).ToList();
-						result.Emails = (await resultSets.ReadAsync<ContactEmailInfo>()).ToList();
-						result.Addresses = (await resultSets.ReadAsync<ContactAddressInfo>()).ToList();
-						result.Listings = (await resultSets.ReadAsync<ContactListingInfo>()).ToList();
-						result.FamilyMembers = (await resultSets.ReadAsync<ContactFamilyMemberInfo>()).ToList();
-						result.Company = (await resultSets.ReadAsync<ContactCompanyInfo>()).FirstOrDefault();
-						result.Locations = (await resultSets.ReadAsync<ContactLocationInfo>()).ToList();
-						result.Areas = (await resultSets.ReadAsync<ContactAreaInfo>()).ToList();
-						result.PropertyTypes = (await resultSets.ReadAsync<PropertyTypeInfo>()).ToList();
-						result.LifeStyles = (await resultSets.ReadAsync<LifeStyleInfo>()).ToList();
-						result.Channels = (await resultSets.ReadAsync<ChannelInfo>()).ToList();
-						result.ClientCustomerTypes = (await resultSets.ReadAsync<ClientCustomerTypeInfo>()).ToList();
-						result.PropertyDescriptionTypes = (await resultSets.ReadAsync<PropertyDescriptionTypeInfo>()).ToList();
-						result.Preference = (await resultSets.ReadAsync<ContactPreferenceInfo>()).FirstOrDefault();
 
-
-                        result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();
-                        result.ChildContacts = (await resultSets.ReadAsync<ContactInfo>()).ToArray();
-                        result.SavedListings = (await resultSets.ReadAsync<SavedListingInfo>()).ToList();
-                        result.SavedSearches = (await resultSets.ReadAsync<SavedSearchInfo>()).ToList();
-                        result.CalendarEvents = (await resultSets.ReadAsync<CalendarEventInfo>()).ToList();
-                        result.ListingSearchCampaigns = (await resultSets.ReadAsync<ListingSearchCampaignInfo>()).ToList();
-                        result.DripMarketingCampaigns = (await resultSets.ReadAsync<DripMarketingCampaignInfo>()).ToList();
-                        result.Activities = (await resultSets.ReadAsync<ContactActivityInfo>()).ToList();
-
-                    }
+							result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();
+							result.ChildContacts = (await resultSets.ReadAsync<ContactInfo>()).ToArray();
+							result.SavedListings = (await resultSets.ReadAsync<SavedListingInfo>()).ToList();
+							result.SavedSearches = (await resultSets.ReadAsync<SavedSearchInfo>()).ToList();
+							result.CalendarEvents = (await resultSets.ReadAsync<CalendarEventInfo>()).ToList();
+							result.ListingSearchCampaigns = (await resultSets.ReadAsync<ListingSearchCampaignInfo>()).ToList();
+							result.DripMarketingCampaigns = (await resultSets.ReadAsync<DripMarketingCampaignInfo>()).ToList();
+							result.Activities = (await resultSets.ReadAsync<ContactActivityInfo>()).ToList();
+						}
+					}
 				}
 				catch (Exception ex)
 				{
