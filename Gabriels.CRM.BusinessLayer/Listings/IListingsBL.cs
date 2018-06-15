@@ -9,6 +9,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 	public interface IListingsBL
 	{
 		Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate);
-        Task<BusinessLayer.Entities.Listings.Listings> GetListingsSummaryAsync(string Email);
+        Task<BusinessLayer.Entities.Listings.Listings> GetListingsSummaryAsync(string email);
     }
 }

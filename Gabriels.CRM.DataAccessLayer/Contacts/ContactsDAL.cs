@@ -321,17 +321,16 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 						result.ClientCustomerTypes = (await resultSets.ReadAsync<ClientCustomerTypeInfo>()).ToList();
 						result.PropertyDescriptionTypes = (await resultSets.ReadAsync<PropertyDescriptionTypeInfo>()).ToList();
 						result.Preference = (await resultSets.ReadAsync<ContactPreferenceInfo>()).FirstOrDefault();
-                        
-                        //lead related - add the new resultsets to procedure 
 
-						//result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();
-						//result.ChildContacts = (await resultSets.ReadAsync<ContactInfo>()).ToArray();
-						//result.SavedListings = (await resultSets.ReadAsync<SavedListingInfo>()).ToList();
-						//result.SavedSearches = (await resultSets.ReadAsync<SavedSearchInfo>()).ToList();
-						//result.CalendarEvents = (await resultSets.ReadAsync<CalendarEventInfo>()).ToList();
-						//result.ListingSearchCampaigns = (await resultSets.ReadAsync<ListingSearchCampaignInfo>()).ToList();
-						//result.DripMarketingCampaigns = (await resultSets.ReadAsync<DripMarketingCampaignInfo>()).ToList();
-						//result.Activities = (await resultSets.ReadAsync<ContactActivityInfo>()).ToList();
+
+                        result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();
+                        result.ChildContacts = (await resultSets.ReadAsync<ContactInfo>()).ToArray();
+                        result.SavedListings = (await resultSets.ReadAsync<SavedListingInfo>()).ToList();
+                        result.SavedSearches = (await resultSets.ReadAsync<SavedSearchInfo>()).ToList();
+                        result.CalendarEvents = (await resultSets.ReadAsync<CalendarEventInfo>()).ToList();
+                        result.ListingSearchCampaigns = (await resultSets.ReadAsync<ListingSearchCampaignInfo>()).ToList();
+                        result.DripMarketingCampaigns = (await resultSets.ReadAsync<DripMarketingCampaignInfo>()).ToList();
+                        result.Activities = (await resultSets.ReadAsync<ContactActivityInfo>()).ToList();
 
                     }
 				}

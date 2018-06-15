@@ -12,7 +12,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Listings
         public string Title { get; set; }
         public bool IsSaved { get; set; }
         public bool IsAlert { get; set; }
-        public string IdListing { get; set; }
+        public string CallString { get; set; }
         public string SeoURL { get; set; }
         public string DateCreated { get; set; }
         public string SearchLocation { get; set; }

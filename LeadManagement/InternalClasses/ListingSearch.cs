@@ -43,7 +43,7 @@ namespace Gabriels.CRM.LeadManagement
             Frequency = Convert.ToInt32(Record["Frequency"]);
             Active = Convert.ToInt32(Record["Active"]) == 1? "Y":"N";
             //SerializedFilters = Convert.ToString(Record["SerializedFilters"]);
-            SerializedFilters = ListingAlertSearchParametersConverter.ToJSON(Convert.ToString(Record["SerializedSearchParameters"]));
+            SerializedFilters = Convert.ToString(Record["SerializedSearchParameters"]);
 
         }
 

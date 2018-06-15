@@ -98,6 +98,8 @@
     <Compile Include="Authorization\ViewsPermissionsDictionaryProvider.cs" />
     <Compile Include="Base\BaseBL.cs" />
     <Compile Include="BusinessLayerModule.cs" />
+    <Compile Include="ListingSearchFilters\ListingSearchFiltersBL.cs" />
+    <Compile Include="ListingSearchFilters\IListingSearchFiltersBL.cs" />
     <Compile Include="Configuration\ConfigurationMapperProfile.cs" />
     <Compile Include="Configuration\ConfigurationBL.cs" />
     <Compile Include="Configuration\IConfigurationBL.cs" />

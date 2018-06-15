@@ -10,6 +10,7 @@ using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
+using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using System.Linq;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
@@ -20,14 +21,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly ITimeZoneBL _timeZoneBL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IConfigurationBL _configurationBL;
+        private readonly IListingSearchFilters _listingSearchFilters;
 
-		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL)
+		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters)
 		{
 			_contactsDAL = contactsDAL;
 			_timeZoneBL = timeZoneBL;
 			_applicationUserProvider = applicationUserProvider;
 			_configurationBL = configurationBL;
-		}
+            _listingSearchFilters = listingSearchFilters;
+
+        }
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact)
 		{
@@ -323,7 +327,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
                 {
                     listingSearchCampaign.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingSearchCampaign.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
                     listingSearchCampaign.DateUnsubscribed = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingSearchCampaign.DateUnsubscribed, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
-                    //listingSearchCampaign.SerializedFilters 
+                    listingSearchCampaign.SerializedFilters =
+                        _listingSearchFilters.ToJson(listingSearchCampaign.SerializedFilters);
                 });
             }
             return contact;

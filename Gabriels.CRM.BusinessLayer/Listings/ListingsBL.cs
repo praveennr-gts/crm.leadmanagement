@@ -24,30 +24,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
         {
             await _listingsDAL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(idListing, idEmailTemplate);
         }
-        public async Task<BusinessLayer.Entities.Listings.Listings> GetListingsSummaryAsync(string Email)
+        public async Task<BusinessLayer.Entities.Listings.Listings> GetListingsSummaryAsync(string email)
         {
             var user = _applicationUserProvider.GetApplicationUser();
 
-            //once procedure is ready return the record
-            //var listingsInfo = await _listingsDAL.GetListingsSummaryAsync(Email);
-            //var listings = Mapper.Map<BusinessLayer.Entities.Listings.Listings>(listingsSummaryInfo);
-            //-- add conversion for time
-            //listings.MostRecentLogin = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listings.MostRecentLogin, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
-
-            //
-            BusinessLayer.Entities.Listings.Listings listings =  new BusinessLayer.Entities.Listings.Listings();
-          
-            listings.NumberOfSalesInquiries = 12;
-            listings.NumberOfSavedSalesListings = 16;
-            listings.PriceRangeSalesInquiriesSavedListings = "$525,000 - $1,500,000";
-            listings.NumberOfSavedSalesSearches = 9;
-            listings.NumberOfRentalInquiries = 1;
-            listings.NumberOfSavedRentalListings = 2;
-            listings.PriceRangeRentalInquiriesSavedListings = "$4,000 - $5,000";
-            listings.NumberOfSavedRentalSearches = 3;
-            listings.TotalWebsiteLogins = 65;
-            listings.MostRecentLogin = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(DateTime.Now, user.UTCOffsetMinutes), "MM/dd/yyyy hh:mm tt") ?? String.Empty;
-            listings.AreasOfMostInterest = "Chelcea, Westhampton, Upper West Side";
+            var listingsInfo = await _listingsDAL.GetListingsSummaryAsync(email);
+            var listings = Mapper.Map<BusinessLayer.Entities.Listings.Listings>(listingsInfo);
+            listings.MostRecentLogin = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listings.MostRecentLogin, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
             return listings;
         }
     }

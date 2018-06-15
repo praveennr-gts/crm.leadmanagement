@@ -100,6 +100,7 @@
     <Compile Include="Account\AccountBLTest.cs" />
     <Compile Include="Authorization\ViewsPermissionsDictionaryProviderTest.cs" />
     <Compile Include="Contacts\ContactsBLTest.cs" />
+    <Compile Include="ListingSearchFilters\ListingSearchFiltersBLTest.cs" />
     <Compile Include="Listings\ListingsBLTest.cs" />
     <Compile Include="Authorization\AuthorizationBLTest.cs" />
     <Compile Include="ContextDataProvider\TestCacheContextProvider.cs" />
