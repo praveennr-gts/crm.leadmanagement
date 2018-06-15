@@ -83,6 +83,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					IdLeadStatus = contactInfo.LeadStatus,
 					IdLeadType = contactInfo.LeadType,
 					LeadFlag = contactInfo.Flag,
+					Referral = contactInfo.Referral,
 					Comments = contactInfo.Comments,
 
 					Bedrooms = contactInfo.Preference != null ? contactInfo.Preference.Bedrooms : null,
@@ -157,6 +158,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					IdLeadStatus = contactInfo.LeadStatus,
 					IdLeadType = contactInfo.LeadType,
 					LeadFlag = contactInfo.Flag,
+					Referral = contactInfo.Referral,
 					Comments = contactInfo.Comments,
 
 					Bedrooms = contactInfo.Preference != null ? contactInfo.Preference.Bedrooms : null,
