@@ -68,7 +68,7 @@
     <Compile Include="Authorization\Permission.cs" />
     <Compile Include="Authorization\View.cs" />
     <Compile Include="Authorization\Role.cs" />
-    <Compile Include="Base\IBusinessEntity.cs" />
+    <Compile Include="Account\Base\IBusinessEntity.cs" />
     <Compile Include="Configuration\Channel.cs" />
     <Compile Include="Configuration\ClientCustomerType.cs" />
     <Compile Include="Configuration\LifeStyle.cs" />

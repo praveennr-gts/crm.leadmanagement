@@ -252,7 +252,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException($"ListingAlertSearchParameters:ToXml[{jsonFilters}]", ex));
+                ExceptionLogger.LogException(new CRMException(string.Format("ListingAlertSearchParameters:ToXml[{0}]", jsonFilters), ex));
                 exception = ex.Message;
                 xmlResult = "";
             }
@@ -277,78 +277,77 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
                     if (searchFilters.locations != null && searchFilters.locations.Count > 0)
                     {
                         tempJson.Add("location", searchFilters.locations.Where(S => S.type == "region").Select(s =>
-                            $"{s.id}|{s.name}").ToArray());
+	                        String.Format("{0}|{1}", s.id, s.name)).ToArray());
                         tempJson.Add("areas", searchFilters.locations.Where(s => s.type == "area").Select(s =>
-                            $"{s.id}|{s.name}").ToArray());
+	                        String.Format("{0}|{1}", s.id, s.name)).ToArray());
                         tempJson.Add("neighborhood", searchFilters.locations.Where(s => s.type == "customneighborhood").Select(s =>
-                            $"{s.id}|{s.name}").ToArray());
+	                        String.Format("{0}|{1}", s.id, s.name)).ToArray());
                     }
                     if (searchFilters.parkings != null && searchFilters.parkings.Count > 0)
                     {
-                        tempJson.Add("parking", searchFilters.parkings.Select(S => $"{S.id}|{S.name}").ToArray());
+                        tempJson.Add("parking", searchFilters.parkings.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
                     }
                     if (searchFilters.lifeStyles != null && searchFilters.lifeStyles.Count > 0)
                     {
-                        tempJson.Add("lifestyle", searchFilters.lifeStyles.Select(S => $"{S.id}|{S.name}").ToArray());
+                        tempJson.Add("lifestyle", searchFilters.lifeStyles.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
                     }
 
                     if (searchFilters.propertyTypes != null && searchFilters.propertyTypes.Count > 0)
                     {
-                        tempJson.Add("propertytype", searchFilters.propertyTypes.Select(S => $"{S.id}|{S.name}").ToArray());
+                        tempJson.Add("propertytype", searchFilters.propertyTypes.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
                     }
 
                     if (searchFilters.petPolicies != null && searchFilters.petPolicies.Count > 0)
                     {
-                        tempJson.Add("petpolicy", searchFilters.petPolicies.Select(S => $"{S.id}|{S.name}").ToArray());
+                        tempJson.Add("petpolicy", searchFilters.petPolicies.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
                     }
 
                     if (searchFilters.bathrooms != null)
                     {
-                        tempJson.Add("baths", $"{searchFilters.bathrooms.value}|{searchFilters.bathrooms.name}");
+                        tempJson.Add("baths", String.Format("{0}|{1}", searchFilters.bathrooms.value, searchFilters.bathrooms.name));
                     }
                     if (searchFilters.bedrooms != null)
                     {
-                        tempJson.Add("beds", $"{searchFilters.bedrooms.value}|{searchFilters.bedrooms.name}");
+                        tempJson.Add("beds", String.Format("{0}|{1}", searchFilters.bedrooms.value, searchFilters.bedrooms.name));
                     }
                     if (searchFilters.openhouse != null)
                     {
-                        tempJson.Add("openhouse", $"{searchFilters.openhouse.value}|{searchFilters.openhouse.name}");
+                        tempJson.Add("openhouse", String.Format("{0}|{1}", searchFilters.openhouse.value, searchFilters.openhouse.name));
                     }
                     if (searchFilters.channel != null)
                     {
-                        tempJson.Add("channel", $"{searchFilters.channel.value}|{searchFilters.channel.name}");
+                        tempJson.Add("channel", String.Format("{0}|{1}", searchFilters.channel.value, searchFilters.channel.name));
                     }
                     if (searchFilters.datasourcetype != null)
                     {
-                        tempJson.Add("datasourcetype",
-                            $"{searchFilters.datasourcetype.value}|{searchFilters.datasourcetype.name}");
+                        tempJson.Add("datasourcetype", String.Format("{0}|{1}", searchFilters.datasourcetype.value, searchFilters.datasourcetype.name));
                     }
                     if (searchFilters.office != null)
                     {
-                        tempJson.Add("office", $"{searchFilters.office.value}|{searchFilters.office.name}");
+                        tempJson.Add("office", String.Format("{0}|{1}", searchFilters.office.value, searchFilters.office.name));
                     }
                     if (searchFilters.lotacreage != null)
                     {
-                        tempJson.Add("lotacreage", $"{searchFilters.lotacreage.value}|{searchFilters.lotacreage.name}");
+                        tempJson.Add("lotacreage", String.Format("{0}|{1}", searchFilters.lotacreage.value, searchFilters.lotacreage.name));
                     }
 
                     if (searchFilters.priceMin != null)
                     {
                         //we need to format money
-                        tempJson.Add("pricemin", $"{searchFilters.priceMin}|{searchFilters.priceMin}");
+                        tempJson.Add("pricemin", String.Format("{0}|{1}", searchFilters.priceMin, searchFilters.priceMin));
                     }
                     if (searchFilters.priceMax != null)
                     {
-                        tempJson.Add("pricemax", $"{searchFilters.priceMax}|{searchFilters.priceMax}");
+                        tempJson.Add("pricemax", String.Format("{0}|{1}", searchFilters.priceMax, searchFilters.priceMax));
                     }
                     if (searchFilters.sizeMin != null)
                     {
                         //we need to format money
-                        tempJson.Add("sizemin", $"{searchFilters.sizeMin}|{searchFilters.sizeMin}");
+                        tempJson.Add("sizemin", String.Format("{0}|{1}", searchFilters.sizeMin, searchFilters.sizeMin));
                     }
                     if (searchFilters.sizeMax != null)
                     {
-                        tempJson.Add("sizemax", $"{searchFilters.sizeMax}|{searchFilters.sizeMax}");
+                        tempJson.Add("sizemax", String.Format("{0}|{1}", searchFilters.sizeMax, searchFilters.sizeMax));
                     }
                     tempJson.Add("keyword", "");
                     if (searchFilters.keyword != null)
@@ -377,7 +376,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException($"ListingAlertSearchParameters:ToXML[{xmlFilters}]", ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("ListingAlertSearchParameters:ToXML[{0}]", xmlFilters), ex));
                 return "";
 
             }

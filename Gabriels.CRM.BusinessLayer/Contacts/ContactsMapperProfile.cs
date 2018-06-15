@@ -142,7 +142,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
                             return src.ActivityDescription + " to " + src.AgentName;
                         default:
                             return
-                                $"[{src.AgentName}] {src.ActivityDescription} {(!String.IsNullOrEmpty(src.ContactName) ? " - " + src.ContactName : "")}";
+	                            String.Format("[{0}] {1} {2}", src.AgentName, src.ActivityDescription,
+		                            !String.IsNullOrEmpty(src.ContactName) ? " - " + src.ContactName : "");
                     }
 
                 }));
