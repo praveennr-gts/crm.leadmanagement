@@ -95,7 +95,7 @@
     <Compile Include="Contacts\ContactResult.cs" />
     <Compile Include="Contacts\ContactType.cs" />
     <Compile Include="Enums\RecordType.cs" />
-    <Compile Include="Listings\Listings.cs" />
+    <Compile Include="Listings\AccountSummary.cs" />
     <Compile Include="Listings\SavedListing.cs" />
     <Compile Include="Listings\SavedSearch.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProvider.cs" />

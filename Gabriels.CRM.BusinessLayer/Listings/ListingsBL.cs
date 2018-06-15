@@ -24,12 +24,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings
         {
             await _listingsDAL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(idListing, idEmailTemplate);
         }
-        public async Task<BusinessLayer.Entities.Listings.Listings> GetListingsSummaryAsync(string email)
+        public async Task<BusinessLayer.Entities.Listings.AccountSummary> GetAccountSummaryAsync(string email)
         {
             var user = _applicationUserProvider.GetApplicationUser();
 
             var listingsInfo = await _listingsDAL.GetListingsSummaryAsync(email);
-            var listings = Mapper.Map<BusinessLayer.Entities.Listings.Listings>(listingsInfo);
+            var listings = Mapper.Map<BusinessLayer.Entities.Listings.AccountSummary>(listingsInfo);
             listings.MostRecentLogin = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listings.MostRecentLogin, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
             return listings;
         }

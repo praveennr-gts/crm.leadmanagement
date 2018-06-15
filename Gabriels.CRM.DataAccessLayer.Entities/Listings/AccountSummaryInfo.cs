@@ -4,7 +4,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Base;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.Listings
 {
-    public class ListingsInfo : IEntity
+    public class AccountSummaryInfo : IEntity
     {
         public int NumberOfSalesInquiries { get; set; }
         public int NumberOfSavedSalesListings { get; set; }

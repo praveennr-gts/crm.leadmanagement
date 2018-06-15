@@ -10,7 +10,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
     {
         public ListingsMapperProfile()
         {
-            CreateMap<ListingsInfo, BusinessLayer.Entities.Listings.Listings>();
+            CreateMap<AccountSummaryInfo, BusinessLayer.Entities.Listings.AccountSummary>();
         }
     }
 }

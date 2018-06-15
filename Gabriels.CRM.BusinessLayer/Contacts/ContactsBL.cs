@@ -216,121 +216,124 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						familyMember.Birthday = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(familyMember.Birthday, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
 					});
 				}
-			}
 
-            if(contact.ContactInquiries != null)
-            {
-                contact.ContactInquiries.ForEach(contactInquiry =>
+                if (contact.ContactInquiries != null)
                 {
-                    contactInquiry.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(contactInquiry.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
-                    if (contactInquiry.RecordType == RecordType.Listing && String.IsNullOrEmpty(contactInquiry.SEOUrl))
+                    contact.ContactInquiries.ForEach(contactInquiry =>
                     {
-                        string[] parts = contactInquiry.IdRecord.Split('-');                            
-                        contactInquiry.SEOUrl = parts.Length > 3 ?
-                            String.Format("http://{0}/id/{1}-{2}", user.Website.WebsiteUrl, parts[2], parts[3]) :
-                            String.Format("http://{0}/id/{1}", user.Website.WebsiteUrl, contactInquiry.IdRecord);
-                    }
-                    
-                });
-            }
+                        contactInquiry.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(contactInquiry.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+                        if (contactInquiry.RecordType == RecordType.Listing && String.IsNullOrEmpty(contactInquiry.SEOUrl))
+                        {
+                            string[] parts = contactInquiry.IdRecord.Split('-');
+                            contactInquiry.SEOUrl = parts.Length > 3 ?
+                                String.Format("http://{0}/id/{1}-{2}", user.Website.WebsiteUrl, parts[2], parts[3]) :
+                                String.Format("http://{0}/id/{1}", user.Website.WebsiteUrl, contactInquiry.IdRecord);
+                        }
 
-            if(contact.SavedSearches != null)
-            {
-                contact.SavedSearches.ForEach(search =>
+                    });
+                }
+
+                if (contact.SavedSearches != null)
                 {
-                    search.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(search.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
-                    if (!String.IsNullOrEmpty(search.SearchLocation))
+                    contact.SavedSearches.ForEach(search =>
                     {
-                        string[] locations = Convert.ToString(search.SearchLocation).Split(';');
-                        List<string> locationParts = locations.Select(Loc => Loc.Contains(":") ? Loc.Split(':')[0].Replace("^", ", ") : Loc.Replace("^", ", ")).ToList();
-                        search.SearchLocation = String.Join(";", locationParts.ToArray());
-                    }else
-                    {
-                        search.SearchLocation = "";
-                    }
+                        search.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(search.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+                        if (!String.IsNullOrEmpty(search.SearchLocation))
+                        {
+                            string[] locations = Convert.ToString(search.SearchLocation).Split(';');
+                            List<string> locationParts = locations.Select(Loc => Loc.Contains(":") ? Loc.Split(':')[0].Replace("^", ", ") : Loc.Replace("^", ", ")).ToList();
+                            search.SearchLocation = String.Join(";", locationParts.ToArray());
+                        }
+                        else
+                        {
+                            search.SearchLocation = "";
+                        }
 
-                    search.DisplayTitle = (String.IsNullOrEmpty(search.SearchLocation)
-                                ? search.DisplayTitle
-                                : String.Format("{0} - {1}", search.DisplayTitle, search.SearchLocation));
-                });
-            }
+                        search.DisplayTitle = (String.IsNullOrEmpty(search.SearchLocation)
+                                    ? search.DisplayTitle
+                                    : String.Format("{0} - {1}", search.DisplayTitle, search.SearchLocation));
+                    });
+                }
 
-            if (contact.SavedListings != null)
-            {
-                
-                List<Entities.Listings.SavedListing> viewedlistings = contact.SavedListings.Where(L => !L.IsSaved).ToList();
-                List<string> savedIds = contact.SavedListings.Where(L => L.IsSaved).Select(L => L.IdListing).ToList();
-                
-                //removing viewed listings from saved
-                IEnumerable<string> ids = (from s in viewedlistings where !savedIds.Contains(s.IdListing) select s.IdListing).ToArray();
-                
-                //Should be reviewed by Robert
-				IEnumerable<Dictionary<string, string>> listings = await _contactsDAL.GetContactsViewedEneListingsByIdsAsync(user.Website.IdWebsite, ids);
-                foreach(Dictionary<string, string> l in listings)
+                if (contact.SavedListings != null)
                 {
-                   Entities.Listings.SavedListing s = contact.SavedListings.FirstOrDefault(M => M.IdListing == l["IdRecord"] && String.IsNullOrEmpty(M.Title));
-                    if (s != null)
+
+                    List<Entities.Listings.SavedListing> viewedlistings = contact.SavedListings.Where(L => !L.IsSaved).ToList();
+                    List<string> savedIds = contact.SavedListings.Where(L => L.IsSaved).Select(L => L.IdListing).ToList();
+
+                    //removing viewed listings from saved
+                    IEnumerable<string> ids = (from s in viewedlistings where !savedIds.Contains(s.IdListing) select s.IdListing).ToArray();
+
+                    //Should be reviewed by Robert
+                    IEnumerable<Dictionary<string, string>> listings = await _contactsDAL.GetContactsViewedEneListingsByIdsAsync(user.Website.IdWebsite, ids);
+                    foreach (Dictionary<string, string> l in listings)
                     {
-                       
-                        var titleParts = new List<string>
+                        Entities.Listings.SavedListing s = contact.SavedListings.FirstOrDefault(M => M.IdListing == l["IdRecord"] && String.IsNullOrEmpty(M.Title));
+                        if (s != null)
+                        {
+
+                            var titleParts = new List<string>
                                               {
                                                   l.FirstOrDefault(kvp => kvp.Key.Contains("Address")).Value,
                                                   l.FirstOrDefault(kvp => kvp.Key.Contains("AddrCity")).Value,
                                                   l.FirstOrDefault(kvp => kvp.Key.Contains("AddrStateAbbr")).Value,
-                                                  l.FirstOrDefault(kvp => kvp.Key.Contains("AddrZip")).Value                                                  
+                                                  l.FirstOrDefault(kvp => kvp.Key.Contains("AddrZip")).Value
                                               };
-                        titleParts.RemoveAll(String.IsNullOrEmpty);
-                        var r = string.Join(", ", titleParts);
-                        r += " " + l.FirstOrDefault(kvp => kvp.Key.Contains("Price")).Value;
-                        r += String.Format(" {0} BD / {1} BA", l.FirstOrDefault(kvp => kvp.Key.Contains("Bedroom")).Value, l.FirstOrDefault(kvp => kvp.Key.Contains("BathsFull")).Value);
+                            titleParts.RemoveAll(String.IsNullOrEmpty);
+                            var r = string.Join(", ", titleParts);
+                            r += " " + l.FirstOrDefault(kvp => kvp.Key.Contains("Price")).Value;
+                            r += String.Format(" {0} BD / {1} BA", l.FirstOrDefault(kvp => kvp.Key.Contains("Bedroom")).Value, l.FirstOrDefault(kvp => kvp.Key.Contains("BathsFull")).Value);
 
-                        s.Title = r;
-                        s.DisplayTitle = r;
-                        s.Channel = "rentals";
-                        int priceformatted = 0;
-                        if (int.TryParse(l.FirstOrDefault(kvp => kvp.Key.Contains("PriceUnformatted")).Value, out priceformatted) && priceformatted > 5000)
-                          s.Channel = "sales";
-                           
+                            s.Title = r;
+                            s.DisplayTitle = r;
+                            s.Channel = "rentals";
+                            int priceformatted = 0;
+                            if (int.TryParse(l.FirstOrDefault(kvp => kvp.Key.Contains("PriceUnformatted")).Value, out priceformatted) && priceformatted > 5000)
+                                s.Channel = "sales";
+
+                        }
                     }
+                    contact.SavedListings = contact.SavedListings.Where(L => !String.IsNullOrEmpty(L.Title)).ToList();
+                    contact.SavedListings.ForEach(savedlisting =>
+                    {
+                        savedlisting.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(savedlisting.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+
+                    });
+
                 }
-                contact.SavedListings = contact.SavedListings.Where(L => !String.IsNullOrEmpty(L.Title)).ToList();
-                contact.SavedListings.ForEach(savedlisting =>
+
+                if (contact.CalendarEvents != null)
                 {
-                    savedlisting.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(savedlisting.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+                    contact.CalendarEvents.ForEach(calendarEvent =>
+                    {
+                        calendarEvent.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(calendarEvent.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+                        calendarEvent.StartDate = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(calendarEvent.StartDate, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+                        calendarEvent.EndDate = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(calendarEvent.EndDate, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
 
-                });
+                    });
+                }
 
+                if (contact.DripMarketingCampaigns != null)
+                {
+                    contact.DripMarketingCampaigns.ForEach(dripCampaign =>
+                    {
+                        dripCampaign.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(dripCampaign.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+
+                    });
+                }
+                if (contact.ListingSearchCampaigns != null)
+                {
+                    contact.ListingSearchCampaigns.ForEach(listingSearchCampaign =>
+                    {
+                        listingSearchCampaign.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingSearchCampaign.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+                        listingSearchCampaign.DateUnsubscribed = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingSearchCampaign.DateUnsubscribed, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+                        listingSearchCampaign.SerializedFilters =
+                            _listingSearchFilters.ToJson(listingSearchCampaign.SerializedFilters);
+                    });
+                }
             }
 
-            if (contact.CalendarEvents != null)
-            {
-                contact.CalendarEvents.ForEach(calendarEvent =>
-                {
-                    calendarEvent.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(calendarEvent.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
-                    calendarEvent.StartDate = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(calendarEvent.StartDate, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
-                    calendarEvent.EndDate = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(calendarEvent.EndDate, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
-                    
-                });
-            }
-
-            if (contact.DripMarketingCampaigns != null)
-            {
-                contact.DripMarketingCampaigns.ForEach(dripCampaign =>
-                {
-                    dripCampaign.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(dripCampaign.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
-                   
-                });
-            }
-            if (contact.ListingSearchCampaigns != null)
-            {
-                contact.ListingSearchCampaigns.ForEach(listingSearchCampaign =>
-                {
-                    listingSearchCampaign.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingSearchCampaign.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
-                    listingSearchCampaign.DateUnsubscribed = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingSearchCampaign.DateUnsubscribed, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
-                    listingSearchCampaign.SerializedFilters =
-                        _listingSearchFilters.ToJson(listingSearchCampaign.SerializedFilters);
-                });
-            }
+            
             return contact;
 		}
 

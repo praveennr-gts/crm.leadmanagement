@@ -3,7 +3,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 {
-    public class Listings
+    public class AccountSummary
     {
         public int NumberOfSalesInquiries { get; set; }
         public int NumberOfSavedSalesListings { get; set; }

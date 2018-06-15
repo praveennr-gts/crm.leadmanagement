@@ -43,13 +43,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
             var timeZoneBL = new Mock<ITimeZoneBL>();
             var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-            listingDAL.Setup(dal => dal.GetListingsSummaryAsync(It.IsAny<string>())).Returns(Task.FromResult(new ListingsInfo()));
+            listingDAL.Setup(dal => dal.GetListingsSummaryAsync(It.IsAny<string>())).Returns(Task.FromResult(new AccountSummaryInfo()));
             applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
             var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
 
             //Act
-            AsyncTestDelegate testDelegate = async () => await listingsBL.GetListingsSummaryAsync(It.IsAny<string>());
+            AsyncTestDelegate testDelegate = async () => await listingsBL.GetAccountSummaryAsync(It.IsAny<string>());
 
             //Assert
             Assert.DoesNotThrowAsync(testDelegate);
