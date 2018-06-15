@@ -74,6 +74,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public string Comments { get; set; }
 		public int? LeadStatus { get; set; }
 		public int LeadType { get; set; }
+		public decimal? Referral { get; set; }
 
 		public int TotalResults { get; set; }
 
