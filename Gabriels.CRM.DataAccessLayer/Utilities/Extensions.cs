@@ -41,7 +41,9 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 				var columnNames = (orderedColumnNames ?? readableProperties.Select(s => s.Name)).ToArray();
 				foreach (string name in columnNames)
 				{
-					dataTable.Columns.Add(name, readableProperties.Single(property => property.Name.Equals(name)).PropertyType);
+					var property = readableProperties.Single(prop => prop.Name.Equals(name));
+
+					dataTable.Columns.Add(name, Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType);
 				}
 
 				foreach (T item in enumerable)

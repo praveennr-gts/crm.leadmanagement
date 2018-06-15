@@ -39,7 +39,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			CreateMap<ContactAddressInfo, ContactAddress>();
 			CreateMap<ContactListingInfo, ContactListing>();
 			CreateMap<ContactFamilyMemberInfo, ContactFamilyMember>()
-				.ForMember(dst => dst.Birthday, map => map.ResolveUsing(src => src.Birthday.ToString(CultureInfo.InvariantCulture)))
+				.ForMember(dst => dst.Birthday, map => map.ResolveUsing(src => src.Birthday.HasValue ? src.Birthday.ToString() : null))
 				.ForMember(dst => dst.ContactTypeIds, map => map.ResolveUsing(src =>
 				{
 					var result = new List<int>();
