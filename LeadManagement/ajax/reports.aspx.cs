@@ -75,9 +75,9 @@ namespace LeadManagement.Includes.ajax
                         }catch(Exception ex)
                         {
                             string message = "Error retrieving report. Please contact techsupport.";
-                            if (ex.Message == "Permissions")
+                            if (ex is AuthorizationException)
                             {
-                                message = "No permissions to view report.";
+                                message = "User has no permissions to view report.";
                             }
                             actionResult = new ProcessActionResult
                             {
@@ -138,8 +138,8 @@ namespace LeadManagement.Includes.ajax
 						returnValue = strWriter.ToString();
 					}
 					catch (Exception)
-					{
-						returnValue = "";
+                    {
+                        returnValue = "";
 					}
 					break;
 				}
