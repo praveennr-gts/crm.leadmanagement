@@ -63,6 +63,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					Website = contactInfo.Website,
 					OfficeLocation = contactInfo.OfficeLocation,
 					IdWebsite = idWebsite,
+					IdCompany = contactInfo.Company != null ? contactInfo.Company.IdCompany : (int?)null,
 					CompanyName = contactInfo.Company != null ? contactInfo.Company.Name : null,
 					CompanyEmployeeCount = contactInfo.Company != null ? contactInfo.Company.EmployeeCount : null,
 					ContactPhones = contactInfo.Phones.AsTableValuedParameter(TVPType.ContactPhone, TVPColumnDefinition.ContactPhone),
@@ -256,7 +257,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<IEnumerable<ContactInfo>> GetContactsByParentContactIdAsync(int idContact)
 		{
-			return await QueryAsync<ContactInfo>("usp_CRM_GetContactByParentContactId", new { IdContact = idContact });
+			return await QueryAsync<ContactInfo>("usp_CRM_GetContactByParentContactId", new { IdParentContact = idContact });
 		}
 
 		public async Task<IEnumerable<ContactPhoneTypeInfo>> GetContactPhoneTypesAsync()
