@@ -173,7 +173,7 @@ namespace LeadManagement.Includes.ajax
 						List<AgentInfo> agents = TeamController.GetTeamAgentsByTeamId(2);
 						AgentInfo a = agents.FirstOrDefault(A => A.AgentId == currentUser.IdUser);
 
-						actionResult = new ProcessActionResult { Status = true, Data = new { allowSiteSetup = (lead.LeadStatus == 1200 && ((a != null) || (currentUser.RecordType != RecordType.Agent))) } };
+						actionResult = new ProcessActionResult { Status = true, Data = new { allowSiteSetup = (lead.IdLeadStatus == 1200 && ((a != null) || (currentUser.RecordType != RecordType.Agent))) } };
 						returnValue = LeadManagementHelper.Serialize(actionResult);
 						break;
 

@@ -639,7 +639,7 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.ConvertContactFamilyMemberToContact:
 						{
-							await ContactsBL.ConvertContactFamilyMemberToContactAsync(
+							var familyMember = await ContactsBL.ConvertContactFamilyMemberToContactAsync(
 															ActionParameters.GetInt("idContactFamilyMember"),
 															ActionParameters.GetString("name"),
 															ActionParameters.GetString("email"),
@@ -647,7 +647,7 @@ namespace LeadManagement.Includes.ajax
 																LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes"), typeof(Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType[]))
 															);
 
-							actionResult = new ProcessActionResult { Status = true };
+							actionResult = new ProcessActionResult { Status = true, Data = new { familyMember } };
 
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 

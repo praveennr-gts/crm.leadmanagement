@@ -81,8 +81,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					ContactPropertyDescriptionTypes = contactInfo.PropertyDescriptionTypes.AsTableValuedParameter(TVPType.ContactPropertyDescriptionType, TVPColumnDefinition.ContactPropertyDescriptionType),
 					ContactNotes = contactInfo.Notes.AsTableValuedParameter(TVPType.ContactNoteType, TVPColumnDefinition.ContactNoteType),
 					AuthenticationToken = authenticationToken,
-					IdLeadStatus = contactInfo.LeadStatus,
-					IdLeadType = contactInfo.LeadType,
+					IdLeadStatus = contactInfo.IdLeadStatus,
+					IdLeadType = contactInfo.IdLeadType,
 					LeadFlag = contactInfo.Flag,
 					Referral = contactInfo.Referral,
 					Comments = contactInfo.Comments,
@@ -156,8 +156,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					ContactClientCustomerTypes = contactInfo.ClientCustomerTypes.AsTableValuedParameter(TVPType.ContactClientCustomerType, TVPColumnDefinition.ContactClientCustomerType),
 					ContactPropertyDescriptionTypes = contactInfo.PropertyDescriptionTypes.AsTableValuedParameter(TVPType.ContactPropertyDescriptionType, TVPColumnDefinition.ContactPropertyDescriptionType),
 					ContactNotes = contactInfo.Notes.AsTableValuedParameter(TVPType.ContactNoteType, TVPColumnDefinition.ContactNoteType),
-					IdLeadStatus = contactInfo.LeadStatus,
-					IdLeadType = contactInfo.LeadType,
+					IdLeadStatus = contactInfo.IdLeadStatus,
+					IdLeadType = contactInfo.IdLeadType,
 					LeadFlag = contactInfo.Flag,
 					Referral = contactInfo.Referral,
 					Comments = contactInfo.Comments,
@@ -280,9 +280,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await QueryAsync<ContactInfo>("usp_Listing_GetShowingAgents", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount });
 		}
 
-		public async Task ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name, string email, IEnumerable<ContactTypeInfo> contactTypes)
+		public async Task<ContactFamilyMemberInfo> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name, string email, IEnumerable<ContactTypeInfo> contactTypes)
 		{
-			await ExecuteAsync("usp_CRM_ConvertFamilyMemberToContact",
+			return await QueryFirstOrDefaultAsync<ContactFamilyMemberInfo>("usp_CRM_ConvertFamilyMemberToContact",
 				new
 				{
 					IdContactFamilyMember = idContactFamilyMember,

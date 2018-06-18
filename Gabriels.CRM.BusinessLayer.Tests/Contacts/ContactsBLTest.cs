@@ -391,7 +391,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public void Test_ConvertContactFamilyMemberToContactAsync()
+		public async Task Test_ConvertContactFamilyMemberToContactAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -400,13 +400,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
 
+			contactsDAL.Setup(dal => dal.ConvertContactFamilyMemberToContactAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(),It.IsAny<IEnumerable<ContactTypeInfo>>())).Returns(Task.FromResult(new ContactFamilyMemberInfo()));
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingSearchFiltersBL.Object);
 
 			//Act
-			AsyncTestDelegate testDelegate = async () => await contactsBL.ConvertContactFamilyMemberToContactAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IEnumerable<ContactType>>());
+			var result = await contactsBL.ConvertContactFamilyMemberToContactAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(),It.IsAny<IEnumerable<ContactType>>());
 
 			//Assert
-			Assert.DoesNotThrowAsync(testDelegate);
+			Assert.IsNotNull(result);
 		}
 
 		[Test]
