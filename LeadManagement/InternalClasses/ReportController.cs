@@ -100,7 +100,7 @@ namespace Gabriels.CRM.LeadManagement
                 String.IsNullOrEmpty(ActionParameters.GetString("IdAgent")) &&
                 !AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewReportsAllAgents }))
             {
-                throw new Exception("Permissions");
+                throw new AuthorizationException();
             }
 
             //null option is passed to view reports for all designers
@@ -108,7 +108,7 @@ namespace Gabriels.CRM.LeadManagement
                 ActionParameters.GetObjectOrNull("IdDesigner") == null &&
                 !AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewReportsAllDesigners }))
             {
-                throw new Exception("Permissions");
+                throw new AuthorizationException();
             }
 
 
