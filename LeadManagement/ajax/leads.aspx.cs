@@ -13,6 +13,7 @@ using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
 using LeadManagement.Utilities;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
+using ContactType = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -20,7 +21,7 @@ namespace LeadManagement.Includes.ajax
 	{
 		public IConfigurationBL ConfigurationBL { get; set; }
 		public IContactsBL ContactsBL { get; set; }
-		
+
 		protected override void OnLoad(EventArgs E)
 		{
 			RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
@@ -238,7 +239,7 @@ namespace LeadManagement.Includes.ajax
 								}
 								string searchterm = String.IsNullOrEmpty(ActionParameters.GetString("searchTerm")) ? null : ActionParameters.GetString("searchTerm");
 								string idagent = String.IsNullOrEmpty(ActionParameters.GetString("IdAgent")) ? null : ActionParameters.GetString("IdAgent");
-								var allContactsResult = await ContactsBL.GetContactsWithFilterAsync(searchTerm: searchterm, orderBy: orderBy, idAgent: idagent);
+								var allContactsResult = await ContactsBL.GetContactsWithFilterAsync(searchTerm: searchterm, orderBy: orderBy, idAgent: idagent, contactTypes: new List<ContactType>());
 								var allContacts = allContactsResult;
 
 								// if only contacts that are leads, filter non-lead contacts
@@ -474,7 +475,7 @@ namespace LeadManagement.Includes.ajax
 					#region Detail
 					case PageAction.Detail:
 						{
-													
+
 							if (ActionParameters.GetInt("idlead") <= 0)
 							{
 								// set error 500
@@ -483,9 +484,9 @@ namespace LeadManagement.Includes.ajax
 							}
 
 							var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-							
 
-							if (lead == null )
+
+							if (lead == null)
 							{
 								// set error 500
 								HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
@@ -497,7 +498,7 @@ namespace LeadManagement.Includes.ajax
 							{
 								lead.ExtraInfo = contact.ExtraInfo;
 							}
-                            
+
 							actionResult = new ProcessActionResult { Status = true, Data = new { lead = lead } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 
