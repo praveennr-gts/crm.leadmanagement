@@ -364,5 +364,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 	        }, Pipeline.ExpiredListings);
 		}
 
+		public async Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactTypeInfo> contactTypes, string authenticationToken)
+		{
+			await ExecuteAsync("usp_CRM_ConvertContactToLead", new
+			{
+				IdContact = idContact,
+				ContactTypes = contactTypes.AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
+				AuthenticationToken = authenticationToken,
+			});
+		}
 	}
 }

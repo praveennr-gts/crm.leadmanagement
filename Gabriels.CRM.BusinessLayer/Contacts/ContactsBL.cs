@@ -195,6 +195,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			await _contactsDAL.ConvertContactFamilyMemberToContactAsync(idContactFamilyMember, name, email, Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes));
 		}
 
+		public async Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactType> contactTypes)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			await _contactsDAL.ConvertContactToLeadAsync(idContact, Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes), user.Token);
+		}
+
 		private async Task<Contact> GetContact(Func<Task<Contact>> contactProvider)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();

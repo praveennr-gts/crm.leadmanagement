@@ -402,23 +402,10 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.ConvertContactToLead:
 						{
-							if (ActionParameters.GetInt("idcontact") > 0)
-							{
-								var contact = await ContactsBL.GetContactByIdContactAsync(ActionParameters.GetInt("idcontact"));
-								if (contact == null)
-								{
-									HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
-								}
-							}
-							var convertResult = ContactController.ConvertContactToLead(ActionParameters.GetInt("IdContact"));
-							result = convertResult.Key > -1;
-							actionResult = new ProcessActionResult
-							{
-								Status = result,
-								Message = result ? "" : convertResult.Value,
-								Data = new { idLead = convertResult.Key }
-							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
+							await ContactsBL.ConvertContactToLeadAsync(ActionParameters.GetInt("IdContact"),
+																					(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"), typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)));
+
+							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = true });
 
 							break;
 						}
