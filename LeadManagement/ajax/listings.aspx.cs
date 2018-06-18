@@ -1,9 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Policy;
+using Castle.Components.DictionaryAdapter.Xml;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
@@ -23,101 +26,123 @@ namespace LeadManagement.Includes.ajax
         protected void Page_Load(object Sender, EventArgs E)
         {
 			var currentUser = AuthenticationManager.CurrentUser;
-
-			String returnValue = "";
+           
+        String returnValue = "";
             ProcessActionResult result;
             bool status = false;
 
             switch (Action)
             {
-                //ajax/listings.aspx?action=ToCSV&filters=location=&pricemin=0&pricemax=500000&keyword=&beds=2&baths=3&channel=119604&openhouse=&datasourcetype=119212
-                //The list of agents for filtered listings - if listings are to be downloaded as CSV then we will need more spec. page action definitions
+               
                 
-                #region FilteredAgents and FilteredAgentsToCSV
-                //case PageAction.FilteredAgentsToCSV :
-                //case PageAction.FilteredAgents:
-                //    {
-                //        List<CSVAgentInfo> agents = currentUser.GetFitleredAgents(ActionParameters.GetString("agentfilter"));
-                //        if (Action == PageAction.FilteredAgents)
-                //        {
-                //            result = new ProcessActionResult {Status = true, Data = new {filteredAgents = agents}};
-                //            returnValue = LeadManagementHelper.Serialize(result);
-                //        }
-                //        else
-                //        {
-                //            returnValue = LeadManagementHelper.ToCsv<CSVAgentInfo>(",", agents,
-                //                                   new List<string> { "AdvertiserName", 
-                //                "AgentName", 
-                //                "AgentEmail1",
-                //                "AgentPhone1",
-                //                "AgentPhone2"
-                //            });
-                //        }
-                       
-                //        break;
-                //    }
-                #endregion
                 #region ViewAll
                 case PageAction.ViewAll:
                     {
+                        
                         int type = ActionParameters.GetInt("type");
-                        KeyValuePair<Int64, List<Listing>> listingWithCount = new KeyValuePair<long, List<Listing>>();
                         List<Listing> mylistings = new List<Listing>();
-                        Int64 totalListingCount = 0;
-                        if (type == 1) //active listing
+                        result = new ProcessActionResult( );
+                        try
                         {
-                            listingWithCount = ListingController.GetFilteredListings(ActionParameters);
-                            
-                            mylistings = listingWithCount.Value;
-                            totalListingCount = listingWithCount.Key;
-                            //reset comments long - we dont need them on frontend 
-
-                            foreach (Listing listing in mylistings)
+                            Int64 totalListingCount = 0;
+                            KeyValuePair<Int64, List<Listing>> listingWithCount;
+                            if (type == 1) //active listing
                             {
-                                listing.CommentsLong = "";
-                            }  
-                        }
-                        else if(type == 2) //expired listings
-                        {
+                                if(!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewListings }))
+                                {
+                                    throw new AuthorizationException();
+                                }
+                                listingWithCount = ListingController.GetFilteredListings(ActionParameters);
 
-                            string addressDisplay = ActionParameters.GetString("addressDisplay");
-                            int loadedDaysAgo = 0;
-                            bool showExclusive = ActionParameters.Exists("showExclusive") && ActionParameters.GetBool("showExclusive");
-                            if (ActionParameters.Exists("loadedDaysAgo") && ActionParameters.GetInt("loadedDaysAgo") >= 0)
-                            {
-                                loadedDaysAgo = ActionParameters.GetInt("loadedDaysAgo");
-                            }
-
-                            listingWithCount = ListingController.GetExpiredListings(addressDisplay, showExclusive, loadedDaysAgo);
-                            mylistings = listingWithCount.Value;
-                            totalListingCount = listingWithCount.Key;
-
-                            if (string.IsNullOrEmpty(addressDisplay) && !FeatureConfiguration.IsFeatureEnabled("enableExpiredListingsOnLoad"))
-                            {
-                                listingWithCount= new KeyValuePair<long, List<Listing>>(0, new List<Listing>());
                                 mylistings = listingWithCount.Value;
                                 totalListingCount = listingWithCount.Key;
-                            }else
-                            {
-                                
+                                //reset comments long - we dont need them on frontend 
+
+                                foreach (Listing listing in mylistings)
+                                {
+                                    listing.CommentsLong = "";
+                                }
                             }
+                            else if (type == 2) //expired listings
+                            {
+                                if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewExpiredListing }))
+                                {
+                                    throw new AuthorizationException();
+                                }
+                                string addressDisplay = ActionParameters.GetString("addressDisplay");
+                                int loadedDaysAgo = 0;
+                                bool showExclusive = ActionParameters.Exists("showExclusive") &&
+                                                     ActionParameters.GetBool("showExclusive");
+                                if (ActionParameters.Exists("loadedDaysAgo") &&
+                                    ActionParameters.GetInt("loadedDaysAgo") >= 0)
+                                {
+                                    loadedDaysAgo = ActionParameters.GetInt("loadedDaysAgo");
+                                }
+
+                                listingWithCount =
+                                    ListingController.GetExpiredListings(addressDisplay, showExclusive, loadedDaysAgo);
+                                mylistings = listingWithCount.Value;
+                                totalListingCount = listingWithCount.Key;
+
+                                if (string.IsNullOrEmpty(addressDisplay) &&
+                                    !FeatureConfiguration.IsFeatureEnabled("enableExpiredListingsOnLoad"))
+                                {
+                                    listingWithCount = new KeyValuePair<long, List<Listing>>(0, new List<Listing>());
+                                    mylistings = listingWithCount.Value;
+                                    totalListingCount = listingWithCount.Key;
+                                }
+                                else
+                                {
+
+                                }
+                            }
+                            else if (type == 3) //pocket listings
+                            {
+                                if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewPocketListing }))
+                                {
+                                    throw new AuthorizationException();
+                                }
+                                mylistings = ListingController.GetPocketListings();
+                                totalListingCount = mylistings.Count;
+                            }
+                            else if (type == 4)
+                            {
+                               
+                                if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewOfflineListing }))
+                                {
+                                    throw new AuthorizationException();
+                                }
+                                KeyValuePair<Int64, List<Listing>> offlinelistingsResult =
+                                    ListingController.GetFilteredListings(ActionParameters,
+                                        Pipeline: Pipeline.OfflineListings);
+                                totalListingCount = offlinelistingsResult.Key;
+                                mylistings = offlinelistingsResult.Value;
+                            }
+
+                            if (ActionParameters.GetInt("count") > 0)
+                                mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
+
+                            result.Status = true;
+                            result.Data = new
+                            {
+                                totalListingCount = totalListingCount,
+                                listings = mylistings.ToArray()
+
+                            };
+                          
                         }
-                        else if(type==3) //pocket listings
+                        catch (Exception ex)
                         {
-                            mylistings = ListingController.GetPocketListings();
-                            totalListingCount = mylistings.Count;
-                        }
-                        else if(type==4)
-                        {
-                            KeyValuePair<Int64, List<Listing>> offlinelistingsResult = ListingController.GetFilteredListings(ActionParameters, Pipeline:Pipeline.OfflineListings);
-                            totalListingCount = offlinelistingsResult.Key;
-                            mylistings = offlinelistingsResult.Value;
+                            result.Status = false;
+                            result.Data = new
+                            {
+                                totalListingCount = 0,
+                                listings = new List<Listing>()
+
+                            };
+                            ExceptionLogger.LogException(new CRMException(string.Format("Listing:ViewAll {0}", LeadManagementHelper.Serialize(ActionParameters)), ex));
                         }
 
-                        if (ActionParameters.GetInt("count") > 0)
-                            mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
-
-                        result = new ProcessActionResult { Status = true, Data = new { totalListingCount = totalListingCount, listings = mylistings.ToArray() } };
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
@@ -128,30 +153,54 @@ namespace LeadManagement.Includes.ajax
                         int type = ActionParameters.GetInt("type");
                         List<Listing> mylistings = new List<Listing>();
                         Int64 totalListingCount = 0;
-                        if (type == 1) //active listing
+                        result = new ProcessActionResult();
+                        try
                         {
-                            KeyValuePair<Int64, List<Listing>> listingWithCount = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.AgentListings);
-                            
-                            mylistings = listingWithCount.Value;
-                            totalListingCount = listingWithCount.Key;
-                            //reset comments long - we dont need them on frontend 
-
-                            foreach (Listing listing in mylistings)
+                            if (type == 1) //active listing
                             {
-                                listing.CommentsLong = "";
-                            }  
-                        }else if(type==4)
-                        {
-                            //offline listings?
-                            KeyValuePair<Int64, List<Listing>> offlinelistingsResult = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.AgentListings, Pipeline.OfflineListings);
-                            totalListingCount = offlinelistingsResult.Key;
-                            mylistings = offlinelistingsResult.Value;
+                                if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewListings }))
+                                {
+                                    throw new AuthorizationException();
+                                }
+                                KeyValuePair<Int64, List<Listing>> listingWithCount = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.AgentListings);
 
+                                mylistings = listingWithCount.Value;
+                                totalListingCount = listingWithCount.Key;
+                                //reset comments long - we dont need them on frontend 
+
+                                foreach (Listing listing in mylistings)
+                                {
+                                    listing.CommentsLong = "";
+                                }
+                            }
+                            else if (type == 4)
+                            {
+                                if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewDbOfflineListing }))
+                                {
+                                    throw new AuthorizationException();
+                                }
+                                KeyValuePair<Int64, List<Listing>> offlinelistingsResult = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.AgentListings, Pipeline.OfflineListings);
+                                totalListingCount = offlinelistingsResult.Key;
+                                mylistings = offlinelistingsResult.Value;
+
+                            }
+                            if (ActionParameters.GetInt("count") > 0)
+                                mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
+                            result.Status = true;
+                            result.Data = new {totalListingCount = totalListingCount, listings = mylistings.ToArray()};
                         }
-                        if (ActionParameters.GetInt("count") > 0)
-                            mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
+                        catch (Exception ex)
+                        {
+                            result.Status = false;
+                            result.Data = new
+                            {
+                                totalListingCount = 0,
+                                listings = new List<Listing>()
 
-                        result = new ProcessActionResult { Status = true, Data = new { totalListingCount = totalListingCount, listings = mylistings.ToArray() } };
+                            };
+                            ExceptionLogger.LogException(new CRMException(string.Format("Listing:ViewMyListings {0}", LeadManagementHelper.Serialize(ActionParameters)), ex));
+                        }
+                        
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
@@ -163,26 +212,56 @@ namespace LeadManagement.Includes.ajax
                            
                         List<Listing> mylistings = new List<Listing>();
                         Int64 totalListingCount = 0;
-                        if (type == 1) //active listing
+                        result = new ProcessActionResult();
+                        try
                         {
-                            KeyValuePair<Int64, List<Listing>> listingWithCount = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.CompanyListings);
-                            
-                            mylistings = listingWithCount.Value;
-                            totalListingCount = listingWithCount.Key;
-                            //reset comments long - we dont need them on frontend 
-
-                            foreach (Listing listing in mylistings)
+                            if (type == 1) //active listing
                             {
-                                listing.CommentsLong = "";
-                                
-                            }  
+                                if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewCompanyListing }))
+                                {
+                                    throw new AuthorizationException();
+                                }
+                                KeyValuePair<Int64, List<Listing>> listingWithCount = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.CompanyListings);
 
+                                mylistings = listingWithCount.Value;
+                                totalListingCount = listingWithCount.Key;
+                                //reset comments long - we dont need them on frontend 
+
+                                foreach (Listing listing in mylistings)
+                                {
+                                    listing.CommentsLong = "";
+
+                                }
+
+                                if (ActionParameters.GetInt("count") > 0)
+                                    mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
+
+                                result.Status = true;
+                                result.Data = new
+                                {
+                                    totalListingCount = totalListingCount,
+                                    listings = mylistings.ToArray()
+                                };
+
+                            }
                         }
-                        
-                        if (ActionParameters.GetInt("count") > 0)
-                            mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
+                        catch (Exception ex)
+                        {
+                            result.Status = false;
+                            result.Data = new
+                            {
+                                totalListingCount = 0,
+                                listings = new List<Listing>()
 
-                        result = new ProcessActionResult { Status = true, Data = new { totalListingCount = totalListingCount, listings = mylistings.ToArray() } };
+                            };
+                            ExceptionLogger.LogException(new CRMException(string.Format("Listing:ViewCompanyListings {0}", LeadManagementHelper.Serialize(ActionParameters)), ex));
+                        }
+
+                       
+                        
+                       
+
+                        
                         returnValue = LeadManagementHelper.Serialize(result);
                         break;
                     }
@@ -191,64 +270,108 @@ namespace LeadManagement.Includes.ajax
                 #region ViewSoldListings
                 case PageAction.ViewSoldListings:
                     {
-                        Int64 totalListingCount = 0;
-                        
-                        KeyValuePair<Int64, List<Listing>> listingWithCount = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.AgentSoldListings);
-
-                        List<Listing> soldListings = listingWithCount.Value;
-                        totalListingCount = listingWithCount.Key;
-
-                        foreach (Listing listing in soldListings)
+                       
+                        result = new ProcessActionResult();
+                        try
                         {
-                            listing.CommentsLong = "";
+                            if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewSoldListings }))
+                            {
+                                throw new AuthorizationException();
+                            }
+                            Int64 totalListingCount = 0;
+                            KeyValuePair<Int64, List<Listing>> listingWithCount = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.AgentSoldListings);
+                            List<Listing> soldListings = listingWithCount.Value;
+                            totalListingCount = listingWithCount.Key;
+
+                            foreach (Listing listing in soldListings)
+                            {
+                                listing.CommentsLong = "";
+                            }
+
+                            result.Status = true;
+                            result.Data = new 
+                            {
+                                totalListingCount = totalListingCount,
+                                listings = soldListings.ToArray()
+                            };
+
+
                         }
-
-
-                        result = new ProcessActionResult { Status = true, Data = new { totalListingCount = totalListingCount, listings = soldListings.ToArray() } };
-                        returnValue = LeadManagementHelper.Serialize(result);
-                        break;
+                    catch (Exception ex)
+                    {
+                        result.Status = false;
+                        result.Data = new
+                        {
+                            totalListingCount = 0,
+                            listings = new List<Listing>()
+                        };
+                        ExceptionLogger.LogException(new CRMException(string.Format("Listing:ViewSoldListings {0}", LeadManagementHelper.Serialize(ActionParameters)), ex));
                     }
+                        
+                    returnValue = LeadManagementHelper.Serialize(result);
+                    break;
+                }
                 #endregion
                 #region PocketListingDetail
                 case PageAction.PocketListingDetail:
+                {
+                    result = new ProcessActionResult();
+                    try
                     {
+                        if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewPocketListing}))
+                        {
+                            throw new AuthorizationException();
+                        }
+
                         Listing l = ListingController.GetPocketListing(ActionParameters.GetInt("idlisting"));
                         Dictionary<string, string> source = null;
                         if (l != null)
                         {
                             source = l.GetSource();
                         }
-                        
-                        Dictionary<string, List<KeyValuePair<string, string>>> filters = UserController.GetSearchFilters();
+
+                        Dictionary<string, List<KeyValuePair<string, string>>> filters =
+                            UserController.GetSearchFilters();
                         string fileServiceUrl = LeadManagementHelper.FileServiceUrl;
 
                         if (filters.Count > 0)
                         {
                             var context = UserController.GetRenderContext();
-                            result = new ProcessActionResult
-                                         {
-                                             Status = true,
-                                             Data = new
-                                                        {
-                                                            Listing = source,
-                                                            Filters = filters,
-                                                            ServiceUrl = fileServiceUrl,
-                                                            ContactInfo = new { ContactName = context["AgentName"], 
-                                                                                ContactPhone = context["AgentPhonePrimary"],
-                                                                                ContactEmail = context["AgentEmail"],
-                                                            }
-                                                        }
-                                         };
+                            result.Status = true;
+                            result.Data = new
+                            {
+                                Listing = source,
+                                Filters = filters,
+                                ServiceUrl = fileServiceUrl,
+                                ContactInfo = new
+                                {
+                                    ContactName = context["AgentName"],
+                                    ContactPhone = context["AgentPhonePrimary"],
+                                    ContactEmail = context["AgentEmail"],
+                                }
+                            };
 
-                           
                         }
                         else
                         {
-                            result = new ProcessActionResult{Status=false};
+                            result.Status = false;
                         }
-                        returnValue = LeadManagementHelper.Serialize(result);
-                        break;
                     }
+                    catch (Exception ex)
+                    {
+                        result.Status = false;
+                        result.Data = new
+                        {
+                            totalListingCount = 0,
+                            listings = new List<Listing>()
+
+                        };
+                        ExceptionLogger.LogException(new CRMException(string.Format("Listing:PocketListingDetail {0}", LeadManagementHelper.Serialize(ActionParameters)), ex));
+                    }
+                    
+                    returnValue = LeadManagementHelper.Serialize(result);
+                    break;
+                }
                 #endregion
                 #region ListingNotes
                 case PageAction.UpdateListingNote:
