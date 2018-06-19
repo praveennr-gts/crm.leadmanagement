@@ -2,6 +2,7 @@
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
+using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
 {
@@ -16,5 +17,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		{
 			await ExecuteAsync("usp_CRM_DeleteListingEmailTemplateByIdListingAndIdEmailTemplate", new { IdListing = idListing, IdEmailTemplate = idEmailTemplate });
 		}
-	}
+        public async Task<AccountSummaryInfo> GetListingsSummaryAsync(string Email)
+        {
+           return await QueryFirstOrDefaultAsync<AccountSummaryInfo>("usp_CRM_GetListingsSummary", new { Email });
+        }
+    }
 }

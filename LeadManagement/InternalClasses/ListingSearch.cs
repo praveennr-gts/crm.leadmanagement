@@ -12,7 +12,6 @@ namespace Gabriels.CRM.LeadManagement
 
         public int Frequency { get; set; }
         public string SerializedFilters { get; set; }
-        public string OriginalSerializedFilters { get; set; }
         public int IdLead { get; set; }
         public string LeadName { get; set; }
 
@@ -44,7 +43,7 @@ namespace Gabriels.CRM.LeadManagement
             Frequency = Convert.ToInt32(Record["Frequency"]);
             Active = Convert.ToInt32(Record["Active"]) == 1? "Y":"N";
             //SerializedFilters = Convert.ToString(Record["SerializedFilters"]);
-            SerializedFilters = ListingAlertSearchParametersConverter.ToJSON(Convert.ToString(Record["SerializedSearchParameters"]));
+            SerializedFilters = Convert.ToString(Record["SerializedSearchParameters"]);
 
         }
 

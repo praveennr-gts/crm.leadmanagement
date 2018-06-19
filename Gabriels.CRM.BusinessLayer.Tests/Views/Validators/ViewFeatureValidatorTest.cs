@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Views;
 using Gabriels.CRM.BusinessLayer.Views;
@@ -70,7 +71,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Views.Validators
 			viewFeatureFlagsDictionaryProvider.Setup(provider => provider.GetViewFeatureFlagsDictionaryAsync())
 				.Returns(() => Task.FromResult((IReadOnlyDictionary<string, ViewFeatureFlags>)new ReadOnlyDictionary<string, ViewFeatureFlags>(new Dictionary<string, ViewFeatureFlags> { { String.Empty, new ViewFeatureFlags { FeatureFlags = Enumerable.Repeat(new FeatureFlag { Name = string.Empty }, 1) } } })));
 
-			configurationBL.Setup(bl => bl.IsConfigurationFeatureEnabled(It.IsAny<Configuration>(), It.IsAny<string>())).Returns(true);
+			configurationBL.Setup(bl => bl.IsConfigurationFeatureEnabled(It.IsAny<Entities.Configuration.Configuration>(), It.IsAny<string>())).Returns(true);
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
@@ -94,7 +95,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Views.Validators
 			viewFeatureFlagsDictionaryProvider.Setup(provider => provider.GetViewFeatureFlagsDictionaryAsync())
 				.Returns(() => Task.FromResult((IReadOnlyDictionary<string, ViewFeatureFlags>)new ReadOnlyDictionary<string, ViewFeatureFlags>(new Dictionary<string, ViewFeatureFlags> { { String.Empty, new ViewFeatureFlags { FeatureFlags = Enumerable.Repeat(new FeatureFlag { Name = string.Empty }, 1) } } })));
 
-			configurationBL.Setup(bl => bl.IsConfigurationFeatureEnabled(It.IsAny<Configuration>(), It.IsAny<string>())).Returns(false);
+			configurationBL.Setup(bl => bl.IsConfigurationFeatureEnabled(It.IsAny<Entities.Configuration.Configuration>(), It.IsAny<string>())).Returns(false);
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 

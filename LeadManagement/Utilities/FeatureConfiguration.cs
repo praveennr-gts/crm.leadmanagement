@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
 

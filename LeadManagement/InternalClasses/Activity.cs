@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.ModuleContainer;
 

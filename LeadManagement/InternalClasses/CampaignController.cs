@@ -397,61 +397,7 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
 
-        #region Get Campaigns By IdLead
-        public static List<Campaign> GetCampaignsByIdLead(int IdLead, string AuthenticationToken, CampaignType CType = CampaignType.ListingSearch)
-        {
-            List<Campaign> lstCampaigns = new List<Campaign>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdLead", IdLead),
-                                               new SqlParameter("@IdCampaignType", (int)CType),
-                                               new SqlParameter("@AuthenticationToken", AuthenticationToken)
-                                           };
-
-            try
-            {
-                DataSet leadCampaigns = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignByIdLead", parameters, "LeadCampaigns");
-                if (leadCampaigns != null)
-                {
-                    lstCampaigns.AddRange(from DataRow record in leadCampaigns.Tables[0].Rows select new Campaign(record, CType));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Lead Campaigns for {0} Error ", IdLead), ex));
-
-            }
-
-            return lstCampaigns;
-        }
-        public static List<ListingSearchCampaign> GetListingSearchCampaignsByIdLead(int IdLead, string AuthenticationToken)
-        {
-            List<ListingSearchCampaign> lstCampaigns = new List<ListingSearchCampaign>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdLead", IdLead),
-                                               new SqlParameter("@IdCampaignType", (int)CampaignType.ListingSearch),
-                                               new SqlParameter("@AuthenticationToken", AuthenticationToken)
-                                           };
-
-            try
-            {
-                DataSet leadCampaigns = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignByIdLead", parameters, "LeadCampaigns");
-                if (leadCampaigns != null)
-                {
-                    lstCampaigns.AddRange(from DataRow record in leadCampaigns.Tables[0].Rows select new ListingSearchCampaign(record));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Lead Campaigns for {0} Error ", IdLead), ex));
-
-            }
-
-            return lstCampaigns;
-        }
+        #region Get GetDripMarketingCampaigns By IdLead / By IdListing
         [RequiresAuthentication]
         public static List<DripMarketingCampaign> GetDripMarketingCampaignsByIdLead(int IdLead)
         {
@@ -516,34 +462,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Get Campaign / CampaignEmails By Id Campaign
-        //GET ListingSearchCampaign or GetWorkflowCampaign - must pass campaignType
-        //public static Campaign GetCampaignById(int IdCampaign, string AuthenticationToken)
-        //{
-        //    SqlParameter[] parameters = new SqlParameter[]
-        //                                   {
-        //                                       new SqlParameter("@IdCampaign", IdCampaign),
-        //                                       new SqlParameter("@AuthenticationToken", IdCampaign)
-        //                                   };
-
-        //    try
-        //    {
-        //        DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignById", parameters, "campaign");
-        //        if (result != null)
-        //        {
-        //            Campaign campaign = new Campaign(result.Tables[0].Rows[0]);
-        //            return campaign;
-        //        }
-
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return new Campaign();
-        //    }
-
-        //    return null;
-
-        //}
-
         [RequiresAuthentication]
         public static ListingSearchCampaign GetListingSearchById(int Id)
         {

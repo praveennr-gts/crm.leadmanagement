@@ -9,8 +9,8 @@ namespace Gabriels.CRM.DbUp
 		static int Main(string[] args)
 		{
 			var connectionString = ConfigurationManager.ConnectionStrings["CRM"].ConnectionString;
-
-			var runner = new DbUpRunner(connectionString, ConsoleLogger);
+			var sqlExecutionTimeout = int.Parse(ConfigurationManager.AppSettings["SqlExecutionTimeout"]);
+			var runner = new DbUpRunner(connectionString, sqlExecutionTimeout, ConsoleLogger);
 
 			var testModeEnabled = args != null && args.Length > 0 && string.Equals(args[0], "true");
 			Console.WriteLine("Test mode: " + testModeEnabled);
