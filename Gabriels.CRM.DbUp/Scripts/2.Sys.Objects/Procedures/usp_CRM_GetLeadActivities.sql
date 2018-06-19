@@ -1,4 +1,3 @@
-GO
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -7,11 +6,13 @@ GO
 IF OBJECT_ID('usp_CRM_GetLeadActivities') IS NOT NULL
     DROP PROCEDURE usp_CRM_GetLeadActivities
 GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetLeadActivities]
+create PROCEDURE [dbo].[usp_CRM_GetLeadActivities] 
 	@IdLead INT
 AS
 BEGIN
+
+	--08/21/15: Adjust DateCreated with UTC offset for display
+
 
 	SELECT
 		IdLeadActivity		= a.IdLeadActivity,
@@ -31,8 +32,7 @@ BEGIN
 		IdDripEmail			= ISNULL(b.IdDripEmail, 0),
 		ActivityDoneBy		= CASE WHEN ap.IdAppUser IS NULL AND ISNULL(a.IdAgent,'')=''  THEN 'Admin'
 									WHEN ap.IdAppUser IS NULL AND ISNULL(a.IdAgent,'')<>'' THEN 'Agent'  
-									ELSE ap.FirstName+' '+ap.LastName END,
-		ContactName			= d.Name
+									ELSE ap.FirstName+' '+ap.LastName END 
 	FROM dbo.LeadActivity a
 		LEFT JOIN dbo.CampaignEmail b
 			ON a.IdCampaignEmail = b.IdCampaignEmail
@@ -42,11 +42,13 @@ BEGIN
 			ON c.IdContact = d.IdContact
 		LEFT JOIN dbo.AppUser ap
 			ON ap.IdAppUser= a.IdAppUser
-	WHERE a.IdLead = @IdLead
+	WHERE a.IdLead = @IdLead AND a.ActivityType<>30
 	ORDER BY a.DateCreated DESC
 	
 
 END
+
 GO
 
-GRANT EXEC ON [dbo].[usp_CRM_GetLeadActivities] TO [crm]
+
+GRANT EXEC ON [dbo].usp_CRM_GetLeadActivities TO [crm]

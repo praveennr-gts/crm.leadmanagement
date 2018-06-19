@@ -8,8 +8,8 @@ namespace Gabriels.CRM.DbUp
 		static int Main()
 		{
 			var connectionString = ConfigurationManager.ConnectionStrings["CRM"].ConnectionString;
-
-			var runner = new DbUpRunner(connectionString, ConsoleLogger);
+			var sqlExecutionTimeout = int.Parse(ConfigurationManager.AppSettings["SqlExecutionTimeout"]);
+			var runner = new DbUpRunner(connectionString, sqlExecutionTimeout, ConsoleLogger);
 
 			var result = runner.ExecuteAll();
 
