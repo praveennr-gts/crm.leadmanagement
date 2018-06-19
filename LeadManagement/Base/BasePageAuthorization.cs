@@ -83,7 +83,7 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(ListingDocuments), PageAction.DeleteEmailListingTemplate), new List<string> { PermissionKey.DeleteEmailListingTemplate} },
 			{ new Tuple<Type, PageAction>(typeof(Utility), PageAction.CreatePropertyWebsite), new List<string> { PermissionKey.PropertyWebsite} },
 			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.GetPropertyWebsite), new List<string> { PermissionKey.ViewPropertyWebsite} },
-			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.ViewAll), new List<string> { PermissionKey.ViewListings} },
+			
 			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.RequestFloorDuty), new List<string> { PermissionKey.FloorDuty} },
 	
 			//Projects

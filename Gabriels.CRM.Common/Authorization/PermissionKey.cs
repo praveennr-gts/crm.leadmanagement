@@ -105,6 +105,8 @@ namespace Gabriels.CRM.Common.Authorization
         [JsonProperty]
         public const string ViewReportsAllAgents = "view-reports-all-agents";
         [JsonProperty]
+        public const string ViewReportsAllDesigners = "view-reports-all-designers";
+        [JsonProperty]
 		public const string AddEditServiceProvider = "add-edit-service-provider";
 		[JsonProperty]
 		public const string ViewServiceProvider = "view-service-provider";
