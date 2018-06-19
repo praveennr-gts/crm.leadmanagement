@@ -56,7 +56,6 @@ namespace LeadManagement.Includes.ajax
                         var actionResult = new ProcessActionResult();
                         try
                         {
-
                             var idReport = ActionParameters.GetInt("IdReport");
                             var rd = ReportController.RunReport(idReport, ActionParameters);
 
@@ -76,9 +75,9 @@ namespace LeadManagement.Includes.ajax
                         }catch(Exception ex)
                         {
                             string message = "Error retrieving report. Please contact techsupport.";
-                            if (ex.Message == "PermissionsViewAllAgentsReport")
+                            if (ex is AuthorizationException)
                             {
-                                message = "No permissions to view all agents reports.";
+                                message = "User has no permissions to view report.";
                             }
                             actionResult = new ProcessActionResult
                             {
@@ -139,8 +138,8 @@ namespace LeadManagement.Includes.ajax
 						returnValue = strWriter.ToString();
 					}
 					catch (Exception)
-					{
-						returnValue = "";
+                    {
+                        returnValue = "";
 					}
 					break;
 				}
