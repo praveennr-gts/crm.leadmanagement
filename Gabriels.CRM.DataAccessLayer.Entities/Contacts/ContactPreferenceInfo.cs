@@ -26,6 +26,6 @@
 		public decimal? MaxPercentageOfOffice { get; set; }
 		public decimal? MinCapRate { get; set; }
 		public decimal? MaxCapRate { get; set; }
-		public int? LevelOfInterest { get; set; }
+		public int? IdLevelOfInterest { get; set; }
 	}
 }
