@@ -15,18 +15,18 @@ namespace Gabriels.CRM.DbUp
 			var testModeEnabled = args != null && args.Length > 0 && string.Equals(args[0], "true");
 			Console.WriteLine("Test mode: " + testModeEnabled);
 
-			using (var transactionScope = new TransactionScope())
-			{
+			//using (var transactionScope = new TransactionScope())
+			//{
 				var result = runner.ExecuteAll();
 
-				if (!testModeEnabled) transactionScope.Complete();
+			//if (!testModeEnabled) transactionScope.Complete();
 
 #if DEBUG
 				Console.ReadLine();
 #endif
 
 				return result ? 0 : -1;
-			}
+			//}
 		}
 
 		private static void ConsoleLogger(string message, bool isError)

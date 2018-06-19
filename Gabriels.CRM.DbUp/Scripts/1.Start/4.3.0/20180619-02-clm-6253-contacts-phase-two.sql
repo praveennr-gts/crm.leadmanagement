@@ -1,19 +1,3 @@
-
-Update Contact_ContactTypes set Name='Residential Buyer',LeadType='Residential' Where name='Buyer/Lead'
-Go
-
-IF NOT Exists(Select 1 from Contact_ContactTypes where name='Residential Buyer')
-Insert into Contact_ContactTypes values('Residential Buyer','Residential')
-Go
-
-Update Configuration_Website_ContactTypes set Name='Residential Buyer' Where name='Buyer/Lead'
-Go
-
-IF NOT Exists(Select 1 from Configuration_Website_ContactTypes where name='Commercial Buyer')
-Insert into Configuration_Website_ContactTypes(IdWebsite,IdContactType,Name,Enabled)
-Select 0,(Select max(IdContactType) from Configuration_Website_ContactTypes),'Commercial Buyer',1
-Go
-
 IF EXISTS(SELECT *
           FROM   INFORMATION_SCHEMA.COLUMNS
           WHERE  TABLE_NAME = 'Contact_ContactTypes'
@@ -25,6 +9,29 @@ alter table Contact_ContactTypes alter column LeadType  [nvarchar](40) NULL
 
 End
 Go
+
+
+
+Update Contact_ContactTypes set Name='Residential Buyer',LeadType='Residential' Where name='Buyer/Lead'
+Go
+
+IF NOT Exists(Select 1 from Contact_ContactTypes where name='Commercial Buyer')
+Insert into Contact_ContactTypes values('Commercial Buyer','Commercial')
+Go
+IF NOT Exists(Select 1 from Contact_ContactTypes where name='Residential Buyer')
+Insert into Contact_ContactTypes values('Residential Buyer','Residential')
+Go
+
+
+Update Configuration_Website_ContactTypes set Name='Residential Buyer' Where name='Buyer/Lead'
+Go
+
+IF NOT Exists(Select 1 from Configuration_Website_ContactTypes where name='Commercial Buyer' and idwebsite=0)
+Insert into Configuration_Website_ContactTypes(IdWebsite,IdContactType,Name,Enabled)
+Select 0,(Select idcontacttype from Contact_ContactTypes where name='Commercial Buyer'),'Commercial Buyer',1
+Go
+
+select * from Contact_ContactTypes
 
 
 IF  NOT EXISTS (SELECT * FROM sys.tables
@@ -515,4 +522,24 @@ REFERENCES [dbo].[Contact] ([IdContact])
 
 END
 
+GO
+
+IF NOT EXISTS(SELECT *
+          FROM   INFORMATION_SCHEMA.COLUMNS
+          WHERE  TABLE_NAME = 'ContactFamilyMembers'
+                 AND COLUMN_NAME = 'IdContactConverted')
+Begin
+alter table ContactFamilyMembers add IdContactConverted  int NULL
+
+End
+GO
+
+IF NOT EXISTS(SELECT *
+          FROM   INFORMATION_SCHEMA.COLUMNS
+          WHERE  TABLE_NAME = 'Lead'
+                 AND COLUMN_NAME = 'Referral')
+Begin
+alter table Lead add Referral  decimal(4, 2) NULL
+
+End
 GO
