@@ -28,9 +28,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
         {
             var user = _applicationUserProvider.GetApplicationUser();
 
-            var listingsInfo = await _listingsDAL.GetListingsSummaryAsync(email);
+            var listingsInfo = await _listingsDAL.GetListingsSummaryAsync(email, user.Website.IdWebsite);
             var listings = Mapper.Map<BusinessLayer.Entities.Listings.AccountSummary>(listingsInfo);
-            listings.MostRecentLogin = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listings.MostRecentLogin, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+            if (listings != null)
+            {
+                listings.MostRecentLogin = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listings.MostRecentLogin, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+            }
+            
             return listings;
         }
     }

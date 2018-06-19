@@ -13,8 +13,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Listings
         public int NumberOfSavedRentalListings { get; set; }
         public string PriceRangeRentalInquiriesSavedListings { get; set; }
         public int NumberOfSavedRentalSearches { get; set; }
-        public int TotalWebsiteLogins { get; set; }
         public string MostRecentLogin { get; set; }
-        public string AreasOfMostInterest { get; set; }
     }
 }

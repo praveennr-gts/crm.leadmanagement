@@ -10,7 +10,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
     {
         public ListingsMapperProfile()
         {
-            CreateMap<AccountSummaryInfo, BusinessLayer.Entities.Listings.AccountSummary>();
+            CreateMap<AccountSummaryInfo, BusinessLayer.Entities.Listings.AccountSummary>()
+                .ForMember(dst => dst.NumberOfRentalInquiries, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.NumberOfSalesInquiries, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.NumberOfSavedRentalSearches, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.NumberOfSavedRentalListings, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.NumberOfSavedSalesListings, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.NumberOfSavedSalesSearches, map => map.NullSubstitute(0));
         }
     }
 }

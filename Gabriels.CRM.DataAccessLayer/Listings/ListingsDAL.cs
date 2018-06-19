@@ -17,9 +17,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		{
 			await ExecuteAsync("usp_CRM_DeleteListingEmailTemplateByIdListingAndIdEmailTemplate", new { IdListing = idListing, IdEmailTemplate = idEmailTemplate });
 		}
-        public async Task<AccountSummaryInfo> GetListingsSummaryAsync(string Email)
+        public async Task<AccountSummaryInfo> GetListingsSummaryAsync(string email, int idWebsite)
         {
-           return await QueryFirstOrDefaultAsync<AccountSummaryInfo>("usp_CRM_GetListingsSummary", new { Email });
+           return await QueryFirstOrDefaultAsync<AccountSummaryInfo>("usp_CRM_GetListingsSummary", new { Email = email, IdWebsite = idWebsite });
         }
     }
 }
