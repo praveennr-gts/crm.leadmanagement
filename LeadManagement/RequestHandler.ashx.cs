@@ -68,67 +68,83 @@ namespace LeadManagement
 					{
 						var redirectUrl = view + (!string.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"] : "");
 
-						if (redirectUrl == "CalendarManager/AvailabilityAdminView")
+						if (redirectUrl.Equals("CalendarManager/AvailabilityAdminView", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "AdminAvailabilityCalendar";
 						}
-                        else if (redirectUrl == "ProjectManager-AQ")
+
+						else if (redirectUrl.Equals("contactmanager-contacts", StringComparison.CurrentCultureIgnoreCase))
+						{
+							redirectUrl = "contactmanager";
+						}
+						else if (redirectUrl.Equals("contactmanager-sellers", StringComparison.CurrentCultureIgnoreCase))
+						{
+							redirectUrl = "contactmanager/sellers";
+						}
+						else if (redirectUrl.Equals("contactmanager-buyers", StringComparison.CurrentCultureIgnoreCase))
+						{
+							redirectUrl = "contactmanager/buyers";
+						}
+
+						else if (redirectUrl.Equals("ProjectManager-AQ", StringComparison.CurrentCultureIgnoreCase))
                         {
                             redirectUrl = "AQProjectManager";
                         }
-                        else if (redirectUrl == "ProjectManager-PMP")
+                        else if (redirectUrl.Equals("ProjectManager-PMP", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "PMPTaskManager";
 						}
-						else if (redirectUrl == "ProjectManager-AOD")
+						else if (redirectUrl.Equals("ProjectManager-AOD", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "AODTaskManager";
 						}
-						else if (redirectUrl == "ProjectManager-AE")
+						else if (redirectUrl.Equals("ProjectManager-AE", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "AEProjectManager";
 						}
-						else if (redirectUrl == "ListingManager/AgentListings")
+
+						else if (redirectUrl.Equals("ListingManager/AgentListings", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "MyListingManager";
 						}
-						else if (redirectUrl == "CalendarManager/AODCalendar")
+						else if (redirectUrl.Equals("CalendarManager/AODCalendar", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "AODCalendarManager";
 						}
-						else if (redirectUrl == "ListingManager/SoldListings")
+						else if (redirectUrl.Equals("ListingManager/SoldListings", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "SoldListingManager";
 						}
-						else if (redirectUrl == "ListingManager/CompanyListings")
+						else if (redirectUrl.Equals("ListingManager/CompanyListings", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "CompanyListingManager";
 						}
-						else if (redirectUrl == "OfflineListingManager/MyPrivate")
+						else if (redirectUrl.Equals("OfflineListingManager/MyPrivate", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "MyOfflineListingManager";
 						}
-                        else if (redirectUrl == "ListingManager/NotOnMLSCompanyListings")
+                        else if (redirectUrl.Equals("ListingManager/NotOnMLSCompanyListings", StringComparison.CurrentCultureIgnoreCase))
                         {
                             redirectUrl = "NotOnMLSCompanyListings";
                         }
                         
-						else if (redirectUrl == "OfflineListingManager/DBPrivate")
+						else if (redirectUrl.Equals("OfflineListingManager/DBPrivate", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "DBOfflineListingManager";
 						}
-						else if (redirectUrl == "LeadManager/Transaction")
+						else if (redirectUrl.Equals("LeadManager/Transaction", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "TransactionManager";
 						}
-						else if (redirectUrl == "CustomerManager/Vendor")
+						else if (redirectUrl.Equals("CustomerManager/Vendor", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "VendorManager";
-						}else if(redirectUrl == "ProjectManager-PMP/PmpApprovals")
+						}
+						else if(redirectUrl.Equals("ProjectManager-PMP/PmpApprovals", StringComparison.CurrentCultureIgnoreCase))
                         {
                             redirectUrl = "PMPTaskManager";
                         }
-						else if (Regex.IsMatch(redirectUrl, @"CustomerDetail/([0-9]+)-vendor"))
+						else if (Regex.IsMatch(redirectUrl, @"CustomerDetail/([0-9]+)-vendor", RegexOptions.IgnoreCase))
 						{
 							redirectUrl = redirectUrl.Split('-')[0].Replace("CustomerDetail", "VendorDetail");
 						}
