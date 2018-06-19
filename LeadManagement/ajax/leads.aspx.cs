@@ -239,7 +239,7 @@ namespace LeadManagement.Includes.ajax
 								}
 								string searchterm = String.IsNullOrEmpty(ActionParameters.GetString("searchTerm")) ? null : ActionParameters.GetString("searchTerm");
 								string idagent = String.IsNullOrEmpty(ActionParameters.GetString("IdAgent")) ? null : ActionParameters.GetString("IdAgent");
-								var allContactsResult = await ContactsBL.GetContactsWithFilterAsync(searchTerm: searchterm, orderBy: orderBy, idAgent: idagent, contactTypes: new List<ContactType>());
+								var allContactsResult = await ContactsBL.GetContactsWithFilterAsync(searchTerm: searchterm, orderBy: orderBy, idAgent: idagent);
 								var allContacts = allContactsResult;
 
 								// if only contacts that are leads, filter non-lead contacts
