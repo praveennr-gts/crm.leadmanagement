@@ -14,6 +14,7 @@ BEGIN
 ALTER TABLE [dbo].[Contact_ContactTypes] DROP CONSTRAINT [DF__Contact_C__IsLea__3AEC92D2]
 END
 
+UPDATE [Contact_ContactTypes] SET LeadType = null where LeadType = '0'
 
 EXEC sp_rename 'Contact_ContactTypes.IsLeadType', 'LeadType', 'COLUMN';
 
@@ -34,6 +35,7 @@ IF NOT Exists(Select 1 from Contact_ContactTypes where name='Residential Buyer')
 Insert into Contact_ContactTypes values('Residential Buyer','Residential')
 Go
 
+UPDATE [Contact_ContactTypes] SET LeadType = null where LeadType = '0'
 
 Update Configuration_Website_ContactTypes set Name='Residential Buyer' Where name='Buyer/Lead'
 Go
