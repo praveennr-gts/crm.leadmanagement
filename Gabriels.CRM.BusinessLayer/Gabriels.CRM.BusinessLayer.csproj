@@ -107,6 +107,7 @@
     <Compile Include="Contacts\ContactsBL.cs" />
     <Compile Include="Contacts\ContactsMapperProfile.cs" />
     <Compile Include="Exceptions\ConfigurationException.cs" />
+    <Compile Include="CommonMapperProfile.cs" />
     <Compile Include="Listings\IListingsBL.cs" />
     <Compile Include="Listings\ListingsMapperProfile.cs" />
     <Compile Include="Listings\ListingsBL.cs" />

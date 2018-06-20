@@ -4,10 +4,12 @@ using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Moq;
@@ -224,7 +226,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			contactsDAL.Setup(dal => dal.GetContactsWithFilterAsync(It.IsAny<bool>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(),
 																	It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool?>(),
-																	It.IsAny<IEnumerable<ContactTypeInfo>>())).Returns(Task.FromResult<IEnumerable<ContactInfo>>(new List<ContactInfo>()));
+																	It.IsAny<IEnumerable<ContactTypeInfo>>(), It.IsAny<IEnumerable<IntValueInfo>>())).Returns(Task.FromResult<IEnumerable<ContactInfo>>(new List<ContactInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingSearchFiltersBL.Object);
@@ -232,7 +234,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			//Act
 			var result = await contactsBL.GetContactsWithFilterAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(),
 																	It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool?>(),
-																	It.IsAny<IEnumerable<ContactType>>());
+																	It.IsAny<IEnumerable<ContactType>>(), It.IsAny<IEnumerable<IntValue>>());
 
 			//Assert
 			Assert.IsNotNull(result);

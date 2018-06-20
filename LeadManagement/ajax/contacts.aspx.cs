@@ -7,6 +7,7 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Logging;
@@ -43,6 +44,7 @@ namespace LeadManagement.Includes.ajax
 								, searchTerm: ActionParameters.GetString("searchTerm")
 								, includeCompanyDetails: ActionParameters.GetBoolorNull("includeCompanyDetails")
 								, contactTypes: (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"), typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>))
+								, leadStatuses: (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("leadStatuses", "[]"), typeof(List<IntValue>))
 								);
 							;
 							// remove extra info from results page

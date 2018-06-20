@@ -57,6 +57,8 @@
     <Compile Include="Campaigns\CampaignInfo.cs" />
     <Compile Include="Campaigns\DripMarketingCampaignInfo.cs" />
     <Compile Include="Campaigns\ListingSearchCampaignInfo.cs" />
+    <Compile Include="Common\TypeValueInfo.cs" />
+    <Compile Include="Common\IntValueInfo.cs" />
     <Compile Include="Contacts\ContactActivityInfo.cs" />
     <Compile Include="Listings\ContactInquiryInfo.cs" />
     <Compile Include="Contacts\ContactNoteInfo.cs" />

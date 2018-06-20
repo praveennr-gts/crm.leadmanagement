@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Interceptors.Setup;
 
@@ -21,7 +22,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<Tuple<IEnumerable<ContactNote>, int>> GetContactNotesAsync(int idContact, int recordsFrom = 0, int? recordsTo = null);
 		Task<IEnumerable<Contact>> GetContactsWithFilterAsync(string idAgent = null, string idContacts = null, int? idContactGroup = null,
 																		 string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name",
-																		 bool orderAscending = true, bool? includeCompanyDetails = null, IEnumerable<ContactType> contactTypes = null);
+																		 bool orderAscending = true, bool? includeCompanyDetails = null, IEnumerable<ContactType> contactTypes = null, IEnumerable<IntValue> leadStatuses = null);
 		Task<IEnumerable<ContactType>> GetContactTypesAsync();
 		Task<IEnumerable<ContactType>> GetContactTypesByIdContactAsync(int idContact);
 		Task<IEnumerable<Contact>> GetContactsByParentContactIdAsync(int idContact);

@@ -3,6 +3,18 @@ IF EXISTS(SELECT *
           WHERE  TABLE_NAME = 'Contact_ContactTypes'
                  AND COLUMN_NAME = 'IsLeadType')
 Begin
+
+IF  EXISTS (SELECT * FROM dbo.sysobjects WHERE id = OBJECT_ID(N'[DF__Contact_C__IsLea__7445D716]') AND type = 'D')
+BEGIN
+ALTER TABLE [dbo].[Contact_ContactTypes] DROP CONSTRAINT [DF__Contact_C__IsLea__7445D716]
+END
+
+IF  EXISTS (SELECT * FROM dbo.sysobjects WHERE id = OBJECT_ID(N'[DF__Contact_C__IsLea__3AEC92D2]') AND type = 'D')
+BEGIN
+ALTER TABLE [dbo].[Contact_ContactTypes] DROP CONSTRAINT [DF__Contact_C__IsLea__3AEC92D2]
+END
+
+
 EXEC sp_rename 'Contact_ContactTypes.IsLeadType', 'LeadType', 'COLUMN';
 
 alter table Contact_ContactTypes alter column LeadType  [nvarchar](40) NULL
@@ -411,7 +423,8 @@ GO
 
 IF NOT EXISTS (SELECT * FROM sys.types WHERE is_table_type = 1 AND name = 'ContactTypeTVP')
 CREATE TYPE [dbo].[ContactTypeTVP] AS TABLE(
-	[IdPropertyType] [int] NULL,
+	[IdContactType] [int] NULL,
+	[Name] [varchar](200) NULL,
 	[Action] [varchar](20) NULL
 )
 GO

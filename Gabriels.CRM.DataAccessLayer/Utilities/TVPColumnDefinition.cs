@@ -19,6 +19,7 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		private static readonly List<string> contactClientCustomerType = new List<string> { "IdClientCustomerType", "Action" };
 		private static readonly List<string> contactPropertyDescriptionType = new List<string> { "IdPropertyDescriptionType", "Action" };
 		private static readonly List<string> contactNoteType = new List<string> { "IdContactNote", "Note", "Action" };
+		private static readonly List<string> intType = new List<string> { "Value"};
 
 		public static List<string> ContactPhone
 		{
@@ -88,6 +89,11 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		public static List<string> ContactNoteType
 		{
 			get { return contactNoteType; }
+		}
+
+		public static List<string> IntType
+		{
+			get { return intType; }
 		}
 	}
 }
