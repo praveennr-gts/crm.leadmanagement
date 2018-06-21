@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Configuration;
-using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Moq;
@@ -21,6 +20,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 		private const string LeadFlag = "leadFlag";
 		private const string LeadStatus = "leadStatus";
 		private const string Templates = "templates";
+		private const string Views = "views";
 
 		private Entities.Configuration.Configuration _config;
 
@@ -109,13 +109,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			mergedonfigurationJson.Merge(configJObject, new JsonMergeSettings { MergeArrayHandling = MergeArrayHandling.Union });
 
 			//Act
-			var result = configurationBL.GetConfiguration(serializedConfig, JToken.FromObject(It.IsAny<int>()), JToken.FromObject(It.IsAny<int>()), JToken.FromObject(It.IsAny<int>()), JToken.FromObject(It.IsAny<int>()), It.IsAny<int>(), It.IsAny<int>());
+			var result = configurationBL.GetConfiguration(serializedConfig, JToken.FromObject(It.IsAny<int>()), JToken.FromObject(It.IsAny<int>()), JToken.FromObject(It.IsAny<int>()), JToken.FromObject(It.IsAny<int>()), JToken.FromObject(It.IsAny<int>()), It.IsAny<int>(), It.IsAny<int>());
 			
 			//Assert
 			Assert.True(configurationBL.ExistsKeyInConfiguration(result, LeadType)
 				&& configurationBL.ExistsKeyInConfiguration(result, LeadFlag)
 				&& configurationBL.ExistsKeyInConfiguration(result, LeadStatus)
-				&& configurationBL.ExistsKeyInConfiguration(result, Templates));
+				&& configurationBL.ExistsKeyInConfiguration(result, Templates)
+				&& configurationBL.ExistsKeyInConfiguration(result, Views));
 		}
 
 		[Test]

@@ -29,6 +29,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			JToken leadFlag = null,
 			JToken leadStatus = null,
 			JToken templates = null,
+			JToken views = null,
 			int idAccountGroup = -1, int idAccount = -1)
 		{
 			// parse the seed configuration
@@ -46,6 +47,12 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			if (templates != null)
 			{
 				configurationJson.Add("templates", templates);
+			}
+
+			// add website custom views if they exist
+			if (views != null)
+			{
+				configurationJson.Add("views", views);
 			}
 
 			// get the default configuration JSON

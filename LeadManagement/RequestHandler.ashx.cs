@@ -85,6 +85,10 @@ namespace LeadManagement
 						{
 							redirectUrl = "contactmanager/buyers";
 						}
+						else if (redirectUrl.Equals("contactmanager-customers", StringComparison.CurrentCultureIgnoreCase))
+						{
+							redirectUrl = "contactmanager/customers";
+						}
 
 						else if (redirectUrl.Equals("ProjectManager-AQ", StringComparison.CurrentCultureIgnoreCase))
                         {
@@ -240,6 +244,16 @@ namespace LeadManagement
 					
 					if (siteCustomTemplates != null)
 						config.Current.Add("templates", siteCustomTemplates);
+				}
+
+				if (!config.Current.ContainsKey("views"))
+				{
+					var siteCustomViews = LeadManagementHelper.CustomViewsCollection.ContainsKey(currentSiteSettings.IdWebsite)
+						? LeadManagementHelper.CustomViewsCollection[currentSiteSettings.IdWebsite]
+						: null;
+
+					if (siteCustomViews != null)
+						config.Current.Add("views", siteCustomViews);
 				}
 
 				config.Current.Add("AdminMode", curLoginUser != null && curLoginUser.RecordType == RecordType.Broker);
