@@ -17,6 +17,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			JToken leadFlag = null,
 			JToken leadStatus = null,
 			JToken templates = null,
+			JToken views = null,
 			int idAccountGroup = -1, int idAccount = -1);
 
 		bool IsConfigurationFeatureEnabled(Entities.Configuration.Configuration configuration, string key);
