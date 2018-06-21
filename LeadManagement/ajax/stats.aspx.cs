@@ -153,15 +153,28 @@ namespace LeadManagement.Includes.ajax
                 #endregion
                 #region GetSuggest
                 case PageAction.GetSuggest:
-                    {
-                        List<KeyValuePair<string, string>> suggest = EndecaUtility.GetSuggestList(currentUser.Website.IdWebsite, ActionParameters.GetString("keyword"), new List<int> { 1, 3, 4 });
+                {
+                    
+                    List<int> regionLevels = new List<int> {1, 3, 4};
+                    string levels = ActionParameters.GetString("levels"); 
+                    if (!string.IsNullOrEmpty(levels) &&
+                        levels.Split(',').All(l =>
+                            {
+                                var level = 0;
+                                return int.TryParse(l, out level) && regionLevels.Contains(level);
+                            }
+                        )){
 
-                        actionResult = new ProcessActionResult { Status = true, Data = new { suggest = suggest.ToArray() } };
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        
-                        break;
-
+                        regionLevels = levels.Split(',').Select(int.Parse).ToList();
                     }
+                    List<KeyValuePair<string, string>> suggest = EndecaUtility.GetSuggestList(currentUser.Website.IdWebsite, ActionParameters.GetString("keyword"), regionLevels);
+
+                    actionResult = new ProcessActionResult { Status = true, Data = new { suggest = suggest.ToArray() } };
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
+                        
+                    break;
+
+                }
                 #endregion
                 #region GetLaunchAllStatus
                 case PageAction.GetLaunchAllStatus:
