@@ -164,15 +164,6 @@ namespace LeadManagement.Includes.ajax
 								break;
 							}
 
-							List<AgentInfo> myagents = UserController.GetAgents();
-							myagents = UserController.GetBrokerAgents();
-
-							AgentInfo agentInfo =
-								LeadManagementHelper.AgentLookupById(myagents, contact.IdAgent);
-
-							contact.AgentName = agentInfo.AgentName;
-
-
 							actionResult = new ProcessActionResult { Status = true, Data = new { contact = contact } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;

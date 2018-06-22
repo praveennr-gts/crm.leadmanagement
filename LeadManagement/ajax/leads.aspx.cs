@@ -475,7 +475,6 @@ namespace LeadManagement.Includes.ajax
 					#region Detail
 					case PageAction.Detail:
 						{
-
 							if (ActionParameters.GetInt("idlead") <= 0)
 							{
 								// set error 500
@@ -491,12 +490,6 @@ namespace LeadManagement.Includes.ajax
 								// set error 500
 								HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
 								return;
-							}
-
-							var contact = await ContactsBL.GetContactByIdContactAsync(lead.IdContact);
-							if (contact != null)
-							{
-								lead.ExtraInfo = contact.ExtraInfo;
 							}
 
 							actionResult = new ProcessActionResult { Status = true, Data = new { lead = lead } };
