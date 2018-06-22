@@ -144,6 +144,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							IdContactType = int.Parse(item)
 						});
 				}
+
+				if (contact.IdCompany.HasValue || !string.IsNullOrEmpty(contact.CompanyName))
+				{
+					contact.Company = new ContactCompanyInfo
+					{
+						IdCompany = contact.IdCompany,
+						Name = contact.CompanyName,
+						EmployeeCount = contact.EmployeeCount
+					};
+				}
 			}
 
 			return Mapper.Map<IEnumerable<Contact>>(result);
