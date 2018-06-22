@@ -6,19 +6,27 @@ GO
 IF OBJECT_ID('usp_CRM_GetLeadActivities') IS NOT NULL
     DROP PROCEDURE usp_CRM_GetLeadActivities
 GO
-create PROCEDURE [dbo].[usp_CRM_GetLeadActivities] 
+CREATE PROCEDURE [dbo].[usp_CRM_GetLeadActivities] 
 	@IdLead INT
 AS
 BEGIN
 
-	--08/21/15: Adjust DateCreated with UTC offset for display
-
+	DECLARE @IdWebsite INT
+	
+	SELECT @IdWebsite=c.IdWebsite
+	FROM Lead a WITH(NOLOCK)
+		INNER JOIN Contact b WITH(NOLOCK)
+			ON a.Idcontact = b.Idcontact
+		INNER JOIN Cache_ParentAccounts c WITH(NOLOCK)
+			ON b.IdAccountGroup = c.IdAccountGroup AND b.IdAccount = c.IdAccount 
 
 	SELECT
 		IdLeadActivity		= a.IdLeadActivity,
+		ActivityDescription	= at.[Description],
 		IdLead				= a.IdLead,
 		ActivityType		= a.ActivityType,
 		IdAgent				= a.IdAgent,
+		AgentName			= ca.AgentNameFirst + ' ' + ca.AgentNameLast,
 		IdRecord			= a.IdRecord,
 		DateCreated			= a.DateCreated,
 		Comments			= a.Comments,
@@ -30,18 +38,22 @@ BEGIN
 									ELSE ''
 								END,
 		IdDripEmail			= ISNULL(b.IdDripEmail, 0),
-		ActivityDoneBy		= CASE WHEN ap.IdAppUser IS NULL AND ISNULL(a.IdAgent,'')=''  THEN 'Admin'
-									WHEN ap.IdAppUser IS NULL AND ISNULL(a.IdAgent,'')<>'' THEN 'Agent'  
-									ELSE ap.FirstName+' '+ap.LastName END 
+		ActivityDoneBy		= CASE WHEN ap.IdAppUser IS NULL AND ISNULL(a.IdAgent,'') = '' THEN 'Admin'
+						WHEN ap.IdAppUser IS NULL AND ISNULL(a.IdAgent,'') <> '' THEN 'Agent'
+						ELSE ap.FirstName+' '+ap.LastName END 
 	FROM dbo.LeadActivity a
-		LEFT JOIN dbo.CampaignEmail b
+		LEFT JOIN dbo.CampaignEmail b WITH(NOLOCK)
 			ON a.IdCampaignEmail = b.IdCampaignEmail
-		INNER JOIN dbo.Lead c
+		INNER JOIN dbo.Lead c WITH(NOLOCK)
 			ON a.IdLead = c.IdLead
-		INNER JOIN dbo.Contact d
+		INNER JOIN dbo.Contact d WITH(NOLOCK)
 			ON c.IdContact = d.IdContact
-		LEFT JOIN dbo.AppUser ap
+		LEFT JOIN dbo.AppUser ap WITH(NOLOCK)
 			ON ap.IdAppUser= a.IdAppUser
+		INNER JOIN dbo.ActivityType at WITH(NOLOCK)
+			ON a.ActivityType=at.ActivityType
+		LEFT JOIN dbo.Cache_Agent ca WITH(NOLOCK)
+			ON d.IdAgent=ca.IdAgent AND ca.IdWebsite=@IdWebsite			
 	WHERE a.IdLead = @IdLead AND a.ActivityType<>30
 	ORDER BY a.DateCreated DESC
 	
@@ -49,6 +61,5 @@ BEGIN
 END
 
 GO
-
 
 GRANT EXEC ON [dbo].usp_CRM_GetLeadActivities TO [crm]
