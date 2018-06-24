@@ -1671,7 +1671,39 @@ namespace Gabriels.CRM.LeadManagement
                 return false;
             
         }
-        #endregion
-    }
+		#endregion
 
+		#region GetAgentsRanked
+
+		[RequiresAuthentication]
+		public static List<KeyValuePair<string, string>> GetAgentsRanked(string locationName)
+		{
+			var currentUser = AuthenticationManager.CurrentUser;
+			var agentsRanked = new List<KeyValuePair<string, string>>();
+
+			IDataParameter[] parameters =
+			{
+				new SqlParameter("@IdAccountGroup", currentUser.CurrentContext.IdAccountGroup),
+				new SqlParameter("@IdAccount", currentUser.CurrentContext.IdAccount),
+				new SqlParameter("@Location", locationName)
+			};
+
+			try
+			{
+				var rankedAgentsListDataSet = DbHelperSQL.RunProcedure("usp_Report_AgentBenchmarking_Ranking", parameters);
+				while (rankedAgentsListDataSet.Read())
+				{
+					agentsRanked.Add(new KeyValuePair<string, string>(rankedAgentsListDataSet.GetString(rankedAgentsListDataSet.GetOrdinal("IdAgent")), rankedAgentsListDataSet.GetString(rankedAgentsListDataSet.GetOrdinal("AgentName"))));
+				}
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(String.Format("Get Agents Ranked: {0}", locationName), ex));
+			}
+
+			return agentsRanked;
+		}
+
+		#endregion
+	}
 }
