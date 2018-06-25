@@ -205,12 +205,6 @@ namespace Gabriels.CRM.LeadCore.Utilities
             string eqlMatchesForExactBeg = GetSuggestEQLExpression(Term);
             string eqlLimitByRegion = "";
 
-            //CUSTOM LOGIC to limit returned result to location VALUES FOR REGION IDs ARE HARDCODED 
-            //BHHSNJ -- PRE-FILTER LOCATION SUGGESTION LIMITING TO NEW JERSEY 
-            if(IdWebsite==514)
-            {
-                eqlLimitByRegion = String.Format(" and (IdRegionState = \"{0}\")", "200037");
-            }
             //DECKER BULLOCK -- PRE-FILTER LOCATION SUGGESTION LIMITING TO MARIN COUNTY
             if (IdWebsite == 288)
             {

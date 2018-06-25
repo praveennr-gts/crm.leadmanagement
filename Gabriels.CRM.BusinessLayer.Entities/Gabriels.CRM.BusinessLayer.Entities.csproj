@@ -12,6 +12,8 @@
     <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />
+    <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
+    <RestorePackages>true</RestorePackages>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -31,9 +33,14 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="Newtonsoft.Json, Version=11.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.11.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.IdentityModel" />
+    <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -42,14 +49,57 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Account\ApplicationUser.cs" />
-    <Compile Include="Account\Configuration.cs" />
+    <Compile Include="Calendar\CalendarEvent.cs" />
+    <Compile Include="Campaigns\Campaign.cs" />
+    <Compile Include="Campaigns\DripMarketingCampaign.cs" />
+    <Compile Include="Campaigns\ListingSearchCampaign.cs" />
+    <Compile Include="Common\IntValue.cs" />
+    <Compile Include="Common\TypeValue.cs" />
+    <Compile Include="ListingSearchFilters\area.cs" />
+    <Compile Include="ListingSearchFilters\lifeStyle.cs" />
+    <Compile Include="ListingSearchFilters\ListingSearchFilters.cs" />
+    <Compile Include="ListingSearchFilters\location.cs" />
+    <Compile Include="ListingSearchFilters\nameIdField.cs" />
+    <Compile Include="ListingSearchFilters\nameValueField.cs" />
+    <Compile Include="ListingSearchFilters\neighborhood.cs" />
+    <Compile Include="ListingSearchFilters\parking.cs" />
+    <Compile Include="ListingSearchFilters\petPolicy.cs" />
+    <Compile Include="ListingSearchFilters\propertyType.cs" />
+    <Compile Include="ListingSearchFilters\searchLocation.cs" />
+    <Compile Include="Configuration\Configuration.cs" />
     <Compile Include="Account\Website.cs" />
     <Compile Include="Authorization\Context.cs" />
     <Compile Include="Authorization\Permission.cs" />
     <Compile Include="Authorization\View.cs" />
     <Compile Include="Authorization\Role.cs" />
-    <Compile Include="Base\IBusinessEntity.cs" />
+    <Compile Include="Account\Base\IBusinessEntity.cs" />
+    <Compile Include="Configuration\Channel.cs" />
+    <Compile Include="Configuration\ClientCustomerType.cs" />
+    <Compile Include="Configuration\LifeStyle.cs" />
+    <Compile Include="Configuration\PropertyDescriptionType.cs" />
+    <Compile Include="Configuration\PropertyType.cs" />
+    <Compile Include="Contacts\ContactActivity.cs" />
+    <Compile Include="Contacts\ContactArea.cs" />
+    <Compile Include="Contacts\ContactAddress.cs" />
+    <Compile Include="Contacts\ContactCompany.cs" />
+    <Compile Include="Contacts\ContactEmail.cs" />
+    <Compile Include="Contacts\ContactFamilyMember.cs" />
+    <Compile Include="Contacts\Contact.cs" />
+    <Compile Include="Enums\CampaignType.cs" />
+    <Compile Include="Listings\ContactInquiry.cs" />
+    <Compile Include="Contacts\ContactListing.cs" />
+    <Compile Include="Contacts\ContactLocation.cs" />
+    <Compile Include="Contacts\ContactNote.cs" />
+    <Compile Include="Contacts\ContactPhone.cs" />
+    <Compile Include="Contacts\ContactPhoneType.cs" />
+    <Compile Include="Contacts\ContactPreference.cs" />
+    <Compile Include="Contacts\ContactRelationshipType.cs" />
+    <Compile Include="Contacts\ContactResult.cs" />
+    <Compile Include="Contacts\ContactType.cs" />
     <Compile Include="Enums\RecordType.cs" />
+    <Compile Include="Listings\AccountSummary.cs" />
+    <Compile Include="Listings\SavedListing.cs" />
+    <Compile Include="Listings\SavedSearch.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProvider.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintOrderApiResult.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -61,7 +111,18 @@
     <Compile Include="Views\ViewFeatureFlags.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUser.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(SolutionDir)\.nuget\NuGet.targets" Condition="Exists('$(SolutionDir)\.nuget\NuGet.targets')" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Enable NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(SolutionDir)\.nuget\NuGet.targets')" Text="$([System.String]::Format('$(ErrorText)', '$(SolutionDir)\.nuget\NuGet.targets'))" />
+  </Target>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">

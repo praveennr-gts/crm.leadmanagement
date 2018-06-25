@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Data;
+using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.ModuleContainer;
-using LeadManagement.InternalClasses;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -20,38 +20,33 @@ namespace Gabriels.CRM.LeadManagement
         public string ValidationStatus { get; set; }
         public int IdCampaignEmail { get; set; }
         public int IdDripEmail { get; set; }
+      
 
-        private Contact Contact { get; set; }
-       
-
-        public Activity(DataRow Record, bool EnableGTS)
-        {
-            this.Type = Convert.ToInt32(Record["ActivityType"]);
-            if(EnableGTS)
-            {
-                this.Contact = (Record["IdContact"] is DBNull)
-                               ? null
-                               : ContactController.GetContact(Convert.ToInt32(Record["IdContact"]));
-            }
-            ContactName = (Contact != null && !String.IsNullOrEmpty(Contact.Name)) ? Contact.Name : "";
+        public Activity(DataRow record)
+		{
+            Type = Convert.ToInt32(record["ActivityType"]);
+            ContactName = record.Table.Columns.Contains("ContactName") ? Convert.ToString(record["ContactName"]) : null;
             DisplayType = "";
             Description = "";
-            this.IdAgent = Convert.ToString(Record["IdAgent"]);
-             
-            this.AgentName = ""; //we will lookup the agent name from the currLoginUserAgents session lookup
+            IdAgent = Convert.ToString(record["IdAgent"]);
+
+			// we will lookup the agent name from the currLoginUserAgents session lookup
+			AgentName = "";
 
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
-			this.DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
 
-            this.Comments = Convert.ToString(Record["Comments"]);
-            this.ValidationStatus = Convert.ToString(Record["ValidationStatus"]);
-            this.IdCampaignEmail = 0;
-            this.IdDripEmail = Convert.ToInt32(Record["IdDripEmail"]);
-            if ((this.Type == 10 || this.Type == 1020) && this.IdDripEmail > 0 )
+            Comments = Convert.ToString(record["Comments"]);
+            ValidationStatus = Convert.ToString(record["ValidationStatus"]);
+            IdCampaignEmail = 0;
+            IdDripEmail = Convert.ToInt32(record["IdDripEmail"]);
+            
+			if ((Type == 10 || Type == 1020) && IdDripEmail > 0 )
             {
-               this.IdCampaignEmail =  Convert.ToInt32(Record["IdCampaignEmail"]);
+               IdCampaignEmail =  Convert.ToInt32(record["IdCampaignEmail"]);
             }
-            ActivityDoneBy = (!Record.Table.Columns.Contains("ActivityDoneBy") || Record["ActivityDoneBy"] is DBNull) ? "" : Convert.ToString(Record["ActivityDoneBy"]);
+
+            ActivityDoneBy = !record.Table.Columns.Contains("ActivityDoneBy") || record["ActivityDoneBy"] is DBNull ? "" : Convert.ToString(record["ActivityDoneBy"]);
         }
     }
 
@@ -61,12 +56,13 @@ namespace Gabriels.CRM.LeadManagement
         public bool EnableStats { get; set; }
         public string Description { get; set; }
         public int Type { get; set; }
-        public ActivityType(DataRow Record)
+
+        public ActivityType(DataRow record)
         {
-            AllowLogActivity = Convert.ToString(Record["AllowLogActivity"])=="Y" ;
-            Description = Convert.ToString(Record["Description"]);
-            Type = Convert.ToInt32(Record["ActivityType"]);
-            EnableStats = (Record.Table.Columns.Contains("enableStats")) && (Convert.ToString(Record["enableStats"]) == "Y");
+            AllowLogActivity = Convert.ToString(record["AllowLogActivity"])=="Y" ;
+            Description = Convert.ToString(record["Description"]);
+            Type = Convert.ToInt32(record["ActivityType"]);
+            EnableStats = record.Table.Columns.Contains("enableStats") && (Convert.ToString(record["enableStats"]) == "Y");
         }
     }
 
@@ -77,15 +73,12 @@ namespace Gabriels.CRM.LeadManagement
         public int Count { get; set; }
         public int LeadCount { get; set; }
 
-        public ActivitySummary(DataRow Record)
+        public ActivitySummary(DataRow record)
         {
-            Name = Convert.ToString(Record["AgentNameFirst"]);
-            Activity = Convert.ToString(Record["Description"]);
-            Count = Convert.ToInt32(Record["ActivityCount"]);
+            Name = Convert.ToString(record["AgentNameFirst"]);
+            Activity = Convert.ToString(record["Description"]);
+            Count = Convert.ToInt32(record["ActivityCount"]);
             LeadCount = 0; //initialize later...
         }
-
     }
-
-    
 }

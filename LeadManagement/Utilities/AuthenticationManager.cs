@@ -12,6 +12,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Web;
 using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
@@ -99,6 +100,7 @@ namespace Gabriels.CRM.LeadManagement
 					JToken.FromObject(LeadController.GetLeadFlag(user.IdAccount, user.IdAccountGroup)),
 					JToken.FromObject(LeadController.GetLeadStatus(user.IdAccount, user.IdAccountGroup)),
 					LeadManagementHelper.CustomTemplateCollection.ContainsKey(user.Website.IdWebsite) ? JToken.FromObject(LeadManagementHelper.CustomTemplateCollection[user.Website.IdWebsite]) : null,
+					LeadManagementHelper.CustomViewsCollection.ContainsKey(user.Website.IdWebsite) ? JToken.FromObject(LeadManagementHelper.CustomViewsCollection[user.Website.IdWebsite]) : null,
 					user.IdAccountGroup, user.IdAccount
 					);
 

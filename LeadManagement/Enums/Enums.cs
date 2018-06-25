@@ -85,7 +85,8 @@
         GetSuggest,
         GetThemes,
         ReassignLead,
-        AddLeadActivity,
+		GetAgentsRanked,
+		AddLeadActivity,
         AddLeadCampaign,
         AddContactGroup,
         AddContact,
@@ -101,7 +102,6 @@
 
         //stats
         GetLeadStatusCount,
-        GetLeadStatus,
         GetLeadType,
         GetLeadCount,
         GetLeadMessage,
@@ -406,16 +406,9 @@
         SSO,
         GetContactTypesByIdContact,
         GetContactTypesByIdWebsite,
-        RemoveContactContactType,
         GetContactCompaniesByIdWebsite,
-        UpdateContactCompany,
         AddContactCompany,
-        GetContactListingsByIdContact,
-        RemoveContactListing,
-        AddContactListing,
         GetContactPhoneTypes,
-        GetContactPhonesByIdContact,
-        AddContactPhone,
         SetContactPhonePrimary,
         RemoveContactPhoneByIdContactPhone,
         UpdateContactPhone,
@@ -425,7 +418,14 @@
 		AddLead,
 		InitiateXpressDocsPrintOrder,
 		ManageBilling,
-        GetCustomerLeads
+        GetCustomerLeads,
+		GetContactFamilyMembersByIdContact,
+		AddContactNote,
+		UpdateContactNote,
+		DeleteContactNote,
+		GetContactsNotes,
+        GetContactListingsSummary,
+		ConvertContactFamilyMemberToContact
     }
 
     public enum ListingFilterType

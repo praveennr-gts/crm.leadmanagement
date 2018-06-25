@@ -1,0 +1,166 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using AutoMapper;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.DataAccessLayer.Entities.Listings;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
+using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
+using Gabriels.CRM.BusinessLayer.Entities.Calendar;
+
+using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
+using Gabriels.CRM.BusinessLayer.Entities.Campaigns;
+
+namespace Gabriels.CRM.BusinessLayer.Contacts
+{
+	public class ContactsMapperProfile : Profile
+	{
+		public ContactsMapperProfile()
+		{
+			CreateMap<ContactInfo, Contact>()
+				.ForMember(dst => dst.DateCreated,
+					map => map.ResolveUsing(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)))
+				.ForMember(dst => dst.Birthday,
+					map => map.ResolveUsing(src => src.Birthday.HasValue ? src.Birthday.ToString() : null))
+				.ForMember(dst => dst.Anniversary,
+					map => map.ResolveUsing(src => src.Anniversary.HasValue ? src.Anniversary.ToString() : null))
+				.ForMember(dst => dst.PurchaseDate,
+					map => map.ResolveUsing(src => src.PurchaseDate.HasValue ? src.PurchaseDate.ToString() : null));
+				
+			CreateMap<ContactCompanyInfo, ContactCompany>();
+			CreateMap<ContactPreferenceInfo, ContactPreference>();
+			CreateMap<ContactPhoneInfo, ContactPhone>();
+			CreateMap<ContactEmailInfo, ContactEmail>();
+			CreateMap<ContactAddressInfo, ContactAddress>();
+			CreateMap<ContactListingInfo, ContactListing>();
+			CreateMap<ContactFamilyMemberInfo, ContactFamilyMember>()
+				.ForMember(dst => dst.Birthday, map => map.ResolveUsing(src => src.Birthday.HasValue ? src.Birthday.ToString() : null))
+				.ForMember(dst => dst.ContactTypeIds, map => map.ResolveUsing(src =>
+				{
+					var result = new List<int>();
+					if (!string.IsNullOrEmpty(src.ContactsTypes))
+					{
+						src.ContactsTypes.Split('^').ToList().ConvertAll(int.Parse);
+					}
+					return result;
+				}));
+			CreateMap<ContactTypeInfo, ContactType>();
+			CreateMap<ContactNoteInfo, ContactNote>()
+				.ForMember(dst => dst.DateCreated,
+					map => map.ResolveUsing(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)));
+			CreateMap<ContactResultInfo, ContactResult>();
+
+			CreateMap<ContactLocationInfo, ContactLocation>();
+			CreateMap<ContactAreaInfo, ContactArea>();
+			CreateMap<PropertyTypeInfo, PropertyType>();
+			CreateMap<LifeStyleInfo, LifeStyle>();
+			CreateMap<ChannelInfo, Channel>();
+			CreateMap<ClientCustomerTypeInfo, ClientCustomerType>();
+			CreateMap<PropertyDescriptionTypeInfo, PropertyDescriptionType>();
+			CreateMap<ContactPhoneTypeInfo, ContactPhoneType>();
+			CreateMap<ContactRelationshipTypeInfo, ContactRelationshipType>();
+
+			CreateMap<Contact, ContactInfo>()
+				.ForMember(dst => dst.IdContactGroup, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.Birthday,
+					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Birthday) ? Convert.ToDateTime(src.Birthday) : (DateTime?)null))
+				.ForMember(dst => dst.Anniversary,
+					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Anniversary) ? Convert.ToDateTime(src.Anniversary) : (DateTime?)null))
+				.ForMember(dst => dst.PurchaseDate,
+					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.PurchaseDate) ? Convert.ToDateTime(src.PurchaseDate) : (DateTime?)null));
+
+			CreateMap<ContactCompany, ContactCompanyInfo>();
+			CreateMap<ContactPreference, ContactPreferenceInfo>();
+			CreateMap<ContactPhone, ContactPhoneInfo>();
+			CreateMap<ContactEmail, ContactEmailInfo>();
+			CreateMap<ContactAddress, ContactAddressInfo>();
+			CreateMap<ContactListing, ContactListingInfo>();
+			CreateMap<ContactFamilyMember, ContactFamilyMemberInfo>()
+				.ForMember(dst => dst.Birthday,
+					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Birthday) ? Convert.ToDateTime(src.Birthday) : (DateTime?)null));
+			CreateMap<ContactType, ContactTypeInfo>();
+			CreateMap<ContactNote, ContactNoteInfo>();
+
+			CreateMap<ContactLocation, ContactLocationInfo>();
+			CreateMap<ContactArea, ContactAreaInfo>();
+			CreateMap<PropertyType, PropertyTypeInfo>();
+			CreateMap<LifeStyle, LifeStyleInfo>();
+			CreateMap<Channel, ChannelInfo>();
+			CreateMap<ClientCustomerType, ClientCustomerTypeInfo>();
+			CreateMap<PropertyDescriptionType, PropertyDescriptionTypeInfo>();
+			CreateMap<ContactInquiryInfo, ContactInquiry>()
+			.ForMember(dst => dst.RecordType, map => map.MapFrom(src => (RecordType)src.RecordType))
+			.ForMember(dst => dst.Channel, map => map.ResolveUsing(src =>
+			 {
+				 switch ((RecordType)src.RecordType)
+				 {
+					 case RecordType.Agent:
+						 return "Associates";
+					 case RecordType.Broker:
+						 return "Broker or Office";
+					 case RecordType.Listing:
+						 return src.Channel;
+				 }
+				 return string.Empty;
+			 }))
+				// .ForMember(dst => dst.IdLeadRecordAssociation, map => map.NullSubstitute(0))
+			 .ForMember(dst => dst.SEOUrl, map => map.ResolveUsing(src =>
+			 {
+				 switch ((RecordType)src.RecordType)
+				 {
+					 case RecordType.Agent:
+					 case RecordType.Broker:
+						 return string.IsNullOrEmpty(src.ReferrerUrl) ? "" : src.ReferrerUrl;
+					 case RecordType.Listing:
+						 return src.PropertyLink;
+				 }
+				 return string.Empty;
+			 }));
+
+			CreateMap<SavedSearchInfo, SavedSearch>()
+				.ForMember(dst => dst.DisplayTitle, map => map.MapFrom(src => src.Title))
+				.ForMember(dst => dst.SearchLocation, map => map.NullSubstitute(""));
+
+			CreateMap<SavedListingInfo, SavedListing>()
+				.ForMember(dst => dst.DisplayTitle, map => map.MapFrom(src => src.Title))
+				.ForMember(dst => dst.IdListing, map => map.MapFrom(src => src.CallString))
+				.ForMember(dst => dst.SearchLocation, map => map.NullSubstitute(""));
+
+			CreateMap<ContactActivityInfo, ContactActivity>()
+				.ForMember(dst => dst.Description, map => map.MapFrom(src => src.ActivityDescription))
+				.ForMember(dst => dst.Type, map => map.MapFrom(src => src.ActivityType))
+				.ForMember(dst => dst.DisplayType, map => map.ResolveUsing(src =>
+				{
+					switch (src.ActivityType)
+					{
+						case 1:
+							return src.ActivityDescription + " to " + src.AgentName;
+						default:
+							return
+								String.Format("[{0}] {1} {2}", src.AgentName, src.ActivityDescription,
+									!String.IsNullOrEmpty(src.ContactName) ? " - " + src.ContactName : "");
+					}
+
+				}));
+
+			CreateMap<CalendarEventInfo, CalendarEvent>();
+
+			CreateMap<CampaignInfo, Campaign>()
+				.ForMember(dest => dest.Type, opt => opt.MapFrom(src => (CampaignType)src.Type))
+				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.IdCampaign))
+				.ForMember(dst => dst.Name, map => map.MapFrom(src => src.CampaignName));
+
+			CreateMap<ListingSearchCampaignInfo, ListingSearchCampaign>()
+				.ForMember(dst => dst.SerializedFilters, map => map.MapFrom(src => src.SerializedSearchParameters))
+				.IncludeBase<CampaignInfo, Campaign>();
+
+			CreateMap<DripMarketingCampaignInfo, DripMarketingCampaign>()
+				.IncludeBase<CampaignInfo, Campaign>();
+		}
+	}
+}

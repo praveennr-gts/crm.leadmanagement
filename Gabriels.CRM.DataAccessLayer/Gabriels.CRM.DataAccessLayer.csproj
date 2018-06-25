@@ -69,6 +69,10 @@
   <ItemGroup>
     <Compile Include="Authorization\AuthorizationDAL.cs" />
     <Compile Include="Base\BaseDataAccessLayer.cs" />
+    <Compile Include="Base\IEndecaDataAccessLayer.cs" />
+    <Compile Include="Base\ISqlDataAccessLayer.cs" />
+    <Compile Include="Configuration\ConfigurationDAL.cs" />
+    <Compile Include="Contacts\ContactsDAL.cs" />
     <Compile Include="DataAccessLayerModule.cs" />
     <Compile Include="Instrumentation\DapperStatsMessageProvider.cs" />
     <Compile Include="Listings\ListingsDAL.cs" />
@@ -77,6 +81,9 @@
     <Compile Include="Account\AccountDAL.cs" />
     <Compile Include="Saml\ServiceProviderDAL.cs" />
     <Compile Include="Saml\IdentityProviderDAL.cs" />
+    <Compile Include="Utilities\Extensions.cs" />
+    <Compile Include="Utilities\TVPColumnDefinition.cs" />
+    <Compile Include="Utilities\TVPType.cs" />
     <Compile Include="Views\ViewsDAL.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderDAL.cs" />
   </ItemGroup>
@@ -92,6 +99,10 @@
     <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj">
       <Project>{d76e50a8-65ae-4e80-8869-357893d47399}</Project>
       <Name>Gabriels.CRM.DataAccessLayerContracts</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\LeadCore\LeadCore.csproj">
+      <Project>{9a1b8d88-8745-4068-bd1d-bc2c486a6ed2}</Project>
+      <Name>LeadCore</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

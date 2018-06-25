@@ -1,22 +1,32 @@
 ﻿using System;
 using System.Configuration;
+using System.Transactions;
 
 namespace Gabriels.CRM.DbUp
 {
 	class Program
 	{
-		static int Main()
+		static int Main(string[] args)
 		{
 			var connectionString = ConfigurationManager.ConnectionStrings["CRM"].ConnectionString;
+			var sqlExecutionTimeout = int.Parse(ConfigurationManager.AppSettings["SqlExecutionTimeout"]);
+			var runner = new DbUpRunner(connectionString, sqlExecutionTimeout, ConsoleLogger);
 
-			var runner = new DbUpRunner(connectionString, ConsoleLogger);
+			var testModeEnabled = args != null && args.Length > 0 && string.Equals(args[0], "true");
+			Console.WriteLine("Test mode: " + testModeEnabled);
 
-			var result = runner.ExecuteAll();
+			//using (var transactionScope = new TransactionScope())
+			//{
+				var result = runner.ExecuteAll();
+
+			//if (!testModeEnabled) transactionScope.Complete();
 
 #if DEBUG
-			Console.ReadLine();
+				Console.ReadLine();
 #endif
-			return result? 0 : -1;
+
+				return result ? 0 : -1;
+			//}
 		}
 
 		private static void ConsoleLogger(string message, bool isError)

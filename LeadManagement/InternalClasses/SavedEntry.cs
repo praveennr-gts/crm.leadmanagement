@@ -87,33 +87,7 @@ namespace Gabriels.CRM.LeadManagement
                                 : String.Format("{0} - {1}", Title, SearchLocation));
 
         }
-        public string GetTitle(Listing rec)
-        {
-            try
-            {
-                var titleParts = new List<string>
-                                              {
-                                                  rec.Address,
-                                                  rec.AddrCity,
-                                                  rec.AddrStateAbbr,
-                                                  rec.AddrZip
-                                              };
-            
-                titleParts.RemoveAll(String.IsNullOrEmpty);
-
-                var r = string.Join(", ", titleParts);
-                r += " " + rec.Price ;
-                r += String.Format(" {0} BD / {1} BA", rec.Bedroom , rec.BathsFull);
-                return r;
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("GetTitle for [{0}]", rec.IdListing), ex), true);
-            }
-
-            return "";
-
-        }
+     
         
 
         

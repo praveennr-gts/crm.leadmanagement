@@ -1,0 +1,22 @@
+﻿using AutoMapper;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.DataAccessLayer.Entities.Listings;
+
+
+namespace Gabriels.CRM.BusinessLayer.Listings
+{
+    public class ListingsMapperProfile : Profile
+    {
+        public ListingsMapperProfile()
+        {
+            CreateMap<AccountSummaryInfo, BusinessLayer.Entities.Listings.AccountSummary>()
+                .ForMember(dst => dst.NumberOfRentalInquiries, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.NumberOfSalesInquiries, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.NumberOfSavedRentalSearches, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.NumberOfSavedRentalListings, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.NumberOfSavedSalesListings, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.NumberOfSavedSalesSearches, map => map.NullSubstitute(0));
+        }
+    }
+}

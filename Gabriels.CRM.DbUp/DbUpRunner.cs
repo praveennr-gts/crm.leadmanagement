@@ -13,12 +13,14 @@ namespace Gabriels.CRM.DbUp
 	public class DbUpRunner
 	{
 		private readonly string connectionString;
+		private readonly int sqlExecutionTimeout;
 		private readonly Action<string, bool> logger;
 		private const string tablesFolder = "Tables";
 
-		public DbUpRunner(string connectionString, Action<string, bool> logger)
+		public DbUpRunner(string connectionString, int sqlExecutionTimeout, Action<string, bool> logger)
 		{
 			this.connectionString = connectionString;
+			this.sqlExecutionTimeout = sqlExecutionTimeout;
 			this.logger = logger;
 		}
 
@@ -46,6 +48,7 @@ namespace Gabriels.CRM.DbUp
 							&& !name.Split(Path.DirectorySeparatorChar).Contains(tablesFolder);
 				}))
 				.WithTransaction()
+				.WithExecutionTimeout(TimeSpan.FromSeconds(sqlExecutionTimeout))
 				.LogToConsole();
 
 

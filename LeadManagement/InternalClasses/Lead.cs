@@ -67,7 +67,7 @@ namespace Gabriels.CRM.LeadManagement
         public SavedEntry[] SavedListings { get; set; }
         public Activity[] Activities { get; set; }
         public ContactListing[] ContactListings { get; set; }
-        public Campaign[] Campaigns { get; set; }
+        //public Campaign[] Campaigns { get; set; }
         public ListingSearchCampaign[] ListingSearchCampaigns { get; set; }
         public DripMarketingCampaign[] DripMarketingCampaigns { get; set; }
         public CalendarEvent[] CalendarEvents { get; set; }

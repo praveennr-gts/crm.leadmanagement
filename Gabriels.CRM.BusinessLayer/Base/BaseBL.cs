@@ -5,6 +5,8 @@ namespace Gabriels.CRM.BusinessLayer.Base
 {
 	public class BaseBL
 	{
+		protected const string DateFormat = "M/d/yyyy";
+
 		protected static IMapper Mapper;
 
 		static BaseBL()
