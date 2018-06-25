@@ -10,7 +10,6 @@ SELECT @CustomerIdContactType = IdContactType FROM Contact_ContactTypes WHERE Na
 IF NOT EXISTS (SELECT 1 FROM Configuration_Website_ContactTypes WHERE IdContactType = @CustomerIdContactType AND (IdWebsite = 0 OR IdWebsite = 434))
 	INSERT INTO Configuration_Website_ContactTypes (IdWebsite, IdContactType, Name, Enabled)
 		VALUES (434, @CustomerIdContactType, 'Customers', 1)		
-GO
 
 INSERT INTO ContactTypes
 	SELECT a.IdContact, @CustomerIdContactType
