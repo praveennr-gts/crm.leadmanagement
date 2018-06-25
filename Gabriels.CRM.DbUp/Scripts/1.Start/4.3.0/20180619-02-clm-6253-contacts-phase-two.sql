@@ -14,8 +14,6 @@ BEGIN
 ALTER TABLE [dbo].[Contact_ContactTypes] DROP CONSTRAINT [DF__Contact_C__IsLea__3AEC92D2]
 END
 
-UPDATE [Contact_ContactTypes] SET LeadType = null where LeadType = '0'
-
 EXEC sp_rename 'Contact_ContactTypes.IsLeadType', 'LeadType', 'COLUMN';
 
 alter table Contact_ContactTypes alter column LeadType  [nvarchar](40) NULL
