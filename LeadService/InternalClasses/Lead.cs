@@ -53,6 +53,11 @@ namespace Gabriels.CRM.LeadService
         public string Channel { get; set; }
 
         /// <summary>
+        /// The Price of the contacted listing 
+        /// </summary>
+        public decimal? ListingPrice { get; set; } 
+
+        /// <summary>
         /// Agent, Listing, Broker
         /// </summary>
         public RecordType RecordType { get; set; }
@@ -161,6 +166,7 @@ namespace Gabriels.CRM.LeadService
                 Address = GetAddress(eneRecord);
                 PropertyThumbnail = GetPropertyThumbnail(eneRecord);
                 Channel = GetChannel(eneRecord);
+                ListingPrice = GetListingPrice(eneRecord);
                 EneContactId = ContactIdAgent = (data[RequestKeys.ContactAgentId].Contains("^")) ? data[RequestKeys.ContactAgentId].Split('^')[0] : data[RequestKeys.ContactAgentId];
                 ContactIdAgent = RemoveSiteAndRecordTypePrefix(ContactIdAgent);
             }
@@ -233,6 +239,22 @@ namespace Gabriels.CRM.LeadService
                
             }
             return recordType;
+        }
+
+        private decimal? GetListingPrice(Dictionary<string, string> Rec)
+        {
+            try
+            {
+                decimal tmpvalue;
+                decimal? result = Rec.ContainsKey("Price")
+                    ? (decimal.TryParse(Convert.ToString(Rec["Price"]) , out tmpvalue) ? tmpvalue : (decimal?) null): (decimal?)null;
+                return result;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("GetListingPrice for [{0}]", LeadDataRaw), ex), true);
+            }
+            return null;
         }
         private string GetAddress(Dictionary<string, string> Rec)
         {
