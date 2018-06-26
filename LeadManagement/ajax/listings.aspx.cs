@@ -186,7 +186,7 @@ namespace LeadManagement.Includes.ajax
 							{
 								if (type == 1) //active listing
 								{
-									if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewListings }))
+									if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewMylisting }))
 									{
 										throw new AuthorizationException();
 									}
