@@ -63,14 +63,16 @@ namespace LeadManagement.Includes.ajax
 
 								actionResult = new ProcessActionResult
 								{
-									Status = true
+									Status = true,
+                                    Message = "Success deleting listing document"
 								};
 							}
 							else
 							{
 								actionResult = new ProcessActionResult
 								{
-									Status = false
+									Status = false,
+                                    Message = "Error deleting listing document"
 								};
 							}
 
