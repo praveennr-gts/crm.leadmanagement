@@ -10,23 +10,25 @@ namespace Gabriels.CRM.DbUp
 		{
 			var connectionString = ConfigurationManager.ConnectionStrings["CRM"].ConnectionString;
 			var sqlExecutionTimeout = int.Parse(ConfigurationManager.AppSettings["SqlExecutionTimeout"]);
+			var transactionScopeTimeout = int.Parse(ConfigurationManager.AppSettings["TransactionScopeTimeout"]);
+
 			var runner = new DbUpRunner(connectionString, sqlExecutionTimeout, ConsoleLogger);
 
 			var testModeEnabled = args != null && args.Length > 0 && string.Equals(args[0], "true");
 			Console.WriteLine("Test mode: " + testModeEnabled);
 
-			//using (var transactionScope = new TransactionScope())
-			//{
+			using (var transactionScope = new TransactionScope(TransactionScopeOption.Required, TimeSpan.FromSeconds(transactionScopeTimeout)))
+			{
 				var result = runner.ExecuteAll();
 
-			//if (!testModeEnabled) transactionScope.Complete();
+			if (!testModeEnabled) transactionScope.Complete();
 
 #if DEBUG
 				Console.ReadLine();
 #endif
 
 				return result ? 0 : -1;
-			//}
+			}
 		}
 
 		private static void ConsoleLogger(string message, bool isError)
