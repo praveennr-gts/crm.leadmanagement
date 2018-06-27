@@ -62,14 +62,14 @@ BEGIN
 
 	SELECT
 		@TotalSold = COUNT(*)
-	FROM [172.20.0.21].CRM_Listings.dbo.DP_DouglasElliman_Listings WITH (NOLOCK)
+	FROM [172.20.21.21].CRM_Listings.dbo.DP_DouglasElliman_Listings WITH (NOLOCK)
 	WHERE ListingStatus = 'Sold'
 		AND addrneighborhood = ISNULL(@Neighorhood, addrneighborhood)
 		AND addrcity = ISNULL(@city, addrcity)
 
 	SELECT
 		@TotalRent = COUNT(*)
-	FROM [172.20.0.21].CRM_Listings.dbo.DP_DouglasElliman_Listings WITH (NOLOCK)
+	FROM [172.20.21.21].CRM_Listings.dbo.DP_DouglasElliman_Listings WITH (NOLOCK)
 	WHERE ListingStatus = 'Rent'
 		AND addrneighborhood = ISNULL(@Neighorhood, addrneighborhood)
 		AND addrcity = ISNULL(@city, addrcity)
@@ -78,7 +78,7 @@ BEGIN
 		IdAgent,
 		COUNT(*) AS count
 	INTO #AgentListingCountTotal
-	FROM [172.20.0.21].crm_listings.dbo.DP_DouglasElliman_Listings
+	FROM [172.20.21.21].crm_listings.dbo.DP_DouglasElliman_Listings
 	WHERE Idagent = ISNULL(@IdAgent, Idagent)
 		AND addrneighborhood = ISNULL(@Neighorhood, addrneighborhood)
 		AND addrcity = ISNULL(@city, addrcity)
@@ -91,7 +91,7 @@ BEGIN
 		ListingStatus,
 		COUNT(*) AS count
 	INTO #AgentListingCount
-	FROM [172.20.0.21].crm_listings.dbo.DP_DouglasElliman_Listings
+	FROM [172.20.21.21].crm_listings.dbo.DP_DouglasElliman_Listings
 	WHERE Idagent = ISNULL(@IdAgent, Idagent)
 		AND addrneighborhood = ISNULL(@Neighorhood, addrneighborhood)
 		AND addrcity = ISNULL(@city, addrcity)
@@ -107,7 +107,7 @@ BEGIN
 		c.count AS 'SoldListings',
 		d.count AS 'RentListings' 
 	INTO #AgentListings
-	FROM [172.20.0.21].crm.dbo.Cache_Agent a WITH (NOLOCK)
+	FROM [172.20.21.21].crm.dbo.Cache_Agent a WITH (NOLOCK)
 		LEFT JOIN #AgentListingCount b
 			ON a.Idagent = b.Idagent
 			AND b.ListingStatus = 'Available'
