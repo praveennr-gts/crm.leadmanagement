@@ -7,7 +7,7 @@ IF OBJECT_ID('usp_Report_AgentBenchmarking_Ranking') IS NOT NULL
 	DROP PROCEDURE usp_Report_AgentBenchmarking_Ranking
 GO
 
-CREATE PROCEDURE [dbo].[usp_Report_AgentBenchmarking_Ranking]-- 10,537,1,'2018-06-01','2018-06-14',NULL,'Oceanfront,Miami Beach,asfdfdf,dfdff'
+CREATE PROCEDURE [dbo].[usp_Report_AgentBenchmarking_Ranking]--- 10,537,NULL,'Oceanfront,Miami Beach,asfdfdf,dfdff',50
 	@IdAccountGroup INT,
 	@IdAccount INT,
 	@IdAgent VARCHAR(50) = NULL,
@@ -62,14 +62,14 @@ BEGIN
 
 	SELECT
 		@TotalSold = COUNT(*)
-	FROM [172.20.21.21].CRM_Listings.dbo.DP_DouglasElliman_Listings WITH (NOLOCK)
+	FROM CRM_Listings.dbo.DP_DouglasElliman_Listings WITH (NOLOCK)
 	WHERE ListingStatus = 'Sold'
 		AND addrneighborhood = ISNULL(@Neighorhood, addrneighborhood)
 		AND addrcity = ISNULL(@city, addrcity)
 
 	SELECT
 		@TotalRent = COUNT(*)
-	FROM [172.20.21.21].CRM_Listings.dbo.DP_DouglasElliman_Listings WITH (NOLOCK)
+	FROM CRM_Listings.dbo.DP_DouglasElliman_Listings WITH (NOLOCK)
 	WHERE ListingStatus = 'Rent'
 		AND addrneighborhood = ISNULL(@Neighorhood, addrneighborhood)
 		AND addrcity = ISNULL(@city, addrcity)
@@ -78,7 +78,7 @@ BEGIN
 		IdAgent,
 		COUNT(*) AS count
 	INTO #AgentListingCountTotal
-	FROM [172.20.21.21].crm_listings.dbo.DP_DouglasElliman_Listings
+	FROM crm_listings.dbo.DP_DouglasElliman_Listings
 	WHERE Idagent = ISNULL(@IdAgent, Idagent)
 		AND addrneighborhood = ISNULL(@Neighorhood, addrneighborhood)
 		AND addrcity = ISNULL(@city, addrcity)
@@ -91,7 +91,7 @@ BEGIN
 		ListingStatus,
 		COUNT(*) AS count
 	INTO #AgentListingCount
-	FROM [172.20.21.21].crm_listings.dbo.DP_DouglasElliman_Listings
+	FROM crm_listings.dbo.DP_DouglasElliman_Listings
 	WHERE Idagent = ISNULL(@IdAgent, Idagent)
 		AND addrneighborhood = ISNULL(@Neighorhood, addrneighborhood)
 		AND addrcity = ISNULL(@city, addrcity)
@@ -107,7 +107,7 @@ BEGIN
 		c.count AS 'SoldListings',
 		d.count AS 'RentListings' 
 	INTO #AgentListings
-	FROM [172.20.21.21].crm.dbo.Cache_Agent a WITH (NOLOCK)
+	FROM crm.dbo.Cache_Agent a WITH (NOLOCK)
 		LEFT JOIN #AgentListingCount b
 			ON a.Idagent = b.Idagent
 			AND b.ListingStatus = 'Available'
@@ -129,6 +129,8 @@ BEGIN
 	FROM #AgentListings a
 		LEFT JOIN #AgentListingCountTotal h
 			ON a.IdAgent = h.IdAgent
+		INNER JOIN AppUser ap
+			ON a.IdAgent=ap.IdRecord AND Active='Y' AND ap.IdAccountGroup=526
 	ORDER BY SoldListings + (h.count * 0.75) DESC
 
 
