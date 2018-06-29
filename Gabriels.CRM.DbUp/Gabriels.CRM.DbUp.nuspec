@@ -3,7 +3,7 @@
   <metadata>
 	<id>Gabriels.CRM.DbUp</id>
 	<title>Gabriels.CRM.DbUp - Database Scripts</title>
-	<version>1.0.0</version>
+	<version>$version$</version>
 	<authors>GTS</authors>
 	<owners>GTS</owners>
 	<licenseUrl>http://www.gabriels.net/</licenseUrl>
@@ -12,7 +12,7 @@
 	<description>Database deployment scripts for the Gabriels.CRM.LeadManagement application.</description>
   </metadata>
   <files>
-	<file src="bin\$configuration$\*.*" target="." />
+	<!--<file src="bin\$configuration$\*.*" target="." />-->
 	<file src="scripts\**\*.*" target="Scripts" />
   </files>
 </package>
