@@ -156,8 +156,9 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.Detail:
 						{
 							int IdContact = ActionParameters.GetInt("idcontact");
+							var includeCustomerInfo = ActionParameters.GetBoolorNull("includeCustomerInfo");
 
-							var contact = await ContactsBL.GetContactByIdContactAsync(IdContact);
+							var contact = await ContactsBL.GetContactByIdContactAsync(IdContact, includeCustomerInfo ?? false);
 							if (contact == null)
 							{
 								HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");

@@ -12,7 +12,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 	public interface IContactsDAL
 	{
 
-		Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken);
+		Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken, bool includeCustomerInfo);
 		Task<ContactInfo> GetContactByIdLeadAsync(int idLead, string authenticationToken);
 		Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAccountGroup, int idAccount, string idAgent, string authenticationToken);
 		Task UpdateContactAsync(ContactInfo contactInfo, int idWebsite, string authenticationToken);

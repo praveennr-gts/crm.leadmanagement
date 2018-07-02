@@ -64,6 +64,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			CreateMap<PropertyDescriptionTypeInfo, PropertyDescriptionType>();
 			CreateMap<ContactPhoneTypeInfo, ContactPhoneType>();
 			CreateMap<ContactRelationshipTypeInfo, ContactRelationshipType>();
+			CreateMap<LaunchStatusInfo, LaunchStatus>()
+				.ForMember(dst => dst.DateCreated,
+					map => map.ResolveUsing(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)));
+			CreateMap<UploadedProtectedFileInfo, UploadedProtectedFile>()
+				.ForMember(dst => dst.DateCreated,
+					map => map.ResolveUsing(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)))
+				.ForMember(dst => dst.PasswordProtected,
+					map => map.ResolveUsing(src => string.Equals(src.PasswordProtected, "Y", StringComparison.InvariantCultureIgnoreCase)));
 
 			CreateMap<Contact, ContactInfo>()
 				.ForMember(dst => dst.IdContactGroup, map => map.NullSubstitute(0))

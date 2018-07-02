@@ -63,6 +63,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public List<ClientCustomerTypeInfo> ClientCustomerTypes { get; set; }
 		public List<PropertyDescriptionTypeInfo> PropertyDescriptionTypes { get; set; }
 		public List<ContactNoteInfo> Notes { get; set; }
+		public List<LaunchStatusInfo> LaunchStatuses { get; set; }
+		public List<UploadedProtectedFileInfo> UploadedProtectedFiles { get; set; }
 
 		public int IdUser { get; set; }
 		public int IdWebsite { get; set; }

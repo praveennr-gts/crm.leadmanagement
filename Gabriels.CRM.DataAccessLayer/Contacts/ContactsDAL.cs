@@ -29,9 +29,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 		}
 
-        public async Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken)
+		public async Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken, bool includeCustomerInfo)
 		{
-			return await GetContactAsync("usp_CRM_GetContactById", new { IdContact = idContact, AuthenticationToken = authenticationToken});
+			return await GetContactAsync("usp_CRM_GetContactById", new { IdContact = idContact, AuthenticationToken = authenticationToken, IncludeCustomerInfo = includeCustomerInfo }, true);
 		}
 
 		public async Task<ContactInfo> GetContactByIdLeadAsync(int idLead, string authenticationToken)
@@ -294,7 +294,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				});
 		}
 
-		private async Task<ContactInfo> GetContactAsync(string sql, object parameters)
+		private async Task<ContactInfo> GetContactAsync(string sql, object parameters, bool includeCustomerInfo = false)
 		{
 			ContactInfo result;
 
@@ -336,6 +336,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							result.ListingSearchCampaigns = (await resultSets.ReadAsync<ListingSearchCampaignInfo>()).ToList();
 							result.DripMarketingCampaigns = (await resultSets.ReadAsync<DripMarketingCampaignInfo>()).ToList();
 							result.Activities = (await resultSets.ReadAsync<ContactActivityInfo>()).ToList();
+
+							if (includeCustomerInfo)
+							{
+								result.LaunchStatuses = (await resultSets.ReadAsync<LaunchStatusInfo>()).ToList();
+								result.UploadedProtectedFiles = (await resultSets.ReadAsync<UploadedProtectedFileInfo>()).ToList();
+							}
 						}
 					}
 				}
