@@ -225,7 +225,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<IEnumerable<ContactInfo>> GetContactsWithFilterAsync(bool enableAgentContactGroup, int idAccountGroup, int idAccount, string idAgent, string idContacts, int? idContactGroup,
 																		 string tag, int recordsFrom, int? recordsTo, string searchTerm, string orderBy,
-																		 bool orderAscending, bool? includeCompanyDetails, IEnumerable<ContactTypeInfo> contactTypes, IEnumerable<IntValueInfo> leadStatuses)
+																		 bool orderAscending, bool? includeCompanyDetails, IEnumerable<ContactTypeInfo> contactTypes, IEnumerable<IntValueInfo> leadStatuses,
+																		 IEnumerable<IntValueInfo> leadTypes, string leadFlag)
 		{
 			return await QueryAsync<ContactInfo>("usp_CRM_GetContactsWithFilter", new
 			{
@@ -244,6 +245,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				IncludeCompanyDetails = includeCompanyDetails,
 				ContactTypes = (contactTypes ?? new List<ContactTypeInfo>()).AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
 				LeadStatuses = (leadStatuses ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+				LeadTypes = (leadTypes ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+				LeadFlag = leadFlag
 			});
 		}
 
