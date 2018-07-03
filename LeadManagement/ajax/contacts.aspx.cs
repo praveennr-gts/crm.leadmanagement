@@ -8,6 +8,7 @@ using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Logging;
@@ -641,6 +642,33 @@ namespace LeadManagement.Includes.ajax
 															);
 
 							actionResult = new ProcessActionResult { Status = true, Data = new { familyMember } };
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+					case PageAction.GetContactMatchedListings:
+						{
+							var matchedListings = await ContactsBL.GetMatchedListingsAsync(
+															ActionParameters.GetDecimalOrNull("minPrice"),
+															ActionParameters.GetDecimalOrNull("maxPrice"),
+															ActionParameters.GetIntOrNull("bedrooms"),
+															ActionParameters.GetIntOrNull("bathrooms"),
+															(ContactLocation[])
+																LeadManagementHelper.Deserialize(ActionParameters.GetString("locations"), typeof(ContactLocation[])),
+															(PropertyType[])
+																LeadManagementHelper.Deserialize(ActionParameters.GetString("propertyTypes"), typeof(PropertyType[]))
+															);
+
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Data = new
+								{
+									listings = matchedListings.Item1,
+									totalResults = matchedListings.Item2
+								}
+							};
 
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 

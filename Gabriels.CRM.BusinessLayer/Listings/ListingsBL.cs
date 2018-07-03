@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
@@ -24,12 +25,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings
         {
             await _listingsDAL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(idListing, idEmailTemplate);
         }
-        public async Task<BusinessLayer.Entities.Listings.AccountSummary> GetAccountSummaryAsync(string email)
+        public async Task<Entities.Listings.AccountSummary> GetAccountSummaryAsync(string email)
         {
             var user = _applicationUserProvider.GetApplicationUser();
 
             var listingsInfo = await _listingsDAL.GetListingsSummaryAsync(email, user.Website.IdWebsite);
-            var listings = Mapper.Map<BusinessLayer.Entities.Listings.AccountSummary>(listingsInfo);
+            var listings = Mapper.Map<Entities.Listings.AccountSummary>(listingsInfo);
             if (listings != null)
             {
                 listings.MostRecentLogin = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listings.MostRecentLogin, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
@@ -37,5 +38,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings
             
             return listings;
         }
+
+		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, int recordCount, IEnumerable<string> attributes)
+	    {
+		    return await _listingsDAL.GetFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, recordCount, attributes);
+	    }
     }
 }

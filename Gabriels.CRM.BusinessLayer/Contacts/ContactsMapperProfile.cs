@@ -126,7 +126,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				.ForMember(dst => dst.DisplayTitle, map => map.MapFrom(src => src.Title))
 				.ForMember(dst => dst.SearchLocation, map => map.NullSubstitute(""));
 
-			CreateMap<SavedListingInfo, SavedListing>()
+			CreateMap<ListingInfo, Listing>()
 				.ForMember(dst => dst.DisplayTitle, map => map.MapFrom(src => src.Title))
 				.ForMember(dst => dst.IdListing, map => map.MapFrom(src => src.CallString))
 				.ForMember(dst => dst.SearchLocation, map => map.NullSubstitute(""));
