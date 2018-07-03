@@ -361,14 +361,6 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.DeleteContacts:
 						{
-							if (ActionParameters.GetInt("idcontact") > 0)
-							{
-								var contact = await ContactsBL.GetContactByIdContactAsync(ActionParameters.GetInt("idcontact"));
-								if (contact == null)
-								{
-									HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
-								}
-							}
 							var contacts = ActionParameters.GetString("idcontacts").Contains(",")
 								? ActionParameters.GetString("idcontacts").Split(new[] { "," }, StringSplitOptions.RemoveEmptyEntries)
 								: new[] { ActionParameters.GetString("idcontacts") };
