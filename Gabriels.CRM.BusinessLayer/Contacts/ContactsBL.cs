@@ -364,7 +364,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var filters = EndecaUtility.GetWebsiteFilters(user.Website.IdWebsite, user.IdAccount, user.IdAccountGroup);
 
-			List<long> refinements = new List<long>();
+			var refinements = new List<long>();
+
+			if (locations != null)
+			{
+				refinements.AddRange(from location in locations where !string.IsNullOrEmpty(location.Region) select long.Parse(location.Region.Split(':')[0]));
+			}
+
 			if (filters != null && propertyTypes != null)
 			{
 				const string propertyTypeRefinement = "PropertyType";
