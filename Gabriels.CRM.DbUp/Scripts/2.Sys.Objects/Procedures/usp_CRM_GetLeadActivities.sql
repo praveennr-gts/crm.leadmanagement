@@ -4,9 +4,10 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 IF OBJECT_ID('usp_CRM_GetLeadActivities') IS NOT NULL
-    DROP PROCEDURE usp_CRM_GetLeadActivities
+	DROP PROCEDURE usp_CRM_GetLeadActivities
 GO
-CREATE PROCEDURE [dbo].[usp_CRM_GetLeadActivities] 
+
+create PROCEDURE [dbo].[usp_CRM_GetLeadActivities] ---1475542
 	@IdLead INT
 AS
 BEGIN
@@ -53,12 +54,13 @@ BEGIN
 		INNER JOIN dbo.ActivityType at WITH(NOLOCK)
 			ON a.ActivityType=at.ActivityType
 		LEFT JOIN dbo.Cache_Agent ca WITH(NOLOCK)
-			ON d.IdAgent=ca.IdAgent AND ca.IdWebsite=@IdWebsite			
+			ON a.IdAgent=ca.IdAgent AND ca.IdWebsite=@IdWebsite			
 	WHERE a.IdLead = @IdLead AND a.ActivityType<>30
 	ORDER BY a.DateCreated DESC
 	
 
 END
+
 
 GO
 
