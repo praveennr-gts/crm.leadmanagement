@@ -222,6 +222,7 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string CreateTaskBehalfUser = "create-task-behalf-user";
 		[JsonProperty]
 		public const string ViewPrivateContactGroups = "view-private-contact-groups";
-
+		[JsonProperty]
+		public const string ClearCache = "clear-cache";
 	}
 }

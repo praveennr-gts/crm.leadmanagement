@@ -9,9 +9,6 @@ using System.Linq;
 
 namespace LeadManagement.ajax
 {
-	/// <summary>
-	/// Summary description for SAMLHandler
-	/// </summary>
 	public class ConfigurationHandler : BaseHttpTaskAsyncHandler
 	{
 		private const string GetPropertyTypesAction = "GetPropertyTypes";
@@ -128,7 +125,7 @@ namespace LeadManagement.ajax
 					};
 				}
 				default:
-					throw new Exception(string.Format("Action implemenatation is missing for {0}.", action));
+					throw new Exception($"Action implementation is missing for {action}.");
 
 			}
 
