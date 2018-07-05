@@ -289,6 +289,9 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="admin\ClearCacheHandler.ashx.cs">
+      <DependentUpon>ClearCacheHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\calendar.aspx.cs">
       <DependentUpon>calendar.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -546,6 +549,7 @@
     <Content Include="App_Data\gabriels-cert.cer" />
     <Content Include="App_Data\gabriels.cert.pfx" />
     <Content Include="ajax\ConfigurationHandler.ashx" />
+    <Content Include="admin\ClearCacheHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />

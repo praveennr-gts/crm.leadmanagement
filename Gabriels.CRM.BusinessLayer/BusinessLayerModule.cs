@@ -64,6 +64,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<SessionContextRemover>();
 			builder.RegisterType<StaticContextRemover>();
 			builder.RegisterType<DynamicDataProviderFactory>().As<IDynamicDataProviderFactory>();
+			builder.RegisterType<ContextRemoverFactory>().As<IContextRemoverFactory>();
 		}
 	}
 }
