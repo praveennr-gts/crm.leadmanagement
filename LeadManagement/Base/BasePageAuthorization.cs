@@ -63,7 +63,6 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.Detail), new List<string> { PermissionKey.ViewLead } },
 			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.Update), new List<string> { PermissionKey.AddEditLead } },
 			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.DeleteLead), new List<string> { PermissionKey.DeleteLead} },
-			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.ReassignLead), new List<string> { PermissionKey.ReassignLead} },
 			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.GetLeadRoutingList), new List<string> { PermissionKey.RouteLead} },
 			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.StartLeadRouting), new List<string> { PermissionKey.RouteLead} },
 			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.GetLeadRouting), new List<string> { PermissionKey.RouteLead} },
