@@ -1,0 +1,32 @@
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
+using Autofac.Extras.DynamicProxy;
+using Gabriels.CRM.Common.Interceptors.Setup;
+using Gabriels.CRM.DataAccessLayer.Entities.QuickSearch;
+
+namespace Gabriels.CRM.DataAccessLayerContracts.QuickSearch
+{
+	[Intercept(InterceptorService.Security)]
+	public interface IQuickSearcherDAL
+	{
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetLeadsDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetLeadsAdditionalDocsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetMyListingsDocumentsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetMyListingsDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetMyListingsAdditionalDocsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetExpiredListingsDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetPocketListingsDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetListingAlertsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetMassEmailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetTemplatesQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetContactDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetBusinessDealsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetBusinessDocumentsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetBusinessReportsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetServiceProvidersQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetTeamsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetUsersQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetRSVPQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetProjectDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+	}
+}

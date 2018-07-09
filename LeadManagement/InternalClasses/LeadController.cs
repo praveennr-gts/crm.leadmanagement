@@ -12,7 +12,6 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
-using LeadManagement.Includes.ajax;
 using LeadManagement.InternalClasses;
 using LeadManagement.Utilities;
 
