@@ -125,14 +125,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public async Task<IEnumerable<Contact>> GetContactsWithFilterAsync(string idAgent = null, string idContacts = null, int? idContactGroup = null,
 																		 string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name",
-																		 bool orderAscending = true, bool? includeCompanyDetails = null, IEnumerable<ContactType> contactTypes = null, IEnumerable<IntValue> leadStatuses = null)
+																		 bool orderAscending = true, bool? includeCompanyDetails = null,
+																		 IEnumerable<ContactType> contactTypes = null, IEnumerable<ContactType> excludedContactTypes = null, 
+																		 IEnumerable<IntValue> leadStatuses = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var enableAgentContactGroup = _configurationBL.IsConfigurationFeatureEnabled(user.Configuration, "enableAgentContactGroup");
 
 			var result = await _contactsDAL.GetContactsWithFilterAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, !string.IsNullOrEmpty(user.IdAgent) ? user.IdAgent : idAgent, idContacts, idContactGroup, tag, recordsFrom,
-																	recordsTo, searchTerm, orderBy, orderAscending, includeCompanyDetails, Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes), Mapper.Map<IEnumerable<IntValueInfo>>(leadStatuses));
+																	recordsTo, searchTerm, orderBy, orderAscending, includeCompanyDetails, Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes), Mapper.Map<IEnumerable<ContactTypeInfo>>(excludedContactTypes), 
+																	Mapper.Map<IEnumerable<IntValueInfo>>(leadStatuses));
 
 			foreach (var contact in result)
 			{
