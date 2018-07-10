@@ -2,12 +2,12 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-  
+
 IF OBJECT_ID('usp_CRM_GetCalendarEvent') IS NOT NULL
-    DROP PROCEDURE usp_CRM_GetCalendarEvent
+	DROP PROCEDURE usp_CRM_GetCalendarEvent
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] --10,517,NULL,'',2624
+create  PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] --10,517,NULL,'',2624
  @IdAccountGroup INT,  
  @IdAccount INT,  
  @IdAgent NVARCHAR(50) = NULL,  
@@ -41,7 +41,8 @@ BEGIN
     IdListing   = a.IdListing,  
     ListingTitle  = f.Title,  
     ExternalSyncId  = ISNULL(a.ExternalSyncId,''),  
-    DateModified  = ISNULL(a.DateModified,'')  
+    DateModified  = ISNULL(a.DateModified,''),
+	IdContact=C.IdContact  
    FROM dbo.CalendarEvent a WITH(NOLOCK)
     LEFT JOIN dbo.Lead b  WITH(NOLOCK)
      ON a.IdLead = b.IdLead  
@@ -80,8 +81,8 @@ BEGIN
 
    -- AND a.IdEventStatus > 0 -- show deleted events
    
-END  
+END
 
 GO
 
-GRANT EXEC ON [dbo].[usp_CRM_GetCalendarEvent] TO [crm]
+GRANT EXEC ON [dbo].usp_CRM_GetCalendarEvent TO [crm]
