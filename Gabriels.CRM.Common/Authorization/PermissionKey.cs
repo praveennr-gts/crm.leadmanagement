@@ -224,5 +224,7 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string ViewPrivateContactGroups = "view-private-contact-groups";
 		[JsonProperty]
 		public const string ClearCache = "clear-cache";
-	}
+        [JsonProperty]
+        public const string ViewMarketPulseData = "view-marketpulse";
+    }
 }

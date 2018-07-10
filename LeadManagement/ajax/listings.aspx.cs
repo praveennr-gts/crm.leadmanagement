@@ -1032,7 +1032,11 @@ namespace LeadManagement.Includes.ajax
                     #region GetMarketPulseData
                     case PageAction.GetMarketPulseData:
                     {
-                        var marketPulseDataResult = await ListingsBL.GetMarketPulseDataAsync(ActionParameters.GetString("zipcode"));
+                        if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewMarketPulseData }))
+                        {
+                            throw new AuthorizationException();
+                        }
+                            var marketPulseDataResult = await ListingsBL.GetMarketPulseDataAsync(ActionParameters.GetString("zipcode"));
                          
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
                         {
