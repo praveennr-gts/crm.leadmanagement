@@ -21,5 +21,11 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
         {
            return await QueryFirstOrDefaultAsync<AccountSummaryInfo>("usp_CRM_GetListingsSummary", new { Email = email, IdWebsite = idWebsite });
         }
+
+        public async Task<MarketPulseDataInfo> GetMarketPulseDataAsync(string addrZip, int idWebsite)
+        {
+            return await QueryFirstOrDefaultAsync<MarketPulseDataInfo>("usp_CRM_GetMarketPulseData ", new { AddrZip = addrZip, IdWebsite = idWebsite });
+        }
+
     }
 }

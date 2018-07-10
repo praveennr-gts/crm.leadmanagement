@@ -4,6 +4,7 @@ using System.Linq;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
@@ -18,7 +19,7 @@ namespace LeadManagement.Includes.ajax
 	{
 		public IAccountBL AccountBL { get; set; }
 		public IContactsBL ContactsBL { get; set; }
-        
+        public IListingsBL ListingsBL { get; set; }
 
         protected void Page_Load(object Sender, EventArgs E)
 		{
@@ -645,7 +646,7 @@ namespace LeadManagement.Includes.ajax
 								showingAgent.Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone { Phone = ActionParameters.GetString("Phone") } };
 								showingAgent.Company = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany { Name = ActionParameters.GetString("Company") };
 
-								var contactResult = await ContactsBL.CreateContactAsync(showingAgent);
+								var contactResult = await Gabriels.CRM.BusinessLayer.Contacts.ContactsBL.CreateContactAsync(showingAgent);
 								idContact = contactResult.IdContact;
 							}
 
@@ -707,7 +708,7 @@ namespace LeadManagement.Includes.ajax
 									showingAgent.Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone { Phone = ActionParameters.GetString("Phone") } };
 									showingAgent.Company = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany { Name = ActionParameters.GetString("Company") };
 
-									var contactResult = await ContactsBL.CreateContactAsync(showingAgent);
+									var contactResult = await Gabriels.CRM.BusinessLayer.Contacts.ContactsBL.CreateContactAsync(showingAgent);
 									idContact = contactResult.IdContact;
 								}
 
@@ -845,7 +846,7 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.GetShowingAgents:
 						{
-							var showingAgents = (await ContactsBL.GetShowingAgentsAsync()).ToList().OrderBy(contact => contact.Name).ToList();
+							var showingAgents = (await Gabriels.CRM.BusinessLayer.Contacts.ContactsBL.GetShowingAgentsAsync()).ToList().OrderBy(contact => contact.Name).ToList();
 							
 							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { contacts = showingAgents }, Message = "", Status = true });
 							break;
@@ -1025,10 +1026,26 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 
-					#endregion
+                    #endregion
 
-				}
-				if (!Response.IsClientConnected) return;
+
+                    #region GetMarketPulseData
+                    case PageAction.GetMarketPulseData:
+                    {
+                        var marketPulseDataResult = await ListingsBL.GetMarketPulseDataAsync(ActionParameters.GetString("addrZip"));
+                         
+                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+                        {
+                            Status = true,
+                            Data = new { marketPulseDataResult },
+                            Message = ""
+                        });
+                        break;
+                    }
+                    #endregion
+
+                }
+                if (!Response.IsClientConnected) return;
 				//Thread.Sleep((int)TimeSpan.FromSeconds(5).TotalMilliseconds);
 				returnValue = returnValue.Trim();
 				if (Action == PageAction.FilteredAgentsToCSV)

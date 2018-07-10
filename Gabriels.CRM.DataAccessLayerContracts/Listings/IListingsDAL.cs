@@ -9,5 +9,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 	{
 		Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate);
         Task<AccountSummaryInfo> GetListingsSummaryAsync(string email, int idWebsite);
+        Task<MarketPulseDataInfo> GetMarketPulseDataAsync(string addrZip, int idWebsite);
     }
 }

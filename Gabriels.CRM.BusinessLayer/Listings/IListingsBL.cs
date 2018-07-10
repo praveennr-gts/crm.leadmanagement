@@ -10,5 +10,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 	{
 		Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate);
         Task<BusinessLayer.Entities.Listings.AccountSummary> GetAccountSummaryAsync(string email);
+        Task<BusinessLayer.Entities.Listings.MarketPulseData> GetMarketPulseDataAsync(string addrZip);
     }
 }

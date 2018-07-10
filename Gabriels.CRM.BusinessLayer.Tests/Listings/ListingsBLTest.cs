@@ -55,5 +55,26 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
             Assert.IsNotNull(result);
 
         }
+        [Test]
+        public void Test_GetMarketPulseData()
+        {
+            //Arrange
+            var listingDAL = new Mock<IListingsDAL>();
+            var timeZoneBL = new Mock<ITimeZoneBL>();
+            var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+            listingDAL.Setup(dal => dal.GetMarketPulseDataAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(new MarketPulseDataInfo()));
+            applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+
+            var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+
+            //Act
+            var result = listingsBL.GetMarketPulseDataAsync(It.IsAny<string>());
+
+            //Assert
+            Assert.IsNotNull(result);
+
+        }
+
     }
 }
