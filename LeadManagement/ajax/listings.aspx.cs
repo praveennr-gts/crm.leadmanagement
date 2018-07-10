@@ -646,7 +646,7 @@ namespace LeadManagement.Includes.ajax
 								showingAgent.Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone { Phone = ActionParameters.GetString("Phone") } };
 								showingAgent.Company = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany { Name = ActionParameters.GetString("Company") };
 
-								var contactResult = await Gabriels.CRM.BusinessLayer.Contacts.ContactsBL.CreateContactAsync(showingAgent);
+								var contactResult = await ContactsBL.CreateContactAsync(showingAgent);
 								idContact = contactResult.IdContact;
 							}
 
@@ -708,7 +708,7 @@ namespace LeadManagement.Includes.ajax
 									showingAgent.Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone { Phone = ActionParameters.GetString("Phone") } };
 									showingAgent.Company = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany { Name = ActionParameters.GetString("Company") };
 
-									var contactResult = await Gabriels.CRM.BusinessLayer.Contacts.ContactsBL.CreateContactAsync(showingAgent);
+									var contactResult = await ContactsBL.CreateContactAsync(showingAgent);
 									idContact = contactResult.IdContact;
 								}
 
@@ -846,7 +846,7 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.GetShowingAgents:
 						{
-							var showingAgents = (await Gabriels.CRM.BusinessLayer.Contacts.ContactsBL.GetShowingAgentsAsync()).ToList().OrderBy(contact => contact.Name).ToList();
+							var showingAgents = (await ContactsBL.GetShowingAgentsAsync()).ToList().OrderBy(contact => contact.Name).ToList();
 							
 							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { contacts = showingAgents }, Message = "", Status = true });
 							break;
@@ -1032,7 +1032,7 @@ namespace LeadManagement.Includes.ajax
                     #region GetMarketPulseData
                     case PageAction.GetMarketPulseData:
                     {
-                        var marketPulseDataResult = await ListingsBL.GetMarketPulseDataAsync(ActionParameters.GetString("addrZip"));
+                        var marketPulseDataResult = await ListingsBL.GetMarketPulseDataAsync(ActionParameters.GetString("zipcode"));
                          
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
                         {
