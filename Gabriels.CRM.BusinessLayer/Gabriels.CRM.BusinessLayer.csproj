@@ -151,6 +151,7 @@
     <Compile Include="QuickSearch\QuickSearchMapperProfile.cs" />
     <Compile Include="QuickSearch\QuickSearcherFactory.cs" />
     <Compile Include="QuickSearch\IQuickSearcherFactory.cs" />
+    <Compile Include="QuickSearch\Searcher\AEProjectDetailsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\ISearcher.cs" />
     <Compile Include="QuickSearch\Searcher\LeadsAdditionalDocsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\ExpiredListingsDetailsSearcher.cs" />
@@ -158,7 +159,10 @@
     <Compile Include="QuickSearch\Searcher\BusinessDealsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\BusinessReportsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\BusinessDocumentsSearcher.cs" />
-    <Compile Include="QuickSearch\Searcher\ProjectDetailsSearcher.cs" />
+    <Compile Include="QuickSearch\Searcher\MLSListingsAdditionalDocsSearcher.cs" />
+    <Compile Include="QuickSearch\Searcher\MLSListingsDetailsSearcher.cs" />
+    <Compile Include="QuickSearch\Searcher\MLSListingsDocumentsSearcher.cs" />
+    <Compile Include="QuickSearch\Searcher\AQProjectDetailsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\RSVPSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\UsersSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\TeamsSearcher.cs" />

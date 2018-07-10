@@ -77,6 +77,9 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<MyListingsDocumentsSearcher>();
 			builder.RegisterType<MyListingsDetailsSearcher>();
 			builder.RegisterType<MyListingsAdditionalDocsSearcher>();
+			builder.RegisterType<MLSListingsDocumentsSearcher>();
+			builder.RegisterType<MLSListingsDetailsSearcher>();
+			builder.RegisterType<MLSListingsAdditionalDocsSearcher>();
 			builder.RegisterType<ExpiredListingsDetailsSearcher>();
 			builder.RegisterType<PocketListingsDetailsSearcher>();
 			builder.RegisterType<ListingAlertsSearcher>();
@@ -90,7 +93,8 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<TeamsSearcher>();
 			builder.RegisterType<UsersSearcher>();
 			builder.RegisterType<RSVPSearcher>();
-			builder.RegisterType<ProjectDetailsSearcher>();
+			builder.RegisterType<AQProjectDetailsSearcher>();
+			builder.RegisterType<AEProjectDetailsSearcher>();
 			builder.RegisterType<QuickSearcherFactory>().As<IQuickSearcherFactory>();
 		}
 	}

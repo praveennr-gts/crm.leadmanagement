@@ -14,6 +14,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.QuickSearch
 		Task<IEnumerable<QuickSearchResultItemInfo>> GetMyListingsDocumentsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
 		Task<IEnumerable<QuickSearchResultItemInfo>> GetMyListingsDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
 		Task<IEnumerable<QuickSearchResultItemInfo>> GetMyListingsAdditionalDocsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetMLSListingsDocumentsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetMLSListingsDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetMLSListingsAdditionalDocsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
 		Task<IEnumerable<QuickSearchResultItemInfo>> GetExpiredListingsDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
 		Task<IEnumerable<QuickSearchResultItemInfo>> GetPocketListingsDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
 		Task<IEnumerable<QuickSearchResultItemInfo>> GetListingAlertsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
@@ -27,6 +30,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.QuickSearch
 		Task<IEnumerable<QuickSearchResultItemInfo>> GetTeamsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
 		Task<IEnumerable<QuickSearchResultItemInfo>> GetUsersQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
 		Task<IEnumerable<QuickSearchResultItemInfo>> GetRSVPQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
-		Task<IEnumerable<QuickSearchResultItemInfo>> GetProjectDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetAQProjectDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
+		Task<IEnumerable<QuickSearchResultItemInfo>> GetAEProjectDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount);
 	}
 }

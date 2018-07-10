@@ -39,6 +39,20 @@ namespace Gabriels.CRM.DataAccessLayer.QuickSearch
 			return await GetQuickSearchResultsAsync("usp_CRM_GetMyListingsAdditionalDocsQuickSearchResults", idAppUser, searchTerm, resultCount);
 		}
 
+		public async Task<IEnumerable<QuickSearchResultItemInfo>> GetMLSListingsDocumentsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount)
+		{
+			return await GetQuickSearchResultsAsync("usp_CRM_GetMLSListingsDocumentsQuickSearchResults", idAppUser, searchTerm, resultCount);
+		}
+
+		public async Task<IEnumerable<QuickSearchResultItemInfo>> GetMLSListingsDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount)
+		{
+			return await GetQuickSearchResultsAsync("usp_CRM_GetMLSListingsDetailsQuickSearchResults", idAppUser, searchTerm, resultCount);
+		}
+
+		public async Task<IEnumerable<QuickSearchResultItemInfo>> GetMLSListingsAdditionalDocsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount)
+		{
+			return await GetQuickSearchResultsAsync("usp_CRM_GetMLSListingsAdditionalDocsQuickSearchResults", idAppUser, searchTerm, resultCount);
+		}
 		public async Task<IEnumerable<QuickSearchResultItemInfo>> GetExpiredListingsDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount)
 		{
 			return await GetQuickSearchResultsAsync("usp_CRM_GetExpiredListingsDetailsQuickSearchResults", idAppUser, searchTerm, resultCount);
@@ -104,9 +118,14 @@ namespace Gabriels.CRM.DataAccessLayer.QuickSearch
 			return await GetQuickSearchResultsAsync("usp_CRM_GetRSVPQuickSearchResults", idAppUser, searchTerm, resultCount);
 		}
 
-		public async Task<IEnumerable<QuickSearchResultItemInfo>> GetProjectDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount)
+		public async Task<IEnumerable<QuickSearchResultItemInfo>> GetAQProjectDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount)
 		{
-			return await GetQuickSearchResultsAsync("usp_CRM_GetProjectDetailsQuickSearchResults", idAppUser, searchTerm, resultCount);
+			return await GetQuickSearchResultsAsync("usp_CRM_GetAQProjectDetailsQuickSearchResults", idAppUser, searchTerm, resultCount);
+		}
+
+		public async Task<IEnumerable<QuickSearchResultItemInfo>> GetAEProjectDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount)
+		{
+			return await GetQuickSearchResultsAsync("usp_CRM_GetAEProjectDetailsQuickSearchResults", idAppUser, searchTerm, resultCount);
 		}
 
 		private async Task<IEnumerable<QuickSearchResultItemInfo>> GetQuickSearchResultsAsync(string storedProcedure, int idAppUser, string searchTerm, int resultCount)

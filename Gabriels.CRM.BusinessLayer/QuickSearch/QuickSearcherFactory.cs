@@ -11,6 +11,9 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 		public ISearcher MyListingsDocumentsSearcher { get; set; }
 		public ISearcher MyListingsDetailsSearcher { get; set; }
 		public ISearcher MyListingsAdditionalDocsSearcher { get; set; }
+		public ISearcher MLSListingsDocumentsSearcher { get; set; }
+		public ISearcher MLSListingsDetailsSearcher { get; set; }
+		public ISearcher MLSListingsAdditionalDocsSearcher { get; set; }
 		public ISearcher ExpiredListingsDetailsSearcher { get; set; }
 		public ISearcher PocketListingsDetailsSearcher { get; set; }
 		public ISearcher ListingAlertsSearcher { get; set; }
@@ -24,13 +27,17 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 		public ISearcher TeamsSearcher { get; set; }
 		public ISearcher UsersSearcher { get; set; }
 		public ISearcher RSVPSearcher { get; set; }
-		public ISearcher ProjectDetailsSearcher { get; set; }
+		public ISearcher AQProjectDetailsSearcher { get; set; }
+		public ISearcher AEProjectDetailsSearcher { get; set; }
 	
 		public QuickSearcherFactory(Func<LeadsDetailsSearcher> leadsDetailsSearcherDelegate,
 									Func<LeadsAdditionalDocsSearcher> LeadsAdditionalDocsSearcherDelegate,
 									Func<MyListingsDocumentsSearcher> MyListingsDocumentsSearcherDelegate,
 									Func<MyListingsDetailsSearcher> MyListingsDetailsSearcherDelegate,
 									Func<MyListingsAdditionalDocsSearcher> MyListingsAdditionalDocsSearcherDelegate,
+									Func<MLSListingsDocumentsSearcher> MLSListingsDocumentsSearcherDelegate,
+									Func<MLSListingsDetailsSearcher> MLSListingsDetailsSearcherDelegate,
+									Func<MLSListingsAdditionalDocsSearcher> MLSListingsAdditionalDocsSearcherDelegate,
 									Func<ExpiredListingsDetailsSearcher> ExpiredListingsDetailsSearcherDelegate,
 									Func<PocketListingsDetailsSearcher> PocketListingsDetailsSearcherDelegate,
 									Func<ListingAlertsSearcher> ListingAlertsSearcherDelegate,
@@ -44,13 +51,17 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 									Func<TeamsSearcher> TeamsSearcherDelegate,
 									Func<UsersSearcher> UsersSearcherDelegate,
 									Func<RSVPSearcher> RSVPSearcherDelegate,
-									Func<ProjectDetailsSearcher> ProjectDetailsSearcherDelegate)
+									Func<AQProjectDetailsSearcher> AQProjectDetailsSearcherDelegate,
+									Func<AEProjectDetailsSearcher> AEProjectDetailsSearcherDelegate)
 		{
 			LeadsDetailsSearcher = leadsDetailsSearcherDelegate();
 			LeadsAdditionalDocsSearcher = LeadsAdditionalDocsSearcherDelegate();
 			MyListingsDocumentsSearcher = MyListingsDocumentsSearcherDelegate();
 			MyListingsDetailsSearcher = MyListingsDetailsSearcherDelegate();
 			MyListingsAdditionalDocsSearcher = MyListingsAdditionalDocsSearcherDelegate();
+			MLSListingsDocumentsSearcher = MLSListingsDocumentsSearcherDelegate();
+			MLSListingsDetailsSearcher = MLSListingsDetailsSearcherDelegate();
+			MLSListingsAdditionalDocsSearcher = MLSListingsAdditionalDocsSearcherDelegate();
 			ExpiredListingsDetailsSearcher = ExpiredListingsDetailsSearcherDelegate();
 			PocketListingsDetailsSearcher = PocketListingsDetailsSearcherDelegate();
 			ListingAlertsSearcher = ListingAlertsSearcherDelegate();
@@ -64,7 +75,8 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 			TeamsSearcher = TeamsSearcherDelegate();
 			UsersSearcher = UsersSearcherDelegate();
 			RSVPSearcher = RSVPSearcherDelegate();
-			ProjectDetailsSearcher = ProjectDetailsSearcherDelegate();
+			AQProjectDetailsSearcher = AQProjectDetailsSearcherDelegate();
+			AEProjectDetailsSearcher = AEProjectDetailsSearcherDelegate();
 		}
 
 		public ISearcher GetSearcher(string typeName)
@@ -88,6 +100,18 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 			if (string.Equals(typeName, typeof(MyListingsAdditionalDocsSearcher).Name, StringComparison.InvariantCultureIgnoreCase))
 			{
 				return MyListingsAdditionalDocsSearcher;
+			}
+			if (string.Equals(typeName, typeof(MLSListingsDocumentsSearcher).Name, StringComparison.InvariantCultureIgnoreCase))
+			{
+				return MLSListingsDocumentsSearcher;
+			}
+			if (string.Equals(typeName, typeof(MLSListingsDetailsSearcher).Name, StringComparison.InvariantCultureIgnoreCase))
+			{
+				return MLSListingsDetailsSearcher;
+			}
+			if (string.Equals(typeName, typeof(MLSListingsAdditionalDocsSearcher).Name, StringComparison.InvariantCultureIgnoreCase))
+			{
+				return MLSListingsAdditionalDocsSearcher;
 			}
 			if (string.Equals(typeName, typeof(ExpiredListingsDetailsSearcher).Name, StringComparison.InvariantCultureIgnoreCase))
 			{
@@ -141,9 +165,13 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 			{
 				return RSVPSearcher;
 			}
-			if (string.Equals(typeName, typeof(ProjectDetailsSearcher).Name, StringComparison.InvariantCultureIgnoreCase))
+			if (string.Equals(typeName, typeof(AQProjectDetailsSearcher).Name, StringComparison.InvariantCultureIgnoreCase))
 			{
-				return ProjectDetailsSearcher;
+				return AQProjectDetailsSearcher;
+			}
+			if (string.Equals(typeName, typeof(AEProjectDetailsSearcher).Name, StringComparison.InvariantCultureIgnoreCase))
+			{
+				return AEProjectDetailsSearcher;
 			}
 
 			return null;
