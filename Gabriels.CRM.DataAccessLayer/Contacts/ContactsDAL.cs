@@ -362,7 +362,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		        "PriceUnformatted",
 		        "Bedroom",
 		        "BathsFull",
-		        "IdRecord"
+		        "IdListing"
 	        }, Pipeline.ExpiredListings);
 		}
 
