@@ -1157,6 +1157,8 @@ namespace Gabriels.CRM.LeadManagement
                                                     string Channel
                                                     )
         {
+            //adding the permission checks - in the original code only agents could add listings/inquiries 
+            
             string strSqlProcedureLog = "";
             SqlParameter[] parameters = new SqlParameter[]
                                         {

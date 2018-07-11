@@ -1043,11 +1043,31 @@ namespace LeadManagement.Includes.ajax
 
 							break;
 						}
-					#endregion
+                    #endregion
+                    #region  AddLeadListingAssociation
+                    case PageAction.AddLeadListingAssociation:
+                    {
+                        if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.AddLeadRecordAssociation }))
+                        {
+                            throw new AuthorizationException();
+                        }
 
-					#region GetAgentsRanked
+                            status = LeadController.AddLeadListingAssociation(ActionParameters.GetInt("idlead"),
+                        ActionParameters.GetString("Message"),
+                        ActionParameters.GetString("IdListing"),
+                        ActionParameters.GetString("Title"),
+                        ActionParameters.GetString("PropertyThumbnail"),
+                        ActionParameters.GetString("Channel"));
 
-					case PageAction.GetAgentsRanked:
+                        actionResult = new ProcessActionResult { Status = status};
+                        returnValue = LeadManagementHelper.Serialize(actionResult);
+                        break;
+                    }
+                    #endregion
+
+                    #region GetAgentsRanked
+
+                    case PageAction.GetAgentsRanked:
 					{
 						var location = ActionParameters.GetString("locationName");
 						var agentsRankedList = LeadController.GetAgentsRanked(location);
