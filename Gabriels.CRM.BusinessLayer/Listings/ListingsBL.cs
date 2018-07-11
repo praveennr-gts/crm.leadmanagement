@@ -41,7 +41,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
         public async Task<BusinessLayer.Entities.Listings.MarketPulseData> GetMarketPulseDataAsync(string addrZip)
         {
             var user = _applicationUserProvider.GetApplicationUser();
-            var marketPulseDataInfo = await _listingsDAL.GetListingsSummaryAsync(addrZip, user.Website.IdWebsite);
+            var marketPulseDataInfo = await _listingsDAL.GetMarketPulseDataAsync(addrZip, user.Website.IdWebsite);
             var marketPulseData = Mapper.Map<BusinessLayer.Entities.Listings.MarketPulseData>(marketPulseDataInfo);
             return marketPulseData;
         }

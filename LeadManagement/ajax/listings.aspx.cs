@@ -1036,15 +1036,29 @@ namespace LeadManagement.Includes.ajax
                         {
                             throw new AuthorizationException();
                         }
-                            var marketPulseDataResult = await ListingsBL.GetMarketPulseDataAsync(ActionParameters.GetString("zipcode"));
-                         
+
+                        string zipcode = ActionParameters.GetString("zipcode");
+
+                        if (String.IsNullOrEmpty(zipcode))
+                        {
+                            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+                            {
+                                Status = false,
+                                Message = "Bad Parameters"
+                            });
+                            break;
+                        }
+                       
+                        var marketPulseDataResult = await ListingsBL.GetMarketPulseDataAsync(zipcode);
                         returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
                         {
                             Status = true,
                             Data = new { marketPulseDataResult },
                             Message = ""
                         });
+
                         break;
+
                     }
                     #endregion
 
