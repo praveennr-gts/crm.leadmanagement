@@ -203,6 +203,8 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string DeleteEmailListingTemplate = "delete-email-listing-template";
 		[JsonProperty]
+		public const string DeletePrintListingTemplate = "delete-print-listing-template";
+		[JsonProperty]
 		public const string PropertyWebsite = "property-website";
 		[JsonProperty]
 		public const string ViewPropertyWebsite = "view-property-website";
