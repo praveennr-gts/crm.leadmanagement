@@ -1,12 +1,12 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
-using AutoMapper;
+using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.QuickSearch;
 using Gabriels.CRM.DataAccessLayerContracts.QuickSearch;
 
 namespace Gabriels.CRM.BusinessLayer.QuickSearch.Searcher
 {
-	public class MLSListingsDetailsSearcher : ISearcher
+	public class MLSListingsDetailsSearcher : BaseBL, ISearcher
 	{
 		private readonly IQuickSearcherDAL _quickSearcherDAL;
 

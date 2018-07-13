@@ -1,10 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.QuickSearch;
-using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.BusinessLayer.QuickSearch
 {
@@ -12,17 +11,11 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 	{
 		private readonly IQuickSearchConfigurationBL _quickSearchConfigurationBL;
 
-		private readonly IApplicationUserProvider _applicationUserProvider;
-
-		private readonly IQuickSearcherFactory _quickSearcherFactory;
-
 		private readonly IQuickSearchersProvider _quickSearchersProvider;
 
-		public QuickSearchBL(IQuickSearchConfigurationBL quickSearchConfigurationBL, IApplicationUserProvider applicationUserProvider, IQuickSearcherFactory quickSearcherFactory, IQuickSearchersProvider quickSearchersProvider)
+		public QuickSearchBL(IQuickSearchConfigurationBL quickSearchConfigurationBL, IQuickSearchersProvider quickSearchersProvider)
 		{
 			_quickSearchConfigurationBL = quickSearchConfigurationBL;
-			_applicationUserProvider = applicationUserProvider;
-			_quickSearcherFactory = quickSearcherFactory;
 			_quickSearchersProvider = quickSearchersProvider;
 		}
 
@@ -32,9 +25,14 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 			var resultSections = new List<QuickSearchResultSection>();
 			var quickSearchConfiguration = await _quickSearchConfigurationBL.GetQuickSearchConfigurationAsync();
 
-			if (quickSearchConfiguration == null) return result;
+			if (quickSearchConfiguration == null)
+			{
+				ExceptionLogger.LogInfo(new CRMException("QuickSearch configuration is missing."));
 
-			var searchersDictionary = await _quickSearchersProvider.GetQuickSearchersDictionaryByCurrentWebsiteConfiguration(searchTerm);
+				return result;
+			}
+
+			var searchersDictionary = await _quickSearchersProvider.GetQuickSearchersDictionaryByCurrentWebsiteConfigurationAsync(searchTerm);
 
 			await Task.WhenAll(searchersDictionary.Values);
 			
@@ -50,7 +48,7 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 					{
 						var resultItems = await searchersDictionary[searcherConfig.TypeName];
 
-						resultItems.ToList().ForEach(item => item.Url = string.Format(searcherConfig.UrlFormat, item.Id));
+						resultItems.ToList().ForEach(item => item.Url = !string.IsNullOrEmpty(searcherConfig.UrlFormat) ? string.Format(searcherConfig.UrlFormat, item.Id) : item.Url);
 						
 						results.AddRange(resultItems);
 					}

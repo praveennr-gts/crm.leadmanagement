@@ -9,6 +9,6 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 	[Intercept(InterceptorService.Security)]
 	public interface IQuickSearchersProvider
 	{
-		Task<Dictionary<string, Task<IEnumerable<QuickSearchResultItem>>>> GetQuickSearchersDictionaryByCurrentWebsiteConfiguration(string searchTerm);
+		Task<Dictionary<string, Task<IEnumerable<QuickSearchResultItem>>>> GetQuickSearchersDictionaryByCurrentWebsiteConfigurationAsync(string searchTerm);
 	}
 }

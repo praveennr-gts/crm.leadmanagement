@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.QuickSearch;
@@ -23,7 +21,7 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 			_quickSearcherFactory = quickSearcherFactory;
 		}
 
-		public async Task<Dictionary<string, Task<IEnumerable<QuickSearchResultItem>>>> GetQuickSearchersDictionaryByCurrentWebsiteConfiguration(string searchTerm)
+		public async Task<Dictionary<string, Task<IEnumerable<QuickSearchResultItem>>>> GetQuickSearchersDictionaryByCurrentWebsiteConfigurationAsync(string searchTerm)
 		{
 			var quickSearchConfiguration = await _quickSearchConfigurationBL.GetQuickSearchConfigurationAsync();
 
