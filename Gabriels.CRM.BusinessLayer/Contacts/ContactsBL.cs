@@ -72,7 +72,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
-			var result = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAccountGroup, user.IdAccount, idAgent, user.Token);
+			var result = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent, user.Token);
 
 			return Mapper.Map<ContactResult>(result);
 		}
@@ -304,7 +304,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					IEnumerable<Dictionary<string, string>> listings = await _contactsDAL.GetContactsViewedEneListingsByIdsAsync(user.Website.IdWebsite, ids);
 					foreach (Dictionary<string, string> l in listings)
 					{
-						Entities.Listings.SavedListing s = contact.SavedListings.FirstOrDefault(M => M.IdListing == l["IdRecord"] && String.IsNullOrEmpty(M.Title));
+						Entities.Listings.SavedListing s = contact.SavedListings.FirstOrDefault(M => M.IdListing == l["IdListing"] && String.IsNullOrEmpty(M.Title));
 						if (s != null)
 						{
 

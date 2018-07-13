@@ -39,7 +39,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await GetContactAsync("usp_CRM_GetContactByIdLead", new { idLead = idLead, AuthenticationToken = authenticationToken });
 		}
 
-		public async Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAccountGroup, int idAccount, string idAgent, string authenticationToken)
+		public async Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser, int idAccountGroup, int idAccount, string idAgent, string authenticationToken)
 		{
 			return await QueryFirstOrDefaultAsync<ContactResultInfo>("usp_CRM_CreateContact",
 				new
@@ -367,7 +367,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		        "PriceUnformatted",
 		        "Bedroom",
 		        "BathsFull",
-		        "IdRecord"
+		        "IdListing"
 	        }, Pipeline.ExpiredListings);
 		}
 
