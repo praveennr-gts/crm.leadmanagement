@@ -29,11 +29,15 @@ namespace Gabriels.CRM.LeadManagement
         #region RequestLeadUpdate
         public static bool RequestLeadUpdate(int IdLead, string Comments)
         {
+            var currentUser = AuthenticationManager.CurrentUser;
+            int idAppUser = currentUser.IdAppUser;
+
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@Comments", Comments),
-                                            new SqlParameter("@IdLead", IdLead)
-                                          
+                                            new SqlParameter("@IdLead", IdLead),
+                                            new SqlParameter("@IdAppUser", idAppUser)
+
                                         };
             try
             {
