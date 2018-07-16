@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.ContextDataProvider;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.QuickSearch;
 using Gabriels.CRM.BusinessLayer.QuickSearch;
@@ -24,11 +25,17 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
 			var jsSerializer = new Mock<IJSSerializer>();
+			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
+			var contextGetter = new Mock<IContextGetter>();
+			var contextSetter = new Mock<IContextSetter>();
+			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
 
 			quickSearchConfigurationDAL.Setup(dal => dal.GetQuickSearchConfigurationAsync(It.IsAny<int>())).Returns(() => Task.FromResult<QuickSearchConfigurationInfo>(null));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
+			contextGetter.Setup(getter => getter.GetData(It.IsAny<string>())).Returns(null);
 
-			var quickSearchConfigurationBL = new QuickSearchConfigurationBL(quickSearchConfigurationDAL.Object, applicationUserProvider.Object, authorizationManager.Object, jsSerializer.Object);
+			var quickSearchConfigurationBL = new QuickSearchConfigurationBL(quickSearchConfigurationDAL.Object, applicationUserProvider.Object, authorizationManager.Object, jsSerializer.Object, dynamicDataProviderFactory.Object);
 
 			//Act
 			var result = await quickSearchConfigurationBL.GetQuickSearchConfigurationAsync();
@@ -45,11 +52,17 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
 			var jsSerializer = new Mock<IJSSerializer>();
+			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
+			var contextGetter = new Mock<IContextGetter>();
+			var contextSetter = new Mock<IContextSetter>();
+			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
 
 			quickSearchConfigurationDAL.Setup(dal => dal.GetQuickSearchConfigurationAsync(It.IsAny<int>())).Returns(() => Task.FromResult(new QuickSearchConfigurationInfo()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
+			contextGetter.Setup(getter => getter.GetData(It.IsAny<string>())).Returns(null);
 
-			var quickSearchConfigurationBL = new QuickSearchConfigurationBL(quickSearchConfigurationDAL.Object, applicationUserProvider.Object, authorizationManager.Object, jsSerializer.Object);
+			var quickSearchConfigurationBL = new QuickSearchConfigurationBL(quickSearchConfigurationDAL.Object, applicationUserProvider.Object, authorizationManager.Object, jsSerializer.Object, dynamicDataProviderFactory.Object);
 
 			//Act
 			var result = await quickSearchConfigurationBL.GetQuickSearchConfigurationAsync();
@@ -66,6 +79,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
 			var jsSerializer = new Mock<IJSSerializer>();
+			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
+			var contextGetter = new Mock<IContextGetter>();
+			var contextSetter = new Mock<IContextSetter>();
+			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
 
 			quickSearchConfigurationDAL.Setup(dal => dal.GetQuickSearchConfigurationAsync(It.IsAny<int>())).Returns(() => Task.FromResult(new QuickSearchConfigurationInfo { Json = "test" }));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
@@ -84,8 +101,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 						},
 					}
 				});
+			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
+			contextGetter.Setup(getter => getter.GetData(It.IsAny<string>())).Returns(null);
 
-			var quickSearchConfigurationBL = new QuickSearchConfigurationBL(quickSearchConfigurationDAL.Object, applicationUserProvider.Object, authorizationManager.Object, jsSerializer.Object);
+			var quickSearchConfigurationBL = new QuickSearchConfigurationBL(quickSearchConfigurationDAL.Object, applicationUserProvider.Object, authorizationManager.Object, jsSerializer.Object, dynamicDataProviderFactory.Object);
 
 			//Act
 			var result = await quickSearchConfigurationBL.GetQuickSearchConfigurationAsync();
@@ -102,6 +121,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
 			var jsSerializer = new Mock<IJSSerializer>();
+			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
+			var contextGetter = new Mock<IContextGetter>();
+			var contextSetter = new Mock<IContextSetter>();
+			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
 
 			quickSearchConfigurationDAL.Setup(dal => dal.GetQuickSearchConfigurationAsync(It.IsAny<int>())).Returns(() => Task.FromResult(new QuickSearchConfigurationInfo { Json = "test" }));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
@@ -115,13 +138,42 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 					}
 				});
 
-			var quickSearchConfigurationBL = new QuickSearchConfigurationBL(quickSearchConfigurationDAL.Object, applicationUserProvider.Object, authorizationManager.Object, jsSerializer.Object);
+			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
+			contextGetter.Setup(getter => getter.GetData(It.IsAny<string>())).Returns(null);
+
+			var quickSearchConfigurationBL = new QuickSearchConfigurationBL(quickSearchConfigurationDAL.Object, applicationUserProvider.Object, authorizationManager.Object, jsSerializer.Object, dynamicDataProviderFactory.Object);
 
 			//Act
 			var result = await quickSearchConfigurationBL.GetQuickSearchConfigurationAsync();
 
 			//Assert
 			Assert.IsEmpty(result.QuickLinks);
+		}
+
+		[Test]
+		public async Task Test_GetQuickSearchConfigurationAsync_Return_Cached_Version()
+		{
+			//Arrange
+			var quickSearchConfigurationDAL = new Mock<IQuickSearchConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var authorizationManager = new Mock<IAuthorizationManager>();
+			var jsSerializer = new Mock<IJSSerializer>();
+			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
+			var contextGetter = new Mock<IContextGetter>();
+			var contextSetter = new Mock<IContextSetter>();
+			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
+			contextGetter.Setup(getter => getter.GetData(It.IsAny<string>())).Returns(new QuickSearchConfiguration());
+
+			var quickSearchConfigurationBL = new QuickSearchConfigurationBL(quickSearchConfigurationDAL.Object, applicationUserProvider.Object, authorizationManager.Object, jsSerializer.Object, dynamicDataProviderFactory.Object);
+
+			//Act
+			var result = await quickSearchConfigurationBL.GetQuickSearchConfigurationAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
 		}
 	}
 }
