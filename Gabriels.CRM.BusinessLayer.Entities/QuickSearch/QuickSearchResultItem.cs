@@ -9,7 +9,5 @@ namespace Gabriels.CRM.BusinessLayer.Entities.QuickSearch
 		public string Title { get; set; }
 
 		public string SubTitle { get; set; }
-
-		public string Url { get; set; }
 	}
 }
