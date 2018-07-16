@@ -19,7 +19,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			//Business Documents
 			{ new Tuple<Type, PageAction>(typeof(ListingDocuments), PageAction.AddListingDocument), new List<string> { PermissionKey.UploadDocuments } },
-			{ new Tuple<Type, PageAction>(typeof(ListingDocuments), PageAction.DeleteListingDocument), new List<string> { PermissionKey.DeleteDocuments } },
+			{ new Tuple<Type, PageAction>(typeof(ListingDocuments), PageAction.DeleteListingDocument), new List<string> { PermissionKey.DeletePrintListingTemplate } },
 	
 			//Business Reports
 			{ new Tuple<Type, PageAction>(typeof(Reports), PageAction.ViewAll), new List<string> { PermissionKey.ViewReports } },

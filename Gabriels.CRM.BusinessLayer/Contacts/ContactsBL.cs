@@ -78,7 +78,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
-			var result = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAccountGroup, user.IdAccount, idAgent, user.Token);
+			var result = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent, user.Token);
 
 			return Mapper.Map<ContactResult>(result);
 		}
@@ -133,7 +133,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 																		 string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name",
 																		 bool orderAscending = true, bool? includeCompanyDetails = null,
 																		 IEnumerable<ContactType> contactTypes = null, IEnumerable<ContactType> excludedContactTypes = null, 
-																		 IEnumerable<IntValue> leadStatuses = null)
+																		 IEnumerable<IntValue> leadStatuses = null, IEnumerable<IntValue> leadTypes = null, string leadFlag = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -141,7 +141,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var result = await _contactsDAL.GetContactsWithFilterAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, !string.IsNullOrEmpty(user.IdAgent) ? user.IdAgent : idAgent, idContacts, idContactGroup, tag, recordsFrom,
 																	recordsTo, searchTerm, orderBy, orderAscending, includeCompanyDetails, Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes), Mapper.Map<IEnumerable<ContactTypeInfo>>(excludedContactTypes), 
-																	Mapper.Map<IEnumerable<IntValueInfo>>(leadStatuses));
+																	Mapper.Map<IEnumerable<IntValueInfo>>(leadStatuses), Mapper.Map<IEnumerable<IntValueInfo>>(leadTypes), leadFlag);
 
 			foreach (var contact in result)
 			{
@@ -309,7 +309,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					IEnumerable<Dictionary<string, string>> listings = await _contactsDAL.GetContactsViewedEneListingsByIdsAsync(user.Website.IdWebsite, ids);
 					foreach (Dictionary<string, string> listingDictionary in listings)
 					{
-						Listing savedListing = contact.SavedListings.FirstOrDefault(M => M.IdListing == listingDictionary["IdRecord"] && String.IsNullOrEmpty(M.Title));
+						Listing savedListing = contact.SavedListings.FirstOrDefault(M => M.IdListing == listingDictionary["IdListing"] && String.IsNullOrEmpty(M.Title));
 						if (savedListing != null)
 						{
 
