@@ -39,7 +39,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await GetContactAsync("usp_CRM_GetContactByIdLead", new { idLead = idLead, AuthenticationToken = authenticationToken });
 		}
 
-		public async Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAccountGroup, int idAccount, string idAgent, string authenticationToken)
+		public async Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser, int idAccountGroup, int idAccount, string idAgent, string authenticationToken)
 		{
 			return await QueryFirstOrDefaultAsync<ContactResultInfo>("usp_CRM_CreateContact",
 				new
@@ -227,7 +227,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 																		 string tag, int recordsFrom, int? recordsTo, string searchTerm, string orderBy,
 																		 bool orderAscending, bool? includeCompanyDetails,
 																		 IEnumerable<ContactTypeInfo> contactTypes, IEnumerable<ContactTypeInfo> excludedContactTypes, 
-																		 IEnumerable<IntValueInfo> leadStatuses)
+																		 IEnumerable<IntValueInfo> leadStatuses, IEnumerable<IntValueInfo> leadTypes, string leadFlag)
 		{
 			return await QueryAsync<ContactInfo>("usp_CRM_GetContactsWithFilter", new
 			{
@@ -247,6 +247,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				ContactTypes = (contactTypes ?? new List<ContactTypeInfo>()).AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
 				ExcludedContactTypes = (excludedContactTypes?? new List<ContactTypeInfo>()).AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
 				LeadStatuses = (leadStatuses ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+				LeadTypes = (leadTypes ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+				LeadFlag = leadFlag
 			});
 		}
 
@@ -371,7 +373,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		        "PriceUnformatted",
 		        "Bedroom",
 		        "BathsFull",
-		        "IdRecord"
+		        "IdListing"
 	        }, Pipeline.ExpiredListings);
 		}
 

@@ -14,7 +14,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken, bool includeCustomerInfo);
 		Task<ContactInfo> GetContactByIdLeadAsync(int idLead, string authenticationToken);
-		Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAccountGroup, int idAccount, string idAgent, string authenticationToken);
+		Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite,int idAppUser, int idAccountGroup, int idAccount, string idAgent, string authenticationToken);
 		Task UpdateContactAsync(ContactInfo contactInfo, int idWebsite, string authenticationToken);
 		Task<IEnumerable<ContactFamilyMemberInfo>> GetContactFamilyMembersByIdContactAsync(int idContact);
 		Task AddContactNoteAsync(int idAppUser, ContactNoteInfo contactNote);
@@ -25,7 +25,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 																		 string tag, int recordsFrom, int? recordsTo, string searchTerm, string orderBy,
 																		 bool orderAscending, bool? includeCompanyDetails, 
 																		 IEnumerable<ContactTypeInfo> contactTypes, IEnumerable<ContactTypeInfo> excludedContactTypes, 
-																		 IEnumerable<IntValueInfo> leadStatuses);
+																		 IEnumerable<IntValueInfo> leadStatuses, IEnumerable<IntValueInfo> leadTypes, string leadFlag);
 
 		Task<IEnumerable<ContactTypeInfo>> GetContactTypesByIdWebsiteAsync(int idWebsite);
 		Task<IEnumerable<ContactTypeInfo>> GetContactTypesByIdContactAsync(int idContact);
