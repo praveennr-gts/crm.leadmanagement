@@ -24,11 +24,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings
         {
             await _listingsDAL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(idListing, idEmailTemplate);
         }
-        public async Task<BusinessLayer.Entities.Listings.AccountSummary> GetAccountSummaryAsync(string email)
+        public async Task<BusinessLayer.Entities.Listings.AccountSummary> GetAccountSummaryAsync(string email, int idLead)
         {
             var user = _applicationUserProvider.GetApplicationUser();
 
-            var listingsInfo = await _listingsDAL.GetListingsSummaryAsync(email, user.Website.IdWebsite);
+            var listingsInfo = await _listingsDAL.GetListingsSummaryAsync(email, idLead, user.Website.IdWebsite);
             var listings = Mapper.Map<BusinessLayer.Entities.Listings.AccountSummary>(listingsInfo);
             if (listings != null)
             {
