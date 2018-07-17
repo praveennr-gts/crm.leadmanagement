@@ -20,16 +20,16 @@ namespace Gabriels.CRM.BusinessLayer.Listings
                 .ForMember(dst => dst.NumberOfSavedSalesListings, map => map.NullSubstitute(0))
                 .ForMember(dst => dst.NumberOfSavedSalesSearches, map => map.NullSubstitute(0));
 
-            
+
             CreateMap<MarketPulseDataInfo, BusinessLayer.Entities.Listings.MarketPulseData>()
-                .ForMember(dst => dst.BuyerNeeds, map => map.MapFrom(src => Convert.ToString(src.BuyerNeeds ?? 0)))
-                .ForMember(dst => dst.PocketListings, map => map.MapFrom(src => Convert.ToString(src.PocketListings ?? 0)))
-                .ForMember(dst => dst.ComingSoon, map => map.MapFrom(src => Convert.ToString(src.ComingSoon ?? 0)))
-                .ForMember(dst => dst.ActiveListings, map => map.MapFrom(src => Convert.ToString(src.ActiveListings ?? 0)))
-                .ForMember(dst => dst.PendingSales, map => map.MapFrom(src => Convert.ToString(src.PendingSales ?? 0)))
-                .ForMember(dst => dst.ClosedSales, map => map.MapFrom(src => Convert.ToString(src.ClosedSales ?? 0)))
-                .ForMember(dst => dst.AverageTimeOnMarket, map => map.MapFrom(src => Convert.ToString(src.AverageTimeOnMarket ?? 0)))
-                .ForMember(dst => dst.AverageSoldPrice, map => map.MapFrom(src => Convert.ToString(src.AverageSoldPrice ?? 0)));
+                .ForMember(dst => dst.BuyerNeeds, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.PocketListings, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.ComingSoon, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.ActiveListings, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.PendingSales, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.ClosedSales, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.AverageTimeOnMarket, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.AverageSoldPrice, map => map.NullSubstitute(0));
 
         }
 
