@@ -48,5 +48,17 @@ namespace Gabriels.CRM.BusinessLayer.ContextDataProvider
 
 			return true;
 		}
+
+		public object this[string key]
+		{
+			get
+			{
+				return GetData(key);
+			}
+			set
+			{
+				SetData(key, value);
+			}
+		}
 	}
 }

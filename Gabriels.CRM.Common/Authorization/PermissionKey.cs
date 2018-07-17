@@ -203,6 +203,8 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string DeleteEmailListingTemplate = "delete-email-listing-template";
 		[JsonProperty]
+		public const string DeletePrintListingTemplate = "delete-print-listing-template";
+		[JsonProperty]
 		public const string PropertyWebsite = "property-website";
 		[JsonProperty]
 		public const string ViewPropertyWebsite = "view-property-website";
@@ -225,6 +227,7 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string ClearCache = "clear-cache";
         [JsonProperty]
-        public const string ViewMarketPulseData = "view-marketpulse";
+        public const string AddLeadRecordAssociation = "add-lead-record-association";
+        
     }
 }

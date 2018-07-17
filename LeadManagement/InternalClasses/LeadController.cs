@@ -12,7 +12,6 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
-using LeadManagement.Includes.ajax;
 using LeadManagement.InternalClasses;
 using LeadManagement.Utilities;
 
@@ -29,11 +28,15 @@ namespace Gabriels.CRM.LeadManagement
         #region RequestLeadUpdate
         public static bool RequestLeadUpdate(int IdLead, string Comments)
         {
+            var currentUser = AuthenticationManager.CurrentUser;
+            int idAppUser = currentUser.IdAppUser;
+
             SqlParameter[] parameters = new SqlParameter[]
                                         {
                                             new SqlParameter("@Comments", Comments),
-                                            new SqlParameter("@IdLead", IdLead)
-                                          
+                                            new SqlParameter("@IdLead", IdLead),
+                                            new SqlParameter("@IdAppUser", idAppUser)
+
                                         };
             try
             {
@@ -1157,6 +1160,8 @@ namespace Gabriels.CRM.LeadManagement
                                                     string Channel
                                                     )
         {
+            //adding the permission checks - in the original code only agents could add listings/inquiries 
+            
             string strSqlProcedureLog = "";
             SqlParameter[] parameters = new SqlParameter[]
                                         {

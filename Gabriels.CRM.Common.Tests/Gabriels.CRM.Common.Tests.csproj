@@ -70,6 +70,7 @@
     <Compile Include="Authorization\AuthorizationAttributeValidatorTest.cs" />
     <Compile Include="Authorization\AuthorizationManagerTest.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Serialization\JSSerializerTest.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />

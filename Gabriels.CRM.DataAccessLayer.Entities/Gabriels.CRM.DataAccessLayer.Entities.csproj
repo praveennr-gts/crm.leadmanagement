@@ -88,6 +88,8 @@
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderInfo.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Account\ApplicationUserInfo.cs" />
+    <Compile Include="QuickSearch\QuickSearchConfigurationInfo.cs" />
+    <Compile Include="QuickSearch\QuickSearchResultItemInfo.cs" />
     <Compile Include="Saml\IdentityProviderInfo.cs" />
     <Compile Include="Views\FeatureFlagInfo.cs" />
     <Compile Include="Views\ViewFeatureFlagsInfo.cs" />

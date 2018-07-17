@@ -64,6 +64,8 @@
     <Compile Include="Listings\IListingsDAL.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="PrintProviders\XpressDocs\IXpressDocsPrintProviderDAL.cs" />
+    <Compile Include="QuickSearch\IQuickSearcherDAL.cs" />
+    <Compile Include="QuickSearch\IQuickSearchConfigurationDAL.cs" />
     <Compile Include="Saml\XpressDocs\IXpressDocsServiceProviderDAL.cs" />
     <Compile Include="Saml\IServiceProviderDAL.cs" />
     <Compile Include="Saml\IIdentityProviderDAL.cs" />

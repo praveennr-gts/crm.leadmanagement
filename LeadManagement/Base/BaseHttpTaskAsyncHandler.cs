@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using System.Web;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Authorization.Validators;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Reflection;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
@@ -15,7 +16,9 @@ namespace LeadManagement.Base
 	{
 		public IAuthorizationAttributeValidatorFactory authorizationAttributeValidatorFactory { get; set; }
 
-		public IReflector reflector { get; set; }
+		public IReflector Reflector { get; set; }
+
+
 
 		/// <summary>
 		/// When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.
@@ -35,7 +38,7 @@ namespace LeadManagement.Base
 
 		public override async Task ProcessRequestAsync(HttpContext context)
 		{
-			var attributes = reflector.GetAttributes<AuthorizeAttribute>(GetType());
+			var attributes = Reflector.GetAttributes<AuthorizeAttribute>(GetType());
 
 			authorizationAttributeValidatorFactory.AuthenticationAttributeValidator.Validate(attributes);
 		}
