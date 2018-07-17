@@ -300,6 +300,12 @@
       <DependentUpon>campaigns.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="ajax\AjaxHandler.ashx.cs">
+      <DependentUpon>AjaxHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ajax\QuickSearchHandler.ashx.cs">
+      <DependentUpon>QuickSearchHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\contacts.aspx.cs">
       <DependentUpon>contacts.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -550,6 +556,8 @@
     <Content Include="App_Data\gabriels.cert.pfx" />
     <Content Include="ajax\ConfigurationHandler.ashx" />
     <Content Include="admin\ClearCacheHandler.ashx" />
+    <Content Include="ajax\QuickSearchHandler.ashx" />
+    <Content Include="ajax\AjaxHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
