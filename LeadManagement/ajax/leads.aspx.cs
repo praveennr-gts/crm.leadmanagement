@@ -539,8 +539,11 @@ namespace LeadManagement.Includes.ajax
 							var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
 							if (lead == null)
 							{
-								//set error 500
-								HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
+								actionResult = new ProcessActionResult
+								{
+									Status = false,
+									Message = "Lead was not found."
+								};
 							}
 							else
 							{
