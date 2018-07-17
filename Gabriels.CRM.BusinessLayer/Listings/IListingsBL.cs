@@ -5,10 +5,10 @@ using Gabriels.CRM.BusinessLayer.Entities.Listings;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
-	[Intercept(InterceptorService.Security)]
-	public interface IListingsBL
-	{
-		Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate);
+    [Intercept(InterceptorService.Security)]
+    public interface IListingsBL
+    {
+        Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate);
         Task<BusinessLayer.Entities.Listings.AccountSummary> GetAccountSummaryAsync(string email, int idLead);
     }
 }

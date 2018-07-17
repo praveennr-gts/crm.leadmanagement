@@ -11,14 +11,14 @@ using NUnit.Framework;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 {
-	[TestFixture]
-	public class ListingsBLTest
-	{
-		[Test]
-		public void Test_DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync()
-		{
-			//Arrange
-			var listingDAL = new Mock<IListingsDAL>();
+    [TestFixture]
+    public class ListingsBLTest
+    {
+        [Test]
+        public void Test_DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync()
+        {
+            //Arrange
+            var listingDAL = new Mock<IListingsDAL>();
             var timeZoneBL = new Mock<ITimeZoneBL>();
             var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
@@ -28,12 +28,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 
             var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
 
-			//Act
-			AsyncTestDelegate testDelegate = async () => await listingsBL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(It.IsAny<string>(), It.IsAny<int>());
-			
-			//Assert
-			Assert.DoesNotThrowAsync(testDelegate);
-		}
+            //Act
+            AsyncTestDelegate testDelegate = async () => await listingsBL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(It.IsAny<string>(), It.IsAny<int>());
+
+            //Assert
+            Assert.DoesNotThrowAsync(testDelegate);
+        }
 
         [Test]
         public void Test_GetListingsSummaryAsync()
@@ -49,7 +49,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
             var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
 
             //Act
-            var result =  listingsBL.GetAccountSummaryAsync(It.IsAny<string>(),It.IsAny<int>());
+            var result = listingsBL.GetAccountSummaryAsync(It.IsAny<string>(), It.IsAny<int>());
 
             //Assert
             Assert.IsNotNull(result);

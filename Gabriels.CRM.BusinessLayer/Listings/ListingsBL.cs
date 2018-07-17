@@ -20,10 +20,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings
             _timeZoneBL = timeZoneBL;
             _applicationUserProvider = applicationUserProvider;
         }
+
         public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
         {
             await _listingsDAL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(idListing, idEmailTemplate);
         }
+
         public async Task<BusinessLayer.Entities.Listings.AccountSummary> GetAccountSummaryAsync(string email, int idLead)
         {
             var user = _applicationUserProvider.GetApplicationUser();
