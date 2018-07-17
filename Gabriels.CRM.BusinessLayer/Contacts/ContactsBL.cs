@@ -398,7 +398,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		        "PriceUnformatted",
 		        "Bedroom",
 		        "BathsFull",
-		        "IdRecord"
+		        "IdRecord",
+				"Channel"
 	        });
 
 			return new Tuple<IEnumerable<Listing>, long>(listings.Item1.ToList().ConvertAll(GetListingFromDictionary), listings.Item2);
@@ -427,10 +428,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				Channel = "rentals"
 			};
 
-			int priceformatted;
-			if (int.TryParse(listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("PriceUnformatted")).Value, out priceformatted) && priceformatted > 5000)
-				listing.Channel = "sales";
-
+			var channel = listingDictionary.ContainsKey("Channel") ? listingDictionary["Channel"] : null;
+			if (!string.IsNullOrEmpty(channel))
+			{
+				listing.Channel = channel.ToLower();
+			}
+			else
+			{
+				int priceformatted;
+				if (int.TryParse(listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("PriceUnformatted")).Value, out priceformatted) && priceformatted > 5000)
+					listing.Channel = "sales";
+			}
 			return listing;
 		}
 	}
