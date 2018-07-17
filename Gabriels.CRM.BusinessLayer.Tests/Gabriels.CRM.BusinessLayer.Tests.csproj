@@ -110,6 +110,11 @@
     <Compile Include="Http\HttpRequestorTest.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderBLTest.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="QuickSearch\QuickSearchBLTest.cs" />
+    <Compile Include="QuickSearch\QuickSearchersProviderTest.cs" />
+    <Compile Include="QuickSearch\QuickSearchConfigurationBLTest.cs" />
+    <Compile Include="QuickSearch\QuickSearcherFactoryTest.cs" />
+    <Compile Include="QuickSearch\SearcherTest.cs" />
     <Compile Include="Saml\ServiceProviderBLTest.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderBLTest.cs" />
     <Compile Include="TimeZone\TimeZoneBLTest.cs" />
@@ -147,6 +152,7 @@
   <ItemGroup>
     <Content Include="_dlls\Gabriels.CRM.Common.XmlSerializers.dll" />
   </ItemGroup>
+  <ItemGroup />
   <Choose>
     <When Condition="'$(VisualStudioVersion)' == '10.0' And '$(IsCodedUITest)' == 'True'">
       <ItemGroup>

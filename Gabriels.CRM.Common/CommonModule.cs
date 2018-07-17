@@ -5,6 +5,7 @@ using Gabriels.CRM.Common.Authorization.Validators;
 using Gabriels.CRM.Common.Interceptors;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.Common.Reflection;
+using Gabriels.CRM.Common.Serialization;
 using Module = Autofac.Module;
 
 namespace Gabriels.CRM.Common
@@ -15,6 +16,7 @@ namespace Gabriels.CRM.Common
 		{
 			builder.RegisterType<AuthorizationManager>().As<IAuthorizationManager>().SingleInstance();
 			builder.RegisterType<CachedReflector>().As<IReflector>().SingleInstance();
+			builder.RegisterType<JSSerializer>().As<IJSSerializer>().SingleInstance();
 
 			builder.RegisterType<SecurityInterceptor>().Named<IInterceptor>(InterceptorService.Security);
 			builder.RegisterType<CachingInterceptor>().Named<IInterceptor>(InterceptorService.Caching);

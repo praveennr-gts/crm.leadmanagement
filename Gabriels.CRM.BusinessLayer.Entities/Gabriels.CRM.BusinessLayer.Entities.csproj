@@ -74,7 +74,7 @@
     <Compile Include="Authorization\Permission.cs" />
     <Compile Include="Authorization\View.cs" />
     <Compile Include="Authorization\Role.cs" />
-    <Compile Include="Account\Base\IBusinessEntity.cs" />
+    <Compile Include="Base\IBusinessEntity.cs" />
     <Compile Include="Configuration\Channel.cs" />
     <Compile Include="Configuration\ClientCustomerType.cs" />
     <Compile Include="Configuration\LifeStyle.cs" />
@@ -105,6 +105,13 @@
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProvider.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintOrderApiResult.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="QuickSearch\QuickLinkConfiguration.cs" />
+    <Compile Include="QuickSearch\QuickSearchResultItem.cs" />
+    <Compile Include="QuickSearch\QuickSearchResult.cs" />
+    <Compile Include="QuickSearch\QuickSearcherConfiguration.cs" />
+    <Compile Include="QuickSearch\QuickSearchResultSection.cs" />
+    <Compile Include="QuickSearch\QuickSearchSectionConfiguration.cs" />
+    <Compile Include="QuickSearch\QuickSearchConfiguration.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsPrintOrder.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProvider.cs" />
     <Compile Include="Saml\IdentityProvider.cs" />
