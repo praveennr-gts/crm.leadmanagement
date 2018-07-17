@@ -17,6 +17,8 @@ using Gabriels.CRM.BusinessLayer.ContextDataProvider.StaticContext;
 using Gabriels.CRM.BusinessLayer.Http;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.BusinessLayer.PrintProviders.XpressDocs;
+using Gabriels.CRM.BusinessLayer.QuickSearch;
+using Gabriels.CRM.BusinessLayer.QuickSearch.Searcher;
 using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
 using Gabriels.CRM.BusinessLayer.Serialization;
 using Gabriels.CRM.Common.Interceptors.Setup;
@@ -28,6 +30,7 @@ namespace Gabriels.CRM.BusinessLayer
 	{
 		protected override void Load(ContainerBuilder builder)
 		{
+			//General
 			builder.RegisterType<TimeZoneBL>().As<ITimeZoneBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AccountBL>().As<IAccountBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AuthorizationBL>().As<IAuthorizationBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -37,6 +40,9 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ContactsBL>().As<IContactsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ConfigurationBL>().As<IConfigurationBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
             builder.RegisterType<ListingSearchFiltersBL>().As<IListingSearchFilters>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<QuickSearchConfigurationBL>().As<IQuickSearchConfigurationBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<QuickSearchBL>().As<IQuickSearchBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<QuickSearchersProvider>().As<IQuickSearchersProvider>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
             //Singletons
             builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -50,7 +56,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<XpressDocsPrintProviderBL>().As<IXpressDocsPrintProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<HttpRequestor>().As<IHttpRequestor>();
 			builder.RegisterType<XmlSerializerBL>().As<IXmlSerializerBL>();
-
+			//Contexts
 			builder.RegisterType<CacheContextGetter>();
 			builder.RegisterType<HttpContextGetter>();
 			builder.RegisterType<SessionContextGetter>();
@@ -65,6 +71,31 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<StaticContextRemover>();
 			builder.RegisterType<DynamicDataProviderFactory>().As<IDynamicDataProviderFactory>();
 			builder.RegisterType<ContextRemoverFactory>().As<IContextRemoverFactory>();
+			//Searchers
+			builder.RegisterType<LeadsDetailsSearcher>();
+			builder.RegisterType<LeadsAdditionalDocsSearcher>();
+			builder.RegisterType<MyListingsDocumentsSearcher>();
+			builder.RegisterType<MyListingsDetailsSearcher>();
+			builder.RegisterType<MyListingsAdditionalDocsSearcher>();
+			builder.RegisterType<MLSListingsDocumentsSearcher>();
+			builder.RegisterType<MLSListingsDetailsSearcher>();
+			builder.RegisterType<MLSListingsAdditionalDocsSearcher>();
+			builder.RegisterType<ExpiredListingsDetailsSearcher>();
+			builder.RegisterType<PocketListingsDetailsSearcher>();
+			builder.RegisterType<ListingAlertsSearcher>();
+			builder.RegisterType<MassEmailsSearcher>();
+			builder.RegisterType<TemplatesSearcher>();
+			builder.RegisterType<ContactDetailsSearcher>();
+			builder.RegisterType<BusinessDealsSearcher>();
+			builder.RegisterType<BusinessDocumentsSearcher>();
+			builder.RegisterType<BusinessReportsSearcher>();
+			builder.RegisterType<ServiceProvidersSearcher>();
+			builder.RegisterType<TeamsSearcher>();
+			builder.RegisterType<UsersSearcher>();
+			builder.RegisterType<RSVPSearcher>();
+			builder.RegisterType<AQProjectDetailsSearcher>();
+			builder.RegisterType<AEProjectDetailsSearcher>();
+			builder.RegisterType<QuickSearcherFactory>().As<IQuickSearcherFactory>();
 		}
 	}
 }

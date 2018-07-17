@@ -14,4 +14,4 @@ DELETE FROM RolePermissions
 INSERT INTO dbo.RolePermissions(IDROLE, IDPERMISSION) 
 	SELECT IDROLE, @IDPERMISSION AS IDPERMISSION 
 	FROM ROLES
-	WHERE RoleName='Assistant Administrator'
+	WHERE RoleName='Assistant Administrator' 
