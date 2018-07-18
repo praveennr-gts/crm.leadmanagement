@@ -335,7 +335,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 							result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();
 							result.ChildContacts = (await resultSets.ReadAsync<ContactInfo>()).ToArray();
-							result.SavedListings = (await resultSets.ReadAsync<SavedListingInfo>()).ToList();
+							result.SavedListings = (await resultSets.ReadAsync<ListingInfo>()).ToList();
 							result.SavedSearches = (await resultSets.ReadAsync<SavedSearchInfo>()).ToList();
 							result.CalendarEvents = (await resultSets.ReadAsync<CalendarEventInfo>()).ToList();
 							result.ListingSearchCampaigns = (await resultSets.ReadAsync<ListingSearchCampaignInfo>()).ToList();
@@ -363,7 +363,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<IEnumerable<Dictionary<string, string>>> GetContactsViewedEneListingsByIdsAsync(int idWebsite, IEnumerable<string> ids)
 		{
-			return await GetEndecaRecords(idWebsite, ids, new List<string>
+			return await GetEndecaRecordsAsync(idWebsite, ids, new List<string>
 	        {
 		        "Address",
 		        "AddressCity",

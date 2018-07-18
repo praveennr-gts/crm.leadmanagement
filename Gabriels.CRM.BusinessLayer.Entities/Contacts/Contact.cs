@@ -81,12 +81,11 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 
         public List<ContactInquiry> ContactInquiries { get; set; }
         public Contact[] ChildContacts { get; set; }
-        public List<SavedListing> SavedListings { get; set; }
+        public List<Listing> SavedListings { get; set; }
         public List<SavedSearch> SavedSearches { get; set; }
         public List<ContactActivity> Activities { get; set; }
         public List<CalendarEvent> CalendarEvents { get; set; }
         public List<DripMarketingCampaign> DripMarketingCampaigns { get; set; }
         public List<ListingSearchCampaign> ListingSearchCampaigns { get; set; }
-
     }
 }
