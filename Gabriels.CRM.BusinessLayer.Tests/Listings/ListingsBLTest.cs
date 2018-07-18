@@ -19,85 +19,83 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		{
 			//Arrange
 			var listingDAL = new Mock<IListingsDAL>();
-            var timeZoneBL = new Mock<ITimeZoneBL>();
-            var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-            listingDAL.Setup(dal => dal.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(false));
+			listingDAL.Setup(dal => dal.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(false));
 
-            applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
-            var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate = async () => await listingsBL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(It.IsAny<string>(), It.IsAny<int>());
-			
+
 			//Assert
 			Assert.DoesNotThrowAsync(testDelegate);
 		}
 
-        [Test]
-        public void Test_GetListingsSummaryAsync()
-        {
-            //Arrange
-            var listingDAL = new Mock<IListingsDAL>();
-            var timeZoneBL = new Mock<ITimeZoneBL>();
-            var applicationUserProvider = new Mock<IApplicationUserProvider>();
+		[Test]
+		public async Task Test_GetListingsSummaryAsync()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-            listingDAL.Setup(dal => dal.GetListingsSummaryAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(new AccountSummaryInfo()));
-            applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			listingDAL.Setup(dal => dal.GetListingsSummaryAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(new AccountSummaryInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser{Website = new Website()});
 
-            var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
 
-            //Act
-            var result =  listingsBL.GetAccountSummaryAsync(It.IsAny<string>());
+			//Act
+			var result = await listingsBL.GetAccountSummaryAsync(It.IsAny<string>());
 
-            //Assert
-            Assert.IsNotNull(result);
+			//Assert
+			Assert.IsNotNull(result);
+		}
 
-        }
-        /*[Test]
-        public void Test_GetMarketPulseData_When_Data_Exists_Return_Not_Null()
-        {
-            //Arrange
-            var listingDAL = new Mock<IListingsDAL>();
-            var timeZoneBL = new Mock<ITimeZoneBL>();
-            var applicationUserProvider = new Mock<IApplicationUserProvider>();
+		[Test]
+		public async Task Test_GetMarketPulseData_When_Data_Exists_Return_Not_Null()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-            listingDAL.Setup(dal => dal.GetMarketPulseDataAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(new MarketPulseDataInfo()));
-            applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
-
-
-            var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
-
-            //Act
-            var result = listingsBL.GetMarketPulseDataAsync(It.IsAny<string>());
-
-            //Assert
-            Assert.IsNotNull(result);
-
-        }
-
-        [Test]
-        public void Test_GetMarketPulseData_When_Data_Is_Missing_Return_Null()
-        {
-            //Arrange
-            var listingDAL = new Mock<IListingsDAL>();
-            var timeZoneBL = new Mock<ITimeZoneBL>();
-            var applicationUserProvider = new Mock<IApplicationUserProvider>();
-
-            listingDAL.Setup(dal => dal.GetMarketPulseDataAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult<MarketPulseDataInfo>(null));
-            applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			listingDAL.Setup(dal => dal.GetMarketPulseDataAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(new MarketPulseDataInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
 
-            var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
 
-            //Act
-            var result = listingsBL.GetMarketPulseDataAsync(It.IsAny<string>());
+			//Act
+			var result = await listingsBL.GetMarketPulseDataAsync(It.IsAny<string>());
 
-            //Assert
-            Assert.AreEqual(result, null);
+			//Assert
+			Assert.IsNotNull(result);
+		}
 
-        }*/
+		[Test]
+		public async Task Test_GetMarketPulseData_When_Data_Is_Missing_Return_Null()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-    }
+			listingDAL.Setup(dal => dal.GetMarketPulseDataAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult<MarketPulseDataInfo>(null));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await listingsBL.GetMarketPulseDataAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.IsNull(result);
+		}
+
+	}
 }
