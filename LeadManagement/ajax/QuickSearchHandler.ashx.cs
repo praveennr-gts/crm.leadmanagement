@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Threading.Tasks;
-using System.Web;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.BusinessLayer.QuickSearch;
 
@@ -8,7 +7,7 @@ namespace LeadManagement.ajax
 {
 	public class QuickSearchHandler : AjaxHandler
 	{
-		private const string GetQuickLinks = "GetQuickLinks";
+		private const string GetQuickSearchConfiguration = "GetQuickSearchConfiguration";
 		private const string GetQuickSearchResults = "GetQuickSearchResults";
 
 		public IQuickSearchConfigurationBL QuickSearchConfigurationBL{ get; set; }
@@ -19,7 +18,7 @@ namespace LeadManagement.ajax
 		{
 			switch (action)
 			{
-				case GetQuickLinks:
+				case GetQuickSearchConfiguration:
 				{
 					var quickSearchConfiguration = await QuickSearchConfigurationBL.GetQuickSearchConfigurationAsync();
 					
@@ -28,7 +27,7 @@ namespace LeadManagement.ajax
 						Status = true,
 						Data = new
 						{
-							quickLinks = quickSearchConfiguration.QuickLinks
+							quickSearchConfiguration
 						}
 					};
 				}

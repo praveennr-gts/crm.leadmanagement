@@ -12,8 +12,13 @@ using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using System.Linq;
+using System.Text;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayerContracts.Listings;
+using Gabriels.CRM.LeadCore.Utilities;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -24,24 +29,25 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IConfigurationBL _configurationBL;
 		private readonly IListingSearchFilters _listingSearchFilters;
+		private readonly IListingsDAL _listingsDAL;
 
-		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters)
+		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL)
 		{
 			_contactsDAL = contactsDAL;
 			_timeZoneBL = timeZoneBL;
 			_applicationUserProvider = applicationUserProvider;
 			_configurationBL = configurationBL;
 			_listingSearchFilters = listingSearchFilters;
-
+			_listingsDAL = listingsDAL;
 		}
 
-		public async Task<Contact> GetContactByIdContactAsync(int idContact)
+		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
 		{
 			return await GetContact(async () =>
 			{
 				var user = _applicationUserProvider.GetApplicationUser();
 
-				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.Token);
+				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.Token, includeCustomerInfo);
 
 				return Mapper.Map<Contact>(contactInfo);
 			});
@@ -126,7 +132,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task<IEnumerable<Contact>> GetContactsWithFilterAsync(string idAgent = null, string idContacts = null, int? idContactGroup = null,
 																		 string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name",
 																		 bool orderAscending = true, bool? includeCompanyDetails = null,
-																		 IEnumerable<ContactType> contactTypes = null, IEnumerable<ContactType> excludedContactTypes = null, 
+																		 IEnumerable<ContactType> contactTypes = null, IEnumerable<ContactType> excludedContactTypes = null,
 																		 IEnumerable<IntValue> leadStatuses = null, IEnumerable<IntValue> leadTypes = null, string leadFlag = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -134,7 +140,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var enableAgentContactGroup = _configurationBL.IsConfigurationFeatureEnabled(user.Configuration, "enableAgentContactGroup");
 
 			var result = await _contactsDAL.GetContactsWithFilterAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, !string.IsNullOrEmpty(user.IdAgent) ? user.IdAgent : idAgent, idContacts, idContactGroup, tag, recordsFrom,
-																	recordsTo, searchTerm, orderBy, orderAscending, includeCompanyDetails, Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes), Mapper.Map<IEnumerable<ContactTypeInfo>>(excludedContactTypes), 
+																	recordsTo, searchTerm, orderBy, orderAscending, includeCompanyDetails, Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes), Mapper.Map<IEnumerable<ContactTypeInfo>>(excludedContactTypes),
 																	Mapper.Map<IEnumerable<IntValueInfo>>(leadStatuses), Mapper.Map<IEnumerable<IntValueInfo>>(leadTypes), leadFlag);
 
 			foreach (var contact in result)
@@ -294,46 +300,28 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				if (contact.SavedListings != null)
 				{
 
-					List<Entities.Listings.SavedListing> viewedlistings = contact.SavedListings.Where(L => !L.IsSaved).ToList();
+					List<Listing> viewedlistings = contact.SavedListings.Where(L => !L.IsSaved).ToList();
 					List<string> savedIds = contact.SavedListings.Where(L => L.IsSaved).Select(L => L.IdListing).ToList();
 
 					//removing viewed listings from saved
 					IEnumerable<string> ids = (from s in viewedlistings where !savedIds.Contains(s.IdListing) select s.IdListing).ToArray();
 
-					//Should be reviewed by Robert
 					IEnumerable<Dictionary<string, string>> listings = await _contactsDAL.GetContactsViewedEneListingsByIdsAsync(user.Website.IdWebsite, ids);
-					foreach (Dictionary<string, string> l in listings)
+					foreach (Dictionary<string, string> listingDictionary in listings)
 					{
-						Entities.Listings.SavedListing s = contact.SavedListings.FirstOrDefault(M => M.IdListing == l["IdListing"] && String.IsNullOrEmpty(M.Title));
-						if (s != null)
+						Listing savedListing = contact.SavedListings.FirstOrDefault(M => M.IdListing == listingDictionary["IdListing"] && String.IsNullOrEmpty(M.Title));
+						if (savedListing != null)
 						{
 
-							var titleParts = new List<string>
-                                              {
-                                                  l.FirstOrDefault(kvp => kvp.Key.Contains("Address")).Value,
-                                                  l.FirstOrDefault(kvp => kvp.Key.Contains("AddrCity")).Value,
-                                                  l.FirstOrDefault(kvp => kvp.Key.Contains("AddrStateAbbr")).Value,
-                                                  l.FirstOrDefault(kvp => kvp.Key.Contains("AddrZip")).Value
-                                              };
-							titleParts.RemoveAll(String.IsNullOrEmpty);
-							var r = string.Join(", ", titleParts);
-							r += " " + l.FirstOrDefault(kvp => kvp.Key.Contains("Price")).Value;
-							r += String.Format(" {0} BD / {1} BA", l.FirstOrDefault(kvp => kvp.Key.Contains("Bedroom")).Value, l.FirstOrDefault(kvp => kvp.Key.Contains("BathsFull")).Value);
-
-							s.Title = r;
-							s.DisplayTitle = r;
-							s.Channel = "rentals";
-							int priceformatted = 0;
-							if (int.TryParse(l.FirstOrDefault(kvp => kvp.Key.Contains("PriceUnformatted")).Value, out priceformatted) && priceformatted > 5000)
-								s.Channel = "sales";
-
+							var listing = GetListingFromDictionary(listingDictionary);
+							savedListing.Title = savedListing.DisplayTitle = listing.Title;
+							savedListing.Channel = listing.Channel;
 						}
 					}
 					contact.SavedListings = contact.SavedListings.Where(L => !String.IsNullOrEmpty(L.Title)).ToList();
 					contact.SavedListings.ForEach(savedlisting =>
 					{
 						savedlisting.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(savedlisting.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
-
 					});
 
 				}
@@ -357,6 +345,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 					});
 				}
+				
 				if (contact.ListingSearchCampaigns != null)
 				{
 					contact.ListingSearchCampaigns.ForEach(listingSearchCampaign =>
@@ -367,12 +356,123 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							_listingSearchFilters.ToJson(listingSearchCampaign.SerializedFilters);
 					});
 				}
-			}
 
+				if (contact.LaunchStatuses != null)
+				{
+					var ix = 0;
+					contact.LaunchStatuses.ForEach(launchStatus =>
+					{
+						
+						launchStatus.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(launchStatus.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+						
+						if (string.Equals(launchStatus.Name, "LAUNCH"))
+						{
+
+							if (ix < contact.LaunchStatuses.Count - 1)
+							{
+								launchStatus.Duration = DateTime.Parse(contact.LaunchStatuses[ix + 1].DateCreated)
+									.Subtract(DateTime.Parse(contact.LaunchStatuses[ix].DateCreated)).Days;
+							}
+							else
+							{
+								launchStatus.Duration = DateTime.Now.Subtract(DateTime.Parse(contact.LaunchStatuses[ix].DateCreated)).Days;
+							}
+						}
+						ix++;
+					});
+				}
+
+				if (contact.UploadedProtectedFiles != null)
+				{
+					contact.UploadedProtectedFiles.ForEach(uploadedProtectedFile =>
+					{
+						uploadedProtectedFile.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(uploadedProtectedFile.DateCreated, user.UTCOffsetMinutes), DateTimeFormat) ?? String.Empty;
+					});
+				}
+			}
 
 			return contact;
 		}
 
+		public async Task<Tuple<IEnumerable<Listing>, long>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<PropertyType> propertyTypes)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
 
+			var filters = EndecaUtility.GetWebsiteFilters(user.Website.IdWebsite, user.IdAccount, user.IdAccountGroup);
+
+			var refinements = new List<long>();
+
+			if (locations != null)
+			{
+				refinements.AddRange(from location in locations where !string.IsNullOrEmpty(location.Region) select long.Parse(location.Region.Split(':')[0]));
+			}
+
+			if (filters != null && propertyTypes != null)
+			{
+				const string propertyTypeRefinement = "PropertyType";
+				if (filters.ContainsKey(propertyTypeRefinement))
+				{
+					foreach (var propertyType in propertyTypes)
+					{
+						var refinement = filters[propertyTypeRefinement].FirstOrDefault(kvp => string.Equals(kvp.Key, propertyType.Name, StringComparison.InvariantCultureIgnoreCase));
+
+						refinements.Add(long.Parse(refinement.Value.Split('|')[0]));
+					}
+				}
+			}
+
+			var listings = await _listingsDAL.GetFilteredListingsAsync(user.Website.IdWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, 15, new List<string>
+	        {
+		        "Address",
+		        "AddressCity",
+		        "AddrStateAbbr",
+		        "AddrZip",
+		        "Price",
+		        "PriceUnformatted",
+		        "Bedroom",
+		        "BathsFull",
+		        "IdRecord",
+				"Channel"
+	        });
+
+			return new Tuple<IEnumerable<Listing>, long>(listings.Item1.ToList().ConvertAll(GetListingFromDictionary), listings.Item2);
+		}
+
+		private Listing GetListingFromDictionary(Dictionary<string, string> listingDictionary)
+		{
+			var titleParts = new List<string>
+                                              {
+                                                  listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("Address")).Value,
+                                                  listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("AddrCity")).Value,
+                                                  listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("AddrStateAbbr")).Value,
+                                                  listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("AddrZip")).Value
+                                              };
+			titleParts.RemoveAll(String.IsNullOrEmpty);
+			var titleBuilder = new StringBuilder(string.Join(", ", titleParts));
+			titleBuilder.AppendFormat(" {0}", listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("Price")).Value);
+			titleBuilder.AppendFormat(" {0} BD / {1} BA", listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("Bedroom")).Value, listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("BathsFull")).Value);
+
+			var title = titleBuilder.ToString();
+
+			var listing = new Listing
+			{
+				Title = title,
+				DisplayTitle = title,
+				Channel = "rentals"
+			};
+
+			var channel = listingDictionary.ContainsKey("Channel") ? listingDictionary["Channel"] : null;
+			if (!string.IsNullOrEmpty(channel))
+			{
+				listing.Channel = channel.ToLower();
+			}
+			else
+			{
+				int priceformatted;
+				if (int.TryParse(listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("PriceUnformatted")).Value, out priceformatted) && priceformatted > 5000)
+					listing.Channel = "sales";
+			}
+			return listing;
+		}
 	}
 }

@@ -366,8 +366,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 }
                 
             }
-            return RefinementsLookup[IdWebsite];
-            
+            return RefinementsLookup.ContainsKey(IdWebsite) ? RefinementsLookup[IdWebsite] : null;
         }
         
 
@@ -754,11 +753,11 @@ namespace Gabriels.CRM.LeadCore.Utilities
             string IdOffice,
             string Keyword, 
             string CustomNeighborhood,
-            double PriceMin, 
-            double PriceMax, 
-            double SqFeetMin,
-            double SqFeetMax,
-            out Int64 TotalRecords, 
+            out Int64 TotalRecords,
+			double PriceMin = 0,
+			double PriceMax = 999000000,
+			double SqFeetMin = 0,
+			double SqFeetMax = 999000000,
             int Bedroom = 0, 
             int BathsFul = 0, 
             List<string> RecordAttributes = null, 

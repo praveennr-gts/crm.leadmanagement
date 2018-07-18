@@ -64,6 +64,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			CreateMap<PropertyDescriptionTypeInfo, PropertyDescriptionType>();
 			CreateMap<ContactPhoneTypeInfo, ContactPhoneType>();
 			CreateMap<ContactRelationshipTypeInfo, ContactRelationshipType>();
+			CreateMap<LaunchStatusInfo, LaunchStatus>()
+				.ForMember(dst => dst.DateCreated,
+					map => map.ResolveUsing(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)));
+			CreateMap<UploadedProtectedFileInfo, UploadedProtectedFile>()
+				.ForMember(dst => dst.DateCreated,
+					map => map.ResolveUsing(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)))
+				.ForMember(dst => dst.PasswordProtected,
+					map => map.ResolveUsing(src => string.Equals(src.PasswordProtected, "Y", StringComparison.InvariantCultureIgnoreCase)));
 
 			CreateMap<Contact, ContactInfo>()
 				.ForMember(dst => dst.IdContactGroup, map => map.NullSubstitute(0))
@@ -126,7 +134,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				.ForMember(dst => dst.DisplayTitle, map => map.MapFrom(src => src.Title))
 				.ForMember(dst => dst.SearchLocation, map => map.NullSubstitute(""));
 
-			CreateMap<SavedListingInfo, SavedListing>()
+			CreateMap<ListingInfo, Listing>()
 				.ForMember(dst => dst.DisplayTitle, map => map.MapFrom(src => src.Title))
 				.ForMember(dst => dst.IdListing, map => map.MapFrom(src => src.CallString))
 				.ForMember(dst => dst.SearchLocation, map => map.NullSubstitute(""));

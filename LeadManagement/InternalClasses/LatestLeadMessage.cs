@@ -12,6 +12,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         public string Name { get; set; }
         public int IdLead { get; set; }
+        public int IdContact { get; set; }
         public string Message { get; set; }
         public RecordType RecordType { get; set; }
         public string Title { get; set; }
@@ -24,6 +25,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             Name = String.IsNullOrEmpty(Convert.ToString(Record["Name"]).Trim()) ? "[no name]" : Convert.ToString(Record["Name"]).Trim();
             IdLead = Convert.ToInt32(Record["IdLead"]);
+            IdContact = Convert.ToInt32(Record["IdContact"]);
             RecordType = (RecordType) Convert.ToInt32(Record["RecordType"]);
             if(RecordType == RecordType.Listing )
             {
