@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
@@ -20,18 +21,17 @@ namespace Gabriels.CRM.BusinessLayer.Listings
             _timeZoneBL = timeZoneBL;
             _applicationUserProvider = applicationUserProvider;
         }
-
         public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
         {
             await _listingsDAL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(idListing, idEmailTemplate);
         }
 
-        public async Task<BusinessLayer.Entities.Listings.AccountSummary> GetAccountSummaryAsync(string email, int idLead)
+        public async Task<Entities.Listings.AccountSummary> GetAccountSummaryAsync(string email, int idLead)
         {
             var user = _applicationUserProvider.GetApplicationUser();
 
             var listingsInfo = await _listingsDAL.GetListingsSummaryAsync(email, idLead, user.Website.IdWebsite);
-            var listings = Mapper.Map<BusinessLayer.Entities.Listings.AccountSummary>(listingsInfo);
+            var listings = Mapper.Map<Entities.Listings.AccountSummary>(listingsInfo);
             if (listings != null)
             {
                 listings.MostRecentLogin = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listings.MostRecentLogin, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
@@ -39,5 +39,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings
             
             return listings;
         }
+
+		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, int recordCount, IEnumerable<string> attributes)
+	    {
+		    return await _listingsDAL.GetFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, recordCount, attributes);
+	    }
     }
 }

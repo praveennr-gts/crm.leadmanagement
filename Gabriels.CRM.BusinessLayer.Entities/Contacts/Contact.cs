@@ -56,6 +56,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public List<ClientCustomerType> ClientCustomerTypes { get; set; }
 		public List<PropertyDescriptionType> PropertyDescriptionTypes { get; set; }
 		public List<ContactNote> Notes { get; set; }
+		public List<LaunchStatus> LaunchStatuses { get; set; }
+		public List<UploadedProtectedFile> UploadedProtectedFiles { get; set; }
 
 		public int IdUser { get; set; }
 		public int IdWebsite { get; set; }
@@ -79,12 +81,11 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 
         public List<ContactInquiry> ContactInquiries { get; set; }
         public Contact[] ChildContacts { get; set; }
-        public List<SavedListing> SavedListings { get; set; }
+        public List<Listing> SavedListings { get; set; }
         public List<SavedSearch> SavedSearches { get; set; }
         public List<ContactActivity> Activities { get; set; }
         public List<CalendarEvent> CalendarEvents { get; set; }
         public List<DripMarketingCampaign> DripMarketingCampaigns { get; set; }
         public List<ListingSearchCampaign> ListingSearchCampaigns { get; set; }
-
     }
 }

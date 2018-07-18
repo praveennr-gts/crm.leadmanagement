@@ -47,7 +47,9 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 					if (searchersDictionary.ContainsKey(searcherConfig.TypeName))
 					{
 						var resultItems = await searchersDictionary[searcherConfig.TypeName];
-						
+
+						resultItems.ToList().ForEach(item => item.SearcherTypeName = searcherConfig.TypeName);
+
 						results.AddRange(resultItems);
 					}
 				}

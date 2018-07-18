@@ -1,12 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Gabriels.CRM.DataAccessLayer.Entities.Listings
+﻿namespace Gabriels.CRM.DataAccessLayer.Entities.Listings
 {
-    public class SavedListingInfo
+    public class ListingInfo
     {
         public string Channel { get; set; }
         public string Title { get; set; }
