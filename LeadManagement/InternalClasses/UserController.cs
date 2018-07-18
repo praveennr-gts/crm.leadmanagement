@@ -320,19 +320,6 @@ namespace Gabriels.CRM.LeadManagement
 
         }
 
-
-        [RequiresAuthentication]
-        public static List<KeyValuePair<string, string>> GetLeadFlag()
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            Website Website = currentUser.Website;
-            string WebsiteName = Website.WebsiteName;
-            return LeadController.GetLeadFlag(IdAccount, IdAccountGroup);
-
-        }
-
         [RequiresAuthentication]
         public static List<AgentInfo> GetAgents()
         {

@@ -426,7 +426,8 @@
 		GetContactsNotes,
         GetContactListingsSummary,
 		ConvertContactFamilyMemberToContact,
-        AddContactTag,
+		GetContactMatchedListings,
+		AddContactTag,
         UpdateContactTag
     }
 

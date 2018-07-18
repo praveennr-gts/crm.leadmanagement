@@ -55,6 +55,8 @@
     <Compile Include="Campaigns\ListingSearchCampaign.cs" />
     <Compile Include="Common\IntValue.cs" />
     <Compile Include="Common\TypeValue.cs" />
+    <Compile Include="Contacts\LaunchStatus.cs" />
+    <Compile Include="Contacts\UploadedProtectedFile.cs" />
     <Compile Include="Contacts\ContactTag.cs" />
     <Compile Include="ListingSearchFilters\area.cs" />
     <Compile Include="ListingSearchFilters\lifeStyle.cs" />
@@ -99,7 +101,7 @@
     <Compile Include="Contacts\ContactType.cs" />
     <Compile Include="Enums\RecordType.cs" />
     <Compile Include="Listings\AccountSummary.cs" />
-    <Compile Include="Listings\SavedListing.cs" />
+    <Compile Include="Listings\Listing.cs" />
     <Compile Include="Listings\SavedSearch.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProvider.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintOrderApiResult.cs" />

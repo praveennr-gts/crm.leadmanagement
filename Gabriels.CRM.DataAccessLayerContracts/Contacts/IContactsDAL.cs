@@ -8,62 +8,43 @@ using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 {
-    [Intercept(InterceptorService.Security)]
-    public interface IContactsDAL
-    {
+	[Intercept(InterceptorService.Security)]
+	public interface IContactsDAL
+	{
 
-        Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken);
+		Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken, bool includeCustomerInfo);
+		Task<ContactInfo> GetContactByIdLeadAsync(int idLead, string authenticationToken);
+		Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite,int idAppUser, int idAccountGroup, int idAccount, string idAgent, string authenticationToken);
+		Task UpdateContactAsync(ContactInfo contactInfo, int idWebsite, string authenticationToken);
+		Task<IEnumerable<ContactFamilyMemberInfo>> GetContactFamilyMembersByIdContactAsync(int idContact);
+		Task AddContactNoteAsync(int idAppUser, ContactNoteInfo contactNote);
+		Task UpdateContactNoteAsync(ContactNoteInfo contactNote);
+		Task DeleteContactNoteAsync(int idContactNote);
+		Task<Tuple<IEnumerable<ContactNoteInfo>, int>> GetContactNotesAsync(int idContact, int idAppUser, int recordsFrom = 0, int? recordsTo = null);
+		Task<IEnumerable<ContactInfo>> GetContactsWithFilterAsync(bool enableAgentContactGroup, int idAccountGroup, int idAccount, string idAgent, string idContacts, int? idContactGroup,
+																		 string tag, int recordsFrom, int? recordsTo, string searchTerm, string orderBy,
+																		 bool orderAscending, bool? includeCompanyDetails, 
+																		 IEnumerable<ContactTypeInfo> contactTypes, IEnumerable<ContactTypeInfo> excludedContactTypes, 
+																		 IEnumerable<IntValueInfo> leadStatuses, IEnumerable<IntValueInfo> leadTypes, string leadFlag);
 
-        Task<ContactInfo> GetContactByIdLeadAsync(int idLead, string authenticationToken);
-
-        Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser, int idAccountGroup, int idAccount, string idAgent, string authenticationToken);
-
-        Task UpdateContactAsync(ContactInfo contactInfo, int idWebsite, string authenticationToken);
-
-        Task<IEnumerable<ContactFamilyMemberInfo>> GetContactFamilyMembersByIdContactAsync(int idContact);
-
-        Task AddContactNoteAsync(int idAppUser, ContactNoteInfo contactNote);
-
-        Task UpdateContactNoteAsync(ContactNoteInfo contactNote);
-
-        Task DeleteContactNoteAsync(int idContactNote);
-
-        Task<Tuple<IEnumerable<ContactNoteInfo>, int>> GetContactNotesAsync(int idContact, int idAppUser, int recordsFrom = 0, int? recordsTo = null);
-
-        Task<IEnumerable<ContactInfo>> GetContactsWithFilterAsync(bool enableAgentContactGroup, int idAccountGroup, int idAccount, string idAgent, string idContacts, int? idContactGroup,
-                                                                         string tag, int recordsFrom, int? recordsTo, string searchTerm, string orderBy,
-                                                                         bool orderAscending, bool? includeCompanyDetails,
-                                                                         IEnumerable<ContactTypeInfo> contactTypes, IEnumerable<ContactTypeInfo> excludedContactTypes,
-                                                                         IEnumerable<IntValueInfo> leadStatuses, IEnumerable<IntValueInfo> leadTypes, string leadFlag);
-
-        Task<IEnumerable<ContactTypeInfo>> GetContactTypesByIdWebsiteAsync(int idWebsite);
-
-        Task<IEnumerable<ContactTypeInfo>> GetContactTypesByIdContactAsync(int idContact);
-
-        Task<IEnumerable<ContactInfo>> GetContactsByParentContactIdAsync(int idContact);
-
-        Task<IEnumerable<ContactPhoneTypeInfo>> GetContactPhoneTypesAsync();
-
-        Task<IEnumerable<ContactRelationshipTypeInfo>> GetContactRelationshipTypesAsync();
-
-        Task<IEnumerable<ContactCompanyInfo>> GetContactCompaniesByIdWebsiteAsync(int idWebsite);
-
-        Task<IEnumerable<ContactInfo>> GetShowingAgentsAsync(int idAccountGroup, int idAccount);
-
-        Task<ContactFamilyMemberInfo> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name, string email, IEnumerable<ContactTypeInfo> contactTypes);
-
+		Task<IEnumerable<ContactTypeInfo>> GetContactTypesByIdWebsiteAsync(int idWebsite);
+		Task<IEnumerable<ContactTypeInfo>> GetContactTypesByIdContactAsync(int idContact);
+		Task<IEnumerable<ContactInfo>> GetContactsByParentContactIdAsync(int idContact);
+		Task<IEnumerable<ContactPhoneTypeInfo>> GetContactPhoneTypesAsync();
+		Task<IEnumerable<ContactRelationshipTypeInfo>> GetContactRelationshipTypesAsync();
+		Task<IEnumerable<ContactCompanyInfo>> GetContactCompaniesByIdWebsiteAsync(int idWebsite);
+		Task<IEnumerable<ContactInfo>> GetShowingAgentsAsync(int idAccountGroup, int idAccount);
+		Task<ContactFamilyMemberInfo> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name, string email, IEnumerable<ContactTypeInfo> contactTypes);
         Task<IEnumerable<Dictionary<string, string>>> GetContactsViewedEneListingsByIdsAsync(int idWebsite, IEnumerable<string> ids);
+		Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactTypeInfo> contactTypes, string authenticationToken);
+		
+		Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAccount, int idAccountGroup, string idAgentSelected = null);
 
-        Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactTypeInfo> contactTypes, string authenticationToken);
+		Task CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser);
 
-        Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAccount, int idAccountGroup, string idAgentSelected = null);
+		Task UpdateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser);
 
-        Task CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser);
+		Task RemoveContactTagAsync(string idTags, int idAppUser);
 
-        Task UpdateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser);
-
-        Task RemoveContactTagAsync(string idTags, int idAppUser);
-
-
-    }
+	}
 }

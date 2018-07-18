@@ -3,64 +3,48 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.Common.Interceptors.Setup;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
-    [Intercept(InterceptorService.Security)]
-    public interface IContactsBL
-    {
-        Task<Contact> GetContactByIdContactAsync(int idContact);
-
-        Task<Contact> GetContactByIdLeadAsync(int idLead);
-
-        Task<ContactResult> CreateContactAsync(Contact contact);
-
-        Task UpdateContactAsync(Contact contact);
-
-        Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact);
-
-        Task AddContactNoteAsync(ContactNote contactNote);
-
-        Task UpdateContactNoteAsync(ContactNote contactNote);
-
-        Task DeleteContactNoteAsync(int idContactNote);
-
-        Task<Tuple<IEnumerable<ContactNote>, int>> GetContactNotesAsync(int idContact, int recordsFrom = 0, int? recordsTo = null);
-
-        Task<IEnumerable<Contact>> GetContactsWithFilterAsync(string idAgent = null, string idContacts = null, int? idContactGroup = null,
-                                                                         string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name",
-                                                                         bool orderAscending = true, bool? includeCompanyDetails = null,
-                                                                         IEnumerable<ContactType> contactTypes = null, IEnumerable<ContactType> excludedContactTypes = null,
-                                                                         IEnumerable<IntValue> leadStatuses = null, IEnumerable<IntValue> leadTypes = null, string leadFlag = null);
-
-        Task<IEnumerable<ContactType>> GetContactTypesAsync();
-
-        Task<IEnumerable<ContactType>> GetContactTypesByIdContactAsync(int idContact);
-
-        Task<IEnumerable<Contact>> GetContactsByParentContactIdAsync(int idContact);
-
-        Task<IEnumerable<ContactPhoneType>> GetContactPhoneTypesAsync();
-
-        Task<IEnumerable<ContactRelationshipType>> GetContactRelationshipTypesAsync();
-
-        Task<IEnumerable<ContactCompany>> GetContactCompaniesAsync();
-
-        Task<IEnumerable<Contact>> GetShowingAgentsAsync();
-
-        Task<ContactFamilyMember> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name, string email, IEnumerable<ContactType> contactTypes);
-
-        Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactType> contactTypes);
-
+	[Intercept(InterceptorService.Security)]
+	public interface IContactsBL
+	{
+		Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false);
+		Task<Contact> GetContactByIdLeadAsync(int idLead);
+		Task<ContactResult> CreateContactAsync(Contact contact);
+		Task UpdateContactAsync(Contact contact);
+		Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact);
+		Task AddContactNoteAsync(ContactNote contactNote);
+		Task UpdateContactNoteAsync(ContactNote contactNote);
+		Task DeleteContactNoteAsync(int idContactNote);
+		Task<Tuple<IEnumerable<ContactNote>, int>> GetContactNotesAsync(int idContact, int recordsFrom = 0, int? recordsTo = null);
+		Task<IEnumerable<Contact>> GetContactsWithFilterAsync(string idAgent = null, string idContacts = null, int? idContactGroup = null,
+																		 string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name",
+																		 bool orderAscending = true, bool? includeCompanyDetails = null,
+																		 IEnumerable<ContactType> contactTypes = null, IEnumerable<ContactType> excludedContactTypes = null, 
+																		 IEnumerable<IntValue> leadStatuses = null, IEnumerable<IntValue> leadTypes = null, string leadFlag = null);
+		Task<IEnumerable<ContactType>> GetContactTypesAsync();
+		Task<IEnumerable<ContactType>> GetContactTypesByIdContactAsync(int idContact);
+		Task<IEnumerable<Contact>> GetContactsByParentContactIdAsync(int idContact);
+		Task<IEnumerable<ContactPhoneType>> GetContactPhoneTypesAsync();
+		Task<IEnumerable<ContactRelationshipType>> GetContactRelationshipTypesAsync();
+		Task<IEnumerable<ContactCompany>> GetContactCompaniesAsync();
+		Task<IEnumerable<Contact>> GetShowingAgentsAsync();
+		Task<ContactFamilyMember> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name, string email, IEnumerable<ContactType> contactTypes);
+		Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactType> contactTypes);
+		
+		Task<Tuple<IEnumerable<Listing>, long>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<PropertyType> propertyTypes);
+		
         Task<IEnumerable<ContactTag>> GetContactTagsAsync(string idAgent = null);
 
         Task CreateContactTagAsync(ContactTag contactTag);
 
         Task UpdateContactTagAsync(ContactTag contactTag);
 
-        Task RemoveContactTagAsync(string idTags);
-
-
-    }
+        Task RemoveContactTagAsync(string idTags);			
+	}
 }
