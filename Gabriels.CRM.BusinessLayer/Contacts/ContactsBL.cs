@@ -41,13 +41,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_listingsDAL = listingsDAL;
 		}
 
-		public async Task<Contact> GetContactByIdContactAsync(int idContact)
+		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
 		{
 			return await GetContact(async () =>
 			{
 				var user = _applicationUserProvider.GetApplicationUser();
 
-				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.Token);
+				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.Token, includeCustomerInfo);
 
 				return Mapper.Map<Contact>(contactInfo);
 			});
@@ -345,7 +345,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 					});
 				}
-
+				
 				if (contact.ListingSearchCampaigns != null)
 				{
 					contact.ListingSearchCampaigns.ForEach(listingSearchCampaign =>
@@ -354,6 +354,39 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						listingSearchCampaign.DateUnsubscribed = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingSearchCampaign.DateUnsubscribed, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
 						listingSearchCampaign.SerializedFilters =
 							_listingSearchFilters.ToJson(listingSearchCampaign.SerializedFilters);
+					});
+				}
+
+				if (contact.LaunchStatuses != null)
+				{
+					var ix = 0;
+					contact.LaunchStatuses.ForEach(launchStatus =>
+					{
+						
+						launchStatus.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(launchStatus.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+						
+						if (string.Equals(launchStatus.Name, "LAUNCH"))
+						{
+
+							if (ix < contact.LaunchStatuses.Count - 1)
+							{
+								launchStatus.Duration = DateTime.Parse(contact.LaunchStatuses[ix + 1].DateCreated)
+									.Subtract(DateTime.Parse(contact.LaunchStatuses[ix].DateCreated)).Days;
+							}
+							else
+							{
+								launchStatus.Duration = DateTime.Now.Subtract(DateTime.Parse(contact.LaunchStatuses[ix].DateCreated)).Days;
+							}
+						}
+						ix++;
+					});
+				}
+
+				if (contact.UploadedProtectedFiles != null)
+				{
+					contact.UploadedProtectedFiles.ForEach(uploadedProtectedFile =>
+					{
+						uploadedProtectedFile.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(uploadedProtectedFile.DateCreated, user.UTCOffsetMinutes), DateTimeFormat) ?? String.Empty;
 					});
 				}
 			}
