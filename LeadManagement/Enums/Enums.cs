@@ -425,7 +425,9 @@
 		DeleteContactNote,
 		GetContactsNotes,
         GetContactListingsSummary,
-		ConvertContactFamilyMemberToContact
+		ConvertContactFamilyMemberToContact,
+        AddContactTag,
+        UpdateContactTag
     }
 
     public enum ListingFilterType

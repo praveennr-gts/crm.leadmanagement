@@ -1,0 +1,17 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
+{
+    public class ContactTag
+    {
+        public string Action { get; set; }
+        public int IdTag { get; set; }
+        public string Name { get; set; }
+        public bool IsPredefined { get; set; }
+        public int? NumberOfContacts { get; set; }
+    }
+}

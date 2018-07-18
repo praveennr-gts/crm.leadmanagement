@@ -8,6 +8,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 	public interface IListingsDAL
 	{
 		Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate);
+
         Task<AccountSummaryInfo> GetListingsSummaryAsync(string email, int idWebsite);
     }
 }
