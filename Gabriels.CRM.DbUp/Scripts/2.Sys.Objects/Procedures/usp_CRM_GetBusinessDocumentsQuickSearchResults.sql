@@ -1,0 +1,48 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_CRM_GetBusinessDocumentsQuickSearchResults') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetBusinessDocumentsQuickSearchResults
+GO
+
+CREATE PROCEDURE usp_CRM_GetBusinessDocumentsQuickSearchResults ---3,'irina',50
+	@IdAppUser INT
+	,@SearchTerm VARCHAR(30)
+	,@ResultCount INT = 5
+AS
+BEGIN
+	DECLARE @IdAccountGroup INT
+		,@IdAccount INT
+		,@IdAgent VARCHAR(30)
+
+	SELECT @IdAccountGroup = IdAccountGroup
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+		,@IdAgent = CASE 
+			WHEN Recordtype = 2
+				THEN IdRecord
+			ELSE NULL
+			END
+	FROM AppUser
+	WHERE IdAppUser = @IdAppUser
+
+	SELECT TOP (@ResultCount) f.FileName AS Title
+		,'' AS Subtitle
+		,f.IdFile AS Id
+	FROM File_Public f
+	WHERE f.IdAccountGroup = @IdAccountGroup
+		AND (
+			f.IdAccount = @IdAccount
+			OR @IdAccount = 0
+			)
+		AND f.IdAgent = ISNULL(@IdAgent, f.IdAgent)
+		AND f.FileName LIKE '%' + @SearchTerm + '%'
+		AND Active = 'Y'
+END
+GO
+
+GRANT EXEC
+	ON [dbo].usp_CRM_GetBusinessDocumentsQuickSearchResults
+	TO [crm]
