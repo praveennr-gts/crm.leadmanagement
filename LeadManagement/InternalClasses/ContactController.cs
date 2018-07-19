@@ -152,50 +152,7 @@ namespace LeadManagement.InternalClasses
 
         #endregion
 
-        #region GetPredefinedTagValues
-        [RequiresAuthentication]
-        public static List<string> GetPredefinedTagValues()
-		{
-            
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-        
-            IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdAccount", IdAccount),
-				new SqlParameter("@IdAccountGroup", IdAccountGroup)
-			};
-
-			try
-			{
-				var tags = DbHelperSQL.RunProcedure("usp_CRM_GetPredefinedTags", parameters, "Tags");
-				if (tags.Tables.Count > 0)
-				{
-					var rows = tags.Tables[0].Rows;
-
-					// the id is unique identifier we should have one contact
-					if (rows.Count > 0)
-					{
-						var record = rows[0];
-
-						return
-							Convert.ToString(Convert.ToString(record["PredefinedTags"]))
-								.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
-								.ToList();
-					}
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(string.Format("CRM GetPredefinedTagValues {0}", IdAccount), ex));
-			}
-
-			return new List<string>();
-		}
-
-        #endregion
-
+       
         #region GetContactGroups
         [RequiresAuthentication]
         public static List<ContactGroup> GetContactGroups(string IdAgentPassed = null)
@@ -287,48 +244,7 @@ namespace LeadManagement.InternalClasses
 		}
 
         #endregion
-
-        #region GetContactTags
-        [RequiresAuthentication]
-        public static List<KeyValuePair<string, int>> GetContactTags(string IdAgentPassed = null)
-		{
-            // init results
-            var currentUser = AuthenticationManager.CurrentUser;
-
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : IdAgentPassed;
-            var result = new List<KeyValuePair<string, int>>();
-
-			// init query parameters
-			IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdAccountGroup", IdAccountGroup),
-				new SqlParameter("@IdAccount", IdAccount),
-				new SqlParameter("@IdAgent", IdAgent)
-			};
-
-			try
-			{
-				var tags = DbHelperSQL.RunProcedure("usp_CRM_GetContactTags", parameters, "Tags");
-
-				// if any data
-				if (tags != null)
-				{
-					result.AddRange(tags.Tables[0].AsEnumerable().Select(Record => new KeyValuePair<string, int>(Convert.ToString(Record["Tag"]), Convert.ToInt32(Record["Count"]))));
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("ContactController GetContacTags  Error IdAccount:{0} IdAccountGroup:{1} ", IdAccount, IdAccountGroup), ex));
-			}
-
-			// return results
-			return result;
-		}
-
-        #endregion
-
+        
 
         #region AddContactGroup
         [RequiresAuthentication]
@@ -553,41 +469,7 @@ namespace LeadManagement.InternalClasses
 		}
 
         #endregion
+        
 
-        #region RemoveContactsTag
-        [RequiresAuthentication]
-        public static bool RemoveContactsTag(string Tag)
-		{
-            var currentUser = AuthenticationManager.CurrentUser;
-            if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RemoveTags))
-                return false;
-
-	        int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-
-	        IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdAgent", !string.IsNullOrEmpty(currentUser.IdAgent) ? currentUser.IdAgent : string.Empty),
-				new SqlParameter("@IdAccountGroup", IdAccountGroup),
-				new SqlParameter("@IdAccount", IdAccount),
-				new SqlParameter("@Tag", Tag)
-			};
-
-			try
-			{
-				int rowsAffected;
-				DbHelperSQL.RunProcedure("usp_Remove_ContactTag", parameters, out rowsAffected);
-				return rowsAffected > 0;
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(
-					string.Format("RemoveContactsTag agent [{0}] - tag {1}", currentUser.IdAgent, Tag), ex));
-			}
-
-			return false;
-		}
-
-		#endregion
 	}
 }

@@ -566,7 +566,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
             //Act
             AsyncTestDelegate testDelegate =
-                async () => await contactsBL.RemoveContactTagAsync(It.IsAny<string>());
+                async () => await contactsBL.RemoveContactTagAsync(It.IsNotNull<IEnumerable<IntValue>>());
 
             //Assert
             Assert.DoesNotThrowAsync(testDelegate);

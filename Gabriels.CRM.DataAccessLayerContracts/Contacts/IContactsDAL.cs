@@ -44,7 +44,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task UpdateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser);
 
-		Task RemoveContactTagAsync(string idTags, int idAppUser);
+		Task RemoveContactTagAsync(IEnumerable<IntValueInfo> idTags, int idAppUser);
 
 	}
 }

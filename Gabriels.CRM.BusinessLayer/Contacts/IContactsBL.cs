@@ -45,6 +45,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
         Task UpdateContactTagAsync(ContactTag contactTag);
 
-        Task RemoveContactTagAsync(string idTags);			
+        Task RemoveContactTagAsync(IEnumerable<IntValue> idTags);			
 	}
 }

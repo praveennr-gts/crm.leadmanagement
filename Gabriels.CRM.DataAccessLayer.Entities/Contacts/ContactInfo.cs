@@ -29,7 +29,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public string IdAgent { get; set; }
 		public string AgentName { get; set; }
 		public string Name { get; set; }
-		public string Tag { get; set; }
 		public string Consultant { get; set; }
 		public decimal? Budget { get; set; }
 		public string Title { get; set; }
@@ -94,7 +93,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
         public List<CalendarEventInfo> CalendarEvents { get; set; }
         public List<DripMarketingCampaignInfo> DripMarketingCampaigns { get; set; }
         public List<ListingSearchCampaignInfo> ListingSearchCampaigns { get; set; }
+        public List<ContactTagInfo> ContactTags { get; set; }
 
-		public string ContactTypeIds { get; set; }
+        public string ContactTypeIds { get; set; }
 	}
 }

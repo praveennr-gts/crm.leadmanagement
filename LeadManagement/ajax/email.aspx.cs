@@ -160,6 +160,8 @@ namespace LeadManagement.Includes.ajax
 									campaignId =
 									CampaignController.AddMassEmailCampaign(campaignName, idtemplate, bodyNoContactRender, subject, postToYapmo);
 								}
+                                //todo
+                                
 								string auth_token = currentUser.Token;
 
 

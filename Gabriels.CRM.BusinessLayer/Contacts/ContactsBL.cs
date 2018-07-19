@@ -460,10 +460,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
             await _contactsDAL.UpdateContactTagAsync(Mapper.Map<ContactTagInfo>(contactTag), user.IdAppUser);
         }
 
-        public async Task RemoveContactTagAsync(string idTags)
+        public async Task RemoveContactTagAsync(IEnumerable<IntValue> idTags)
         {
             var user = _applicationUserProvider.GetApplicationUser();
-            await _contactsDAL.RemoveContactTagAsync(idTags, user.IdAppUser);
+            await _contactsDAL.RemoveContactTagAsync(Mapper.Map<IEnumerable<IntValueInfo>>(idTags), user.IdAppUser);
         }
 
 		private Listing GetListingFromDictionary(Dictionary<string, string> listingDictionary)

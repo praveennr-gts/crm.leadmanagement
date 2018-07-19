@@ -195,9 +195,9 @@ namespace LeadManagement.Includes.ajax
                     case PageAction.RemoveContactsTag:
                         {
                             var idTags =
-                                (List<int>)
+                                (List<IntValue>)
                                     LeadManagementHelper.Deserialize(ActionParameters.GetString("idTag", "[]"),
-                                        typeof(List<int>));
+                                        typeof(List<IntValue>));
                             if (idTags.Count == 0)
                             {
 
@@ -209,7 +209,7 @@ namespace LeadManagement.Includes.ajax
                                     });
                                 break;
                             }
-                            await ContactsBL.RemoveContactTagAsync(string.Join(",", idTags));
+                            await ContactsBL.RemoveContactTagAsync(idTags);
                             actionResult = new ProcessActionResult { Status = true };
                             returnValue = LeadManagementHelper.Serialize(actionResult);
 
@@ -217,6 +217,7 @@ namespace LeadManagement.Includes.ajax
                         }
 
                     #endregion
+
                     #region Detail
 
                     case PageAction.Detail:

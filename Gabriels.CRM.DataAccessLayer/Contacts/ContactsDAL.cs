@@ -53,8 +53,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					Name = contactInfo.Name,
 					IdParentContact = contactInfo.IdParentContact,
 					ExtraInfo = contactInfo.ExtraInfo,
-					Tag = contactInfo.Tag,
-					Consultant = contactInfo.Consultant,
+                    Consultant = contactInfo.Consultant,
 					Budget = contactInfo.Budget,
 					Birthday = contactInfo.Birthday,
 					Anniversary = contactInfo.Anniversary,
@@ -81,7 +80,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					ContactClientCustomerTypes = (contactInfo.ClientCustomerTypes ?? new List<ClientCustomerTypeInfo>()).AsTableValuedParameter(TVPType.ContactClientCustomerType, TVPColumnDefinition.ContactClientCustomerType),
 					ContactPropertyDescriptionTypes = (contactInfo.PropertyDescriptionTypes ?? new List<PropertyDescriptionTypeInfo>()).AsTableValuedParameter(TVPType.ContactPropertyDescriptionType, TVPColumnDefinition.ContactPropertyDescriptionType),
 					ContactNotes = (contactInfo.Notes ?? new List<ContactNoteInfo>()).AsTableValuedParameter(TVPType.ContactNoteType, TVPColumnDefinition.ContactNoteType),
-					AuthenticationToken = authenticationToken,
+                    ContactTags = (contactInfo.ContactTags ?? new List<ContactTagInfo>()).AsTableValuedParameter(TVPType.ContactTagType, TVPColumnDefinition.ContactTagType),
+                    AuthenticationToken = authenticationToken,
 					IdLeadStatus = contactInfo.IdLeadStatus,
 					IdLeadType = contactInfo.IdLeadType,
 					LeadFlag = contactInfo.Flag,
@@ -125,7 +125,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					IdContactGroup = contactInfo.IdContactGroup,
 					Name = contactInfo.Name,
 					ExtraInfo = contactInfo.ExtraInfo,
-					Tag = contactInfo.Tag,
 					Active = contactInfo.Active,
 					IdAgent = contactInfo.IdAgent,
 					AuthenticationToken = authenticationToken,
@@ -157,7 +156,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					ContactClientCustomerTypes = (contactInfo.ClientCustomerTypes ?? new List<ClientCustomerTypeInfo>()).AsTableValuedParameter(TVPType.ContactClientCustomerType, TVPColumnDefinition.ContactClientCustomerType),
 					ContactPropertyDescriptionTypes = (contactInfo.PropertyDescriptionTypes ?? new List<PropertyDescriptionTypeInfo>()).AsTableValuedParameter(TVPType.ContactPropertyDescriptionType, TVPColumnDefinition.ContactPropertyDescriptionType),
 					ContactNotes = (contactInfo.Notes ?? new List<ContactNoteInfo>()).AsTableValuedParameter(TVPType.ContactNoteType, TVPColumnDefinition.ContactNoteType),
-					IdLeadStatus = contactInfo.IdLeadStatus,
+                    ContactTags = (contactInfo.ContactTags ?? new List<ContactTagInfo>()).AsTableValuedParameter(TVPType.ContactTagType, TVPColumnDefinition.ContactTagType),
+                    IdLeadStatus = contactInfo.IdLeadStatus,
 					IdLeadType = contactInfo.IdLeadType,
 					LeadFlag = contactInfo.Flag,
 					Referral = contactInfo.Referral,
@@ -341,8 +341,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							result.ListingSearchCampaigns = (await resultSets.ReadAsync<ListingSearchCampaignInfo>()).ToList();
 							result.DripMarketingCampaigns = (await resultSets.ReadAsync<DripMarketingCampaignInfo>()).ToList();
 							result.Activities = (await resultSets.ReadAsync<ContactActivityInfo>()).ToList();
+                            result.ContactTags = (await resultSets.ReadAsync<ContactTagInfo>()).ToList();
 
-							if (includeCustomerInfo)
+                            if (includeCustomerInfo)
 							{
 								result.LaunchStatuses = (await resultSets.ReadAsync<LaunchStatusInfo>()).ToList();
 								result.UploadedProtectedFiles = (await resultSets.ReadAsync<UploadedProtectedFileInfo>()).ToList();
@@ -420,12 +421,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
                 });
         }
 
-        public async Task RemoveContactTagAsync(string idTags, int idAppUser)
+        public async Task RemoveContactTagAsync(IEnumerable<IntValueInfo> idTags, int idAppUser)
         {
             await ExecuteAsync("usp_CRM_RemoveContactTag",
                 new
                 {
-                    IdTags = idTags,
+                    IdTags = (idTags ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
                     IdAppUser = idAppUser
                 });
 
