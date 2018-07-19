@@ -542,7 +542,7 @@ namespace LeadManagement.Includes.ajax
 					#region GetContactListingsSummary
 					case PageAction.GetContactListingsSummary:
 						{
-							var listingSummaryResult = await ListingsBL.GetAccountSummaryAsync(ActionParameters.GetString("email"));
+							var listingSummaryResult = await ListingsBL.GetAccountSummaryAsync(ActionParameters.GetString("email"), ActionParameters.GetInt("idlead"));
 							//question to Robert how do we know listingSummaryResult is not failed                  
 
 							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult

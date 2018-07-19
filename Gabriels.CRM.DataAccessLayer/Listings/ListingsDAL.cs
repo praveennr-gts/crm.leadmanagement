@@ -8,20 +8,21 @@ using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
 {
-	class ListingsDAL : BaseDataAccessLayer, IListingsDAL
-	{
-		public ListingsDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
-			: base(queryStatsMessageProvider)
-		{
-		}
-
-		public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
-		{
-			await ExecuteAsync("usp_CRM_DeleteListingEmailTemplateByIdListingAndIdEmailTemplate", new { IdListing = idListing, IdEmailTemplate = idEmailTemplate });
-		}
-        public async Task<AccountSummaryInfo> GetListingsSummaryAsync(string email, int idWebsite)
+    class ListingsDAL : BaseDataAccessLayer, IListingsDAL
+    {
+        public ListingsDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
+            : base(queryStatsMessageProvider)
         {
-           return await QueryFirstOrDefaultAsync<AccountSummaryInfo>("usp_CRM_GetListingsSummary", new { Email = email, IdWebsite = idWebsite });
+        }
+
+        public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
+        {
+            await ExecuteAsync("usp_CRM_DeleteListingEmailTemplateByIdListingAndIdEmailTemplate", new { IdListing = idListing, IdEmailTemplate = idEmailTemplate });
+        }
+
+        public async Task<AccountSummaryInfo> GetListingsSummaryAsync(string email, int idLead, int idWebsite)
+        {
+            return await QueryFirstOrDefaultAsync<AccountSummaryInfo>("usp_CRM_GetListingsSummary", new { Email = email, IdLead = idLead, IdWebsite = idWebsite });
         }
 
 		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, int recordCount, IEnumerable<string> attributes)
