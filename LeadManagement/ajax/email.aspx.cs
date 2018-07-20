@@ -146,14 +146,12 @@ namespace LeadManagement.Includes.ajax
 
 								int campaignId = 0;
 								bool postToYapmo = FeatureConfiguration.IsFeatureEnabled("enableYapmoIntegration") && ActionParameters.GetBool("postToYapmo");
-								if (ActionParameters.Exists("savecampaign") &&
-									ActionParameters.GetString("savecampaign") == "on" &&
-									!String.IsNullOrEmpty(ActionParameters.GetString("campaignname")))
+								if (!String.IsNullOrEmpty(ActionParameters.GetString("campaignname")))
 								{
 									campaignId =
 									CampaignController.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), idtemplate, bodyNoContactRender, subject, postToYapmo);
 								}
-								else if (numberofrecipients > 5 && FeatureConfiguration.IsFeatureEnabled("enableMassEmailAudit"))
+								else
 								{
 									var timezoneBL = Container.Resolve<ITimeZoneBL>();
 									string campaignName = "[" + subject + "]" + timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(DateTime.Now, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
