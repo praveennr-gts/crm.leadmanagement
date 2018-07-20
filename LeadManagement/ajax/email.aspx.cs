@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.SqlClient;
 using System.Net;
 using Gabriels.CRM.LeadCore.Utilities;
@@ -8,6 +9,7 @@ using System.Linq;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
@@ -62,7 +64,8 @@ namespace LeadManagement.Includes.ajax
 										 "",
 										 "",
 										 "",
-										 0,
+                                          0,
+                                         new List<StringValue>(),
 										 false);
 									ProcessActionResult result = new ProcessActionResult() { Status = true };
 									Response.Write(LeadManagementHelper.Serialize(result));
@@ -161,16 +164,24 @@ namespace LeadManagement.Includes.ajax
 									CampaignController.AddMassEmailCampaign(campaignName, idtemplate, bodyNoContactRender, subject, postToYapmo);
 								}
                                 //todo
+
+
+                                var idagents =
+                                    (List<StringValue>)
+                                        LeadManagementHelper.Deserialize(ActionParameters.GetString("idagent", "[]"),
+                                            typeof(List<StringValue>));
+
                                 
-								string auth_token = currentUser.Token;
+                                string auth_token = currentUser.Token;
 
+                                //keep the old logic for sending email on behalf of a single agent
+                                //ask Praveen if we can remove it later
 
-
-								if (!String.IsNullOrEmpty(ActionParameters.GetString("idagent")) &&
+                                if (idagents.Count == 1 &&
 									currentUser.RecordType != RecordType.Agent)
 								{
 									AgentInfo agentSelected =
-										UserController.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == ActionParameters.GetString("idagent"));
+										UserController.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == idagents[0].Value);
 
 									if (agentSelected != null)
 									{
@@ -244,7 +255,8 @@ namespace LeadManagement.Includes.ajax
 											idRecords,
 											scheduledDateTime,
 											numberofrecipients,
-											childContactsOnly,
+                                            idagents,
+                                            childContactsOnly,
 											auth_token);
 
 									result.Status = true;
@@ -306,7 +318,8 @@ namespace LeadManagement.Includes.ajax
 														"",
 														"",
 														0,
-														true);
+                                                        new List<StringValue>(),
+                                                        true);
 								status = LeadController.SaveCustomerAccountHealthSurvey(ActionParameters.GetInt("IdLead"),
 									ActionParameters.GetInt("RatingOverall"),
 									ActionParameters.GetString("CommentsOverall"),
@@ -423,10 +436,12 @@ namespace LeadManagement.Includes.ajax
 											string IdRecords,
 											string ScheduledDateTime,
 											int NumberOfReciepients,
+                                            List<StringValue> IdAgents,
 											bool IncludeChildrenContactsOnly = false,
 											string AgentAuthenticationToken = null)
 		{
-			List<SqlParameter> parameters = new List<SqlParameter>
+            
+            List<SqlParameter> parameters = new List<SqlParameter>
                                             {
                                                 new SqlParameter("@IdAppUser", currentUser.IdAppUser),
                                                 new SqlParameter("@IdContacts", IdContacts),
@@ -444,8 +459,12 @@ namespace LeadManagement.Includes.ajax
                                                 new SqlParameter("@CCAddress", CC ),
                                                 new SqlParameter("@IdRecords", IdRecords),
                                                 new SqlParameter("@IncludeChildrenContactsOnly", IncludeChildrenContactsOnly? "Y":"N")
-                                            };
-			if (!String.IsNullOrEmpty(ScheduledDateTime))
+            };
+            DataTable dtIdAgents = LeadManagementHelper.ConvertToDataTable<StringValue>(IdAgents);
+            SqlParameter agentsParameter = new SqlParameter("@IdAgents", dtIdAgents) { SqlDbType = SqlDbType.Structured };
+            parameters.Add(agentsParameter);
+                
+            if (!String.IsNullOrEmpty(ScheduledDateTime))
 			{
 				var timezoneBL = Container.Resolve<ITimeZoneBL>();
 				parameters.Add(new SqlParameter("@ScheduledDateTime", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(ScheduledDateTime), currentUser.UTCOffsetMinutes)));
