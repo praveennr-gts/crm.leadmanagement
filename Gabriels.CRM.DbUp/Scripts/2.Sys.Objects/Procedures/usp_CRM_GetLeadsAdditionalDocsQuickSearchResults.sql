@@ -51,5 +51,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_GetLeadsAdditionalDocsQuickSearchResult
+	ON [dbo].usp_CRM_GetLeadsAdditionalDocsQuickSearchResults
 	TO [crm]
