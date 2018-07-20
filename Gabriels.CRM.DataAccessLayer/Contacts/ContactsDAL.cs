@@ -31,7 +31,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken, bool includeCustomerInfo)
 		{
-			return await GetContactAsync("usp_CRM_GetContactById", new { IdContact = idContact, AuthenticationToken = authenticationToken, IncludeCustomerInfo = includeCustomerInfo }, true);
+			return await GetContactAsync("usp_CRM_GetContactById", new { IdContact = idContact, AuthenticationToken = authenticationToken, IncludeCustomerInfo = includeCustomerInfo }, includeCustomerInfo);
 		}
 
 		public async Task<ContactInfo> GetContactByIdLeadAsync(int idLead, string authenticationToken)

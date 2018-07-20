@@ -1,0 +1,57 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_CRM_GetListingAlertsQuickSearchResults') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetListingAlertsQuickSearchResults
+GO
+
+CREATE PROCEDURE usp_CRM_GetListingAlertsQuickSearchResults @IdAppUser INT
+	,@SearchTerm VARCHAR(30)
+	,@ResultCount INT = 5
+AS
+BEGIN
+	DECLARE @IdAccountGroup INT
+		,@IdAccount INT
+		,@IdAgent VARCHAR(30)
+		,@IdWebsite INT
+
+	SELECT @IdAccountGroup = IdAccountGroup
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+		,@IdAgent = CASE 
+			WHEN Recordtype = 2
+				THEN IdRecord
+			ELSE NULL
+			END
+	FROM AppUser
+	WHERE IdAppUser = @IdAppUser
+
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	SELECT TOP (@ResultCount) 'Campaign' + '(' + ISNULL(c.NAME, '') + ')' AS Title
+		,'' AS Subtitle
+		,c.IdCampaign AS Id
+	FROM Campaign c WITH (NOLOCK)
+	WHERE c.IdCampaignType = 10
+		AND c.Active = 'Y'
+		AND (
+			c.CreatedBy = @IdAgent
+			OR @IdAgent IS NULL
+			)
+		AND c.NAME LIKE '%' + @SearchTerm + '%'
+		AND c.IdAccountGroup = @IdAccountGroup
+		AND (
+			c.IdAccount = @IdAccount
+			OR @IdAccount = 0
+			)
+END
+GO
+
+GRANT EXEC
+	ON [dbo].usp_CRM_GetListingAlertsQuickSearchResults
+	TO [crm]
