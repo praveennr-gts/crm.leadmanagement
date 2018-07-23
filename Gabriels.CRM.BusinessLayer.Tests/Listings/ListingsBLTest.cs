@@ -53,7 +53,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 
 			//Assert
 			Assert.IsNotNull(result);
-
 		}
 
 		[Test]
@@ -74,7 +73,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 
 			//Assert
 			Assert.IsTrue(result > 0);
-
 		}
 	}
 }
