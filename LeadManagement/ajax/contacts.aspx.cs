@@ -651,9 +651,9 @@ namespace LeadManagement.Includes.ajax
 															ActionParameters.GetIntOrNull("bedrooms"),
 															ActionParameters.GetIntOrNull("bathrooms"),
 															(ContactLocation[])
-																LeadManagementHelper.Deserialize(ActionParameters.GetString("locations"), typeof(ContactLocation[])),
+																LeadManagementHelper.Deserialize(ActionParameters.GetString("locations", "[]"), typeof(ContactLocation[])),
 															(PropertyType[])
-																LeadManagementHelper.Deserialize(ActionParameters.GetString("propertyTypes"), typeof(PropertyType[]))
+																LeadManagementHelper.Deserialize(ActionParameters.GetString("propertyTypes", "[]"), typeof(PropertyType[]))
 															);
 
 							actionResult = new ProcessActionResult
