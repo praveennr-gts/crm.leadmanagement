@@ -70,7 +70,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
 
 			//Act
-			var result = await listingsBL.CreatePocketListingAsync(It.IsAny<string>());
+			var result = await listingsBL.CreatePocketListingAsync(It.IsAny<string>(), It.IsAny<string>());
 
 			//Assert
 			Assert.IsTrue(result > 0);
