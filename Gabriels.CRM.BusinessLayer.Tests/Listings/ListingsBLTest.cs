@@ -11,49 +11,70 @@ using NUnit.Framework;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 {
-    [TestFixture]
-    public class ListingsBLTest
-    {
-        [Test]
-        public void Test_DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync()
-        {
-            //Arrange
-            var listingDAL = new Mock<IListingsDAL>();
-            var timeZoneBL = new Mock<ITimeZoneBL>();
-            var applicationUserProvider = new Mock<IApplicationUserProvider>();
+	[TestFixture]
+	public class ListingsBLTest
+	{
+		[Test]
+		public void Test_DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-            listingDAL.Setup(dal => dal.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(false));
+			listingDAL.Setup(dal => dal.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(false));
 
-            applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
-            var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
 
-            //Act
-            AsyncTestDelegate testDelegate = async () => await listingsBL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(It.IsAny<string>(), It.IsAny<int>());
+			//Act
+			AsyncTestDelegate testDelegate = async () => await listingsBL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(It.IsAny<string>(), It.IsAny<int>());
 
-            //Assert
-            Assert.DoesNotThrowAsync(testDelegate);
-        }
+			//Assert
+			Assert.DoesNotThrowAsync(testDelegate);
+		}
 
-        [Test]
-        public void Test_GetListingsSummaryAsync()
-        {
-            //Arrange
-            var listingDAL = new Mock<IListingsDAL>();
-            var timeZoneBL = new Mock<ITimeZoneBL>();
-            var applicationUserProvider = new Mock<IApplicationUserProvider>();
+		[Test]
+		public async Task Test_GetListingsSummaryAsync()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-            listingDAL.Setup(dal => dal.GetListingsSummaryAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(new AccountSummaryInfo()));
-            applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			listingDAL.Setup(dal => dal.GetListingsSummaryAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(new AccountSummaryInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
-            var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
 
-            //Act
-            var result = listingsBL.GetAccountSummaryAsync(It.IsAny<string>(), It.IsAny<int>());
+			//Act
+			var result = await listingsBL.GetAccountSummaryAsync(It.IsAny<string>(), It.IsAny<int>());
 
-            //Assert
-            Assert.IsNotNull(result);
+			//Assert
+			Assert.IsNotNull(result);
 
-        }
-    }
+		}
+
+		[Test]
+		public async Task Test_CreatePocketListingAsync()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			listingDAL.Setup(dal => dal.CreatePocketListingAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(1));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await listingsBL.CreatePocketListingAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.IsTrue(result > 0);
+
+		}
+	}
 }

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
@@ -18,9 +19,9 @@ namespace LeadManagement.Includes.ajax
 	{
 		public IAccountBL AccountBL { get; set; }
 		public IContactsBL ContactsBL { get; set; }
-        
+		public IListingsBL ListingsBL { get; set; }
 
-        protected void Page_Load(object Sender, EventArgs E)
+		protected void Page_Load(object Sender, EventArgs E)
 		{
 			RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
 			{
@@ -739,15 +740,14 @@ namespace LeadManagement.Includes.ajax
                      
 					case PageAction.AddPocketListing:
 						{
-							var idListing = ListingController.AddPocketListing(ActionParameters.GetString("listinginfo"));
-							status = idListing != -1;
+							var idListing = await ListingsBL.CreatePocketListingAsync(ActionParameters.GetString("listinginfo"));
 
 							result = new ProcessActionResult
 							{
-								Status = status,
+								Status = true,
 								Data = idListing,
-								Message = status ? "" : "Error Adding Pocket Listing"
 							};
+
 							returnValue = LeadManagementHelper.Serialize(result);
 							break;
 						}

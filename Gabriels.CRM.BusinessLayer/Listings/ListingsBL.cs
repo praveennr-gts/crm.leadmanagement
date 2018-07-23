@@ -44,5 +44,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 	    {
 		    return await _listingsDAL.GetFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, recordCount, attributes);
 	    }
+
+	    public async Task<int> CreatePocketListingAsync(string listingInfo)
+	    {
+			var user = _applicationUserProvider.GetApplicationUser();
+
+		    return await _listingsDAL.CreatePocketListingAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent, listingInfo);
+	    }
     }
 }
