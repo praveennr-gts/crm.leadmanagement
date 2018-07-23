@@ -9,54 +9,55 @@ using Gabriels.CRM.Common.Authorization;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
-    public class ListingsBL : BaseBL, IListingsBL
-    {
-        private readonly IListingsDAL _listingsDAL;
-        private readonly ITimeZoneBL _timeZoneBL;
-        private readonly IApplicationUserProvider _applicationUserProvider;
+	public class ListingsBL : BaseBL, IListingsBL
+	{
+		private readonly IListingsDAL _listingsDAL;
+		private readonly ITimeZoneBL _timeZoneBL;
+		private readonly IApplicationUserProvider _applicationUserProvider;
 
-        public ListingsBL(IListingsDAL listingsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider)
-        {
-            _listingsDAL = listingsDAL;
-            _timeZoneBL = timeZoneBL;
-            _applicationUserProvider = applicationUserProvider;
-        }
-        public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
-        {
-            await _listingsDAL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(idListing, idEmailTemplate);
-        }
+		public ListingsBL(IListingsDAL listingsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider)
+		{
+			_listingsDAL = listingsDAL;
+			_timeZoneBL = timeZoneBL;
+			_applicationUserProvider = applicationUserProvider;
+		}
 
-        public async Task<Entities.Listings.AccountSummary> GetAccountSummaryAsync(string email, int idLead)
-        {
-            var user = _applicationUserProvider.GetApplicationUser();
+		public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
+		{
+			await _listingsDAL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(idListing, idEmailTemplate);
+		}
 
-            var listingsInfo = await _listingsDAL.GetListingsSummaryAsync(email, idLead, user.Website.IdWebsite);
-            var listings = Mapper.Map<Entities.Listings.AccountSummary>(listingsInfo);
-            if (listings != null)
-            {
-                listings.MostRecentLogin = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listings.MostRecentLogin, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
-            }
-            
-            return listings;
-        }
-
-		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, int recordCount, IEnumerable<string> attributes)
-	    {
-		    return await _listingsDAL.GetFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, recordCount, attributes);
-	    }
-
-		public async Task<int> CreatePocketListingAsync(string listingInfo, string zipCode)
-	    {
+		public async Task<Entities.Listings.AccountSummary> GetAccountSummaryAsync(string email, int idLead)
+		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-		    return await _listingsDAL.CreatePocketListingAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent, listingInfo, zipCode);
-	    }
+			var listingsInfo = await _listingsDAL.GetListingsSummaryAsync(email, idLead, user.Website.IdWebsite);
+			var listings = Mapper.Map<Entities.Listings.AccountSummary>(listingsInfo);
+			if (listings != null)
+			{
+				listings.MostRecentLogin = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listings.MostRecentLogin, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+			}
+
+			return listings;
+		}
+
+		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, int recordCount, IEnumerable<string> attributes)
+		{
+			return await _listingsDAL.GetFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, recordCount, attributes);
+		}
+
+		public async Task<int> CreatePocketListingAsync(string listingInfo, string zipCode)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return await _listingsDAL.CreatePocketListingAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent, listingInfo, zipCode);
+		}
 
 		public async Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, string active, string zipCode)
-	    {
-		    var user = _applicationUserProvider.GetApplicationUser();
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
 
-		    return await _listingsDAL.UpdatePocketListingAsync(idListing, listingInfo, active, zipCode, user.Token) > 0;
-	    }
-    }
+			return await _listingsDAL.UpdatePocketListingAsync(idListing, listingInfo, active, zipCode, user.Token) > 0;
+		}
+	}
 }
