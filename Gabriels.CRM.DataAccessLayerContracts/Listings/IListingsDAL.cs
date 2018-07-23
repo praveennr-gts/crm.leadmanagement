@@ -10,10 +10,11 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 	public interface IListingsDAL
 	{
 		Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate);
-        Task<AccountSummaryInfo> GetListingsSummaryAsync(string email, int idLead, int idWebsite);
-		
+
+		Task<AccountSummaryInfo> GetListingsSummaryAsync(string email, int idLead, int idWebsite);
+
 		Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, int recordCount, IEnumerable<string> attributes);
 
 		Task<MarketPulseDataInfo> GetMarketPulseDataAsync(string zipcode, int idWebsite);
-    }
+	}
 }

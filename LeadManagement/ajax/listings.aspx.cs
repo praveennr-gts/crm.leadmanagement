@@ -19,9 +19,9 @@ namespace LeadManagement.Includes.ajax
 	{
 		public IAccountBL AccountBL { get; set; }
 		public IContactsBL ContactsBL { get; set; }
-        public IListingsBL ListingsBL { get; set; }
+		public IListingsBL ListingsBL { get; set; }
 
-        protected void Page_Load(object Sender, EventArgs E)
+		protected void Page_Load(object Sender, EventArgs E)
 		{
 			RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
 			{
@@ -736,8 +736,8 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 
-                    #endregion
-                     
+					#endregion
+
 					case PageAction.AddPocketListing:
 						{
 							var idListing = ListingController.AddPocketListing(ActionParameters.GetString("listinginfo"));
@@ -847,7 +847,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.GetShowingAgents:
 						{
 							var showingAgents = (await ContactsBL.GetShowingAgentsAsync()).ToList().OrderBy(contact => contact.Name).ToList();
-							
+
 							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { contacts = showingAgents }, Message = "", Status = true });
 							break;
 						}
@@ -1026,44 +1026,44 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 
-                    #endregion
+					#endregion
 
 
-                    #region GetMarketPulseData
-                    case PageAction.GetMarketPulseData:
-                    {
-                        if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewMarketPulseData }))
-                        {
-                            throw new AuthorizationException();
-                        }
+					#region GetMarketPulseData
+					case PageAction.GetMarketPulseData:
+						{
+							if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewMarketPulseData }))
+							{
+								throw new AuthorizationException();
+							}
 
-                        string zipcode = ActionParameters.GetString("zipcode");
+							string zipcode = ActionParameters.GetString("zipcode");
 
-                        if (String.IsNullOrEmpty(zipcode))
-                        {
-                            returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
-                            {
-                                Status = false,
-                                Message = "Bad Parameters"
-                            });
-                            break;
-                        }
-                       
-                        var marketPulseDataResult = await ListingsBL.GetMarketPulseDataAsync(zipcode);
-                        returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
-                        {
-                            Status = true,
-                            Data = new { marketPulseDataResult },
-                            Message = ""
-                        });
+							if (String.IsNullOrEmpty(zipcode))
+							{
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+								break;
+							}
 
-                        break;
+							var marketPulseDataResult = await ListingsBL.GetMarketPulseDataAsync(zipcode);
+							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+							{
+								Status = true,
+								Data = new { marketPulseDataResult },
+								Message = ""
+							});
 
-                    }
-                    #endregion
+							break;
 
-                }
-                if (!Response.IsClientConnected) return;
+						}
+						#endregion
+
+				}
+				if (!Response.IsClientConnected) return;
 				//Thread.Sleep((int)TimeSpan.FromSeconds(5).TotalMilliseconds);
 				returnValue = returnValue.Trim();
 				if (Action == PageAction.FilteredAgentsToCSV)
