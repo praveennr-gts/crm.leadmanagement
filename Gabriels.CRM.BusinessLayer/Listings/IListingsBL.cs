@@ -16,5 +16,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, int recordCount, IEnumerable<string> attributes);
 
 		Task<int> CreatePocketListingAsync(string listingInfo, string zipCode);
+
+		Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, string active, string zipCode);
 	}
 }

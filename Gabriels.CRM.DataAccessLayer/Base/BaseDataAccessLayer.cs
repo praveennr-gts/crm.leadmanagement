@@ -315,7 +315,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>, Tuple<IEnumerable<T7>, IEnumerable<T8>>>(result1, result2, result3, result4, result5, result6, new Tuple<IEnumerable<T7>, IEnumerable<T8>>(result7, result8));
 		}
 
-		public async Task ExecuteAsync(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
+		public async Task<int> ExecuteAsync(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			using (var connection = new SqlConnection(Config.CRMConnectionString))
 			{
@@ -323,9 +323,10 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				await connection.OpenAsync();
 
+				int result;
 				try
 				{
-					await connection.ExecuteAsync(sql, parameters, null, Config.SqlTimeout, commandType);
+					result = await connection.ExecuteAsync(sql, parameters, null, Config.SqlTimeout, commandType);
 				}
 				catch (Exception ex)
 				{
@@ -333,6 +334,8 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 				}
 
 				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
+
+				return result;
 			}
 		}
 

@@ -1022,8 +1022,11 @@ namespace Gabriels.CRM.LeadManagement
                     string allowUpdate = record.Table.Columns.Contains("AllowUpdate")
                                              ? Convert.ToString(record["AllowUpdate"])
                                              : null;
-                    Listing l = new Listing(Convert.ToString(record["ListingInfo"]), Convert.ToString(record["IdAgent"]),
-                                            Convert.ToString(record["IdPocketListing"]), "PocketListing", Int32.MaxValue, allowUpdate);
+	                Listing l = new Listing(Convert.ToString(record["ListingInfo"]), Convert.ToString(record["IdAgent"]),
+		                Convert.ToString(record["IdPocketListing"]), "PocketListing", Int32.MaxValue, allowUpdate)
+	                {
+						ZipCode = Convert.ToString(record["ZipCode"])
+	                };
                     return l;
                 }
 
@@ -1054,9 +1057,13 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet pListings = DbHelperSQL.RunProcedure("usp_Listing_GetPocketListings", parameters, "pocketListings");
                 if (pListings != null)
                 {
-                    pocketListings.AddRange(from DataRow record in pListings.Tables[0].Rows select new Listing(Convert.ToString(record["ListingInfo"]), Convert.ToString(record["IdAgent"]), Convert.ToString(record["IdPocketListing"]), "PocketListing", AllowUpdate: Convert.ToString(record["AllowUpdate"])));
-                }
-
+                    pocketListings.AddRange(from DataRow record 
+											in pListings.Tables[0].Rows 
+											select new Listing(Convert.ToString(record["ListingInfo"]), Convert.ToString(record["IdAgent"]), Convert.ToString(record["IdPocketListing"]), "PocketListing", AllowUpdate: Convert.ToString(record["AllowUpdate"]))
+											{
+												ZipCode = Convert.ToString(record["ZipCode"])
+											});
+				}
             }
             catch (Exception ex)
             {
@@ -1065,33 +1072,6 @@ namespace Gabriels.CRM.LeadManagement
 
             }
             return pocketListings;
-        }
-
-        [RequiresAuthentication]
-        public static bool UpdatePocketListing(int IdListing, string ListingInfo=null, string Active=null)
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
-
-            SqlParameter[] parameters = new SqlParameter[]
-                                        {
-                                            new SqlParameter("@IdListing", IdListing),
-                                            new SqlParameter("@ListingInfo", ListingInfo),
-                                            new SqlParameter("@Active", Active),
-                                            new SqlParameter("@AuthenticationToken", AuthenticationToken)
-                                        };
-            try
-            {
-               
-                int RowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_Listing_UpdatePocketListing", parameters, out RowsAffected);
-                return (RowsAffected > 0);
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("Update Pocket Listing data {0}", ListingInfo), ex));
-            }
-            return false;
         }
 
         #endregion
@@ -1650,12 +1630,6 @@ namespace Gabriels.CRM.LeadManagement
                
             }
             return null;
-        }
-        [RequiresAuthentication]
-        public static bool DeletePocketListing(int IdListing)
-        {
-            return UpdatePocketListing(IdListing,  null, "N");
-
         }
 
         public static bool UpdateListingNote(int IdNote, string Note, string IdAgent)
