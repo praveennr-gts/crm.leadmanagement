@@ -31,25 +31,30 @@ namespace Gabriels.CRM.BusinessLayer.Listings
             var user = _applicationUserProvider.GetApplicationUser();
 
             var listingsInfo = await _listingsDAL.GetListingsSummaryAsync(email, idLead, user.Website.IdWebsite);
+
             var listings = Mapper.Map<Entities.Listings.AccountSummary>(listingsInfo);
+
             if (listings != null)
             {
                 listings.MostRecentLogin = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listings.MostRecentLogin, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
             }
-            
+
             return listings;
         }
 
-		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, int recordCount, IEnumerable<string> attributes)
-	    {
-		    return await _listingsDAL.GetFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, recordCount, attributes);
-	    }
-		
-		public async Task<Entities.Listings.MarketPulseData> GetMarketPulseDataAsync(string addrZip)
+        public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, int recordCount, IEnumerable<string> attributes)
+        {
+            return await _listingsDAL.GetFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, recordCount, attributes);
+        }
+
+        public async Task<Entities.Listings.MarketPulseData> GetMarketPulseDataAsync(string addrZip)
         {
             var user = _applicationUserProvider.GetApplicationUser();
+
             var marketPulseDataInfo = await _listingsDAL.GetMarketPulseDataAsync(addrZip, user.Website.IdWebsite);
+
             var marketPulseData = Mapper.Map<BusinessLayer.Entities.Listings.MarketPulseData>(marketPulseDataInfo);
+
             return marketPulseData;
         }
     }
