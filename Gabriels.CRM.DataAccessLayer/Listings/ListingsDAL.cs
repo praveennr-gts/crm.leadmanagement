@@ -30,9 +30,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return await GetEndecaFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, recordCount, attributes);
 		}
 
-	    public async Task<int> CreatePocketListingAsync(int idAccountGroup, int idAccount, string idAgent, string listingInfo)
+		public async Task<int> CreatePocketListingAsync(int idAccountGroup, int idAccount, string idAgent, string listingInfo, string zipCode)
 	    {
-			return await QueryFirstOrDefaultAsync<int>("usp_Listing_CreatePocketListing", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount, IdAgent = idAgent, ListingInfo = listingInfo });
+			return await QueryFirstOrDefaultAsync<int>("usp_Listing_CreatePocketListing", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount, IdAgent = idAgent, ListingInfo = listingInfo, ZipCode = zipCode });
 	    }
     }
 }

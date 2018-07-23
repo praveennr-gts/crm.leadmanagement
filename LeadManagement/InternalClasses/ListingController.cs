@@ -1066,36 +1066,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             return pocketListings;
         }
-        [RequiresAuthentication]
-        public static int AddPocketListing(string ListingInfo)
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
 
-            int idListing = -1;
-            SqlParameter[] parameters = new SqlParameter[]
-                                        {
-                                            new SqlParameter("@IdAccount", IdAccount),
-                                            new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                            new SqlParameter("@IdAgent", IdAgent),
-                                            new SqlParameter("@ListingInfo", ListingInfo)
-                                        };
-            try
-            {
-                DataSet result = DbHelperSQL.RunProcedure("usp_Listing_CreatePocketListing", parameters, "listing");
-                if (result.Tables[0].Rows.Count > 0)
-                {
-                    idListing = Convert.ToInt32(result.Tables[0].Rows[0]["IdListing"]);
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("Add Pocket Listing data {0}", ListingInfo), ex));
-            }
-            return idListing;
-        }
         [RequiresAuthentication]
         public static bool UpdatePocketListing(int IdListing, string ListingInfo=null, string Active=null)
         {

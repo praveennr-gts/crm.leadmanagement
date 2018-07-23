@@ -740,7 +740,7 @@ namespace LeadManagement.Includes.ajax
                      
 					case PageAction.AddPocketListing:
 						{
-							var idListing = await ListingsBL.CreatePocketListingAsync(ActionParameters.GetString("listinginfo"));
+							var idListing = await ListingsBL.CreatePocketListingAsync(ActionParameters.GetString("listinginfo"), ActionParameters.GetString("zipCode"));
 
 							result = new ProcessActionResult
 							{
