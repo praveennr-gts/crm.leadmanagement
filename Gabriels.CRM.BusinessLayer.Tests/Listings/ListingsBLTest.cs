@@ -54,7 +54,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			//Assert
 			Assert.IsNotNull(result);
 		}
-		
+
 		[Test]
 		public async Task Test_GetMarketPulseData_When_Data_Exists_Return_Not_Null()
 		{
