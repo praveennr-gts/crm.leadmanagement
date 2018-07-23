@@ -43,18 +43,18 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			listingDAL.Setup(dal => dal.GetListingsSummaryAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(new AccountSummaryInfo()));
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser{Website = new Website()});
+			listingDAL.Setup(dal => dal.GetListingsSummaryAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(new AccountSummaryInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
 			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
 
 			//Act
-			var result = await listingsBL.GetAccountSummaryAsync(It.IsAny<string>());
+			var result = await listingsBL.GetAccountSummaryAsync(It.IsAny<string>(), It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
 		}
-
+		
 		[Test]
 		public async Task Test_GetMarketPulseData_When_Data_Exists_Return_Not_Null()
 		{
@@ -96,6 +96,5 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			//Assert
 			Assert.IsNull(result);
 		}
-
 	}
 }

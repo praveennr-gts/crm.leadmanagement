@@ -1,0 +1,60 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_CRM_GetUsersQuickSearchResults') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetUsersQuickSearchResults
+GO
+
+CREATE PROCEDURE usp_CRM_GetUsersQuickSearchResults @IdAppUser INT
+	,@SearchTerm VARCHAR(30)
+	,@ResultCount INT = 5
+AS
+BEGIN
+	DECLARE @IdAccountGroup INT
+		,@IdAccount INT
+		,@IdAgent VARCHAR(30)
+		,@IdWebsite INT
+
+	SELECT @IdAccountGroup = IdAccountGroup
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+		,@IdAgent = CASE 
+			WHEN Recordtype = 2
+				THEN IdRecord
+			ELSE NULL
+			END
+	FROM AppUser
+	WHERE IdAppUser = @IdAppUser
+
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	SELECT TOP (@ResultCount) a.FirstName + a.LastName AS Title
+		,'' AS Subtitle
+		,a.IdAppUser AS Id
+	FROM appuser a
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND (
+			dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+			OR @IdAccount = 0
+			)
+		AND (
+			a.FirstName LIKE '%' + @SearchTerm + '%'
+			OR a.LastName LIKE '%' + @SearchTerm + '%'
+			)
+		AND Active = 'Y'
+		AND 1 = CASE 
+			WHEN ISNULL(@IdAgent, '') = ''
+				THEN 1
+			ELSE 0
+			END
+END
+GO
+
+GRANT EXEC
+	ON [dbo].usp_CRM_GetUsersQuickSearchResults
+	TO [crm]

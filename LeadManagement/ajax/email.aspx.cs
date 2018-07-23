@@ -146,23 +146,18 @@ namespace LeadManagement.Includes.ajax
 
 								int campaignId = 0;
 								bool postToYapmo = FeatureConfiguration.IsFeatureEnabled("enableYapmoIntegration") && ActionParameters.GetBool("postToYapmo");
-								if (ActionParameters.Exists("savecampaign") &&
-									ActionParameters.GetString("savecampaign") == "on" &&
-									!String.IsNullOrEmpty(ActionParameters.GetString("campaignname")))
-								{
-									campaignId =
-									CampaignController.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), idtemplate, bodyNoContactRender, subject, postToYapmo);
-								}
-								else if (numberofrecipients > 5 && FeatureConfiguration.IsFeatureEnabled("enableMassEmailAudit"))
+								
+								var campaignName = ActionParameters.GetString("campaignname");
+
+								if (string.IsNullOrEmpty(campaignName))
 								{
 									var timezoneBL = Container.Resolve<ITimeZoneBL>();
-									string campaignName = "[" + subject + "]" + timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(DateTime.Now, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
-									campaignId =
-									CampaignController.AddMassEmailCampaign(campaignName, idtemplate, bodyNoContactRender, subject, postToYapmo);
+									campaignName = "[" + subject + "]" + timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(DateTime.Now, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
 								}
+								
+								campaignId = CampaignController.AddMassEmailCampaign(campaignName, idtemplate, bodyNoContactRender, subject, postToYapmo);
+
 								string auth_token = currentUser.Token;
-
-
 
 								if (!String.IsNullOrEmpty(ActionParameters.GetString("idagent")) &&
 									currentUser.RecordType != RecordType.Agent)
