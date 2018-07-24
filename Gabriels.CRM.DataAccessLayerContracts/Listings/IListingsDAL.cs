@@ -11,7 +11,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 	{
 		Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate);
 
-		Task<AccountSummaryInfo> GetListingsSummaryAsync(string email, int idLead, int idWebsite);
+		Task<AccountSummaryInfo> GetListingsSummaryAsync(string email, int idContact, int idWebsite);
 
 		Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, int recordCount, IEnumerable<string> attributes);
 
