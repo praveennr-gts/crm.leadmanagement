@@ -1,9 +1,14 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Runtime.Serialization;
+
 
 namespace Gabriels.CRM.BusinessLayer.Entities.ListingSearchFilters
 {
-    public class ListingSearchFilters
+	[Serializable]
+	[DataContract(Namespace = "")]
+	public class ListingSearchFilters
     {
         private string IdMLSField;
         private string searchAddressField;
@@ -27,7 +32,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.ListingSearchFilters
 
         /// <remarks/>
         [DataMember(Name = "IdMLS", IsRequired = false, EmitDefaultValue = false)]
-        public string IdMLS
+		public string IdMLS
         {
             get
             {
