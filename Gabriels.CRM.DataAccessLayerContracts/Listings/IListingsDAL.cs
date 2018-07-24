@@ -16,5 +16,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 		Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, int recordCount, IEnumerable<string> attributes);
 
 		Task<MarketPulseDataInfo> GetMarketPulseDataAsync(string zipcode, int idWebsite);
+		
+		Task<int> CreatePocketListingAsync(int idAccountGroup, int idAccount, string idAgent, string listingInfo, string zipCode);
+
+		Task<int> UpdatePocketListingAsync(int idListing, string listingInfo, string active, string zipCode, string authenticationToken);
 	}
 }

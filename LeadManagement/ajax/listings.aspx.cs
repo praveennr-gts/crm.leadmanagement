@@ -740,21 +740,21 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.AddPocketListing:
 						{
-							var idListing = ListingController.AddPocketListing(ActionParameters.GetString("listinginfo"));
-							status = idListing != -1;
+							var idListing = await ListingsBL.CreatePocketListingAsync(ActionParameters.GetString("listinginfo"), ActionParameters.GetString("zipCode"));
 
 							result = new ProcessActionResult
 							{
-								Status = status,
+								Status = true,
 								Data = idListing,
-								Message = status ? "" : "Error Adding Pocket Listing"
 							};
+
 							returnValue = LeadManagementHelper.Serialize(result);
 							break;
 						}
 					case PageAction.DeletePocketListing:
 						{
-							status = ListingController.DeletePocketListing(ActionParameters.GetInt("idlisting"));
+							status = await ListingsBL.UpdatePocketListingAsync(ActionParameters.GetInt("idlisting"), null, "N", null);
+							
 							result = new ProcessActionResult
 							{
 								Status = status,
@@ -765,15 +765,14 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.UpdatePocketListing:
 						{
-							status = ListingController.UpdatePocketListing(ActionParameters.GetInt("idlisting"),
-								ActionParameters.GetString("listinginfo"), ActionParameters.GetString("active"));
+							status = await ListingsBL.UpdatePocketListingAsync(ActionParameters.GetInt("idlisting"), ActionParameters.GetString("listinginfo"), ActionParameters.GetString("active"), ActionParameters.GetString("zipCode"));
 
-							result = new ProcessActionResult
-							{
-								Status = status,
-								Message =
-									status ? "" : "Error Updating Pocket Listing"
-							};
+                            result = new ProcessActionResult
+                            {
+                                Status = status,
+                                Message = status ? "" : "Error Updating Pocket Listing"
+                            };
+
 							returnValue = LeadManagementHelper.Serialize(result);
 							break;
 						}
