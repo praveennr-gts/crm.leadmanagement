@@ -56,6 +56,48 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		}
 
 		[Test]
+		public async Task Test_GetMarketPulseData_When_Data_Exists_Return_Not_Null()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			listingDAL.Setup(dal => dal.GetMarketPulseDataAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(new MarketPulseDataInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await listingsBL.GetMarketPulseDataAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetMarketPulseData_When_Data_Is_Missing_Return_Null()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			listingDAL.Setup(dal => dal.GetMarketPulseDataAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult<MarketPulseDataInfo>(null));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await listingsBL.GetMarketPulseDataAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.IsNull(result);
+		}
+		
+		[Test]
 		public async Task Test_CreatePocketListingAsync()
 		{
 			//Arrange

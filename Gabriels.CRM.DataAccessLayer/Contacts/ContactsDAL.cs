@@ -75,7 +75,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					ContactTypes = (contactInfo.ContactTypes ?? new List<ContactTypeInfo>()).AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
 					ContactLocations = (contactInfo.Locations ?? new List<ContactLocationInfo>()).AsTableValuedParameter(TVPType.ContactLocation, TVPColumnDefinition.ContactLocation),
 					ContactAreas = (contactInfo.Areas ?? new List<ContactAreaInfo>()).AsTableValuedParameter(TVPType.ContactArea, TVPColumnDefinition.ContactArea),
-					ContactPropertyTypes =( contactInfo.PropertyTypes ?? new List<PropertyTypeInfo>()).AsTableValuedParameter(TVPType.ContactPropertyType, TVPColumnDefinition.ContactPropertyType),
+					ContactPropertyTypes = (contactInfo.PropertyTypes ?? new List<PropertyTypeInfo>()).AsTableValuedParameter(TVPType.ContactPropertyType, TVPColumnDefinition.ContactPropertyType),
 					ContactLifeStyles = (contactInfo.LifeStyles ?? new List<LifeStyleInfo>()).AsTableValuedParameter(TVPType.ContactLifeStyle, TVPColumnDefinition.ContactLifeStyle),
 					ContactChannels = (contactInfo.Channels ?? new List<ChannelInfo>()).AsTableValuedParameter(TVPType.ContactChannel, TVPColumnDefinition.ContactChannel),
 					ContactClientCustomerTypes = (contactInfo.ClientCustomerTypes ?? new List<ClientCustomerTypeInfo>()).AsTableValuedParameter(TVPType.ContactClientCustomerType, TVPColumnDefinition.ContactClientCustomerType),
@@ -140,7 +140,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					contactInfo.Website,
 					contactInfo.OfficeLocation,
 					IdWebsite = idWebsite,
-					IdCompany = contactInfo.Company != null ? contactInfo.Company.IdCompany: (int?)null,
+					IdCompany = contactInfo.Company != null ? contactInfo.Company.IdCompany : (int?)null,
 					CompanyName = contactInfo.Company != null ? contactInfo.Company.Name : null,
 					CompanyEmployeeCount = contactInfo.Company != null ? contactInfo.Company.EmployeeCount : null,
 					ContactPhones = (contactInfo.Phones ?? new List<ContactPhoneInfo>()).AsTableValuedParameter(TVPType.ContactPhone, TVPColumnDefinition.ContactPhone),
@@ -212,9 +212,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<Tuple<IEnumerable<ContactNoteInfo>, int>> GetContactNotesAsync(int idContact, int idAppUser, int recordsFrom = 0, int? recordsTo = null)
 		{
-			var result = await QueryMultipleAsync<ContactNoteInfo, int>("usp_CRM_GetContactsNotes", new 
-			{ 
-				IdContact = idContact, 
+			var result = await QueryMultipleAsync<ContactNoteInfo, int>("usp_CRM_GetContactsNotes", new
+			{
+				IdContact = idContact,
 				IdAppUser = idAppUser,
 				RecordsFrom = recordsFrom + 1,
 				RecordsTo = recordsTo
@@ -226,7 +226,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public async Task<IEnumerable<ContactInfo>> GetContactsWithFilterAsync(bool enableAgentContactGroup, int idAccountGroup, int idAccount, string idAgent, string idContacts, int? idContactGroup,
 																		 string tag, int recordsFrom, int? recordsTo, string searchTerm, string orderBy,
 																		 bool orderAscending, bool? includeCompanyDetails,
-																		 IEnumerable<ContactTypeInfo> contactTypes, IEnumerable<ContactTypeInfo> excludedContactTypes, 
+																		 IEnumerable<ContactTypeInfo> contactTypes, IEnumerable<ContactTypeInfo> excludedContactTypes,
 																		 IEnumerable<IntValueInfo> leadStatuses, IEnumerable<IntValueInfo> leadTypes, string leadFlag)
 		{
 			return await QueryAsync<ContactInfo>("usp_CRM_GetContactsWithFilter", new
@@ -245,7 +245,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				OrderAscending = orderAscending,
 				IncludeCompanyDetails = includeCompanyDetails,
 				ContactTypes = (contactTypes ?? new List<ContactTypeInfo>()).AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
-				ExcludedContactTypes = (excludedContactTypes?? new List<ContactTypeInfo>()).AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
+				ExcludedContactTypes = (excludedContactTypes ?? new List<ContactTypeInfo>()).AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
 				LeadStatuses = (leadStatuses ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 				LeadTypes = (leadTypes ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 				LeadFlag = leadFlag
@@ -332,7 +332,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							result.PropertyDescriptionTypes = (await resultSets.ReadAsync<PropertyDescriptionTypeInfo>()).ToList();
 							result.Preference = (await resultSets.ReadAsync<ContactPreferenceInfo>()).FirstOrDefault();
 
-
 							result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();
 							result.ChildContacts = (await resultSets.ReadAsync<ContactInfo>()).ToArray();
 							result.SavedListings = (await resultSets.ReadAsync<ListingInfo>()).ToList();
@@ -364,17 +363,17 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public async Task<IEnumerable<Dictionary<string, string>>> GetContactsViewedEneListingsByIdsAsync(int idWebsite, IEnumerable<string> ids)
 		{
 			return await GetEndecaRecordsAsync(idWebsite, ids, new List<string>
-	        {
-		        "Address",
-		        "AddressCity",
-		        "AddrStateAbbr",
-		        "AddrZip",
-		        "Price",
-		        "PriceUnformatted",
-		        "Bedroom",
-		        "BathsFull",
-		        "IdListing"
-	        }, Pipeline.ExpiredListings);
+			{
+				"Address",
+				"AddressCity",
+				"AddrStateAbbr",
+				"AddrZip",
+				"Price",
+				"PriceUnformatted",
+				"Bedroom",
+				"BathsFull",
+				"IdListing"
+			}, Pipeline.ExpiredListings);
 		}
 
 		public async Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactTypeInfo> contactTypes, string authenticationToken)

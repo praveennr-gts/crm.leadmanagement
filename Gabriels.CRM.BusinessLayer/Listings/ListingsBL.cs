@@ -46,6 +46,17 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return await _listingsDAL.GetFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, recordCount, attributes);
 		}
 
+		public async Task<Entities.Listings.MarketPulseData> GetMarketPulseDataAsync(string addrZip)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var marketPulseDataInfo = await _listingsDAL.GetMarketPulseDataAsync(addrZip, user.Website.IdWebsite);
+
+			var marketPulseData = Mapper.Map<BusinessLayer.Entities.Listings.MarketPulseData>(marketPulseDataInfo);
+
+			return marketPulseData;
+		}
+		
 		public async Task<int> CreatePocketListingAsync(string listingInfo, string zipCode)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();

@@ -736,8 +736,8 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 
-                    #endregion
-                     
+					#endregion
+
 					case PageAction.AddPocketListing:
 						{
 							var idListing = await ListingsBL.CreatePocketListingAsync(ActionParameters.GetString("listinginfo"), ActionParameters.GetString("zipCode"));
@@ -846,7 +846,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.GetShowingAgents:
 						{
 							var showingAgents = (await ContactsBL.GetShowingAgentsAsync()).ToList().OrderBy(contact => contact.Name).ToList();
-							
+
 							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { contacts = showingAgents }, Message = "", Status = true });
 							break;
 						}
@@ -1026,6 +1026,40 @@ namespace LeadManagement.Includes.ajax
 						}
 
 					#endregion
+
+
+					#region GetMarketPulseData
+					case PageAction.GetMarketPulseData:
+						{
+							if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewMarketPulseData }))
+							{
+								throw new AuthorizationException();
+							}
+
+							string zipcode = ActionParameters.GetString("zipcode");
+
+							if (String.IsNullOrEmpty(zipcode))
+							{
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+								break;
+							}
+
+							var marketPulseDataResult = await ListingsBL.GetMarketPulseDataAsync(zipcode);
+							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+							{
+								Status = true,
+								Data = new { marketPulseDataResult },
+								Message = ""
+							});
+
+							break;
+
+						}
+						#endregion
 
 				}
 				if (!Response.IsClientConnected) return;

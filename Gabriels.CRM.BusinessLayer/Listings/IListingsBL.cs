@@ -10,11 +10,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 	public interface IListingsBL
 	{
 		Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate);
-
-		Task<Entities.Listings.AccountSummary> GetAccountSummaryAsync(string email, int idLead);
-
+		
+		Task<BusinessLayer.Entities.Listings.AccountSummary> GetAccountSummaryAsync(string email, int idLead);
+		
 		Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, int recordCount, IEnumerable<string> attributes);
-
+		
+		Task<Entities.Listings.MarketPulseData> GetMarketPulseDataAsync(string addrZip);
+		
 		Task<int> CreatePocketListingAsync(string listingInfo, string zipCode);
 
 		Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, string active, string zipCode);
