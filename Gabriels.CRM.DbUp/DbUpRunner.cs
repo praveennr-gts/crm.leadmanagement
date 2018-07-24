@@ -1,26 +1,25 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using DbUp;
-using DbUp.Builder;
 using DbUp.Helpers;
-using DbUp.ScriptProviders;
 
 namespace Gabriels.CRM.DbUp
 {
 	public class DbUpRunner
 	{
-		private readonly string connectionString;
-		private readonly int sqlExecutionTimeout;
+		private readonly string _connectionString;
+		private readonly int _sqlExecutionTimeout;
+		private readonly string _listingsLinkedServer;
+
 		private readonly Action<string, bool> logger;
 		private const string tablesFolder = "Tables";
 
-		public DbUpRunner(string connectionString, int sqlExecutionTimeout, Action<string, bool> logger)
+		public DbUpRunner(string connectionString, int sqlExecutionTimeout, string listingsLinkedServer, Action<string, bool> logger)
 		{
-			this.connectionString = connectionString;
-			this.sqlExecutionTimeout = sqlExecutionTimeout;
+			this._connectionString = connectionString;
+			this._sqlExecutionTimeout = sqlExecutionTimeout;
+			this._listingsLinkedServer = listingsLinkedServer;
 			this.logger = logger;
 		}
 
@@ -41,14 +40,15 @@ namespace Gabriels.CRM.DbUp
 			var path = Path.Combine(Environment.CurrentDirectory, "scripts", folder);
 
 			var upgrader = DeployChanges.To
-				.SqlDatabase(connectionString)
+				.SqlDatabase(_connectionString)
 				.WithScripts(new RecursiveFileSystemScriptProvider(path, name =>
 				{
 					return name.ToLower().Contains(folder.ToLower())
 							&& !name.Split(Path.DirectorySeparatorChar).Contains(tablesFolder);
 				}))
 				.WithTransaction()
-				.WithExecutionTimeout(TimeSpan.FromSeconds(sqlExecutionTimeout))
+				.WithExecutionTimeout(TimeSpan.FromSeconds(_sqlExecutionTimeout))
+				.WithVariable("ListingsLinkedServer", _listingsLinkedServer)
 				.LogToConsole();
 
 
