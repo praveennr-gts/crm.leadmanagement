@@ -9,40 +9,51 @@ using Gabriels.CRM.Common.Authorization;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
-    public class ListingsBL : BaseBL, IListingsBL
-    {
-        private readonly IListingsDAL _listingsDAL;
-        private readonly ITimeZoneBL _timeZoneBL;
-        private readonly IApplicationUserProvider _applicationUserProvider;
+	public class ListingsBL : BaseBL, IListingsBL
+	{
+		private readonly IListingsDAL _listingsDAL;
+		private readonly ITimeZoneBL _timeZoneBL;
+		private readonly IApplicationUserProvider _applicationUserProvider;
 
-        public ListingsBL(IListingsDAL listingsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider)
-        {
-            _listingsDAL = listingsDAL;
-            _timeZoneBL = timeZoneBL;
-            _applicationUserProvider = applicationUserProvider;
-        }
-        public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
-        {
-            await _listingsDAL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(idListing, idEmailTemplate);
-        }
+		public ListingsBL(IListingsDAL listingsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider)
+		{
+			_listingsDAL = listingsDAL;
+			_timeZoneBL = timeZoneBL;
+			_applicationUserProvider = applicationUserProvider;
+		}
+		public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
+		{
+			await _listingsDAL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(idListing, idEmailTemplate);
+		}
 
-        public async Task<Entities.Listings.AccountSummary> GetAccountSummaryAsync(string email, int idLead)
-        {
-            var user = _applicationUserProvider.GetApplicationUser();
+		public async Task<Entities.Listings.AccountSummary> GetAccountSummaryAsync(string email, int idLead)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
 
-            var listingsInfo = await _listingsDAL.GetListingsSummaryAsync(email, idLead, user.Website.IdWebsite);
-            var listings = Mapper.Map<Entities.Listings.AccountSummary>(listingsInfo);
-            if (listings != null)
-            {
-                listings.MostRecentLogin = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listings.MostRecentLogin, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
-            }
-            
-            return listings;
-        }
+			var listingsInfo = await _listingsDAL.GetListingsSummaryAsync(email, idLead, user.Website.IdWebsite);
+			var listings = Mapper.Map<Entities.Listings.AccountSummary>(listingsInfo);
+			if (listings != null)
+			{
+				listings.MostRecentLogin = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listings.MostRecentLogin, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
+			}
+
+			return listings;
+		}
 
 		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, int recordCount, IEnumerable<string> attributes)
-	    {
-		    return await _listingsDAL.GetFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, recordCount, attributes);
-	    }
-    }
+		{
+			return await _listingsDAL.GetFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, recordCount, attributes);
+		}
+
+		public async Task<Entities.Listings.MarketPulseData> GetMarketPulseDataAsync(string addrZip)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var marketPulseDataInfo = await _listingsDAL.GetMarketPulseDataAsync(addrZip, user.Website.IdWebsite);
+
+			var marketPulseData = Mapper.Map<BusinessLayer.Entities.Listings.MarketPulseData>(marketPulseDataInfo);
+
+			return marketPulseData;
+		}
+	}
 }

@@ -100,6 +100,7 @@
     <Compile Include="Contacts\ContactType.cs" />
     <Compile Include="Enums\RecordType.cs" />
     <Compile Include="Listings\AccountSummary.cs" />
+    <Compile Include="Listings\MarketPulseData.cs" />
     <Compile Include="Listings\Listing.cs" />
     <Compile Include="Listings\SavedSearch.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProvider.cs" />
