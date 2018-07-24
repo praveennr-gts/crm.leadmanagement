@@ -169,7 +169,7 @@ namespace LeadManagement.Includes.ajax
                                 var idagents =
                                     (List<StringValue>)
                                         LeadManagementHelper.Deserialize(ActionParameters.GetString("idagent", "[]"),
-                                            typeof(List<StringValue>));
+                                            typeof(List<StringValue>)) ?? new List<StringValue>();
 
                                 
                                 string auth_token = currentUser.Token;
@@ -461,7 +461,7 @@ namespace LeadManagement.Includes.ajax
                                                 new SqlParameter("@IncludeChildrenContactsOnly", IncludeChildrenContactsOnly? "Y":"N")
             };
             DataTable dtIdAgents = LeadManagementHelper.ConvertToDataTable<StringValue>(IdAgents);
-            SqlParameter agentsParameter = new SqlParameter("@IdAgents", dtIdAgents) { SqlDbType = SqlDbType.Structured };
+            SqlParameter agentsParameter = new SqlParameter("@IdAgent", dtIdAgents) { SqlDbType = SqlDbType.Structured };
             parameters.Add(agentsParameter);
                 
             if (!String.IsNullOrEmpty(ScheduledDateTime))
