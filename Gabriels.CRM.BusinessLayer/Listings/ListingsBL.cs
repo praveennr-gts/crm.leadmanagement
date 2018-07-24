@@ -21,6 +21,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			_timeZoneBL = timeZoneBL;
 			_applicationUserProvider = applicationUserProvider;
 		}
+
 		public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
 		{
 			await _listingsDAL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(idListing, idEmailTemplate);
@@ -54,6 +55,20 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			var marketPulseData = Mapper.Map<BusinessLayer.Entities.Listings.MarketPulseData>(marketPulseDataInfo);
 
 			return marketPulseData;
+		}
+		
+		public async Task<int> CreatePocketListingAsync(string listingInfo, string zipCode)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return await _listingsDAL.CreatePocketListingAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent, listingInfo, zipCode);
+		}
+
+		public async Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, string active, string zipCode)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return await _listingsDAL.UpdatePocketListingAsync(idListing, listingInfo, active, zipCode, user.Token) > 0;
 		}
 	}
 }
