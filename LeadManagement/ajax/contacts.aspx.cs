@@ -100,6 +100,8 @@ namespace LeadManagement.Includes.ajax
 
 							var contactTag = (ContactTag)LeadManagementHelper.Deserialize(contactTagData, typeof(ContactTag));
 
+							contactTag.IsPredefined = AuthorizationManager.IsUserAuthorized(PermissionKey.ManagePredefinedTag) && contactTag.IsPredefined;
+
 							await ContactsBL.UpdateContactTagAsync(contactTag);
 
 							actionResult = new ProcessActionResult { Status = true };
