@@ -439,37 +439,6 @@ namespace LeadManagement.InternalClasses
 
         #endregion
 
-
-        #region TagContacts
-        [RequiresAuthentication]
-        internal static bool TagContacts(string IdContacts, string Tag)
-		{
-            var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
-            IDataParameter[] parameters =
-			{
-				new SqlParameter("@AuthenticationToken", AuthenticationToken),
-				new SqlParameter("@IdContacts", IdContacts),
-				new SqlParameter("@Tag", Tag)
-			};
-
-			try
-			{
-				int rowsAffected;
-				DbHelperSQL.RunProcedure("usp_CRM_BatchUpdateContactTag", parameters, out rowsAffected);
-				return rowsAffected > 0;
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(string.Format("TagContacts IdContactws [{0}] - tag {1}", IdContacts, Tag), ex));
-			}
-
-			return false;
-		}
-
-        #endregion
-        
-
+		
 	}
 }

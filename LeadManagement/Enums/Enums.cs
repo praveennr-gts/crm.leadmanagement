@@ -429,8 +429,9 @@
 		GetContactMatchedListings,
 		GetMarketPulseData,
 		AddContactTag,
-        UpdateContactTag
-    }
+        UpdateContactTag,
+		RemoveTagFromAllContacts
+	}
 
     public enum ListingFilterType
     {

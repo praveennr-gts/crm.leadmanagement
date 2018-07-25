@@ -231,6 +231,6 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string ViewMarketPulseData = "view-marketpulse";
 		[JsonProperty]
-        public const string ManagePredefinedTag = "manage-predefined-tag";
+		public const string ManagePredefinedTag = "manage-predefined-tag";
 	}
 }

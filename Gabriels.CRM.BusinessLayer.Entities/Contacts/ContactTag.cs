@@ -6,12 +6,12 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 {
-    public class ContactTag
-    {
-        public string Action { get; set; }
-        public int IdTag { get; set; }
-        public string Name { get; set; }
-        public bool IsPredefined { get; set; }
-        public int? NumberOfContacts { get; set; }
-    }
+	public class ContactTag
+	{
+		public string Action { get; set; }
+		public int IdTag { get; set; }
+		public string Name { get; set; }
+		public bool IsPredefined { get; set; }
+		public int? NumberOfContacts { get; set; }
+	}
 }
