@@ -237,7 +237,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				IdAgent = idAgent,
 				IdContacts = idContacts,
 				IdContactGroup = idContactGroup,
-				Tag = tag,
+				IdTagGroups = tag,
 				RecordsFrom = recordsFrom + 1,
 				RecordsTo = recordsTo,
 				SearchTerm = searchTerm,
