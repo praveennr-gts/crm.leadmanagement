@@ -33,7 +33,7 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	SELECT TOP (@ResultCount) a.FirstName + a.LastName AS Title
+	SELECT TOP (@ResultCount) a.FirstName + a.LastName + ', ' + a.Email AS Title
 		,'' AS Subtitle
 		,a.IdAppUser AS Id
 	FROM appuser a
