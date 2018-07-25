@@ -449,12 +449,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
             return Mapper.Map<IEnumerable<ContactTag>>(result);
         }
 
-        public async Task CreateContactTagAsync(ContactTag contactTag)
+        public async Task<ContactTag> CreateContactTagAsync(ContactTag contactTag)
         {
             var user = _applicationUserProvider.GetApplicationUser();
-            await _contactsDAL.CreateContactTagAsync(Mapper.Map<ContactTagInfo>(contactTag), user.IdAppUser);
-
-        }
+            var result = await _contactsDAL.CreateContactTagAsync(Mapper.Map<ContactTagInfo>(contactTag), user.IdAppUser);
+			return Mapper.Map<ContactTag>(result);
+		}
 
         public async Task UpdateContactTagAsync(ContactTag contactTag)
         {

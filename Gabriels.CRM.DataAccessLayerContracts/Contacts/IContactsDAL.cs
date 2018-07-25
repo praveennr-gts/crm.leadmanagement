@@ -40,7 +40,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		
 		Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAccount, int idAccountGroup, string idAgentSelected = null);
 
-		Task CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser);
+		Task<ContactTagInfo> CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser);
 
 		Task UpdateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser);
 

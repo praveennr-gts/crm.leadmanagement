@@ -397,15 +397,19 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
             });
         }
 
-        public async Task CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser)
+        public async Task<ContactTagInfo> CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser)
         {
-            await ExecuteAsync("usp_CRM_CreateContactTag",
+	        
+			ContactTagInfo result = await QueryFirstOrDefaultAsync<ContactTagInfo>("usp_CRM_CreateContactTag",
                 new
                 {
                     Name = contactTagInfo.Name,
                     IsPredefined = contactTagInfo.IsPredefined,
                     IdAppUser = idAppUser
                 });
+
+	        return result;
+
         }
 
         public async Task UpdateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser)

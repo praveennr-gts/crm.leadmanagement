@@ -117,9 +117,9 @@ namespace LeadManagement.Includes.ajax
                             actionResult = new ProcessActionResult();
 
                             var contactTagData = ActionParameters.GetString("contactTag");
-                            var contactTag = (ContactTag)LeadManagementHelper.Deserialize(contactTagData, typeof(ContactTag));
-                            contactTag.IsPredefined = AuthorizationManager.IsUserAuthorized(PermissionKey.ManagePredefinedTag) && contactTag.IsPredefined;
-                            if (String.IsNullOrEmpty(contactTag.Name))
+                            var tag = (ContactTag)LeadManagementHelper.Deserialize(contactTagData, typeof(ContactTag));
+							tag.IsPredefined = AuthorizationManager.IsUserAuthorized(PermissionKey.ManagePredefinedTag) && tag.IsPredefined;
+                            if (String.IsNullOrEmpty(tag.Name))
                             {
                                 actionResult.Message = "Invalid Tag Data";
                                 actionResult.Status = false;
@@ -128,11 +128,14 @@ namespace LeadManagement.Includes.ajax
                             }
                             try
                             {
-                                await ContactsBL.CreateContactTagAsync(contactTag);
+                                var contactTag = await ContactsBL.CreateContactTagAsync(tag);
 
-                                actionResult = new ProcessActionResult { Status = true };
+								if(contactTag != null && contactTag.IdTag > 0 )
+									actionResult = new ProcessActionResult { Status = true, Data = new {contactTag} };
+							    else
+									actionResult = new ProcessActionResult { Status = false };
 
-                                returnValue = LeadManagementHelper.Serialize(actionResult);
+								returnValue = LeadManagementHelper.Serialize(actionResult);
 
                             }
                             catch (Exception ex)
