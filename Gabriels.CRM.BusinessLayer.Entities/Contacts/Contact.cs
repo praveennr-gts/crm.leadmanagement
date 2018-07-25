@@ -22,7 +22,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
         public string IdAgent { get; set; }
         public string AgentName { get; set; }
         public string Name { get; set; }
-        public string Tag { get; set; }
         public string Consultant {  get;set; }
         public decimal? Budget { get; set; }
         public string Title { get; set; }
@@ -58,7 +57,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public List<ContactNote> Notes { get; set; }
 		public List<LaunchStatus> LaunchStatuses { get; set; }
 		public List<UploadedProtectedFile> UploadedProtectedFiles { get; set; }
-
+		public List<ContactTag> ContactTags { get; set; }
+		
 		public int IdUser { get; set; }
 		public int IdWebsite { get; set; }
 		public string LastActive { get; set; }

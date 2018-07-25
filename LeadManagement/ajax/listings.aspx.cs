@@ -640,7 +640,6 @@ namespace LeadManagement.Includes.ajax
 							{
 								var showingAgent = new Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact();
 								showingAgent.IdContactGroup = 1;
-								showingAgent.Tag = "Showing Agent";
 								showingAgent.Name = ActionParameters.GetString("Name");
 								showingAgent.Emails = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail { Email = ActionParameters.GetString("Email") } };
 								showingAgent.Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone { Phone = ActionParameters.GetString("Phone") } };
@@ -702,7 +701,6 @@ namespace LeadManagement.Includes.ajax
 									//create a new contact first and pass the id of a new contact 
 									var showingAgent = new Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact();
 									showingAgent.IdContactGroup = 1;
-									showingAgent.Tag = "Showing Agent";
 									showingAgent.Name = ActionParameters.GetString("Name");
 									showingAgent.Emails = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail { Email = ActionParameters.GetString("Email") } };
 									showingAgent.Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone { Phone = ActionParameters.GetString("Phone") } };
