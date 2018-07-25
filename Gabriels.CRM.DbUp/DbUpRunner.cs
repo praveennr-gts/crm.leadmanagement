@@ -11,15 +11,18 @@ namespace Gabriels.CRM.DbUp
 		private readonly string _connectionString;
 		private readonly int _sqlExecutionTimeout;
 		private readonly string _listingsLinkedServer;
+		private readonly string _listingsAlertLinkedServer;
 
 		private readonly Action<string, bool> logger;
 		private const string tablesFolder = "Tables";
 
-		public DbUpRunner(string connectionString, int sqlExecutionTimeout, string listingsLinkedServer, Action<string, bool> logger)
+		public DbUpRunner(string connectionString, int sqlExecutionTimeout, string listingsLinkedServer, string listingsAlertLinkedServer, Action<string, bool> logger)
 		{
-			this._connectionString = connectionString;
-			this._sqlExecutionTimeout = sqlExecutionTimeout;
-			this._listingsLinkedServer = listingsLinkedServer;
+			_connectionString = connectionString;
+			_sqlExecutionTimeout = sqlExecutionTimeout;
+			_listingsLinkedServer = listingsLinkedServer;
+			_listingsAlertLinkedServer = listingsAlertLinkedServer;
+
 			this.logger = logger;
 		}
 
@@ -49,6 +52,7 @@ namespace Gabriels.CRM.DbUp
 				.WithTransaction()
 				.WithExecutionTimeout(TimeSpan.FromSeconds(_sqlExecutionTimeout))
 				.WithVariable("ListingsLinkedServer", _listingsLinkedServer)
+				.WithVariable("ListingsAlertLinkedServer", _listingsAlertLinkedServer)
 				.LogToConsole();
 
 
