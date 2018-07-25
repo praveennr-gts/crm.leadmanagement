@@ -28,8 +28,8 @@ BEGIN
 	FROM AppUser
 	WHERE IdAppUser = @IdAppUser
 
-	SELECT TOP (@ResultCount) a.NAME + '(' + ISNULL(b.Email, '') + ')' AS Title
-		,'' AS Subtitle
+	SELECT TOP (@ResultCount) a.NAME AS Title
+		,b.Email AS Subtitle
 		,a.IdContact AS Id
 	FROM Contact a
 	LEFT JOIN ContactEmails b ON a.Idcontact = b.IdContact
@@ -43,6 +43,10 @@ BEGIN
 		AND (
 			a.NAME LIKE '%' + @SearchTerm + '%'
 			OR b.Email LIKE '%' + @SearchTerm + '%'
+			)
+		AND a.IdContact NOT IN (
+			SELECT IdContact
+			FROM Lead
 			)
 		AND Active = 1
 END

@@ -33,8 +33,8 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	SELECT TOP (@ResultCount) c.NAME + '(' + ISNULL(qd.Subject, '') + ')' AS Title
-		,'' AS Subtitle
+	SELECT TOP (@ResultCount) c.NAME AS Title
+		,ISNULL(qd.Subject, '') AS Subtitle
 		,c.IdCampaign AS Id
 	FROM Campaign c WITH (NOLOCK)
 	INNER JOIN Queue_DripEmail qd ON c.IdCampaign = qd.IdCampaign

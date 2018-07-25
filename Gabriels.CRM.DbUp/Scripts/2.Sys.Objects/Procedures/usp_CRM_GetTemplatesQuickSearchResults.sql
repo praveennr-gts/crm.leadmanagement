@@ -33,7 +33,7 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	SELECT TOP (@ResultCount) 'Template' + '(' + ISNULL(e.NAME, '') + ')' AS Title
+	SELECT TOP (@ResultCount) ISNULL(e.NAME, '') AS Title
 		,'' AS Subtitle
 		,e.IdEmailTemplate AS Id
 	FROM EmailTemplate e WITH (NOLOCK)

@@ -149,35 +149,25 @@ namespace LeadManagement.Includes.ajax
 
 								int campaignId = 0;
 								bool postToYapmo = FeatureConfiguration.IsFeatureEnabled("enableYapmoIntegration") && ActionParameters.GetBool("postToYapmo");
-								if (ActionParameters.Exists("savecampaign") &&
-									ActionParameters.GetString("savecampaign") == "on" &&
-									!String.IsNullOrEmpty(ActionParameters.GetString("campaignname")))
-								{
-									campaignId =
-									CampaignController.AddMassEmailCampaign(ActionParameters.GetString("campaignname"), idtemplate, bodyNoContactRender, subject, postToYapmo);
-								}
-								else if (numberofrecipients > 5 && FeatureConfiguration.IsFeatureEnabled("enableMassEmailAudit"))
+								
+								var campaignName = ActionParameters.GetString("campaignname");
+
+								if (string.IsNullOrEmpty(campaignName))
 								{
 									var timezoneBL = Container.Resolve<ITimeZoneBL>();
-									string campaignName = "[" + subject + "]" + timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(DateTime.Now, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
-									campaignId =
-									CampaignController.AddMassEmailCampaign(campaignName, idtemplate, bodyNoContactRender, subject, postToYapmo);
+									campaignName = "[" + subject + "]" + timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(DateTime.Now, AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
 								}
-                                //todo
-
-
-                                var idagents =
+								
+								campaignId = CampaignController.AddMassEmailCampaign(campaignName, idtemplate, bodyNoContactRender, subject, postToYapmo);
+								
+								var idagents =
                                     (List<StringValue>)
                                         LeadManagementHelper.Deserialize(ActionParameters.GetString("idagent", "[]"),
                                             typeof(List<StringValue>)) ?? new List<StringValue>();
 
-                                
-                                string auth_token = currentUser.Token;
+								string auth_token = currentUser.Token;
 
-                                //keep the old logic for sending email on behalf of a single agent
-                                //ask Praveen if we can remove it later
-
-                                if (idagents.Count == 1 &&
+								if (idagents.Count == 1 &&
 									currentUser.RecordType != RecordType.Agent)
 								{
 									AgentInfo agentSelected =

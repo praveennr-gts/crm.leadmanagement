@@ -30,7 +30,6 @@ BEGIN
 		a.IdAgentList,
 		DateCreated		= a.DateCreated,
 		a.CreatedBy,
-		ISNULL(a.IdAppuser,''),
 		a.IdDealStatus,
 		a.IdDealType,
 		ISNULL(c.Name,'') as 'LeadName',

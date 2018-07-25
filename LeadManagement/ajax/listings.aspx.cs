@@ -4,6 +4,7 @@ using System.Linq;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
@@ -18,9 +19,9 @@ namespace LeadManagement.Includes.ajax
 	{
 		public IAccountBL AccountBL { get; set; }
 		public IContactsBL ContactsBL { get; set; }
-        
+		public IListingsBL ListingsBL { get; set; }
 
-        protected void Page_Load(object Sender, EventArgs E)
+		protected void Page_Load(object Sender, EventArgs E)
 		{
 			RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
 			{
@@ -735,25 +736,25 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 
-                    #endregion
-                     
+					#endregion
+
 					case PageAction.AddPocketListing:
 						{
-							var idListing = ListingController.AddPocketListing(ActionParameters.GetString("listinginfo"));
-							status = idListing != -1;
+							var idListing = await ListingsBL.CreatePocketListingAsync(ActionParameters.GetString("listinginfo"), ActionParameters.GetString("zipCode"));
 
 							result = new ProcessActionResult
 							{
-								Status = status,
+								Status = true,
 								Data = idListing,
-								Message = status ? "" : "Error Adding Pocket Listing"
 							};
+
 							returnValue = LeadManagementHelper.Serialize(result);
 							break;
 						}
 					case PageAction.DeletePocketListing:
 						{
-							status = ListingController.DeletePocketListing(ActionParameters.GetInt("idlisting"));
+							status = await ListingsBL.UpdatePocketListingAsync(ActionParameters.GetInt("idlisting"), null, "N", null);
+							
 							result = new ProcessActionResult
 							{
 								Status = status,
@@ -764,15 +765,14 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.UpdatePocketListing:
 						{
-							status = ListingController.UpdatePocketListing(ActionParameters.GetInt("idlisting"),
-								ActionParameters.GetString("listinginfo"), ActionParameters.GetString("active"));
+							status = await ListingsBL.UpdatePocketListingAsync(ActionParameters.GetInt("idlisting"), ActionParameters.GetString("listinginfo"), ActionParameters.GetString("active"), ActionParameters.GetString("zipCode"));
 
-							result = new ProcessActionResult
-							{
-								Status = status,
-								Message =
-									status ? "" : "Error Updating Pocket Listing"
-							};
+                            result = new ProcessActionResult
+                            {
+                                Status = status,
+                                Message = status ? "" : "Error Updating Pocket Listing"
+                            };
+
 							returnValue = LeadManagementHelper.Serialize(result);
 							break;
 						}
@@ -846,7 +846,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.GetShowingAgents:
 						{
 							var showingAgents = (await ContactsBL.GetShowingAgentsAsync()).ToList().OrderBy(contact => contact.Name).ToList();
-							
+
 							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { contacts = showingAgents }, Message = "", Status = true });
 							break;
 						}
@@ -1026,6 +1026,40 @@ namespace LeadManagement.Includes.ajax
 						}
 
 					#endregion
+
+
+					#region GetMarketPulseData
+					case PageAction.GetMarketPulseData:
+						{
+							if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewMarketPulseData }))
+							{
+								throw new AuthorizationException();
+							}
+
+							string zipcode = ActionParameters.GetString("zipcode");
+
+							if (String.IsNullOrEmpty(zipcode))
+							{
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+								break;
+							}
+
+							var marketPulseDataResult = await ListingsBL.GetMarketPulseDataAsync(zipcode);
+							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+							{
+								Status = true,
+								Data = new { marketPulseDataResult },
+								Message = ""
+							});
+
+							break;
+
+						}
+						#endregion
 
 				}
 				if (!Response.IsClientConnected) return;

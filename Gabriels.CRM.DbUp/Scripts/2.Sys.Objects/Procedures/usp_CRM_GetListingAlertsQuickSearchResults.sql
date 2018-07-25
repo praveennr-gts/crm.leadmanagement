@@ -33,7 +33,7 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	SELECT TOP (@ResultCount) 'Campaign' + '(' + ISNULL(c.NAME, '') + ')' AS Title
+	SELECT TOP (@ResultCount) ISNULL(c.NAME, '') AS Title
 		,'' AS Subtitle
 		,c.IdCampaign AS Id
 	FROM Campaign c WITH (NOLOCK)

@@ -6,47 +6,47 @@ using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
-    public class ListingSearchCampaign : Campaign
-    {
-        #region Fields and Properties
+	public class ListingSearchCampaign : Campaign
+	{
+		#region Fields and Properties
 
-        public int Frequency { get; set; }
-        public string SerializedFilters { get; set; }
-        public int IdLead { get; set; }
-        public string LeadName { get; set; }
+		public int Frequency { get; set; }
+		public string SerializedFilters { get; set; }
+		public int IdLead { get; set; }
+		public string LeadName { get; set; }
 
 
-        public List<int> IdContacts { get; set; }
-        public string DateUnsubscribed { get; set; }
-       
-        
-        #endregion
-        #region Constructor
-        public ListingSearchCampaign():base()
-        {
-        }
+		public List<int> IdContacts { get; set; }
+		public string DateUnsubscribed { get; set; }
 
-        public ListingSearchCampaign(DataRow Record)
-            : base(Record, CampaignType.ListingSearch)
-        {
-            IdContacts = new List<int> {Convert.ToInt32(Record["IdContact"])};
+
+		#endregion
+		#region Constructor
+		public ListingSearchCampaign() : base()
+		{
+		}
+
+		public ListingSearchCampaign(DataRow Record)
+			: base(Record, CampaignType.ListingSearch)
+		{
+			IdContacts = new List<int> { (!Record.Table.Columns.Contains("IdContact") || Record["IdContact"] is DBNull) ? 0 : Convert.ToInt32(Record["IdContact"]) };
 
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
-	        DateUnsubscribed = Record.Table.Columns.Contains("DateUnsubscribed")
+			DateUnsubscribed = Record.Table.Columns.Contains("DateUnsubscribed")
 								? timezoneBL.ConvertDateTimeToString(
 									timezoneBL.ConvertToLocalDateTime(Record["DateUnsubscribed"],
 										AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy")
 								: String.Empty;
 
-            IdLead = Convert.ToInt32(Record["IdLead"]);
-            LeadName = Convert.ToString(Record["LeadName"]);
-            Frequency = Convert.ToInt32(Record["Frequency"]);
-            Active = Convert.ToInt32(Record["Active"]) == 1? "Y":"N";
-            //SerializedFilters = Convert.ToString(Record["SerializedFilters"]);
-            SerializedFilters = Convert.ToString(Record["SerializedSearchParameters"]);
+			IdLead = Convert.ToInt32(Record["IdLead"]);
+			LeadName = Convert.ToString(Record["LeadName"]);
+			Frequency = Convert.ToInt32(Record["Frequency"]);
+			Active = Convert.ToInt32(Record["Active"]) == 1 ? "Y" : "N";
+			//SerializedFilters = Convert.ToString(Record["SerializedFilters"]);
+			SerializedFilters = Convert.ToString(Record["SerializedSearchParameters"]);
 
-        }
+		}
 
-        #endregion
-    }
+		#endregion
+	}
 }

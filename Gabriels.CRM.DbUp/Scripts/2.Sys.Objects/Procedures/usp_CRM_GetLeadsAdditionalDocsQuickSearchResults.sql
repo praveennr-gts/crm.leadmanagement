@@ -27,8 +27,8 @@ BEGIN
 	FROM AppUser
 	WHERE IdAppUser = @IdAppUser
 
-	SELECT TOP (@ResultCount) a.NAME + '(' + ISNULL(b.Email, '') + ')</br>Document: ' + fp.FileName AS Title
-		,'' AS Subtitle
+	SELECT TOP (@ResultCount) a.NAME AS Title
+		,'Document:' + fp.FileName AS Subtitle
 		,a.IdContact AS Id
 	FROM GTS_CustomerDocument gt
 	INNER JOIN Lead l ON gt.Idlead = l.IdLead
@@ -47,7 +47,6 @@ BEGIN
 		AND fp.Active = 'Y'
 		AND a.Active = 1
 END
-
 GO
 
 GRANT EXEC

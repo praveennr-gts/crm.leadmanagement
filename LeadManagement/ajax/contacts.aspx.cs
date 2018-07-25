@@ -605,7 +605,7 @@ namespace LeadManagement.Includes.ajax
 					#region GetContactListingsSummary
 					case PageAction.GetContactListingsSummary:
 						{
-							var listingSummaryResult = await ListingsBL.GetAccountSummaryAsync(ActionParameters.GetString("email"), ActionParameters.GetInt("idlead"));
+							var listingSummaryResult = await ListingsBL.GetAccountSummaryAsync(ActionParameters.GetString("email"), ActionParameters.GetInt("idcontact"));
 							//question to Robert how do we know listingSummaryResult is not failed                  
 
 							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
@@ -714,9 +714,9 @@ namespace LeadManagement.Includes.ajax
 															ActionParameters.GetIntOrNull("bedrooms"),
 															ActionParameters.GetIntOrNull("bathrooms"),
 															(ContactLocation[])
-																LeadManagementHelper.Deserialize(ActionParameters.GetString("locations"), typeof(ContactLocation[])),
+																LeadManagementHelper.Deserialize(ActionParameters.GetString("locations", "[]"), typeof(ContactLocation[])),
 															(PropertyType[])
-																LeadManagementHelper.Deserialize(ActionParameters.GetString("propertyTypes"), typeof(PropertyType[]))
+																LeadManagementHelper.Deserialize(ActionParameters.GetString("propertyTypes", "[]"), typeof(PropertyType[]))
 															);
 
 							actionResult = new ProcessActionResult

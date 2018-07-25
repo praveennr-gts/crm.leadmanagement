@@ -427,6 +427,7 @@
         GetContactListingsSummary,
 		ConvertContactFamilyMemberToContact,
 		GetContactMatchedListings,
+		GetMarketPulseData,
 		AddContactTag,
         UpdateContactTag
     }

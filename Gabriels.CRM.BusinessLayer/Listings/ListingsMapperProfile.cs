@@ -1,4 +1,6 @@
-﻿using AutoMapper;
+﻿using System;
+using System.Globalization;
+using AutoMapper;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
@@ -17,6 +19,19 @@ namespace Gabriels.CRM.BusinessLayer.Listings
                 .ForMember(dst => dst.NumberOfSavedRentalListings, map => map.NullSubstitute(0))
                 .ForMember(dst => dst.NumberOfSavedSalesListings, map => map.NullSubstitute(0))
                 .ForMember(dst => dst.NumberOfSavedSalesSearches, map => map.NullSubstitute(0));
+
+
+            CreateMap<MarketPulseDataInfo, BusinessLayer.Entities.Listings.MarketPulseData>()
+                .ForMember(dst => dst.BuyerNeeds, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.PocketListings, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.ComingSoon, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.ActiveListings, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.PendingSales, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.ClosedSales, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.AverageTimeOnMarket, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.AverageSoldPrice, map => map.NullSubstitute(0));
+
         }
+
     }
 }

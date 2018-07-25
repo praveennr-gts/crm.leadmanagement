@@ -415,8 +415,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					foreach (var propertyType in propertyTypes)
 					{
 						var refinement = filters[propertyTypeRefinement].FirstOrDefault(kvp => string.Equals(kvp.Key, propertyType.Name, StringComparison.InvariantCultureIgnoreCase));
-
-						refinements.Add(long.Parse(refinement.Value.Split('|')[0]));
+						if (!string.IsNullOrEmpty(refinement.Value))
+						{
+							refinements.Add(long.Parse(refinement.Value.Split('|')[0]));
+						}
 					}
 				}
 			}
@@ -431,7 +433,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		        "PriceUnformatted",
 		        "Bedroom",
 		        "BathsFull",
-		        "IdRecord",
+		        "IdListing",
 				"Channel"
 	        });
 
@@ -500,6 +502,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				if (int.TryParse(listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("PriceUnformatted")).Value, out priceformatted) && priceformatted > 5000)
 					listing.Channel = "sales";
 			}
+
+			if (listingDictionary.ContainsKey("IdListing"))
+			{
+				listing.IdListing = listingDictionary["IdListing"];
+			}
+
 			return listing;
 		}
 	}
