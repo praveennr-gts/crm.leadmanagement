@@ -33,7 +33,7 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	SELECT TOP (@ResultCount) convert(VARCHAR, IdPocketListing) + '(' + ISNULL(dbo.[udf_CRM_GetExtraInfoKeyValue_AddressPocket](listinginfo, 'addrdisplay'), '') + ')' AS Title
+	SELECT TOP (@ResultCount) ISNULL(dbo.[udf_CRM_GetExtraInfoKeyValue_AddressPocket](listinginfo, 'addrdisplay'), '') AS Title
 		,'' AS Subtitle
 		,IdPocketListing AS Id
 	FROM Listing_PocketListing

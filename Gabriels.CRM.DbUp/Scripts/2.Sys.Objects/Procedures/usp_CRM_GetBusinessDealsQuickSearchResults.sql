@@ -28,8 +28,8 @@ BEGIN
 	FROM AppUser
 	WHERE IdAppUser = @IdAppUser
 
-	SELECT TOP (@ResultCount) d.AddressDisplay + '(' + ISNULL(ds.NAME, '') + ')' AS Title
-		,'' AS Subtitle
+	SELECT TOP (@ResultCount) d.AddressDisplay AS Title
+		,ISNULL(ds.NAME, '') AS Subtitle
 		,d.IdDeal AS Id
 	FROM deal d
 	INNER JOIN DealStatus ds ON d.IdDealStatus = ds.IdDealStatus
