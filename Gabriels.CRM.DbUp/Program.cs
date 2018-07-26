@@ -16,7 +16,7 @@ namespace Gabriels.CRM.DbUp
 
 			var runner = new DbUpRunner(connectionString, sqlExecutionTimeout, listingsLinkedServer, listingsAlertLinkedServer, ConsoleLogger);
 
-			var testModeEnabled = args != null && args.Length > 0 && string.Equals(args[0], "true");
+			var testModeEnabled = args != null && args.Length > 0 && string.Equals(args[0], "test");
 			Console.WriteLine("Test mode: " + testModeEnabled);
 
 			using (var transactionScope = new TransactionScope(TransactionScopeOption.Required, TimeSpan.FromSeconds(transactionScopeTimeout)))
