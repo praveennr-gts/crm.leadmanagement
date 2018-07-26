@@ -1,0 +1,69 @@
+variables:
+  GIT_STRATEGY: fetch
+  GIT_SUBMODULE_STRATEGY: recursive
+  GIT_SSL_NO_VERIFY: "true"
+  SystemBuildConfiguration: Debug
+
+# cache packages folder in between jobs
+cache:
+  key: LeadManagement_(id-${CI_PROJECT_ID})_packages
+  paths:
+  - packages/
+
+stages:
+  - setup
+  - test
+  - publish
+
+build:
+  stage: setup
+  script:
+    - docker run
+        --env SystemBuildConfiguration=$env:SystemBuildConfiguration
+        --volume ${PWD}:c:/code
+        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.6.2-build-tools:latest c:\code\.gitlab-ci-script.ps1 '-targets:''build'''
+  artifacts:
+    paths:
+      # add the bin folder to the artifacts list, to be used for testing
+      - Gabriels.CRM.BusinessLayer.Tests/bin/
+        
+test:
+  stage: test
+  dependencies:
+    - build
+  script:
+    - mkdir ${PWD}\_artifacts -Force | Out-Null
+    - docker run
+        --env SystemBuildConfiguration=$env:SystemBuildConfiguration
+        --volume ${PWD}:c:/code
+        --volume ${PWD}\_artifacts:c:/artifacts
+        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.6.2-build-tools:latest c:\code\.gitlab-ci-script.ps1 'test'
+  coverage: /^Visited\s+Branches\s+[0-9]+\s+of\s+[0-9]+\s+\((.+)\)/
+  artifacts:
+    when: always
+    name: "coverage_report-$env:CI_COMMIT_REF_NAME-$env:CI_COMMIT_SHA"
+    paths:
+    - _artifacts/coverage_report_raw.xml
+    - _artifacts/coverage_report_html.zip
+    expire_in: 1 week
+
+ 
+publish:
+  stage: publish
+  dependencies: []
+  only:
+    - tags
+    - master
+    - develop
+  script:
+    - mkdir ${PWD}\_artifacts -Force | Out-Null
+    - docker run
+        --env SystemBuildConfiguration=$env:SystemBuildConfiguration
+        --volume ${PWD}:c:/code
+        --volume ${PWD}\_artifacts:c:/artifacts
+        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.6.2-build-tools:latest c:\code\.gitlab-ci-script.ps1 'publish'
+  artifacts:
+    name: "code-$env:CI_COMMIT_REF_NAME-$env:CI_COMMIT_SHA"
+    paths:
+    - _artifacts/published_code.zip
+    expire_in: 1 week
