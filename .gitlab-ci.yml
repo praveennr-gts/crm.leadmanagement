@@ -26,6 +26,7 @@ build:
     paths:
       # add the bin folder to the artifacts list, to be used for testing
       - Gabriels.CRM.BusinessLayer.Tests/bin/
+      - Gabriels.CRM.Common.Tests/bin/
         
 test:
   stage: test

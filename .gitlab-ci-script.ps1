@@ -47,9 +47,9 @@ if ($targetsArray.Contains("test")) {
 	Remove-Item -Force $coverageReportRawFileName -ErrorAction SilentlyContinue
 
 	###
-	### generate coverage report for assembly Gabriels.CRM.BusinessLayer.Tests.dll
+	### generate coverage report for test assemblies
 	###
-	& "$env:OpenCoverPath\OpenCover.Console.exe" -hideskipped:All -register -output:$coverageReportRawFileName -target:"$env:NUnitConsolePath\nunit3-console.exe" -targetargs:"$env:SystemWorkingFolder\Gabriels.CRM.BusinessLayer.Tests\bin\$env:SystemBuildConfiguration\Gabriels.CRM.BusinessLayer.Tests.dll" -filter:+[Gabriels.*]*
+	& "$env:OpenCoverPath\OpenCover.Console.exe" -hideskipped:All -register -output:$coverageReportRawFileName -target:"$env:NUnitConsolePath\nunit3-console.exe" -targetargs:"$env:SystemWorkingFolder\Gabriels.CRM.BusinessLayer.Tests\bin\$env:SystemBuildConfiguration\Gabriels.CRM.BusinessLayer.Tests.dll $env:SystemWorkingFolder\Gabriels.CRM.Common.Tests\bin\$env:SystemBuildConfiguration\Gabriels.CRM.Common.Tests.dll" -filter:+[Gabriels.*]*
 
 	# check result
 	if ($LastExitCode -ne 0) {
