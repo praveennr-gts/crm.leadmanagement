@@ -45,6 +45,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				new
 				{
 					IdContactGroup = contactInfo.IdContactGroup,
+					IdAppUser = idAppUser,
 					IdAgent = idAgent,
 					IdAccountGroup = idAccountGroup,
 					IdAccount = idAccount,
