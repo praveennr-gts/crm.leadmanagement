@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
@@ -16,6 +15,7 @@ using System.Text;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.LeadCore.Utilities;
@@ -571,6 +571,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		private Listing GetListingFromDictionary(Dictionary<string, string> listingDictionary)
 		{
+			// get listing price
+			var listingPrice = listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("Price")).Value;
+			decimal numericListingPrice;
+			// if a price exists, and it's a valid decimal value
+			if (!String.IsNullOrEmpty(listingPrice) && decimal.TryParse(listingPrice, out numericListingPrice))
+			{
+				// format it to be used in the title builder
+				listingPrice = decimal.Parse(listingPrice).FormatAsPrice(0, currencySymbol: "$");
+			}
+
 			var titleParts = new List<string>
 			{
 				listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("Address")).Value,
@@ -580,7 +590,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			};
 			titleParts.RemoveAll(String.IsNullOrEmpty);
 			var titleBuilder = new StringBuilder(string.Join(", ", titleParts));
-			titleBuilder.AppendFormat(" {0}", listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("Price")).Value);
+
+			if (!String.IsNullOrEmpty(listingPrice))
+			{
+				titleBuilder.AppendFormat(" {0}", listingPrice);
+			}
+
 			titleBuilder.AppendFormat(" {0} BD / {1} BA",
 				listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("Bedroom")).Value,
 				listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("BathsFull")).Value);
