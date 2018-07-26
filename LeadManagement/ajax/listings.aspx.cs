@@ -641,8 +641,8 @@ namespace LeadManagement.Includes.ajax
 								var showingAgent = new Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact();
 								showingAgent.IdContactGroup = 1;
 								showingAgent.Name = ActionParameters.GetString("Name");
-								showingAgent.Emails = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail { Email = ActionParameters.GetString("Email") } };
-								showingAgent.Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone { Phone = ActionParameters.GetString("Phone") } };
+								showingAgent.Emails = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail { Email = ActionParameters.GetString("Email"), Primary = true} };
+								showingAgent.Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone { Phone = ActionParameters.GetString("Phone"), Primary = true } };
 								showingAgent.Company = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany { Name = ActionParameters.GetString("Company") };
 
 								var contactResult = await ContactsBL.CreateContactAsync(showingAgent);
@@ -702,8 +702,8 @@ namespace LeadManagement.Includes.ajax
 									var showingAgent = new Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact();
 									showingAgent.IdContactGroup = 1;
 									showingAgent.Name = ActionParameters.GetString("Name");
-									showingAgent.Emails = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail { Email = ActionParameters.GetString("Email") } };
-									showingAgent.Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone { Phone = ActionParameters.GetString("Phone") } };
+									showingAgent.Emails = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail { Email = ActionParameters.GetString("Email"), Primary = true } };
+									showingAgent.Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone { Phone = ActionParameters.GetString("Phone"), Primary = true } };
 									showingAgent.Company = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany { Name = ActionParameters.GetString("Company") };
 
 									var contactResult = await ContactsBL.CreateContactAsync(showingAgent);
