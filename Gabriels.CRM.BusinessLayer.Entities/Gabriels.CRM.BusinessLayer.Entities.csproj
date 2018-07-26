@@ -54,9 +54,11 @@
     <Compile Include="Campaigns\DripMarketingCampaign.cs" />
     <Compile Include="Campaigns\ListingSearchCampaign.cs" />
     <Compile Include="Common\IntValue.cs" />
+    <Compile Include="Common\StringValue.cs" />
     <Compile Include="Common\TypeValue.cs" />
     <Compile Include="Contacts\LaunchStatus.cs" />
     <Compile Include="Contacts\UploadedProtectedFile.cs" />
+    <Compile Include="Contacts\ContactTag.cs" />
     <Compile Include="ListingSearchFilters\area.cs" />
     <Compile Include="ListingSearchFilters\lifeStyle.cs" />
     <Compile Include="ListingSearchFilters\ListingSearchFilters.cs" />

@@ -53,7 +53,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					Name = contactInfo.Name,
 					IdParentContact = contactInfo.IdParentContact,
 					ExtraInfo = contactInfo.ExtraInfo,
-					Tag = contactInfo.Tag,
 					Consultant = contactInfo.Consultant,
 					Budget = contactInfo.Budget,
 					Birthday = contactInfo.Birthday,
@@ -81,6 +80,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					ContactClientCustomerTypes = (contactInfo.ClientCustomerTypes ?? new List<ClientCustomerTypeInfo>()).AsTableValuedParameter(TVPType.ContactClientCustomerType, TVPColumnDefinition.ContactClientCustomerType),
 					ContactPropertyDescriptionTypes = (contactInfo.PropertyDescriptionTypes ?? new List<PropertyDescriptionTypeInfo>()).AsTableValuedParameter(TVPType.ContactPropertyDescriptionType, TVPColumnDefinition.ContactPropertyDescriptionType),
 					ContactNotes = (contactInfo.Notes ?? new List<ContactNoteInfo>()).AsTableValuedParameter(TVPType.ContactNoteType, TVPColumnDefinition.ContactNoteType),
+					ContactTags = (contactInfo.ContactTags ?? new List<ContactTagInfo>()).AsTableValuedParameter(TVPType.ContactTagType, TVPColumnDefinition.ContactTagType),
 					AuthenticationToken = authenticationToken,
 					IdLeadStatus = contactInfo.IdLeadStatus,
 					IdLeadType = contactInfo.IdLeadType,
@@ -125,7 +125,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					IdContactGroup = contactInfo.IdContactGroup,
 					Name = contactInfo.Name,
 					ExtraInfo = contactInfo.ExtraInfo,
-					Tag = contactInfo.Tag,
 					Active = contactInfo.Active,
 					IdAgent = contactInfo.IdAgent,
 					AuthenticationToken = authenticationToken,
@@ -157,6 +156,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					ContactClientCustomerTypes = (contactInfo.ClientCustomerTypes ?? new List<ClientCustomerTypeInfo>()).AsTableValuedParameter(TVPType.ContactClientCustomerType, TVPColumnDefinition.ContactClientCustomerType),
 					ContactPropertyDescriptionTypes = (contactInfo.PropertyDescriptionTypes ?? new List<PropertyDescriptionTypeInfo>()).AsTableValuedParameter(TVPType.ContactPropertyDescriptionType, TVPColumnDefinition.ContactPropertyDescriptionType),
 					ContactNotes = (contactInfo.Notes ?? new List<ContactNoteInfo>()).AsTableValuedParameter(TVPType.ContactNoteType, TVPColumnDefinition.ContactNoteType),
+					ContactTags = (contactInfo.ContactTags ?? new List<ContactTagInfo>()).AsTableValuedParameter(TVPType.ContactTagType, TVPColumnDefinition.ContactTagType),
 					IdLeadStatus = contactInfo.IdLeadStatus,
 					IdLeadType = contactInfo.IdLeadType,
 					LeadFlag = contactInfo.Flag,
@@ -340,6 +340,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							result.ListingSearchCampaigns = (await resultSets.ReadAsync<ListingSearchCampaignInfo>()).ToList();
 							result.DripMarketingCampaigns = (await resultSets.ReadAsync<DripMarketingCampaignInfo>()).ToList();
 							result.Activities = (await resultSets.ReadAsync<ContactActivityInfo>()).ToList();
+							result.ContactTags = (await resultSets.ReadAsync<ContactTagInfo>()).ToList();
 
 							if (includeCustomerInfo)
 							{
@@ -384,6 +385,81 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				ContactTypes = contactTypes.AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
 				AuthenticationToken = authenticationToken,
 			});
+		}
+
+		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAccount, int idAccountGroup, string idAgentSelected = null)
+		{
+			return await QueryAsync<ContactTagInfo>("usp_CRM_GetContactTags", new
+			{
+				IdAccount = idAccount,
+				IdAccountGroup = idAccountGroup,
+				IdAgent = idAgentSelected
+			});
+		}
+
+		public async Task<ContactTagInfo> CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser)
+		{
+
+			ContactTagInfo result = await QueryFirstOrDefaultAsync<ContactTagInfo>("usp_CRM_CreateContactTag",
+				new
+				{
+					Name = contactTagInfo.Name,
+					IsPredefined = contactTagInfo.IsPredefined,
+					IdAppUser = idAppUser
+				});
+
+			return result;
+
+		}
+
+		public async Task UpdateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser)
+		{
+			await ExecuteAsync("usp_CRM_UpdateContactTag",
+				new
+				{
+					IdTag = contactTagInfo.IdTag,
+					Name = contactTagInfo.Name,
+					IsPredefined = contactTagInfo.IsPredefined,
+					IdAppUser = idAppUser
+				});
+		}
+
+		public async Task RemoveContactTagAsync(IEnumerable<IntValueInfo> idTags, int idAppUser)
+		{
+			await ExecuteAsync("usp_CRM_RemoveContactTag",
+				new
+				{
+					IdTags = (idTags ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+					IdAppUser = idAppUser
+				});
+
+		}
+
+		public async Task RemoveTagFromAllContactsAsync(int idTag, int idAccount, int idAccountGroup)
+		{
+			await ExecuteAsync("usp_Remove_ContactTag_All",
+				new
+				{
+					Tag = idTag,
+					IdAccount = idAccount,
+					IdAccountGroup = idAccountGroup
+				});
+
+		}
+		
+
+		public async Task TagContactsAsync(IEnumerable<IntValueInfo> idTags, IEnumerable<IntValueInfo> idContacts,
+			string authenticationToken)
+		{
+
+			await ExecuteAsync("usp_CRM_BatchUpdateContactTag",
+				new
+				{
+					AuthenticationToken = authenticationToken,
+					Tags = (idTags ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+					IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+				});
+
 		}
 	}
 }

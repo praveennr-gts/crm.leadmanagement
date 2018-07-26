@@ -294,23 +294,12 @@ namespace LeadManagement.Includes.ajax
 							{
 								// get contact tags
 								string IdAgent = ActionParameters.GetString("IdAgent");
-								var contactTags = ContactController.GetContactTags(IdAgent).Select(ContactTag => new { IdTag = ContactTag.Key, Name = ContactTag.Key });
+                                
+                                var contactTags = await ContactsBL.GetContactTagsAsync(IdAgent);
+							    contactTags = contactTags.OrderBy(c => c.Name);
 
-								// get predefined tags
-								var predefinedTags = ContactController.GetPredefinedTagValues().Select(PredefinedTag => new { IdTag = PredefinedTag, Name = PredefinedTag }).ToList();
-
-								// remove empty tags and predefined tags from the list of user's contact tags
-								contactTags =
-									contactTags.Where(
-										ContactTag => !string.IsNullOrEmpty(ContactTag.Name) && !predefinedTags.Any(PredefinedContactTag => PredefinedContactTag.Name.Equals(ContactTag.Name)));
-
-								// order the list of contact tags by name
-								contactTags = contactTags.OrderBy(ContactTag => ContactTag.Name);
-
-
-
-								// get contact groups
-								var contactGroups = ContactController.GetContactGroups(IdAgent).Select(ContactGroup => new
+                                // get contact groups
+                                var contactGroups = ContactController.GetContactGroups(IdAgent).Select(ContactGroup => new
 								{
 									IdGroup = ContactGroup.IdContactGroup,
 									ContactGroup.Name,
@@ -398,8 +387,8 @@ namespace LeadManagement.Includes.ajax
 											statusgroups = leadStatuses,
 											templates,
 											templateGroups,
-											tagGroups = contactTags,
-											predefinedTagGroups = predefinedTags,
+											tagGroups = contactTags.Where(c => !c.IsPredefined).ToArray(),
+											predefinedTagGroups = contactTags.Where(c => c.IsPredefined).ToArray(),
 											leadtypegroups = leadTypes,
 											agents = currentUser.RecordType != RecordType.Agent
 												? UserController.GetRegisteredAgents()

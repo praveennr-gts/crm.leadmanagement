@@ -230,5 +230,7 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string AddLeadRecordAssociation = "add-lead-record-association";
 		[JsonProperty]
 		public const string ViewMarketPulseData = "view-marketpulse";
+		[JsonProperty]
+		public const string ManagePredefinedTag = "manage-predefined-tag";
 	}
 }
