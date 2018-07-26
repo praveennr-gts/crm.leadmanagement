@@ -14,7 +14,8 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContactTag] @Name VARCHAR(100)
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
-		,@IdAccount INT,@IdTag INT
+		,@IdAccount INT
+		,@IdTag INT
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -34,10 +35,12 @@ BEGIN
 		,@IdAccount
 		,@IdAppUser
 
-	SET @IdTag=SCOPE_IDENTITY()
+	SET @IdTag = SCOPE_IDENTITY()
 
-	Select @IdTag as IdTag,@Name as Name,@IsPredefined as IsPredefined,0 as NumberOfContacts
-
+	SELECT @IdTag AS IdTag
+		,@Name AS NAME
+		,@IsPredefined AS IsPredefined
+		,0 AS NumberOfContacts
 END
 GO
 
