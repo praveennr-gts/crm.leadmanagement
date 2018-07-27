@@ -8,10 +8,20 @@ IF OBJECT_ID('usp_Utility_UpdateDripEmailStatus') IS NOT NULL
 	DROP PROCEDURE usp_Utility_UpdateDripEmailStatus
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_UpdateDripEmailStatus] @IdDripEmail INT
+CREATE PROCEDURE [dbo].[usp_Utility_UpdateDripEmailStatus] 
+	@IdDripEmail INT
 	,@ProcessStatus INT
+	,@OnlyForStatus INT = NULL
 AS
 BEGIN
+
+	-- if a status is passed in, then only do the update when the status matches what was requested and throw an error otherwise
+	IF (@OnlyForStatus IS NOT NULL 
+		AND NOT EXISTS(SELECT 1 FROM Queue_DripEmail WHERE IdDripEmail = @IdDripEmail AND ProcessStatus = @OnlyForStatus))
+	BEGIN
+		RAISERROR(N'Campaign status doesn''t match', 16, 1);
+		RETURN
+	END
 
 	UPDATE Queue_DripEmail
 	SET ProcessStatus =
