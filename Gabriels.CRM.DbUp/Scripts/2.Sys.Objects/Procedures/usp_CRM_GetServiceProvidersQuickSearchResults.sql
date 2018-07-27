@@ -33,8 +33,8 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	SELECT TOP (@ResultCount) spc.Description AS Title
-		,sp.Company AS Subtitle
+	SELECT TOP (@ResultCount) sp.Company AS Title
+		, spc.Description AS Subtitle
 		,sp.IdServiceProvider AS Id
 	FROM ServiceProvider sp
 	INNER JOIN ServiceProviderCategory spc ON sp.IdServiceProviderCategory = spc.IdServiceProviderCategory
