@@ -47,6 +47,7 @@ BEGIN
 		AND a.IdContact NOT IN (
 			SELECT IdContact
 			FROM Lead
+			WHERE IdContact IS NOT NULL
 			)
 		AND Active = 1
 END
