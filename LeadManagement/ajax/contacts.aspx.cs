@@ -183,7 +183,7 @@ namespace LeadManagement.Includes.ajax
 							{
 								var idTags =
 									(List<IntValue>)
-										LeadManagementHelper.Deserialize(ActionParameters.GetString("tag", "[]"),
+										LeadManagementHelper.Deserialize(ActionParameters.GetString("idtags", "[]"),
 											typeof(List<IntValue>));
 
 								var idContacts = (List<IntValue>)
