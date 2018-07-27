@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.QuickSearch;
@@ -19,7 +20,7 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 			_quickSearchersProvider = quickSearchersProvider;
 		}
 
-		public async Task<QuickSearchResult> GetQuickSearchResultAsync(string searchTerm)
+		public async Task<QuickSearchResult> GetQuickSearchResultAsync(string searchTerm, CancellationToken cancellationToken)
 		{
 			var result = new QuickSearchResult();
 			var resultSections = new List<QuickSearchResultSection>();
@@ -32,7 +33,7 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 				return result;
 			}
 
-			var searchersDictionary = await _quickSearchersProvider.GetQuickSearchersDictionaryByCurrentWebsiteConfigurationAsync(searchTerm);
+			var searchersDictionary = await _quickSearchersProvider.GetQuickSearchersDictionaryByCurrentWebsiteConfigurationAsync(searchTerm, cancellationToken);
 
 			await Task.WhenAll(searchersDictionary.Values);
 			
