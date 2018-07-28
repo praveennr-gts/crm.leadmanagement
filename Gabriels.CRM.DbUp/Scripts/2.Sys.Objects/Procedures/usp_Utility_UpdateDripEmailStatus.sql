@@ -14,25 +14,35 @@ CREATE PROCEDURE [dbo].[usp_Utility_UpdateDripEmailStatus]
 	,@OnlyForStatus INT = NULL
 AS
 BEGIN
+	-- this will store the number of rows affected by the update to the new status
+	DECLARE @campaignUpdateRowCount INT
 
-	-- if a status is passed in, then only do the update when the status matches what was requested and throw an error otherwise
-	IF (@OnlyForStatus IS NOT NULL 
-		AND NOT EXISTS(SELECT 1 FROM Queue_DripEmail WHERE IdDripEmail = @IdDripEmail AND ProcessStatus = @OnlyForStatus))
+	-- make this serializable to ensure the max level of data access consistency
+	SET TRANSACTION ISOLATION LEVEL SERIALIZABLE
+	BEGIN TRANSACTION
+
+		UPDATE Queue_DripEmail
+			SET ProcessStatus =
+							CASE
+								WHEN ProcessStatus = 100 AND
+									@ProcessStatus = 0 AND
+									ScheduledDateTime IS NOT NULL THEN 10 -- Scheduled Status  
+								ELSE @ProcessStatus
+							END
+		WHERE IdDripEmail = @IdDripEmail
+			-- if a status is passed in, then only do the update when the status matches what was requested
+			AND (@OnlyForStatus IS NULL OR ProcessStatus = @OnlyForStatus)
+
+		-- get number of rows updated (if any)
+		SET @campaignUpdateRowCount = @@ROWCOUNT
+	
+	COMMIT TRANSACTION
+	
+	IF @campaignUpdateRowCount = 0
 	BEGIN
-		RAISERROR(N'Campaign status doesn''t match', 16, 1);
+		RAISERROR(N'Campaign was not updated', 16, 1);
 		RETURN
 	END
-
-	UPDATE Queue_DripEmail
-	SET ProcessStatus =
-						CASE
-							WHEN ProcessStatus = 100 AND
-								@ProcessStatus = 0 AND
-								ScheduledDateTime IS NOT NULL THEN 10 -- Scheduled Status  
-							ELSE @ProcessStatus
-						END
-	WHERE IdDripEmail = @IdDripEmail
-
 
 	--Drip Workflow Email Completed  
 	IF (@ProcessStatus = 1)
