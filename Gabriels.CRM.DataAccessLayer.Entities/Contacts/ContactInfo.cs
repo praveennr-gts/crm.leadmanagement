@@ -19,7 +19,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public int IdAccount { get; set; }
 
 		public ContactCompanyInfo Company { get; set; }
-		public int? IdCompany{ get; set; }
+		public int? IdCompany { get; set; }
 		public string CompanyName { get; set; }
 		public int? EmployeeCount { get; set; }
 
@@ -29,7 +29,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public string IdAgent { get; set; }
 		public string AgentName { get; set; }
 		public string Name { get; set; }
-		public string Tag { get; set; }
 		public string Consultant { get; set; }
 		public decimal? Budget { get; set; }
 		public string Title { get; set; }
@@ -86,14 +85,15 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 
 		public int TotalResults { get; set; }
 
-        public List<ContactInquiryInfo> ContactInquiries { get; set; }
-        public ContactInfo[] ChildContacts { get; set; }
-        public List<ListingInfo> SavedListings { get; set; }
-        public List<SavedSearchInfo> SavedSearches { get; set; }
-        public List<ContactActivityInfo> Activities { get; set; }
-        public List<CalendarEventInfo> CalendarEvents { get; set; }
-        public List<DripMarketingCampaignInfo> DripMarketingCampaigns { get; set; }
-        public List<ListingSearchCampaignInfo> ListingSearchCampaigns { get; set; }
+		public List<ContactInquiryInfo> ContactInquiries { get; set; }
+		public ContactInfo[] ChildContacts { get; set; }
+		public List<ListingInfo> SavedListings { get; set; }
+		public List<SavedSearchInfo> SavedSearches { get; set; }
+		public List<ContactActivityInfo> Activities { get; set; }
+		public List<CalendarEventInfo> CalendarEvents { get; set; }
+		public List<DripMarketingCampaignInfo> DripMarketingCampaigns { get; set; }
+		public List<ListingSearchCampaignInfo> ListingSearchCampaigns { get; set; }
+		public List<ContactTagInfo> ContactTags { get; set; }
 
 		public string ContactTypeIds { get; set; }
 	}

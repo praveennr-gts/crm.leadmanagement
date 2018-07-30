@@ -105,6 +105,7 @@
     <Compile Include="Serialization\JSSerializer.cs" />
     <Compile Include="Utilities\Configuration.cs" />
     <Compile Include="Utilities\SignedXmlValidator.cs" />
+    <Compile Include="Utilities\StringFormatters.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Constants\" />

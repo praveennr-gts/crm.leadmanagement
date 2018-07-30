@@ -34,8 +34,14 @@ BEGIN
 		AND IdAccount = @IdAccount
 
 	IF @IdAccountGroup = 10
-		SELECT TOP (@ResultCount) fp.IdSource + '(' + ISNULL(b.addrdisplay, '') + ')</br>Additional Doc: ' + fp.FileName AS Title
-			,'' AS Subtitle
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
+			,'Additional Doc:' + fp.FileName AS Subtitle
 			,fp.IdSource AS Id
 		FROM File_Protected fp WITH (NOLOCK)
 		LEFT JOIN [10.80.0.161].RE_SIR.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON fp.idsource = a.IdListing_Web
@@ -54,8 +60,14 @@ BEGIN
 				)
 			AND b.DataSourceType <> 640
 	ELSE IF @IdAccountGroup = 170
-		SELECT TOP (@ResultCount) fp.IdSource + '(' + ISNULL(b.addrdisplay, '') + ')</br>Additional Doc: ' + fp.FileName AS Title
-			,'' AS Subtitle
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
+			,'Additional Doc:' + fp.FileName AS Subtitle
 			,fp.IdSource AS Id
 		FROM File_Protected fp WITH (NOLOCK)
 		LEFT JOIN [10.80.0.126].RE_CIRE.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON fp.idsource = a.IdListing_Web
@@ -74,8 +86,14 @@ BEGIN
 				)
 			AND b.DataSourceType <> 640
 	ELSE IF @IdAccountGroup = 526
-		SELECT TOP (@ResultCount) fp.IdSource + '(' + ISNULL(b.addrdisplay, '') + ')</br>Additional Doc: ' + fp.FileName AS Title
-			,'' AS Subtitle
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
+			,'Additional Doc:' + fp.FileName AS Subtitle
 			,fp.IdSource AS Id
 		FROM File_Protected fp WITH (NOLOCK)
 		LEFT JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON fp.idsource = a.IdListing_Web
@@ -94,8 +112,14 @@ BEGIN
 				)
 			AND b.DataSourceType <> 640
 	ELSE IF @IdAccountGroup = 279
-		SELECT TOP (@ResultCount) fp.IdSource + '(' + ISNULL(b.addrdisplay, '') + ')</br>Additional Doc: ' + fp.FileName AS Title
-			,'' AS Subtitle
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
+			,'Additional Doc:' + fp.FileName AS Subtitle
 			,fp.IdSource AS Id
 		FROM File_Protected fp WITH (NOLOCK)
 		LEFT JOIN [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON fp.idsource = a.IdListing_Web
@@ -114,8 +138,14 @@ BEGIN
 				)
 			AND b.DataSourceType <> 640
 	ELSE
-		SELECT TOP (@ResultCount) fp.IdSource + '(' + ISNULL(b.addrdisplay, '') + ')</br>Additional Doc: ' + fp.FileName AS Title
-			,'' AS Subtitle
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
+			,'Additional Doc:' + fp.FileName AS Subtitle
 			,fp.IdSource AS Id
 		FROM File_Protected fp WITH (NOLOCK)
 		LEFT JOIN [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON fp.idsource = a.IdListing_Web

@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.QuickSearch;
 using Gabriels.CRM.BusinessLayer.QuickSearch;
@@ -37,7 +38,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 						}, 
 					}
 				}));
-			quickSearchersProvider.Setup(provider => provider.GetQuickSearchersDictionaryByCurrentWebsiteConfigurationAsync(It.IsAny<string>()))
+			quickSearchersProvider.Setup(provider => provider.GetQuickSearchersDictionaryByCurrentWebsiteConfigurationAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
 				.Returns(Task.FromResult(new Dictionary<string, Task<IEnumerable<QuickSearchResultItem>>>
 				{
 					{ typeof(LeadsDetailsSearcher).Name, Task.FromResult<IEnumerable<QuickSearchResultItem>>(new List<QuickSearchResultItem>{new QuickSearchResultItem()}) }
@@ -46,7 +47,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 			var quickSearchBL = new QuickSearchBL(quickSearchConfigurationBL.Object, quickSearchersProvider.Object);
 
 			//Act
-			var result = await quickSearchBL.GetQuickSearchResultAsync(It.IsAny<string>());
+			var result = await quickSearchBL.GetQuickSearchResultAsync(It.IsAny<string>(), It.IsAny<CancellationToken>());
 
 			//Assert
 			Assert.IsNotEmpty(result.Sections.ToArray()[0].Results);

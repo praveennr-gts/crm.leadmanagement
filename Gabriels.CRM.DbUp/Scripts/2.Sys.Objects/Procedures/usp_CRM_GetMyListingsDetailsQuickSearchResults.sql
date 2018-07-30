@@ -35,7 +35,13 @@ BEGIN
 		AND IdAccount = @IdAccount
 
 	IF @IdAccountGroup = 10
-		SELECT TOP (@ResultCount) a.IdListing_Web + '(' + ISNULL(b.addrdisplay, '') + ')' AS Title
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
 			,'' AS Subtitle
 			,a.IdListing_Web AS Id
 		FROM [10.80.0.161].RE_SIR.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
@@ -45,7 +51,13 @@ BEGIN
 			OR b.IdMLS LIKE '%' + @SearchTerm + '%'
 			AND b.DataSourceType = 640
 	ELSE IF @IdAccountGroup = 170
-		SELECT TOP (@ResultCount) a.IdListing_Web + '(' + ISNULL(b.addrdisplay, '') + ')' AS Title
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
 			,'' AS Subtitle
 			,a.IdListing_Web AS Id
 		FROM [10.80.0.126].RE_CIRE.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
@@ -55,7 +67,13 @@ BEGIN
 			OR b.IdMLS LIKE '%' + @SearchTerm + '%'
 			AND b.DataSourceType = 640
 	ELSE IF @IdAccountGroup = 526
-		SELECT TOP (@ResultCount) a.IdListing_Web + '(' + ISNULL(b.addrdisplay, '') + ')' AS Title
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
 			,'' AS Subtitle
 			,a.IdListing_Web AS Id
 		FROM [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
@@ -65,7 +83,13 @@ BEGIN
 			OR b.IdMLS LIKE '%' + @SearchTerm + '%'
 			AND b.DataSourceType = 640
 	ELSE IF @IdAccountGroup = 279
-		SELECT TOP (@ResultCount) a.IdListing_Web + '(' + ISNULL(b.addrdisplay, '') + ')' AS Title
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
 			,'' AS Subtitle
 			,a.IdListing_Web AS Id
 		FROM [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
@@ -75,7 +99,13 @@ BEGIN
 			OR b.IdMLS LIKE '%' + @SearchTerm + '%'
 			AND b.DataSourceType = 640
 	ELSE
-		SELECT TOP (@ResultCount) a.IdListing_Web + '(' + ISNULL(b.addrdisplay, '') + ')' AS Title
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
 			,'' AS Subtitle
 			,a.IdListing_Web AS Id
 		FROM [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)

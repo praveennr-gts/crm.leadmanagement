@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Threading.Tasks;
+using System.Web;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.BusinessLayer.QuickSearch;
 
@@ -38,7 +39,7 @@ namespace LeadManagement.ajax
 						Status = true,
 						Data = new
 						{
-							quickSearchResults = await QuickSearchBL.GetQuickSearchResultAsync(ActionParameters.GetString("searchTerm"))
+							quickSearchResults = await QuickSearchBL.GetQuickSearchResultAsync(ActionParameters.GetString("searchTerm"), HttpContext.Current.Response.ClientDisconnectedToken)
 						}
 					};
 				}

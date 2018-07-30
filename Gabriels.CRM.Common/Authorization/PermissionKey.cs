@@ -81,7 +81,7 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string UploadContact = "upload-contact";
 		[JsonProperty]
-		public const string CreateTags = "create-tags";
+		public const string AddEditTags = "add-edit-tags";
 		[JsonProperty]
 		public const string CreateGroupsTeams = "create-groups-teams";
 		[JsonProperty]
@@ -102,11 +102,11 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string DeleteDocuments = "delete-documents";
 		[JsonProperty]
 		public const string ViewReports = "view-reports";
-        [JsonProperty]
-        public const string ViewReportsAllAgents = "view-reports-all-agents";
-        [JsonProperty]
-        public const string ViewReportsAllDesigners = "view-reports-all-designers";
-        [JsonProperty]
+		[JsonProperty]
+		public const string ViewReportsAllAgents = "view-reports-all-agents";
+		[JsonProperty]
+		public const string ViewReportsAllDesigners = "view-reports-all-designers";
+		[JsonProperty]
 		public const string AddEditServiceProvider = "add-edit-service-provider";
 		[JsonProperty]
 		public const string ViewServiceProvider = "view-service-provider";
@@ -226,8 +226,11 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string ViewPrivateContactGroups = "view-private-contact-groups";
 		[JsonProperty]
 		public const string ClearCache = "clear-cache";
-        [JsonProperty]
-        public const string AddLeadRecordAssociation = "add-lead-record-association";
-        
-    }
+		[JsonProperty]
+		public const string AddLeadRecordAssociation = "add-lead-record-association";
+		[JsonProperty]
+		public const string ViewMarketPulseData = "view-marketpulse";
+		[JsonProperty]
+		public const string ManagePredefinedTag = "manage-predefined-tag";
+	}
 }

@@ -62,6 +62,7 @@
     <Compile Include="Contacts\ContactActivityInfo.cs" />
     <Compile Include="Contacts\LaunchStatusInfo.cs" />
     <Compile Include="Contacts\UploadedProtectedFileInfo.cs" />
+    <Compile Include="Contacts\ContactTagInfo.cs" />
     <Compile Include="Listings\ContactInquiryInfo.cs" />
     <Compile Include="Contacts\ContactNoteInfo.cs" />
     <Compile Include="Contacts\ContactPhoneTypeInfo.cs" />
@@ -83,6 +84,7 @@
     <Compile Include="Contacts\ContactAreaInfo.cs" />
     <Compile Include="Contacts\ContactRelationshipTypeInfo.cs" />
     <Compile Include="Contacts\ContactTypeInfo.cs" />
+    <Compile Include="Listings\MarketPulseDataInfo.cs" />
     <Compile Include="Listings\SavedListingInfo.cs" />
     <Compile Include="Listings\AccountSummaryInfo.cs" />
     <Compile Include="Listings\SavedSearchInfo.cs" />

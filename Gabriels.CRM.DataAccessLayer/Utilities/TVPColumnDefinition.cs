@@ -5,21 +5,74 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 	static class TVPColumnDefinition
 	{
 		//TODO: use nameof when defining columns
-		private static readonly List<string> contactPhone = new List<string> { "IdContactPhone", "IdPhoneType", "Phone", "Verified", "Primary", "Action" };
-		private static readonly List<string> contactEmail = new List<string> { "IdContactEmail", "Email", "Verified", "Primary", "Action" };
-		private static readonly List<string> contactAddress = new List<string> { "IdContactAddress", "Address1", "Address2", "City", "State", "Zip", "Country", "Action" };
+		private static readonly List<string> contactPhone = new List<string>
+		{
+			"IdContactPhone",
+			"IdPhoneType",
+			"Phone",
+			"Verified",
+			"Primary",
+			"Action"
+		};
+
+		private static readonly List<string> contactEmail = new List<string>
+		{
+			"IdContactEmail",
+			"Email",
+			"Verified",
+			"Primary",
+			"Action"
+		};
+
+		private static readonly List<string> contactAddress = new List<string>
+		{
+			"IdContactAddress",
+			"Address1",
+			"Address2",
+			"City",
+			"State",
+			"Zip",
+			"Country",
+			"Action"
+		};
+
 		private static readonly List<string> contactListing = new List<string> { "IdListing", "ListingAddress", "Action" };
-		private static readonly List<string> contactFamilyMember = new List<string> { "IdContactFamilyMember", "Name", "IdContactRelationshipType", "Birthday", "Notes", "Action" };
+
+		private static readonly List<string> contactFamilyMember = new List<string>
+		{
+			"IdContactFamilyMember",
+			"Name",
+			"IdContactRelationshipType",
+			"Birthday",
+			"Notes",
+			"Action"
+		};
+
 		private static readonly List<string> contactType = new List<string> { "IdContactType", "Name", "Action" };
-		private static readonly List<string> contactLocation = new List<string> { "IdContactLocation", "Name", "Region", "Action" };
+
+		private static readonly List<string> contactLocation = new List<string>
+		{
+			"IdContactLocation",
+			"Name",
+			"Region",
+			"Action"
+		};
+
 		private static readonly List<string> contactArea = new List<string> { "IdContactArea", "Name", "Action" };
 		private static readonly List<string> contactPropertyType = new List<string> { "IdPropertyType", "Action" };
 		private static readonly List<string> contactLifeStyle = new List<string> { "IdLifeStyle", "Action" };
 		private static readonly List<string> contactChannel = new List<string> { "IdChannel", "Action" };
 		private static readonly List<string> contactClientCustomerType = new List<string> { "IdClientCustomerType", "Action" };
-		private static readonly List<string> contactPropertyDescriptionType = new List<string> { "IdPropertyDescriptionType", "Action" };
+
+		private static readonly List<string> contactPropertyDescriptionType = new List<string>
+		{
+			"IdPropertyDescriptionType",
+			"Action"
+		};
+
 		private static readonly List<string> contactNoteType = new List<string> { "IdContactNote", "Note", "Action" };
-		private static readonly List<string> intType = new List<string> { "Value"};
+		private static readonly List<string> contactTagType = new List<string> { "IdTag", "Name", "IsPredefined", "Action" };
+		private static readonly List<string> intType = new List<string> { "Value" };
 
 		public static List<string> ContactPhone
 		{
@@ -89,6 +142,11 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		public static List<string> ContactNoteType
 		{
 			get { return contactNoteType; }
+		}
+
+		public static List<string> ContactTagType
+		{
+			get { return contactTagType; }
 		}
 
 		public static List<string> IntType

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.QuickSearch;
@@ -15,9 +16,9 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch.Searcher
 			_quickSearcherDAL = quickSearcherDAL;
 		}
 
-		public async Task<IEnumerable<QuickSearchResultItem>> GetQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount)
+		public async Task<IEnumerable<QuickSearchResultItem>> GetQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount, CancellationToken cancellationToken)
 		{
-			return Mapper.Map<IEnumerable<QuickSearchResultItem>>(await _quickSearcherDAL.GetMyListingsDetailsQuickSearchResultsAsync(idAppUser, searchTerm, resultCount));
+			return Mapper.Map<IEnumerable<QuickSearchResultItem>>(await _quickSearcherDAL.GetMyListingsDetailsQuickSearchResultsAsync(idAppUser, searchTerm, resultCount, cancellationToken));
 		}
 	}
 }

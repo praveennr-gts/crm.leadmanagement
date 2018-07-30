@@ -427,7 +427,11 @@
         GetContactListingsSummary,
 		ConvertContactFamilyMemberToContact,
 		GetContactMatchedListings,
-    }
+		GetMarketPulseData,
+		AddContactTag,
+        UpdateContactTag,
+		RemoveTagFromAllContacts
+	}
 
     public enum ListingFilterType
     {

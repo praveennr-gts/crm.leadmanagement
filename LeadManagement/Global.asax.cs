@@ -56,7 +56,7 @@ namespace Gabriels.CRM.LeadManagement
 				ExceptionLogger.LogException(new CRMException("GoogleSyncConfiguration Deserialization error", ex));
 			}
 
-			Container.Initialize(new List<Module> {new PresentationModule()});
+			Container.Initialize(new List<Module> { new PresentationModule() });
 		}
 
 		void Application_End(object sender, EventArgs e)
@@ -67,9 +67,14 @@ namespace Gabriels.CRM.LeadManagement
 		void Application_Error(object sender, EventArgs e)
 		{
 			// Code that runs when an unhandled error occurs
+			var error = Server.GetLastError();
+
+			if (error == null) return;
+
+			ExceptionLogger.LogException(new CRMException(error));
 
 			// handle cryptographic exception due to cookie machine key difference
-			if (Server.GetLastError() is CryptographicException)
+			if (error is CryptographicException)
 			{
 				// sign out user
 				FederatedAuthentication.SessionAuthenticationModule.SignOut();

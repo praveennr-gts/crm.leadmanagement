@@ -8,26 +8,41 @@ using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
 {
-    class ListingsDAL : BaseDataAccessLayer, IListingsDAL
-    {
-        public ListingsDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
-            : base(queryStatsMessageProvider)
-        {
-        }
+	class ListingsDAL : BaseDataAccessLayer, IListingsDAL
+	{
+		public ListingsDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(queryStatsMessageProvider)
+		{
+		}
 
-        public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
-        {
-            await ExecuteAsync("usp_CRM_DeleteListingEmailTemplateByIdListingAndIdEmailTemplate", new { IdListing = idListing, IdEmailTemplate = idEmailTemplate });
-        }
+		public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
+		{
+			await ExecuteAsync("usp_CRM_DeleteListingEmailTemplateByIdListingAndIdEmailTemplate", new { IdListing = idListing, IdEmailTemplate = idEmailTemplate });
+		}
 
-        public async Task<AccountSummaryInfo> GetListingsSummaryAsync(string email, int idLead, int idWebsite)
-        {
-            return await QueryFirstOrDefaultAsync<AccountSummaryInfo>("usp_CRM_GetListingsSummary", new { Email = email, IdLead = idLead, IdWebsite = idWebsite });
-        }
+		public async Task<AccountSummaryInfo> GetListingsSummaryAsync(string email, int idContact, int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<AccountSummaryInfo>("usp_CRM_GetListingsSummary", new { Email = email, IdContact = idContact, IdWebsite = idWebsite });
+		}
 
 		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, int recordCount, IEnumerable<string> attributes)
 		{
 			return await GetEndecaFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, recordCount, attributes);
+		}
+
+		public async Task<MarketPulseDataInfo> GetMarketPulseDataAsync(string zipcode, int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<MarketPulseDataInfo>("usp_GetMarketPulseByZipcode", new { Zipcode = zipcode, IdWebsite = idWebsite });
+		}
+		
+		public async Task<int> CreatePocketListingAsync(int idAccountGroup, int idAccount, string idAgent, string listingInfo, string zipCode)
+		{
+			return await QueryFirstOrDefaultAsync<int>("usp_Listing_CreatePocketListing", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount, IdAgent = idAgent, ListingInfo = listingInfo, ZipCode = zipCode });
+		}
+
+		public async Task<int> UpdatePocketListingAsync(int idListing, string listingInfo, string active, string zipCode, string authenticationToken)
+		{
+			return await ExecuteAsync("usp_Listing_UpdatePocketListing", new { IdListing = idListing, ListingInfo = listingInfo, Active = active, ZipCode = zipCode, AuthenticationToken = authenticationToken });
 		}
 	}
 }
