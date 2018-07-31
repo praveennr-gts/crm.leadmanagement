@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
 using Gabriels.CRM.Common.Logging;
@@ -45,7 +46,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			return result;
 		}
 
-		public async Task<IEnumerable<T>> QueryAsync<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
+		public async Task<IEnumerable<T>> QueryAsync<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure, CancellationToken cancellationToken = default(CancellationToken))
 		{
 			IEnumerable<T> result;
 
@@ -57,7 +58,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					result = await connection.QueryAsync<T>(sql, parameters, null, Config.SqlTimeout, commandType);
+					result = await connection.QueryAsync<T>(new CommandDefinition(sql, parameters, null, Config.SqlTimeout, commandType,cancellationToken: cancellationToken));
 				}
 				catch (Exception ex)
 				{

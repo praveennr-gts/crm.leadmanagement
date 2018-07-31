@@ -33,8 +33,8 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	SELECT TOP (@ResultCount) T.Title + '(' + ISNULL(pt.NAME, '') + ')' AS Title
-		,'' AS Subtitle
+	SELECT TOP (@ResultCount) T.Title AS Title
+		,ISNULL(pt.NAME, '') AS Subtitle
 		,t.IdTask AS Id
 	FROM Project_Tasks t
 	INNER JOIN Project_TaskTypes pt ON t.IdTaskType = pt.IdProjectTaskType

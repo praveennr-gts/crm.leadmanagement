@@ -44,8 +44,14 @@ BEGIN
 			)
 
 	IF @IdAccountGroup = 10
-		SELECT TOP (@ResultCount) lp.IdListing + '(' + ISNULL(b.addrdisplay, '') + ')</br>Document: ' + pd.DocumentName AS Title
-			,'' AS Subtitle
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
+			,'Document: ' + pd.DocumentName AS Subtitle
 			,lp.IdListing AS Id
 		FROM PrintDocuments pd WITH (NOLOCK)
 		INNER JOIN Listing_PrintDocuments lp WITH (NOLOCK) ON pd.IdDocument = lp.IdPrintDocument
@@ -61,8 +67,14 @@ BEGIN
 			AND pd.DocumentName LIKE '%' + @SearchTerm + '%'
 			AND b.DataSourceType <> 640
 	ELSE IF @IdAccountGroup = 170
-		SELECT TOP (@ResultCount) lp.IdListing + '(' + ISNULL(b.addrdisplay, '') + ')</br>Document: ' + pd.DocumentName AS Title
-			,'' AS Subtitle
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
+			,'Document: ' + pd.DocumentName AS Subtitle
 			,lp.IdListing AS Id
 		FROM PrintDocuments pd WITH (NOLOCK)
 		INNER JOIN Listing_PrintDocuments lp WITH (NOLOCK) ON pd.IdDocument = lp.IdPrintDocument
@@ -78,8 +90,14 @@ BEGIN
 			AND pd.DocumentName LIKE '%' + @SearchTerm + '%'
 			AND b.DataSourceType <> 640
 	ELSE IF @IdAccountGroup = 526
-		SELECT TOP (@ResultCount) lp.IdListing + '(' + ISNULL(b.addrdisplay, '') + ')</br>Document: ' + pd.DocumentName AS Title
-			,'' AS Subtitle
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
+			,'Document: ' + pd.DocumentName AS Subtitle
 			,lp.IdListing AS Id
 		FROM PrintDocuments pd WITH (NOLOCK)
 		INNER JOIN Listing_PrintDocuments lp WITH (NOLOCK) ON pd.IdDocument = lp.IdPrintDocument
@@ -95,8 +113,14 @@ BEGIN
 			AND pd.DocumentName LIKE '%' + @SearchTerm + '%'
 			AND b.DataSourceType <> 640
 	ELSE IF @IdAccountGroup = 279
-		SELECT TOP (@ResultCount) lp.IdListing + '(' + ISNULL(b.addrdisplay, '') + ')</br>Document: ' + pd.DocumentName AS Title
-			,'' AS Subtitle
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
+			,'Document: ' + pd.DocumentName AS Subtitle
 			,lp.IdListing AS Id
 		FROM PrintDocuments pd WITH (NOLOCK)
 		INNER JOIN Listing_PrintDocuments lp WITH (NOLOCK) ON pd.IdDocument = lp.IdPrintDocument
@@ -112,8 +136,14 @@ BEGIN
 			AND pd.DocumentName LIKE '%' + @SearchTerm + '%'
 			AND b.DataSourceType <> 640
 	ELSE
-		SELECT TOP (@ResultCount) lp.IdListing + '(' + ISNULL(b.addrdisplay, '') + ')</br>Document: ' + pd.DocumentName AS Title
-			,'' AS Subtitle
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
+			,'Document: ' + pd.DocumentName AS Subtitle
 			,lp.IdListing AS Id
 		FROM PrintDocuments pd WITH (NOLOCK)
 		INNER JOIN Listing_PrintDocuments lp WITH (NOLOCK) ON pd.IdDocument = lp.IdPrintDocument

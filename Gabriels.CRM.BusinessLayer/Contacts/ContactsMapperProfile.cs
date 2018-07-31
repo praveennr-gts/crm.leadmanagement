@@ -169,6 +169,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			CreateMap<DripMarketingCampaignInfo, DripMarketingCampaign>()
 				.IncludeBase<CampaignInfo, Campaign>();
+				
+			CreateMap<ContactTagInfo, ContactTag>();
 		}
 	}
 }

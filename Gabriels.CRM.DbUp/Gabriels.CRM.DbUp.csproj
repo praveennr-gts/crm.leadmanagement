@@ -82,7 +82,9 @@
   </Target>
   <Import Project="$(SolutionDir)\.nuget\NuGet.targets" Condition="Exists('$(SolutionDir)\.nuget\NuGet.targets')" />
   <PropertyGroup>
-    <PostBuildEvent>xcopy /i /e /y $(ProjectDir)Scripts $(ProjectDir)$(OutDir)Scripts</PostBuildEvent>
+    <PostBuildEvent>xcopy /i /e /y $(ProjectDir)Scripts $(ProjectDir)$(OutDir)Scripts
+xcopy /y $(ProjectDir)$(OutDir)Gabriels.CRM.DbUp.exe $(ProjectDir)
+xcopy /y $(ProjectDir)$(OutDir)Gabriels.CRM.DbUp.exe.config $(ProjectDir)</PostBuildEvent>
   </PropertyGroup>
   <PropertyGroup>
     <PreBuildEvent>rd /s /q $(ProjectDir)$(OutDir)Scripts</PreBuildEvent>

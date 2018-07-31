@@ -12,25 +12,26 @@ namespace Gabriels.CRM.DbUp
 			var sqlExecutionTimeout = int.Parse(ConfigurationManager.AppSettings["SqlExecutionTimeout"]);
 			var transactionScopeTimeout = int.Parse(ConfigurationManager.AppSettings["TransactionScopeTimeout"]);
 			var listingsLinkedServer = ConfigurationManager.AppSettings["ListingsLinkedServer"];
+			var listingsAlertLinkedServer = ConfigurationManager.AppSettings["ListingsAlertLinkedServer"];
 
+			var runner = new DbUpRunner(connectionString, sqlExecutionTimeout, listingsLinkedServer, listingsAlertLinkedServer, ConsoleLogger);
 
-			var runner = new DbUpRunner(connectionString, sqlExecutionTimeout, listingsLinkedServer, ConsoleLogger);
-
-			var testModeEnabled = args != null && args.Length > 0 && string.Equals(args[0], "true");
+			var testModeEnabled = args != null && args.Length > 0 && string.Equals(args[0], "test");
 			Console.WriteLine("Test mode: " + testModeEnabled);
 
+			bool result;
 			using (var transactionScope = new TransactionScope(TransactionScopeOption.Required, TimeSpan.FromSeconds(transactionScopeTimeout)))
 			{
-				var result = runner.ExecuteAll();
+				result = runner.ExecuteAll();
 
-			if (!testModeEnabled) transactionScope.Complete();
-
+				if (!testModeEnabled) transactionScope.Complete();
+			}
 #if DEBUG
-				Console.ReadLine();
+			Console.ReadLine();
 #endif
 
-				return result ? 0 : -1;
-			}
+			return result ? 0 : -1;
+
 		}
 
 		private static void ConsoleLogger(string message, bool isError)

@@ -6,11 +6,11 @@ Alter Table ContactLocation add Region varchar(50)
 
 GO
 IF OBJECT_ID('usp_CRM_CreateContact') IS NOT NULL
-Drop Procedure usp_CRM_CreateContact
+DROP PROCEDURE usp_CRM_CreateContact
 
 GO
 IF OBJECT_ID('usp_CRM_UpdateContact') IS NOT NULL
-Drop Procedure usp_CRM_UpdateContact
+DROP PROCEDURE usp_CRM_UpdateContact
 
 Go
 
@@ -24,5 +24,3 @@ CREATE TYPE [dbo].[ContactLocationTVP] AS TABLE(
 	[Region] [varchar](50) NULL
 )
 GO
-
-

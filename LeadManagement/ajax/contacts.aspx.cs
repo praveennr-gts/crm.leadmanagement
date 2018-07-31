@@ -93,23 +93,82 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
+					#region UpdateContactTag
+					case PageAction.UpdateContactTag:
+						{
+							var contactTagData = ActionParameters.GetString("contactTag");
+
+							var contactTag = (ContactTag)LeadManagementHelper.Deserialize(contactTagData, typeof(ContactTag));
+
+							contactTag.IsPredefined = AuthorizationManager.IsUserAuthorized(PermissionKey.ManagePredefinedTag) && contactTag.IsPredefined;
+
+							await ContactsBL.UpdateContactTagAsync(contactTag);
+
+							actionResult = new ProcessActionResult { Status = true };
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+					#endregion
+
+					#region AddContactTag
+					case PageAction.AddContactTag:
+						{
+
+							actionResult = new ProcessActionResult();
+
+							var contactTagData = ActionParameters.GetString("contactTag");
+							var tag = (ContactTag)LeadManagementHelper.Deserialize(contactTagData, typeof(ContactTag));
+							tag.IsPredefined = AuthorizationManager.IsUserAuthorized(PermissionKey.ManagePredefinedTag) && tag.IsPredefined;
+							if (String.IsNullOrEmpty(tag.Name))
+							{
+								actionResult.Message = "Invalid Tag Data";
+								actionResult.Status = false;
+								returnValue = LeadManagementHelper.Serialize(actionResult);
+								break;
+							}
+							try
+							{
+								var contactTag = await ContactsBL.CreateContactTagAsync(tag);
+
+								if (contactTag != null && contactTag.IdTag > 0)
+									actionResult = new ProcessActionResult { Status = true, Data = new { contactTag } };
+								else
+									actionResult = new ProcessActionResult { Status = false };
+
+								returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							}
+							catch (Exception ex)
+							{
+								ExceptionLogger.LogException(new CRMException(string.Format("AddContactTag parsing error. JSON [{0}]", ActionParameters.GetString("contactTag")), ex));
+								actionResult.Message = "Invalid Tag Data";
+								actionResult.Status = false;
+								returnValue = LeadManagementHelper.Serialize(actionResult);
+							}
+
+							break;
+						}
+					#endregion
+
 					#region GetTags
 
 					case PageAction.GetTags:
 						{
 
-							List<KeyValuePair<string, int>> allTags = ContactController.GetContactTags();
+							var tags = await ContactsBL.GetContactTagsAsync();
+
 							actionResult = new ProcessActionResult
 							{
 								Message = "",
 								Status = true,
 								Data =
-									new
-									{
-										tags = allTags.ToArray()
-									}
+										new
+										{
+											tags = tags.ToArray()
+										}
 							};
-
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
@@ -120,17 +179,39 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.TagContacts:
 						{
-							string idcontacts = ActionParameters.GetString("idcontacts");
-							string tag = ActionParameters.GetString("tag");
-
-							if (String.IsNullOrEmpty(idcontacts) || String.IsNullOrEmpty(tag))
+							try
 							{
-								HandleError((int)HttpStatusCode.InternalServerError, "Bad Parameters");
+								var idTags =
+									(List<IntValue>)
+										LeadManagementHelper.Deserialize(ActionParameters.GetString("idtags", "[]"),
+											typeof(List<IntValue>));
+
+								var idContacts = (List<IntValue>)
+									LeadManagementHelper.Deserialize(ActionParameters.GetString("idcontacts", "[]"),
+										typeof(List<IntValue>));
+
+								if (idTags.Count == 0)
+								{
+
+									returnValue =
+										LeadManagementHelper.Serialize(new ProcessActionResult
+										{
+											Status = false,
+											Message = "Bad Parameters"
+										});
+									break;
+								}
+								await ContactsBL.TagContactsAsync(idTags, idContacts);
+
+								actionResult = new ProcessActionResult { Status = true, Data = new { tag = ActionParameters.GetString("tag") } };
+							}
+							catch (Exception ex)
+							{
+								actionResult = new ProcessActionResult { Status = false };
 							}
 
-							bool status = ContactController.TagContacts(idcontacts, tag);
-							actionResult = new ProcessActionResult { Status = status, Data = new { Tag = tag } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
+
 							break;
 						}
 
@@ -140,15 +221,56 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.RemoveContactsTag:
 						{
-							string tag = ActionParameters.GetString("tag");
-
-							if (String.IsNullOrEmpty(tag))
+							var idTags =
+								(List<IntValue>)
+									LeadManagementHelper.Deserialize(ActionParameters.GetString("idTag", "[]"),
+										typeof(List<IntValue>));
+							if (idTags.Count == 0)
 							{
-								HandleError((int)HttpStatusCode.InternalServerError, "Bad Parameters");
-							}
 
-							bool tagremoved = ContactController.RemoveContactsTag(tag);
-							actionResult = new ProcessActionResult { Status = tagremoved };
+								returnValue =
+									LeadManagementHelper.Serialize(new ProcessActionResult
+									{
+										Status = false,
+										Message = "Invalid Tag Data"
+									});
+								break;
+							}
+							await ContactsBL.RemoveContactTagAsync(idTags);
+							actionResult = new ProcessActionResult { Status = true };
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+
+					#endregion
+
+					#region RemoveTagFromAllContacts
+
+					case PageAction.RemoveTagFromAllContacts:
+						{
+							int idTag = ActionParameters.GetIntOrNull("idTag") ?? 0;
+							try
+							{
+								if (idTag == 0)
+								{
+
+									returnValue =
+										LeadManagementHelper.Serialize(new ProcessActionResult
+										{
+											Status = false,
+											Message = "Invalid Tag Data"
+										});
+									break;
+								}
+								await ContactsBL.RemoveTagFromAllContactsAsync(idTag);
+								actionResult = new ProcessActionResult {Status = true};
+							}
+							catch (Exception ex)
+							{
+								ExceptionLogger.LogException(new CRMException(string.Format("RemoveTagFromAllContacts idtag:{0}", idTag), ex));
+								actionResult = new ProcessActionResult { Status = false };
+							}
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}

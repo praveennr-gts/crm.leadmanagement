@@ -81,7 +81,7 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string UploadContact = "upload-contact";
 		[JsonProperty]
-		public const string CreateTags = "create-tags";
+		public const string AddEditTags = "add-edit-tags";
 		[JsonProperty]
 		public const string CreateGroupsTeams = "create-groups-teams";
 		[JsonProperty]
@@ -230,5 +230,7 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string AddLeadRecordAssociation = "add-lead-record-association";
 		[JsonProperty]
 		public const string ViewMarketPulseData = "view-marketpulse";
+		[JsonProperty]
+		public const string ManagePredefinedTag = "manage-predefined-tag";
 	}
 }

@@ -1,0 +1,7 @@
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'CalendarEvent'
+			AND COLUMN_NAME = 'IdContact'
+		)
+	ALTER TABLE CalendarEvent ADD IdContact INT
