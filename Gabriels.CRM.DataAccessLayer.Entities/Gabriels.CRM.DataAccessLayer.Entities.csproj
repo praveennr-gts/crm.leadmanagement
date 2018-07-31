@@ -63,7 +63,7 @@
     <Compile Include="Contacts\LaunchStatusInfo.cs" />
     <Compile Include="Contacts\UploadedProtectedFileInfo.cs" />
     <Compile Include="Contacts\ContactTagInfo.cs" />
-    <Compile Include="EmailTemplates\EmailTemplateDraftInfo.cs" />
+    <Compile Include="Templates\TemplateDraftInfo.cs" />
     <Compile Include="Listings\ContactInquiryInfo.cs" />
     <Compile Include="Contacts\ContactNoteInfo.cs" />
     <Compile Include="Contacts\ContactPhoneTypeInfo.cs" />

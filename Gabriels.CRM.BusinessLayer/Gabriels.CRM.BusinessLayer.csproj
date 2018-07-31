@@ -101,9 +101,9 @@
     <Compile Include="BusinessLayerModule.cs" />
     <Compile Include="ContextDataProvider\ContextRemoverFactory.cs" />
     <Compile Include="ContextDataProvider\IContextRemoverFactory.cs" />
-    <Compile Include="EmailTemplates\EmailTemplatesMapperProfile.cs" />
-    <Compile Include="EmailTemplates\EmailTemplatesBL.cs" />
-    <Compile Include="EmailTemplates\IEmailTemplatesBL.cs" />
+    <Compile Include="Templates\TemplatesMapperProfile.cs" />
+    <Compile Include="Templates\TemplatesBL.cs" />
+    <Compile Include="Templates\ITemplatesBL.cs" />
     <Compile Include="ListingSearchFilters\ListingSearchFiltersBL.cs" />
     <Compile Include="ListingSearchFilters\IListingSearchFiltersBL.cs" />
     <Compile Include="Configuration\ConfigurationMapperProfile.cs" />

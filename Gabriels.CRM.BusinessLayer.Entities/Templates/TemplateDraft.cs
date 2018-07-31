@@ -1,10 +1,10 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Base;
 
-namespace Gabriels.CRM.BusinessLayer.Entities.EmailTemplates
+namespace Gabriels.CRM.BusinessLayer.Entities.Templates
 {
-	public class EmailTemplateDraft : IBusinessEntity
+	public class TemplateDraft : IBusinessEntity
 	{
-		public int? IdEmailTemplate { get; set; }
+		public int? IdTemplate { get; set; }
 		public string TemplateName { get; set; }
 		public string TemplateContent { get; set; }
 		public string LastSavedDate { get; set; }
