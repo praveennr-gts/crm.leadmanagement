@@ -1,6 +1,7 @@
 ﻿using System.Xml;
 using System.Security.Cryptography.X509Certificates;
 using System.Security.Cryptography.Xml;
+using Castle.Components.DictionaryAdapter.Xml;
 
 namespace Gabriels.CRM.Common.SAML
 {
@@ -47,6 +48,11 @@ namespace Gabriels.CRM.Common.SAML
             signedXml.ComputeSignature();
 
             var signature = signedXml.GetXml();
+			signature.Prefix = "ds";
+			foreach (XmlNode n in signature.SelectNodes("//*"))
+			{
+				n.Prefix = "ds";
+			}
             xmlSerializedSamlResponse.DocumentElement.SelectSingleNode("saml:Assertion", ns).PrependChild(signature);
         }
     }

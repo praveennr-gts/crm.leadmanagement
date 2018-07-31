@@ -182,7 +182,7 @@ namespace Gabriels.CRM.Common.SAML
 				        new NameIDType
 				        {
 					        Value = subject.Trim(),
-					        Format = "urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified"
+					        Format = "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress"
 				        },
 				        new SubjectConfirmationType
 				        {
@@ -212,7 +212,7 @@ namespace Gabriels.CRM.Common.SAML
 	        var context = new AuthnContextType
 	        {
 		        ItemsElementName = new[] {ItemsChoiceType5.AuthnContextClassRef},
-		        Items = new object[] {"urn:oasis:names:tc:SAML:2.0:ac:classes:unspecified"}
+				Items = new object[] { "urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport" }
 	        };
 	        authStatement.AuthnContext = context;
 

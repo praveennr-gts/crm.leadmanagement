@@ -66,6 +66,7 @@
     <Compile Include="PrintProviders\XpressDocs\IXpressDocsPrintProviderDAL.cs" />
     <Compile Include="QuickSearch\IQuickSearcherDAL.cs" />
     <Compile Include="QuickSearch\IQuickSearchConfigurationDAL.cs" />
+    <Compile Include="Saml\Dotloop\IDotloopServiceProviderDAL.cs" />
     <Compile Include="Saml\XpressDocs\IXpressDocsServiceProviderDAL.cs" />
     <Compile Include="Saml\IServiceProviderDAL.cs" />
     <Compile Include="Saml\IIdentityProviderDAL.cs" />
