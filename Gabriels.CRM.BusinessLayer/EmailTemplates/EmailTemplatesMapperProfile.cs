@@ -8,7 +8,9 @@ namespace Gabriels.CRM.BusinessLayer.EmailTemplates
 	{
 		public EmailTemplatesMapperProfile()
 		{
-			CreateMap<EmailTemplateDraftInfo, EmailTemplateDraft>();
+			CreateMap<EmailTemplateDraftInfo, EmailTemplateDraft>().
+				ForMember(dst => dst.LastSavedDate,
+					map => map.ResolveUsing(src => src.LastSavedDate.HasValue ? src.LastSavedDate.ToString() : null));
 		}
 	}
 }

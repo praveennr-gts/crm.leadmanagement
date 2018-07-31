@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.EmailTemplates;
+using Gabriels.CRM.BusinessLayer.Entities.EmailTemplates;
 using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.ajax

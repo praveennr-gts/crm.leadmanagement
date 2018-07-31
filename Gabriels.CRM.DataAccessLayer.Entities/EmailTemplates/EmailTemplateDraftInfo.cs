@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.DataAccessLayer.Entities.Base;
+﻿using System;
+using Gabriels.CRM.DataAccessLayer.Entities.Base;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.EmailTemplates
 {
@@ -7,6 +8,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.EmailTemplates
 		public int? IdEmailTemplate { get; set; }
 		public string TemplateName { get; set; }
 		public string TemplateContent { get; set; }
-		public string LastSavedDate { get; set; }
+		public DateTime? LastSavedDate { get; set; }
 	}
 }
