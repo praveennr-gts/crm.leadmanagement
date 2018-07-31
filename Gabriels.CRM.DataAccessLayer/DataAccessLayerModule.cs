@@ -5,6 +5,7 @@ using Gabriels.CRM.DataAccessLayer.Account;
 using Gabriels.CRM.DataAccessLayer.Authorization;
 using Gabriels.CRM.DataAccessLayer.ConfigConfiguration;
 using Gabriels.CRM.DataAccessLayer.Contacts;
+using Gabriels.CRM.DataAccessLayer.EmailTemplates;
 using Gabriels.CRM.DataAccessLayer.Instrumentation;
 using Gabriels.CRM.DataAccessLayer.Listings;
 using Gabriels.CRM.DataAccessLayer.Saml;
@@ -16,6 +17,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
+using Gabriels.CRM.DataAccessLayerContracts.EmailTemplates;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.DataAccessLayerContracts.Saml;
@@ -46,6 +48,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<ConfigurationDAL>().As<IConfigurationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<QuickSearchConfigurationDAL>().As<IQuickSearchConfigurationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<QuickSearcherDAL>().As<IQuickSearcherDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<EmailTemplatesDAL>().As<IEmailTemplatesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 		}
 	}
 }

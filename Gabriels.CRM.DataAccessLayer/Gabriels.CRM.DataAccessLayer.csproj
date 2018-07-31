@@ -74,6 +74,7 @@
     <Compile Include="Configuration\ConfigurationDAL.cs" />
     <Compile Include="Contacts\ContactsDAL.cs" />
     <Compile Include="DataAccessLayerModule.cs" />
+    <Compile Include="EmailTemplates\EmailTemplatesDAL.cs" />
     <Compile Include="Instrumentation\DapperStatsMessageProvider.cs" />
     <Compile Include="Listings\ListingsDAL.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderDAL.cs" />
