@@ -112,6 +112,18 @@ if ($targetsArray.Contains("test")) {
 	[System.IO.Compression.ZipFile]::CreateFromDirectory($coverageReportTempFolder, $destinationZipFile, $compressionLevel, $false)	
 }
 
+# dbup test
+if ($targetsArray.Contains("dbuptest")) {
+	Write-Host "`n>> Running DbUp Tests `n`n" -ForegroundColor DarkGreen
+	
+	& "go!" | & "$env:SystemWorkingFolder\Gabriels.CRM.DbUp\bin\$env:SystemBuildConfiguration\Gabriels.CRM.DbUp.exe" test
+
+	# check result
+	if ($LastExitCode -ne 0) {
+		Write-Host "`n`n>> DbUp tests failed. Exit code: $LastExitCode`n`n" -ForegroundColor DarkRed
+		exit $LastExitCode
+	}
+}
 
 # publish
 if ($targetsArray.Contains("publish")) {
