@@ -41,7 +41,7 @@ if ($targetsArray.Contains("sqllint")) {
 	Write-Host "`n>> Running Lint `n`n" -ForegroundColor DarkGreen
 	
 	# go to DbUp folder using the code alias path (so npm can install packages)
-	& cd $env:CODE_ALIAS_PATH\Gabriels.CRM.DbUp\
+	& cd "$env:CODE_ALIAS_PATH\Gabriels.CRM.DbUp\"
 	# install packages
 	& npm install
 	
@@ -57,7 +57,18 @@ if ($targetsArray.Contains("sqllint")) {
 	$lintExitCode = $LastExitCode
 	
 	# get and print last 5 lines from the lint report (these contain the summary)
-	Get-Content -tail 5 $sqlLintReportFilePath;
+	$resultText = Get-Content -tail 5 $sqlLintReportFilePath | Out-String
+	$errorCount = 0;
+	if ($resultText -match '([0-9]+) Errors\.') {
+		$errorCount = [int]$matches[1];
+	}
+	
+	if ($errorCount -gt 0) {
+		Write-Host $resultText -ForegroundColor DarkRed
+	}
+	else {
+		Write-Host $resultText
+	}
 	
 	# build path to zip file for the tsqllint report
 	$destinationZipFile = "$env:SystemArtifactsFolder\tsqllint_report.zip";
@@ -77,8 +88,8 @@ if ($targetsArray.Contains("sqllint")) {
 	}
 }
 
-# test
-if ($targetsArray.Contains("test")) {
+# unit test
+if ($targetsArray.Contains("unittest")) {
 	Write-Host "`n>> Running Unit Tests `n`n" -ForegroundColor DarkGreen
 	
 	$coverageReportRawFileName = "$env:SystemArtifactsFolder\coverage_report_raw.xml"
@@ -116,7 +127,8 @@ if ($targetsArray.Contains("test")) {
 if ($targetsArray.Contains("dbuptest")) {
 	Write-Host "`n>> Running DbUp Tests `n`n" -ForegroundColor DarkGreen
 	
-	& "go!" | & "$env:SystemWorkingFolder\Gabriels.CRM.DbUp\bin\$env:SystemBuildConfiguration\Gabriels.CRM.DbUp.exe" test
+	& cd "$env:SystemWorkingFolder\Gabriels.CRM.DbUp"
+	"go!" | & "$env:SystemWorkingFolder\Gabriels.CRM.DbUp\bin\$env:SystemBuildConfiguration\Gabriels.CRM.DbUp.exe" test
 
 	# check result
 	if ($LastExitCode -ne 0) {
