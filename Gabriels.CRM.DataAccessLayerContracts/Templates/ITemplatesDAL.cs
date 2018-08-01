@@ -9,10 +9,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 	[Intercept(InterceptorService.Security)]
 	public interface ITemplatesDAL
 	{
-		Task<IEnumerable<TemplateDraftInfo>> GetTemplateDraftsAsync(int idAppUser, int? idTemplate, bool includeTemplateContent);
+		Task<IEnumerable<TemplateDraftInfo>> GetTemplateDraftsAsync(int idAppUser, int? idTemplate, int templateType, bool includeTemplateContent);
 
-		Task<int> SaveTemplateDraftAsync(int idAppUser, int? idTemplate, string templateContent);
+		Task<int> SaveTemplateDraftAsync(int idAppUser, int? idTemplate, int templateType, string templateContent);
 
-		Task<int> DeleteTemplateDraftsAsync(int idAppUser, int? idTemplate);
+		Task<int> DeleteTemplateDraftsAsync(int idAppUser, int? idTemplate, int templateType);
 	}
 }

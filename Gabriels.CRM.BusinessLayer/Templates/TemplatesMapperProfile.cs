@@ -8,9 +8,11 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 	{
 		public TemplatesMapperProfile()
 		{
-			CreateMap<TemplateDraftInfo, TemplateDraft>().
-				ForMember(dst => dst.LastSavedDate,
-					map => map.ResolveUsing(src => src.LastSavedDate.HasValue ? src.LastSavedDate.ToString() : null));
+			CreateMap<TemplateDraftInfo, TemplateDraft>()
+				.ForMember(dst => dst.LastSavedDate,
+					map => map.ResolveUsing(src => src.LastSavedDate.HasValue ? src.LastSavedDate.ToString() : null))
+				.ForMember(dst => dst.TemplateType,
+					map => map.ResolveUsing(src => (TemplateType)src.TemplateType));
 		}
 	}
 }

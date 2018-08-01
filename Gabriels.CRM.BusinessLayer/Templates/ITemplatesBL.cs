@@ -9,8 +9,8 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 	[Intercept(InterceptorService.Security)]
 	public interface ITemplatesBL
 	{
-		Task<IEnumerable<TemplateDraft>> GetTemplateDraftsAsync(int? idTemplate, bool includeTemplateContent);
-		Task<int> SaveTemplateDraftAsync(int? idTemplate, string templateContent);
-		Task<int> DeleteTemplateDraftsAsync(int? idTemplate);
+		Task<IEnumerable<TemplateDraft>> GetTemplateDraftsAsync(int? idTemplate, TemplateType templateType, bool includeTemplateContent);
+		Task<int> SaveTemplateDraftAsync(int? idTemplate, TemplateType templateType, string templateContent);
+		Task<int> DeleteTemplateDraftsAsync(int? idTemplate, TemplateType templateType);
 	}
 }

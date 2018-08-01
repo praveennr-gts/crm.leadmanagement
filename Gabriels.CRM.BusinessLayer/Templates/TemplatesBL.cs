@@ -21,9 +21,9 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			_timeZoneBL = timeZoneBL;
 		}
 
-		public async Task<IEnumerable<TemplateDraft>> GetTemplateDraftsAsync(int? idTemplate, bool includeTemplateContent)
+		public async Task<IEnumerable<TemplateDraft>> GetTemplateDraftsAsync(int? idTemplate, TemplateType templateType, bool includeTemplateContent)
 		{
-			var templateDrafts = Mapper.Map<IEnumerable<TemplateDraft>>(await _templatesDAL.GetTemplateDraftsAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, includeTemplateContent));
+			var templateDrafts = Mapper.Map<IEnumerable<TemplateDraft>>(await _templatesDAL.GetTemplateDraftsAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, (int)templateType, includeTemplateContent));
 			
 			foreach (var templateDraft in templateDrafts)
 			{
@@ -34,14 +34,14 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			return templateDrafts;
 		}
 
-		public async Task<int> SaveTemplateDraftAsync(int? idTemplate, string templateContent)
+		public async Task<int> SaveTemplateDraftAsync(int? idTemplate, TemplateType templateType, string templateContent)
 		{
-			return await _templatesDAL.SaveTemplateDraftAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, templateContent);
+			return await _templatesDAL.SaveTemplateDraftAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, (int)templateType, templateContent);
 		}
 
-		public async Task<int> DeleteTemplateDraftsAsync(int? idTemplate)
+		public async Task<int> DeleteTemplateDraftsAsync(int? idTemplate, TemplateType templateType)
 		{
-			return await _templatesDAL.DeleteTemplateDraftsAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate);
+			return await _templatesDAL.DeleteTemplateDraftsAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, (int)templateType);
 		}
 	}
 }

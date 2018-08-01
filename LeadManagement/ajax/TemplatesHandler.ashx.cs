@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.LeadManagement;
 
@@ -19,7 +20,7 @@ namespace LeadManagement.ajax
 			{
 				case GetTemplateDrafts:
 				{
-					var templateDrafts = await TemplatesBL.GetTemplateDraftsAsync(ActionParameters.GetIntOrNull("idTemplate"), ActionParameters.GetBoolorNull("includeTemplateContent") ?? false);
+					var templateDrafts = await TemplatesBL.GetTemplateDraftsAsync(ActionParameters.GetIntOrNull("idTemplate"), (TemplateType)ActionParameters.GetInt("templateType"), ActionParameters.GetBoolorNull("includeTemplateContent") ?? false);
 					
 					return new ProcessActionResult
 					{
@@ -32,7 +33,7 @@ namespace LeadManagement.ajax
 				}
 				case SaveTemplateDraft:
 				{
-					var itemCount = await TemplatesBL.SaveTemplateDraftAsync(ActionParameters.GetIntOrNull("idTemplate"), ActionParameters.GetString("templateContent"));
+					var itemCount = await TemplatesBL.SaveTemplateDraftAsync(ActionParameters.GetIntOrNull("idTemplate"), (TemplateType)ActionParameters.GetInt("templateType"), ActionParameters.GetString("templateContent"));
 					
 					return new ProcessActionResult
 					{
@@ -41,7 +42,7 @@ namespace LeadManagement.ajax
 				}
 				case DeleteTemplateDrafts:
 				{
-					var itemCount = await TemplatesBL.DeleteTemplateDraftsAsync(ActionParameters.GetIntOrNull("idTemplate"));
+					var itemCount = await TemplatesBL.DeleteTemplateDraftsAsync(ActionParameters.GetIntOrNull("idTemplate"), (TemplateType)ActionParameters.GetInt("templateType"));
 					
 					return new ProcessActionResult
 					{

@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
@@ -22,13 +23,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 
-			emailTemplatesDAL.Setup(dal => dal.GetTemplateDraftsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>())).Returns(Task.FromResult<IEnumerable<TemplateDraftInfo>>(new List<TemplateDraftInfo> { new TemplateDraftInfo() }));
+			emailTemplatesDAL.Setup(dal => dal.GetTemplateDraftsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>())).Returns(Task.FromResult<IEnumerable<TemplateDraftInfo>>(new List<TemplateDraftInfo> { new TemplateDraftInfo() }));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
 			var emailTemplatesBL = new TemplatesBL(emailTemplatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
 
 			//Act
-			var result = await emailTemplatesBL.GetTemplateDraftsAsync(It.IsAny<int>(), It.IsAny<bool>());
+			var result = await emailTemplatesBL.GetTemplateDraftsAsync(It.IsAny<int>(), It.IsAny<TemplateType>(), It.IsAny<bool>());
 			
 			//Assert
 			Assert.IsNotEmpty(result);
@@ -42,13 +43,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 
-			emailTemplatesDAL.Setup(dal => dal.SaveTemplateDraftAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(1));
+			emailTemplatesDAL.Setup(dal => dal.SaveTemplateDraftAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(1));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
 			var emailTemplatesBL = new TemplatesBL(emailTemplatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
 
 			//Act
-			var result = await emailTemplatesBL.SaveTemplateDraftAsync(It.IsAny<int>(), It.IsAny<string>());
+			var result = await emailTemplatesBL.SaveTemplateDraftAsync(It.IsAny<int>(), It.IsAny<TemplateType>(), It.IsAny<string>());
 
 			//Assert
 			Assert.IsTrue(result > 0);
@@ -62,13 +63,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 
-			emailTemplatesDAL.Setup(dal => dal.DeleteTemplateDraftsAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(1));
+			emailTemplatesDAL.Setup(dal => dal.DeleteTemplateDraftsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(1));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
 			var emailTemplatesBL = new TemplatesBL(emailTemplatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
 
 			//Act
-			var result = await emailTemplatesBL.DeleteTemplateDraftsAsync(It.IsAny<int>());
+			var result = await emailTemplatesBL.DeleteTemplateDraftsAsync(It.IsAny<int>(), It.IsAny<TemplateType>());
 
 			//Assert
 			Assert.IsTrue(result > 0);
