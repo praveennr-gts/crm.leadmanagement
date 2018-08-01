@@ -13,9 +13,6 @@ if (-not (Test-Path env:SystemArtifactsFolder)) {
 	$env:SystemArtifactsFolder = 'c:\artifacts'
 }
 
-
-# create temp folder
-New-Item -ItemType Directory -Force -Path C:\Temp | Out-Null
 # create artifacts folder if it doesn't exist
 New-Item -ItemType Directory -Force -Path $env:SystemArtifactsFolder | Out-Null
 
@@ -36,6 +33,47 @@ if ($targetsArray.Contains("build")) {
 	if ($LastExitCode -ne 0) {
 		Write-Host "`n`n>> Compilation failed. Exit code: $LastExitCode`n`n" -ForegroundColor DarkRed
 		exit $LastExitCode
+	}
+}
+
+# sqllint
+if ($targetsArray.Contains("sqllint")) {
+	Write-Host "`n>> Running Lint `n`n" -ForegroundColor DarkGreen
+	
+	# go to DbUp folder using the code alias path (so npm can install packages)
+	& cd $env:CODE_ALIAS_PATH\Gabriels.CRM.DbUp\
+	# install packages
+	& npm install
+	
+	# build path to zip file for the sql lint report
+	$destinationTempFolder = "c:\tsqllint_report_tmp\";
+	New-Item -ItemType Directory -Force -Path $destinationTempFolder | Out-Null
+	$sqlLintReportFilePath = $destinationTempFolder + "\tsqllint_report.txt";
+	# make sure a report file doesn't already exist
+	Remove-Item -Force $sqlLintReportFilePath -ErrorAction SilentlyContinue
+
+	# run lint
+	& npm run-script --silent tsqllint > $sqlLintReportFilePath
+	$lintExitCode = $LastExitCode
+	
+	# get and print last 5 lines from the lint report (these contain the summary)
+	Get-Content -tail 5 $sqlLintReportFilePath;
+	
+	# build path to zip file for the tsqllint report
+	$destinationZipFile = "$env:SystemArtifactsFolder\tsqllint_report.zip";
+	
+	# remove existing zip file - if any
+	Remove-Item -Force $destinationZipFile -ErrorAction SilentlyContinue
+	
+	# zip report and add to artifacts path
+	Add-Type -Assembly System.IO.Compression.FileSystem
+	$compressionLevel = [System.IO.Compression.CompressionLevel]::Optimal
+	[System.IO.Compression.ZipFile]::CreateFromDirectory($destinationTempFolder, $destinationZipFile, $compressionLevel, $false)
+	
+	# check result
+	if ($lintExitCode -ne 0) {
+		Write-Host "`n`n>> Lint tests failed. Exit code: $lintExitCode`n`n" -ForegroundColor DarkRed
+		exit $lintExitCode
 	}
 }
 
