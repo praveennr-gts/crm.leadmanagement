@@ -6,9 +6,10 @@ variables:
 
 # cache packages folder in between jobs
 cache:
-  key: LeadManagement_(id-${CI_PROJECT_ID})_packages
+  key: LeadManagement_(id-${CI_PROJECT_ID})_cache
   paths:
   - packages/
+  - Gabriels.CRM.DbUp/node_modules/
 
 stages:
   - setup
@@ -18,27 +19,29 @@ stages:
 build:
   stage: setup
   script:
-    - docker run
+    - docker run -t
         --env SystemBuildConfiguration=$env:SystemBuildConfiguration
         --volume ${PWD}:c:/code
-        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.6.2-build-tools:latest c:\code\.gitlab-ci-script.ps1 '-targets:''build'''
+        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.6.2-build-tools:latest c:\code\.gitlab-ci-script.ps1 'build'
   artifacts:
     paths:
       # add the bin folder to the artifacts list, to be used for testing
       - Gabriels.CRM.BusinessLayer.Tests/bin/
       - Gabriels.CRM.Common.Tests/bin/
+      # add the bin folder for DbUp to the artifacts list, to be used for testing
+      - Gabriels.CRM.DbUp/bin/
         
-test:
+nunit:
   stage: test
   dependencies:
     - build
   script:
     - mkdir ${PWD}\_artifacts -Force | Out-Null
-    - docker run
+    - docker run -t
         --env SystemBuildConfiguration=$env:SystemBuildConfiguration
         --volume ${PWD}:c:/code
         --volume ${PWD}\_artifacts:c:/artifacts
-        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.6.2-build-tools:latest c:\code\.gitlab-ci-script.ps1 'test'
+        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.6.2-build-tools:latest c:\code\.gitlab-ci-script.ps1 'unittest'
   coverage: /^Visited\s+Branches\s+[0-9]+\s+of\s+[0-9]+\s+\((.+)\)/
   artifacts:
     when: always
@@ -48,7 +51,35 @@ test:
     - _artifacts/coverage_report_html.zip
     expire_in: 1 week
 
- 
+sqllint:
+  stage: test
+  script:
+    - mkdir ${PWD}\_artifacts -Force | Out-Null
+    - docker run -t
+        --env SystemBuildConfiguration=$env:SystemBuildConfiguration
+        --volume ${PWD}:c:/code
+        --volume ${PWD}\_artifacts:c:/artifacts
+        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.6.2-build-tools:latest c:\code\.gitlab-ci-script.ps1 'sqllint'
+  artifacts:
+    when: always
+    name: "tsqllint_report-$env:CI_COMMIT_REF_NAME-$env:CI_COMMIT_SHA"
+    paths:
+    - _artifacts/tsqllint_report.zip
+    expire_in: 1 week
+  allow_failure: true
+
+dbuptest:
+  stage: test
+  dependencies:
+    - build
+  script:
+    - mkdir ${PWD}\_artifacts -Force | Out-Null
+    - docker run -t
+        --env SystemBuildConfiguration=$env:SystemBuildConfiguration
+        --volume ${PWD}:c:/code
+        --volume ${PWD}\_artifacts:c:/artifacts
+        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.6.2-build-tools:latest c:\code\.gitlab-ci-script.ps1 'dbuptest'
+
 publish:
   stage: publish
   dependencies: []
@@ -58,7 +89,7 @@ publish:
     - develop
   script:
     - mkdir ${PWD}\_artifacts -Force | Out-Null
-    - docker run
+    - docker run -t
         --env SystemBuildConfiguration=$env:SystemBuildConfiguration
         --volume ${PWD}:c:/code
         --volume ${PWD}\_artifacts:c:/artifacts
