@@ -1,0 +1,15 @@
+{
+	"name": "gabriels.crm.dbup",
+	"version": "1.0.0",
+	"description": "Package used to lint SQL scripts used by DbUp.",
+	"main": "",
+	"dependencies": {},
+	"devDependencies": {
+		"tsqllint": "^1.11.0"
+	},
+	"scripts": {
+		"tsqllint": "node .\\node_modules\\tsqllint\\tsqllint.js .\\Scripts\\"
+	},
+	"author": "Alex Raileanu <alexr@gabriels.net>",
+	"license": "ISC"
+}
