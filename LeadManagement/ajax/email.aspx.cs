@@ -87,6 +87,29 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.Email:
 					case PageAction.AddApprovalTaskEmail:
 						{
+							var idagents =
+								(List<StringValue>)
+									LeadManagementHelper.Deserialize(ActionParameters.GetString("idagent", "[]"),
+										typeof(List<StringValue>)) ?? new List<StringValue>();
+							
+							if (!AuthorizationManager.IsUserAuthorized(PermissionKey.SendEblastOnBehalfOfMultipleAgents) 
+								&& idagents.Count > 1)
+							{
+								throw new AuthorizationException();
+							}
+							string auth_token = currentUser.Token;
+							if (idagents.Count == 1 &&
+								currentUser.RecordType != RecordType.Agent)
+							{
+								AgentInfo agentSelected =
+									UserController.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == idagents[0].Value);
+
+								if (agentSelected != null)
+								{
+									auth_token = agentSelected.Token;
+								}
+							}
+
 							bool sendForApproval = (AuthorizationManager.IsUserAuthorized(PermissionKey.AqApproval) &&
 													FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||
 													Action == PageAction.AddApprovalTaskEmail;
@@ -169,25 +192,6 @@ namespace LeadManagement.Includes.ajax
 
 							campaignId = CampaignController.AddMassEmailCampaign(campaignName, idtemplate, bodyNoContactRender, subject,
 								postToYapmo);
-
-							var idagents =
-								(List<StringValue>)
-									LeadManagementHelper.Deserialize(ActionParameters.GetString("idagent", "[]"),
-										typeof(List<StringValue>)) ?? new List<StringValue>();
-
-							string auth_token = currentUser.Token;
-
-							if (idagents.Count == 1 &&
-								currentUser.RecordType != RecordType.Agent)
-							{
-								AgentInfo agentSelected =
-									UserController.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == idagents[0].Value);
-
-								if (agentSelected != null)
-								{
-									auth_token = agentSelected.Token;
-								}
-							}
 
 							ProcessActionResult result = new ProcessActionResult() { Status = false };
 

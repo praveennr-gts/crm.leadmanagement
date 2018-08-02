@@ -27,7 +27,11 @@ namespace Gabriels.CRM.DbUp
 				if (!testModeEnabled) transactionScope.Complete();
 			}
 #if DEBUG
-			Console.ReadLine();
+			var unattendedModeEnabled = args != null && args.Length > 1 && string.Equals(args[1], "unattended");
+			if (unattendedModeEnabled == false)
+			{
+				Console.ReadLine();
+			}
 #endif
 
 			return result ? 0 : -1;
