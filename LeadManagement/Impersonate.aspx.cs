@@ -20,10 +20,10 @@ namespace LeadManagement
 				}
 				catch (Exception)
 				{
-					//handle the error?
+					// TODO: login failed authentication attempt using impersonate token
 				}
 
-				Response.Redirect(AuthenticationManager.DefaultLoginPage);
+				Response.Redirect(AuthenticationManager.DefaultLandingPage);
 			}));
         }
     }
