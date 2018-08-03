@@ -367,11 +367,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await GetEndecaRecordsAsync(idWebsite, ids, new List<string>
 			{
 				"Address",
-				"AddressCity",
-				"AddrStateAbbr",
-				"AddrZip",
 				"Price",
-				"PriceUnformatted",
 				"Bedroom",
 				"BathsFull",
 				"IdListing"
