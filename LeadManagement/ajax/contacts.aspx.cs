@@ -264,7 +264,7 @@ namespace LeadManagement.Includes.ajax
 									break;
 								}
 								await ContactsBL.RemoveTagFromAllContactsAsync(idTag);
-								actionResult = new ProcessActionResult {Status = true};
+								actionResult = new ProcessActionResult { Status = true };
 							}
 							catch (Exception ex)
 							{
@@ -772,10 +772,9 @@ namespace LeadManagement.Includes.ajax
 															ActionParameters.GetDecimalOrNull("maxPrice"),
 															ActionParameters.GetIntOrNull("bedrooms"),
 															ActionParameters.GetIntOrNull("bathrooms"),
-															(ContactLocation[])
-																LeadManagementHelper.Deserialize(ActionParameters.GetString("locations", "[]"), typeof(ContactLocation[])),
-															(PropertyType[])
-																LeadManagementHelper.Deserialize(ActionParameters.GetString("propertyTypes", "[]"), typeof(PropertyType[]))
+															(ContactLocation[])LeadManagementHelper.Deserialize(ActionParameters.GetString("locations", "[]"), typeof(ContactLocation[])),
+															(PropertyType[])LeadManagementHelper.Deserialize(ActionParameters.GetString("propertyTypes", "[]"), typeof(PropertyType[])),
+															(Channel[])LeadManagementHelper.Deserialize(ActionParameters.GetString("channels", "[]"), typeof(Channel[]))
 															);
 
 							actionResult = new ProcessActionResult
