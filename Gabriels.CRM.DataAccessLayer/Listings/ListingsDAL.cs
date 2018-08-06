@@ -32,7 +32,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 		public async Task<MarketPulseDataInfo> GetMarketPulseDataAsync(string zipcode, int idWebsite, int idAppUser)
 		{
-			return await QueryFirstOrDefaultAsync<MarketPulseDataInfo>("usp_GetMarketPulseByZipcode", new { Zipcode = zipcode, IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<MarketPulseDataInfo>("usp_GetMarketPulseByZipcode", new { Zipcode = zipcode, IdWebsite = idWebsite, IdAppUser = idAppUser });
 		}
 		
 		public async Task<int> CreatePocketListingAsync(int idAccountGroup, int idAccount, string idAgent, string listingInfo, string zipCode)

@@ -542,7 +542,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var result =
 				await
 					contactsBL.GetMatchedListingsAsync(It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<int>(), It.IsAny<int>(),
-						It.IsAny<IEnumerable<ContactLocation>>(), It.IsAny<IEnumerable<PropertyType>>());
+						It.IsAny<IEnumerable<ContactLocation>>(), It.IsAny<IEnumerable<PropertyType>>(), It.IsAny<IEnumerable<Channel>>());
 
 			//Assert
 			Assert.IsNotNull(result);
