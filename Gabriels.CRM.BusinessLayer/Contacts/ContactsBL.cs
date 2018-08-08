@@ -481,8 +481,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 									 select long.Parse(location.Region.Split(':')[0]));
 			}
 
-			refinements.AddRange(GetFilterOptions("PropertyType", propertyTypes.ToList().ConvertAll(item => item.Name), filters));
-			refinements.AddRange(GetFilterOptions("Channel", channels.ToList().ConvertAll(item => item.Name), filters));
+			if (propertyTypes != null)
+			{
+				refinements.AddRange(GetFilterOptions("PropertyType", propertyTypes.ToList().ConvertAll(item => item.Name), filters));
+			}
+
+			if (channels != null)
+			{
+				refinements.AddRange(GetFilterOptions("Channel", channels.ToList().ConvertAll(item => item.Name), filters));
+			}
 
 			var listings = await _listingsDAL.GetFilteredListingsAsync(user.Website.IdWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements,
 						15, new List<string>
