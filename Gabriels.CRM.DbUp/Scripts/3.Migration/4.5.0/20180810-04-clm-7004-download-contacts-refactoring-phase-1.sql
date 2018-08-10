@@ -39,11 +39,6 @@ IF NOT EXISTS(SELECT 1 FROM EmailTemplate WHERE IdEmailTemplateType=200 AND Name
            ,''
            ,''
            ,'Contacts Download Request'
-           ,'Request Contacts Download'
-           ,''
-           ,''
-           ,''
-           ,'Request Contacts Download'
            ,'<meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta name="viewport" content="width=device-width"><meta name="format-detection" content="address=no;email=no;telephone=no">
 			<title></title>
 			<style type="text/css">/* Modified:30/10/2014 */
