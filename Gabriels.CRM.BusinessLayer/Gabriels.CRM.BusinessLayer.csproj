@@ -159,6 +159,7 @@
     <Compile Include="QuickSearch\Searcher\BusinessDealsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\BusinessReportsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\BusinessDocumentsSearcher.cs" />
+    <Compile Include="QuickSearch\Searcher\CutomerDetailsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\MLSListingsAdditionalDocsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\MLSListingsDetailsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\MLSListingsDocumentsSearcher.cs" />
