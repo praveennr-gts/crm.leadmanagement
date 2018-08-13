@@ -47,7 +47,7 @@ BEGIN
 			t.Title LIKE '%' + @SearchTerm + '%'
 			OR pt.NAME LIKE '%' + @SearchTerm + '%'
 			)
-		AND @IdWebsite=526 AND t.IdTaskType IN (
+		AND t.IdTaskType IN (
 			15
 			,16
 			)
