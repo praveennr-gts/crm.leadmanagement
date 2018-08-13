@@ -46,7 +46,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactType> contactTypes);
 
 		Task<Tuple<IEnumerable<Listing>, long>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice, int? bedrooms,
-			int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<PropertyType> propertyTypes);
+			int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<PropertyType> propertyTypes, IEnumerable<Channel> channels);
 
 		Task<IEnumerable<ContactTag>> GetContactTagsAsync(string idAgent = null);
 

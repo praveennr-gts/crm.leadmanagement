@@ -15,6 +15,7 @@ using System.Text;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
+using Gabriels.CRM.BusinessLayer.Entities.ListingSearchFilters;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
@@ -365,7 +366,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						{
 							var listing = GetListingFromDictionary(listingDictionary);
 							savedListing.Title = savedListing.DisplayTitle = listing.Title;
-							savedListing.Channel = listing.Channel;
 						}
 					}
 					contact.SavedListings = contact.SavedListings.Where(L => !String.IsNullOrEmpty(L.Title)).ToList();
@@ -466,8 +466,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return contact;
 		}
 
-		public async Task<Tuple<IEnumerable<Listing>, long>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice,
-			int? bedrooms, int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<PropertyType> propertyTypes)
+		public async Task<Tuple<IEnumerable<Listing>, long>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<PropertyType> propertyTypes, IEnumerable<Channel> channels)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -482,27 +481,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 									 select long.Parse(location.Region.Split(':')[0]));
 			}
 
-			if (filters != null && propertyTypes != null)
+			if (propertyTypes != null)
 			{
-				const string propertyTypeRefinement = "PropertyType";
-				if (filters.ContainsKey(propertyTypeRefinement))
-				{
-					foreach (var propertyType in propertyTypes)
-					{
-						var refinement =
-							filters[propertyTypeRefinement].FirstOrDefault(
-								kvp => string.Equals(kvp.Key, propertyType.Name, StringComparison.InvariantCultureIgnoreCase));
-						if (!string.IsNullOrEmpty(refinement.Value))
-						{
-							refinements.Add(long.Parse(refinement.Value.Split('|')[0]));
-						}
-					}
-				}
+				refinements.AddRange(GetFilterOptions("PropertyType", propertyTypes.ToList().ConvertAll(item => item.Name), filters));
 			}
 
-			var listings =
-				await
-					_listingsDAL.GetFilteredListingsAsync(user.Website.IdWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements,
+			if (channels != null)
+			{
+				refinements.AddRange(GetFilterOptions("Channel", channels.ToList().ConvertAll(item => item.Name), filters));
+			}
+
+			var listings = await _listingsDAL.GetFilteredListingsAsync(user.Website.IdWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements,
 						15, new List<string>
 						{
 							"Address",
@@ -510,15 +499,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							"AddrStateAbbr",
 							"AddrZip",
 							"Price",
-							"PriceUnformatted",
 							"Bedroom",
 							"BathsFull",
 							"IdListing",
-							"Channel"
+							"CodeListingType"
 						});
 
-			return new Tuple<IEnumerable<Listing>, long>(listings.Item1.ToList().ConvertAll(GetListingFromDictionary),
-				listings.Item2);
+			return new Tuple<IEnumerable<Listing>, long>(listings.Item1.ToList().ConvertAll(GetListingFromDictionary), listings.Item2);
 		}
 
 		public async Task<IEnumerable<ContactTag>> GetContactTagsAsync(string idAgentSelected = null)
@@ -605,23 +592,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var listing = new Listing
 			{
 				Title = title,
-				DisplayTitle = title,
-				Channel = "rentals"
+				DisplayTitle = title
 			};
 
-			var channel = listingDictionary.ContainsKey("Channel") ? listingDictionary["Channel"] : null;
-			if (!string.IsNullOrEmpty(channel))
-			{
-				listing.Channel = channel.ToLower();
-			}
-			else
-			{
-				int priceformatted;
-				if (
-					int.TryParse(listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("PriceUnformatted")).Value,
-						out priceformatted) && priceformatted > 5000)
-					listing.Channel = "sales";
-			}
+			var codeListingType = listingDictionary.ContainsKey("CodeListingType") ? listingDictionary["CodeListingType"] : null;
+			
+			listing.Channel = GetChannelByCodeListingType(codeListingType); 
 
 			if (listingDictionary.ContainsKey("IdListing"))
 			{
@@ -630,5 +606,42 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return listing;
 		}
+
+		private string GetChannelByCodeListingType(string codeListingType)
+		{
+			switch (codeListingType.ToUpper())
+			{
+				case "S":
+					return "Sales";
+				case "R":
+					return "Rentals";
+				case "F":
+					return "Foreclosure";
+				default:
+					return "Unavailable";
+			}
+		}
+
+		private List<long> GetFilterOptions(string filterName, IEnumerable<string> valueNames, Dictionary<string, List<KeyValuePair<string, string>>> filters)
+		{
+			var result = new List<long>();
+
+			if (filters != null && valueNames != null)
+			{
+				if (filters.ContainsKey(filterName))
+				{
+					foreach (var valueName in valueNames)
+					{
+						var refinement = filters[filterName].FirstOrDefault(kvp => string.Equals(kvp.Key, valueName, StringComparison.InvariantCultureIgnoreCase));
+						if (!string.IsNullOrEmpty(refinement.Value))
+						{
+							result.Add(long.Parse(refinement.Value.Split('|')[0]));
+						}
+					}
+				}
+			}
+			return result;
+		}
+
 	}
 }
