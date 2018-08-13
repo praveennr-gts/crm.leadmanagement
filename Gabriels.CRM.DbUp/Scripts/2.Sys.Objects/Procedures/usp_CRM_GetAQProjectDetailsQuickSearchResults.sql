@@ -38,16 +38,9 @@ BEGIN
 		,t.IdTask AS Id
 	FROM Project_Tasks t
 	INNER JOIN Project_TaskTypes pt ON t.IdTaskType = pt.IdProjectTaskType
-	WHERE (
-			T.CreatedBy = @IdAppUser
+	WHERE (T.CreatedBy = @IdAppUser
 			OR T.Assignee = @IdAppUser
-			OR ',' + ISNULL(T.Watchers, '') + ',' LIKE '%,' + CAST(@IdAppUser AS VARCHAR(10)) + ',%'
-			OR (
-				T.Reporter = @IdAppUser
-				AND dbo.udf_IsUserAuthorized(@IdAppUser, 'view-pmp-task') = 1
-				)
-			OR dbo.udf_IsUserAuthorized(@IdAppUser, 'view-all-pmp-task-admin') = 1
-			)
+			OR ',' + ISNULL(T.Watchers, '') + ',' LIKE '%,' + CAST(@IdAppUser AS VARCHAR(10)) + ',%')
 		AND T.Active = 1
 		AND T.IdWebsite = @IdWebsite
 		AND (

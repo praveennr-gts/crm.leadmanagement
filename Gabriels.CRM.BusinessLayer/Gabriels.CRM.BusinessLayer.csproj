@@ -164,6 +164,7 @@
     <Compile Include="QuickSearch\Searcher\MLSListingsDetailsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\MLSListingsDocumentsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\AQProjectDetailsSearcher.cs" />
+    <Compile Include="QuickSearch\Searcher\PMPProjectDetailsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\RSVPSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\UsersSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\TeamsSearcher.cs" />
