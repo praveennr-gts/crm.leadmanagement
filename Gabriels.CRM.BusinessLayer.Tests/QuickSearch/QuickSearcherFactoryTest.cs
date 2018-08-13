@@ -38,7 +38,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 								() => new UsersSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new RSVPSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new AQProjectDetailsSearcher(It.IsAny<IQuickSearcherDAL>()),
-								() => new AEProjectDetailsSearcher(It.IsAny<IQuickSearcherDAL>())
+								() => new AEProjectDetailsSearcher(It.IsAny<IQuickSearcherDAL>()),
+								() => new CustomerDetailsSearcher(It.IsAny<IQuickSearcherDAL>())
 
 			);
 		}
