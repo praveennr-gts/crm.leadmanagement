@@ -1,0 +1,13 @@
+IF NOT EXISTS (
+		SELECT *
+		FROM sys.tables
+		WHERE NAME = 'TemplateDrafts'
+		)
+	CREATE TABLE TemplateDrafts (
+		IdAppuser INT NOT NULL
+		,IdTemplate INT
+		,TemplateType INT NOT NULL
+		,TemplateName VARCHAR(200)
+		,TemplateContent VARCHAR(MAX)
+		,LastSavedDate DATETIME DEFAULT(Getdate())
+		)
