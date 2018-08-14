@@ -345,15 +345,16 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			return await Task.FromResult(EndecaUtility.GetRecords(idWebsite, ids.ToList(), attributes.ToList(), pipeline));
 		}
 
-		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetEndecaFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, int recordCount, IEnumerable<string> attributes)
+		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetEndecaFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo)
 		{
 			const int endecaMaxValue = 999000000;
 			
 			long totalRecords;
 			var listings = EndecaUtility.GetFilteredListings(idWebsite, refinements, null, null, null, out totalRecords,
-												PriceMin: minPrice.HasValue ? (double)minPrice.Value : 0, PriceMax: maxPrice.HasValue ? (double)maxPrice.Value : endecaMaxValue, 
-												SqFeetMin: 0, SqFeetMax: endecaMaxValue, 
-												Bedroom: bedrooms ?? 0, BathsFul: bathrooms ?? 0, NavNumERecs: recordCount, RecordAttributes: attributes.ToList());
+												minPrice.HasValue ? (double)minPrice.Value : 0, maxPrice.HasValue ? (double)maxPrice.Value : endecaMaxValue, 
+												0, endecaMaxValue,
+												bedrooms ?? 0, bathrooms ?? 0, attributes.ToList(), 
+												navERecsOffset: recordsFrom, navNumERecs: recordsTo - recordsFrom);
 
 			return await Task.FromResult(new Tuple<IEnumerable<Dictionary<string, string>>, long>(listings, totalRecords));
 		}
