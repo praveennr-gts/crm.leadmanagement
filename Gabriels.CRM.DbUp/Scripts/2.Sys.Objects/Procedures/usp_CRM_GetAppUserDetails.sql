@@ -47,6 +47,8 @@ BEGIN
 		WebsiteURL					= c.WebsiteURL,
 		LeadRoutingEnabled			= a.LeadRoutingEnabled,
 		UTCOffsetMinutes			= b.UTCOffsetMinutes,
+		DateFormat					= b.DateFormat,
+		TimeFormat					= b.TimeFormat,
 		IdNotificationPreference	= a.IdNotificationPreference,
 		InstagramUrl				= ISNULL(a.InstagramUrl, ''),
 		ContactEmail				= ISNULL(a.ContactEmail, ''),

@@ -146,5 +146,31 @@ namespace Gabriels.CRM.BusinessLayer.Tests.TimeZone
 			//Assert
 			Assert.AreEqual(result, null);
 		}
+
+		[Test]
+		public void Test_ConvertToUnixFormat_When_Null_Input_Returns_Null()
+		{
+			//Arrange
+			var timezoneBL = new TimeZoneBL();
+
+			//Act
+			var result = timezoneBL.ConvertToUnixFormat(null);
+
+			//Assert
+			Assert.IsNull(result);
+		}
+
+		[Test]
+		public void Test_ConvertToUnixFormat()
+		{
+			//Arrange
+			var timezoneBL = new TimeZoneBL();
+
+			//Act
+			var result = timezoneBL.ConvertToUnixFormat(new DateTime(1969, 12, 31, 23, 59, 0));
+
+			//Assert
+			Assert.AreEqual(result, -60);
+		}
 	}
 }

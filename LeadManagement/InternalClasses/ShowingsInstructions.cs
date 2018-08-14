@@ -48,8 +48,10 @@ namespace Gabriels.CRM.LeadManagement
         public int IdShowing { get; set; }
        public string IdListing { get; set; }
        public string StartDate { get; set; }
+	   public string EndDate { get; set; }
+	   public double? UnixStartDate { get; set; }
+	   public double? UnixEndDate { get; set; }
        public string Buyer { get; set; }
-        public string EndDate { get; set; }
         public int IdShowingStatusOption { get; set; }
         public string Note { get; set; }
         public int IdContactShowingAgent { get; set; }
@@ -73,8 +75,15 @@ namespace Gabriels.CRM.LeadManagement
            IdListingAgent = (Record.Table.Columns.Contains("IdListingAgent")) ? Convert.ToString(Record["IdListingAgent"]) : "";
            IdListing = Convert.ToString(Record["IdListing"]);
 		   var timezoneBL = Container.Resolve<ITimeZoneBL>();
-		   StartDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
-		   EndDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["EndDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
+		   
+		   var startDate = timezoneBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes);
+		   StartDate = timezoneBL.ConvertDateTimeToString(startDate, "M/d/yyyy h:mm tt");
+		   UnixStartDate = timezoneBL.ConvertToUnixFormat(startDate);
+		   
+		   var endDate = timezoneBL.ConvertToLocalDateTime(Record["EndDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes);
+		   EndDate = timezoneBL.ConvertDateTimeToString(endDate, "M/d/yyyy h:mm tt");
+		   UnixEndDate = timezoneBL.ConvertToUnixFormat(endDate);
+
            Buyer = Convert.ToString(Record["Buyer"]);
            IdShowingStatusOption = Convert.ToInt32(Record["IdShowingStatusOption"]);
            Note = Convert.ToString(Record["Note"]);

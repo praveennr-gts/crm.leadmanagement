@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Data;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.ModuleContainer;
@@ -21,11 +20,13 @@ namespace Gabriels.CRM.LeadManagement
         public string DateCreated { get; set; }
         public string StartDate { get; set; }
         public string EndDate { get; set; }
+		public double? UnixDateCreated { get; set; }
+		public double? UnixStartDate { get; set; }
+		public double? UnixEndDate { get; set; }
         public char IsAllDay { get; set; }
         public char IsPrivate { get; set; }
         public char AllowUpdate { get; set; }
         public int IdEventType { get; set; }
-        //public int IdContact { get; set; }
         public int IdEventStatus { get; set; }
         public string ListingTitle { get; set;  }
         public string IdListing { get; set; }
@@ -43,20 +44,25 @@ namespace Gabriels.CRM.LeadManagement
             IdCalendarEvent = Convert.ToInt32(Record["IdCalendarEvent"]);
             IdLead = Convert.ToInt32(Record["IdLead"]);
             LeadName = Convert.ToString(Record["LeadName"]);
-            //IdContact = Convert.ToInt32(Record["IdContact"]);
             IdEventType = Convert.ToInt32(Record["IdEventType"]);
             Title = Convert.ToString(Record["Title"]);
             Description = Convert.ToString(Record["Description"]);
             IdAgent = (Record["IdAgent"] is DBNull) ? null : Convert.ToString(Record["IdAgent"]);
 
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
-			StartDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
-			EndDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["EndDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes));
+			var startDate = timezoneBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes);
+			StartDate = timezoneBL.ConvertDateTimeToString(startDate);
+	        UnixStartDate = timezoneBL.ConvertToUnixFormat(startDate);
+
+			var endDate = timezoneBL.ConvertToLocalDateTime(Record["EndDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes);
+			EndDate = timezoneBL.ConvertDateTimeToString(endDate);
+	        UnixEndDate = timezoneBL.ConvertToUnixFormat(endDate);
+
+			var dateCreated = timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes);
+			DateCreated = timezoneBL.ConvertDateTimeToString(dateCreated, "M/d/yyyy");
+			UnixDateCreated = timezoneBL.ConvertToUnixFormat(dateCreated);
 
             IsPrivate = Convert.ToChar(Record["IsPrivate"]);
-
-			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
-
             IsAllDay = Convert.ToChar(Record["IsAllDay"]);
             IdEventStatus = Convert.ToInt32(Record["IdEventStatus"]);
             AllowUpdate = Convert.ToChar(Record["AllowUpdate"]);
