@@ -56,7 +56,9 @@
     <Compile Include="Common\IntValue.cs" />
     <Compile Include="Common\StringValue.cs" />
     <Compile Include="Common\TypeValue.cs" />
+    <Compile Include="Contacts\AgentMatchingResidentialBuyers.cs" />
     <Compile Include="Contacts\LaunchStatus.cs" />
+    <Compile Include="Contacts\SellerPreference.cs" />
     <Compile Include="Contacts\UploadedProtectedFile.cs" />
     <Compile Include="Contacts\ContactTag.cs" />
     <Compile Include="ListingSearchFilters\area.cs" />

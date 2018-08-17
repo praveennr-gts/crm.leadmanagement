@@ -113,6 +113,17 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					MaxPercentageOfOffice = contactInfo.Preference != null ? contactInfo.Preference.MaxPercentageOfOffice : null,
 					MinCapRate = contactInfo.Preference != null ? contactInfo.Preference.MinCapRate : null,
 					MaxCapRate = contactInfo.Preference != null ? contactInfo.Preference.MaxCapRate : null,
+
+					SellerAddress1 = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Address1 : null,
+					SellerAddress2 = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Address2 : null,
+					SellerCountry = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Country : null,
+					SellerState = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.State : null,
+					SellerCity = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.City : null,
+					SellerZip = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Zip : null,
+					SellerBedrooms = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Bedrooms : null,
+					SellerBathrooms = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Bathrooms : null,
+					SellerMinPrice = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.MinPrice : null,
+					SellerMaxPrice = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.MaxPrice : null
 				});
 		}
 
@@ -188,6 +199,17 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					MaxPercentageOfOffice = contactInfo.Preference != null ? contactInfo.Preference.MaxPercentageOfOffice : null,
 					MinCapRate = contactInfo.Preference != null ? contactInfo.Preference.MinCapRate : null,
 					MaxCapRate = contactInfo.Preference != null ? contactInfo.Preference.MaxCapRate : null,
+
+					SellerAddress1 = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Address1 : null,
+					SellerAddress2 = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Address2 : null,
+					SellerCountry = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Country : null,
+					SellerState = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.State : null,
+					SellerCity = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.City : null,
+					SellerZip = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Zip : null,
+					SellerBedrooms = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Bedrooms : null,
+					SellerBathrooms = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Bathrooms : null,
+					SellerMinPrice = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.MinPrice : null,
+					SellerMaxPrice = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.MaxPrice : null
 				});
 		}
 
@@ -332,6 +354,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							result.ClientCustomerTypes = (await resultSets.ReadAsync<ClientCustomerTypeInfo>()).ToList();
 							result.PropertyDescriptionTypes = (await resultSets.ReadAsync<PropertyDescriptionTypeInfo>()).ToList();
 							result.Preference = (await resultSets.ReadAsync<ContactPreferenceInfo>()).FirstOrDefault();
+							result.SellerPreference = (await resultSets.ReadAsync<SellerPreferenceInfo>()).FirstOrDefault();
 
 							result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();
 							result.ChildContacts = (await resultSets.ReadAsync<ContactInfo>()).ToArray();
@@ -443,7 +466,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				});
 
 		}
-		
 
 		public async Task TagContactsAsync(IEnumerable<IntValueInfo> idTags, IEnumerable<IntValueInfo> idContacts,
 			string authenticationToken)
@@ -457,6 +479,30 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 				});
 
+		}
+
+		public async Task<IEnumerable<AgentMatchingResidentialBuyersInfo>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact)
+		{
+			return await QueryAsync<AgentMatchingResidentialBuyersInfo>("usp_CRM_GetMatchingResidentialBuyersResultsFromOtherAgents", new
+			{
+				IdContact = idContact
+			});
+		}
+
+		public async Task<IEnumerable<ContactInfo>> GetOwnMatchingResidentialBuyersResultsAsync(int idContact)
+		{
+			return await QueryAsync<ContactInfo>("usp_CRM_GetOwnMatchingResidentialBuyersResults", new
+			{
+				IdContact = idContact
+			});
+		}
+
+		public async Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersByAgentAsync(int idAppUser)
+		{
+			return await QueryAsync<ContactInfo>("usp_CRM_GetMatchingResidentialBuyersByAgent", new
+			{
+				IdAppUser = idAppUser
+			});
 		}
 	}
 }

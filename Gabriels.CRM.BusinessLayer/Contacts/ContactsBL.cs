@@ -15,7 +15,6 @@ using System.Text;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
-using Gabriels.CRM.BusinessLayer.Entities.ListingSearchFilters;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
@@ -86,10 +85,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
-			var result =
-				await
-					_contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup,
-						user.IdAccount, idAgent, user.Token);
+			var result = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent, user.Token);
 
 			return Mapper.Map<ContactResult>(result);
 		}
@@ -556,6 +552,27 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					Mapper.Map<IEnumerable<IntValueInfo>>(idContacts), user.Token);
 		}
 
+		public async Task<IEnumerable<AgentMatchingResidentialBuyers>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact)
+		{
+			var result = await _contactsDAL.GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(idContact);
+
+			return Mapper.Map<IEnumerable<AgentMatchingResidentialBuyers>>(result);
+		}
+
+		public async Task<IEnumerable<Contact>> GetOwnMatchingResidentialBuyersResultsAsync(int idContact)
+		{
+			var result = await _contactsDAL.GetOwnMatchingResidentialBuyersResultsAsync(idContact);
+
+			return Mapper.Map<IEnumerable<Contact>>(result);
+		}
+
+		public async Task<IEnumerable<Contact>> GetMatchingResidentialBuyersByAgentAsync(int idAppUser)
+		{
+			var result = await _contactsDAL.GetMatchingResidentialBuyersByAgentAsync(idAppUser);
+
+			return Mapper.Map<IEnumerable<Contact>>(result);
+		}
+
 		private Listing GetListingFromDictionary(Dictionary<string, string> listingDictionary)
 		{
 			// get listing price
@@ -596,8 +613,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			};
 
 			var codeListingType = listingDictionary.ContainsKey("CodeListingType") ? listingDictionary["CodeListingType"] : null;
-			
-			listing.Channel = GetChannelByCodeListingType(codeListingType); 
+
+			listing.Channel = GetChannelByCodeListingType(codeListingType);
 
 			if (listingDictionary.ContainsKey("IdListing"))
 			{
@@ -642,6 +659,5 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 			return result;
 		}
-
 	}
 }

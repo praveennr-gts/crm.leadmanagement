@@ -60,6 +60,8 @@
     <Compile Include="Common\TypeValueInfo.cs" />
     <Compile Include="Common\IntValueInfo.cs" />
     <Compile Include="Contacts\ContactActivityInfo.cs" />
+    <Compile Include="Contacts\AgentMatchingResidentialBuyersInfo.cs" />
+    <Compile Include="Contacts\SellerPreferenceInfo.cs" />
     <Compile Include="Contacts\LaunchStatusInfo.cs" />
     <Compile Include="Contacts\UploadedProtectedFileInfo.cs" />
     <Compile Include="Contacts\ContactTagInfo.cs" />

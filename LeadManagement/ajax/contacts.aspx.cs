@@ -791,6 +791,69 @@ namespace LeadManagement.Includes.ajax
 
 							break;
 						}
+					case PageAction.GetMatchingResidentialBuyersResultsFromOtherAgents:
+						{
+							var results = await ContactsBL.GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(ActionParameters.GetInt("idContact"));
+
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { results }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+					case PageAction.GetOwnMatchingResidentialBuyersResults:
+						{
+							var results = await ContactsBL.GetOwnMatchingResidentialBuyersResultsAsync(ActionParameters.GetInt("idContact"));
+
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { results }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+					case PageAction.ContactLeadAgent:
+						{
+							ActionParameters.GetInt("idAppUser");
+							ActionParameters.GetString("subject");
+							ActionParameters.GetString("message");
+							///TODO: process message and replace static buyers with dynamic part
+							/// create notification
+
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+					case PageAction.ContactListingAgent:
+						{
+							ActionParameters.GetString("idListing");
+							ActionParameters.GetString("subject");
+							ActionParameters.GetString("message");
+
+							///TODO: process message and replace static buyers with dynamic part
+							/// create notification 
+
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
 				}
 
 

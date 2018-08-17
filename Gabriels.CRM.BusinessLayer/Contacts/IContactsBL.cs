@@ -33,11 +33,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IEnumerable<IntValue> leadStatuses = null, IEnumerable<IntValue> leadTypes = null, string leadFlag = null);
 
 		Task<IEnumerable<ContactType>> GetContactTypesAsync();
+
 		Task<IEnumerable<ContactType>> GetContactTypesByIdContactAsync(int idContact);
+
 		Task<IEnumerable<Contact>> GetContactsByParentContactIdAsync(int idContact);
+
 		Task<IEnumerable<ContactPhoneType>> GetContactPhoneTypesAsync();
+
 		Task<IEnumerable<ContactRelationshipType>> GetContactRelationshipTypesAsync();
+
 		Task<IEnumerable<ContactCompany>> GetContactCompaniesAsync();
+
 		Task<IEnumerable<Contact>> GetShowingAgentsAsync();
 
 		Task<ContactFamilyMember> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name,
@@ -59,5 +65,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task RemoveTagFromAllContactsAsync(int idTag);
 
 		Task TagContactsAsync(IEnumerable<IntValue> idTags, IEnumerable<IntValue> idContacts);
+
+		Task<IEnumerable<AgentMatchingResidentialBuyers>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact);
+
+		Task<IEnumerable<Contact>> GetOwnMatchingResidentialBuyersResultsAsync(int idContact);
+
+		Task<IEnumerable<Contact>> GetMatchingResidentialBuyersByAgentAsync(int idAppUser);
 	}
 }
