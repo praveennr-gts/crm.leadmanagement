@@ -1,11 +1,11 @@
-﻿using System;
-
-namespace Gabriels.CRM.BusinessLayer.Entities.Templates
+﻿namespace Gabriels.CRM.BusinessLayer.Entities.Templates
 {
-	[Flags]
 	public enum TemplateType
 	{
-		Email = 1,
-		Print = 2
+		PrintListing = 0,
+		PrintAgent = 1,
+		EmailListing = 2,
+		PrintMultipleListings = 3, 
+		EmailTemplateStudion = 4
 	}
 }
