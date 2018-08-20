@@ -2,6 +2,7 @@
 {
 	public class SellerPreference
 	{
+		public string IdListing { get; set; }
 		public string Address1 { get; set; }
 		public string Address2 { get; set; }
 		public string Country { get; set; }
