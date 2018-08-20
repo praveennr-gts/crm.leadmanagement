@@ -34,9 +34,9 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			return templateDrafts;
 		}
 
-		public async Task<int> SaveTemplateDraftAsync(int? idTemplate, TemplateType templateType, string templateContent)
+		public async Task<int> SaveTemplateDraftAsync(int? idTemplate, TemplateType templateType, string templateContent, string documentMetaData)
 		{
-			return await _templatesDAL.SaveTemplateDraftAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, (int)templateType, templateContent);
+			return await _templatesDAL.SaveTemplateDraftAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, (int)templateType, templateContent, documentMetaData);
 		}
 
 		public async Task<int> DeleteTemplateDraftsAsync(int? idTemplate, TemplateType templateType)

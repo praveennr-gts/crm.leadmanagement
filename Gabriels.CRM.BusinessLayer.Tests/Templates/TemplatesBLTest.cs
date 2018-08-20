@@ -43,13 +43,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 
-			emailTemplatesDAL.Setup(dal => dal.SaveTemplateDraftAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(1));
+			emailTemplatesDAL.Setup(dal => dal.SaveTemplateDraftAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(1));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
 			var emailTemplatesBL = new TemplatesBL(emailTemplatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
 
 			//Act
-			var result = await emailTemplatesBL.SaveTemplateDraftAsync(It.IsAny<int>(), It.IsAny<TemplateType>(), It.IsAny<string>());
+			var result = await emailTemplatesBL.SaveTemplateDraftAsync(It.IsAny<int>(), It.IsAny<TemplateType>(), It.IsAny<string>(), It.IsAny<string>());
 
 			//Assert
 			Assert.IsTrue(result > 0);
