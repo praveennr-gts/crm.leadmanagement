@@ -33,7 +33,7 @@ namespace LeadManagement.ajax
 				}
 				case SaveTemplateDraft:
 				{
-					var itemCount = await TemplatesBL.SaveTemplateDraftAsync(ActionParameters.GetIntOrNull("idTemplate"), (TemplateType)ActionParameters.GetInt("templateType"), ActionParameters.GetString("templateContent"), ActionParameters.GetString("documentMetaData"));
+					var itemCount = await TemplatesBL.SaveTemplateDraftAsync(ActionParameters.GetIntOrNull("idTemplate"), (TemplateType)ActionParameters.GetInt("templateType"), ActionParameters.GetString("templateContent"));
 					
 					return new ProcessActionResult
 					{
