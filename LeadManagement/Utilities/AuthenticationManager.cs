@@ -126,7 +126,7 @@ namespace Gabriels.CRM.LeadManagement
 			// add user configuration
 			AddUserConfiguration(user);
 			// build a new authenticated user collection
-			var authenticatedUser = new AuthenticatedUser(user, HttpContext.Current.Session.SessionID);
+			var authenticatedUser = new AuthenticatedUser(user, HttpContext.Current.Session?.SessionID);
 			// add user to the login users collection
 			AuthenticatedUsers.AddOrUpdate(user.IdAppUser.ToString(), authenticatedUser, (userToken, oldLoginUserValue) => authenticatedUser);
 
