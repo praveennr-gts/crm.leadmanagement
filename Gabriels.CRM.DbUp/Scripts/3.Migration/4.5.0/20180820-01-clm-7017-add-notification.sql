@@ -1,16 +1,16 @@
-﻿DELETE FROM NotificationType WHERE IdNotificationType = 6 AND Description = 'Seller Match Notification'
+﻿DELETE FROM NotificationType WHERE IdNotificationType = 6 AND Description = 'Contact Type Match Notification'
 
 IF NOT EXISTS(SELECT 1 FROM NotificationType WHERE IdNotificationType = 6)
 BEGIN
 	INSERT INTO NotificationType (IdNotificationType, Description)
-	VALUES(6, 'Seller Match Notification')
+	VALUES(6, 'Contact Type Match Notification')
 END
 
 SET IDENTITY_INSERT EmailTemplate ON
 
 DECLARE @IdEmailTemplate INT = 3
 
-DELETE FROM EmailTemplate WHERE IdEmailTemplateType = 200 AND Name = 'Seller Match Notification Template'
+DELETE FROM EmailTemplate WHERE IdEmailTemplateType = 200 AND Name = 'Contact Type Match Notification Template'
 
 INSERT INTO [dbo].[EmailTemplate]
    (IdEmailTemplate
@@ -42,7 +42,7 @@ VALUES
    ,0
    ,0
    ,0
-   ,'Seller Match Notification Template'
+   ,'Contact Type Match Notification Template'
    ,''
    ,''
    ,''
@@ -1918,18 +1918,18 @@ VALUES
 						<tr>
 							<td class="eBody" style="margin-top: 0;margin-left: 0;margin-right: 0;margin-bottom: 0;padding-top: 16px;padding-bottom: 0;padding-left: 16px;padding-right: 16px;border-collapse: collapse;border-spacing: 0;-webkit-text-size-adjust: none;font-family: Arial, Helvetica, sans-serif;width: 512px;color: #54565c;background-color: #ffffff;">
                
-							{{#matchingBuyersFromOtherAgentsForm}}
+							{{#matchingContactsFromOtherAgents}}
 								<p> {{messageHeader}} </p>
-								<p> {{{buyersDetails}}} </p>
+								<p> {{{contactsDetails}}} </p>
 								{{#hasListingInfo}}
 									<p> For more information on the listing: <a href={{{listingUrl}}}>click here</a> </p>
 								{{/hasListingInfo}}
 								<p> {{messageFooter}} </p>	
-							{{/matchingBuyersFromOtherAgentsForm}}
+							{{/matchingContactsFromOtherAgents}}
 							
-							{{#contactListingAgentForm}}
+							{{#contactListingAgent}}
 								<p> {{message}} </p>
-							{{/contactListingAgentForm}}
+							{{/contactListingAgent}}
 																			               
 							</td>
 							<!-- end .eBody -->
