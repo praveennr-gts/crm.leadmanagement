@@ -133,6 +133,28 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
+		public async Task Test_GetAgentInfoByIdListingAndIdAppUserAsync()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			accountDAL.Setup(dal => dal.GetAgentInfoByIdListingAndIdAppUserAsync(It.IsAny<string>(), It.IsAny<int>()))
+				.Returns(Task.FromResult(new AgentInfo()));
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser());
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
+
+			//Act
+			var result = await accountBL.GetAgentInfoByIdListingAndIdAppUserAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
 		public async Task Test_GetApplicationUserInfoByUsernameAndPasswordAsync_ShouldReturnNull_WhenWebsiteInfo_IsMissing()
 		{
 			//Arrange

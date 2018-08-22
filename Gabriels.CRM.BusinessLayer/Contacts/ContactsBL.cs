@@ -498,9 +498,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							"Bedroom",
 							"BathsFull",
 							"IdListing",
-							"CodeListingType",
-							"IdAgents",
-							"IdClient"
+							"CodeListingType"
 						});
 
 			return new Tuple<IEnumerable<Listing>, long>(listings.Item1.ToList().ConvertAll(GetListingFromDictionary), listings.Item2);
@@ -623,19 +621,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				listing.IdListing = listingDictionary["IdListing"];
 			}
 
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			if (listingDictionary.ContainsKey("IdAgents") && listingDictionary.ContainsKey("IdClient"))
-			{
-				var idAgents = listingDictionary["IdAgents"].Split('^');
-				foreach (var idAgent in idAgents)
-				{
-					int index = idAgent.IndexOf(removeString);
-					string cleanPath = (index < 0)
-						? sourceString
-						: sourceString.Remove(index, removeString.Length);
-				}
-			}
 			return listing;
 		}
 

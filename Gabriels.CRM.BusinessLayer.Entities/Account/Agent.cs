@@ -4,6 +4,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 {
 	public class Agent : IBusinessEntity
 	{
+		public string IdAppUser { get; set; }
+		public string IdAgent { get; set; }
 		public string AgentName { get; set; }
 		public string AgentPhonePrimary { get; set; }
 		public string AgentPhoneOffice { get; set; }

@@ -38,6 +38,11 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetAgentByAuthenticationToken", new { authenticationtoken = token });
 		}
 
+		public async Task<AgentInfo> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing, int idAppUser)
+		{
+			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetAgentInfoByIdListingAndIdAppUser", new { IdListing = idListing, IdAppUser = idAppUser });
+		}
+
 		public async Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext)
 		{
 			await ExecuteAsync("usp_CRM_UpdateApplicationUserInfoContext", new { idAppUser, idAppUserContext });

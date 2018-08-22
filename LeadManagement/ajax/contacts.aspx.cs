@@ -868,14 +868,15 @@ namespace LeadManagement.Includes.ajax
 						{
 							var currentUser = ApplicationUserProvider.GetApplicationUser();
 							var currentAgentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(currentUser.Token);
-							
-							var toEmail = ActionParameters.GetInt("toEmail");
+
+							var idListing = ActionParameters.GetString("idListing");
+							var agentInfo = await AccountBL.GetAgentInfoByIdListingAndIdAppUserAsync(idListing);
 
 							var renderData = new Dictionary<string, object>
 							{
 								{"contactListingAgentForm", true},
 								{"fromEmail", currentAgentInfo.AgentEmail},
-								{"agentEmail", toEmail},
+								{"agentEmail", agentInfo.AgentEmail},
 								{"message", ActionParameters.GetString("message")},
 							};
 
