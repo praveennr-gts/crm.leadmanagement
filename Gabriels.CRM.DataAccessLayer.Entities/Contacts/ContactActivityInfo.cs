@@ -8,7 +8,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 {
     public class ContactActivityInfo
     {
-        public int ActivityType { get; set; }
+	    public int IdLeadActivity { get; set; }
+	    public int ActivityType { get; set; }
         public string ActivityDescription { get; set; }
         public string ContactName { get; set; }
         public string IdAgent { get; set; }
@@ -19,5 +20,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
         public string ValidationStatus { get; set; }
         public int IdCampaignEmail { get; set; }
         public int IdDripEmail { get; set; }
+	    public bool? HasEmailPreviewData { get; set; }
+
     }
 }
