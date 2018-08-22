@@ -573,6 +573,27 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<Contact>>(result);
 		}
 
+		public async Task<IEnumerable<AgentMatchingRenters>> GetMatchingRentersResultsFromOtherAgentsAsync(int idContact)
+		{
+			var result = await _contactsDAL.GetMatchingRentersResultsFromOtherAgentsAsync(idContact);
+
+			return Mapper.Map<IEnumerable<AgentMatchingRenters>>(result);
+		}
+
+		public async Task<IEnumerable<Contact>> GetOwnMatchingRentersResultsAsync(int idContact)
+		{
+			var result = await _contactsDAL.GetOwnMatchingRentersResultsAsync(idContact);
+
+			return Mapper.Map<IEnumerable<Contact>>(result);
+		}
+
+		public async Task<IEnumerable<Contact>> GetMatchingRentersByAgentAsync(int idAppUser)
+		{
+			var result = await _contactsDAL.GetMatchingRentersByAgentAsync(idAppUser);
+
+			return Mapper.Map<IEnumerable<Contact>>(result);
+		}
+
 		private Listing GetListingFromDictionary(Dictionary<string, string> listingDictionary)
 		{
 			// get listing price

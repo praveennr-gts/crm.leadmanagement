@@ -830,6 +830,7 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 					case PageAction.ContactLeadAgent:
+					case PageAction.ContactRenterAgent:
 						{
 							var idAppUser = ActionParameters.GetInt("idAppUser");
 							var idListing = ActionParameters.GetString("idListing");
@@ -837,15 +838,18 @@ namespace LeadManagement.Includes.ajax
 							var appUser = await AccountBL.GetApplicationUserInfoByIdAppUserAsync(idAppUser);
 							var currentAgentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(currentUser.Token);
 							var agentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(appUser.Token);
-							var buyersDetails = string.Join("</br>", (await ContactsBL.GetMatchingResidentialBuyersByAgentAsync(idAppUser)).ToList().ConvertAll(item => item.AgentName));
+							var contacts = Action == PageAction.ContactLeadAgent
+								? await ContactsBL.GetMatchingResidentialBuyersByAgentAsync(idAppUser)
+								: await ContactsBL.GetMatchingRentersByAgentAsync(idAppUser);
+							var contactsDetails = string.Join("</br>", contacts.ToList().ConvertAll(item => item.AgentName));
 							
 							var renderData = new Dictionary<string, object>
 							{
-								{"matchingBuyersFromOtherAgentsForm", true},
+								{"matchingContactsFromOtherAgents", true},
 								{"fromEmail", currentAgentInfo.AgentEmail},
 								{"toEmail", agentInfo.AgentEmail},
 								{"messageHeader", ActionParameters.GetString("messageHeader")},
-								{"buyersDetails", buyersDetails},
+								{"contactsDetails", contactsDetails},
 								{"messageFooter", ActionParameters.GetString("messageFooter")},
 								{"hasListingInfo", !string.IsNullOrEmpty(idListing)},
 							};
@@ -856,12 +860,40 @@ namespace LeadManagement.Includes.ajax
 							}
 
 							var notificationdata = LeadManagementHelper.Serialize(renderData);
-							bool notificationSent = NotificationController.AddEmailNotification((int)NotificationType.SellerMatchNotification, null, ApplicationUserProvider.GetApplicationUser().IdAppUser, notificationdata);
+							bool notificationSent = NotificationController.AddEmailNotification((int)NotificationType.ContactTypeMatchNotification, null, ApplicationUserProvider.GetApplicationUser().IdAppUser, notificationdata);
 
 							actionResult = new ProcessActionResult
 							{
 								Status = notificationSent,
 								Message = notificationSent ? "Message has been sent!" : "Message cannot be sent at this time. Please contact tech support!"
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+					case PageAction.GetMatchingRentersResultsFromOtherAgents:
+						{
+							var results = await ContactsBL.GetMatchingRentersResultsFromOtherAgentsAsync(ActionParameters.GetInt("idContact"));
+
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { results }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+					case PageAction.GetOwnMatchingRentersResults:
+						{
+							var results = await ContactsBL.GetOwnMatchingRentersResultsAsync(ActionParameters.GetInt("idContact"));
+
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { results }
 							};
 
 							returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -878,14 +910,14 @@ namespace LeadManagement.Includes.ajax
 
 							var renderData = new Dictionary<string, object>
 							{
-								{"contactListingAgentForm", true},
+								{"contactListingAgent", true},
 								{"fromEmail", currentAgentInfo.AgentEmail},
 								{"toEmail", agentInfo.AgentEmail},
 								{"message", ActionParameters.GetString("message")},
 							};
 
 							var notificationdata = LeadManagementHelper.Serialize(renderData);
-							bool notificationSent = NotificationController.AddEmailNotification((int)NotificationType.SellerMatchNotification, null, ApplicationUserProvider.GetApplicationUser().IdAppUser, notificationdata);
+							bool notificationSent = NotificationController.AddEmailNotification((int)NotificationType.ContactTypeMatchNotification, null, ApplicationUserProvider.GetApplicationUser().IdAppUser, notificationdata);
 
 							actionResult = new ProcessActionResult
 							{

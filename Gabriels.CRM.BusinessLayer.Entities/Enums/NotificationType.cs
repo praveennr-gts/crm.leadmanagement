@@ -2,6 +2,6 @@
 {
 	public enum NotificationType
 	{
-		SellerMatchNotification = 6
+		ContactTypeMatchNotification = 6
 	}
 }

@@ -429,12 +429,14 @@
 		GetContactMatchedListings,
 		GetMatchingResidentialBuyersResultsFromOtherAgents,
 		GetOwnMatchingResidentialBuyersResults,
+		GetMatchingRentersResultsFromOtherAgents,
+		GetOwnMatchingRentersResults,
 		GetMarketPulseData,
 		AddContactTag,
         UpdateContactTag,
 		RemoveTagFromAllContacts,
 		ContactLeadAgent,
-		ContactOwnLead,
+		ContactRenterAgent,
 		ContactListingAgent
 	}
 

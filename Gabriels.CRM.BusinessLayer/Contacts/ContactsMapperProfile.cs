@@ -35,6 +35,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			CreateMap<ContactCompanyInfo, ContactCompany>();
 			CreateMap<ContactPreferenceInfo, ContactPreference>();
 			CreateMap<SellerPreferenceInfo, SellerPreference>();
+			CreateMap<RenterPreferenceInfo, RenterPreference>();
 			CreateMap<ContactPhoneInfo, ContactPhone>();
 			CreateMap<ContactEmailInfo, ContactEmail>();
 			CreateMap<ContactAddressInfo, ContactAddress>();
@@ -86,6 +87,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			CreateMap<ContactCompany, ContactCompanyInfo>();
 			CreateMap<ContactPreference, ContactPreferenceInfo>();
 			CreateMap<SellerPreference, SellerPreferenceInfo>();
+			CreateMap<RenterPreference, RenterPreferenceInfo>();
 			CreateMap<ContactPhone, ContactPhoneInfo>();
 			CreateMap<ContactEmail, ContactEmailInfo>();
 			CreateMap<ContactAddress, ContactAddressInfo>();
@@ -175,6 +177,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			CreateMap<ContactTagInfo, ContactTag>();
 
 			CreateMap<AgentMatchingResidentialBuyersInfo, AgentMatchingResidentialBuyers>();
+			CreateMap<AgentMatchingRentersInfo, AgentMatchingRenters>();
 		}
 	}
 }
