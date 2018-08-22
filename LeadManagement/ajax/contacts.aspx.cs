@@ -847,6 +847,7 @@ namespace LeadManagement.Includes.ajax
 								{"matchingContactsFromOtherAgents", true},
 								{"fromEmail", currentAgentInfo.AgentEmail},
 								{"toEmail", agentInfo.AgentEmail},
+								{"subject", ActionParameters.GetString("subject")},
 								{"messageHeader", ActionParameters.GetString("messageHeader")},
 								{"contactsDetails", contactsDetails},
 								{"messageFooter", ActionParameters.GetString("messageFooter")},
@@ -912,6 +913,7 @@ namespace LeadManagement.Includes.ajax
 								{"contactListingAgent", true},
 								{"fromEmail", currentAgentInfo.AgentEmail},
 								{"toEmail", agentInfo.AgentEmail},
+								{"subject", ActionParameters.GetString("subject")},
 								{"message", ActionParameters.GetString("message")},
 							};
 
