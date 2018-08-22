@@ -434,6 +434,7 @@
         UpdateContactTag,
 		RemoveTagFromAllContacts,
 		ContactLeadAgent,
+		ContactOwnLead,
 		ContactListingAgent
 	}
 

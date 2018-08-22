@@ -1,14 +1,16 @@
-﻿IF NOT EXISTS(SELECT 1 FROM NotificationType WHERE IdNotificationType = 6)
+﻿DELETE FROM NotificationType WHERE IdNotificationType = 6 AND Description = 'Seller Match Notification'
+
+IF NOT EXISTS(SELECT 1 FROM NotificationType WHERE IdNotificationType = 6)
 BEGIN
 	INSERT INTO NotificationType (IdNotificationType, Description)
-	VALUES(6, 'Matching Buyers Notification')
+	VALUES(6, 'Seller Match Notification')
 END
 
 SET IDENTITY_INSERT EmailTemplate ON
 
 DECLARE @IdEmailTemplate INT = 3
 
-DELETE FROM EmailTemplate WHERE IdEmailTemplateType = 200 AND Name = 'Matching Buyers Notification Template'
+DELETE FROM EmailTemplate WHERE IdEmailTemplateType = 200 AND Name = 'Seller Match Notification Template'
 
 INSERT INTO [dbo].[EmailTemplate]
    (IdEmailTemplate
@@ -40,11 +42,11 @@ VALUES
    ,0
    ,0
    ,0
-   ,'Matching Buyers Notification Template'
+   ,'Seller Match Notification Template'
    ,''
    ,''
    ,''
-   ,'Matching Buyers Notification'
+   ,'Match Notification'
    ,'<meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta name="viewport" content="width=device-width"><meta name="format-detection" content="address=no;email=no;telephone=no">
 	<title></title>
 	<style type="text/css">/* Modified:30/10/2014 */
@@ -1920,10 +1922,19 @@ VALUES
 
 							<p style="margin-top: 0;margin-left: 0;margin-right: 0;margin-bottom: 24px;padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;-webkit-text-size-adjust: none;font-family: Arial, Helvetica, sans-serif;font-size: 14px;line-height: 22px;text-align: left;"></p>
 
-
-							<p>Your request for contacts download from {{RequestDate}} has been processed. </p>
-							<p>Please <a href={{{FileLocation}}}>click here </a> to download {{FileName}} file. </p>
-                
+							{{#matchingBuyersFromOtherAgentsForm}}
+								<p> {{messageHeader}} </p>
+								<p> {{buyersDetails}} </p>
+								{{#hasListingInfo}}
+									<p> For more information on the listing: <a href={{{listingUrl}}}>listing details</a> </p>
+								{{/hasListingInfo}}
+								<p> {{messageFooter}} </p>	
+							{{/matchingBuyersFromOtherAgentsForm}}
+							
+							{{#contactListingAgentForm}}
+								<p> {{message}} </p>
+							{{/contactListingAgentForm}}
+																			               
 							</td>
 							<!-- end .eBody -->
 						</tr>

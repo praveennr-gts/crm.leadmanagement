@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Web.UI;
+using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
@@ -11,6 +12,8 @@ using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Tests.Account;
 using Gabriels.CRM.Common.Logging;
 
 namespace LeadManagement.Includes.ajax
@@ -20,6 +23,9 @@ namespace LeadManagement.Includes.ajax
 	{
 		public IContactsBL ContactsBL { get; set; }
 		public IListingsBL ListingsBL { get; set; }
+		public IAccountBL AccountBL { get; set; }
+		public IApplicationUserProvider ApplicationUserProvider { get; set; }
+
 		protected void Page_Load(object Sender, EventArgs E)
 		{
 			RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
@@ -821,15 +827,37 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.ContactLeadAgent:
 						{
-							ActionParameters.GetInt("idAppUser");
-							ActionParameters.GetString("subject");
-							ActionParameters.GetString("message");
-							///TODO: process message and replace static buyers with dynamic part
-							/// create notification
+							var idAppUser = ActionParameters.GetInt("idAppUser");
+							var idListing = ActionParameters.GetString("idListing");
+							var currentUser = ApplicationUserProvider.GetApplicationUser();
+							var appUser = await AccountBL.GetApplicationUserInfoByIdAppUserAsync(idAppUser);
+							var currentAgentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(currentUser.Token);
+							var agentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(appUser.Token);
+							var buyersDetails = string.Join("<br>", (await ContactsBL.GetMatchingResidentialBuyersByAgentAsync(idAppUser)).ToList().ConvertAll(item => item.AgentName));
+							
+							var renderData = new Dictionary<string, object>
+							{
+								{"matchingBuyersFromOtherAgentsForm", true},
+								{"fromEmail", currentAgentInfo.AgentEmail},
+								{"agentEmail", agentInfo.AgentEmail},
+								{"messageHeader", ActionParameters.GetString("messageHeader")},
+								{"buyersDetails", buyersDetails},
+								{"messageFooter", ActionParameters.GetString("messageFooter")},
+								{"hasListingInfo", !string.IsNullOrEmpty(idListing)},
+							};
+
+							if (!string.IsNullOrEmpty(idListing))
+							{
+								renderData.Add("listingUrl", string.Format("http://{0}/listingdetails/{1}", currentUser.Website.WebsiteUrl, idListing));
+							}
+
+							var notificationdata = LeadManagementHelper.Serialize(renderData);
+							bool notificationSent = NotificationController.AddEmailNotification((int)NotificationType.SellerMatchNotification, null, ApplicationUserProvider.GetApplicationUser().IdAppUser, notificationdata);
 
 							actionResult = new ProcessActionResult
 							{
-								Status = true,
+								Status = notificationSent,
+								Message = notificationSent ? "Message has been sent!" : "Message cannot be sent at this time. Please contact tech support!"
 							};
 
 							returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -838,20 +866,29 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.ContactListingAgent:
 						{
-							ActionParameters.GetString("idListing");
-							ActionParameters.GetString("subject");
-							ActionParameters.GetString("message");
+							var currentUser = ApplicationUserProvider.GetApplicationUser();
+							var currentAgentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(currentUser.Token);
+							
+							var toEmail = ActionParameters.GetInt("toEmail");
 
-							///TODO: process message and replace static buyers with dynamic part
-							/// create notification 
+							var renderData = new Dictionary<string, object>
+							{
+								{"contactListingAgentForm", true},
+								{"fromEmail", currentAgentInfo.AgentEmail},
+								{"agentEmail", toEmail},
+								{"message", ActionParameters.GetString("message")},
+							};
+
+							var notificationdata = LeadManagementHelper.Serialize(renderData);
+							bool notificationSent = NotificationController.AddEmailNotification((int)NotificationType.SellerMatchNotification, null, ApplicationUserProvider.GetApplicationUser().IdAppUser, notificationdata);
 
 							actionResult = new ProcessActionResult
 							{
-								Status = true,
+								Status = notificationSent,
+								Message = notificationSent ? "Message has been sent!" : "Message cannot be sent at this time. Please contact tech support!"
 							};
 
 							returnValue = LeadManagementHelper.Serialize(actionResult);
-
 							break;
 						}
 				}

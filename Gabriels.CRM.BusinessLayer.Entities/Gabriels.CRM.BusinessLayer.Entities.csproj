@@ -48,6 +48,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Account\Agent.cs" />
     <Compile Include="Account\ApplicationUser.cs" />
     <Compile Include="Calendar\CalendarEvent.cs" />
     <Compile Include="Campaigns\Campaign.cs" />
@@ -61,6 +62,7 @@
     <Compile Include="Contacts\SellerPreference.cs" />
     <Compile Include="Contacts\UploadedProtectedFile.cs" />
     <Compile Include="Contacts\ContactTag.cs" />
+    <Compile Include="Enums\NotificationType.cs" />
     <Compile Include="ListingSearchFilters\area.cs" />
     <Compile Include="ListingSearchFilters\lifeStyle.cs" />
     <Compile Include="ListingSearchFilters\ListingSearchFilters.cs" />

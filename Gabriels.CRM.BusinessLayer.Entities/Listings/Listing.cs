@@ -1,4 +1,6 @@
-﻿namespace Gabriels.CRM.BusinessLayer.Entities.Listings
+﻿using System.Collections.Generic;
+
+namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 {
     public class Listing
     {
@@ -11,5 +13,6 @@
         public string DateCreated { get; set; }        
         public string SearchLocation { get; set; }  
         public string DisplayTitle { get; set; }
+		public List<string> IdAgents { get; set; }
     }
 }

@@ -587,6 +587,10 @@
       <Project>{d7ae2942-8db2-4966-8ec0-fccdd971924c}</Project>
       <Name>Gabriels.CRM.BusinessLayer.Entities</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Tests\Gabriels.CRM.BusinessLayer.Tests.csproj">
+      <Project>{4467505D-8B06-47F8-8DA9-4EBCC14A1BAE}</Project>
+      <Name>Gabriels.CRM.BusinessLayer.Tests</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer\Gabriels.CRM.BusinessLayer.csproj">
       <Project>{a53d32b7-ce44-4684-a859-750d3044673d}</Project>
       <Name>Gabriels.CRM.BusinessLayer</Name>
