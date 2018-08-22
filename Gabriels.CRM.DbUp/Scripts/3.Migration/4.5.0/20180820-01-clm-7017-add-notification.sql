@@ -1918,15 +1918,11 @@ VALUES
 						<tr>
 							<td class="eBody" style="margin-top: 0;margin-left: 0;margin-right: 0;margin-bottom: 0;padding-top: 16px;padding-bottom: 0;padding-left: 16px;padding-right: 16px;border-collapse: collapse;border-spacing: 0;-webkit-text-size-adjust: none;font-family: Arial, Helvetica, sans-serif;width: 512px;color: #54565c;background-color: #ffffff;">
                
-							<p style="margin-top: 0;margin-left: 0;margin-right: 0;margin-bottom: 24px;padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;-webkit-text-size-adjust: none;font-family: Arial, Helvetica, sans-serif;font-size: 14px;line-height: 22px;text-align: left;">Dear {{Name}},</p>
-
-							<p style="margin-top: 0;margin-left: 0;margin-right: 0;margin-bottom: 24px;padding-top: 0;padding-bottom: 0;padding-left: 0;padding-right: 0;-webkit-text-size-adjust: none;font-family: Arial, Helvetica, sans-serif;font-size: 14px;line-height: 22px;text-align: left;"></p>
-
 							{{#matchingBuyersFromOtherAgentsForm}}
 								<p> {{messageHeader}} </p>
-								<p> {{buyersDetails}} </p>
+								<p> {{{buyersDetails}}} </p>
 								{{#hasListingInfo}}
-									<p> For more information on the listing: <a href={{{listingUrl}}}>listing details</a> </p>
+									<p> For more information on the listing: <a href={{{listingUrl}}}>click here</a> </p>
 								{{/hasListingInfo}}
 								<p> {{messageFooter}} </p>	
 							{{/matchingBuyersFromOtherAgentsForm}}

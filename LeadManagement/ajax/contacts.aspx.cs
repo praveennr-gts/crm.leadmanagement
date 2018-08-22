@@ -837,13 +837,13 @@ namespace LeadManagement.Includes.ajax
 							var appUser = await AccountBL.GetApplicationUserInfoByIdAppUserAsync(idAppUser);
 							var currentAgentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(currentUser.Token);
 							var agentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(appUser.Token);
-							var buyersDetails = string.Join("<br>", (await ContactsBL.GetMatchingResidentialBuyersByAgentAsync(idAppUser)).ToList().ConvertAll(item => item.AgentName));
+							var buyersDetails = string.Join("</br>", (await ContactsBL.GetMatchingResidentialBuyersByAgentAsync(idAppUser)).ToList().ConvertAll(item => item.AgentName));
 							
 							var renderData = new Dictionary<string, object>
 							{
 								{"matchingBuyersFromOtherAgentsForm", true},
 								{"fromEmail", currentAgentInfo.AgentEmail},
-								{"agentEmail", agentInfo.AgentEmail},
+								{"toEmail", agentInfo.AgentEmail},
 								{"messageHeader", ActionParameters.GetString("messageHeader")},
 								{"buyersDetails", buyersDetails},
 								{"messageFooter", ActionParameters.GetString("messageFooter")},
@@ -880,7 +880,7 @@ namespace LeadManagement.Includes.ajax
 							{
 								{"contactListingAgentForm", true},
 								{"fromEmail", currentAgentInfo.AgentEmail},
-								{"agentEmail", agentInfo.AgentEmail},
+								{"toEmail", agentInfo.AgentEmail},
 								{"message", ActionParameters.GetString("message")},
 							};
 
