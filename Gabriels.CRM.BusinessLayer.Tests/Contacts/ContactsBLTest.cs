@@ -528,7 +528,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			listingsDAL.Setup(
 				dal =>
 					dal.GetFilteredListingsAsync(It.IsAny<int>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<int>(),
-						It.IsAny<int>(), It.IsAny<IEnumerable<long>>(), It.IsAny<int>(), It.IsAny<IEnumerable<string>>()))
+						It.IsAny<int>(), It.IsAny<IEnumerable<long>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(
 					Task.FromResult(new Tuple<IEnumerable<Dictionary<string, string>>, long>(new List<Dictionary<string, string>>(),
 						It.IsAny<long>())));
@@ -542,7 +542,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var result =
 				await
 					contactsBL.GetMatchedListingsAsync(It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<int>(), It.IsAny<int>(),
-						It.IsAny<IEnumerable<ContactLocation>>(), It.IsAny<IEnumerable<PropertyType>>(), It.IsAny<IEnumerable<Channel>>());
+						It.IsAny<IEnumerable<ContactLocation>>(), It.IsAny<IEnumerable<PropertyType>>(), It.IsAny<IEnumerable<Channel>>(), It.IsAny<int>(), It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -563,7 +563,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			listingsDAL.Setup(
 				dal =>
 					dal.GetFilteredListingsAsync(It.IsAny<int>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<int>(),
-						It.IsAny<int>(), It.IsAny<IEnumerable<long>>(), It.IsAny<int>(), It.IsAny<IEnumerable<string>>()))
+						It.IsAny<int>(), It.IsAny<IEnumerable<long>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(
 					Task.FromResult(new Tuple<IEnumerable<Dictionary<string, string>>, long>(new List<Dictionary<string, string>>(),
 						It.IsAny<long>())));
@@ -594,7 +594,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			listingsDAL.Setup(
 				dal =>
 					dal.GetFilteredListingsAsync(It.IsAny<int>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<int>(),
-						It.IsAny<int>(), It.IsAny<IEnumerable<long>>(), It.IsAny<int>(), It.IsAny<IEnumerable<string>>()))
+						It.IsAny<int>(), It.IsAny<IEnumerable<long>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(
 					Task.FromResult(new Tuple<IEnumerable<Dictionary<string, string>>, long>(new List<Dictionary<string, string>>(),
 						It.IsAny<long>())));
@@ -628,7 +628,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			listingsDAL.Setup(
 				dal =>
 					dal.GetFilteredListingsAsync(It.IsAny<int>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<int>(),
-						It.IsAny<int>(), It.IsAny<IEnumerable<long>>(), It.IsAny<int>(), It.IsAny<IEnumerable<string>>()))
+						It.IsAny<int>(), It.IsAny<IEnumerable<long>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(
 					Task.FromResult(new Tuple<IEnumerable<Dictionary<string, string>>, long>(new List<Dictionary<string, string>>(),
 						It.IsAny<long>())));
@@ -660,7 +660,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			listingsDAL.Setup(
 				dal =>
 					dal.GetFilteredListingsAsync(It.IsAny<int>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<int>(),
-						It.IsAny<int>(), It.IsAny<IEnumerable<long>>(), It.IsAny<int>(), It.IsAny<IEnumerable<string>>()))
+						It.IsAny<int>(), It.IsAny<IEnumerable<long>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(
 					Task.FromResult(new Tuple<IEnumerable<Dictionary<string, string>>, long>(new List<Dictionary<string, string>>(),
 						It.IsAny<long>())));
@@ -692,7 +692,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			listingsDAL.Setup(
 				dal =>
 					dal.GetFilteredListingsAsync(It.IsAny<int>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<int>(),
-						It.IsAny<int>(), It.IsAny<IEnumerable<long>>(), It.IsAny<int>(), It.IsAny<IEnumerable<string>>()))
+						It.IsAny<int>(), It.IsAny<IEnumerable<long>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(
 					Task.FromResult(new Tuple<IEnumerable<Dictionary<string, string>>, long>(new List<Dictionary<string, string>>(),
 						It.IsAny<long>())));
@@ -724,7 +724,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			listingsDAL.Setup(
 				dal =>
 					dal.GetFilteredListingsAsync(It.IsAny<int>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<int>(),
-						It.IsAny<int>(), It.IsAny<IEnumerable<long>>(), It.IsAny<int>(), It.IsAny<IEnumerable<string>>()))
+						It.IsAny<int>(), It.IsAny<IEnumerable<long>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(
 					Task.FromResult(new Tuple<IEnumerable<Dictionary<string, string>>, long>(new List<Dictionary<string, string>>(),
 						It.IsAny<long>())));

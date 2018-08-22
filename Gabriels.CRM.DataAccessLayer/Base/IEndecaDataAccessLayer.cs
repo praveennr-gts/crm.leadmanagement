@@ -9,6 +9,6 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 	{
 		Task<IEnumerable<Dictionary<string, string>>> GetEndecaRecordsAsync(int idWebsite, IEnumerable<string> ids, IEnumerable<string> attributes, Pipeline pipeline);
 
-		Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetEndecaFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, int recordCount, IEnumerable<string> attributes);
+		Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetEndecaFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo);
 	}
 }

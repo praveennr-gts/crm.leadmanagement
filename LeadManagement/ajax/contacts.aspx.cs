@@ -772,31 +772,35 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 					case PageAction.GetContactMatchedListings:
+					{
+						var recordsFrom = ActionParameters.GetIntOrNull("recordsFrom") ?? 0;
+						var recordsTo = ActionParameters.GetIntOrNull("recordsTo") ?? 15;
+						var matchedListings = await ContactsBL.GetMatchedListingsAsync(
+														ActionParameters.GetDecimalOrNull("minPrice"),
+														ActionParameters.GetDecimalOrNull("maxPrice"),
+														ActionParameters.GetIntOrNull("bedrooms"),
+														ActionParameters.GetIntOrNull("bathrooms"),
+														(ContactLocation[])LeadManagementHelper.Deserialize(ActionParameters.GetString("locations", "[]"), typeof(ContactLocation[])),
+														(PropertyType[])LeadManagementHelper.Deserialize(ActionParameters.GetString("propertyTypes", "[]"), typeof(PropertyType[])),
+														(Channel[])LeadManagementHelper.Deserialize(ActionParameters.GetString("channels", "[]"), typeof(Channel[])),
+														recordsFrom,
+														recordsTo
+														);
+
+						actionResult = new ProcessActionResult
 						{
-							var matchedListings = await ContactsBL.GetMatchedListingsAsync(
-															ActionParameters.GetDecimalOrNull("minPrice"),
-															ActionParameters.GetDecimalOrNull("maxPrice"),
-															ActionParameters.GetIntOrNull("bedrooms"),
-															ActionParameters.GetIntOrNull("bathrooms"),
-															(ContactLocation[])LeadManagementHelper.Deserialize(ActionParameters.GetString("locations", "[]"), typeof(ContactLocation[])),
-															(PropertyType[])LeadManagementHelper.Deserialize(ActionParameters.GetString("propertyTypes", "[]"), typeof(PropertyType[])),
-															(Channel[])LeadManagementHelper.Deserialize(ActionParameters.GetString("channels", "[]"), typeof(Channel[]))
-															);
-
-							actionResult = new ProcessActionResult
+							Status = true,
+							Data = new
 							{
-								Status = true,
-								Data = new
-								{
-									listings = matchedListings.Item1,
-									totalResults = matchedListings.Item2
-								}
-							};
+								listings = matchedListings.Item1,
+								totalResults = matchedListings.Item2
+							}
+						};
 
-							returnValue = LeadManagementHelper.Serialize(actionResult);
+						returnValue = LeadManagementHelper.Serialize(actionResult);
 
-							break;
-						}
+						break;
+					}
 					case PageAction.GetMatchingResidentialBuyersResultsFromOtherAgents:
 						{
 							var results = await ContactsBL.GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(ActionParameters.GetInt("idContact"));
