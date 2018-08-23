@@ -736,222 +736,234 @@ namespace Gabriels.CRM.LeadCore.Utilities
         }
         #endregion
 
-        #region Filtered Listings
-        public static IEnumerable<Dictionary<string, string>> GetFilteredListings(int IdWebsite, 
-            IEnumerable<long> Refinements, 
-            string IdOffice,
-            string Keyword, 
-            string CustomNeighborhood,
-            out Int64 TotalRecords,
-			double PriceMin = 0,
-			double PriceMax = 999000000,
-			double SqFeetMin = 0,
-			double SqFeetMax = 999000000,
-            int Bedroom = 0, 
-            int BathsFul = 0, 
-            List<string> RecordAttributes = null, 
-            string CustomFilters = null, 
-            bool IncludeRecentSales = false,
-			PipelineType PipelineType = PipelineType.ActiveListings, 
-            string SearchInterface = null,
-            string IdAgent = null,
-            bool ShowBrokerListingsOnly = false,
-            string Ids = null,
-            bool UsePriceLocal = false,
-            long NavNumERecs = 500)
-           {
-            List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
-            TotalRecords = 0;
-            string eqlMatchSelectedIds = "";
-            string eqlRecordType = "RecordType=\"L\"";
-            //master accounts having 0 as idaccount - should not be passed, there are no listings with IdAccount=0 in endeca       
-            string eqlMatchSelectedIdAccounts = String.IsNullOrEmpty(IdOffice) || Convert.ToInt32(IdOffice)== 0 ? "": String.Format(" and ({0})", String.Join(" or ", IdOffice.Split(',').Select(S => String.Format("IdAccount={0}", S)).ToList()));
-            string eqlMatchKeyword = "";
-            
+		#region Filtered Listings
+		public static IEnumerable<Dictionary<string, string>> GetFilteredListings
+			(int idWebsite,
+			IEnumerable<long> refinements,
+			string idOffice,
+			string keyword,
+			string customNeighborhood,
+			out Int64 totalRecords,
+			double priceMin = 0,
+			double priceMax = 999000000,
+			double sqFeetMin = 0,
+			double sqFeetMax = 999000000,
+			int bedroom = 0,
+			int bathsFul = 0,
+			List<string> recordAttributes = null,
+			string customFilters = null,
+			bool includeRecentSales = false,
+			PipelineType pipelineType = PipelineType.ActiveListings, 
+			string searchInterface = null,
+			string idAgent = null,
+			bool showBrokerListingsOnly = false,
+			string ids = null,
+			bool usePriceLocal = false,
+			long navERecsOffset = 0,
+			long navNumERecs = 500)
+		{
+			List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
+			totalRecords = 0;
+			var eqlMatchSelectedIds = "";
+			var eqlRecordType = "RecordType=\"L\"";
+			//master accounts having 0 as idaccount - should not be passed, there are no listings with IdAccount=0 in endeca       
+			var eqlMatchSelectedIdAccounts = String.IsNullOrEmpty(idOffice) || Convert.ToInt32(idOffice) == 0
+				? ""
+				: String.Format(" and ({0})",
+					String.Join(" or ", idOffice.Split(',').Select(s => String.Format("IdAccount={0}", s)).ToList()));
+			var eqlMatchKeyword = "";
 
-            if (!String.IsNullOrEmpty(Ids))
-            {
-                eqlMatchSelectedIds = String.Format(" and endeca:matches(., \"IdSearch\", \"{0}\" , \"any\")", Ids);
-            }
-            if(IncludeRecentSales)
-            {
-                eqlRecordType = "RecordType=\"R\"";
-            }
-            ENEQuery eneQuery = new ENEQuery
-            {
+			if (!String.IsNullOrEmpty(ids))
+			{
+				eqlMatchSelectedIds = String.Format(" and endeca:matches(., \"IdSearch\", \"{0}\" , \"any\")", ids);
+			}
 
-                NavRecordStructureExpr = "", //String.Format("collection()/record[{0} and IdClient={1} {2}]", eqlRecordType, OverrideIdWebsite(IdWebsite).ToString(), eqlMatchSelectedIds),
-                NavDescriptors = new DimValIdList(),
-                NavRangeFilters = new RangeFilterList(),
-                NavERecSearches = new ERecSearchList(),
-                NavNumERecs = NavNumERecs
-            };
-            
-             
-            if (Refinements != null && Refinements.Any())
-            {
-                foreach (long refinement in Refinements)
-                {
-                    eneQuery.NavDescriptors.AddDimValueId(refinement);
-                }
+			if (includeRecentSales)
+			{
+				eqlRecordType = "RecordType=\"R\"";
+			}
 
-            }
-            eneQuery.NavDescriptors.AddDimValueId(0);
+			var eneQuery = new ENEQuery
+			{
+				NavRecordStructureExpr = "",
+				//String.Format("collection()/record[{0} and IdClient={1} {2}]", eqlRecordType, OverrideIdWebsite(IdWebsite).ToString(), eqlMatchSelectedIds),
+				NavDescriptors = new DimValIdList(),
+				NavRangeFilters = new RangeFilterList(),
+				NavERecSearches = new ERecSearchList(),
+				NavERecsOffset = navERecsOffset,
+				NavNumERecs = navNumERecs
+			};
 
-            //max value of the price ?
-            int ind = 0;
-            if (PriceMax != 999000000 || PriceMin != 0)
-            {
-                if (PriceMax >= PriceMin) //valid filter values
-                {
+			if (refinements != null && refinements.Any())
+			{
+				foreach (var refinement in refinements)
+				{
+					eneQuery.NavDescriptors.AddDimValueId(refinement);
+				}
 
-                    eneQuery.NavRangeFilters.Add(ind,
-                        new RangeFilter(String.Format("{0}|BTWN {1} {2}", (UsePriceLocal? "PriceLocal" : "Price"),PriceMin.ToString(),
-                                                                               PriceMax.ToString())));
-                    ind++;
+			}
 
-                }
-            }
+			eneQuery.NavDescriptors.AddDimValueId(0);
 
-            if (SqFeetMax != 999000000 || SqFeetMin != 0)
-            {
-                if (SqFeetMax >= SqFeetMin) //valid filter values
-                {
+			//max value of the price ?
+			var ind = 0;
+			if (priceMax != 999000000 || priceMin != 0)
+			{
+				if (priceMax >= priceMin) //valid filter values
+				{
+					eneQuery.NavRangeFilters.Add(ind,
+						new RangeFilter(String.Format("{0}|BTWN {1} {2}", usePriceLocal ? "PriceLocal" : "Price", priceMin, priceMax)));
+					ind++;
+				}
+			}
 
-                    eneQuery.NavRangeFilters.Add(ind,
-                                                 new RangeFilter(String.Format("SqFeetInterior|BTWN {0} {1}", SqFeetMin.ToString(),
-                                                                               SqFeetMax.ToString())));
-                    ind++;
+			if (sqFeetMax != 999000000 || sqFeetMin != 0)
+			{
+				if (sqFeetMax >= sqFeetMin) //valid filter values
+				{
+					eneQuery.NavRangeFilters.Add(ind,
+						new RangeFilter(String.Format("SqFeetInterior|BTWN {0} {1}", sqFeetMin, sqFeetMax)));
+					ind++;
+				}
+			}
 
-                }
-            }
-            
+			if (bedroom > 0)
+			{
+				eneQuery.NavRangeFilters.Add(ind, new RangeFilter(String.Format("Bedroom|GTEQ {0}", bedroom)));
+				ind++;
+			}
 
-            if(Bedroom > 0)
-            {
-                eneQuery.NavRangeFilters.Add(ind,
-                                                new RangeFilter(String.Format("Bedroom|GTEQ {0}", Bedroom.ToString())));
-                ind++;
-            }
-            if(BathsFul > 0)
-            {
-                eneQuery.NavRangeFilters.Add(ind,
-                                               new RangeFilter(String.Format("BathsFull|GTEQ {0}", BathsFul.ToString())));
-            }
-            ERecSearchList erecSearchList = new ERecSearchList();
-            int i = 0;
-            //let's keep an exact search if search interface is passed
-            List<string> si_lookup = new List<string> { "address", "idmls", "keyword" };
+			if (bathsFul > 0)
+			{
+				eneQuery.NavRangeFilters.Add(ind, new RangeFilter(String.Format("BathsFull|GTEQ {0}", bathsFul)));
+			}
 
-            if (!string.IsNullOrEmpty(Keyword))
-            {
-                if (si_lookup.Contains(SearchInterface))
-                {
-                    switch (SearchInterface)
-                    {
-                        case "address":
-                            SearchInterface = "SI_AddressFullSearch";
-                            break;
-                        case "idmls":
-                            SearchInterface = "IdMLS";
-                            break;
-                        case "keyword":
-                            SearchInterface = "SI_Keyword";
-                            break;
-                        default:                            
-                            break;
-                    }
+			var erecSearchList = new ERecSearchList();
+			var i = 0;
+			//let's keep an exact search if search interface is passed
+			List<string> si_lookup = new List<string> {"address", "idmls", "keyword"};
 
-                    erecSearchList.Add(i, new ERecSearch(SearchInterface, Keyword));
-                    i++;
-                }else
-                {
-                    eqlMatchKeyword = String.Format(" and (endeca:matches(., \"SI_AddressFullSearch\", \"{0}\" , \"all\") or endeca:matches(., \"IdMLS\", \"{0}\" , \"all\") or endeca:matches(., \"SI_Keyword\", \"{0}\" , \"all\"))", Keyword);
-                }
-                              
-            }
-            /*if (!string.IsNullOrEmpty(IdOffice))
-            {
-                erecSearchList.Add(i, new ERecSearch("IdAccount", IdOffice));
-                i++;
-            }*/
+			if (!string.IsNullOrEmpty(keyword))
+			{
+				if (si_lookup.Contains(searchInterface))
+				{
+					switch (searchInterface)
+					{
+						case "address":
+							searchInterface = "SI_AddressFullSearch";
+							break;
+						case "idmls":
+							searchInterface = "IdMLS";
+							break;
+						case "keyword":
+							searchInterface = "SI_Keyword";
+							break;
+					}
+					erecSearchList.Add(i, new ERecSearch(searchInterface, keyword));
+					i++;
+				}
+				else
+				{
+					eqlMatchKeyword =
+						String.Format(
+							" and (endeca:matches(., \"SI_AddressFullSearch\", \"{0}\" , \"all\") or endeca:matches(., \"IdMLS\", \"{0}\" , \"all\") or endeca:matches(., \"SI_Keyword\", \"{0}\" , \"all\"))",
+							keyword);
+				}
 
-            if (!String.IsNullOrEmpty(CustomNeighborhood))
-            {
+			}
+			/*if (!string.IsNullOrEmpty(IdOffice))
+			{
+				erecSearchList.Add(i, new ERecSearch("IdAccount", IdOffice));
+				i++;
+			}*/
+
+			if (!String.IsNullOrEmpty(customNeighborhood))
+			{
+
+				erecSearchList.Add(i, new ERecSearch("AddrNeighborhoodPrimary", customNeighborhood));
+				i++;
+
+			}
+
+			if (!String.IsNullOrEmpty(idAgent))
+			{
+				erecSearchList.Add(i,
+					new ERecSearch("IdAgents", string.Format("{0}-a-{1}", Config.GetOverrideIdWebsite(idWebsite), idAgent)));
+				i++;
+			}
+
+			if (showBrokerListingsOnly)
+			{
+				erecSearchList.Add(i, new ERecSearch("IdBroker", string.Format("{0}-b", Config.GetOverrideIdWebsite(idWebsite))));
+			}
+
+			/*if (Ids!=null)
+			{
+				foreach(string idlisting in Ids)
+				{
+					erecSearchList.Add(i, new ERecSearch("IdListing", string.Format("{0}-l-{1}", IdWebsite, idlisting),));
+					i++;
+				}
                 
-                erecSearchList.Add(i, new ERecSearch("AddrNeighborhoodPrimary", CustomNeighborhood));
-                i++;                
-                
-            }
+			}*/
 
-            if(!String.IsNullOrEmpty(IdAgent))
-            {
-				erecSearchList.Add(i, new ERecSearch("IdAgents", string.Format("{0}-a-{1}", Config.GetOverrideIdWebsite(IdWebsite), IdAgent)));
-                i++;
-            }
+			eneQuery.NavERecSearches = erecSearchList;
+			//last step - custom filters
+			eneQuery.NavRecordStructureExpr = String.Format("collection()/record[{0} and IdClient={1} {2} {3} {4}]",
+				eqlRecordType, Config.GetOverrideIdWebsite(idWebsite), eqlMatchSelectedIds, eqlMatchSelectedIdAccounts, eqlMatchKeyword);
+			eneQuery = CustomFilterHelper.SetCustomFiltersToENEQuery(customFilters, eneQuery);
 
-            if (ShowBrokerListingsOnly)
-            {
-				erecSearchList.Add(i, new ERecSearch("IdBroker", string.Format("{0}-b", Config.GetOverrideIdWebsite(IdWebsite))));
-            }
+			try
+			{
+				if (recordAttributes != null && recordAttributes.Any())
+				{
+					eneQuery.Selection = SetIncludedRecordAttributes(recordAttributes);
+				}
 
+				var watch1 = Stopwatch.StartNew();
+				var httpEneConnection = SetConnection(Config.GetOverrideIdWebsite(idWebsite), pipelineType);
+				var eneQueryResults = httpEneConnection.Query(eneQuery);
+				watch1.Stop();
+				var elapsedMs1 = watch1.ElapsedMilliseconds;
 
-            /*if (Ids!=null)
-            {
-                foreach(string idlisting in Ids)
-                {
-                    erecSearchList.Add(i, new ERecSearch("IdListing", string.Format("{0}-l-{1}", IdWebsite, idlisting),));
-                    i++;
-                }
-                
-            }*/
+				if (eneQueryResults == null)
+				{
+					return recList;
+				}
 
-            eneQuery.NavERecSearches = erecSearchList;
-            //last step - custom filters
-			eneQuery.NavRecordStructureExpr = String.Format("collection()/record[{0} and IdClient={1} {2} {3} {4}]", eqlRecordType, Config.GetOverrideIdWebsite(IdWebsite), eqlMatchSelectedIds, eqlMatchSelectedIdAccounts, eqlMatchKeyword);
-            eneQuery = CustomFilterHelper.SetCustomFiltersToENEQuery(CustomFilters, eneQuery);
+				if (!eneQueryResults.ContainsNavigation())
+				{
+					return recList;
+				}
 
-            try
-            {
-                if (RecordAttributes != null && RecordAttributes.Any())
-                {
-                    eneQuery.Selection = SetIncludedRecordAttributes(RecordAttributes);
-                }
-                var watch1 = Stopwatch.StartNew();
-				HttpENEConnection httpEneConnection = SetConnection(Config.GetOverrideIdWebsite(IdWebsite), PipelineType);
-                ENEQueryResults eneQueryResults = httpEneConnection.Query(eneQuery);
-                watch1.Stop();
-                var elapsedMs1 = watch1.ElapsedMilliseconds;
-                if (eneQueryResults == null)
-                {
-                    return recList;
-                }
-                if (!eneQueryResults.ContainsNavigation())
-                {
-                    return recList;
-                }
-                if (eneQueryResults.Navigation.ERecs == null) { return recList; }
-                ERecList records = eneQueryResults.Navigation.ERecs;
-                TotalRecords = eneQueryResults.Navigation.TotalNumERecs;
+				if (eneQueryResults.Navigation.ERecs == null)
+				{
+					return recList;
+				}
 
-                var watch2 = Stopwatch.StartNew();
-                recList.AddRange(from ERec rec in records
-                                 select
-                                     rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString()));
-                watch2.Stop();
-                var elapsedMs2 = watch2.ElapsedMilliseconds;
-                ExceptionLogger.LogException(new CRMException(String.Format("querying endeca - {0}; casting to return result - {1}", elapsedMs1 , elapsedMs2 )));
-                
-                return recList;
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetFilteredListings IdWebsite = {0}", IdWebsite)));
-                TotalRecords = 0;
-                return recList;
-            }
-        }
-        #endregion
+				var records = eneQueryResults.Navigation.ERecs;
+				totalRecords = eneQueryResults.Navigation.TotalNumERecs;
+
+				var watch2 = Stopwatch.StartNew();
+				recList.AddRange(from ERec rec in records
+					select
+						rec.Properties.Keys.Cast<string>().ToDictionary(key => key, Key => rec.Properties[Key].ToString()));
+				watch2.Stop();
+				var elapsedMs2 = watch2.ElapsedMilliseconds;
+				ExceptionLogger.LogException(
+					new CRMException(String.Format("querying endeca - {0}; casting to return result - {1}", elapsedMs1, elapsedMs2)));
+
+				return recList;
+			}
+			catch (Exception)
+			{
+				ExceptionLogger.LogException(
+					new CRMException(String.Format("Querying Endeca GetFilteredListings IdWebsite = {0}", idWebsite)));
+				totalRecords = 0;
+				return recList;
+			}
+		}
+		#endregion
 
        
         #region Helper Methods

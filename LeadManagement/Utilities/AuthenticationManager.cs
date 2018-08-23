@@ -11,10 +11,10 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using System.Web;
+using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
@@ -30,17 +30,33 @@ namespace Gabriels.CRM.LeadManagement
 		public const string DefaultLoginPage = "/Home";
 		public const string DefaultLandingPage = "/Dashboard";
 
-		private static readonly ConcurrentDictionary<string, ApplicationUser> AuthenticatedUsers = new ConcurrentDictionary<string, ApplicationUser>();
+		private static readonly ConcurrentDictionary<string, AuthenticatedUser> AuthenticatedUsers = new ConcurrentDictionary<string, AuthenticatedUser>();
 
 		public static ApplicationUser GetLoginUser(string securityIdentifier)
 		{
-			return AuthenticatedUsers.ContainsKey(securityIdentifier) ? AuthenticatedUsers[securityIdentifier] : null;
+			// get current session id
+			var currentSessionId = HttpContext.Current.Session?.SessionID;
+
+			AuthenticatedUser authenticatedUser;
+			if (!AuthenticatedUsers.TryGetValue(securityIdentifier, out authenticatedUser) || !authenticatedUser.IsValidForSession(currentSessionId))
+			{
+				// get user details
+				var user = AsyncPump.Run(() => Container.Resolve<IAccountBL>().GetApplicationUserInfoByIdAppUserAsync(int.Parse(securityIdentifier)));
+				// add user configuration
+				AddUserConfiguration(user);
+				// build new authenticated user object
+				authenticatedUser = new AuthenticatedUser(user, currentSessionId);
+				// update the authenticated user collection to use the newly created authenticated user
+				AuthenticatedUsers.AddOrUpdate(securityIdentifier, authenticatedUser, (userToken, oldLoginUserValue) => authenticatedUser);
+			}
+
+			return authenticatedUser.ApplicationUser;
 		}
 
 		public static ApplicationUser CurrentUser 
 		{
 			get
-			{ 	
+			{
 				if(HttpContext.Current?.User?.Identity != null && HttpContext.Current.User.Identity.IsAuthenticated && HttpContext.Current.User.Identity is ClaimsIdentity)
 					return GetLoginUser(((ClaimsIdentity) HttpContext.Current.User.Identity).FindFirst(ClaimTypes.Sid).Value);
 				
@@ -92,7 +108,7 @@ namespace Gabriels.CRM.LeadManagement
 			return null;
 		}
 
-		public static void SignInUser(ApplicationUser user) 
+		private static void AddUserConfiguration(ApplicationUser user)
 		{
 			// add configuration
 			user.Configuration = Container.Resolve<IConfigurationBL>().GetConfiguration(user.UnparsedConfiguration,
@@ -103,9 +119,16 @@ namespace Gabriels.CRM.LeadManagement
 					LeadManagementHelper.CustomViewsCollection.ContainsKey(user.Website.IdWebsite) ? JToken.FromObject(LeadManagementHelper.CustomViewsCollection[user.Website.IdWebsite]) : null,
 					user.IdAccountGroup, user.IdAccount
 					);
+		}
 
+		public static void SignInUser(ApplicationUser user) 
+		{
+			// add user configuration
+			AddUserConfiguration(user);
+			// build a new authenticated user collection
+			var authenticatedUser = new AuthenticatedUser(user, HttpContext.Current.Session?.SessionID);
 			// add user to the login users collection
-			AuthenticatedUsers.AddOrUpdate(user.IdAppUser.ToString(), user, (userToken, oldLoginUserValue) => user);
+			AuthenticatedUsers.AddOrUpdate(user.IdAppUser.ToString(), authenticatedUser, (userToken, oldLoginUserValue) => authenticatedUser);
 
 			// create claims
 			var claims = new List<Claim>(new []
@@ -130,15 +153,25 @@ namespace Gabriels.CRM.LeadManagement
 		public static void SignOutCurrentUser()
 		{
 			var currentUser = CurrentUser;
-
 			if (currentUser != null)
 			{
-				AuthenticatedUsers.TryRemove(currentUser.IdAppUser.ToString(), out currentUser);
+				AuthenticatedUser authenticatedUser;
+				AuthenticatedUsers.TryRemove(currentUser.IdAppUser.ToString(), out authenticatedUser);
 			}
 
+			// clear session
 			if (HttpContext.Current.Session != null)
 				HttpContext.Current.Session.Clear();
 
+
+			// change the session id to force fresh data on all servers
+			var sessionManager = new SessionIDManager();
+			var newSessionId = sessionManager.CreateSessionID(HttpContext.Current);
+			bool redirected;
+			bool cookieAdded;
+			sessionManager.SaveSessionID(HttpContext.Current, newSessionId, out redirected, out cookieAdded);
+
+			// sign out user
 			FederatedAuthentication.SessionAuthenticationModule.SignOut();
 		}
 
