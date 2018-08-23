@@ -510,8 +510,6 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static bool PMP_GetListingHasPackageRequest(string IdListing )
         {
-			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin, PermissionKey.ViewPmpTask });
-
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
