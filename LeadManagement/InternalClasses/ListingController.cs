@@ -904,14 +904,17 @@ namespace Gabriels.CRM.LeadManagement
 																	 "MonthlyCCMaintenance",
 																	 "GeoLatLng",
 																	"DateNewGTS","DateNewSource","UnitAptId"
-																 }, customFilters,
-																 IncludeRecentSales:IncludeRecentSales,
-																 PipelineType:Pipeline,
-																 SearchInterface: Parameters.GetString("si"), 
-																 IdAgent: IdAgent, 
-																 ShowBrokerListingsOnly: BrokerListingsOnly,
-																 Ids: ids.Count > 0 ? String.Join(" ", ids.ToArray()) : null, 
-																 UsePriceLocal:UsePriceLocal, NavNumERecs : Parameters.Exists("maxRecords") ? Parameters.GetInt64("maxRecords"):500 );
+																	},
+																	customFilters,
+																	IncludeRecentSales,
+																	Pipeline,
+																	Parameters.GetString("si"), 
+																	IdAgent, 
+																	BrokerListingsOnly,
+																	ids.Count > 0 ? String.Join(" ", ids.ToArray()) : null, 
+																	UsePriceLocal,
+																	0,
+																	Parameters.Exists("maxRecords") ? Parameters.GetInt64("maxRecords"):500 );
 				listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal, Pipeline:Pipeline)));
 
 			}

@@ -13,7 +13,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		
 		Task<BusinessLayer.Entities.Listings.AccountSummary> GetAccountSummaryAsync(string email, int idContact);
 		
-		Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, int recordCount, IEnumerable<string> attributes);
+		Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo);
 		
 		Task<Entities.Listings.MarketPulseData> GetMarketPulseDataAsync(string addrZip);
 		
