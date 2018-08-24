@@ -154,6 +154,7 @@
     <Compile Include="QuickSearch\QuickSearcherFactory.cs" />
     <Compile Include="QuickSearch\IQuickSearcherFactory.cs" />
     <Compile Include="QuickSearch\Searcher\AEProjectDetailsSearcher.cs" />
+    <Compile Include="QuickSearch\Searcher\WorkflowDetailsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\ISearcher.cs" />
     <Compile Include="QuickSearch\Searcher\LeadsAdditionalDocsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\ExpiredListingsDetailsSearcher.cs" />
