@@ -79,6 +79,7 @@
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderDAL.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Account\AccountDAL.cs" />
+    <Compile Include="PropertyMarketingPackage\PropertyMarketingPackageDAL.cs" />
     <Compile Include="QuickSearch\QuickSearcherDAL.cs" />
     <Compile Include="QuickSearch\QuickSearchConfigurationDAL.cs" />
     <Compile Include="Saml\ServiceProviderDAL.cs" />
