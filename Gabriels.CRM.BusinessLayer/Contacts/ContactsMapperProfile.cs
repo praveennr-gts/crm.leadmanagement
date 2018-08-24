@@ -144,6 +144,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				.ForMember(dst => dst.SearchLocation, map => map.NullSubstitute(""));
 
 			CreateMap<ContactActivityInfo, ContactActivity>()
+				.ForMember(dst => dst.HasEmailPreviewData,
+					map => map.ResolveUsing(src => src.HasEmailPreviewData.HasValue ? src.HasEmailPreviewData : false))
 				.ForMember(dst => dst.Description, map => map.MapFrom(src => src.ActivityDescription))
 				.ForMember(dst => dst.Type, map => map.MapFrom(src => src.ActivityType))
 				.ForMember(dst => dst.DisplayType, map => map.ResolveUsing(src =>
@@ -154,7 +156,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							return src.ActivityDescription + " to " + src.AgentName;
 						default:
 							return
-								String.Format("[{0}] {1} {2}", src.AgentName, src.ActivityDescription,
+								String.Format("[{0}] {1} {2}", src.AgentName ?? src.ActivityDoneBy, src.ActivityDescription,
 									!String.IsNullOrEmpty(src.ContactName) ? " - " + src.ContactName : "");
 					}
 

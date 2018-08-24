@@ -633,9 +633,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				DisplayTitle = title
 			};
 
-			var codeListingType = listingDictionary.ContainsKey("CodeListingType") ? listingDictionary["CodeListingType"] : null;
-
-			listing.Channel = GetChannelByCodeListingType(codeListingType);
+			var codeListingType = listingDictionary.ContainsKey("CodeListingType") ? listingDictionary["CodeListingType"] : string.Empty;
+			
+			listing.Channel = GetChannelByCodeListingType(codeListingType); 
 
 			if (listingDictionary.ContainsKey("IdListing"))
 			{
