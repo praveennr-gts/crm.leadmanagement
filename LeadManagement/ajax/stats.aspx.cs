@@ -2,17 +2,10 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
-using LeadManagement.InternalClasses;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Contacts;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.BusinessLayer.TimeZone;
-using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.ModuleContainer;
+using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.Includes.ajax
@@ -20,7 +13,9 @@ namespace LeadManagement.Includes.ajax
     public class Stats : BaseAjaxPage
     {
         public IContactsBL ContactsBL { get; set; }
-        protected void Page_Load(object Sender, EventArgs E)
+		public IDXServiceProxyBL DXServiceProxyBL { get; set; }
+
+		protected void Page_Load(object Sender, EventArgs E)
         {
             RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
             {
@@ -218,8 +213,7 @@ namespace LeadManagement.Includes.ajax
 
                     case PageAction.GetSuggest:
                         {
-
-                            List<int> regionLevels = new List<int> { 1, 3, 4 };
+							List<int> regionLevels = new List<int> { 30, 70, 80 };
                             string levels = ActionParameters.GetString("levels");
                             if (!string.IsNullOrEmpty(levels) &&
                                 levels.Split(',').All(l =>
@@ -232,12 +226,16 @@ namespace LeadManagement.Includes.ajax
 
                                 regionLevels = levels.Split(',').Select(int.Parse).ToList();
                             }
-                            List<KeyValuePair<string, string>> suggest =
-                                EndecaUtility.GetSuggestList(currentUser.Website.IdWebsite,
-                                    ActionParameters.GetString("keyword"), regionLevels);
 
-                            actionResult = new ProcessActionResult { Status = true, Data = new { suggest = suggest.ToArray() } };
-                            returnValue = LeadManagementHelper.Serialize(actionResult);
+							var results = await DXServiceProxyBL.GetLocationSuggestResult(ActionParameters.GetString("keyword"), "sales", regionLevels);
+							var suggest =
+								results.Select(
+									result =>
+										new KeyValuePair<String, String>(result.SuggestFull,
+											String.Format("{0}:{1}", result.DimValId, result.IdRegion)));
+
+							actionResult = new ProcessActionResult { Status = true, Data = new { suggest = suggest.ToArray() } };
+							returnValue = LeadManagementHelper.Serialize(actionResult);
 
                             break;
 

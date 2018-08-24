@@ -14,6 +14,10 @@ using Gabriels.CRM.BusinessLayer.ContextDataProvider.CacheContext;
 using Gabriels.CRM.BusinessLayer.ContextDataProvider.HttpContext;
 using Gabriels.CRM.BusinessLayer.ContextDataProvider.SessionContext;
 using Gabriels.CRM.BusinessLayer.ContextDataProvider.StaticContext;
+using Gabriels.CRM.BusinessLayer.DataMiddleware;
+using Gabriels.CRM.BusinessLayer.DataMiddleware.Endeca;
+using Gabriels.CRM.BusinessLayer.DXServiceProxy;
+using Gabriels.CRM.BusinessLayer.EnviromentVariables;
 using Gabriels.CRM.BusinessLayer.Http;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.BusinessLayer.PrintProviders.XpressDocs;
@@ -100,6 +104,12 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<CustomerDetailsSearcher>();
 			builder.RegisterType<PMPProjectDetailsSearcher>();
 			builder.RegisterType<QuickSearcherFactory>().As<IQuickSearcherFactory>();
+
+			// DX
+			builder.RegisterType<EnviromentVariablesBL>().As<IEnviromentVariablesBL>();
+			builder.RegisterType<DXServiceProxyBL>().As<IDXServiceProxyBL>();
+			builder.RegisterType<DXServiceProviderBL>().As<IDXServiceProviderBL>();
+			builder.RegisterType<ConnectionProviderBL>().As<IConnectionProviderBL>();
 		}
 	}
 }

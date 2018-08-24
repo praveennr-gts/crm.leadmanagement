@@ -6,8 +6,10 @@ using System.Linq;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Web;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
@@ -722,7 +724,7 @@ namespace Gabriels.CRM.LeadManagement
 			{
 
 				return _EneListing.ContainsKey("IdBroker") && (Convert.ToString(_EneListing["IdBroker"]).StartsWith(String.Format("{0}-b", Convert.ToString(this.IdWebsite))) ||
-					Convert.ToString(_EneListing["IdBroker"]).StartsWith(String.Format("{0}-b", Convert.ToString(EndecaUtility.OverrideIdWebsite(this.IdWebsite)))));
+					Convert.ToString(_EneListing["IdBroker"]).StartsWith(String.Format("{0}-b", Convert.ToString(Config.GetOverrideIdWebsite(this.IdWebsite)))));
 			}
 			set { }
 		}
@@ -893,7 +895,7 @@ namespace Gabriels.CRM.LeadManagement
 			Website Website = null,
 			int NOfPhotos = 6,
 			bool UsePriceLocal = false,
-			Pipeline Pipeline = Pipeline.ActiveListings)
+			PipelineType pipelineType = PipelineType.ActiveListings)
 		{
 			this._EneListing = EneListingRecord;
 			this._Source = EneListingRecord;
@@ -908,7 +910,7 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				string id = this.IdListing;
 
-				if (Pipeline == Pipeline.OfflineListings)
+				if (pipelineType == PipelineType.OfflineListings)
 				{
 					id += "-offline";
 				}
