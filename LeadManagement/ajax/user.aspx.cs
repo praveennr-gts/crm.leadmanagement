@@ -291,7 +291,9 @@ namespace LeadManagement.Includes.ajax
 									IdWebsite = currentUser.Website.IdWebsite,
 									TemplateHeaderLogo = currentUser.HeaderLogo,
 									IdNotificationPreference = currentUser.IdNotificationPreference,
-									AgentDecodeSpokenLanguages = currentUser.AgentDecodeSpokenLanguages
+									AgentDecodeSpokenLanguages = currentUser.AgentDecodeSpokenLanguages,
+									DateFormat = currentUser.DateFormat,
+									TimeFormat = currentUser.TimeFormat
 								};
 							actionResult = new ProcessActionResult { Status = true, Data = new { user = currUserDetailDataObject } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);

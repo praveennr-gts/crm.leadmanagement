@@ -151,6 +151,8 @@
     <Compile Include="PrintProviders\XpressDocs\IXpressDocsPrintProviderBL.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderBL.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderMapperProfile.cs" />
+    <Compile Include="PropertyMarketingPackage\IPropertyMarketingPackageBL.cs" />
+    <Compile Include="PropertyMarketingPackage\PropertyMarketingPackageBL.cs" />
     <Compile Include="QuickSearch\IQuickSearchBL.cs" />
     <Compile Include="QuickSearch\IQuickSearchConfigurationBL.cs" />
     <Compile Include="QuickSearch\IQuickSearchersProvider.cs" />

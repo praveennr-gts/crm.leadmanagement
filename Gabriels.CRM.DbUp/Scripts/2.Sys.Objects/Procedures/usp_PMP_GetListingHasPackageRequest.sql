@@ -10,7 +10,6 @@ GO
 CREATE PROCEDURE [dbo].[usp_PMP_GetListingHasPackageRequest]-- 443,'122'
 @IdAppUser INT,
 @Idlisting VARCHAR(30)
-
 AS
 BEGIN
 
@@ -31,7 +30,6 @@ BEGIN
 	SELECT 0 as 'Result'
 
 END
-
 GO
 
 GRANT EXEC ON [dbo].[usp_PMP_GetListingHasPackageRequest] TO [crm]

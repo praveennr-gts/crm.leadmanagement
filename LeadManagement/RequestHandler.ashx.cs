@@ -197,7 +197,9 @@ namespace LeadManagement
 							ContactWebsite = curLoginUser.ContactWebsite,
 							TemplateHeaderLogo = curLoginUser.HeaderLogo,
 							IdNotificationPreference = curLoginUser.IdNotificationPreference,
-							AgentDecodeSpokenLanguages = curLoginUser.AgentDecodeSpokenLanguages
+							AgentDecodeSpokenLanguages = curLoginUser.AgentDecodeSpokenLanguages,
+							DateFormat = curLoginUser.DateFormat,
+							TimeFormat = curLoginUser.TimeFormat
 							// ReSharper restore RedundantAnonymousTypePropertyName
 						};
 
