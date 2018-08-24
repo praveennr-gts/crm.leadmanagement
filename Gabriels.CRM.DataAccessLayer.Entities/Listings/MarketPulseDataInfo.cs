@@ -12,7 +12,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Listings
 		public int? ClosedSales { get; set; }
 		public int? AverageTimeOnMarket { get; set; }
 		public decimal? AverageSoldPrice { get; set; }
-
+		public decimal? AveragePricePerSquareFoot { get; set; }
+		public int? BrokerListings { get; set; }
 	}
 }
 
