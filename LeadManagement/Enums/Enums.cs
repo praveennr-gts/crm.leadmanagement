@@ -377,6 +377,7 @@
 		AcceptRequestPM,
 		RejectRequestPM,
 		GetListingHasPackageRequest,
+		CheckIfListingHasAcceptedPackageRequest,
 		ReassignPM,
 		PMPGetDesignerAvailabilityStatus,
 		PMPSetDesignerAvailabilityStatus,

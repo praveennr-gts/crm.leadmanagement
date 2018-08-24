@@ -5,6 +5,7 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Threading.Tasks;
 using Dapper;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Base;
@@ -394,7 +395,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				"Bedroom",
 				"BathsFull",
 				"IdListing"
-			}, Pipeline.ExpiredListings);
+			}, PipelineType.ExpiredListings);
 		}
 
 		public async Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactTypeInfo> contactTypes, string authenticationToken)
