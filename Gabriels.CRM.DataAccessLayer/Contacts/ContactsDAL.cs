@@ -225,6 +225,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					SellerMinPrice = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.MinPrice : null,
 					SellerMaxPrice = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.MaxPrice : null,
 
+					RenterIdListing = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.IdListing : null,
 					RenterAddress1 = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Address1 : null,
 					RenterAddress2 = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Address2 : null,
 					RenterCountry = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Country : null,
