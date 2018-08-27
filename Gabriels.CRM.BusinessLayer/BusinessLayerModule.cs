@@ -103,6 +103,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<AEProjectDetailsSearcher>();
 			builder.RegisterType<CustomerDetailsSearcher>();
 			builder.RegisterType<PMPProjectDetailsSearcher>();
+			builder.RegisterType<WorkflowDetailsSearcher>();
 			builder.RegisterType<QuickSearcherFactory>().As<IQuickSearcherFactory>();
 
 			// DX
