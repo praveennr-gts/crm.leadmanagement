@@ -8,6 +8,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Templates
 		public TemplateType TemplateType { get; set; }
 		public string TemplateName { get; set; }
 		public string TemplateContent { get; set; }
+		public string AdditionalData { get; set; }
 		public string LastSavedDate { get; set; }
 	}
 }

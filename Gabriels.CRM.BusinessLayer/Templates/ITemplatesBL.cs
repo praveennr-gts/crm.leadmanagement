@@ -10,7 +10,7 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 	public interface ITemplatesBL
 	{
 		Task<IEnumerable<TemplateDraft>> GetTemplateDraftsAsync(int? idTemplate, TemplateType templateType, bool includeTemplateContent);
-		Task<int> SaveTemplateDraftAsync(int? idTemplate, TemplateType templateType, string templateContent);
+		Task<int> SaveTemplateDraftAsync(int? idTemplate, TemplateType templateType, string templateContent, string additionalData);
 		Task<int> DeleteTemplateDraftsAsync(int? idTemplate, TemplateType templateType);
 	}
 }

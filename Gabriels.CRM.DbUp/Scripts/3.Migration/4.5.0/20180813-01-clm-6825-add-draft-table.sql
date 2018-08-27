@@ -1,9 +1,9 @@
 IF EXISTS (
-        SELECT *
-        FROM sys.tables
-        WHERE NAME = 'TemplateDrafts'
-        )
-    DROP TABLE TemplateDrafts
+		SELECT *
+		FROM sys.tables
+		WHERE NAME = 'TemplateDrafts'
+		)
+	DROP TABLE TemplateDrafts
 
 	CREATE TABLE TemplateDrafts (
 		IdAppuser INT NOT NULL
@@ -11,5 +11,6 @@ IF EXISTS (
 		,TemplateType INT NOT NULL
 		,TemplateName VARCHAR(200)
 		,TemplateContent VARCHAR(MAX)
+		,AdditionalData VARCHAR(MAX)
 		,LastSavedDate DATETIME DEFAULT(Getdate())
 		)
