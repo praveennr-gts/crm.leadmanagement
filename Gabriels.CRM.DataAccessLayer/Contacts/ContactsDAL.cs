@@ -115,6 +115,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					MinCapRate = contactInfo.Preference != null ? contactInfo.Preference.MinCapRate : null,
 					MaxCapRate = contactInfo.Preference != null ? contactInfo.Preference.MaxCapRate : null,
 
+					SellerIdListing = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.IdListing : null,
 					SellerAddress1 = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Address1 : null,
 					SellerAddress2 = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Address2 : null,
 					SellerCountry = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Country : null,
@@ -201,6 +202,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					MinCapRate = contactInfo.Preference != null ? contactInfo.Preference.MinCapRate : null,
 					MaxCapRate = contactInfo.Preference != null ? contactInfo.Preference.MaxCapRate : null,
 
+					SellerIdListing = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.IdListing : null,
 					SellerAddress1 = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Address1 : null,
 					SellerAddress2 = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Address2 : null,
 					SellerCountry = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Country : null,
