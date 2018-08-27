@@ -29,6 +29,8 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 		public ISearcher RSVPSearcher { get; set; }
 		public ISearcher AQProjectDetailsSearcher { get; set; }
 		public ISearcher AEProjectDetailsSearcher { get; set; }
+		public ISearcher CustomerDetailsSearcher { get; set; }
+		public ISearcher PMPProjectDetailsSearcher { get; set; }
 	
 		public QuickSearcherFactory(Func<LeadsDetailsSearcher> leadsDetailsSearcherDelegate,
 									Func<LeadsAdditionalDocsSearcher> LeadsAdditionalDocsSearcherDelegate,
@@ -52,7 +54,9 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 									Func<UsersSearcher> UsersSearcherDelegate,
 									Func<RSVPSearcher> RSVPSearcherDelegate,
 									Func<AQProjectDetailsSearcher> AQProjectDetailsSearcherDelegate,
-									Func<AEProjectDetailsSearcher> AEProjectDetailsSearcherDelegate)
+									Func<AEProjectDetailsSearcher> AEProjectDetailsSearcherDelegate,
+									Func<CustomerDetailsSearcher> CustomerDetailsSearcherDelegate,
+									Func<PMPProjectDetailsSearcher> PMPProjectDetailsSearcherDelegate)
 		{
 			LeadsDetailsSearcher = leadsDetailsSearcherDelegate();
 			LeadsAdditionalDocsSearcher = LeadsAdditionalDocsSearcherDelegate();
@@ -77,6 +81,8 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 			RSVPSearcher = RSVPSearcherDelegate();
 			AQProjectDetailsSearcher = AQProjectDetailsSearcherDelegate();
 			AEProjectDetailsSearcher = AEProjectDetailsSearcherDelegate();
+			CustomerDetailsSearcher = CustomerDetailsSearcherDelegate();
+			PMPProjectDetailsSearcher = PMPProjectDetailsSearcherDelegate();
 		}
 
 		public ISearcher GetSearcher(string typeName)
@@ -172,6 +178,14 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 			if (string.Equals(typeName, typeof(AEProjectDetailsSearcher).Name, StringComparison.InvariantCultureIgnoreCase))
 			{
 				return AEProjectDetailsSearcher;
+			}
+			if (string.Equals(typeName, typeof(CustomerDetailsSearcher).Name, StringComparison.InvariantCultureIgnoreCase))
+			{
+				return CustomerDetailsSearcher;
+			}
+			if (string.Equals(typeName, typeof(PMPProjectDetailsSearcher).Name, StringComparison.InvariantCultureIgnoreCase))
+			{
+				return PMPProjectDetailsSearcher;
 			}
 
 			return null;

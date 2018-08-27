@@ -466,7 +466,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return contact;
 		}
 
-		public async Task<Tuple<IEnumerable<Listing>, long>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<PropertyType> propertyTypes, IEnumerable<Channel> channels)
+		public async Task<Tuple<IEnumerable<Listing>, long>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<PropertyType> propertyTypes, IEnumerable<Channel> channels, int recordsFrom, int recordsTo)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -492,7 +492,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 
 			var listings = await _listingsDAL.GetFilteredListingsAsync(user.Website.IdWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements,
-						15, new List<string>
+						new List<string>
 						{
 							"Address",
 							"AddressCity",
@@ -503,7 +503,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							"BathsFull",
 							"IdListing",
 							"CodeListingType"
-						});
+						}, recordsFrom, recordsTo);
 
 			return new Tuple<IEnumerable<Listing>, long>(listings.Item1.ToList().ConvertAll(GetListingFromDictionary), listings.Item2);
 		}
@@ -595,7 +595,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				DisplayTitle = title
 			};
 
-			var codeListingType = listingDictionary.ContainsKey("CodeListingType") ? listingDictionary["CodeListingType"] : null;
+			var codeListingType = listingDictionary.ContainsKey("CodeListingType") ? listingDictionary["CodeListingType"] : string.Empty;
 			
 			listing.Channel = GetChannelByCodeListingType(codeListingType); 
 

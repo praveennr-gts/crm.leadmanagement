@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
@@ -43,6 +44,31 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
+			return result;
+		}
+
+		public async Task<IList<dynamic>> QueryAsync(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
+		{
+			dynamic result;
+
+			using (var connection = new SqlConnection(Config.CRMConnectionString))
+			{
+				connection.StatisticsEnabled = true;
+
+				await connection.OpenAsync();
+
+				try
+				{
+					result = await connection.QueryAsync(sql, parameters, null, Config.SqlTimeout, commandType);
+				}
+				catch (Exception ex)
+				{
+					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
+				}
+
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
+			}
+
 			return result;
 		}
 
@@ -340,20 +366,21 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			}
 		}
 
-		public async Task<IEnumerable<Dictionary<string, string>>> GetEndecaRecordsAsync(int idWebsite, IEnumerable<string> ids, IEnumerable<string> attributes, Pipeline pipeline)
+		public async Task<IEnumerable<Dictionary<string, string>>> GetEndecaRecordsAsync(int idWebsite, IEnumerable<string> ids, IEnumerable<string> attributes, PipelineType pipelineType)
 		{
-			return await Task.FromResult(EndecaUtility.GetRecords(idWebsite, ids.ToList(), attributes.ToList(), pipeline));
+			return await Task.FromResult(EndecaUtility.GetRecords(idWebsite, ids.ToList(), attributes.ToList(), pipelineType));
 		}
 
-		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetEndecaFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, int recordCount, IEnumerable<string> attributes)
+		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetEndecaFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo)
 		{
 			const int endecaMaxValue = 999000000;
 			
 			long totalRecords;
 			var listings = EndecaUtility.GetFilteredListings(idWebsite, refinements, null, null, null, out totalRecords,
-												PriceMin: minPrice.HasValue ? (double)minPrice.Value : 0, PriceMax: maxPrice.HasValue ? (double)maxPrice.Value : endecaMaxValue, 
-												SqFeetMin: 0, SqFeetMax: endecaMaxValue, 
-												Bedroom: bedrooms ?? 0, BathsFul: bathrooms ?? 0, NavNumERecs: recordCount, RecordAttributes: attributes.ToList());
+												minPrice.HasValue ? (double)minPrice.Value : 0, maxPrice.HasValue ? (double)maxPrice.Value : endecaMaxValue, 
+												0, endecaMaxValue,
+												bedrooms ?? 0, bathrooms ?? 0, attributes.ToList(), 
+												navERecsOffset: recordsFrom, navNumERecs: recordsTo - recordsFrom);
 
 			return await Task.FromResult(new Tuple<IEnumerable<Dictionary<string, string>>, long>(listings, totalRecords));
 		}

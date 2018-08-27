@@ -169,6 +169,7 @@
     <Reference Include="System.Numerics" />
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
+    <Reference Include="System.ServiceModel" />
     <Reference Include="System.ServiceModel.Web" />
     <Reference Include="System.Transactions" />
     <Reference Include="System.Drawing" />
@@ -540,6 +541,8 @@
     <Compile Include="Startup.cs" />
     <Compile Include="Utilities\ApplicationUserIdProvider.cs" />
     <Compile Include="Utilities\ApplicationUserProvider.cs" />
+    <Compile Include="Utilities\AsyncPump.cs" />
+    <Compile Include="Utilities\AuthenticatedUser.cs" />
     <Compile Include="Utilities\AuthenticationManager.cs" />
     <Compile Include="Utilities\FeatureConfiguration.cs" />
     <Compile Include="Utilities\LeadManagementHelper.cs" />

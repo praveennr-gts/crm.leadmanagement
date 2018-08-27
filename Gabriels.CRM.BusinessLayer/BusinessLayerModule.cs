@@ -14,9 +14,14 @@ using Gabriels.CRM.BusinessLayer.ContextDataProvider.CacheContext;
 using Gabriels.CRM.BusinessLayer.ContextDataProvider.HttpContext;
 using Gabriels.CRM.BusinessLayer.ContextDataProvider.SessionContext;
 using Gabriels.CRM.BusinessLayer.ContextDataProvider.StaticContext;
+using Gabriels.CRM.BusinessLayer.DataMiddleware;
+using Gabriels.CRM.BusinessLayer.DataMiddleware.Endeca;
+using Gabriels.CRM.BusinessLayer.DXServiceProxy;
+using Gabriels.CRM.BusinessLayer.EnviromentVariables;
 using Gabriels.CRM.BusinessLayer.Http;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.BusinessLayer.PrintProviders.XpressDocs;
+using Gabriels.CRM.BusinessLayer.PropertyMarketingPackage;
 using Gabriels.CRM.BusinessLayer.QuickSearch;
 using Gabriels.CRM.BusinessLayer.QuickSearch.Searcher;
 using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
@@ -44,6 +49,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<QuickSearchConfigurationBL>().As<IQuickSearchConfigurationBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<QuickSearchBL>().As<IQuickSearchBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<QuickSearchersProvider>().As<IQuickSearchersProvider>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<PropertyMarketingPackageBL>().As<IPropertyMarketingPackageBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<TemplatesBL>().As<ITemplatesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
             //Singletons
@@ -97,7 +103,15 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<RSVPSearcher>();
 			builder.RegisterType<AQProjectDetailsSearcher>();
 			builder.RegisterType<AEProjectDetailsSearcher>();
+			builder.RegisterType<CustomerDetailsSearcher>();
+			builder.RegisterType<PMPProjectDetailsSearcher>();
 			builder.RegisterType<QuickSearcherFactory>().As<IQuickSearcherFactory>();
+
+			// DX
+			builder.RegisterType<EnviromentVariablesBL>().As<IEnviromentVariablesBL>();
+			builder.RegisterType<DXServiceProxyBL>().As<IDXServiceProxyBL>();
+			builder.RegisterType<DXServiceProviderBL>().As<IDXServiceProviderBL>();
+			builder.RegisterType<ConnectionProviderBL>().As<IConnectionProviderBL>();
 		}
 	}
 }
