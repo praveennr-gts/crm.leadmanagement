@@ -113,14 +113,14 @@ BEGIN
 
 	SELECT IdAppUser
 		,AgentName
-		,Count(*) AS NumberOfLeads
+		,Count(*) AS NumberOfRenters
 	INTO #Match1
 	FROM #Matching
 	GROUP BY IdAppUser
 		,AgentName
 
 	SELECT IdAppUser
-		,count(*) AS NumberOfNewLeads
+		,count(*) AS NumberOfNewRenters
 	INTO #Match2
 	FROM #Matching
 	WHERE DateCreated > dateadd(hh, - 24, getdate())
@@ -128,12 +128,14 @@ BEGIN
 
 	SELECT a.IdAppUser
 		,AgentName
-		,NumberOfLeads
-		,NumberOfNewLeads
+		,NumberOfRenters
+		,NumberOfNewRenters
 	FROM #Match1 a
 	LEFT JOIN #Match2 b ON a.IdAppUser = b.IdAppUser
 END
+
 GO
+
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetMatchingRentersResultsFromOtherAgents
