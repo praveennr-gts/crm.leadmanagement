@@ -22,7 +22,7 @@ BEGIN
 	WHERE IdAppUser = @IdAppUser
 
 	SELECT a.Idcontact
-		,a.NAME
+		,a.Name
 		,h.Email
 	FROM contact a
 	INNER JOIN ContactPreference e ON a.idcontact = e.IdContact
