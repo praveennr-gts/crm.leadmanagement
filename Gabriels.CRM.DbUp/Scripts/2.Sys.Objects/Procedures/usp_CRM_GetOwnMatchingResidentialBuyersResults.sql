@@ -47,9 +47,9 @@ BEGIN
 	WHERE Idcontact = @IdContact
 
 	SELECT DISTINCT a.Idcontact
-		,a.NAME
-		,h.NAME AS LeadStatusName
-		,i.NAME AS LeadTypeName
+		,a.Name
+		,h.Name AS LeadStatusName
+		,i.Name AS LeadTypeName
 	FROM contact a
 	INNER JOIN ContactPreference e ON a.idcontact = e.IdContact
 	INNER JOIN lead g ON a.idcontact = g.IdContact
