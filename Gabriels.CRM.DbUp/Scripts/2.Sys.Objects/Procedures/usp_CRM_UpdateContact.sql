@@ -933,6 +933,9 @@ BEGIN
 		WHERE [Action] = 'add'
 
 		---Contact Preference
+		IF(NOT EXISTS(SELECT 1 FROM ContactPreference WHERE IdContact = @IdContact))
+			INSERT INTO ContactPreference(IdContact) VALUES(@IdContact)
+
 		UPDATE ContactPreference
 		SET Bedrooms = ISNULL(@Bedrooms, Bedrooms)
 			,Bathrooms = ISNULL(@Bathrooms, Bathrooms)
@@ -1019,6 +1022,9 @@ BEGIN
 
 
 		---Contact SellerPreference
+		IF(NOT EXISTS(SELECT 1 FROM SellerPreference WHERE IdContact = @IdContact))
+			INSERT INTO SellerPreference(IdContact) VALUES(@IdContact)
+
 		UPDATE SellerPreference
 		SET Bedrooms = ISNULL(@SellerBedrooms, Bedrooms)
 			,Bathrooms = ISNULL(@SellerBathrooms, Bathrooms)
@@ -1043,6 +1049,9 @@ BEGIN
 
 
 		---Contact RenterPreference
+		IF(NOT EXISTS(SELECT 1 FROM RenterPreference WHERE IdContact = @IdContact))
+			INSERT INTO RenterPreference(IdContact) VALUES(@IdContact)
+
 		UPDATE RenterPreference
 		SET Bedrooms = ISNULL(@RenterBedrooms, Bedrooms)
 			,Bathrooms = ISNULL(@RenterBathrooms, Bathrooms)
