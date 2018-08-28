@@ -548,11 +548,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<IEnumerable<ContactInfo>> GetMatchingRentersByAgentAsync(int idAppUser)
+		public async Task<IEnumerable<ContactInfo>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact)
 		{
 			return await QueryAsync<ContactInfo>("usp_CRM_GetMatchingRentersByAgent", new
 			{
-				IdAppUser = idAppUser
+				IdAppUser = idAppUser,
+				IdContact = idContact
 			});
 		}
 	}
