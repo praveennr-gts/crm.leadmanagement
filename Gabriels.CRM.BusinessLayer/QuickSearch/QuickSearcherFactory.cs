@@ -31,6 +31,7 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 		public ISearcher AEProjectDetailsSearcher { get; set; }
 		public ISearcher CustomerDetailsSearcher { get; set; }
 		public ISearcher PMPProjectDetailsSearcher { get; set; }
+		public ISearcher WorkflowDetailsSearcher { get; set; }
 	
 		public QuickSearcherFactory(Func<LeadsDetailsSearcher> leadsDetailsSearcherDelegate,
 									Func<LeadsAdditionalDocsSearcher> LeadsAdditionalDocsSearcherDelegate,
@@ -56,7 +57,8 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 									Func<AQProjectDetailsSearcher> AQProjectDetailsSearcherDelegate,
 									Func<AEProjectDetailsSearcher> AEProjectDetailsSearcherDelegate,
 									Func<CustomerDetailsSearcher> CustomerDetailsSearcherDelegate,
-									Func<PMPProjectDetailsSearcher> PMPProjectDetailsSearcherDelegate)
+									Func<PMPProjectDetailsSearcher> PMPProjectDetailsSearcherDelegate,
+									Func<WorkflowDetailsSearcher> WorkflowDetailsSearcherDelegate)
 		{
 			LeadsDetailsSearcher = leadsDetailsSearcherDelegate();
 			LeadsAdditionalDocsSearcher = LeadsAdditionalDocsSearcherDelegate();
@@ -83,6 +85,7 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 			AEProjectDetailsSearcher = AEProjectDetailsSearcherDelegate();
 			CustomerDetailsSearcher = CustomerDetailsSearcherDelegate();
 			PMPProjectDetailsSearcher = PMPProjectDetailsSearcherDelegate();
+			WorkflowDetailsSearcher = WorkflowDetailsSearcherDelegate();
 		}
 
 		public ISearcher GetSearcher(string typeName)
@@ -186,6 +189,10 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 			if (string.Equals(typeName, typeof(PMPProjectDetailsSearcher).Name, StringComparison.InvariantCultureIgnoreCase))
 			{
 				return PMPProjectDetailsSearcher;
+			}
+			if (string.Equals(typeName, typeof(WorkflowDetailsSearcher).Name, StringComparison.InvariantCultureIgnoreCase))
+			{
+				return WorkflowDetailsSearcher;
 			}
 
 			return null;
