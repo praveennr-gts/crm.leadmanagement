@@ -66,8 +66,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		
 		Task<IEnumerable<ContactInfo>> GetOwnMatchingResidentialBuyersResultsAsync(int idContact);
 
-		Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersByAgentAsync(int idAppUser);
-
+		Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersByAgentAsync(int idAppUser, int idContact);
+		
 		Task<IEnumerable<AgentMatchingRentersInfo>> GetMatchingRentersResultsFromOtherAgentsAsync(int idContact);
 
 		Task<IEnumerable<ContactInfo>> GetOwnMatchingRentersResultsAsync(int idContact);

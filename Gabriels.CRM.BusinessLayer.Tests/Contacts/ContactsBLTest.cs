@@ -799,7 +799,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object);
 
 			//Act
-			var result = await contactsBL.GetMatchingResidentialBuyersByAgentAsync(It.IsAny<int>());
+			var result = await contactsBL.GetMatchingResidentialBuyersByAgentAsync(It.IsAny<int>(), It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
