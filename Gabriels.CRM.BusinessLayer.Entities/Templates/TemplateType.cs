@@ -6,6 +6,8 @@
 		PrintAgent = 1,
 		EmailListing = 2,
 		PrintMultipleListings = 3, 
-		EmailTemplateStudion = 4
+		EmailTemplateStudio = 4,
+		EmailTemplateStudioWorkflowDetail = 5,
+		EmailTemplateStudioContactDetail = 6,
 	}
 }
