@@ -66,23 +66,6 @@ BEGIN
 		AND ISNULL(e.Bathrooms, 0) >= @Bathrooms
 		AND ISNULL(e.MinPriceResidential, 0) >= @MinPrice
 		AND e.MaxPriceResidential <= @MaxPrice
-		--AND 1=CASE WHEN ISNULL(@IdListing,'')='' THEN 1
-		--			WHEN f.IdListing=@IdListing THEN 1
-		--			ELSE 0 END
-		AND 1 = CASE 
-			WHEN ISNULL(@Address1, '') = ''
-				THEN 1
-			WHEN ISNULL(f.Address1, '') = @Address1
-				THEN 1
-			ELSE 0
-			END
-		AND 1 = CASE 
-			WHEN ISNULL(@Address2, '') = ''
-				THEN 1
-			WHEN ISNULL(f.Address2, '') = @Address2
-				THEN 1
-			ELSE 0
-			END
 		AND 1 = CASE 
 			WHEN ISNULL(@Country, '') = ''
 				THEN 1

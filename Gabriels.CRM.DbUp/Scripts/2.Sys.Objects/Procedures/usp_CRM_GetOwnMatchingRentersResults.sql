@@ -46,10 +46,11 @@ BEGIN
 	FROM RenterPreference
 	WHERE Idcontact = @IdContact
 
-	SELECT DISTINCT a.Idcontact
+	SELECT DISTINCT a.IdContact
 		,a.Name
 		,h.Name AS LeadStatusName
 		,i.Name AS LeadTypeName
+		,(CASE WHEN CHARINDEX(ISNULL(@Address1, ''), ISNULL(e.Address1, '')) > 0 THEN 1 ELSE 0 END) AS MatchType
 	FROM contact a
 	INNER JOIN RenterPreference e ON a.idcontact = e.IdContact
 	INNER JOIN lead g ON a.idcontact = g.IdContact
@@ -63,9 +64,6 @@ BEGIN
 		AND ISNULL(e.Bathrooms, 0) >= @Bathrooms
 		AND ISNULL(e.MinPrice, 0) >= @MinPrice
 		AND e.MaxPrice <= @MaxPrice
-		--AND 1=CASE WHEN ISNULL(@IdListing,'')='' THEN 1
-		--			WHEN f.IdListing=@IdListing THEN 1
-		--			ELSE 0 END
 		AND 1 = CASE 
 			WHEN ISNULL(@Address1, '') = ''
 				THEN 1
@@ -109,6 +107,7 @@ BEGIN
 			ELSE 0
 			END
 		AND a.IdContact <> @IdContact
+	ORDER BY MatchType DESC
 END
 GO
 
