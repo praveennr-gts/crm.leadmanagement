@@ -104,6 +104,7 @@
     <Compile Include="Serialization\IJSSerializer.cs" />
     <Compile Include="Serialization\JSSerializer.cs" />
     <Compile Include="Utilities\Configuration.cs" />
+    <Compile Include="Utilities\EndecaRegionLevels.cs" />
     <Compile Include="Utilities\SignedXmlValidator.cs" />
     <Compile Include="Utilities\StringFormatters.cs" />
   </ItemGroup>

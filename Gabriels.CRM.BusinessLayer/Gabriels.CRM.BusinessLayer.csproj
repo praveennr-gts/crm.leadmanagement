@@ -79,6 +79,7 @@
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Numerics" />
     <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.ServiceModel" />
     <Reference Include="System.Transactions" />
     <Reference Include="System.Web" />
     <Reference Include="System.Web.Extensions" />
@@ -101,6 +102,14 @@
     <Compile Include="BusinessLayerModule.cs" />
     <Compile Include="ContextDataProvider\ContextRemoverFactory.cs" />
     <Compile Include="ContextDataProvider\IContextRemoverFactory.cs" />
+    <Compile Include="DataMiddleware\Endeca\ConnectionProviderBL.cs" />
+    <Compile Include="DataMiddleware\IConnectionProviderBL.cs" />
+    <Compile Include="DXServiceProxy\DXServiceProviderBL.cs" />
+    <Compile Include="DXServiceProxy\DXServiceProxyBL.cs" />
+    <Compile Include="DXServiceProxy\IDXServiceProviderBL.cs" />
+    <Compile Include="DXServiceProxy\IDXServiceProxyBL.cs" />
+    <Compile Include="EnviromentVariables\EnviromentVariablesBL.cs" />
+    <Compile Include="EnviromentVariables\IEnviromentVariablesBL.cs" />
     <Compile Include="ListingSearchFilters\ListingSearchFiltersBL.cs" />
     <Compile Include="ListingSearchFilters\IListingSearchFiltersBL.cs" />
     <Compile Include="Configuration\ConfigurationMapperProfile.cs" />
@@ -142,6 +151,8 @@
     <Compile Include="PrintProviders\XpressDocs\IXpressDocsPrintProviderBL.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderBL.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderMapperProfile.cs" />
+    <Compile Include="PropertyMarketingPackage\IPropertyMarketingPackageBL.cs" />
+    <Compile Include="PropertyMarketingPackage\PropertyMarketingPackageBL.cs" />
     <Compile Include="QuickSearch\IQuickSearchBL.cs" />
     <Compile Include="QuickSearch\IQuickSearchConfigurationBL.cs" />
     <Compile Include="QuickSearch\IQuickSearchersProvider.cs" />
@@ -152,6 +163,7 @@
     <Compile Include="QuickSearch\QuickSearcherFactory.cs" />
     <Compile Include="QuickSearch\IQuickSearcherFactory.cs" />
     <Compile Include="QuickSearch\Searcher\AEProjectDetailsSearcher.cs" />
+    <Compile Include="QuickSearch\Searcher\WorkflowDetailsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\ISearcher.cs" />
     <Compile Include="QuickSearch\Searcher\LeadsAdditionalDocsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\ExpiredListingsDetailsSearcher.cs" />
@@ -190,6 +202,16 @@
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUserMapperProfile.cs" />
     <Compile Include="Serialization\IXMLSerializerBL.cs" />
     <Compile Include="Serialization\XmlSerializerBL.cs" />
+    <Compile Include="Service References\DXService\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="ServiceSettings\BindingSettings.cs" />
+    <Compile Include="ServiceSettings\BindingType.cs" />
+    <Compile Include="ServiceSettings\EndpointSettings.cs" />
+    <Compile Include="ServiceSettings\ReaderQuotasSettings.cs" />
+    <Compile Include="ServiceSettings\ServiceModel.cs" />
     <Compile Include="TimeZone\TimeZoneBL.cs" />
     <Compile Include="TimeZone\ITimeZoneBL.cs" />
     <Compile Include="Views\IViewFeatureFlagsDictionaryProvider.cs" />
@@ -228,8 +250,350 @@
   <ItemGroup>
     <None Include="app.config" />
     <None Include="packages.config" />
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.CustomRegions.ByIds.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.CustomRegions.ByIds.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Dimensions.ByDimensionIds.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Dimensions.ByDimensionIds.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Dimensions.ByNamesAndParentNames.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Dimensions.ByNamesAndParentNames.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Dimensions.ByParentName.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Dimensions.ByParentName.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Dimensions.BySeoPaths.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Dimensions.BySeoPaths.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Dimensions.Translated.Dimensions.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Dimensions.Translated.Dimensions.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Dimensions.Translated.SeoPaths.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Dimensions.Translated.SeoPaths.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Dimensions.Translated._Common.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Endeca.IdBySeoPath.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Endeca.IdBySeoPath.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByAbbreviation.Country.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByAbbreviation.Country.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByAbbreviation.State.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByAbbreviation.State.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByCityId.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByCityId.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByEndecaIds.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByEndecaIds.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLevel.Data.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLevel.WithCount.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLevel.WithCount.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLocation.Abstract.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLocation.Abstract.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.Center.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.Center.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.RectangleCenter.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.RectangleCenter.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo._Common.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.Request.Sort.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.ResultEntity.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithoutCount.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithoutCount.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithoutCount.ResultEntity.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.Abstract.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.WithCount.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.WithCount.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.WithoutCount.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.WithoutCount.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByName.WithCount.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByName.WithCount.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByName.WithoutCount.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByName.WithoutCount.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByParentIdAndSrLevel.WithCount.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByParentIdAndSrLevel.WithCount.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByParentIdAndSrLevel.WithoutCount.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByParentIdAndSrLevel.WithoutCount.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByRegionIds.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.ByRegionIds.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithCount.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithCount.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithoutCount.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithoutCount.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.IsParentForRegionId.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.IsParentForRegionId.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.RegionIdsWithHasChildrenFlag.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Regions.RegionIdsWithHasChildrenFlag.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Zips.ByNames.Request.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized.Zips.ByNames.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Application.ResponseGetters.Specialized._Common.Response.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Arrays.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Domain.Entities.Abstract.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Domain.Entities.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Domain.Requests.Override.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Domain.Requests.RequestData.Admin.DataSource.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Domain.Requests.RequestData.Admin.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Domain.Requests.RequestData.PipelineData.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Domain.Requests.RequestData.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Domain.Requests.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.ClosestRegionToCenterResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.ClosestRegionToRectangleCenterResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.CountiesByCityIdsResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.CountryRegionsByCountryAbbreviationsResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.CustomRegionsByIdsResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.DimensionsByDimensionIdsResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.DimensionsByNamesAndParentNamesResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.DimensionsByParentNameResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.DimensionsBySeoPathsResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.EndecaIdBySeoPathResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.IsParentForRegionIdResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionIdsWithHasChildrenWithCountFlagByRegionIdsResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByEndecaIdsResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByLevelWithCountResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByNameResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByNameWithCountResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelWithCountResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsByRegionIdsResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsBySeoPathsResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsBySeoPathsWithCountResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInCircleResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInCircleWithCountResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleWithCountResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.StateRegionsByStateAbbreviationsResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.TranslatedDimensionSeoPathsResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.TranslatedDimensionsFromSeoPathsResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.ZipsByNamesResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\service.wsdl" />
+    <None Include="Service References\DXService\service.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\service1.xsd">
+      <SubType>Designer</SubType>
+    </None>
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <WCFMetadata Include="Service References\" />
+  </ItemGroup>
+  <ItemGroup>
+    <WCFMetadataStorage Include="Service References\DXService\" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Service References\DXService\configuration91.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Service References\DXService\configuration.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Service References\DXService\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="$(SolutionDir)\.nuget\NuGet.targets" Condition="Exists('$(SolutionDir)\.nuget\NuGet.targets')" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">

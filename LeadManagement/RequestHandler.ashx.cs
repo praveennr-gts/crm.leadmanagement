@@ -81,6 +81,10 @@ namespace LeadManagement
 						{
 							redirectUrl = "contactmanager/sellers";
 						}
+						else if (redirectUrl.Equals("contactmanager-renters", StringComparison.CurrentCultureIgnoreCase))
+						{
+							redirectUrl = "contactmanager/renters";
+						}
 						else if (redirectUrl.Equals("contactmanager-buyers", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "contactmanager/buyers";
@@ -197,7 +201,9 @@ namespace LeadManagement
 							ContactWebsite = curLoginUser.ContactWebsite,
 							TemplateHeaderLogo = curLoginUser.HeaderLogo,
 							IdNotificationPreference = curLoginUser.IdNotificationPreference,
-							AgentDecodeSpokenLanguages = curLoginUser.AgentDecodeSpokenLanguages
+							AgentDecodeSpokenLanguages = curLoginUser.AgentDecodeSpokenLanguages,
+							DateFormat = curLoginUser.DateFormat,
+							TimeFormat = curLoginUser.TimeFormat
 							// ReSharper restore RedundantAnonymousTypePropertyName
 						};
 

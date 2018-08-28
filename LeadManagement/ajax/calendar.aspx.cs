@@ -388,8 +388,6 @@ namespace LeadManagement.Includes.ajax
                         break;
                     }
                 case PageAction.ViewAll:
-                case PageAction.ViewScheduled:
-
                     {
                         List<CalendarEvent> myEvents = CalendarController.GetCalendarEvents();
                         if (Action == PageAction.ViewScheduled)
