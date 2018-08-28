@@ -833,11 +833,12 @@ namespace LeadManagement.Includes.ajax
 						{
 							var idAppUser = ActionParameters.GetInt("idAppUser");
 							var idListing = ActionParameters.GetString("idListing");
+							var idContact = ActionParameters.GetInt("idContact");
 							var currentUser = ApplicationUserProvider.GetApplicationUser();
 							var appUser = await AccountBL.GetApplicationUserInfoByIdAppUserAsync(idAppUser);
 							var currentAgentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(currentUser.Token);
 							var agentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(appUser.Token);
-							var buyersDetails = string.Join("</br>", (await ContactsBL.GetMatchingResidentialBuyersByAgentAsync(idAppUser)).ToList().ConvertAll(item => item.AgentName));
+							var buyersDetails = string.Join("</br>", (await ContactsBL.GetMatchingResidentialBuyersByAgentAsync(idAppUser, idContact)).ToList().ConvertAll(item => item.AgentName));
 							
 							var renderData = new Dictionary<string, object>
 							{

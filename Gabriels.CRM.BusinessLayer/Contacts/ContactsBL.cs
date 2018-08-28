@@ -566,9 +566,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<Contact>>(result);
 		}
 
-		public async Task<IEnumerable<Contact>> GetMatchingResidentialBuyersByAgentAsync(int idAppUser)
+		public async Task<IEnumerable<Contact>> GetMatchingResidentialBuyersByAgentAsync(int idAppUser, int idContact)
 		{
-			var result = await _contactsDAL.GetMatchingResidentialBuyersByAgentAsync(idAppUser);
+			var result = await _contactsDAL.GetMatchingResidentialBuyersByAgentAsync(idAppUser, idContact);
 
 			return Mapper.Map<IEnumerable<Contact>>(result);
 		}
