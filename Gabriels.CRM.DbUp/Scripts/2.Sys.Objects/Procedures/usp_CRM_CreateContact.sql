@@ -610,7 +610,7 @@ BEGIN
 							,@SellerMinPrice
 							,@SellerMaxPrice
 					
-					IF(EXISTS(SELECT 1 FROM ContactTypes WHERE IdContact = @IdContact AND IdContactType = (SELECT TOP 1 IdContactType FROM Contact_ContactTypes WHERE LeadType = 'R')))
+					IF(EXISTS(SELECT 1 FROM ContactTypes WHERE IdContact = @IdContact AND IdContactType = (SELECT TOP 1 IdContactType FROM Contact_ContactTypes WHERE LeadType = 'Renter')))
 						INSERT INTO RenterPreference (
 							IdContact
 							,IdListing
