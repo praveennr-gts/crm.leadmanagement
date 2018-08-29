@@ -94,6 +94,7 @@ BEGIN
 				THEN 1
 			ELSE 0
 			END
+		AND ISNULL(e.IsCurrentlyRenting, 0) = 0
 
 	SELECT IdAppUser
 		,AgentName

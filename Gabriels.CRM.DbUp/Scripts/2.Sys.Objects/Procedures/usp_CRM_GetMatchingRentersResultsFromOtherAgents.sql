@@ -56,43 +56,45 @@ BEGIN
 	INNER JOIN Cache_Agent c ON a.IdAgent = c.IdAgent
 	INNER JOIN AppUser d ON c.idagent = d.IdRecord
 		AND d.RecordType = 2
-	INNER JOIN RenterPreference e ON a.idcontact = e.IdContact
+	INNER JOIN ContactPreference e ON a.idcontact = e.IdContact
+	LEFT JOIN ContactListings f ON a.idcontact = f.Idcontact
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.IdAccount = @IdAccount
 		AND a.Active = 1
 		AND a.IdAgent <> @IdAgent
 		AND ISNULL(e.Bedrooms, 0) >= @Bedrooms
 		AND ISNULL(e.Bathrooms, 0) >= @Bathrooms
-		AND ISNULL(e.MinPrice, 0) >= @MinPrice
-		AND e.MaxPrice <= @MaxPrice
+		AND ISNULL(e.MinPriceResidential, 0) >= @MinPrice
+		AND e.MaxPriceResidential <= @MaxPrice
 		AND 1 = CASE 
 			WHEN ISNULL(@Country, '') = ''
 				THEN 1
-			WHEN ISNULL(e.Country, '') = @Country
+			WHEN ISNULL(f.Country, '') = @Country
 				THEN 1
 			ELSE 0
 			END
 		AND 1 = CASE 
 			WHEN ISNULL(@State, '') = ''
 				THEN 1
-			WHEN ISNULL(e.STATE, '') = @State
+			WHEN ISNULL(f.STATE, '') = @State
 				THEN 1
 			ELSE 0
 			END
 		AND 1 = CASE 
 			WHEN ISNULL(@City, '') = ''
 				THEN 1
-			WHEN ISNULL(e.City, '') = @City
+			WHEN ISNULL(f.City, '') = @City
 				THEN 1
 			ELSE 0
 			END
 		AND 1 = CASE 
 			WHEN ISNULL(@Zip, '') = ''
 				THEN 1
-			WHEN ISNULL(e.Zip, '') = @Zip
+			WHEN ISNULL(f.Zip, '') = @Zip
 				THEN 1
 			ELSE 0
 			END
+		AND ISNULL(e.IsCurrentlyRenting, 1) = 1
 
 	SELECT IdAppUser
 		,AgentName
