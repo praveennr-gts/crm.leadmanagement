@@ -935,93 +935,149 @@ BEGIN
 		WHERE [Action] = 'add'
 
 		---Contact Preference
-		IF(NOT EXISTS(SELECT 1 FROM ContactPreference WHERE IdContact = @IdContact))
-			INSERT INTO ContactPreference(IdContact) VALUES(@IdContact)
-
-		UPDATE ContactPreference
-		SET Bedrooms = ISNULL(@Bedrooms, Bedrooms)
-			,Bathrooms = ISNULL(@Bathrooms, Bathrooms)
-			,MinPriceResidential = CASE 
-				WHEN @MinPriceResidential >= 0
-					THEN ISNULL(@MinPriceResidential, MinPriceResidential)
-				ELSE NULL
-				END
-			,MaxPriceResidential = CASE 
-				WHEN @MaxPriceResidential >= 0
-					THEN ISNULL(@MaxPriceResidential, MaxPriceResidential)
-				ELSE NULL
-				END
-			,MinSqFtResidential = CASE 
-				WHEN @MinSqFtResidential >= 0
-					THEN ISNULL(@MinSqFtResidential, MinSqFtResidential)
-				ELSE NULL
-				END
-			,MaxSqFtResidential = CASE 
-				WHEN @MaxSqFtResidential >= 0
-					THEN ISNULL(@MaxSqFtResidential, MaxSqFtResidential)
-				ELSE NULL
-				END
-			,MinPriceCommercial = CASE 
-				WHEN @MinPriceCommercial >= 0
-					THEN ISNULL(@MinPriceCommercial, MinPriceCommercial)
-				ELSE NULL
-				END
-			,MaxPriceCommercial = CASE 
-				WHEN @MaxPriceCommercial >= 0
-					THEN ISNULL(@MaxPriceCommercial, MaxPriceCommercial)
-				ELSE NULL
-				END
-			,MinSqFtCommercial = CASE 
-				WHEN @MinSqFtCommercial >= 0
-					THEN ISNULL(@MinSqFtCommercial, MinSqFtCommercial)
-				ELSE NULL
-				END
-			,MaxSqFtCommercial = CASE 
-				WHEN @MaxSqFtCommercial >= 0
-					THEN ISNULL(@MaxSqFtCommercial, MaxSqFtCommercial)
-				ELSE NULL
-				END
-			,LotAcreage = ISNULL(@LotAcreage, LotAcreage)
-			,IsDoormanRequired = ISNULL(@IsDoormanRequired, IsDoormanRequired)
-			,PetsAllowed = ISNULL(@PetsAllowed, PetsAllowed)
-			,IsPrimaryResidence = ISNULL(@IsPrimaryResidence, IsPrimaryResidence)
-			,IsIncomeProperty = ISNULL(@IsIncomeProperty, IsIncomeProperty)
-			,IdLeadStatus = ISNULL(@IdLeadStatus, IdLeadStatus)
-			,IsCurrentlyRenting = ISNULL(@IsCurrentlyRenting, IsCurrentlyRenting)
-			,MinCeilingHeight = CASE 
-				WHEN @MinCeilingHeight >= 0
-					THEN ISNULL(@MinCeilingHeight, MinCeilingHeight)
-				ELSE NULL
-				END
-			,MaxCeilingHeight = CASE 
-				WHEN @MaxCeilingHeight >= 0
-					THEN ISNULL(@MaxCeilingHeight, MaxCeilingHeight)
-				ELSE NULL
-				END
-			,HasLoadingDock = ISNULL(@HasLoadingDock, HasLoadingDock)
-			,MinPercentageOfOffice = CASE 
-				WHEN @MinPercentageOfOffice >= 0
-					THEN ISNULL(@MinPercentageOfOffice, MinPercentageOfOffice)
-				ELSE NULL
-				END
-			,MaxPercentageOfOffice = CASE 
-				WHEN @MaxPercentageOfOffice >= 0
-					THEN ISNULL(@MaxPercentageOfOffice, MaxPercentageOfOffice)
-				ELSE NULL
-				END
-			,MinCapRate = CASE 
-				WHEN @MinCapRate >= 0
-					THEN ISNULL(@MinCapRate, MinCapRate)
-				ELSE NULL
-				END
-			,MaxCapRate = CASE 
-				WHEN @MaxCapRate >= 0
-					THEN ISNULL(@MaxCapRate, MaxCapRate)
-				ELSE NULL
-				END
-			,IdLevelOfInterest = ISNULL(@IdLevelOfInterest, IdLevelOfInterest)
-		WHERE IdContact = @IdContact
-
+		IF(EXISTS(SELECT 1 FROM ContactPreference WHERE IdContact = @IdContact))
+		BEGIN
+			UPDATE ContactPreference
+			SET Bedrooms = ISNULL(@Bedrooms, Bedrooms)
+				,Bathrooms = ISNULL(@Bathrooms, Bathrooms)
+				,MinPriceResidential = CASE 
+					WHEN @MinPriceResidential >= 0
+						THEN ISNULL(@MinPriceResidential, MinPriceResidential)
+					ELSE NULL
+					END
+				,MaxPriceResidential = CASE 
+					WHEN @MaxPriceResidential >= 0
+						THEN ISNULL(@MaxPriceResidential, MaxPriceResidential)
+					ELSE NULL
+					END
+				,MinSqFtResidential = CASE 
+					WHEN @MinSqFtResidential >= 0
+						THEN ISNULL(@MinSqFtResidential, MinSqFtResidential)
+					ELSE NULL
+					END
+				,MaxSqFtResidential = CASE 
+					WHEN @MaxSqFtResidential >= 0
+						THEN ISNULL(@MaxSqFtResidential, MaxSqFtResidential)
+					ELSE NULL
+					END
+				,MinPriceCommercial = CASE 
+					WHEN @MinPriceCommercial >= 0
+						THEN ISNULL(@MinPriceCommercial, MinPriceCommercial)
+					ELSE NULL
+					END
+				,MaxPriceCommercial = CASE 
+					WHEN @MaxPriceCommercial >= 0
+						THEN ISNULL(@MaxPriceCommercial, MaxPriceCommercial)
+					ELSE NULL
+					END
+				,MinSqFtCommercial = CASE 
+					WHEN @MinSqFtCommercial >= 0
+						THEN ISNULL(@MinSqFtCommercial, MinSqFtCommercial)
+					ELSE NULL
+					END
+				,MaxSqFtCommercial = CASE 
+					WHEN @MaxSqFtCommercial >= 0
+						THEN ISNULL(@MaxSqFtCommercial, MaxSqFtCommercial)
+					ELSE NULL
+					END
+				,LotAcreage = ISNULL(@LotAcreage, LotAcreage)
+				,IsDoormanRequired = ISNULL(@IsDoormanRequired, IsDoormanRequired)
+				,PetsAllowed = ISNULL(@PetsAllowed, PetsAllowed)
+				,IsPrimaryResidence = ISNULL(@IsPrimaryResidence, IsPrimaryResidence)
+				,IsIncomeProperty = ISNULL(@IsIncomeProperty, IsIncomeProperty)
+				,IdLeadStatus = ISNULL(@IdLeadStatus, IdLeadStatus)
+				,IsCurrentlyRenting = ISNULL(@IsCurrentlyRenting, IsCurrentlyRenting)
+				,MinCeilingHeight = CASE 
+					WHEN @MinCeilingHeight >= 0
+						THEN ISNULL(@MinCeilingHeight, MinCeilingHeight)
+					ELSE NULL
+					END
+				,MaxCeilingHeight = CASE 
+					WHEN @MaxCeilingHeight >= 0
+						THEN ISNULL(@MaxCeilingHeight, MaxCeilingHeight)
+					ELSE NULL
+					END
+				,HasLoadingDock = ISNULL(@HasLoadingDock, HasLoadingDock)
+				,MinPercentageOfOffice = CASE 
+					WHEN @MinPercentageOfOffice >= 0
+						THEN ISNULL(@MinPercentageOfOffice, MinPercentageOfOffice)
+					ELSE NULL
+					END
+				,MaxPercentageOfOffice = CASE 
+					WHEN @MaxPercentageOfOffice >= 0
+						THEN ISNULL(@MaxPercentageOfOffice, MaxPercentageOfOffice)
+					ELSE NULL
+					END
+				,MinCapRate = CASE 
+					WHEN @MinCapRate >= 0
+						THEN ISNULL(@MinCapRate, MinCapRate)
+					ELSE NULL
+					END
+				,MaxCapRate = CASE 
+					WHEN @MaxCapRate >= 0
+						THEN ISNULL(@MaxCapRate, MaxCapRate)
+					ELSE NULL
+					END
+				,IdLevelOfInterest = ISNULL(@IdLevelOfInterest, IdLevelOfInterest)
+			WHERE IdContact = @IdContact
+		END 
+		ELSE IF(EXISTS(SELECT 1 FROM ContactTypes WHERE IdContact = @IdContact AND IdContactType = (SELECT TOP 1 IdContactType FROM Contact_ContactTypes WHERE LeadType IN ('Residential', 'Commercial'))))
+		BEGIN
+			INSERT INTO ContactPreference (
+				idcontact
+				,bedrooms
+				,bathrooms
+				,minpriceresidential
+				,maxpriceresidential
+				,minsqftresidential
+				,maxsqftresidential
+				,lotacreage
+				,isdoormanrequired
+				,petsallowed
+				,isprimaryresidence
+				,isincomeproperty
+				,idleadstatus
+				,iscurrentlyrenting
+				,minceilingheight
+				,maxceilingheight
+				,hasloadingdock
+				,minpercentageofoffice
+				,maxpercentageofoffice
+				,mincaprate
+				,maxcaprate
+				,minpricecommercial
+				,maxpricecommercial
+				,minsqftcommercial
+				,maxsqftcommercial
+				,idlevelofinterest
+				)
+			SELECT @IdContact
+				,@Bedrooms
+				,@Bathrooms
+				,@MinPriceResidential
+				,@MaxPriceResidential
+				,@MinSqFtResidential
+				,@MaxSqFtResidential
+				,@LotAcreage
+				,@IsDoormanRequired
+				,@PetsAllowed
+				,@IsPrimaryResidence
+				,@IsIncomeProperty
+				,ISNULL(@IdLeadStatus, 10)
+				,@IsCurrentlyRenting
+				,@MinCeilingHeight
+				,@MaxCeilingHeight
+				,@HasLoadingDock
+				,@MinPercentageOfOffice
+				,@MaxPercentageOfOffice
+				,@MinCapRate
+				,@MaxCapRate
+				,@MinPriceCommercial
+				,@MaxPriceCommercial
+				,@MinSqFtCommercial
+				,@MaxSqFtCommercial
+				,@IdLevelOfInterest
+		END
 
 		---Contact SellerPreference
 		IF(EXISTS(SELECT 1 FROM SellerPreference WHERE IdContact = @IdContact))

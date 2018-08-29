@@ -527,60 +527,61 @@ BEGIN
 						,idpropertydescriptiontype
 					FROM @ContactPropertyDescriptionTypes
 
-					INSERT INTO contactpreference (
-						idcontact
-						,bedrooms
-						,bathrooms
-						,minpriceresidential
-						,maxpriceresidential
-						,minsqftresidential
-						,maxsqftresidential
-						,lotacreage
-						,isdoormanrequired
-						,petsallowed
-						,isprimaryresidence
-						,isincomeproperty
-						,idleadstatus
-						,iscurrentlyrenting
-						,minceilingheight
-						,maxceilingheight
-						,hasloadingdock
-						,minpercentageofoffice
-						,maxpercentageofoffice
-						,mincaprate
-						,maxcaprate
-						,minpricecommercial
-						,maxpricecommercial
-						,minsqftcommercial
-						,maxsqftcommercial
-						,idlevelofinterest
-						)
-					SELECT @IdContact
-						,@Bedrooms
-						,@Bathrooms
-						,@MinPriceResidential
-						,@MaxPriceResidential
-						,@MinSqFtResidential
-						,@MaxSqFtResidential
-						,@LotAcreage
-						,@IsDoormanRequired
-						,@PetsAllowed
-						,@IsPrimaryResidence
-						,@IsIncomeProperty
-						,ISNULL(@IdLeadStatus, 10)
-						,@IsCurrentlyRenting
-						,@MinCeilingHeight
-						,@MaxCeilingHeight
-						,@HasLoadingDock
-						,@MinPercentageOfOffice
-						,@MaxPercentageOfOffice
-						,@MinCapRate
-						,@MaxCapRate
-						,@MinPriceCommercial
-						,@MaxPriceCommercial
-						,@MinSqFtCommercial
-						,@MaxSqFtCommercial
-						,@IdLevelOfInterest
+					IF(EXISTS(SELECT 1 FROM ContactTypes WHERE IdContact = @IdContact AND IdContactType = (SELECT TOP 1 IdContactType FROM Contact_ContactTypes WHERE LeadType IN ('Residential', 'Commercial'))))
+						INSERT INTO contactpreference (
+							idcontact
+							,bedrooms
+							,bathrooms
+							,minpriceresidential
+							,maxpriceresidential
+							,minsqftresidential
+							,maxsqftresidential
+							,lotacreage
+							,isdoormanrequired
+							,petsallowed
+							,isprimaryresidence
+							,isincomeproperty
+							,idleadstatus
+							,iscurrentlyrenting
+							,minceilingheight
+							,maxceilingheight
+							,hasloadingdock
+							,minpercentageofoffice
+							,maxpercentageofoffice
+							,mincaprate
+							,maxcaprate
+							,minpricecommercial
+							,maxpricecommercial
+							,minsqftcommercial
+							,maxsqftcommercial
+							,idlevelofinterest
+							)
+						SELECT @IdContact
+							,@Bedrooms
+							,@Bathrooms
+							,@MinPriceResidential
+							,@MaxPriceResidential
+							,@MinSqFtResidential
+							,@MaxSqFtResidential
+							,@LotAcreage
+							,@IsDoormanRequired
+							,@PetsAllowed
+							,@IsPrimaryResidence
+							,@IsIncomeProperty
+							,ISNULL(@IdLeadStatus, 10)
+							,@IsCurrentlyRenting
+							,@MinCeilingHeight
+							,@MaxCeilingHeight
+							,@HasLoadingDock
+							,@MinPercentageOfOffice
+							,@MaxPercentageOfOffice
+							,@MinCapRate
+							,@MaxCapRate
+							,@MinPriceCommercial
+							,@MaxPriceCommercial
+							,@MinSqFtCommercial
+							,@MaxSqFtCommercial
+							,@IdLevelOfInterest
 
 					IF(EXISTS(SELECT 1 FROM ContactTypes WHERE IdContact = @IdContact AND IdContactType = (SELECT TOP 1 IdContactType FROM Contact_ContactTypes WHERE LeadType = 'Seller')))
 						INSERT INTO SellerPreference (
