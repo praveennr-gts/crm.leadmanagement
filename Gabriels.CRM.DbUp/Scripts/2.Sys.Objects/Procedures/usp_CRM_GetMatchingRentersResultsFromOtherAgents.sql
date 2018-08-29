@@ -62,10 +62,9 @@ BEGIN
 		AND a.IdAccount = @IdAccount
 		AND a.Active = 1
 		AND a.IdAgent <> @IdAgent
-		AND ISNULL(e.Bedrooms, 0) >= @Bedrooms
-		AND ISNULL(e.Bathrooms, 0) >= @Bathrooms
-		AND ISNULL(e.MinPriceResidential, 0) >= @MinPrice
-		AND e.MaxPriceResidential <= @MaxPrice
+		AND ISNULL(e.Bedrooms, 0) <= @Bedrooms
+		AND ISNULL(e.Bathrooms, 0) <= @Bathrooms
+		AND (e.MinPriceResidential IS NULL OR e.MaxPriceResidential IS NULL AND (e.MinPriceResidential <= @MaxPrice AND e.MaxPriceResidential >= @MinPrice))
 		AND 1 = CASE 
 			WHEN ISNULL(@Country, '') = ''
 				THEN 1
