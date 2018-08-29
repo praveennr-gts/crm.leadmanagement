@@ -43,18 +43,17 @@ BEGIN
 		,@Bathrooms = ISNULL(Bathrooms, 0)
 		,@MinPrice = ISNULL(MinPrice, 0)
 		,@MaxPrice = ISNULL(MaxPrice, 0)
-	FROM RenterPreference
+	FROM LandlordPreference
 	WHERE Idcontact = @IdContact
 
 	SELECT a.Idcontact
-		,a.Name
+		,a.NAME
 		,h.Email
 	FROM contact a
-	INNER JOIN ContactPreference e ON a.idcontact = e.IdContact
-	INNER JOIN lead g ON a.idcontact = g.IdContact
+	INNER JOIN RenterPreference e ON a.idcontact = e.IdContact
+	inner JOIN lead g ON a.idcontact = g.IdContact
 	LEFT JOIN ContactEmails h ON a.IdContact = h.IdContact
 		AND h.[Primary] = 1
-	LEFT JOIN ContactListings f ON a.idcontact = f.Idcontact
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.IdAccount = @IdAccount
 		AND a.Active = 1
@@ -65,33 +64,32 @@ BEGIN
 		AND 1 = CASE 
 			WHEN ISNULL(@Country, '') = ''
 				THEN 1
-			WHEN ISNULL(f.Country, '') = @Country
+			WHEN ISNULL(e.Country, '') = @Country
 				THEN 1
 			ELSE 0
 			END
 		AND 1 = CASE 
 			WHEN ISNULL(@State, '') = ''
 				THEN 1
-			WHEN ISNULL(f.STATE, '') = @State
+			WHEN ISNULL(e.STATE, '') = @State
 				THEN 1
 			ELSE 0
 			END
 		AND 1 = CASE 
 			WHEN ISNULL(@City, '') = ''
 				THEN 1
-			WHEN ISNULL(f.City, '') = @City
+			WHEN ISNULL(e.City, '') = @City
 				THEN 1
 			ELSE 0
 			END
 		AND 1 = CASE 
 			WHEN ISNULL(@Zip, '') = ''
 				THEN 1
-			WHEN ISNULL(f.Zip, '') = @Zip
+			WHEN ISNULL(e.Zip, '') = @Zip
 				THEN 1
 			ELSE 0
 			END
 		AND a.IdContact<>@IdContact
-		AND ISNULL(e.IsCurrentlyRenting, 1) = 1
 END
 
 Go

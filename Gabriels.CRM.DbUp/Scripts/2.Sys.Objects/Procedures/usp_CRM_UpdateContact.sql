@@ -1189,6 +1189,60 @@ BEGIN
 							,@RenterMaxPrice
 		END
 
+		---Contact LandlordPreference
+		IF(EXISTS(SELECT 1 FROM LandlordPreference WHERE IdContact = @IdContact))
+		BEGIN
+			UPDATE LandlordPreference
+			SET Bedrooms = ISNULL(@LandlordBedrooms, Bedrooms)
+				,Bathrooms = ISNULL(@LandlordBathrooms, Bathrooms)
+				,MinPrice = CASE 
+					WHEN @LandlordMinPrice >= 0
+						THEN ISNULL(@LandlordMinPrice, MinPrice)
+					ELSE NULL
+					END
+				,MaxPrice = CASE 
+					WHEN @LandlordMaxPrice >= 0
+						THEN ISNULL(@LandlordMaxPrice, MaxPrice)
+					ELSE NULL
+					END
+				,IdListing=ISNULL(@LandlordIdListing,IdListing)
+				,Address1=ISNULL(@LandlordAddress1,Address1)
+				,Address2=ISNULL(@LandlordAddress2,Address2)
+				,Country=ISNULL(@LandlordCountry,Country)
+				,State=ISNULL(@LandlordState,State)
+				,City=ISNULL(@LandlordCity,City)
+				,Zip=ISNULL(@LandlordZip,Zip)
+			WHERE IdContact = @IdContact
+		END
+		ELSE IF(EXISTS(SELECT 1 FROM ContactTypes WHERE IdContact = @IdContact AND IdContactType = (SELECT TOP 1 IdContactType FROM Contact_ContactTypes WHERE LeadType = 'Landlord')))
+		BEGIN
+			INSERT INTO LandlordPreference (
+							IdContact
+							,IdListing
+							,Address1
+							,Address2
+							,Country
+							,STATE
+							,City
+							,Zip
+							,Bedrooms
+							,Bathrooms
+							,MinPrice
+							,MaxPrice
+							)
+						SELECT @IdContact
+							,@LandlordIdListing
+							,@LandlordAddress1
+							,@LandlordAddress2
+							,@LandlordCountry
+							,@LandlordState
+							,@LandlordCity
+							,@LandlordZip
+							,@LandlordBedrooms
+							,@LandlordBathrooms
+							,@LandlordMinPrice
+							,@LandlordMaxPrice
+		END
 
 		---Contact Company
 		IF ISNULL(@IdCompany, '') <> ''

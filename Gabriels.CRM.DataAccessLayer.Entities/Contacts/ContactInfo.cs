@@ -27,6 +27,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public ContactPreferenceInfo Preference { get; set; }
 		public SellerPreferenceInfo SellerPreference { get; set; }
 		public RenterPreferenceInfo RenterPreference { get; set; }
+		public LandlordPreferenceInfo LandlordPreference { get; set; }
 		public int IdAccountGroup { get; set; }
 		public string IdAgent { get; set; }
 		public string AgentName { get; set; }

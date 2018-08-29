@@ -86,7 +86,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact]
 	,@Referral DECIMAL(4, 2) = NULL
 	,@IdAppUser INT = NULL
 	,@SellerIdListing NVARCHAR(25) = NULL
-	,@SellerAddress1 NVARCHAR(150) = ''
+	,@SellerAddress1 NVARCHAR(150) = NULL
 	,@SellerAddress2 NVARCHAR(150) = NULL
 	,@SellerCountry NVARCHAR(30) = NULL
 	,@SellerState NVARCHAR(50) = NULL
@@ -97,7 +97,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact]
 	,@SellerMinPrice DECIMAL(18, 0) = NULL
 	,@SellerMaxPrice DECIMAL(18, 0) = NULL
 	,@RenterIdListing NVARCHAR(25) = NULL
-	,@RenterAddress1 NVARCHAR(150) = ''
+	,@RenterAddress1 NVARCHAR(150) = NULL
 	,@RenterAddress2 NVARCHAR(150) = NULL
 	,@RenterCountry NVARCHAR(30) = NULL
 	,@RenterState NVARCHAR(50) = NULL
@@ -107,6 +107,17 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact]
 	,@RenterBathrooms INT = NULL
 	,@RenterMinPrice DECIMAL(18, 0) = NULL
 	,@RenterMaxPrice DECIMAL(18, 0) = NULL
+	,@LandlordIdListing NVARCHAR(25) = NULL
+	,@LandlordAddress1 NVARCHAR(150) = NULL
+	,@LandlordAddress2 NVARCHAR(150) = NULL
+	,@LandlordCountry NVARCHAR(30) = NULL
+	,@LandlordState NVARCHAR(50) = NULL
+	,@LandlordCity NVARCHAR(50) = NULL
+	,@LandlordZip NVARCHAR(20) = NULL
+	,@LandlordBedrooms INT = NULL
+	,@LandlordBathrooms INT = NULL
+	,@LandlordMinPrice DECIMAL(18, 0) = NULL
+	,@LandlordMaxPrice DECIMAL(18, 0) = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -638,6 +649,34 @@ BEGIN
 							,@RenterBathrooms
 							,@RenterMinPrice
 							,@RenterMaxPrice
+					
+					IF(EXISTS(SELECT 1 FROM ContactTypes WHERE IdContact = @IdContact AND IdContactType = (SELECT TOP 1 IdContactType FROM Contact_ContactTypes WHERE LeadType = 'Landlord')))
+						INSERT INTO LandlordPreference (
+							IdContact
+							,IdListing
+							,Address1
+							,Address2
+							,Country
+							,STATE
+							,City
+							,Zip
+							,Bedrooms
+							,Bathrooms
+							,MinPrice
+							,MaxPrice
+							)
+						SELECT @IdContact
+							,@LandlordIdListing
+							,@LandlordAddress1
+							,@LandlordAddress2
+							,@LandlordCountry
+							,@LandlordState
+							,@LandlordCity
+							,@LandlordZip
+							,@LandlordBedrooms
+							,@LandlordBathrooms
+							,@LandlordMinPrice
+							,@LandlordMaxPrice
 
 					INSERT INTO contact_note (
 						idcontact

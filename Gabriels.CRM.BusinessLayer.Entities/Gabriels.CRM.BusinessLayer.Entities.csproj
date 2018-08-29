@@ -60,6 +60,7 @@
     <Compile Include="Contacts\AgentMatchingRenters.cs" />
     <Compile Include="Contacts\AgentMatchingResidentialBuyers.cs" />
     <Compile Include="Contacts\LaunchStatus.cs" />
+    <Compile Include="Contacts\LandlordPreference.cs" />
     <Compile Include="Contacts\RenterPreference.cs" />
     <Compile Include="Contacts\SellerPreference.cs" />
     <Compile Include="Contacts\UploadedProtectedFile.cs" />

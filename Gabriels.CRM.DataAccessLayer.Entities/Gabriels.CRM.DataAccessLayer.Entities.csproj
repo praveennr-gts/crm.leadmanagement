@@ -62,6 +62,7 @@
     <Compile Include="Contacts\AgentMatchingRentersInfo.cs" />
     <Compile Include="Contacts\ContactActivityInfo.cs" />
     <Compile Include="Contacts\AgentMatchingResidentialBuyersInfo.cs" />
+    <Compile Include="Contacts\LandlordPreferenceInfo.cs" />
     <Compile Include="Contacts\RenterPreferenceInfo.cs" />
     <Compile Include="Contacts\SellerPreferenceInfo.cs" />
     <Compile Include="Contacts\LaunchStatusInfo.cs" />

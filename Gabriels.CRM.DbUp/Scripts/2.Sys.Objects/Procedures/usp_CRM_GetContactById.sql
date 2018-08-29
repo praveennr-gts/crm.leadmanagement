@@ -378,6 +378,19 @@ BEGIN
 	FROM RenterPreference
 	Where IdContact=@IdContact
 
+	Select IdListing
+		,Address1
+		,Address2
+		,Country
+		,State
+		,City
+		,Zip
+		,Bedrooms
+		,Bathrooms
+		,MinPrice
+		,MaxPrice
+	FROM LandlordPreference
+	Where IdContact=@IdContact
 
 	EXEC usp_CRM_GetContactListings @IdLead
 

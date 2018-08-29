@@ -92,7 +92,6 @@ BEGIN
 			ELSE 0
 			END
 		AND a.IdContact<>@IdContact
-		AND ISNULL(e.IsCurrentlyRenting, 0) = 0
 END
 
 Go
