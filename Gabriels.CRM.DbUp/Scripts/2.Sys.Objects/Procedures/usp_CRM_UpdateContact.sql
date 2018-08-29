@@ -1022,58 +1022,114 @@ BEGIN
 
 
 		---Contact SellerPreference
-		IF(NOT EXISTS(SELECT 1 FROM SellerPreference WHERE IdContact = @IdContact))
-			INSERT INTO SellerPreference(IdContact) VALUES(@IdContact)
-
-		UPDATE SellerPreference
-		SET Bedrooms = ISNULL(@SellerBedrooms, Bedrooms)
-			,Bathrooms = ISNULL(@SellerBathrooms, Bathrooms)
-			,MinPrice = CASE 
-				WHEN @SellerMinPrice >= 0
-					THEN ISNULL(@SellerMinPrice, MinPrice)
-				ELSE NULL
-				END
-			,MaxPrice = CASE 
-				WHEN @SellerMaxPrice >= 0
-					THEN ISNULL(@SellerMaxPrice, MaxPrice)
-				ELSE NULL
-				END
-			,IdListing=ISNULL(@SellerIdListing,IdListing)
-			,Address1=ISNULL(@SellerAddress1,Address1)
-			,Address2=ISNULL(@SellerAddress2,Address2)
-			,Country=ISNULL(@SellerCountry,Country)
-			,State=ISNULL(@SellerState,State)
-			,City=ISNULL(@SellerCity,City)
-			,Zip=ISNULL(@SellerZip,Zip)
-		WHERE IdContact = @IdContact
-
+		IF(EXISTS(SELECT 1 FROM SellerPreference WHERE IdContact = @IdContact))
+		BEGIN
+			UPDATE SellerPreference
+			SET Bedrooms = ISNULL(@SellerBedrooms, Bedrooms)
+				,Bathrooms = ISNULL(@SellerBathrooms, Bathrooms)
+				,MinPrice = CASE 
+					WHEN @SellerMinPrice >= 0
+						THEN ISNULL(@SellerMinPrice, MinPrice)
+					ELSE NULL
+					END
+				,MaxPrice = CASE 
+					WHEN @SellerMaxPrice >= 0
+						THEN ISNULL(@SellerMaxPrice, MaxPrice)
+					ELSE NULL
+					END
+				,IdListing=ISNULL(@SellerIdListing,IdListing)
+				,Address1=ISNULL(@SellerAddress1,Address1)
+				,Address2=ISNULL(@SellerAddress2,Address2)
+				,Country=ISNULL(@SellerCountry,Country)
+				,State=ISNULL(@SellerState,State)
+				,City=ISNULL(@SellerCity,City)
+				,Zip=ISNULL(@SellerZip,Zip)
+			WHERE IdContact = @IdContact
+		END
+		ELSE IF(EXISTS(SELECT 1 FROM ContactTypes WHERE IdContact = @IdContact AND IdContactType = (SELECT TOP 1 IdContactType FROM Contact_ContactTypes WHERE LeadType = 'Seller')))
+		BEGIN
+			INSERT INTO SellerPreference (
+							IdContact
+							,IdListing
+							,Address1
+							,Address2
+							,Country
+							,STATE
+							,City
+							,Zip
+							,Bedrooms
+							,Bathrooms
+							,MinPrice
+							,MaxPrice
+							)
+						SELECT @IdContact
+							,@SellerIdListing
+							,@SellerAddress1
+							,@SellerAddress2
+							,@SellerCountry
+							,@SellerState
+							,@SellerCity
+							,@SellerZip
+							,@SellerBedrooms
+							,@SellerBathrooms
+							,@SellerMinPrice
+							,@SellerMaxPrice
+		END
 
 		---Contact RenterPreference
-		IF(NOT EXISTS(SELECT 1 FROM RenterPreference WHERE IdContact = @IdContact))
-			INSERT INTO RenterPreference(IdContact) VALUES(@IdContact)
-
-		UPDATE RenterPreference
-		SET Bedrooms = ISNULL(@RenterBedrooms, Bedrooms)
-			,Bathrooms = ISNULL(@RenterBathrooms, Bathrooms)
-			,MinPrice = CASE 
-				WHEN @RenterMinPrice >= 0
-					THEN ISNULL(@RenterMinPrice, MinPrice)
-				ELSE NULL
-				END
-			,MaxPrice = CASE 
-				WHEN @RenterMaxPrice >= 0
-					THEN ISNULL(@RenterMaxPrice, MaxPrice)
-				ELSE NULL
-				END
-			,IdListing=ISNULL(@RenterIdListing,IdListing)
-			,Address1=ISNULL(@RenterAddress1,Address1)
-			,Address2=ISNULL(@RenterAddress2,Address2)
-			,Country=ISNULL(@RenterCountry,Country)
-			,State=ISNULL(@RenterState,State)
-			,City=ISNULL(@RenterCity,City)
-			,Zip=ISNULL(@RenterZip,Zip)
-		WHERE IdContact = @IdContact
-
+		IF(EXISTS(SELECT 1 FROM RenterPreference WHERE IdContact = @IdContact))
+		BEGIN
+			UPDATE RenterPreference
+			SET Bedrooms = ISNULL(@RenterBedrooms, Bedrooms)
+				,Bathrooms = ISNULL(@RenterBathrooms, Bathrooms)
+				,MinPrice = CASE 
+					WHEN @RenterMinPrice >= 0
+						THEN ISNULL(@RenterMinPrice, MinPrice)
+					ELSE NULL
+					END
+				,MaxPrice = CASE 
+					WHEN @RenterMaxPrice >= 0
+						THEN ISNULL(@RenterMaxPrice, MaxPrice)
+					ELSE NULL
+					END
+				,IdListing=ISNULL(@RenterIdListing,IdListing)
+				,Address1=ISNULL(@RenterAddress1,Address1)
+				,Address2=ISNULL(@RenterAddress2,Address2)
+				,Country=ISNULL(@RenterCountry,Country)
+				,State=ISNULL(@RenterState,State)
+				,City=ISNULL(@RenterCity,City)
+				,Zip=ISNULL(@RenterZip,Zip)
+			WHERE IdContact = @IdContact
+		END
+		ELSE IF(EXISTS(SELECT 1 FROM ContactTypes WHERE IdContact = @IdContact AND IdContactType = (SELECT TOP 1 IdContactType FROM Contact_ContactTypes WHERE LeadType = 'Renter')))
+		BEGIN
+			INSERT INTO RenterPreference (
+							IdContact
+							,IdListing
+							,Address1
+							,Address2
+							,Country
+							,STATE
+							,City
+							,Zip
+							,Bedrooms
+							,Bathrooms
+							,MinPrice
+							,MaxPrice
+							)
+						SELECT @IdContact
+							,@RenterIdListing
+							,@RenterAddress1
+							,@RenterAddress2
+							,@RenterCountry
+							,@RenterState
+							,@RenterCity
+							,@RenterZip
+							,@RenterBedrooms
+							,@RenterBathrooms
+							,@RenterMinPrice
+							,@RenterMaxPrice
+		END
 
 
 		---Contact Company

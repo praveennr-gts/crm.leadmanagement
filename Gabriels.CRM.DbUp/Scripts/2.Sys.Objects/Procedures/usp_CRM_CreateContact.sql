@@ -580,59 +580,61 @@ BEGIN
 						,@MaxSqFtCommercial
 						,@IdLevelOfInterest
 
-					INSERT INTO SellerPreference (
-						IdContact
-						,IdListing
-						,Address1
-						,Address2
-						,Country
-						,STATE
-						,City
-						,Zip
-						,Bedrooms
-						,Bathrooms
-						,MinPrice
-						,MaxPrice
-						)
-					SELECT @IdContact
-						,@SellerIdListing
-						,@SellerAddress1
-						,@SellerAddress2
-						,@SellerCountry
-						,@SellerState
-						,@SellerCity
-						,@SellerZip
-						,@SellerBedrooms
-						,@SellerBathrooms
-						,@SellerMinPrice
-						,@SellerMaxPrice
-
-					INSERT INTO RenterPreference (
-						IdContact
-						,IdListing
-						,Address1
-						,Address2
-						,Country
-						,STATE
-						,City
-						,Zip
-						,Bedrooms
-						,Bathrooms
-						,MinPrice
-						,MaxPrice
-						)
-					SELECT @IdContact
-						,@RenterIdListing
-						,@RenterAddress1
-						,@RenterAddress2
-						,@RenterCountry
-						,@RenterState
-						,@RenterCity
-						,@RenterZip
-						,@RenterBedrooms
-						,@RenterBathrooms
-						,@RenterMinPrice
-						,@RenterMaxPrice
+					IF(EXISTS(SELECT 1 FROM ContactTypes WHERE IdContact = @IdContact AND IdContactType = (SELECT TOP 1 IdContactType FROM Contact_ContactTypes WHERE LeadType = 'Seller')))
+						INSERT INTO SellerPreference (
+							IdContact
+							,IdListing
+							,Address1
+							,Address2
+							,Country
+							,STATE
+							,City
+							,Zip
+							,Bedrooms
+							,Bathrooms
+							,MinPrice
+							,MaxPrice
+							)
+						SELECT @IdContact
+							,@SellerIdListing
+							,@SellerAddress1
+							,@SellerAddress2
+							,@SellerCountry
+							,@SellerState
+							,@SellerCity
+							,@SellerZip
+							,@SellerBedrooms
+							,@SellerBathrooms
+							,@SellerMinPrice
+							,@SellerMaxPrice
+					
+					IF(EXISTS(SELECT 1 FROM ContactTypes WHERE IdContact = @IdContact AND IdContactType = (SELECT TOP 1 IdContactType FROM Contact_ContactTypes WHERE LeadType = 'Renter')))
+						INSERT INTO RenterPreference (
+							IdContact
+							,IdListing
+							,Address1
+							,Address2
+							,Country
+							,STATE
+							,City
+							,Zip
+							,Bedrooms
+							,Bathrooms
+							,MinPrice
+							,MaxPrice
+							)
+						SELECT @IdContact
+							,@RenterIdListing
+							,@RenterAddress1
+							,@RenterAddress2
+							,@RenterCountry
+							,@RenterState
+							,@RenterCity
+							,@RenterZip
+							,@RenterBedrooms
+							,@RenterBathrooms
+							,@RenterMinPrice
+							,@RenterMaxPrice
 
 					INSERT INTO contact_note (
 						idcontact
