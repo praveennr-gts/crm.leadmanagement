@@ -139,7 +139,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					RenterMinPrice = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.MinPrice : null,
 					RenterMaxPrice = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.MaxPrice : null,
 
-					LandlordIdListing = contactInfo.RenterPreference != null ? contactInfo.LandlordPreference.IdListing : null,
+					LandlordIdListing = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.IdListing : null,
 					LandlordAddress1 = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.Address1 : null,
 					LandlordAddress2 = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.Address2 : null,
 					LandlordCountry = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.Country : null,
