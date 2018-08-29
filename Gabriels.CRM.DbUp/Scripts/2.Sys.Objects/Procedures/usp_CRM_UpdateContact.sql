@@ -78,7 +78,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@IdLevelOfInterest INT = NULL
 	,@Referral DECIMAL(4, 2) = NULL
 	,@SellerIdListing nvarchar(25)=NULL
-	,@SellerAddress1 nvarchar(150)=''
+	,@SellerAddress1 nvarchar(150)=NULL
 	,@SellerAddress2 nvarchar(150)=NULL
 	,@SellerCountry nvarchar(30)=NULL
 	,@SellerState nvarchar(50)=NULL
@@ -89,7 +89,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@SellerMinPrice decimal(18, 0)=NULL
 	,@SellerMaxPrice decimal(18, 0)=NULL
 	,@RenterIdListing nvarchar(25)=NULL
-	,@RenterAddress1 nvarchar(150)=''
+	,@RenterAddress1 nvarchar(150)=NULL
 	,@RenterAddress2 nvarchar(150)=NULL
 	,@RenterCountry nvarchar(30)=NULL
 	,@RenterState nvarchar(50)=NULL
@@ -99,6 +99,17 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@RenterBathrooms INT=NULL
 	,@RenterMinPrice decimal(18, 0)=NULL
 	,@RenterMaxPrice decimal(18, 0)=NULL
+	,@LandlordIdListing nvarchar(25)=NULL
+	,@LandlordAddress1 nvarchar(150)=NULL
+	,@LandlordAddress2 nvarchar(150)=NULL
+	,@LandlordCountry nvarchar(30)=NULL
+	,@LandlordState nvarchar(50)=NULL
+	,@LandlordCity nvarchar(50)=NULL
+	,@LandlordZip nvarchar(20)=NULL
+	,@LandlordBedrooms INT=NULL
+	,@LandlordBathrooms INT=NULL
+	,@LandlordMinPrice decimal(18, 0)=NULL
+	,@LandlordMaxPrice decimal(18, 0)=NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
