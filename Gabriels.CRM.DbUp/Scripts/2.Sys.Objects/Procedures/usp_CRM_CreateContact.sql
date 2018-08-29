@@ -111,6 +111,8 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
+	BEGIN TRANSACTION CreateContact; 
+
 	BEGIN TRY
 		DECLARE @IdContact INT
 		DECLARE @Message VARCHAR(4000)
@@ -608,7 +610,7 @@ BEGIN
 							,@SellerMinPrice
 							,@SellerMaxPrice
 					
-					IF(EXISTS(SELECT 1 FROM ContactTypes WHERE IdContact = @IdContact AND IdContactType = (SELECT TOP 1 IdContactType FROM Contact_ContactTypes WHERE LeadType = 'Renter')))
+					IF(EXISTS(SELECT 1 FROM ContactTypes WHERE IdContact = @IdContact AND IdContactType = (SELECT TOP 1 IdContactType FROM Contact_ContactTypes WHERE LeadType = 'R')))
 						INSERT INTO RenterPreference (
 							IdContact
 							,IdListing
@@ -959,10 +961,14 @@ BEGIN
 				,@IsDuplicate AS IsDuplicate
 		END
 
+		COMMIT TRANSACTION CreateContact
+
 		RETURN @IdContact
 	END TRY
 
 	BEGIN CATCH
+		ROLLBACK TRANSACTION CreateContact
+
 		SELECT @Message = Error_message();
 
 		RAISERROR (

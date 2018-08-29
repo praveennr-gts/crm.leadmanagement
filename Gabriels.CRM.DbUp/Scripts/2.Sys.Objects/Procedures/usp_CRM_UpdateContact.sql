@@ -103,6 +103,8 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
+	BEGIN TRANSACTION UpdateContact; 
+
 	BEGIN TRY
 		DECLARE @IdUser VARCHAR(500)
 			,@IdAccount INT
@@ -1236,9 +1238,14 @@ BEGIN
 					,@IdAgent = ''
 					,@Comments = 'Automated Lead Reassignment - Marked as Cold by Agent'
 			END
+
+		COMMIT TRANSACTION UpdateContact
+
 	END TRY
 
 	BEGIN CATCH
+		ROLLBACK TRANSACTION UpdateContact
+
 		DECLARE @ErrorMessage VARCHAR(MAX)
 
 		SELECT @ErrorMessage = ERROR_MESSAGE();
