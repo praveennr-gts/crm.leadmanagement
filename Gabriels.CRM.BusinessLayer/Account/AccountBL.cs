@@ -85,6 +85,18 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return Mapper.Map<Website>(accountWebsiteInfo);
 		}
 
+		public async Task<Agent> GetAgentInfoByAuthenticationTokenAsync(string token)
+		{
+			var agentInfo = await _accountDAL.GetAgentInfoByAuthenticationTokenAsync(token);
+			return Mapper.Map<Agent>(agentInfo);
+		}
+
+		public async Task<Agent> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing)
+		{
+			var agentInfo = await _accountDAL.GetAgentInfoByIdListingAndIdAppUserAsync(idListing, _applicationUserProvider.GetApplicationUser().IdAppUser);
+			return Mapper.Map<Agent>(agentInfo);
+		}
+
 		public bool IsAccountDataMatchedByCurrentContext(int idAccountGroup, int idAccount, string idAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
