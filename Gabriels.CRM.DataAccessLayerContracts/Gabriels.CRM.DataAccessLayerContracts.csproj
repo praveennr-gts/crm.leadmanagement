@@ -62,6 +62,7 @@
     <Compile Include="Contacts\IContactsDAL.cs" />
     <Compile Include="DataMiddleware\IConnectionProviderDAL.cs" />
     <Compile Include="EnviromentVariables\IEnviromentVariablesDAL.cs" />
+    <Compile Include="Templates\ITemplatesDAL.cs" />
     <Compile Include="Instrumentation\IQueryStatsMessageProvider.cs" />
     <Compile Include="Listings\IListingsDAL.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
