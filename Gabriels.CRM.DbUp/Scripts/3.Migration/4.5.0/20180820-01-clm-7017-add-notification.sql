@@ -1,4 +1,6 @@
-﻿DELETE FROM NotificationType WHERE IdNotificationType = 6 AND Description = 'Contact Type Match Notification'
+﻿
+
+DELETE FROM NotificationType WHERE IdNotificationType = 6 AND Description = 'Contact Type Match Notification'
 
 IF NOT EXISTS(SELECT 1 FROM NotificationType WHERE IdNotificationType = 6)
 BEGIN
@@ -6,15 +8,10 @@ BEGIN
 	VALUES(6, 'Contact Type Match Notification')
 END
 
-SET IDENTITY_INSERT EmailTemplate ON
-
-DECLARE @IdEmailTemplate INT = 3
-
 DELETE FROM EmailTemplate WHERE IdEmailTemplateType = 200 AND Name = 'Contact Type Match Notification Template'
 
 INSERT INTO [dbo].[EmailTemplate]
-   (IdEmailTemplate
-   ,[IdEmailTemplateType]
+   ([IdEmailTemplateType]
    ,[IdEmailTemplateGroup]
    ,[IdAccount]
    ,[IdAccountGroup]
@@ -37,8 +34,7 @@ INSERT INTO [dbo].[EmailTemplate]
    ,[IdAppuser]
    ,[NoOfPages])
 VALUES
-   (@IdEmailTemplate
-   ,200
+   (200
    ,0
    ,0
    ,0
@@ -1970,22 +1966,21 @@ VALUES
    ,'N'
    ,NULL
    ,NULL)
+DECLARE @IdEmailTemplate INT;
+SET @IdEmailTemplate = SCOPE_IDENTITY() 
 
-SET IDENTITY_INSERT EmailTemplate OFF
+DELETE FROM EventTemplateAssociation WHERE IdNotificationType=6
 
-IF NOT EXISTS(SELECT 1 FROM EventTemplateAssociation WHERE IdNotificationType=6 AND IdEmailTemplate = @IdEmailTemplate)	
-BEGIN
-	INSERT INTO [dbo].[EventTemplateAssociation]
+INSERT INTO [dbo].[EventTemplateAssociation]
        ([IdAccount]
        ,[IdAccountGroup]
        ,[IdEventType]
        ,[IdEmailTemplate]
        ,[IdNotificationType])
- VALUES
+VALUES
        (0
        ,0
        ,NULL
        ,@IDEMAILTEMPLATE
        ,6)
-END
 
