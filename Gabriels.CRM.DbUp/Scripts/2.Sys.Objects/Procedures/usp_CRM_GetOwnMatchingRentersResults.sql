@@ -43,7 +43,7 @@ BEGIN
 		,@Bathrooms = ISNULL(Bathrooms, 0)
 		,@MinPrice = ISNULL(MinPrice, 0)
 		,@MaxPrice = ISNULL(MaxPrice, 0)
-	FROM RenterPreference
+	FROM LandlordPreference
 	WHERE Idcontact = @IdContact
 
 	SELECT DISTINCT a.IdContact
@@ -60,24 +60,9 @@ BEGIN
 		AND a.IdAccount = @IdAccount
 		AND a.Active = 1
 		AND a.IdAgent = @IdAgent
-		AND ISNULL(e.Bedrooms, 0) >= @Bedrooms
-		AND ISNULL(e.Bathrooms, 0) >= @Bathrooms
-		AND ISNULL(e.MinPrice, 0) >= @MinPrice
-		AND e.MaxPrice <= @MaxPrice
-		AND 1 = CASE 
-			WHEN ISNULL(@Address1, '') = ''
-				THEN 1
-			WHEN ISNULL(e.Address1, '') = @Address1
-				THEN 1
-			ELSE 0
-			END
-		AND 1 = CASE 
-			WHEN ISNULL(@Address2, '') = ''
-				THEN 1
-			WHEN ISNULL(e.Address2, '') = @Address2
-				THEN 1
-			ELSE 0
-			END
+		AND ISNULL(e.Bedrooms, 0) <= @Bedrooms
+		AND ISNULL(e.Bathrooms, 0) <= @Bathrooms
+		AND (e.MinPrice IS NULL OR e.MaxPrice IS NULL OR (e.MinPrice <= @MaxPrice AND e.MaxPrice >= @MinPrice))
 		AND 1 = CASE 
 			WHEN ISNULL(@Country, '') = ''
 				THEN 1
