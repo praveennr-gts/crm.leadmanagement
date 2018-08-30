@@ -13,5 +13,7 @@ BEGIN
     ALTER TABLE Configuration_Feature ADD TimeFormat NVARCHAR(25) NOT NULL default('HH:mm')
 END
 
+GO
+
 UPDATE Configuration_Feature SET TimeFormat = 'hh:mm A'
 WHERE IdAccountGroup = 279

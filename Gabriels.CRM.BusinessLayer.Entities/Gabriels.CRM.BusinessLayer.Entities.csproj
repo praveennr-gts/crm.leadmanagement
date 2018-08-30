@@ -68,6 +68,7 @@
     <Compile Include="DataMiddleware\ConnectionDetails.cs" />
     <Compile Include="DX\LocationSuggestResult.cs" />
     <Compile Include="Enums\PipelineType.cs" />
+    <Compile Include="Templates\TemplateDraft.cs" />
     <Compile Include="Enums\NotificationType.cs" />
     <Compile Include="ListingSearchFilters\area.cs" />
     <Compile Include="ListingSearchFilters\lifeStyle.cs" />
@@ -129,6 +130,7 @@
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProvider.cs" />
     <Compile Include="Saml\IdentityProvider.cs" />
     <Compile Include="Saml\ServiceProviderResponseRequestResult.cs" />
+    <Compile Include="Templates\TemplateType.cs" />
     <Compile Include="Views\FeatureFlag.cs" />
     <Compile Include="Views\ViewFeatureFlags.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUser.cs" />

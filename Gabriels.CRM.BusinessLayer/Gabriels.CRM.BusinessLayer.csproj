@@ -110,6 +110,9 @@
     <Compile Include="DXServiceProxy\IDXServiceProxyBL.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesBL.cs" />
     <Compile Include="EnviromentVariables\IEnviromentVariablesBL.cs" />
+    <Compile Include="Templates\TemplatesMapperProfile.cs" />
+    <Compile Include="Templates\TemplatesBL.cs" />
+    <Compile Include="Templates\ITemplatesBL.cs" />
     <Compile Include="ListingSearchFilters\ListingSearchFiltersBL.cs" />
     <Compile Include="ListingSearchFilters\IListingSearchFiltersBL.cs" />
     <Compile Include="Configuration\ConfigurationMapperProfile.cs" />
@@ -163,6 +166,7 @@
     <Compile Include="QuickSearch\QuickSearcherFactory.cs" />
     <Compile Include="QuickSearch\IQuickSearcherFactory.cs" />
     <Compile Include="QuickSearch\Searcher\AEProjectDetailsSearcher.cs" />
+    <Compile Include="QuickSearch\Searcher\WorkflowDetailsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\ISearcher.cs" />
     <Compile Include="QuickSearch\Searcher\LeadsAdditionalDocsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\ExpiredListingsDetailsSearcher.cs" />

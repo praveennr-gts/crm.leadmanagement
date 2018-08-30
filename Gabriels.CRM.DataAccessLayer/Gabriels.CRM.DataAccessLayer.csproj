@@ -76,6 +76,7 @@
     <Compile Include="DataAccessLayerModule.cs" />
     <Compile Include="DataMiddleware\ConnectionProviderDAL.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesDAL.cs" />
+    <Compile Include="Templates\TemplatesDAL.cs" />
     <Compile Include="Instrumentation\DapperStatsMessageProvider.cs" />
     <Compile Include="Listings\ListingsDAL.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderDAL.cs" />
