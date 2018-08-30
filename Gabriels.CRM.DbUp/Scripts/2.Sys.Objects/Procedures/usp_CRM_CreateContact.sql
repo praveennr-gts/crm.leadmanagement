@@ -686,6 +686,8 @@ BEGIN
 						,note
 					FROM @ContactNotes
 
+					EXEC usp_CRM_ContactListingAddressUpdate @IdContact,@IdAccountGroup,@IdWebsite
+
 					--------------------------------------------------- 
 					-- Create Lead 
 					---------------------------------------------------   
@@ -1021,8 +1023,9 @@ BEGIN
 	END CATCH
 END
 
+GO
+
 GRANT EXEC
 	ON [dbo].[usp_CRM_CreateContact]
 	TO [crm]
-GO
 

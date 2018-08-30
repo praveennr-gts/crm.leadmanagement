@@ -1283,6 +1283,8 @@ BEGIN
 			WHERE Idcontact = @Idcontact
 		END
 
+		EXEC usp_CRM_ContactListingAddressUpdate @IdContact,@IdAccountGroup,@IdWebsite
+
 		----Lead Update
 		SET @LeadFlag = CASE 
 				WHEN ISNULL(@IdUser, '') = ''
@@ -1382,7 +1384,6 @@ BEGIN
 END
 
 GO
-
 
 GRANT EXEC
 	ON [dbo].usp_CRM_UpdateContact
