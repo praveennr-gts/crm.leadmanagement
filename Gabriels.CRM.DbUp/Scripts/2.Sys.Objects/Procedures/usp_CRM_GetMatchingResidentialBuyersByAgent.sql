@@ -47,7 +47,7 @@ BEGIN
 	WHERE Idcontact = @IdContact
 
 
-	SELECT a.Idcontact
+	SELECT a.IdContact
 		,a.Name
 		,h.Email
 	FROM contact a

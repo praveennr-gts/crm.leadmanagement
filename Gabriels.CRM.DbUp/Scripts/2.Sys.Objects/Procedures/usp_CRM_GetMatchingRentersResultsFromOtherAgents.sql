@@ -48,7 +48,7 @@ BEGIN
 
 	SELECT DISTINCT d.IdAppUser
 		,d.FirstName + ' ' + d.LastName AS AgentName
-		,a.Idcontact
+		,a.IdContact
 		,a.DateCreated
 	INTO #Matching
 	FROM contact a

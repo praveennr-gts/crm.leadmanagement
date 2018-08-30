@@ -46,8 +46,8 @@ BEGIN
 	FROM LandlordPreference
 	WHERE Idcontact = @IdContact
 
-	SELECT a.Idcontact
-		,a.NAME
+	SELECT a.IdContact
+		,a.Name
 		,h.Email
 	FROM contact a
 	INNER JOIN RenterPreference e ON a.idcontact = e.IdContact
