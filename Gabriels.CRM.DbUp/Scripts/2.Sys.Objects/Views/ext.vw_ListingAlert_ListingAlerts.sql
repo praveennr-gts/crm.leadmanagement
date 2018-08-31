@@ -13,7 +13,7 @@ END
 GO
 
 
-IF OBJECT_ID('vw_ListingAlert_ListingAlerts') IS NOT NULL
+IF OBJECT_ID('ext.vw_ListingAlert_ListingAlerts') IS NOT NULL
 	DROP VIEW [ext].[vw_ListingAlert_ListingAlerts]
 GO
 

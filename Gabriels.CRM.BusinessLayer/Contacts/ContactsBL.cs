@@ -498,7 +498,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							"Bedroom",
 							"BathsFull",
 							"IdListing",
-							"CodeListingType"
+							"CodeListingType",
+							"IdAgents"
 						}, recordsFrom, recordsTo);
 
 			return new Tuple<IEnumerable<Listing>, long>(listings.Item1.ToList().ConvertAll(GetListingFromDictionary), listings.Item2);
@@ -640,6 +641,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			if (listingDictionary.ContainsKey("IdListing"))
 			{
 				listing.IdListing = listingDictionary["IdListing"];
+			}
+
+			if (listingDictionary.ContainsKey("IdAgents"))
+			{
+				listing.IdAgents = listingDictionary["IdAgents"].Split('^').ToList();
 			}
 
 			return listing;
