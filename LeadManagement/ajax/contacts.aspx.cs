@@ -841,7 +841,7 @@ namespace LeadManagement.Includes.ajax
 							var contacts = Action == PageAction.ContactLeadAgent
 								? await ContactsBL.GetMatchingResidentialBuyersByAgentAsync(idAppUser, idContact)
 								: await ContactsBL.GetMatchingRentersByAgentAsync(idAppUser, idContact);
-							var contactsDetails = string.Join("</br>", contacts.ToList().ConvertAll(item => item.AgentName));
+							var contactsDetails = string.Join("</br>", contacts.ToList().ConvertAll(item => item.Name));
 							
 							var renderData = new Dictionary<string, object>
 							{
