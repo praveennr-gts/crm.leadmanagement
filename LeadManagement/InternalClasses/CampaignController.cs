@@ -472,8 +472,7 @@ namespace Gabriels.CRM.LeadManagement
             SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdCampaign", Id),
-                                               new SqlParameter("@AuthenticationToken", AuthenticationToken),
-                                               new SqlParameter("@IdCampaignType", CampaignType.ListingSearch)
+                                               new SqlParameter("@AuthenticationToken", AuthenticationToken)
                                            };
 
             try
@@ -774,8 +773,7 @@ namespace Gabriels.CRM.LeadManagement
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdCampaign", IdCampaign ),
-                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
-                                                new SqlParameter("@IdCampaignType", CampaignType.MassEmail)
+                                                new SqlParameter("@AuthenticationToken", AuthenticationToken)
                                             };
             try
             {
