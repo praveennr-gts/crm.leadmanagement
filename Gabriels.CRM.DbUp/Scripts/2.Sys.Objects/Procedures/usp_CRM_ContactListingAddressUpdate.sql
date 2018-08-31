@@ -17,8 +17,8 @@ BEGIN
 	BEGIN
 		UPDATE c
 		SET c.Address1 = b.Address
-			,c.Country = Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
-			,c.STATE = Left(b.AddrState, CHARINDEX(':', b.AddrState) - 1)
+			,c.Country = b.NameCountryISO3
+			,c.STATE = b.AddrStateAbbr
 			,c.City = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
 			,c.Zip = b.AddrZip
 		FROM [10.80.0.161].RE_SIR.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
@@ -32,8 +32,8 @@ BEGIN
 	BEGIN
 		UPDATE c
 		SET c.Address1 = b.Address
-			,c.Country = Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
-			,c.STATE = Left(b.AddrState, CHARINDEX(':', b.AddrState) - 1)
+			,c.Country = b.NameCountryISO3
+			,c.STATE = b.AddrStateAbbr
 			,c.City = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
 			,c.Zip = b.AddrZip
 		FROM [10.80.0.126].RE_CIRE.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
@@ -47,8 +47,8 @@ BEGIN
 	BEGIN
 		UPDATE c
 		SET c.Address1 = b.Address
-			,c.Country = Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
-			,c.STATE = Left(b.AddrState, CHARINDEX(':', b.AddrState) - 1)
+			,c.Country = b.NameCountryISO3
+			,c.STATE = b.AddrStateAbbr
 			,c.City = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
 			,c.Zip = b.AddrZip
 		FROM [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
@@ -62,8 +62,8 @@ BEGIN
 	BEGIN
 		UPDATE c
 		SET c.Address1 = b.Address
-			,c.Country = Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
-			,c.STATE = Left(b.AddrState, CHARINDEX(':', b.AddrState) - 1)
+			,c.Country = b.NameCountryISO3
+			,c.STATE = b.AddrStateAbbr
 			,c.City = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
 			,c.Zip = b.AddrZip
 		FROM [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
@@ -77,8 +77,8 @@ BEGIN
 	BEGIN
 		UPDATE c
 		SET c.Address1 = b.Address
-			,c.Country = Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
-			,c.STATE = Left(b.AddrState, CHARINDEX(':', b.AddrState) - 1)
+			,c.Country = b.NameCountryISO3
+			,c.STATE = b.AddrStateAbbr
 			,c.City = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
 			,c.Zip = b.AddrZip
 		FROM [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
@@ -89,7 +89,6 @@ BEGIN
 			AND ISNULL(c.Address1, '') = ''
 	END
 END
-GO
 
 GO
 
