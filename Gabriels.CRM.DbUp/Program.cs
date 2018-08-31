@@ -11,10 +11,11 @@ namespace Gabriels.CRM.DbUp
 			var connectionString = ConfigurationManager.ConnectionStrings["CRM"].ConnectionString;
 			var sqlExecutionTimeout = int.Parse(ConfigurationManager.AppSettings["SqlExecutionTimeout"]);
 			var transactionScopeTimeout = int.Parse(ConfigurationManager.AppSettings["TransactionScopeTimeout"]);
+			var listingsDatabase = ConfigurationManager.AppSettings["ListingsDatabase"];
 			var listingsLinkedServer = ConfigurationManager.AppSettings["ListingsLinkedServer"];
 			var listingsAlertLinkedServer = ConfigurationManager.AppSettings["ListingsAlertLinkedServer"];
 
-			var runner = new DbUpRunner(connectionString, sqlExecutionTimeout, listingsLinkedServer, listingsAlertLinkedServer, ConsoleLogger);
+			var runner = new DbUpRunner(connectionString, sqlExecutionTimeout, listingsDatabase, listingsLinkedServer, listingsAlertLinkedServer, ConsoleLogger);
 
 			var testModeEnabled = args != null && args.Length > 0 && string.Equals(args[0], "test");
 			Console.WriteLine("Test mode: " + testModeEnabled);
