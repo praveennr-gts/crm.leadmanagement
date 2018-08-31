@@ -30,7 +30,7 @@ BEGIN
 
 	CREATE TABLE #Agents (
 		IdNo INT Identity(1, 1)
-		,IdAgent VARCHAR(30)
+		,IdAgent VARCHAR(MAX)
 		)
 
 	IF @IdAccountGroup = 10
@@ -42,7 +42,7 @@ BEGIN
 
 		INSERT INTO #Agents (IdAgent)
 		SELECT a.Value
-		FROM dbo.Split(@Agents, ',') a
+		FROM dbo.Split(@Agents, '^') a
 
 		UPDATE #Agents
 		SET IdAgent = replace(IdAgent, '-a-', '#')
@@ -56,7 +56,7 @@ BEGIN
 		FROM #Agents a
 		INNER JOIN cache_agent b ON a.IdAgent = b.IdAgent
 			AND b.IdWebsite = @IdWebsite
-		INNER JOIN AppUser c ON b.IdAgent = c.IdRecord
+		LEFT JOIN AppUser c ON b.IdAgent = c.IdRecord
 	END
 	ELSE IF @IdAccountGroup = 170
 	BEGIN
@@ -67,7 +67,7 @@ BEGIN
 
 		INSERT INTO #Agents (IdAgent)
 		SELECT a.Value
-		FROM dbo.Split(@Agents, ',') a
+		FROM dbo.Split(@Agents, '^') a
 
 		UPDATE #Agents
 		SET IdAgent = replace(IdAgent, '-a-', '#')
@@ -81,7 +81,7 @@ BEGIN
 		FROM #Agents a
 		INNER JOIN cache_agent b ON a.IdAgent = b.IdAgent
 			AND b.IdWebsite = @IdWebsite
-		INNER JOIN AppUser c ON b.IdAgent = c.IdRecord
+		LEFT JOIN AppUser c ON b.IdAgent = c.IdRecord
 	END
 	ELSE IF @IdAccountGroup = 526
 	BEGIN
@@ -92,7 +92,7 @@ BEGIN
 
 		INSERT INTO #Agents (IdAgent)
 		SELECT a.Value
-		FROM dbo.Split(@Agents, ',') a
+		FROM dbo.Split(@Agents, '^') a
 
 		UPDATE #Agents
 		SET IdAgent = replace(IdAgent, '-a-', '#')
@@ -106,7 +106,7 @@ BEGIN
 		FROM #Agents a
 		INNER JOIN cache_agent b ON a.IdAgent = b.IdAgent
 			AND b.IdWebsite = @IdWebsite
-		INNER JOIN AppUser c ON b.IdAgent = c.IdRecord
+		LEFT JOIN AppUser c ON b.IdAgent = c.IdRecord
 	END
 	ELSE IF @IdAccountGroup = 279
 	BEGIN
@@ -117,7 +117,7 @@ BEGIN
 
 		INSERT INTO #Agents (IdAgent)
 		SELECT a.Value
-		FROM dbo.Split(@Agents, ',') a
+		FROM dbo.Split(@Agents, '^') a
 
 		UPDATE #Agents
 		SET IdAgent = replace(IdAgent, '-a-', '#')
@@ -131,7 +131,7 @@ BEGIN
 		FROM #Agents a
 		INNER JOIN cache_agent b ON a.IdAgent = b.IdAgent
 			AND b.IdWebsite = @IdWebsite
-		INNER JOIN AppUser c ON b.IdAgent = c.IdRecord
+		LEFT JOIN AppUser c ON b.IdAgent = c.IdRecord
 	END
 	ELSE IF @IdAccountGroup = 279
 	BEGIN
@@ -142,7 +142,7 @@ BEGIN
 
 		INSERT INTO #Agents (IdAgent)
 		SELECT a.Value
-		FROM dbo.Split(@Agents, ',') a
+		FROM dbo.Split(@Agents, '^') a
 
 		UPDATE #Agents
 		SET IdAgent = replace(IdAgent, '-a-', '#')
@@ -156,7 +156,7 @@ BEGIN
 		FROM #Agents a
 		INNER JOIN cache_agent b ON a.IdAgent = b.IdAgent
 			AND b.IdWebsite = @IdWebsite
-		INNER JOIN AppUser c ON b.IdAgent = c.IdRecord
+		LEFT JOIN AppUser c ON b.IdAgent = c.IdRecord
 	END
 	ELSE
 	BEGIN
@@ -167,7 +167,7 @@ BEGIN
 
 		INSERT INTO #Agents (IdAgent)
 		SELECT a.Value
-		FROM dbo.Split(@Agents, ',') a
+		FROM dbo.Split(@Agents, '^') a
 
 		UPDATE #Agents
 		SET IdAgent = replace(IdAgent, '-a-', '#')
@@ -181,9 +181,10 @@ BEGIN
 		FROM #Agents a
 		INNER JOIN cache_agent b ON a.IdAgent = b.IdAgent
 			AND b.IdWebsite = @IdWebsite
-		INNER JOIN AppUser c ON b.IdAgent = c.IdRecord
+		LEFT JOIN AppUser c ON b.IdAgent = c.IdRecord
 	END
 END
+
 GO
 
 GRANT EXEC
