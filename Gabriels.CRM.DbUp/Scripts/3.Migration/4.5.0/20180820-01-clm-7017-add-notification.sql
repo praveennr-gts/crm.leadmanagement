@@ -1924,7 +1924,7 @@ VALUES
 							{{/matchingContactsFromOtherAgents}}
 							
 							{{#contactListingAgent}}
-								<p> {{{message}}} </p>
+								<div> {{{message}}} </div>
 							{{/contactListingAgent}}
 																			               
 							</td>

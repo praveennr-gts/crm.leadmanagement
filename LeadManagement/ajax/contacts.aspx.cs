@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.Web;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.Common.Authorization;
@@ -915,7 +916,7 @@ namespace LeadManagement.Includes.ajax
 								{"fromEmail", currentAgentInfo.AgentEmail},
 								{"toEmail", agentInfo.AgentEmail},
 								{"subject", ActionParameters.GetString("subject")},
-								{"message", ActionParameters.GetString("message")},
+								{"message", WebUtility.HtmlDecode(ActionParameters.GetString("message"))},
 							};
 
 							var notificationdata = LeadManagementHelper.Serialize(renderData);
