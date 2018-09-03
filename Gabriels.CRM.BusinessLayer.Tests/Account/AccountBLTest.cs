@@ -378,5 +378,25 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			//Assert
 			Assert.DoesNotThrowAsync(testDelegate);
 		}
+
+		[Test]
+		public async Task Test_CanLoginAsAsync()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser());
+			accountDAL.Setup(dal => dal.CanLoginAsAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(true));
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object);
+
+			//Act
+			var result = await accountBL.CanLoginAsAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsTrue(result);
+		}
 	}
 }

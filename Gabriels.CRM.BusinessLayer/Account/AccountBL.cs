@@ -120,6 +120,12 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			await _accountDAL.UpdateApplicationUserInfoContextAsync(idAppUser, idAppUserContext);
 		}
 
+		public async Task<bool> CanLoginAsAsync(int idAppUser)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _accountDAL.CanLoginAsAsync(user.IdAppUser, idAppUser);
+		}
+
 		private string GetFeatureConfiguration(int idAppUser, string accountFeatureConfigurationJson, string userFeatureConfigurationJson)
 		{
 			var mergedUserFeatureConfigurationJSON = "{}";

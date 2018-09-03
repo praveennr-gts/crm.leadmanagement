@@ -47,5 +47,10 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		{
 			await ExecuteAsync("usp_CRM_UpdateApplicationUserInfoContext", new { idAppUser, idAppUserContext });
 		}
+
+		public async Task<bool> CanLoginAsAsync(int currentIdAppUser, int idAppUser)
+		{
+			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CanLoginAs", new { CurrentIdAppUser = currentIdAppUser, IdAppUser = idAppUser });
+		}
 	}
 }

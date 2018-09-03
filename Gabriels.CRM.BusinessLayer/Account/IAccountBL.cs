@@ -23,5 +23,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		bool IsAccountDataMatchedByCurrentContext(int idAccountGroup, int idAccount, string idAgents);
 
 		Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext);
+
+		Task<bool> CanLoginAsAsync(int idAppUser);
 	}
 }
