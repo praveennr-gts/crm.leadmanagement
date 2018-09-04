@@ -86,7 +86,8 @@ namespace LeadManagement.Includes.ajax
                                 ? ActionParameters.GetInt("IdEmailTemplateType")
                                 : 20,
                             ActionParameters.GetIntOrNull("NoOfPages"),
-                            ActionParameters.GetString("IdListing"));
+                            ActionParameters.GetString("IdListing"),
+							ActionParameters.GetString("AdditionalData"));
 
                             actionResult = new ProcessActionResult
                             {
