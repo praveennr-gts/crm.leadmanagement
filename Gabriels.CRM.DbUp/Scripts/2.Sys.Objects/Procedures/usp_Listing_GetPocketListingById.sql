@@ -35,7 +35,7 @@ BEGIN
 			,IdAgent
 			,ListingInfo
 			,AllowUpdate = CASE 
-				WHEN IdAgent = ISNULL(@IdAgent, IdAgent) OR dbo.udf_IsUserAuthorized(@IdAppUser, 'add-edit-external-pocket-listing') = 1
+				WHEN IdAgent = ISNULL(@IdAgent, IdAgent) OR dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-account-level-pocket-listing') = 1
 					THEN 'Y'
 				ELSE 'N'
 				END
