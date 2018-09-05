@@ -163,7 +163,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.GetTags:
 						{
 
-							var tags = await ContactsBL.GetContactTagsAsync();
+							var tags = await ContactsBL.GetContactTagsAsync(null, ActionParameters.GetBool("includeSharedTags"));
 
 							actionResult = new ProcessActionResult
 							{
