@@ -9,14 +9,16 @@ BEGIN
 	----------------------------------------------------------------
 	-- Temporary Variables
 	----------------------------------------------------------------
-	DECLARE @IdAccount INT
+	DECLARE @IdAppUser INT
+		,@IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
 
 	----------------------------------------------------------------
 	-- Get Account Details
 	----------------------------------------------------------------
-	SELECT @IdAccountGroup = IdAccountGroup
+	SELECT @IdAppUser = IdAppUser, 
+		@IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount
 		,@IdAgent = IdAgent
 	FROM dbo.AppUser_Contexts
@@ -33,7 +35,7 @@ BEGIN
 			,IdAgent
 			,ListingInfo
 			,AllowUpdate = CASE 
-				WHEN IdAgent = ISNULL(@IdAgent, IdAgent)
+				WHEN IdAgent = ISNULL(@IdAgent, IdAgent) OR dbo.udf_IsUserAuthorized(@IdAppUser, 'add-edit-external-pocket-listing') = 1
 					THEN 'Y'
 				ELSE 'N'
 				END
