@@ -29,7 +29,7 @@ BEGIN
 		SELECT @IdRecordType=RecordType FROM AppUser where IdAppUser=@IdAppUser
 
 		-- Return error if you are not the valid user
-		IF NOT EXISTS(SELECT 1 FROM Project_Tasks WHERE IdTask = @IdTask AND  (CreatedBy=@IdAppUser OR Assignee=@IdAppUser OR InitialAssignee=@IdAppUser OR dbo.udf_IsUserAuthorized(@IdAppUser, 'pmp-task-admin') = 1 OR (Reporter=@IdAppUser AND dbo.udf_IsUserAuthorized(@IdAppUser, 'view-pmp-task') = 1)) )
+		IF NOT EXISTS(SELECT 1 FROM Project_Tasks WHERE IdTask = @IdTask AND  (CreatedBy=@IdAppUser OR Assignee=@IdAppUser OR InitialAssignee=@IdAppUser OR dbo.udf_IsUserAuthorized(@IdAppUser, 'view-all-pmp-task-admin') = 1 OR (Reporter=@IdAppUser AND dbo.udf_IsUserAuthorized(@IdAppUser, 'view-pmp-task') = 1)) )
 			RAISERROR ('You don''t have access to this task', 16, 1);
 
 
@@ -201,7 +201,6 @@ END
     ENd CATCH
     
 END
-
 GO
 
 GRANT EXEC ON [dbo].[usp_Project_GetTaskDetails] TO [crm]
