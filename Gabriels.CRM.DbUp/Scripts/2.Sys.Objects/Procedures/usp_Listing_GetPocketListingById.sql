@@ -19,7 +19,7 @@ BEGIN
 	----------------------------------------------------------------
 	SELECT @IdAppUser = IdAppUser, 
 		@IdAccountGroup = IdAccountGroup
-		,@IdAccount = IdAccount
+		,@IdAccount =  dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAgent = IdAgent
 	FROM dbo.AppUser_Contexts
 	WHERE IdAppUserContext = @IdAppUserContext
