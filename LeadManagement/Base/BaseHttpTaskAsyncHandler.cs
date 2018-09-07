@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using System.Web;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Authorization.Validators;
-using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Reflection;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
