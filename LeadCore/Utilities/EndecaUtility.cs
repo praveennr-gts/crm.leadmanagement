@@ -879,8 +879,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
 			var customNeighborhoodsEql = string.Empty;
 			// build the eql conditions for each custom neighborhood
-			
-			if (customNeighborhoods != null && customNeighborhoods.Any())
+			if (customNeighborhoods != null)
 			{
 				var customNeighborhoodsConditions = customNeighborhoods.Select(customNeighborhoodId => string.Format("endeca:matches(., \"AddrNeighborhood\", \"{0}\", \"all\")", customNeighborhoodId)).ToList();
 				if (customNeighborhoodsConditions.Any())
