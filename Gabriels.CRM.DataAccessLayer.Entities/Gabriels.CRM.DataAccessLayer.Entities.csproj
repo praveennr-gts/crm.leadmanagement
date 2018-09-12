@@ -69,6 +69,9 @@
     <Compile Include="Contacts\UploadedProtectedFileInfo.cs" />
     <Compile Include="Contacts\ContactTagInfo.cs" />
     <Compile Include="DataMiddleware\ConnectionDetailsInfo.cs" />
+    <Compile Include="MassEmail\MassEmailClickThroughUrlStatsInfo.cs" />
+    <Compile Include="MassEmail\MassEmailContactStatsInfo.cs" />
+    <Compile Include="MassEmail\MassEmailStatsInfo.cs" />
     <Compile Include="Templates\TemplateDraftInfo.cs" />
     <Compile Include="Listings\ContactInquiryInfo.cs" />
     <Compile Include="Contacts\ContactNoteInfo.cs" />
