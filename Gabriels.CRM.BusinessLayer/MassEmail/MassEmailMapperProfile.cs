@@ -1,12 +1,23 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using AutoMapper;
+using Gabriels.CRM.BusinessLayer.Entities.MassEmail;
+using Gabriels.CRM.DataAccessLayer.Entities.MassEmail;
 
 namespace Gabriels.CRM.BusinessLayer.MassEmail
 {
-	class MassEmailMapperProfile
+	public class MassEmailMapperProfile:Profile
 	{
+		public MassEmailMapperProfile()
+		{
+			CreateMap<MassEmailStatsInfo, MassEmailStats>();
+
+			CreateMap<MassEmailClickThroughUrlStatsInfo, MassEmailClickThroughUrlStats>();
+
+			CreateMap<MassEmailContactStatsInfo, MassEmailContactStats>()
+			.ForMember(dst => dst.ClickThroughUrlStats, 
+				map => map.ResolveUsing(src => src.ClickThroughUrls?.GroupBy(url => url)
+					.Select(group  => new KeyValuePair<string,int>(group.Key, group.Count())) ?? new List<KeyValuePair<string, int>> ()));
+		}
 	}
 }

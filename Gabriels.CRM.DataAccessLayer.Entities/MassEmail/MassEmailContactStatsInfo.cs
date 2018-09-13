@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using Slapper;
 
@@ -11,6 +12,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.MassEmail
 
 		public string Email { get; set; }
 
+		public string Name { get; set; }
+
 		public string Phone { get; set; }
 
 		public int ValidationStatus { get; set; }
@@ -20,8 +23,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.MassEmail
 		public int  IdCampaignEmail { get; set; }
 
 		public int IdCampaign { get; set; }
-
-		public DateTime DateLogged { get; set; }
 
 		public IEnumerable<string> ClickThroughUrls { get; set; }
 		

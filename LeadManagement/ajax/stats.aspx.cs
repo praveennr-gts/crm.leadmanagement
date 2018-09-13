@@ -6,6 +6,7 @@ using Gabriels.CRM.LeadManagement;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
+using Gabriels.CRM.BusinessLayer.MassEmail;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.Includes.ajax
@@ -14,6 +15,7 @@ namespace LeadManagement.Includes.ajax
     {
         public IContactsBL ContactsBL { get; set; }
 		public IDXServiceProxyBL DXServiceProxyBL { get; set; }
+		public IMassEmailBL MassEmailBL { get; set; }
 
 		protected void Page_Load(object Sender, EventArgs E)
         {
@@ -295,66 +297,118 @@ namespace LeadManagement.Includes.ajax
                             break;
                         }
 
-                    #endregion
+					#endregion
 
-                    #region GetMassEmailStats
+					#region GetMassEmailStats
+					case PageAction.GetMassEmailStats:
+	                {
+		                var massEmailStats = MassEmailBL.GetMassEmailStatsAsync(ActionParameters.GetInt("IdCampaign"));
+						actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Data = new
+								{
+									massEmailStats
+								}
+							};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+	                }
 
-                    case PageAction.GetMassEmailStats:
-                        {
-                            List<CampaignStats> massEmailStats =
-                                CampaignController.GetMassEmailUserStatusDetail(ActionParameters.GetInt("IdCampaign"));
-                            DataRowCollection impressions =
-                                CampaignController.GetCampaignEmailImpressions(ActionParameters.GetInt("idcampaign"));
-                            List<DataRow> impressionsData = impressions.OfType<DataRow>().ToList();
-                            //1 -- is opened
-                            //10-- is clicked
+					case PageAction.GetMassEmailClickThroughUrlStats:
+						{
+							var clickThroughUrlStats = MassEmailBL.GetMassEmailClickThroughUrlStatsAsync(ActionParameters.GetInt("IdCampaign"));
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Data = new
+								{
+									clickThroughUrlStats
+								}
+							};
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+							break;
+						}
+					case PageAction.GetMassEmailContactStats:
+						{
+							var clickThroughUrlStats = MassEmailBL.GetMassEmailContactStatsAsync(
+							idCampaign:ActionParameters.GetInt("IdCampaign"),
+							clickThroughUrl:ActionParameters.GetString("clickThroughUrl"),
+							validationStatus: ActionParameters.GetIntOrNull("validationStatus"),
+							recordsFrom: ActionParameters.GetIntOrNull("recordsFrom") ?? 0,
+							recordsTo: ActionParameters.GetIntOrNull("recordsTo")?? 100,
+							orderBy: ActionParameters.GetString("orderBy") ?? "name",
+							orderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
+							);
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Data = new
+								{
+									clickThroughUrlStats
+								}
+							};
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+							break;
+						}
 
-                            var rowsOpened = impressionsData.Where(R => Convert.ToInt32(R["ValidationStatus"]) == 1).Select(
-                                R =>
-                                    new
-                                    {
-                                        IdContact = Convert.ToInt32(R["IdContact"]),
-                                        Name = Convert.ToString(R["Name"])
-                                    }).ToList();
 
-                            var rows = impressionsData.Where(R => Convert.ToInt32(R["ValidationStatus"]) == 10).Select(
-                                R =>
-                                    new
-                                    {
-                                        IdContact = Convert.ToInt32(R["IdContact"]),
-                                        Name = Convert.ToString(R["Name"]),
-                                        Link = Convert.ToString(R["ClickThroughURL"])
-                                    }).ToList();
+					//case PageAction.GetMassEmailStats:
+					//	{
+					//        List<CampaignStats> massEmailStats =
+					//            CampaignController.GetMassEmailUserStatusDetail(ActionParameters.GetInt("IdCampaign"));
+					//        DataRowCollection impressions =
+					//            CampaignController.GetCampaignEmailImpressions(ActionParameters.GetInt("idcampaign"));
+					//        List<DataRow> impressionsData = impressions.OfType<DataRow>().ToList();
+					//        //1 -- is opened
+					//        //10-- is clicked
 
-                            List<string> urls =
-                                impressionsData.Select(R => Convert.ToString(R["ClickThroughURL"])).Distinct().ToList();
-                            List<int> contacts =
-                                impressionsData.Select(R => Convert.ToInt32(R["IdContact"])).Distinct().ToList();
+					//        var rowsOpened = impressionsData.Where(R => Convert.ToInt32(R["ValidationStatus"]) == 1).Select(
+					//            R =>
+					//                new
+					//                {
+					//                    IdContact = Convert.ToInt32(R["IdContact"]),
+					//                    Name = Convert.ToString(R["Name"])
+					//                }).ToList();
+
+					//        var rows = impressionsData.Where(R => Convert.ToInt32(R["ValidationStatus"]) == 10).Select(
+					//            R =>
+					//                new
+					//                {
+					//                    IdContact = Convert.ToInt32(R["IdContact"]),
+					//                    Name = Convert.ToString(R["Name"]),
+					//                    Link = Convert.ToString(R["ClickThroughURL"])
+					//                }).ToList();
+
+					//        List<string> urls =
+					//            impressionsData.Select(R => Convert.ToString(R["ClickThroughURL"])).Distinct().ToList();
+					//        List<int> contacts =
+					//            impressionsData.Select(R => Convert.ToInt32(R["IdContact"])).Distinct().ToList();
 
 
 
-                            actionResult = new ProcessActionResult
-                            {
-                                Status = true,
-                                Data = new
-                                {
-                                    massEmailStats = massEmailStats.ToArray(),
-                                    impressions = rows,
-                                    impressionlinks = urls,
-                                    impressioncontacts = contacts,
-                                    opened = rowsOpened
-                                }
-                            };
-                            returnValue = LeadManagementHelper.Serialize(actionResult);
+					//        actionResult = new ProcessActionResult
+					//        {
+					//            Status = true,
+					//            Data = new
+					//            {
+					//                massEmailStats = massEmailStats.ToArray(),
+					//                impressions = rows,
+					//                impressionlinks = urls,
+					//                impressioncontacts = contacts,
+					//                opened = rowsOpened
+					//            }
+					//        };
+					//        returnValue = LeadManagementHelper.Serialize(actionResult);
 
-                            break;
-                        }
+					//        break;
+					//    }
 
-                    #endregion
+					#endregion
 
-                    #region GetDealStatus
+					#region GetDealStatus
 
-                    case PageAction.GetDealStatus:
+					case PageAction.GetDealStatus:
                         {
                             List<KeyValuePair<string, int>> dealStatus = DealController.GetAllDealStatus();
                             actionResult = new ProcessActionResult { Status = true, Data = new { dealStatus = dealStatus } };

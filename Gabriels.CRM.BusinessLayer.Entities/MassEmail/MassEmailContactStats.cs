@@ -9,6 +9,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.MassEmail
 
 		public string Email { get; set; }
 
+		public string Name { get; set; }
+
 		public string Phone { get; set; }
 
 		public int ValidationStatus { get; set; }
@@ -19,10 +21,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.MassEmail
 
 		public int IdCampaign { get; set; }
 
-		public DateTime DateLogged { get; set; }
-
-		public IEnumerable<string> ClickThroughUrls { get; set; }
-
-
+		public IEnumerable<KeyValuePair<string, int>> ClickThroughUrlStats { get; set; }
 	}
 }
