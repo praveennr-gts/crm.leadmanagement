@@ -879,11 +879,15 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
 			var customNeighborhoodsEql = string.Empty;
 			// build the eql conditions for each custom neighborhood
-			var customNeighborhoodsConditions = customNeighborhoods.Select(customNeighborhoodId => string.Format("endeca:matches(., \"AddrNeighborhood\", \"{0}\", \"all\")", customNeighborhoodId)).ToList();
-			if (customNeighborhoodsConditions.Any())
+			if (customNeighborhoods != null)
 			{
-				customNeighborhoodsEql = string.Format(" and ({0})", string.Join(" or ", customNeighborhoodsConditions));
+				var customNeighborhoodsConditions = customNeighborhoods.Select(customNeighborhoodId => string.Format("endeca:matches(., \"AddrNeighborhood\", \"{0}\", \"all\")", customNeighborhoodId)).ToList();
+				if (customNeighborhoodsConditions.Any())
+				{
+					customNeighborhoodsEql = string.Format(" and ({0})", string.Join(" or ", customNeighborhoodsConditions));
+				}
 			}
+			
 
 			if (!String.IsNullOrEmpty(idAgent))
 			{
