@@ -26,7 +26,7 @@ namespace Gabriels.CRM.BusinessLayer.Campaign
 			
 			var convertToServerTimeZone = _timeZoneBL.ConvertToServerTimeZone(scheduledDateTime, user.UTCOffsetMinutes);
 
-			return convertToServerTimeZone != null && await _campaignDAL.UpdateCampaignScheduledDateTimeAsync(idCampaign, (DateTime)convertToServerTimeZone, _applicationUserProvider.GetApplicationUser().IdAppUser) > 0;
+			return convertToServerTimeZone != null && await _campaignDAL.UpdateCampaignScheduledDateTimeAsync(idCampaign, (DateTime)convertToServerTimeZone, _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext) > 0;
 		}
 	}
 }

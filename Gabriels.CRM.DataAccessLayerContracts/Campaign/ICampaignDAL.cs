@@ -8,6 +8,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Campaign
 	[Intercept(InterceptorService.Security)]
 	public interface ICampaignDAL
 	{
-		Task<int> UpdateCampaignScheduledDateTimeAsync(int idCampaign, DateTime scheduledDateTime, int idAppUser);
+		Task<int> UpdateCampaignScheduledDateTimeAsync(int idCampaign, DateTime scheduledDateTime, int idAppUserContext);
 	}
 }
