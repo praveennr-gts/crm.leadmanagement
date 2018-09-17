@@ -23,5 +23,11 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext);
 
 		Task<bool> CanLoginAsAsync(int currentIdAppUser, int idAppUser);
+
+		Task<int> UpdateApplicationUserAsync(string email, string password, string facebookUrl, string twitterUrl,
+			string idNotificationPreference, string linkedInUrl, string realtorProfileUrl, string authenticationToken,
+			string googleSyncEnabled, string googleSyncAccessToken, string googleSyncExpirationDate, string googleSyncRefreshToken,
+			string leadRoutingEnabled, string instagramUrl, string contactEmail, string contactMobile, string contactWebsite,
+			string profileImageUrl, decimal? salesGoal, decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal);
 	}
 }

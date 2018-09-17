@@ -97,6 +97,7 @@
     <Otherwise />
   </Choose>
   <ItemGroup>
+    <Compile Include="Security\MD5HasherTest.cs" />
     <Compile Include="Configuration\ConfigurationBLTest.cs" />
     <Compile Include="Account\AccountBLTest.cs" />
     <Compile Include="Authorization\ViewsPermissionsDictionaryProviderTest.cs" />
