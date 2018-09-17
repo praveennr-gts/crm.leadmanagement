@@ -26,7 +26,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Campaign
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var timezoneBL = new Mock<ITimeZoneBL>();
 
-			campaignDAL.Setup(dal => dal.UpdateCampaignScheduledDateTimeAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<string>()))
+			campaignDAL.Setup(dal => dal.UpdateCampaignScheduledDateTimeAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(1));
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
