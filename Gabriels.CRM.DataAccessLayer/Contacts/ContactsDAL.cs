@@ -402,6 +402,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				{
 					Name = contactTagInfo.Name,
 					IsPredefined = contactTagInfo.IsPredefined,
+					IsCompany = contactTagInfo.IsCompany,
 					IdAppUser = idAppUser
 				});
 
@@ -417,6 +418,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					IdTag = contactTagInfo.IdTag,
 					Name = contactTagInfo.Name,
 					IsPredefined = contactTagInfo.IsPredefined,
+					IsCompany = contactTagInfo.IsCompany,
 					IdAppUser = idAppUser
 				});
 		}

@@ -12,6 +12,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public int IdTag { get; set; }
 		public string Name { get; set; }
 		public bool IsPredefined { get; set; }
+		public bool IsCompany { get; set; }
 		public int? NumberOfContacts { get; set; }
 	}
 }
