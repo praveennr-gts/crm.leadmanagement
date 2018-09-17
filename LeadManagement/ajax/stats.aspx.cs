@@ -4,9 +4,12 @@ using System.Data;
 using System.Linq;
 using Gabriels.CRM.LeadManagement;
 using System.Web.UI;
+using Castle.Components.DictionaryAdapter;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
+using Gabriels.CRM.BusinessLayer.Entities.MassEmail;
 using Gabriels.CRM.BusinessLayer.MassEmail;
+
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.Includes.ajax
@@ -302,8 +305,40 @@ namespace LeadManagement.Includes.ajax
 					#region GetMassEmailStats
 					case PageAction.GetMassEmailStats:
 	                {
-		                var massEmailStats = MassEmailBL.GetMassEmailStatsAsync(ActionParameters.GetInt("IdCampaign"));
-						actionResult = new ProcessActionResult
+							//var massEmailStats = await MassEmailBL.GetMassEmailStatsAsync(ActionParameters.GetInt("IdCampaign"));
+
+							List<MassEmailStats> massEmailStats = new List<MassEmailStats>();
+							MassEmailStats stat = new MassEmailStats();
+							stat.ValidationStatus = null;
+							stat.Count = 158;
+							massEmailStats.Add(stat);
+
+							stat = new MassEmailStats();
+							stat.ValidationStatus = 0;
+							stat.Count = 128;
+							massEmailStats.Add(stat);
+
+							stat = new MassEmailStats();
+							stat.ValidationStatus = 1;
+							stat.Count = 15;
+							massEmailStats.Add(stat);
+
+							stat = new MassEmailStats();
+							stat.ValidationStatus = 10;
+							stat.Count = 10;
+							massEmailStats.Add(stat);
+
+							stat = new MassEmailStats();
+							stat.ValidationStatus = -1;
+							stat.Count = 2;
+							massEmailStats.Add(stat);
+
+							stat = new MassEmailStats();
+							stat.ValidationStatus = -100;
+							stat.Count = 3;
+							massEmailStats.Add(stat);
+
+							actionResult = new ProcessActionResult
 							{
 								Status = true,
 								Data = new
@@ -317,7 +352,33 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.GetMassEmailClickThroughUrlStats:
 						{
-							var clickThroughUrlStats = MassEmailBL.GetMassEmailClickThroughUrlStatsAsync(ActionParameters.GetInt("IdCampaign"));
+							//var clickThroughUrlStats = await MassEmailBL.GetMassEmailClickThroughUrlStatsAsync(ActionParameters.GetInt("IdCampaign"));
+
+							List<MassEmailClickThroughUrlStats> clickThroughUrlStats = new List<MassEmailClickThroughUrlStats>();
+							MassEmailClickThroughUrlStats link = new MassEmailClickThroughUrlStats();
+							link.ClickThroughUrl =
+								"All";
+							link.NumberOfClicks = 18;
+							link.NumberOfContacts = 8;
+							clickThroughUrlStats.Add(link);
+
+
+							link = new MassEmailClickThroughUrlStats();
+							link.ClickThroughUrl =
+								"https://www.soleilsir.com/eng/sales/detail/453-l-724-nnre7r/13-s-frontenac-avenue-margate-nj-08402";
+							link.NumberOfClicks = 5;
+							link.NumberOfContacts = 4;
+							clickThroughUrlStats.Add(link);
+
+							link = new MassEmailClickThroughUrlStats();
+							link.ClickThroughUrl =
+								"https://www.soleilsir.com/eng/sales/detail/453-l-724-5xdd7h/20-tyler-rd-ocean-view-nj-08230";
+							link.NumberOfClicks = 2;
+							link.NumberOfContacts = 1;
+
+							clickThroughUrlStats.Add(link);
+
+
 							actionResult = new ProcessActionResult
 							{
 								Status = true,
@@ -331,21 +392,74 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.GetMassEmailContactStats:
 						{
-							var clickThroughUrlStats = MassEmailBL.GetMassEmailContactStatsAsync(
-							idCampaign:ActionParameters.GetInt("IdCampaign"),
-							clickThroughUrl:ActionParameters.GetString("clickThroughUrl"),
-							validationStatus: ActionParameters.GetIntOrNull("validationStatus"),
-							recordsFrom: ActionParameters.GetIntOrNull("recordsFrom") ?? 0,
-							recordsTo: ActionParameters.GetIntOrNull("recordsTo")?? 100,
-							orderBy: ActionParameters.GetString("orderBy") ?? "name",
-							orderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
-							);
+							//var massEmailContactsStats = await MassEmailBL.GetMassEmailContactStatsAsync(
+							//idCampaign:ActionParameters.GetInt("IdCampaign"),
+							//clickThroughUrl:ActionParameters.GetString("clickThroughUrl"),
+							//validationStatus: ActionParameters.GetIntOrNull("validationStatus"),
+							//recordsFrom: ActionParameters.GetIntOrNull("recordsFrom") ?? 0,
+							//recordsTo: ActionParameters.GetIntOrNull("recordsTo")?? 100,
+							//orderBy: ActionParameters.GetString("orderBy") ?? "name",
+							//orderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
+							//);
+
+							List<MassEmailContactStats> massEmailContactsStats = new List<MassEmailContactStats>();
+							MassEmailContactStats contact = new MassEmailContactStats();
+							contact.Name = "Gerald P Raffa";
+							contact.Email = "jerryraffa@me.com";
+							contact.IdCampaign = 38632;
+
+							List<KeyValuePair<string, int>> clickThroughUrlStats = new List<KeyValuePair<string, int>>
+							{
+								new KeyValuePair<string, int>(
+									"https://www.soleilsir.com/eng/sales/detail/453-l-724-nnre7r/13-s-frontenac-avenue-margate-nj-08402", 2),
+								new KeyValuePair<string, int>(
+									"https://www.soleilsir.com/eng/sales/detail/453-l-724-5xdd7h/20-tyler-rd-ocean-view-nj-08230", 2)
+							};
+							
+							contact.ClickThroughUrlStats = clickThroughUrlStats;
+
+
+							contact.IdCampaignEmailImpression = 6868297;
+							contact.IdCampaignEmail = 61501820;
+							contact.IdContact = 947111;
+							contact.Phone = "609-425-3065";
+							contact.ValidationStatus = 10;
+
+							massEmailContactsStats.Add(contact);
+
+							contact = new MassEmailContactStats();
+							contact.Name = "Dennis Anderson";
+							contact.Email = "danderson@missabay.com";
+							contact.IdCampaign = 38632;
+
+							clickThroughUrlStats = new List<KeyValuePair<string, int>>
+							{
+								new KeyValuePair<string, int>(
+									"https://www.soleilsir.com/eng/sales/detail/453-l-724-5xdd7h/20-tyler-rd-ocean-view-nj-08230", 2)
+							};
+							
+							contact.ClickThroughUrlStats = clickThroughUrlStats;
+
+
+							contact.IdCampaignEmailImpression = 6868392;
+							contact.IdCampaignEmail = 61507514;
+							contact.IdContact = 947111;
+							contact.Phone = "6099290077";
+							contact.ValidationStatus = 10;
+
+							massEmailContactsStats.Add(contact);
+
+							
+
+							int totalResults = 5;
+
 							actionResult = new ProcessActionResult
 							{
 								Status = true,
 								Data = new
 								{
-									clickThroughUrlStats
+									massEmailContactsStats ,
+									totalResults
 								}
 							};
 							returnValue = LeadManagementHelper.Serialize(actionResult);
