@@ -13,9 +13,9 @@ namespace Gabriels.CRM.DataAccessLayer.Campaign
 		{
 		}
 
-		public async Task<int> UpdateCampaignScheduledDateTimeAsync(int idCampaign, DateTime scheduledDateTime, string authenticationToken)
+		public async Task<int> UpdateCampaignScheduledDateTimeAsync(int idCampaign, DateTime scheduledDateTime, int idAppUser)
 		{
-			return await ExecuteAsync("usp_CRM_UpdateCampaignScheduledDateTime", new { IdCampaign = idCampaign, ScheduledDateTime = scheduledDateTime, AuthenticationToken = authenticationToken });
+			return await ExecuteAsync("usp_CRM_UpdateCampaignScheduledDateTime", new { IdCampaign = idCampaign, ScheduledDateTime = scheduledDateTime, IdAppUser = idAppUser });
 		}
 	}
 }
