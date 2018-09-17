@@ -80,8 +80,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.MassEmail
 			//Assert
 			Assert.IsNotNull(result);
 		}
-
-
 	}
 }
 

@@ -7,6 +7,5 @@
 		public string NumberOfContacts { get; set; }
 
 		public string NumberOfClicks { get; set; }
-
 	}
 }

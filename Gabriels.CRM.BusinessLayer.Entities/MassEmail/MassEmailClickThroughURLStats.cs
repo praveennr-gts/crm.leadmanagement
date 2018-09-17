@@ -7,6 +7,5 @@
 		public int NumberOfContacts { get; set; }
 
 		public int NumberOfClicks { get; set; }
-
 	}
 }
