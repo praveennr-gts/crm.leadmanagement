@@ -59,11 +59,17 @@
     <Compile Include="Campaigns\ListingSearchCampaignInfo.cs" />
     <Compile Include="Common\TypeValueInfo.cs" />
     <Compile Include="Common\IntValueInfo.cs" />
+    <Compile Include="Contacts\AgentMatchingRentersInfo.cs" />
     <Compile Include="Contacts\ContactActivityInfo.cs" />
+    <Compile Include="Contacts\AgentMatchingResidentialBuyersInfo.cs" />
+    <Compile Include="Contacts\LandlordPreferenceInfo.cs" />
+    <Compile Include="Contacts\RenterPreferenceInfo.cs" />
+    <Compile Include="Contacts\SellerPreferenceInfo.cs" />
     <Compile Include="Contacts\LaunchStatusInfo.cs" />
     <Compile Include="Contacts\UploadedProtectedFileInfo.cs" />
     <Compile Include="Contacts\ContactTagInfo.cs" />
     <Compile Include="DataMiddleware\ConnectionDetailsInfo.cs" />
+    <Compile Include="Templates\TemplateDraftInfo.cs" />
     <Compile Include="Listings\ContactInquiryInfo.cs" />
     <Compile Include="Contacts\ContactNoteInfo.cs" />
     <Compile Include="Contacts\ContactPhoneTypeInfo.cs" />

@@ -771,12 +771,38 @@ namespace Gabriels.CRM.LeadManagement
 				{
 					refinements.AddRange(Parameters.GetString("petpolicy").Split(',').Select(Int64.Parse).ToList());
 				}
+
+
+				var customNeighborhoods = new List<string>();
+				if (!String.IsNullOrEmpty(Parameters.GetString("neighborhood")))
+				{
+					customNeighborhoods.Add(Parameters.GetString("neighborhood"));
+				}
+
 				if (!String.IsNullOrEmpty(Parameters.GetString("location")))
 				{
-					string[] locations = Parameters.GetString("location").Split(',');
-					refinements.AddRange(locations.Where(L => Int64.Parse(L.Split(':')[0])!=0).Select(L => Int64.Parse(L.Split(':')[0])));
+					Parameters.GetString("location").Split(',').ToList().ForEach(locationValue =>
+					{
+						var locationTokens = locationValue.Split(':');
 
+						// if this is a custom neighborhood, add it to the custom neighborhoods list
+						if (locationTokens[1].Contains('.'))
+						{
+							customNeighborhoods.Add(locationTokens[1]);
+						}
+						// else check if the location id is a positive integer and add it to the refinements list
+						else
+						{
+							var locationId = long.Parse(locationTokens[0]);
+							if (locationId > 0)
+							{
+								refinements.Add(locationId);
+							}
+						}
+					});
 				}
+
+
 				if (!String.IsNullOrEmpty(Parameters.GetString("propertytype")))
 				{
 					refinements.AddRange(Parameters.GetString("propertytype").Split(',').Select(Int64.Parse).ToList());
@@ -833,17 +859,12 @@ namespace Gabriels.CRM.LeadManagement
 				{
 					IdAgent = Parameters.GetString("agent");
 				}
-				string customNeighborhood = null;
-				if (!String.IsNullOrEmpty(Parameters.GetString("neighborhood")))
-				{
-					customNeighborhood = Parameters.GetString("neighborhood");
-				}
 				string IdOffice = null;
 				if (!String.IsNullOrEmpty(Parameters.GetString("office")))
 				{
 					IdOffice = Parameters.GetString("office");
 				}
-				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite , refinements, IdOffice, Parameters.GetString("keyword"), customNeighborhood, out totalRecords, priceMin, priceMax, sqFeetMin, sqFeetMax, beds, baths,  new List<string>
+				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite , refinements, IdOffice, Parameters.GetString("keyword"), customNeighborhoods, out totalRecords, priceMin, priceMax, sqFeetMin, sqFeetMax, beds, baths,  new List<string>
 																																																													   {
 																	 "PropertyThumbnail",
 																	 "Photos",

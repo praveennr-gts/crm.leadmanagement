@@ -2,7 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.Web;
 using System.Web.UI;
+using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
@@ -11,6 +13,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 
 namespace LeadManagement.Includes.ajax
@@ -20,6 +23,9 @@ namespace LeadManagement.Includes.ajax
 	{
 		public IContactsBL ContactsBL { get; set; }
 		public IListingsBL ListingsBL { get; set; }
+		public IAccountBL AccountBL { get; set; }
+		public IApplicationUserProvider ApplicationUserProvider { get; set; }
+
 		protected void Page_Load(object Sender, EventArgs E)
 		{
 			RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
@@ -157,7 +163,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.GetTags:
 						{
 
-							var tags = await ContactsBL.GetContactTagsAsync();
+							var tags = await ContactsBL.GetContactTagsAsync(null, ActionParameters.GetBoolorNull("includeSharedTags") ?? true);
 
 							actionResult = new ProcessActionResult
 							{
@@ -795,6 +801,136 @@ namespace LeadManagement.Includes.ajax
 
 						break;
 					}
+					case PageAction.GetMatchingResidentialBuyersResultsFromOtherAgents:
+						{
+							var results = await ContactsBL.GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(ActionParameters.GetInt("idContact"));
+
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { results }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+					case PageAction.GetOwnMatchingResidentialBuyersResults:
+						{
+							var results = await ContactsBL.GetOwnMatchingResidentialBuyersResultsAsync(ActionParameters.GetInt("idContact"));
+
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { results }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+					case PageAction.ContactLeadAgent:
+					case PageAction.ContactRenterAgent:
+						{
+							var idAppUser = ActionParameters.GetInt("idAppUser");
+							var idListing = ActionParameters.GetString("idListing");
+							var idContact = ActionParameters.GetInt("idContact");
+							var currentUser = ApplicationUserProvider.GetApplicationUser();
+							var appUser = await AccountBL.GetApplicationUserInfoByIdAppUserAsync(idAppUser);
+							var currentAgentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(currentUser.Token);
+							var agentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(appUser.Token);
+							var contacts = Action == PageAction.ContactLeadAgent
+								? await ContactsBL.GetMatchingResidentialBuyersByAgentAsync(idAppUser, idContact)
+								: await ContactsBL.GetMatchingRentersByAgentAsync(idAppUser, idContact);
+							var contactsDetails = string.Join("</br>", contacts.ToList().ConvertAll(item => item.Name));
+							
+							var renderData = new Dictionary<string, object>
+							{
+								{"matchingContactsFromOtherAgents", true},
+								{"fromEmail", currentAgentInfo.AgentEmail},
+								{"toEmail", agentInfo.AgentEmail},
+								{"subject", ActionParameters.GetString("subject")},
+								{"messageHeader", ActionParameters.GetString("messageHeader")},
+								{"contactsDetails", contactsDetails},
+								{"messageFooter", ActionParameters.GetString("messageFooter")},
+								{"hasListingInfo", !string.IsNullOrEmpty(idListing)},
+							};
+
+							if (!string.IsNullOrEmpty(idListing))
+							{
+								renderData.Add("listingUrl", string.Format("http://{0}/listingdetails/{1}", currentUser.Website.WebsiteUrl, idListing));
+							}
+
+							var notificationdata = LeadManagementHelper.Serialize(renderData);
+							bool notificationSent = NotificationController.AddEmailNotification((int)NotificationType.ContactTypeMatchNotification, null, ApplicationUserProvider.GetApplicationUser().IdAppUser, notificationdata);
+
+							actionResult = new ProcessActionResult
+							{
+								Status = notificationSent,
+								Message = notificationSent ? "Message has been sent!" : "Message cannot be sent at this time. Please contact tech support!"
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+					case PageAction.GetMatchingRentersResultsFromOtherAgents:
+						{
+							var results = await ContactsBL.GetMatchingRentersResultsFromOtherAgentsAsync(ActionParameters.GetInt("idContact"));
+
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { results }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+					case PageAction.GetOwnMatchingRentersResults:
+						{
+							var results = await ContactsBL.GetOwnMatchingRentersResultsAsync(ActionParameters.GetInt("idContact"));
+
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { results }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+					case PageAction.ContactListingAgent:
+						{
+							var currentUser = ApplicationUserProvider.GetApplicationUser();
+							var currentAgentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(currentUser.Token);
+
+							var idListing = ActionParameters.GetString("idListing");
+							var agentInfo = await AccountBL.GetAgentInfoByIdListingAndIdAppUserAsync(idListing);
+
+							var renderData = new Dictionary<string, object>
+							{
+								{"contactListingAgent", true},
+								{"fromEmail", currentAgentInfo.AgentEmail},
+								{"toEmail", agentInfo.AgentEmail},
+								{"subject", ActionParameters.GetString("subject")},
+								{"message", WebUtility.HtmlDecode(ActionParameters.GetString("message"))},
+							};
+
+							var notificationdata = LeadManagementHelper.Serialize(renderData);
+							bool notificationSent = NotificationController.AddEmailNotification((int)NotificationType.ContactTypeMatchNotification, null, ApplicationUserProvider.GetApplicationUser().IdAppUser, notificationdata);
+
+							actionResult = new ProcessActionResult
+							{
+								Status = notificationSent,
+								Message = notificationSent ? "Message has been sent!" : "Message cannot be sent at this time. Please contact tech support!"
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+							break;
+						}
 				}
 
 

@@ -429,10 +429,17 @@
 		GetContactListingsSummary,
 		ConvertContactFamilyMemberToContact,
 		GetContactMatchedListings,
+		GetMatchingResidentialBuyersResultsFromOtherAgents,
+		GetOwnMatchingResidentialBuyersResults,
+		GetMatchingRentersResultsFromOtherAgents,
+		GetOwnMatchingRentersResults,
 		GetMarketPulseData,
 		AddContactTag,
 		UpdateContactTag,
-		RemoveTagFromAllContacts
+		RemoveTagFromAllContacts,
+		ContactLeadAgent,
+		ContactRenterAgent,
+		ContactListingAgent
 	}
 
 	public enum ListingFilterType

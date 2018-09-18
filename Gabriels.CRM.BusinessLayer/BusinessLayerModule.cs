@@ -27,6 +27,7 @@ using Gabriels.CRM.BusinessLayer.QuickSearch.Searcher;
 using Gabriels.CRM.BusinessLayer.Saml.Dotloop;
 using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
 using Gabriels.CRM.BusinessLayer.Serialization;
+using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Module = Autofac.Module;
 
@@ -50,6 +51,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<QuickSearchBL>().As<IQuickSearchBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<QuickSearchersProvider>().As<IQuickSearchersProvider>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<PropertyMarketingPackageBL>().As<IPropertyMarketingPackageBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<TemplatesBL>().As<ITemplatesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
             //Singletons
             builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

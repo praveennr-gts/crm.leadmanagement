@@ -15,7 +15,6 @@ using System.Text;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
-using Gabriels.CRM.BusinessLayer.Entities.ListingSearchFilters;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
@@ -86,10 +85,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
-			var result =
-				await
-					_contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup,
-						user.IdAccount, idAgent, user.Token);
+			var result = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent, user.Token);
 
 			return Mapper.Map<ContactResult>(result);
 		}
@@ -502,18 +498,19 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							"Bedroom",
 							"BathsFull",
 							"IdListing",
-							"CodeListingType"
+							"CodeListingType",
+							"IdAgents"
 						}, recordsFrom, recordsTo);
 
 			return new Tuple<IEnumerable<Listing>, long>(listings.Item1.ToList().ConvertAll(GetListingFromDictionary), listings.Item2);
 		}
 
-		public async Task<IEnumerable<ContactTag>> GetContactTagsAsync(string idAgentSelected = null)
+		public async Task<IEnumerable<ContactTag>> GetContactTagsAsync(string idAgentSelected = null, bool includeSharedTags = true)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result =
-				await _contactsDAL.GetContactTagsAsync(user.IdAccount, user.IdAccountGroup, user.IdAgent ?? idAgentSelected);
+				await _contactsDAL.GetContactTagsAsync(user.IdAccount, user.IdAccountGroup, user.IdAgent ?? idAgentSelected, includeSharedTags);
 
 			return Mapper.Map<IEnumerable<ContactTag>>(result);
 		}
@@ -554,6 +551,48 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			await
 				_contactsDAL.TagContactsAsync(Mapper.Map<IEnumerable<IntValueInfo>>(idTags),
 					Mapper.Map<IEnumerable<IntValueInfo>>(idContacts), user.Token);
+		}
+
+		public async Task<IEnumerable<AgentMatchingResidentialBuyers>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact)
+		{
+			var result = await _contactsDAL.GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(idContact);
+
+			return Mapper.Map<IEnumerable<AgentMatchingResidentialBuyers>>(result);
+		}
+
+		public async Task<IEnumerable<Contact>> GetOwnMatchingResidentialBuyersResultsAsync(int idContact)
+		{
+			var result = await _contactsDAL.GetOwnMatchingResidentialBuyersResultsAsync(idContact);
+
+			return Mapper.Map<IEnumerable<Contact>>(result);
+		}
+
+		public async Task<IEnumerable<Contact>> GetMatchingResidentialBuyersByAgentAsync(int idAppUser, int idContact)
+		{
+			var result = await _contactsDAL.GetMatchingResidentialBuyersByAgentAsync(idAppUser, idContact);
+
+			return Mapper.Map<IEnumerable<Contact>>(result);
+		}
+
+		public async Task<IEnumerable<AgentMatchingRenters>> GetMatchingRentersResultsFromOtherAgentsAsync(int idContact)
+		{
+			var result = await _contactsDAL.GetMatchingRentersResultsFromOtherAgentsAsync(idContact);
+
+			return Mapper.Map<IEnumerable<AgentMatchingRenters>>(result);
+		}
+
+		public async Task<IEnumerable<Contact>> GetOwnMatchingRentersResultsAsync(int idContact)
+		{
+			var result = await _contactsDAL.GetOwnMatchingRentersResultsAsync(idContact);
+
+			return Mapper.Map<IEnumerable<Contact>>(result);
+		}
+
+		public async Task<IEnumerable<Contact>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact)
+		{
+			var result = await _contactsDAL.GetMatchingRentersByAgentAsync(idAppUser, idContact);
+
+			return Mapper.Map<IEnumerable<Contact>>(result);
 		}
 
 		private Listing GetListingFromDictionary(Dictionary<string, string> listingDictionary)
@@ -604,6 +643,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				listing.IdListing = listingDictionary["IdListing"];
 			}
 
+			if (listingDictionary.ContainsKey("IdAgents"))
+			{
+				listing.IdAgents = listingDictionary["IdAgents"].Split('^').ToList();
+			}
+
 			return listing;
 		}
 
@@ -642,6 +686,5 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 			return result;
 		}
-
 	}
 }

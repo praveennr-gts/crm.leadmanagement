@@ -18,6 +18,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<AgentInfo> GetAgentInfoByAuthenticationTokenAsync(string token);
 
+		Task<AgentInfo> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing, int idAppUser);
+
 		Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext);
+
+		Task<bool> CanLoginAsAsync(int currentIdAppUser, int idAppUser);
 	}
 }

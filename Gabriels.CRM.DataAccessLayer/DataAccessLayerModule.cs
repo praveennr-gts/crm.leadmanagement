@@ -16,6 +16,7 @@ using Gabriels.CRM.DataAccessLayer.PropertyMarketingPackage;
 using Gabriels.CRM.DataAccessLayer.QuickSearch;
 using Gabriels.CRM.DataAccessLayer.Saml.Dotloop;
 using Gabriels.CRM.DataAccessLayer.Saml.XpressDocs;
+using Gabriels.CRM.DataAccessLayer.Templates;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
@@ -31,6 +32,7 @@ using Gabriels.CRM.DataAccessLayerContracts.PropertyMarketingPackage;
 using Gabriels.CRM.DataAccessLayerContracts.QuickSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Saml.Dotloop;
 using Gabriels.CRM.DataAccessLayerContracts.Saml.XpressDocs;
+using Gabriels.CRM.DataAccessLayerContracts.Templates;
 using Module = Autofac.Module;
 
 namespace Gabriels.CRM.DataAccessLayer
@@ -58,6 +60,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<EnviromentVariablesDAL>().As<IEnviromentVariablesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ConnectionProviderDAL>().As<IConnectionProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<PropertyMarketingPackageDAL>().As<IPropertyMarketingPackageDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<TemplatesDAL>().As<ITemplatesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 		}
 	}
 }

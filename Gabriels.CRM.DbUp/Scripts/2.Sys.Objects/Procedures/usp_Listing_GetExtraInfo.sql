@@ -42,7 +42,7 @@ BEGIN
 	SELECT
 		@NoOfParkingPlaces = NoOfParkingPlaces,
 		@LandTenure = LandTenure
-	FROM CRM_Listings.dbo.ListingData_RawXML WITH (NOLOCK)
+	FROM [$ListingsDatabase$].dbo.ListingData_RawXML WITH (NOLOCK)
 	WHERE IdListing = @IdListing
 		AND IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -55,7 +55,7 @@ BEGIN
 
 	SELECT
 		@Refreshments = Refreshments
-	FROM CRM_Listings.dbo.ListingData_AFHSIR WITH (NOLOCK)
+	FROM [$ListingsDatabase$].dbo.ListingData_AFHSIR WITH (NOLOCK)
 	WHERE IdListing = CONVERT(varchar, @IdWebsite) + '-l-' + @IdListing
 	AND IdWebsite = 258
 
