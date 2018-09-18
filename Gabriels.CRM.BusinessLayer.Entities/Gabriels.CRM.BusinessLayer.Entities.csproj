@@ -119,7 +119,6 @@
     <Compile Include="QuickSearch\QuickSearchSectionConfiguration.cs" />
     <Compile Include="QuickSearch\QuickSearchConfiguration.cs" />
     <Compile Include="Saml\Dotloop\DotloopServiceProvider.cs" />
-    <Compile Include="Saml\Dotloop\DotloopServiceProviderUser.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsPrintOrder.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProvider.cs" />
     <Compile Include="Saml\IdentityProvider.cs" />

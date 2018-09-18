@@ -24,6 +24,7 @@ using Gabriels.CRM.BusinessLayer.PrintProviders.XpressDocs;
 using Gabriels.CRM.BusinessLayer.PropertyMarketingPackage;
 using Gabriels.CRM.BusinessLayer.QuickSearch;
 using Gabriels.CRM.BusinessLayer.QuickSearch.Searcher;
+using Gabriels.CRM.BusinessLayer.Saml.Dotloop;
 using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
 using Gabriels.CRM.BusinessLayer.Serialization;
 using Gabriels.CRM.Common.Interceptors.Setup;
@@ -62,6 +63,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<XpressDocsPrintProviderBL>().As<IXpressDocsPrintProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<HttpRequestor>().As<IHttpRequestor>();
 			builder.RegisterType<XmlSerializerBL>().As<IXmlSerializerBL>();
+			builder.RegisterType<DotloopServiceProviderBL>().As<IDotloopServiceProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			//Contexts
 			builder.RegisterType<CacheContextGetter>();
 			builder.RegisterType<HttpContextGetter>();
@@ -104,7 +106,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<CustomerDetailsSearcher>();
 			builder.RegisterType<PMPProjectDetailsSearcher>();
 			builder.RegisterType<WorkflowDetailsSearcher>();
-			builder.RegisterType<QuickSearcherFactory>().As<IQuickSearcherFactory>();
+			builder.RegisterType<QuickSearcherFactory>().As<IQuickSearcherFactory>();			
 
 			// DX
 			builder.RegisterType<EnviromentVariablesBL>().As<IEnviromentVariablesBL>();

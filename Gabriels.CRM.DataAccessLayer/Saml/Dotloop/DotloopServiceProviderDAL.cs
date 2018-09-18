@@ -13,19 +13,9 @@ namespace Gabriels.CRM.DataAccessLayer.Saml.Dotloop
 		{
 		}
 
-		public async Task<DotloopServiceProviderInfo> GetServiceProviderInfoByIssuerIdAsync(string issuerId)
-		{
-			return await QueryFirstOrDefaultAsync<DotloopServiceProviderInfo>("usp_CRM_SAML_GetDotloopServiceProviderByIssuerId", new { issuerId });
-		}
-
 		public async Task<DotloopServiceProviderInfo> GetServiceProviderInfoByIdWebsiteAsync(int idWebsite)
 		{
 			return await QueryFirstOrDefaultAsync<DotloopServiceProviderInfo>("usp_CRM_SAML_GetDotloopServiceProviderByIdWebsite", new { idWebsite });
-		}
-
-		public async Task<DotloopServiceProviderUserInfo> GetServiceProviderUserInfoAsync(int idServiceProvider, int idAppUserContext)
-		{
-			return await QueryFirstOrDefaultAsync<DotloopServiceProviderUserInfo>("usp_CRM_SAML_GetDotloopServiceProviderUser", new { idServiceProvider, idAppUserContext });
 		}	
 	}
 }

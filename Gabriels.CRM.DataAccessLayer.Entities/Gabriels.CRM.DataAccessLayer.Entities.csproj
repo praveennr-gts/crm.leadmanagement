@@ -94,7 +94,6 @@
     <Compile Include="Account\ApplicationUserInfo.cs" />
     <Compile Include="QuickSearch\QuickSearchConfigurationInfo.cs" />
     <Compile Include="QuickSearch\QuickSearchResultItemInfo.cs" />
-    <Compile Include="Saml\Dotloop\DotloopServiceProviderUserInfo.cs" />
     <Compile Include="Saml\IdentityProviderInfo.cs" />
     <Compile Include="Saml\Dotloop\DotloopServiceProviderInfo.cs" />
     <Compile Include="Views\FeatureFlagInfo.cs" />
