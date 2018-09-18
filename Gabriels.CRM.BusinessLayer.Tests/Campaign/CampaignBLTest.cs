@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Campaign;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.Campaign;
@@ -29,7 +30,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Campaign
 			campaignDAL.Setup(dal => dal.UpdateCampaignScheduledDateTimeAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(1));
 
-			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context() });
 
 			timezoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime>(), It.IsAny<int>())).Returns(new DateTime());
 
