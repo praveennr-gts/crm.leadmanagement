@@ -1,32 +1,36 @@
-IF Not EXISTS(SELECT *
-          FROM   INFORMATION_SCHEMA.COLUMNS
-          WHERE  TABLE_NAME = 'AppUser'
-                 AND COLUMN_NAME = 'SalesGoal') 
-Alter Table AppUser add SalesGoal Bit Default (0)
-
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'AppUser'
+			AND COLUMN_NAME = 'SalesGoal'
+		)
+	ALTER TABLE AppUser ADD SalesGoal DECIMAL(14, 2)
 GO
 
-IF Not EXISTS(SELECT *
-          FROM   INFORMATION_SCHEMA.COLUMNS
-          WHERE  TABLE_NAME = 'AppUser'
-                 AND COLUMN_NAME = 'RentalsGoal') 
-Alter Table AppUser add RentalsGoal Bit Default (0)
-
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'AppUser'
+			AND COLUMN_NAME = 'RentalsGoal'
+		)
+	ALTER TABLE AppUser ADD RentalsGoal DECIMAL(14, 2)
 GO
 
-
-IF Not EXISTS(SELECT *
-          FROM   INFORMATION_SCHEMA.COLUMNS
-          WHERE  TABLE_NAME = 'AppUser'
-                 AND COLUMN_NAME = 'SalesCommissionGoal') 
-Alter Table AppUser add SalesCommissionGoal Bit Default (0)
-
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'AppUser'
+			AND COLUMN_NAME = 'SalesCommissionGoal'
+		)
+	ALTER TABLE AppUser ADD SalesCommissionGoal FLOAT
 GO
 
-
-IF Not EXISTS(SELECT *
-          FROM   INFORMATION_SCHEMA.COLUMNS
-          WHERE  TABLE_NAME = 'AppUser'
-                 AND COLUMN_NAME = 'RentalCommissionGoal ') 
-Alter Table AppUser add RentalCommissionGoal  Bit Default (0)
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'AppUser'
+			AND COLUMN_NAME = 'RentalCommissionGoal '
+		)
+	ALTER TABLE AppUser ADD RentalCommissionGoal FLOAT
 GO
+
