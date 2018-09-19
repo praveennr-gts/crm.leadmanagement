@@ -16,8 +16,8 @@ namespace Gabriels.CRM.BusinessLayer.MassEmail
 
 			CreateMap<MassEmailContactStatsInfo, MassEmailContactStats>()
 			.ForMember(dst => dst.ClickThroughUrlStats, 
-				map => map.ResolveUsing(src => src.ClickThroughUrls?.GroupBy(url => url)
-					.Select(group  => new KeyValuePair<string,int>(group.Key, group.Count())) ?? new List<KeyValuePair<string, int>> ()));
+				map => map.ResolveUsing(src => src.ClickThroughUrls != null ? src.ClickThroughUrls.GroupBy(url => url)
+					.Select(group  => new KeyValuePair<string,int>(@group.Key, @group.Count())) : new List<KeyValuePair<string, int>> ()));
 		}
 	}
 }
