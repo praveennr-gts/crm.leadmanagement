@@ -207,7 +207,7 @@ namespace Gabriels.CRM.LeadManagement
 				if (dealsSet != null)
 				{
 					deals.AddRange(from DataRow record in dealsSet.Tables[0].Rows select new Deal(record, Website.WebsiteUrl));
-					totalResults = Convert.ToInt32(dealsSet.Tables[1].Rows[0][0]);
+					totalResults = dealsSet.Tables[0].Rows.Count > 0 ? Convert.ToInt32(dealsSet.Tables[0].Rows[0]["TotalResults"]) : 0;
 				}
 
 				return new Tuple<List<Deal>, int>(deals, totalResults);
