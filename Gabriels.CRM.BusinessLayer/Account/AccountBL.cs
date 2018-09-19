@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
@@ -18,12 +19,14 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private readonly IAccountDAL _accountDAL;
 		private readonly IAuthorizationBL _authorizationBL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
+		private readonly ITimeZoneBL _timeZoneBL;
 
-		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider)
+		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL)
 		{
 			_accountDAL = accountDAL;
 			_authorizationBL = authorizationBL;
 			_applicationUserProvider = applicationUserProvider;
+			_timeZoneBL = timeZoneBL;
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token)
@@ -124,6 +127,30 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			return await _accountDAL.CanLoginAsAsync(user.IdAppUser, idAppUser);
+		}
+
+		public async Task<SalesPipeline> GetSalesPipelineInfoAsync(DateTime startDate, DateTime endDate)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var serverStartDate = _timeZoneBL.ConvertToServerTimeZone(startDate, user.UTCOffsetMinutes);
+			var serverEndDate = _timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes);
+
+			var result = await _accountDAL.GetSalesPipelineInfoAsync(user.CurrentContext.IdAppUserContext, (DateTime)serverStartDate, (DateTime)serverEndDate);
+
+			return Mapper.Map<SalesPipeline>(result);
+		}
+
+		public async Task<RentalsPipeline> GetRentalsPipelineInfoAsync(DateTime startDate, DateTime endDate)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var serverStartDate = _timeZoneBL.ConvertToServerTimeZone(startDate, user.UTCOffsetMinutes);
+			var serverEndDate = _timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes);
+
+			var result = await _accountDAL.GetRentalsPipelineInfoAsync(user.CurrentContext.IdAppUserContext, (DateTime)serverStartDate, (DateTime)serverEndDate);
+
+			return Mapper.Map<RentalsPipeline>(result);
 		}
 
 		private string GetFeatureConfiguration(int idAppUser, string accountFeatureConfigurationJson, string userFeatureConfigurationJson)

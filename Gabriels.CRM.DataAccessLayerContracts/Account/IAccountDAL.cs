@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
@@ -23,5 +24,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext);
 
 		Task<bool> CanLoginAsAsync(int currentIdAppUser, int idAppUser);
+
+		Task<SalesPipelineInfo> GetSalesPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate);
+
+		Task<RentalsPipelineInfo> GetRentalsPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate);
 	}
 }

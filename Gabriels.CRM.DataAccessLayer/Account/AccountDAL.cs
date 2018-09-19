@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
@@ -51,6 +52,17 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		public async Task<bool> CanLoginAsAsync(int currentIdAppUser, int idAppUser)
 		{
 			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CanLoginAs", new { CurrentIdAppUser = currentIdAppUser, IdAppUser = idAppUser });
+		}
+
+		public async Task<SalesPipelineInfo> GetSalesPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate)
+		{
+			return await QueryFirstOrDefaultAsync<SalesPipelineInfo>("usp_CRM_GetSalesPipelineInfo", new { IdAppUserContext = idAppUserContext, StartDate = startDate, EndDate = endDate });
+		}
+
+		public async  Task<RentalsPipelineInfo> GetRentalsPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate)
+		{
+			return await QueryFirstOrDefaultAsync<RentalsPipelineInfo>("usp_CRM_GetRentalsPipelineInfo", new { IdAppUserContext = idAppUserContext, StartDate = startDate, EndDate = endDate });
+
 		}
 	}
 }
