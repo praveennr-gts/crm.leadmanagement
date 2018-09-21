@@ -75,8 +75,6 @@ BEGIN
 			OR @IdAccount = 0
 			)
 		AND a.Active = 1
-		AND a.DateCreated >= @StartDate
-		AND a.DateCreated <= @EndDate
 		AND c.ContactType = 'B'
 
 	SELECT @TotalAmountOfBuyersBudgets = SUM(ISNULL(a.Budget, 0))
@@ -96,8 +94,6 @@ BEGIN
 			OR @IdAccount = 0
 			)
 		AND a.Active = 1
-		AND a.DateCreated >= @StartDate
-		AND a.DateCreated <= @EndDate
 		AND d.ContactType = 'S'
 
 	SELECT @TotalAmountOfSellersPocketListingPrices = SUM(Convert(DECIMAL, ISNULL(dbo.[udf_CRM_GetExtraInfoKeyValue_Price](ListingInfo, 'Price'), 0)))
