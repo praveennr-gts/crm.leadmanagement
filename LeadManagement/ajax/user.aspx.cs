@@ -298,7 +298,7 @@ namespace LeadManagement.Includes.ajax
 									SalesGoal = currentUser.SalesGoal,
 									RentalsGoal = currentUser.RentalsGoal,
 									SalesCommissionGoal = currentUser.SalesCommissionGoal,
-									RentalCommissionGoal = currentUser.RentalCommissionGoal,
+									RentalsCommissionGoal = currentUser.RentalsCommissionGoal,
 								};
 							actionResult = new ProcessActionResult { Status = true, Data = new { user = currUserDetailDataObject } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -349,7 +349,7 @@ namespace LeadManagement.Includes.ajax
 								salesGoal: ActionParameters.GetDecimalOrNull("SalesGoal"),
 								rentalsGoal: ActionParameters.GetDecimalOrNull("RentalsGoal"),
 								salesCommissionGoal: ActionParameters.GetDoubleOrNull("SalesCommissionGoal"),
-								rentalsCommissionGoal: ActionParameters.GetDoubleOrNull("RentalCommissionGoal ")
+								rentalsCommissionGoal: ActionParameters.GetDoubleOrNull("RentalsCommissionGoal")
 								);
 							
 							string message = status ? "" : "Error Updating Profile";

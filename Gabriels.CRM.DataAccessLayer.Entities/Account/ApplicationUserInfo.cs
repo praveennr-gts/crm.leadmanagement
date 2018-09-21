@@ -42,7 +42,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public decimal SalesGoal { get; set; }
 		public decimal RentalsGoal { get; set; }
 		public double SalesCommissionGoal { get; set; }
-		public double RentalCommissionGoal { get; set; }
+		public double RentalsCommissionGoal { get; set; }
 
 		public int RecordType { get; set; }
 
