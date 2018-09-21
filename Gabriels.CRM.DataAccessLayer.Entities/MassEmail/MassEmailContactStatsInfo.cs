@@ -24,7 +24,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.MassEmail
 
 		public int IdCampaign { get; set; }
 
-		public IEnumerable<string> ClickThroughUrls { get; set; }
+		public IEnumerable<string> ClickThroughUrl { get; set; }
 		
 	}
 }
