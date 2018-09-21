@@ -29,8 +29,8 @@ IF NOT EXISTS (
 		SELECT *
 		FROM INFORMATION_SCHEMA.COLUMNS
 		WHERE TABLE_NAME = 'AppUser'
-			AND COLUMN_NAME = 'RentalCommissionGoal '
+			AND COLUMN_NAME = 'RentalsCommissionGoal '
 		)
-	ALTER TABLE AppUser ADD RentalCommissionGoal FLOAT
+	ALTER TABLE AppUser ADD RentalsCommissionGoal FLOAT
 GO
 
