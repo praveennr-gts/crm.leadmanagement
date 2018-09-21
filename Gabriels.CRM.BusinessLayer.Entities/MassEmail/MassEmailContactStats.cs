@@ -15,8 +15,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.MassEmail
 
 		public int ValidationStatus { get; set; }
 
-		public int IdCampaignEmailImpression { get; set; }
-
 		public int  IdCampaignEmail { get; set; }
 
 		public int IdCampaign { get; set; }

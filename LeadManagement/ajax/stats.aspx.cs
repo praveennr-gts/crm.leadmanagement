@@ -304,39 +304,8 @@ namespace LeadManagement.Includes.ajax
 
 					#region GetMassEmailStats
 					case PageAction.GetMassEmailStats:
-	                {
-							//var massEmailStats = await MassEmailBL.GetMassEmailStatsAsync(ActionParameters.GetInt("IdCampaign"));
-
-							List<MassEmailStats> massEmailStats = new List<MassEmailStats>();
-							MassEmailStats stat = new MassEmailStats();
-							stat.ValidationStatus = null;
-							stat.Count = 158;
-							massEmailStats.Add(stat);
-
-							stat = new MassEmailStats();
-							stat.ValidationStatus = 0;
-							stat.Count = 128;
-							massEmailStats.Add(stat);
-
-							stat = new MassEmailStats();
-							stat.ValidationStatus = 1;
-							stat.Count = 15;
-							massEmailStats.Add(stat);
-
-							stat = new MassEmailStats();
-							stat.ValidationStatus = 10;
-							stat.Count = 10;
-							massEmailStats.Add(stat);
-
-							stat = new MassEmailStats();
-							stat.ValidationStatus = -1;
-							stat.Count = 2;
-							massEmailStats.Add(stat);
-
-							stat = new MassEmailStats();
-							stat.ValidationStatus = -100;
-							stat.Count = 3;
-							massEmailStats.Add(stat);
+						{
+							var massEmailStats = await MassEmailBL.GetMassEmailStatsAsync(ActionParameters.GetInt("IdCampaign"));
 
 							actionResult = new ProcessActionResult
 							{
@@ -346,39 +315,13 @@ namespace LeadManagement.Includes.ajax
 									massEmailStats
 								}
 							};
-						returnValue = LeadManagementHelper.Serialize(actionResult);
-						break;
-	                }
-
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+							break;
+						}
 					case PageAction.GetMassEmailClickThroughUrlStats:
 						{
-							//var clickThroughUrlStats = await MassEmailBL.GetMassEmailClickThroughUrlStatsAsync(ActionParameters.GetInt("IdCampaign"));
-
-							List<MassEmailClickThroughUrlStats> clickThroughUrlStats = new List<MassEmailClickThroughUrlStats>();
-							MassEmailClickThroughUrlStats link = new MassEmailClickThroughUrlStats();
-							link.ClickThroughUrl =
-								"All";
-							link.NumberOfClicks = 18;
-							link.NumberOfContacts = 8;
-							clickThroughUrlStats.Add(link);
-
-
-							link = new MassEmailClickThroughUrlStats();
-							link.ClickThroughUrl =
-								"https://www.soleilsir.com/eng/sales/detail/453-l-724-nnre7r/13-s-frontenac-avenue-margate-nj-08402";
-							link.NumberOfClicks = 5;
-							link.NumberOfContacts = 4;
-							clickThroughUrlStats.Add(link);
-
-							link = new MassEmailClickThroughUrlStats();
-							link.ClickThroughUrl =
-								"https://www.soleilsir.com/eng/sales/detail/453-l-724-5xdd7h/20-tyler-rd-ocean-view-nj-08230";
-							link.NumberOfClicks = 2;
-							link.NumberOfContacts = 1;
-
-							clickThroughUrlStats.Add(link);
-
-
+							var clickThroughUrlStats = await MassEmailBL.GetMassEmailClickThroughUrlStatsAsync(ActionParameters.GetInt("IdCampaign"));
+							
 							actionResult = new ProcessActionResult
 							{
 								Status = true,
@@ -392,132 +335,28 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.GetMassEmailContactStats:
 						{
-							//var massEmailContactsStats = await MassEmailBL.GetMassEmailContactStatsAsync(
-							//idCampaign:ActionParameters.GetInt("IdCampaign"),
-							//clickThroughUrl:ActionParameters.GetString("clickThroughUrl"),
-							//validationStatus: ActionParameters.GetIntOrNull("validationStatus"),
-							//recordsFrom: ActionParameters.GetIntOrNull("recordsFrom") ?? 0,
-							//recordsTo: ActionParameters.GetIntOrNull("recordsTo")?? 100,
-							//orderBy: ActionParameters.GetString("orderBy") ?? "name",
-							//orderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
-							//);
-
-							List<MassEmailContactStats> massEmailContactsStats = new List<MassEmailContactStats>();
-							MassEmailContactStats contact = new MassEmailContactStats();
-							contact.Name = "Gerald P Raffa";
-							contact.Email = "jerryraffa@me.com";
-							contact.IdCampaign = 38632;
-
-							List<KeyValuePair<string, int>> clickThroughUrlStats = new List<KeyValuePair<string, int>>
-							{
-								new KeyValuePair<string, int>(
-									"https://www.soleilsir.com/eng/sales/detail/453-l-724-nnre7r/13-s-frontenac-avenue-margate-nj-08402", 2),
-								new KeyValuePair<string, int>(
-									"https://www.soleilsir.com/eng/sales/detail/453-l-724-5xdd7h/20-tyler-rd-ocean-view-nj-08230", 2)
-							};
+							var massEmailContactsStats = await MassEmailBL.GetMassEmailContactStatsAsync(
+							idCampaign:ActionParameters.GetInt("idCampaign"),
+							clickThroughUrl:ActionParameters.GetString("clickThroughUrl"),
+							validationStatus: ActionParameters.GetIntOrNull("validationStatus"),
+							recordsFrom: ActionParameters.GetIntOrNull("recordsFrom") ?? 0,
+							recordsTo: ActionParameters.GetIntOrNull("recordsTo")?? 100,
+							orderBy: ActionParameters.GetString("orderBy") ?? "name",
+							orderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
+							);
 							
-							contact.ClickThroughUrlStats = clickThroughUrlStats;
-
-
-							contact.IdCampaignEmailImpression = 6868297;
-							contact.IdCampaignEmail = 61501820;
-							contact.IdContact = 947111;
-							contact.Phone = "609-425-3065";
-							contact.ValidationStatus = 10;
-
-							massEmailContactsStats.Add(contact);
-
-							contact = new MassEmailContactStats();
-							contact.Name = "Dennis Anderson";
-							contact.Email = "danderson@missabay.com";
-							contact.IdCampaign = 38632;
-
-							clickThroughUrlStats = new List<KeyValuePair<string, int>>
-							{
-								new KeyValuePair<string, int>(
-									"https://www.soleilsir.com/eng/sales/detail/453-l-724-5xdd7h/20-tyler-rd-ocean-view-nj-08230", 2)
-							};
-							
-							contact.ClickThroughUrlStats = clickThroughUrlStats;
-
-
-							contact.IdCampaignEmailImpression = 6868392;
-							contact.IdCampaignEmail = 61507514;
-							contact.IdContact = 947111;
-							contact.Phone = "6099290077";
-							contact.ValidationStatus = 10;
-
-							massEmailContactsStats.Add(contact);
-
-							
-
-							int totalResults = 5;
-
 							actionResult = new ProcessActionResult
 							{
 								Status = true,
 								Data = new
 								{
-									massEmailContactsStats ,
-									totalResults
+									massEmailContactsStats = massEmailContactsStats.Item1 ,
+									totalResults = massEmailContactsStats.Item2
 								}
 							};
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
-
-
-					//case PageAction.GetMassEmailStats:
-					//	{
-					//        List<CampaignStats> massEmailStats =
-					//            CampaignController.GetMassEmailUserStatusDetail(ActionParameters.GetInt("IdCampaign"));
-					//        DataRowCollection impressions =
-					//            CampaignController.GetCampaignEmailImpressions(ActionParameters.GetInt("idcampaign"));
-					//        List<DataRow> impressionsData = impressions.OfType<DataRow>().ToList();
-					//        //1 -- is opened
-					//        //10-- is clicked
-
-					//        var rowsOpened = impressionsData.Where(R => Convert.ToInt32(R["ValidationStatus"]) == 1).Select(
-					//            R =>
-					//                new
-					//                {
-					//                    IdContact = Convert.ToInt32(R["IdContact"]),
-					//                    Name = Convert.ToString(R["Name"])
-					//                }).ToList();
-
-					//        var rows = impressionsData.Where(R => Convert.ToInt32(R["ValidationStatus"]) == 10).Select(
-					//            R =>
-					//                new
-					//                {
-					//                    IdContact = Convert.ToInt32(R["IdContact"]),
-					//                    Name = Convert.ToString(R["Name"]),
-					//                    Link = Convert.ToString(R["ClickThroughURL"])
-					//                }).ToList();
-
-					//        List<string> urls =
-					//            impressionsData.Select(R => Convert.ToString(R["ClickThroughURL"])).Distinct().ToList();
-					//        List<int> contacts =
-					//            impressionsData.Select(R => Convert.ToInt32(R["IdContact"])).Distinct().ToList();
-
-
-
-					//        actionResult = new ProcessActionResult
-					//        {
-					//            Status = true,
-					//            Data = new
-					//            {
-					//                massEmailStats = massEmailStats.ToArray(),
-					//                impressions = rows,
-					//                impressionlinks = urls,
-					//                impressioncontacts = contacts,
-					//                opened = rowsOpened
-					//            }
-					//        };
-					//        returnValue = LeadManagementHelper.Serialize(actionResult);
-
-					//        break;
-					//    }
-
 					#endregion
 
 					#region GetDealStatus
