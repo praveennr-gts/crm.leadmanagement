@@ -69,8 +69,6 @@ BEGIN
 			OR @IdAccount = 0
 			)
 		AND a.Active = 1
-		AND a.DateCreated >= @StartDate
-		AND a.DateCreated <= @EndDate
 		AND c.ContactType = 'R'
 
 	SELECT @TotalAmountOfRentersBudgets = SUM(ISNULL(a.Budget, 0))
