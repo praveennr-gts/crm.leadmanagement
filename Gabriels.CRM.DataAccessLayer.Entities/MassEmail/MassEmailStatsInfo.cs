@@ -5,5 +5,7 @@
 		public int? ValidationStatus { get; set; }
 
 		public int Count { get; set; }
+
+		public int ImpressionCount { get; set; }
 	}
 }
