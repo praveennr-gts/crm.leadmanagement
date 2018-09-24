@@ -203,7 +203,11 @@ namespace LeadManagement
 							IdNotificationPreference = curLoginUser.IdNotificationPreference,
 							AgentDecodeSpokenLanguages = curLoginUser.AgentDecodeSpokenLanguages,
 							DateFormat = curLoginUser.DateFormat,
-							TimeFormat = curLoginUser.TimeFormat
+							TimeFormat = curLoginUser.TimeFormat,
+							SalesGoal = curLoginUser.SalesGoal,
+							RentalsGoal = curLoginUser.RentalsGoal,
+							SalesCommissionGoal = curLoginUser.SalesCommissionGoal,
+							RentalsCommissionGoal = curLoginUser.RentalsCommissionGoal,
 							// ReSharper restore RedundantAnonymousTypePropertyName
 						};
 
