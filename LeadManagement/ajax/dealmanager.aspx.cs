@@ -99,8 +99,8 @@ namespace LeadManagement.ajax
 						case PageAction.ViewAll:
 							{
 								ExceptionLogger.LogException(new CRMException("start getting deals "));
-								var recordsFrom = ActionParameters.GetIntOrNull("RecordsFrom");
-								var recordsTo = ActionParameters.GetIntOrNull("RecordsTo");
+								var recordsFrom = ActionParameters.GetIntOrNull("from");
+								var recordsTo = ActionParameters.GetIntOrNull("to");
 								var searchTerm = ActionParameters.GetString("SearchTerm");
 								var orderBy = ActionParameters.GetString("OrderBy");
 								var orderAscending = ActionParameters.GetBoolorNull("OrderAscending");
