@@ -462,7 +462,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return contact;
 		}
 
-		public async Task<Tuple<IEnumerable<Listing>, long>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<PropertyType> propertyTypes, IEnumerable<Channel> channels, int recordsFrom, int recordsTo)
+		public async Task<Tuple<IEnumerable<Listing>, long>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<ContactArea> areas, IEnumerable<PropertyType> propertyTypes, IEnumerable<Channel> channels, int recordsFrom, int recordsTo)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -475,6 +475,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				refinements.AddRange(from location in locations
 									 where !string.IsNullOrEmpty(location.Region)
 									 select long.Parse(location.Region.Split(':')[0]));
+			}
+			if (areas != null)
+			{
+				refinements.AddRange(from area in areas
+									 where !string.IsNullOrEmpty(area.Region)
+									 select long.Parse(area.Region.Split(':')[0]));
 			}
 
 			if (propertyTypes != null)
