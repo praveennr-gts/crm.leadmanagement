@@ -1902,9 +1902,8 @@ SET em.Body = '<meta http-equiv="Content-Type" content="text/html; charset=utf-8
 		</tr>
 	</tbody>
 </table>
-<!-- end #emailBody -->', em.Subject = 'Contacts Download Request'
+<!-- end #emailBody -->', em.Subject = 'Download Request'
 FROM EmailTemplate em
 INNER JOIN  EventTemplateAssociation ta 
 			ON em.IdEmailTemplate = ta.IdEmailTemplate 
 			AND ta.IdNotificationType = 5 
-			AND em.Subject = 'Download Request'
