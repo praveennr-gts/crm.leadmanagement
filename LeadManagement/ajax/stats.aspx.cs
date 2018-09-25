@@ -338,7 +338,7 @@ namespace LeadManagement.Includes.ajax
 							var massEmailContactsStats = await MassEmailBL.GetMassEmailContactStatsAsync(
 							idCampaign:ActionParameters.GetInt("idCampaign"),
 							clickThroughUrl:ActionParameters.GetString("clickThroughUrl"),
-							validationStatus: ActionParameters.GetIntOrNull("validationStatus"),
+							validationStatus: String.IsNullOrEmpty(ActionParameters.GetString("validationStatus")) ? null: ActionParameters.GetIntOrNull("validationStatus"),
 							recordsFrom: ActionParameters.GetIntOrNull("recordsFrom") ?? 0,
 							recordsTo: ActionParameters.GetIntOrNull("recordsTo")?? 100,
 							orderBy: ActionParameters.GetString("orderBy") ?? "name",
