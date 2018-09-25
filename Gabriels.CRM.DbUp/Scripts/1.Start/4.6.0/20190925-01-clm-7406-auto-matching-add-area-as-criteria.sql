@@ -16,8 +16,8 @@ GO
 CREATE TYPE [dbo].[ContactAreaTVP] AS TABLE(
 	[IdContactArea] [int] NULL,
 	[Name] [varchar](50) NULL,
-	[Action] [varchar](20) NULL,
-	[Region] [varchar](50) NULL
+	[Region] [varchar](50) NULL,
+	[Action] [varchar](20) NULL	
 )
 
 GO
