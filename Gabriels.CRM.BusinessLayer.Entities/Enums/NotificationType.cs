@@ -1,0 +1,7 @@
+﻿namespace Gabriels.CRM.BusinessLayer.Entities.Enums
+{
+	public enum NotificationType
+	{
+		ContactTypeMatchNotification = 6
+	}
+}

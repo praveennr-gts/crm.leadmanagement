@@ -74,11 +74,15 @@
     <Compile Include="Configuration\ConfigurationDAL.cs" />
     <Compile Include="Contacts\ContactsDAL.cs" />
     <Compile Include="DataAccessLayerModule.cs" />
+    <Compile Include="DataMiddleware\ConnectionProviderDAL.cs" />
+    <Compile Include="EnviromentVariables\EnviromentVariablesDAL.cs" />
+    <Compile Include="Templates\TemplatesDAL.cs" />
     <Compile Include="Instrumentation\DapperStatsMessageProvider.cs" />
     <Compile Include="Listings\ListingsDAL.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderDAL.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Account\AccountDAL.cs" />
+    <Compile Include="PropertyMarketingPackage\PropertyMarketingPackageDAL.cs" />
     <Compile Include="QuickSearch\QuickSearcherDAL.cs" />
     <Compile Include="QuickSearch\QuickSearchConfigurationDAL.cs" />
     <Compile Include="Saml\ServiceProviderDAL.cs" />
@@ -90,6 +94,10 @@
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderDAL.cs" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
+      <Project>{D7AE2942-8DB2-4966-8EC0-FCCDD971924C}</Project>
+      <Name>Gabriels.CRM.BusinessLayer.Entities</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">
       <Project>{0022d314-5981-46a1-930c-283aaf554ecb}</Project>
       <Name>Gabriels.CRM.Common</Name>

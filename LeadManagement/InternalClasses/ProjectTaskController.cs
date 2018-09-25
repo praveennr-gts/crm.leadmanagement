@@ -56,8 +56,6 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<ProjectTask> GetProjectTasks( int? IdTasTypeGroup, string IdTaskType = null, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
         {
-			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin, PermissionKey.ViewPmpTask });
-
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 

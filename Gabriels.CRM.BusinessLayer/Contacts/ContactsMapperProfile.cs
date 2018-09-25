@@ -34,6 +34,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				
 			CreateMap<ContactCompanyInfo, ContactCompany>();
 			CreateMap<ContactPreferenceInfo, ContactPreference>();
+			CreateMap<SellerPreferenceInfo, SellerPreference>();
+			CreateMap<RenterPreferenceInfo, RenterPreference>();
+			CreateMap<LandlordPreferenceInfo, LandlordPreference>();
 			CreateMap<ContactPhoneInfo, ContactPhone>();
 			CreateMap<ContactEmailInfo, ContactEmail>();
 			CreateMap<ContactAddressInfo, ContactAddress>();
@@ -84,6 +87,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			CreateMap<ContactCompany, ContactCompanyInfo>();
 			CreateMap<ContactPreference, ContactPreferenceInfo>();
+			CreateMap<SellerPreference, SellerPreferenceInfo>();
+			CreateMap<RenterPreference, RenterPreferenceInfo>();
+			CreateMap<LandlordPreference, LandlordPreferenceInfo>();
 			CreateMap<ContactPhone, ContactPhoneInfo>();
 			CreateMap<ContactEmail, ContactEmailInfo>();
 			CreateMap<ContactAddress, ContactAddressInfo>();
@@ -140,6 +146,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				.ForMember(dst => dst.SearchLocation, map => map.NullSubstitute(""));
 
 			CreateMap<ContactActivityInfo, ContactActivity>()
+				.ForMember(dst => dst.HasEmailPreviewData,
+					map => map.ResolveUsing(src => src.HasEmailPreviewData.HasValue ? src.HasEmailPreviewData : false))
 				.ForMember(dst => dst.Description, map => map.MapFrom(src => src.ActivityDescription))
 				.ForMember(dst => dst.Type, map => map.MapFrom(src => src.ActivityType))
 				.ForMember(dst => dst.DisplayType, map => map.ResolveUsing(src =>
@@ -150,7 +158,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							return src.ActivityDescription + " to " + src.AgentName;
 						default:
 							return
-								String.Format("[{0}] {1} {2}", src.AgentName, src.ActivityDescription,
+								String.Format("[{0}] {1} {2}", src.AgentName ?? src.ActivityDoneBy, src.ActivityDescription,
 									!String.IsNullOrEmpty(src.ContactName) ? " - " + src.ContactName : "");
 					}
 
@@ -171,6 +179,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				.IncludeBase<CampaignInfo, Campaign>();
 				
 			CreateMap<ContactTagInfo, ContactTag>();
+
+			CreateMap<AgentMatchingResidentialBuyersInfo, AgentMatchingResidentialBuyers>();
+			CreateMap<AgentMatchingRentersInfo, AgentMatchingRenters>();
 		}
 	}
 }

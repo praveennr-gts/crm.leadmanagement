@@ -30,7 +30,7 @@ END
 
 GO
 
---ADD 'view-lead' TO AFH 'Marketing Manager'
+--ADD 'view-lead' TO AFH 'PMP – Agent'
 DECLARE @IDEWEBSITE INT = 258
 DECLARE @PERMISSION NVARCHAR(25) = 'view-listing-expenses'
 IF NOT EXISTS(SELECT 1 FROM RolePermissions WHERE IdRole = (SELECT IDROLE FROM ROLES WHERE ROLENAME = 'PMP – Agent' AND IdWebsite = @IDEWEBSITE) 

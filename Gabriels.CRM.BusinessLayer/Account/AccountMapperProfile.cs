@@ -36,6 +36,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				{
 					dst.IdAgent = dst.RecordType == RecordType.Agent ? dst.IdUser : null;
 				});
+			CreateMap<AgentInfo, Agent>();
 		}
 	}
 }

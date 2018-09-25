@@ -70,5 +70,12 @@ namespace Gabriels.CRM.BusinessLayer.TimeZone
 
 			return dateTime;
 		}
+
+		public double? ConvertToUnixFormat(DateTime? dateTime)
+		{
+			if (!dateTime.HasValue) return null;
+
+			return dateTime.Value.Subtract(new DateTime(1970, 1, 1)).TotalSeconds;
+		}
 	}
 }

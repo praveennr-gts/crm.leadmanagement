@@ -47,7 +47,7 @@ namespace LeadManagement.Includes.ajax
                         }
                         else
                         {
-                            actionResult = new ProcessActionResult {Status = true, Data = new {template = template}};
+                            actionResult = new ProcessActionResult {Status = true, Data = new { template = template }};
                            
                         }
                         returnValue = LeadManagementHelper.Serialize(actionResult);

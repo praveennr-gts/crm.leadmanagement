@@ -35,6 +35,10 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		
 		public int UTCOffsetMinutes { get; set; }
 
+		public string DateFormat { get; set; }
+
+		public string TimeFormat { get; set; }
+
 		public int RecordType { get; set; }
 
 		public IEnumerable<ContextInfo> Contexts { get; set; }
