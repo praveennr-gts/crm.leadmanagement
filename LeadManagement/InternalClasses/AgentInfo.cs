@@ -18,8 +18,8 @@ namespace Gabriels.CRM.LeadManagement
         }
         public OfficeInfo(DataRow Record){
             OfficeName = (Record.Table.Columns.Contains("AccountName")) ? Convert.ToString(Record["AccountName"]) : "";
-            IdAccountGroup = (Record.Table.Columns.Contains("IdAccountGroup")) ? Convert.ToInt16(Record["IdAccountGroup"]) : 0;
-            IdAccount = (Record.Table.Columns.Contains("IdAccount")) ? Convert.ToInt16(Record["IdAccount"]) : 0;
+            IdAccountGroup = (Record.Table.Columns.Contains("IdAccountGroup")) ? Convert.ToInt32(Record["IdAccountGroup"]) : 0;
+            IdAccount = (Record.Table.Columns.Contains("IdAccount")) ? Convert.ToInt32(Record["IdAccount"]) : 0;
         }
     }
     public class AgentInfo
@@ -44,7 +44,7 @@ namespace Gabriels.CRM.LeadManagement
 
                 AgentId = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
                 TeamName =  "";
-                IdTeam = (Record.Table.Columns.Contains("IdTeam")) ? Convert.ToInt16(Record["IdTeam"]) : 0;
+                IdTeam = (Record.Table.Columns.Contains("IdTeam")) ? Convert.ToInt32(Record["IdTeam"]) : 0;
                 Email = (Record.Table.Columns.Contains("AgentEmail")) ? Convert.ToString(Record["AgentEmail"]) : "";
                 Token = "";
                 if (SetToken)
