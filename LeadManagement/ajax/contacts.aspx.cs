@@ -108,6 +108,8 @@ namespace LeadManagement.Includes.ajax
 
 							contactTag.IsPredefined = AuthorizationManager.IsUserAuthorized(PermissionKey.ManagePredefinedTag) && contactTag.IsPredefined;
 
+							contactTag.IsCompany = AuthorizationManager.IsUserAuthorized(PermissionKey.ManageCompanyTag) && contactTag.IsCompany;
+
 							await ContactsBL.UpdateContactTagAsync(contactTag);
 
 							actionResult = new ProcessActionResult { Status = true };
@@ -163,7 +165,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.GetTags:
 						{
 
-							var tags = await ContactsBL.GetContactTagsAsync(null, ActionParameters.GetBoolorNull("includeSharedTags") ?? true);
+							var tags = await ContactsBL.GetContactTagsAsync(ActionParameters.GetBoolorNull("includePredefinedTags") ?? true, ActionParameters.GetBoolorNull("includeCompanyTags") ?? true, ActionParameters.GetBoolorNull("includeCreatedByInfo") ?? false);
 
 							actionResult = new ProcessActionResult
 							{

@@ -505,12 +505,22 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return new Tuple<IEnumerable<Listing>, long>(listings.Item1.ToList().ConvertAll(GetListingFromDictionary), listings.Item2);
 		}
 
-		public async Task<IEnumerable<ContactTag>> GetContactTagsAsync(string idAgentSelected = null, bool includeSharedTags = true)
+		public async Task<IEnumerable<ContactTag>> GetContactTagsAsync(bool includePredefined = true, bool includeCompany = true, bool includeCreatedByInfo = false)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result =
-				await _contactsDAL.GetContactTagsAsync(user.IdAccount, user.IdAccountGroup, user.IdAgent ?? idAgentSelected, includeSharedTags);
+				await _contactsDAL.GetContactTagsAsync(user.IdAppUser, includePredefined, includeCompany, includeCreatedByInfo);
+
+			return Mapper.Map<IEnumerable<ContactTag>>(result);
+		}
+
+		public async Task<IEnumerable<ContactTag>> GetContactTagsByIdAgentAsync(string idAgentSelected)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result =
+				await _contactsDAL.GetContactTagsByIdAgentAsync(user.IdAppUser, user.IdAgent ?? idAgentSelected);
 
 			return Mapper.Map<IEnumerable<ContactTag>>(result);
 		}
