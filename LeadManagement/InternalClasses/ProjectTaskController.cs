@@ -996,7 +996,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet dsusers = DbHelperSQL.RunProcedure("usp_AOD_GetAssistants", parameters, "appusers");
                 if (dsusers != null)
                 {
-                    assistants.AddRange(from DataRow record in dsusers.Tables[0].Rows select new KeyValuePair<int,string>(Convert.ToInt16(record["IdAppUser"]), Convert.ToString(record["Name"])));
+                    assistants.AddRange(from DataRow record in dsusers.Tables[0].Rows select new KeyValuePair<int,string>(Convert.ToInt32(record["IdAppUser"]), Convert.ToString(record["Name"])));
                 }
 
             }

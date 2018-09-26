@@ -244,7 +244,7 @@ namespace Gabriels.CRM.LeadManagement
                    activityLeadCount.AddRange(from DataRow record in activitySummary.Tables[1].Rows
                                               select
                                                   new KeyValuePair<string, int>(Convert.ToString(record["AgentNameFirst"]),
-                                                                   Convert.ToInt16(record["LeadCount"])));
+                                                                   Convert.ToInt32(record["LeadCount"])));
 
                    foreach(ActivitySummary A in summary)
                    {
@@ -1367,7 +1367,7 @@ namespace Gabriels.CRM.LeadManagement
                     //the id is unique identifier we should have one lead
                     if (rows.Count > 0)
                     {
-                        categories.AddRange(from DataRow record in rows select new KeyValuePair<int, string>(Convert.ToInt16(record["IdSource"]), Convert.ToString(record["Name"])));
+                        categories.AddRange(from DataRow record in rows select new KeyValuePair<int, string>(Convert.ToInt32(record["IdSource"]), Convert.ToString(record["Name"])));
                     }
                 }
             }
@@ -1393,7 +1393,7 @@ namespace Gabriels.CRM.LeadManagement
                     //the id is unique identifier we should have one lead
                     if (rows.Count > 0)
                     {
-                        categories.AddRange(from DataRow record in rows select new KeyValuePair<int, string>(Convert.ToInt16(record["IdCategory"]), Convert.ToString(record["Name"])));
+                        categories.AddRange(from DataRow record in rows select new KeyValuePair<int, string>(Convert.ToInt32(record["IdCategory"]), Convert.ToString(record["Name"])));
                     }
                 }
             }
