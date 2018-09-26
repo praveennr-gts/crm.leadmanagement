@@ -26,15 +26,15 @@ BEGIN
 		,@BrokerListings INT
 
 	SELECT @IdAgent = Convert(VARCHAR, @IdWebsite) + '-a-' + IdRecord
-	FROM AppUser WITH (NOLOCK)
+	FROM AppUser WITH(NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 		AND RecordType = 2
 
 	SELECT @IdAccountGroup = a.IdAccountGroup
 		,@IdAccount = a.IdAccount
 	FROM Configuration_Feature a WITH (NOLOCK)
-	INNER JOIN Cache_ParentAccounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
-		AND a.IdAccount = b.IdAccount
+		INNER JOIN Cache_ParentAccounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
+			AND a.IdAccount = b.IdAccount
 	WHERE b.IdWebsite = @IdWebsite
 
 	CREATE TABLE #ListingDetails (
@@ -79,9 +79,11 @@ BEGIN
 			,ISNULL(c.Value, '')
 			,b.DataSourceType
 		FROM [ext].[vw_SIR_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
-		INNER JOIN [ext].[vw_SIR_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [ext].[vw_SIR_Endeca_ListingsAgents] c WITH (NOLOCK) ON a.IdListing_Web = c.IdListing_Web
-			AND c.FieldName = 'IdAgents'
+			INNER JOIN [ext].[vw_SIR_Endeca_Listings] b WITH (NOLOCK) 
+				ON a.IdListing = b.IdListing
+			LEFT JOIN [ext].[vw_SIR_Endeca_ListingsAgents] c WITH (NOLOCK) 
+				ON a.IdListing_Web = c.IdListing_Web
+					AND c.FieldName = 'IdAgents'
 		WHERE IdWebSite = @IdWebsite
 			AND AddrZip = @Zipcode
 	END
@@ -114,15 +116,17 @@ BEGIN
 			,ISNULL(c.Value, '')
 			,b.DataSourceType
 		FROM [ext].[vw_CIRE_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
-		INNER JOIN [ext].[vw_CIRE_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [ext].[vw_CIRE_Endeca_ListingsAgents] c WITH (NOLOCK) ON a.IdListing_Web = c.IdListing_Web
-			AND c.FieldName = 'IdAgents'
+			INNER JOIN [ext].[vw_CIRE_Endeca_Listings] b WITH (NOLOCK) 
+				ON a.IdListing = b.IdListing
+			LEFT JOIN [ext].[vw_CIRE_Endeca_ListingsAgents] c WITH (NOLOCK) 
+				ON a.IdListing_Web = c.IdListing_Web
+					AND c.FieldName = 'IdAgents'
 		WHERE IdWebSite = @IdWebsite
 			AND AddrZip = @Zipcode
 	END
 	ELSE IF @IdAccountGroup = 526
-	BEGIN
-		INSERT INTO #ListingDetails (
+	Begin
+	INSERT INTO #ListingDetails (
 			Idlisting
 			,Zipcode
 			,CodeMarketStatus
@@ -149,15 +153,17 @@ BEGIN
 			,ISNULL(c.Value, '')
 			,b.DataSourceType
 		FROM [ext].[vw_DE_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
-		INNER JOIN [ext].[vw_DE_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [ext].[vw_DE_Endeca_ListingsAgents] c WITH (NOLOCK) ON a.IdListing_Web = c.IdListing_Web
-			AND c.FieldName = 'IdAgents'
+			INNER JOIN [ext].[vw_DE_Endeca_Listings] b WITH (NOLOCK) 
+				ON a.IdListing = b.IdListing
+			LEFT JOIN [ext].[vw_DE_Endeca_ListingsAgents] c WITH (NOLOCK) 
+				ON a.IdListing_Web = c.IdListing_Web
+					AND c.FieldName = 'IdAgents'
 		WHERE IdWebSite = @IdWebsite
 			AND AddrZip = @Zipcode
 	END
 	ELSE IF @IdAccountGroup = 279
-	BEGIN
-		INSERT INTO #ListingDetails (
+	Begin
+	INSERT INTO #ListingDetails (
 			Idlisting
 			,Zipcode
 			,CodeMarketStatus
@@ -184,12 +190,15 @@ BEGIN
 			,ISNULL(c.Value, '')
 			,b.DataSourceType
 		FROM [ext].[vw_TTR_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
-		INNER JOIN [ext].[vw_TTR_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [ext].[vw_TTR_Endeca_ListingsAgents] c WITH (NOLOCK) ON a.IdListing_Web = c.IdListing_Web
-			AND c.FieldName = 'IdAgents'
+			INNER JOIN [ext].[vw_TTR_Endeca_Listings] b WITH (NOLOCK) 
+				ON a.IdListing = b.IdListing
+			LEFT JOIN [ext].[vw_TTR_Endeca_ListingsAgents] c WITH (NOLOCK) 
+				ON a.IdListing_Web = c.IdListing_Web
+					AND c.FieldName = 'IdAgents'
 		WHERE IdWebSite = @IdWebsite
 			AND AddrZip = @Zipcode
 	END
+
 	ELSE
 	BEGIN
 		INSERT INTO #ListingDetails (
@@ -219,9 +228,11 @@ BEGIN
 			,ISNULL(c.Value, '')
 			,b.DataSourceType
 		FROM [ext].[vw_IB_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
-		INNER JOIN [ext].[vw_IB_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [ext].[vw_IB_Endeca_ListingsAgents] c WITH (NOLOCK) ON a.IdListing_Web = c.IdListing_Web
-			AND c.FieldName = 'IdAgents'
+			INNER JOIN [ext].[vw_IB_Endeca_Listings] b WITH (NOLOCK) 
+				ON a.IdListing = b.IdListing
+			LEFT JOIN [ext].[vw_IB_Endeca_ListingsAgents] c WITH (NOLOCK) 
+				ON a.IdListing_Web = c.IdListing_Web
+					AND c.FieldName = 'IdAgents'
 		WHERE IdWebSite = @IdWebsite
 			AND AddrZip = @Zipcode
 	END
@@ -272,7 +283,7 @@ BEGIN
 			4
 			,32
 			)
-		AND DataSourceType = 640
+		AND DataSourceType=640
 
 	IF ISNULL(@BuyerNeeds, 0) > 0
 		OR ISNULL(@ActiveListings, 0) > 0
