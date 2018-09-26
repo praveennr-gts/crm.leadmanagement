@@ -24,10 +24,10 @@ namespace Gabriels.CRM.DataAccessLayer.MassEmail
 		{
 			return await QueryAsync<MassEmailClickThroughUrlStatsInfo>("usp_CRM_GetMassEmailClickThroughUrlStats", new {IdCampaign = idCampaign});
 		}
-		public async Task<Tuple<IEnumerable<MassEmailContactStatsInfo>, int>> GetMassEmailContactStatsAsync(int idCampaign, int idAppUser, string clickThroughUrl, int? validationStatus, int recordsFrom, int? recordsTo, string orderBy, bool orderAscending)
+		public async Task<Tuple<IEnumerable<MassEmailContactStatsInfo>, long>> GetMassEmailContactStatsAsync(int idCampaign, int idAppUser, string clickThroughUrl, int? validationStatus, int recordsFrom, int? recordsTo, string orderBy, bool orderAscending)
 		{
 	
-			var result = await QueryMultipleAsync<dynamic, int> ("usp_CRM_MassEmailContactStats", new
+			var result = await QueryMultipleAsync<dynamic, long> ("usp_CRM_MassEmailContactStats", new
 			{
 				IdCampaign=idCampaign,
 				IdAppUser = idAppUser,
@@ -40,7 +40,7 @@ namespace Gabriels.CRM.DataAccessLayer.MassEmail
 			});
 
 			var contacts = Slapper.AutoMapper.MapDynamic<MassEmailContactStatsInfo>(result.Item1);
-			return new Tuple<IEnumerable<MassEmailContactStatsInfo>, int>(contacts, result.Item2.FirstOrDefault());
+			return new Tuple<IEnumerable<MassEmailContactStatsInfo>, long>(contacts, result.Item2.FirstOrDefault());
 
 		}
 

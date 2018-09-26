@@ -15,6 +15,6 @@ namespace Gabriels.CRM.BusinessLayer.MassEmail
 
 		Task<IEnumerable<MassEmailClickThroughUrlStats>> GetMassEmailClickThroughUrlStatsAsync(int idCampaign);
 
-		Task<Tuple<IEnumerable<MassEmailContactStats>, int>> GetMassEmailContactStatsAsync(int idCampaign, string clickThroughUrl, int? validationStatus, int recordsFrom, int? recordsTo, string orderBy, bool orderAscending);
+		Task<Tuple<IEnumerable<MassEmailContactStats>, long>> GetMassEmailContactStatsAsync(int idCampaign, string clickThroughUrl, int? validationStatus, int recordsFrom, int? recordsTo, string orderBy, bool orderAscending);
 	}
 }

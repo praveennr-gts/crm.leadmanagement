@@ -66,8 +66,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.MassEmail
 			
 			massEmailDAL.Setup(dal => dal.GetMassEmailContactStatsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(),It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
 				.Returns(
-					Task.FromResult<Tuple<IEnumerable<MassEmailContactStatsInfo>, int>>(
-						new Tuple<IEnumerable<MassEmailContactStatsInfo>, int>(new List<MassEmailContactStatsInfo>(), 0)));
+					Task.FromResult<Tuple<IEnumerable<MassEmailContactStatsInfo>, long>>(
+						new Tuple<IEnumerable<MassEmailContactStatsInfo>, long>(new List<MassEmailContactStatsInfo>(), 0)));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser { Website = new Website() });

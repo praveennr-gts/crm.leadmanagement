@@ -31,14 +31,14 @@ namespace Gabriels.CRM.BusinessLayer.MassEmail
 
 			return Mapper.Map<IEnumerable<MassEmailClickThroughUrlStats>>(result);
 		}
-		public async Task<Tuple<IEnumerable<MassEmailContactStats>, int>> GetMassEmailContactStatsAsync(int idCampaign,
+		public async Task<Tuple<IEnumerable<MassEmailContactStats>, long>> GetMassEmailContactStatsAsync(int idCampaign,
 			string clickThroughUrl, int? validationStatus, int recordsFrom, int? recordsTo, string orderBy, bool orderAscending)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _massEmailDAL.GetMassEmailContactStatsAsync(idCampaign, user.IdAppUser, clickThroughUrl, validationStatus, recordsFrom, recordsTo, orderBy, orderAscending);
 
-			return new Tuple<IEnumerable<MassEmailContactStats>, int>(Mapper.Map<IEnumerable<MassEmailContactStats>>(result.Item1), result.Item2);
+			return new Tuple<IEnumerable<MassEmailContactStats>, long>(Mapper.Map<IEnumerable<MassEmailContactStats>>(result.Item1), result.Item2);
 		}
 	}
 }
