@@ -34,8 +34,6 @@ BEGIN
 	FROM Permissions WHERE PermissionName in 
 	('View Deal',
 	'View Reports',
-	'View Incoming Spreadsheet',
-	'View Outgoing Spreadsheet',
 	'View Calendar',
 	'Add Edit Event',
 	'View Workflows',
@@ -43,7 +41,6 @@ BEGIN
 	'Add Edit Contact',
 	'Add Edit Tags',
 	'Convert To Lead',
-	'View Customer',
 	'View Lead',
 	'Add Edit Lead',
 	'Reassign Lead',
@@ -94,8 +91,6 @@ BEGIN
 	FROM Permissions WHERE PermissionName in 
 	('View Deal',
 	'View Reports',
-	'View Incoming Spreadsheet',
-	'View Outgoing Spreadsheet',
 	'View Calendar',
 	'Add Edit Event',
 	'View Workflows',
@@ -103,7 +98,6 @@ BEGIN
 	'Add Edit Contact',
 	'Add Edit Tags',
 	'Convert To Lead',
-	'View Customer',
 	'View Lead',
 	'Add Edit Lead',
 	'Reassign Lead',
