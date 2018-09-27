@@ -113,6 +113,8 @@
     <Compile Include="DXServiceProxy\IDXServiceProxyBL.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesBL.cs" />
     <Compile Include="EnviromentVariables\IEnviromentVariablesBL.cs" />
+    <Compile Include="Security\MD5Hasher.cs" />
+    <Compile Include="Security\IMD5Hasher.cs" />
     <Compile Include="Templates\TemplatesMapperProfile.cs" />
     <Compile Include="Templates\TemplatesBL.cs" />
     <Compile Include="Templates\ITemplatesBL.cs" />
