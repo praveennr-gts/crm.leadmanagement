@@ -93,6 +93,10 @@ namespace LeadManagement
 						{
 							redirectUrl = "contactmanager/customers";
 						}
+						else if (redirectUrl.Equals("contactmanager-vendors", StringComparison.CurrentCultureIgnoreCase))
+						{
+							redirectUrl = "contactmanager/vendors";
+						}
 
 						else if (redirectUrl.Equals("ProjectManager-AQ", StringComparison.CurrentCultureIgnoreCase))
                         {
@@ -143,10 +147,6 @@ namespace LeadManagement
 						else if (redirectUrl.Equals("LeadManager/Transaction", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "TransactionManager";
-						}
-						else if (redirectUrl.Equals("CustomerManager/Vendor", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "VendorManager";
 						}
 						else if(redirectUrl.Equals("ProjectManager-PMP/PmpApprovals", StringComparison.CurrentCultureIgnoreCase))
                         {

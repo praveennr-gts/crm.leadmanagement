@@ -13,7 +13,7 @@ namespace Gabriels.CRM.LeadManagement
         
         public WidgetConfig(DataRow Record)
         {
-            IdChartWidget = (Record.Table.Columns.Contains("IdChartWidget")) ? Convert.ToInt16(Record["IdChartWidget"]) : 0;
+            IdChartWidget = (Record.Table.Columns.Contains("IdChartWidget")) ? Convert.ToInt32(Record["IdChartWidget"]) : 0;
             Title = (Record.Table.Columns.Contains("Title")) ? Convert.ToString(Record["Title"]) : "";
             ToolbarConfiguration = (Record.Table.Columns.Contains("ToolbarConfiguration")) ? Convert.ToString(Record["ToolbarConfiguration"]) : "";
             IdChartType = (Record.Table.Columns.Contains("IdChartType")) ? Convert.ToInt16(Record["IdChartType"]) : 0;

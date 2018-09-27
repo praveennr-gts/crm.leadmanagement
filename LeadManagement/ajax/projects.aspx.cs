@@ -707,6 +707,30 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
+					#region ApproveTask
+
+					case PageAction.ApproveTask:
+						{
+							var stat = false;
+							if (ActionParameters.Exists("IdTask") &&
+								ActionParameters.GetInt("IdTask") > 0 &&
+								ActionParameters.Exists("IdTransition") &&
+								ActionParameters.GetInt("IdTransition") > 0)
+							{
+								stat = ProjectTaskController.TransitionTask(ActionParameters.GetInt("IdTask"), ActionParameters.GetInt("IdTransition"));
+							}
+
+							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+							{
+								Data = null,
+								Status = stat,
+								Message = stat ? "Success" : "Error"
+							});
+
+							break;
+						}
+
+					#endregion
 					#region TransitionTask
 
 					case PageAction.TransitionTask:

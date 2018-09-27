@@ -181,7 +181,7 @@ namespace Gabriels.CRM.LeadManagement
 
             for (int i=0; i< AttachmentUrl.Length; i++)
             {
-                Attachments.Add(new Attachment(Convert.ToInt16(IdAttachments[i]), AttachmentUrl[i], AttachmentName[i], PreviewImageUrl[i]));
+                Attachments.Add(new Attachment(Convert.ToInt32(IdAttachments[i]), AttachmentUrl[i], AttachmentName[i], PreviewImageUrl[i]));
             }
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
 			DateUpdated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateUpdated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? String.Empty;
