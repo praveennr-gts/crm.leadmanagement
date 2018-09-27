@@ -166,17 +166,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			CreateMap<CalendarEventInfo, CalendarEvent>();
 
-			CreateMap<CampaignInfo, Campaign>()
+			CreateMap<CampaignInfo, Entities.Campaigns.Campaign>()
 				.ForMember(dest => dest.Type, opt => opt.MapFrom(src => (CampaignType)src.Type))
 				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.IdCampaign))
 				.ForMember(dst => dst.Name, map => map.MapFrom(src => src.CampaignName));
 
 			CreateMap<ListingSearchCampaignInfo, ListingSearchCampaign>()
 				.ForMember(dst => dst.SerializedFilters, map => map.MapFrom(src => src.SerializedSearchParameters))
-				.IncludeBase<CampaignInfo, Campaign>();
+				.IncludeBase<CampaignInfo, Entities.Campaigns.Campaign>();
 
 			CreateMap<DripMarketingCampaignInfo, DripMarketingCampaign>()
-				.IncludeBase<CampaignInfo, Campaign>();
+				.IncludeBase<CampaignInfo, Entities.Campaigns.Campaign>();
 				
 			CreateMap<ContactTagInfo, ContactTag>();
 

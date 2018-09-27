@@ -27,6 +27,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<bool> CanLoginAsAsync(int idAppUser);
 
+		Task<bool> UpdateApplicationUserAsync(string email = null, string password = null, string facebookUrl = null, string twitterUrl = null,
+			string idNotificationPreference = null, string linkedInUrl = null, string realtorProfileUrl = null, string authenticationToken = null,
+			string googleSyncEnabled = null, string googleSyncAccessToken = null, string googleSyncExpirationDate = null, string googleSyncRefreshToken = null,
+			string leadRoutingEnabled = null, string instagramUrl = null, string contactEmail = null, string contactMobile = null, string contactWebsite = null,
+			string profileImageUrl = null, decimal? salesGoal = null, decimal? rentalsGoal = null, double? salesCommissionGoal = null, double? rentalsCommissionGoal = null);
 		Task<SalesPipeline> GetSalesPipelineInfoAsync(DateTime startDate, DateTime endDate);
 
 		Task<RentalsPipeline> GetRentalsPipelineInfoAsync(DateTime startDate, DateTime endDate);

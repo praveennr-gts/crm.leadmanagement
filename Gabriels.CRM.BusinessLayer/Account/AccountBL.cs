@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
@@ -20,13 +21,15 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private readonly IAuthorizationBL _authorizationBL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly ITimeZoneBL _timeZoneBL;
+		private readonly IMD5Hasher _md5Hasher;
 
-		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL)
+		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher)
 		{
 			_accountDAL = accountDAL;
 			_authorizationBL = authorizationBL;
 			_applicationUserProvider = applicationUserProvider;
 			_timeZoneBL = timeZoneBL;
+			_md5Hasher = md5Hasher;
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token)
@@ -127,6 +130,24 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			return await _accountDAL.CanLoginAsAsync(user.IdAppUser, idAppUser);
+		}
+
+		public async Task<bool> UpdateApplicationUserAsync(string email, string password = null, string facebookUrl = null,
+			string twitterUrl = null, string idNotificationPreference = null, string linkedInUrl = null,
+			string realtorProfileUrl = null, string authenticationToken = null, string googleSyncEnabled = null,
+			string googleSyncAccessToken = null, string googleSyncExpirationDate = null, string googleSyncRefreshToken = null,
+			string leadRoutingEnabled = null, string instagramUrl = null, string contactEmail = null, string contactMobile = null,
+			string contactWebsite = null, string profileImageUrl = null, decimal? salesGoal = null, decimal? rentalsGoal = null,
+			double? salesCommissionGoal = null, double? rentalsCommissionGoal = null)
+		{
+			return await
+				_accountDAL.UpdateApplicationUserAsync(email, string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password),
+					facebookUrl,
+					twitterUrl, idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken, googleSyncEnabled,
+					googleSyncAccessToken,
+					googleSyncExpirationDate, googleSyncRefreshToken, leadRoutingEnabled, instagramUrl, contactEmail, contactMobile,
+					contactWebsite, profileImageUrl,
+					salesGoal, rentalsGoal, salesCommissionGoal, rentalsCommissionGoal) > 0;
 		}
 
 		public async Task<SalesPipeline> GetSalesPipelineInfoAsync(DateTime startDate, DateTime endDate)

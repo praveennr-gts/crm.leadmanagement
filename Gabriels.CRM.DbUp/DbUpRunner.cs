@@ -13,17 +13,37 @@ namespace Gabriels.CRM.DbUp
 		private readonly string _listingsDatabase;
 		private readonly string _listingsLinkedServer;
 		private readonly string _listingsAlertLinkedServer;
+		private readonly string _sirEndecaServer;
+		private readonly string _sirEndecaDbName;
+		private readonly string _cireEndecaServer;
+		private readonly string _cireEndecaDbName;
+		private readonly string _deEndecaServer;
+		private readonly string _deEndecaDbName;
+		private readonly string _ttrEndecaServer;
+		private readonly string _ttrEndecaDbName;
+		private readonly string _ibEndecaServer;
+		private readonly string _ibEndecaDbName;
 
 		private readonly Action<string, bool> logger;
 		private const string tablesFolder = "Tables";
 
-		public DbUpRunner(string connectionString, int sqlExecutionTimeout, string listingsDatabase, string listingsLinkedServer, string listingsAlertLinkedServer, Action<string, bool> logger)
+		public DbUpRunner(string connectionString, int sqlExecutionTimeout, string listingsDatabase, string listingsLinkedServer, string listingsAlertLinkedServer, string sirEndecaServer, string sirEndecaDbName, string cireEndecaServer, string cireEndecaDbName, string deEndecaServer, string deEndecaDbName, string ttrEndecaServer, string ttrEndecaDbName, string ibEndecaServer, string ibEndecaDbName, Action<string, bool> logger)
 		{
 			_connectionString = connectionString;
 			_sqlExecutionTimeout = sqlExecutionTimeout;
 			_listingsDatabase = listingsDatabase;
 			_listingsLinkedServer = listingsLinkedServer;
 			_listingsAlertLinkedServer = listingsAlertLinkedServer;
+			_sirEndecaServer = sirEndecaServer;
+			_sirEndecaDbName = sirEndecaDbName;
+			_cireEndecaServer = cireEndecaServer;
+			_cireEndecaDbName = cireEndecaDbName;
+			_deEndecaServer = deEndecaServer;
+			_deEndecaDbName = deEndecaDbName;
+			_ttrEndecaServer = ttrEndecaServer;
+			_ttrEndecaDbName = ttrEndecaDbName;
+			_ibEndecaServer = ibEndecaServer;
+			_ibEndecaDbName = ibEndecaDbName;
 
 			this.logger = logger;
 		}
@@ -56,6 +76,16 @@ namespace Gabriels.CRM.DbUp
 				.WithVariable("ListingsDatabase", _listingsDatabase)
 				.WithVariable("ListingsLinkedServer", _listingsLinkedServer)
 				.WithVariable("ListingsAlertLinkedServer", _listingsAlertLinkedServer)
+				.WithVariable("SIREndecaServer", _sirEndecaServer)
+				.WithVariable("SIREndecaDBName", _sirEndecaDbName)
+				.WithVariable("CIREEndecaServer", _cireEndecaServer)
+				.WithVariable("CIREEndecaDBName", _cireEndecaDbName)
+				.WithVariable("DEEndecaServer", _deEndecaServer)
+				.WithVariable("DEEndecaDBName", _deEndecaDbName)
+				.WithVariable("TTREndecaServer", _ttrEndecaServer)
+				.WithVariable("TTREndecaDBName", _ttrEndecaDbName)
+				.WithVariable("IBEndecaServer", _ibEndecaServer)
+				.WithVariable("IBEndecaDBName", _ibEndecaDbName)
 				.LogToConsole();
 
 

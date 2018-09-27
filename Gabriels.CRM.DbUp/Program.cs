@@ -11,11 +11,30 @@ namespace Gabriels.CRM.DbUp
 			var connectionString = ConfigurationManager.ConnectionStrings["CRM"].ConnectionString;
 			var sqlExecutionTimeout = int.Parse(ConfigurationManager.AppSettings["SqlExecutionTimeout"]);
 			var transactionScopeTimeout = int.Parse(ConfigurationManager.AppSettings["TransactionScopeTimeout"]);
+			
 			var listingsDatabase = ConfigurationManager.AppSettings["ListingsDatabase"];
 			var listingsLinkedServer = ConfigurationManager.AppSettings["ListingsLinkedServer"];
 			var listingsAlertLinkedServer = ConfigurationManager.AppSettings["ListingsAlertLinkedServer"];
 
-			var runner = new DbUpRunner(connectionString, sqlExecutionTimeout, listingsDatabase, listingsLinkedServer, listingsAlertLinkedServer, ConsoleLogger);
+			var sirEndecaServer = ConfigurationManager.AppSettings["SIREndecaServer"];
+			var sirEndecaDBName = ConfigurationManager.AppSettings["SIREndecaDBName"];
+			var cireEndecaServer = ConfigurationManager.AppSettings["CIREEndecaServer"];
+			var cireEndecaDBName = ConfigurationManager.AppSettings["CIREEndecaDBName"];
+			var deEndecaServer = ConfigurationManager.AppSettings["DEEndecaServer"];
+			var deEndecaDBName = ConfigurationManager.AppSettings["DEEndecaDBName"];
+			var ttrEndecaServer = ConfigurationManager.AppSettings["TTREndecaServer"];
+			var ttrEndecaDBName = ConfigurationManager.AppSettings["TTREndecaDBName"];
+			var ibEndecaServer = ConfigurationManager.AppSettings["IBEndecaServer"];
+			var ibEndecaDBName = ConfigurationManager.AppSettings["IBEndecaDBName"];
+
+			var runner = new DbUpRunner(connectionString, sqlExecutionTimeout,
+										listingsDatabase, listingsLinkedServer, listingsAlertLinkedServer,
+										sirEndecaServer, sirEndecaDBName,
+										cireEndecaServer, cireEndecaDBName,
+										deEndecaServer, deEndecaDBName,
+										ttrEndecaServer, ttrEndecaDBName,
+										ibEndecaServer, ibEndecaDBName,
+										ConsoleLogger);
 
 			var testModeEnabled = args != null && args.Length > 0 && string.Equals(args[0], "test");
 			Console.WriteLine("Test mode: " + testModeEnabled);

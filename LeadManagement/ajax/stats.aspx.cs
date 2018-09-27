@@ -227,7 +227,7 @@ namespace LeadManagement.Includes.ajax
                                 regionLevels = levels.Split(',').Select(int.Parse).ToList();
                             }
 
-							var results = await DXServiceProxyBL.GetLocationSuggestResult(ActionParameters.GetString("keyword"), "sales", regionLevels);
+							var results = await DXServiceProxyBL.GetLocationSuggestResultAsync(ActionParameters.GetString("keyword"), "sales", regionLevels);
 							var suggest =
 								results.Select(
 									result =>

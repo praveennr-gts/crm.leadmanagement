@@ -7,6 +7,6 @@ namespace Gabriels.CRM.BusinessLayer.DataMiddleware
 {
 	public interface IConnectionProviderBL
 	{
-		Task<ConnectionDetails> GetConnectionInfo(Int32 idWebsite, PipelineType pipelineType);
+		Task<ConnectionDetails> GetConnectionInfoAsync(Int32 idWebsite, PipelineType pipelineType);
 	}
 }
