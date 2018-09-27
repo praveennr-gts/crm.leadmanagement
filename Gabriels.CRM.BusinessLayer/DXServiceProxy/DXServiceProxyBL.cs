@@ -26,13 +26,13 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			_connectionProviderBL = connectionProviderBL;
 		}
 
-		public async Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResult(String term, String channel, List<Int32> regionLevels, int maxResults = 50)
+		public async Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(String term, String channel, List<Int32> regionLevels, int maxResults = 50)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 			var idWebsite = currentUser.Website.IdWebsite;
 			var levels = regionLevels.Select(Convert.ToByte).ToArray();
 
-			var connectionInfo = await _connectionProviderBL.GetConnectionInfo(idWebsite, PipelineType.ActiveListings);
+			var connectionInfo = await _connectionProviderBL.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
 			if (connectionInfo == null)
 				return new List<LocationSuggestResult>();
 
@@ -43,33 +43,49 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			};
 
 			var regionsByNameWithCountRequest = new RegionsByNameWithCountRequest
-            {
-                SearchTerm = term,
-                SrLevels = levels,
+			{
+				SearchTerm = term,
+				SrLevels = levels,
 				MaxResultsNumber = maxResults,
-                WithCountRequestData = new WithCountRequestData 
+				WithCountRequestData = new WithCountRequestData
 				{
 					IdWebsite = Convert.ToUInt16(idWebsite),
 					Pipeline = pipeline,
 					Channel = channel,
-					AdminEndecaData = new AdminEndecaData { ServiceClientId = idWebsite}
-                },
-				OverrideContext = new OverrideContext
-				{
-					IdAccountGroup =  Convert.ToUInt16(currentUser.IdAccountGroup), 
-					IdLanguage = 1, 
-					IdWebsite = Convert.ToUInt16(idWebsite), 
-					PortNumber = pipeline.EndecaPort
-				}
-            };
+					AdminEndecaData = new AdminEndecaData { ServiceClientId = idWebsite }
+				},
+				OverrideContext = await GetOverrideContextAsync(connectionInfo.Port)
+			};
 
-			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstance();
-
+			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
 			var regionsByNameWithCountResponse = await dxServiceClient.GetRegionsByNameWithCountAsync(regionsByNameWithCountRequest);
 
-			return regionsByNameWithCountResponse.Success == false 
-					? new List<LocationSuggestResult>() 
+			return regionsByNameWithCountResponse.Success == false
+					? new List<LocationSuggestResult>()
 					: GetLocationsSuggestResultFromRenoRegion(regionsByNameWithCountResponse.Result);
+		}
+
+		public async Task<IEnumerable<RenoRegion>> GetRegionsByRegionIdsAsync(IEnumerable<decimal> regionIds)
+		{
+			if (regionIds == null || !regionIds.Any()) return new List<RenoRegion>();
+			
+			var currentUser = _applicationUserProvider.GetApplicationUser();
+			var connectionInfo = await _connectionProviderBL.GetConnectionInfoAsync(currentUser.Website.IdWebsite, PipelineType.ActiveListings);
+			
+			if (connectionInfo == null)
+				return new List<RenoRegion>();
+
+			var request = new RegionsByRegionIdsRequest
+			{
+				RegionIds = regionIds.ToArray(),
+				OverrideContext = await GetOverrideContextAsync(connectionInfo.Port)
+			};
+
+			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
+
+			var response = await dxServiceClient.GetRegionsByRegionIdsAsync(request);
+
+			return response.Success ? response.Result.ToList() : new List<RenoRegion>();
 		}
 
 		private static IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegion(IEnumerable<RenoRegionWithCount> regionsWithCount)
@@ -105,10 +121,23 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			if (region.SRLevel > Convert.ToDouble(EndecaRegionLevels.Country))
 				locationName = locationName + ", " + region.CountryAbbreviation;
-			
+
 			return locationName;
+		}
+
+		private async Task<OverrideContext> GetOverrideContextAsync(UInt16 port)
+		{
+			var currentUser = _applicationUserProvider.GetApplicationUser();
+
+			return new OverrideContext
+			{
+				IdAccountGroup = Convert.ToUInt16(currentUser.IdAccountGroup),
+				IdLanguage = 1,
+				IdWebsite = Convert.ToUInt16(currentUser.Website.IdWebsite),
+				PortNumber = port
+			};
 		}
 	}
 
-	
+
 }

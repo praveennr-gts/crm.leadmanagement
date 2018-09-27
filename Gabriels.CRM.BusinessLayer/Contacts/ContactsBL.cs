@@ -12,6 +12,8 @@ using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using System.Linq;
 using System.Text;
+using Gabriels.CRM.BusinessLayer.DXService;
+using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
@@ -30,9 +32,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IConfigurationBL _configurationBL;
 		private readonly IListingSearchFilters _listingSearchFilters;
 		private readonly IListingsDAL _listingsDAL;
-
+		private readonly IDXServiceProxyBL _dxServiceProxyBL;
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
-			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL)
+			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
 		{
 			_contactsDAL = contactsDAL;
 			_timeZoneBL = timeZoneBL;
@@ -40,6 +42,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_configurationBL = configurationBL;
 			_listingSearchFilters = listingSearchFilters;
 			_listingsDAL = listingsDAL;
+			_dxServiceProxyBL = dxServiceProxyBL;
 		}
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
@@ -83,6 +86,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				_timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.PurchaseDate), user.UTCOffsetMinutes)
 					.ToString();
 
+			await ProcessCityRegionId(contact);
+
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
 			var result = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent, user.Token);
@@ -103,6 +108,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			contact.PurchaseDate =
 				_timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.PurchaseDate), user.UTCOffsetMinutes)
 					.ToString();
+
+			await ProcessCityRegionId(contact);
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
@@ -685,6 +692,46 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 			}
 			return result;
+		}
+
+		private async Task ProcessCityRegionId(Contact contact)
+		{
+			if (contact.RenterPreference != null && contact.RenterPreference.CityRegionId > 0)
+			{
+				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(new List<decimal> { contact.RenterPreference.CityRegionId });
+				var renoRegions = regions as RenoRegion[] ?? regions.ToArray();
+				if (renoRegions.Any())
+				{
+					var region = renoRegions.First();
+					contact.RenterPreference.City = region.City;
+					contact.RenterPreference.State = region.StateAbbreviation;
+					contact.RenterPreference.Country = region.CountryAbbreviation;
+				}
+			}
+			if (contact.SellerPreference != null && contact.SellerPreference.CityRegionId > 0)
+			{
+				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(new List<decimal> { contact.SellerPreference.CityRegionId });
+				var renoRegions = regions as RenoRegion[] ?? regions.ToArray();
+				if (renoRegions.Any())
+				{
+					var region = renoRegions.First();
+					contact.SellerPreference.City = region.City;
+					contact.SellerPreference.State = region.StateAbbreviation;
+					contact.SellerPreference.Country = region.CountryAbbreviation;
+				}
+			}
+			if (contact.LandlordPreference != null && contact.LandlordPreference.CityRegionId > 0)
+			{
+				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(new List<decimal> { contact.LandlordPreference.CityRegionId });
+				var renoRegions = regions as RenoRegion[] ?? regions.ToArray();
+				if (renoRegions.Any())
+				{
+					var region = renoRegions.First();
+					contact.LandlordPreference.City = region.City;
+					contact.LandlordPreference.State = region.StateAbbreviation;
+					contact.LandlordPreference.Country = region.CountryAbbreviation;
+				}
+			}
 		}
 	}
 }

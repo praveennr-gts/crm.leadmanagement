@@ -21,7 +21,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			_enviromentVariablesBL = enviromentVariablesBL;
 		}
 
-		public async Task<IRenoDxService> GetDXServiceInstance()
+		public async Task<IRenoDxService> GetDXServiceInstanceAsync()
 		{
 			if (_dxServiceClient == null || !_dxServiceClient.State.Equals(CommunicationState.Opened))
 			{
