@@ -8,6 +8,9 @@ namespace LeadManagement.ajax
 	public class UserHandler : AjaxHandler
 	{
 		private const string CanLoginAs = "CanLoginAs";
+		private const string GetSalesPipelineInfo = "GetSalesPipelineInfo";
+		private const string GetRentalsPipelineInfo = "GetRentalsPipelineInfo";
+
 
 		public IAccountBL AccountBL { get; set; }
 
@@ -18,6 +21,32 @@ namespace LeadManagement.ajax
 				case CanLoginAs:
 				{
 					var result = await AccountBL.CanLoginAsAsync(ActionParameters.GetInt("idAppUser"));
+					
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							result = result
+						}
+					};
+				}
+				case GetSalesPipelineInfo:
+				{
+					var result = await AccountBL.GetSalesPipelineInfoAsync((DateTime)ActionParameters.GetDateTimeOrNull("startDate"), (DateTime)ActionParameters.GetDateTimeOrNull("endDate"));
+					
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							result = result
+						}
+					};
+				}
+				case GetRentalsPipelineInfo:
+				{
+					var result =  await AccountBL.GetRentalsPipelineInfoAsync((DateTime)ActionParameters.GetDateTimeOrNull("startDate"), (DateTime)ActionParameters.GetDateTimeOrNull("endDate"));
 					
 					return new ProcessActionResult
 					{

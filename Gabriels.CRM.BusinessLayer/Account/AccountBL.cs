@@ -5,6 +5,7 @@ using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Security;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
@@ -19,13 +20,15 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private readonly IAccountDAL _accountDAL;
 		private readonly IAuthorizationBL _authorizationBL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
+		private readonly ITimeZoneBL _timeZoneBL;
 		private readonly IMD5Hasher _md5Hasher;
 
-		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider, IMD5Hasher md5Hasher)
+		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher)
 		{
 			_accountDAL = accountDAL;
 			_authorizationBL = authorizationBL;
 			_applicationUserProvider = applicationUserProvider;
+			_timeZoneBL = timeZoneBL;
 			_md5Hasher = md5Hasher;
 		}
 
@@ -134,12 +137,41 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string realtorProfileUrl = null, string authenticationToken = null, string googleSyncEnabled = null,
 			string googleSyncAccessToken = null, string googleSyncExpirationDate = null, string googleSyncRefreshToken = null,
 			string leadRoutingEnabled = null, string instagramUrl = null, string contactEmail = null, string contactMobile = null,
-			string contactWebsite = null, string profileImageUrl = null, decimal? salesGoal = null, decimal? rentalsGoal = null, double? salesCommissionGoal = null, double? rentalsCommissionGoal = null)
+			string contactWebsite = null, string profileImageUrl = null, decimal? salesGoal = null, decimal? rentalsGoal = null,
+			double? salesCommissionGoal = null, double? rentalsCommissionGoal = null)
 		{
-			return await _accountDAL.UpdateApplicationUserAsync(email, string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), facebookUrl,
-				twitterUrl, idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken, googleSyncEnabled, googleSyncAccessToken, 
-				googleSyncExpirationDate, googleSyncRefreshToken, leadRoutingEnabled, instagramUrl, contactEmail, contactMobile, contactWebsite, profileImageUrl,
-				salesGoal, rentalsGoal, salesCommissionGoal, rentalsCommissionGoal) > 0;
+			return await
+				_accountDAL.UpdateApplicationUserAsync(email, string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password),
+					facebookUrl,
+					twitterUrl, idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken, googleSyncEnabled,
+					googleSyncAccessToken,
+					googleSyncExpirationDate, googleSyncRefreshToken, leadRoutingEnabled, instagramUrl, contactEmail, contactMobile,
+					contactWebsite, profileImageUrl,
+					salesGoal, rentalsGoal, salesCommissionGoal, rentalsCommissionGoal) > 0;
+		}
+
+		public async Task<SalesPipeline> GetSalesPipelineInfoAsync(DateTime startDate, DateTime endDate)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var serverStartDate = _timeZoneBL.ConvertToServerTimeZone(startDate, user.UTCOffsetMinutes);
+			var serverEndDate = _timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes);
+
+			var result = await _accountDAL.GetSalesPipelineInfoAsync(user.CurrentContext.IdAppUserContext, (DateTime)serverStartDate, (DateTime)serverEndDate);
+
+			return Mapper.Map<SalesPipeline>(result);
+		}
+
+		public async Task<RentalsPipeline> GetRentalsPipelineInfoAsync(DateTime startDate, DateTime endDate)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var serverStartDate = _timeZoneBL.ConvertToServerTimeZone(startDate, user.UTCOffsetMinutes);
+			var serverEndDate = _timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes);
+
+			var result = await _accountDAL.GetRentalsPipelineInfoAsync(user.CurrentContext.IdAppUserContext, (DateTime)serverStartDate, (DateTime)serverEndDate);
+
+			return Mapper.Map<RentalsPipeline>(result);
 		}
 
 		private string GetFeatureConfiguration(int idAppUser, string accountFeatureConfigurationJson, string userFeatureConfigurationJson)
