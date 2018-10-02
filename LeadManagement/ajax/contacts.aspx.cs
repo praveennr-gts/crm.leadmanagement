@@ -783,6 +783,7 @@ namespace LeadManagement.Includes.ajax
 														ActionParameters.GetIntOrNull("bedrooms"),
 														ActionParameters.GetIntOrNull("bathrooms"),
 														(ContactLocation[])LeadManagementHelper.Deserialize(ActionParameters.GetString("locations", "[]"), typeof(ContactLocation[])),
+														(ContactArea[])LeadManagementHelper.Deserialize(ActionParameters.GetString("areas", "[]"), typeof(ContactArea[])),
 														(PropertyType[])LeadManagementHelper.Deserialize(ActionParameters.GetString("propertyTypes", "[]"), typeof(PropertyType[])),
 														(Channel[])LeadManagementHelper.Deserialize(ActionParameters.GetString("channels", "[]"), typeof(Channel[])),
 														recordsFrom,

@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.ModuleContainer;
@@ -68,7 +69,7 @@ namespace Gabriels.CRM.LeadManagement
                         Password.Trim();
             var hashedPwd = password == null ?
                     null :
-                    AuthenticationManager.GenerateMD5Hash(password);
+                    Container.Resolve<IMD5Hasher>().GetHash(password);
 
 
             IDataParameter[] parameters =                {
@@ -111,68 +112,6 @@ namespace Gabriels.CRM.LeadManagement
             return null;
         }
             
-
-        [RequiresAuthentication]
-        public static async Task<bool> UpdateUserProfile(string Password, 
-            string FacebookUrl, 
-            string TwitterUrl, 
-            string IdNotificationPreference,
-            string LinkedinUrl,
-            string RealtorProfileUrl,
-            string LeadRoutingEnabled, 
-            string ContactEmail, 
-            string ContactMobile, 
-            string ContactWebsite, 
-            string InstagramUrl, 
-            string ProfileImageUrl) {
-
-            var currentUser = AuthenticationManager.CurrentUser;
-            string Email = currentUser.Email;
-            string AuthenticationToken = currentUser.Token;
-            try
-            {
-                var appUser = AuthenticationManager.UpdateAppUser(Email,
-                            Password,
-                            FacebookUrl,
-                            TwitterUrl,
-                            IdNotificationPreference,
-                            LinkedinUrl,
-                            RealtorProfileUrl,
-                            leadRoutingEnabled: LeadRoutingEnabled,
-                            contactEmail: ContactEmail,
-                            contactMobile: ContactMobile,
-                            contactWebsite: ContactWebsite,
-                            instagramUrl: InstagramUrl,
-                            profileImageUrl: ProfileImageUrl);
-
-                if (appUser == null)
-                    return false;
-                //say if user is not null and updated
-                //how do we update all properties
-                /*
-                  FacebookUrl 
-                  TwitterUrl
-                  LinkedInUrl 
-                  RealtorProfileUrl
-                  IdNotificationPreference
-                  ContactEmail
-                  ContactMobile
-                  ContactWebsite
-                  InstagramUrl
-                  LeadRoutingEnabled
-                  ProfileImageUrl
-                 */
-                var user = await AuthenticationManager.SetLoginUserByTokenAsync(AuthenticationToken);
-                return user != null;
-
-            } catch (Exception ex)
-            {
-                //catch exception
-                return false;
-            }
-                         
-
-        }
         [RequiresAuthentication]
         public static List<KeyValuePair<int, string>> GetPropertyWebsiteThemes()
         {

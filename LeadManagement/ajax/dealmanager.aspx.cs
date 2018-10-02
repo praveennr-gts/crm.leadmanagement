@@ -99,12 +99,20 @@ namespace LeadManagement.ajax
 						case PageAction.ViewAll:
 							{
 								ExceptionLogger.LogException(new CRMException("start getting deals "));
-								List<Deal> deals = DealController.GetDeals();
+								var recordsFrom = ActionParameters.GetIntOrNull("from");
+								var recordsTo = ActionParameters.GetIntOrNull("to");
+								var searchTerm = ActionParameters.GetString("SearchTerm");
+								var orderBy = ActionParameters.GetString("OrderBy");
+								var orderAscending = ActionParameters.GetBoolorNull("OrderAscending");
+								var dealStatus = ActionParameters.GetIntOrNull("DealStatus");
+								var channel = ActionParameters.GetIntOrNull("Channel");
+
+								var dealsTuple = DealController.GetDeals(recordsFrom, recordsTo, searchTerm, orderBy, orderAscending, dealStatus, channel);
 								//populate the names
 								ExceptionLogger.LogException(new CRMException("end getting deals "));
 								ExceptionLogger.LogException(new CRMException("start getting NameAgentBuy, NameAgentList and lead name for each deal"));
 
-								foreach (Deal d in deals)
+								foreach (Deal d in dealsTuple.Item1)
 								{
 									d.NameAgentBuy = "";
 									if (!String.IsNullOrEmpty(d.IdAgentBuy))
@@ -121,15 +129,9 @@ namespace LeadManagement.ajax
 										   LeadManagementHelper.AgentLookupById(userAgents, d.IdAgentList);
 										d.NameAgentList = agentInfo.AgentName;
 									}
-									//Lead lead = currentUser.GetLead(d.IdLead);
-									//if(lead!=null)
-									//{
-									//    d.LeadName = lead.Name;                               
-									//}                           
-
 								}
 								ExceptionLogger.LogException(new CRMException("start getting NameAgentBuy, NameAgentList and lead name for each deal"));
-								actionResult = new ProcessActionResult { Status = true, Data = new { deals = deals } };
+								actionResult = new ProcessActionResult { Status = true, Data = new { deals = dealsTuple.Item1, totalResults = dealsTuple.Item2 } };
 								returnValue = LeadManagementHelper.Serialize(actionResult);
 								break;
 							}

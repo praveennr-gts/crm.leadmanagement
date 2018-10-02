@@ -27,7 +27,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DataMiddleware.Endeca
 			var connectionProviderBL = new ConnectionProviderBL(connectionProviderDAL.Object);
 
 			//Act
-			var result = await connectionProviderBL.GetConnectionInfo(It.IsAny<int>(), PipelineType.ActiveListings);
+			var result = await connectionProviderBL.GetConnectionInfoAsync(It.IsAny<int>(), PipelineType.ActiveListings);
 
 			//Assert
 			Assert.AreEqual(result.PipelineType, PipelineType.ActiveListings);
@@ -48,7 +48,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DataMiddleware.Endeca
 			var connectionProviderBL = new ConnectionProviderBL(connectionProviderDAL.Object);
 
 			//Act
-			var result = await connectionProviderBL.GetConnectionInfo(It.IsAny<int>(), PipelineType.OfflineListings);
+			var result = await connectionProviderBL.GetConnectionInfoAsync(It.IsAny<int>(), PipelineType.OfflineListings);
 
 			//Assert
 			Assert.IsNull(result);

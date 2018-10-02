@@ -46,6 +46,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Account\RentalsPipelineInfo.cs" />
+    <Compile Include="Account\SalesPipelineInfo.cs" />
     <Compile Include="Account\AgentInfo.cs" />
     <Compile Include="Authorization\ContextInfo.cs" />
     <Compile Include="Authorization\PermissionInfo.cs" />

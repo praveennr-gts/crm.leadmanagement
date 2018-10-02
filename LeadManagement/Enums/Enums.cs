@@ -352,6 +352,7 @@
 		GetAETaskType,
 		AddAEProjectTask,
 		TransitionTask,
+		ApproveTask,
 		CompleteAEProject,
 		GetAssistantAvailabilityCalendarAdminView,
 		DeleteAssistantAvailability,

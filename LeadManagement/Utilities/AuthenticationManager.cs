@@ -15,6 +15,7 @@ using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
@@ -66,7 +67,7 @@ namespace Gabriels.CRM.LeadManagement
 
 		public static async Task<ApplicationUser> SetLoginUserByUsernameAndPasswordAsync(string username, string password)
 		{
-			var hashedPwd = password == null ? null : GenerateMD5Hash(password);
+			var hashedPwd = password == null ? null : Container.Resolve<IMD5Hasher>().GetHash(password);
 
 			try
 			{
@@ -176,7 +177,7 @@ namespace Gabriels.CRM.LeadManagement
 		}
 
 
-		public static KeyValuePair<bool, string> ResetPasswordByEmail(ActionParams actionParameters)
+		public static async Task<KeyValuePair<bool, string>> ResetPasswordByEmail(ActionParams actionParameters)
 		{
 			var email = actionParameters.GetString("email").Trim().ToLower();
 
@@ -187,11 +188,14 @@ namespace Gabriels.CRM.LeadManagement
 
 			var tempPwd = Guid.NewGuid().ToString("d").Substring(1, 7);
 
-			var record = UpdateAppUser(email, tempPwd);
+			var accountBL = Container.Resolve<IAccountBL>();
 
-			if (record != null)
+			var success = await accountBL.UpdateApplicationUserAsync(email, tempPwd);
+
+			if (success)
 			{
-				SendUserConfirmationEmail(Convert.ToInt32(record["IdAppUser"]), record["AgentName"].ToString(), email, tempPwd, false, record["TemplateHeaderLogo"].ToString());
+				var applicationUserInfo = await accountBL.GetApplicationUserInfoByUsernameAndPasswordAsync(email, tempPwd);
+				SendUserConfirmationEmail(applicationUserInfo.IdAppUser, $"{applicationUserInfo.FirstName} {applicationUserInfo.LastName}", applicationUserInfo.Email, tempPwd, false, applicationUserInfo.HeaderLogo);
 				return new KeyValuePair<bool, string>(true, "");
 			}
 
@@ -262,7 +266,7 @@ namespace Gabriels.CRM.LeadManagement
 				return new KeyValuePair<int, string>(-1, "User has been already registered.");
 
 			var tempPwd = Guid.NewGuid().ToString("d").Substring(1, 7);
-			var tempPwdEncrypted = GenerateMD5Hash(tempPwd);
+			var tempPwdEncrypted = Container.Resolve<IMD5Hasher>().GetHash(tempPwd);
 
 
 			var eneAgent = GetAgentByIdWebsite(idWebsite, username, email);
@@ -285,87 +289,6 @@ namespace Gabriels.CRM.LeadManagement
 			}
 
 			return new KeyValuePair<int, string>((int)appUserCreateStatus["IdAppUser"], "Sign Up Succeeded.");
-		}
-
-		public static DataRow UpdateAppUser(
-			string email = null,
-			string password = null,
-			string facebookUrl = null,
-			string twitterUrl = null,
-			string idNotificationPreference = null,
-			string linkedInUrl = null,
-			string realtorProfileUrl = null,
-			string authenticationToken = null,
-			string googleSyncEnabled = null,
-			string googleSyncAccessToken = null,
-			string googleSyncExpirationDate = null,
-			string googleSyncRefreshToken = null,
-			string leadRoutingEnabled = null,
-			string instagramUrl = null,
-			string contactEmail = null,
-			string contactMobile = null,
-			string contactWebsite = null,
-			string profileImageUrl = null)
-		{
-
-			IDataParameter[] parameters = {
-                                    new SqlParameter("@Email", email),
-                                    new SqlParameter("@Password", string.IsNullOrEmpty(password) ? null : GenerateMD5Hash(password)),
-                                    new SqlParameter("@FacebookUrl", facebookUrl),
-                                    new SqlParameter("@TwitterUrl", twitterUrl),
-                                    new SqlParameter("@IdNotificationPreference" , idNotificationPreference),
-                                    new SqlParameter("@LinkedInUrl", linkedInUrl),
-                                    new SqlParameter("@AuthenticationToken", authenticationToken),
-                                    new SqlParameter("@GoogleSyncEnabled", googleSyncEnabled),
-                                    new SqlParameter("@GoogleSyncAccessToken", googleSyncAccessToken),
-                                    new SqlParameter("@GoogleSyncExpirationDate", googleSyncExpirationDate),
-                                    new SqlParameter("@GoogleSyncRefreshToken", googleSyncRefreshToken),
-                                    new SqlParameter("@LeadRoutingEnabled", leadRoutingEnabled),
-                                    new SqlParameter("@InstagramUrl", instagramUrl),
-                                    new SqlParameter("@ContactEmail", contactEmail),
-                                    new SqlParameter("@ContactMobile", contactMobile),
-                                    new SqlParameter("@ContactWebsite", contactWebsite),
-                                    new SqlParameter("@RealtorProfileUrl", realtorProfileUrl),
-                                    new SqlParameter("@ProfileImageUrl", profileImageUrl)
-                                };
-
-
-			var strSqlProcedureLog = "usp_CRM_UpdateAppUser " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-			ExceptionLogger.LogException(new CRMException("--- usp_CRM_UpdateAppUser --- " + strSqlProcedureLog));
-
-			try
-			{
-				var appUser = DbHelperSQL.RunProcedure("usp_CRM_UpdateAppUser", parameters, "appuser");
-				return appUser.Tables[0].Rows[0];
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("DB Update AppUser User[{0}] AccessToken[{1}] Expires [{2}] Refresh[{3}] ", authenticationToken ?? "", googleSyncAccessToken ?? "", googleSyncExpirationDate ?? "", googleSyncRefreshToken ?? ""), ex));
-			}
-
-			return null;
-		}
-
-		public static string GenerateMD5Hash(string input)
-		{
-			// Create a new instance of the MD5CryptoServiceProvider object.
-			var md5Hasher = MD5.Create();
-			// Convert the input string to a byte array and compute the hash.
-			var data = md5Hasher.ComputeHash(Encoding.Default.GetBytes(input));
-
-			// Create a new string builder to collect the bytes
-			// and create a string.
-			var sBuilder = new StringBuilder();
-
-			// Loop through each byte of the hashed data 
-			// and format each one as a hexadecimal string.
-			foreach (byte t in data)
-			{
-				sBuilder.Append(t.ToString("x2"));
-			}
-			// Return the hexadecimal string.
-			return sBuilder.ToString();
-
 		}
 
 		#region Helper Methods
