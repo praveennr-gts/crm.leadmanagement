@@ -612,7 +612,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
 			var listingsDAL = new Mock<IListingsDAL>();
-
+			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
 			listingsDAL.Setup(
 				dal =>
 					dal.GetFilteredListingsAsync(It.IsAny<int>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<int>(),
@@ -624,7 +624,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				.Returns(new ApplicationUser { Website = new Website() });
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object);
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
 
 			//Act
 			var result = await contactsBL.GetContactTagsAsync();
