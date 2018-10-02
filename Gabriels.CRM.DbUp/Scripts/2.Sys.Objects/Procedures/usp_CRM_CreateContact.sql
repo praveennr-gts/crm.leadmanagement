@@ -493,9 +493,11 @@ BEGIN
 					INSERT INTO contactarea (
 						idcontact
 						,NAME
+						,Region
 						)
 					SELECT @IdContact
 						,NAME
+						,Region
 					FROM @ContactAreas
 
 					INSERT INTO contactpropertytype (
@@ -1024,8 +1026,6 @@ BEGIN
 END
 
 GO
-
 GRANT EXEC
-	ON [dbo].[usp_CRM_CreateContact]
+	ON [dbo].usp_CRM_CreateContact
 	TO [crm]
-
