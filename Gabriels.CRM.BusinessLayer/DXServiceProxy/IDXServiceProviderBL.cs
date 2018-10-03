@@ -5,6 +5,6 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 {
 	public interface IDXServiceProviderBL
 	{
-		Task<IRenoDxService> GetDXServiceInstance();
+		Task<IRenoDxService> GetDXServiceInstanceAsync();
 	}
 }

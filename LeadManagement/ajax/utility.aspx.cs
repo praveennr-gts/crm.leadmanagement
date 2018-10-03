@@ -146,44 +146,7 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
-					#region GetEmailRecipientsCount
-
-					case PageAction.GetEmailRecipientsCount:
-						{
-							String contactType = ActionParameters.GetString("contactType");
-							String idcontacts = ActionParameters.GetString("idcontacts");
-							String idstatusgroups = ActionParameters.GetString("idstatusgroups");
-							String idtaggroups = !String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups"))
-								? HttpUtility.UrlEncode(ActionParameters.GetString("idtaggroups"))
-								: "";
-							String idgroups = ActionParameters.GetString("idgroups");
-							String idleadtypegroups = ActionParameters.GetString("idleadtypegroups");
-							String idagent = ActionParameters.GetString("idagent");
-							String idlead = ActionParameters.GetString("idlead");
-							String childContactsOnly = ActionParameters.Exists("childContactsOnly") &&
-														ActionParameters.GetBool("childContactsOnly")
-								? "Y"
-								: "N";
-							url = LeadManagementHelper.FileServiceUrl + "/getEmailRecipientsCount";
-
-							postData = "idcontacts=" + idcontacts;
-							postData += "&idstatusgroups=" + idstatusgroups;
-							postData += "&idgroups=" + idgroups;
-							postData += "&idtaggroups=" + idtaggroups;
-							postData += "&idleadtypegroups=" + idleadtypegroups;
-							postData += "&idagent=" + idagent;
-							postData += "&childContactsOnly=" + childContactsOnly;
-							if (!String.IsNullOrEmpty(idlead))
-							{
-								postData += "&idlead=" + idlead;
-							}
-
-							returnValue = GetUtilityActionResultString(currentUser, url, postData);
-							break;
-						}
-
-					#endregion
-
+				
 					#region PreviewEmailTemplate
 
 					case PageAction.PreviewEmailTemplate:

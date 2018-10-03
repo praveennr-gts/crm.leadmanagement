@@ -58,7 +58,14 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			"Action"
 		};
 
-		private static readonly List<string> contactArea = new List<string> { "IdContactArea", "Name", "Action" };
+		private static readonly List<string> contactArea = new List<string>
+		{
+			"IdContactArea",
+			"Name",
+			"Region",
+			"Action" 
+		
+		};
 		private static readonly List<string> contactPropertyType = new List<string> { "IdPropertyType", "Action" };
 		private static readonly List<string> contactLifeStyle = new List<string> { "IdLifeStyle", "Action" };
 		private static readonly List<string> contactChannel = new List<string> { "IdChannel", "Action" };

@@ -2,7 +2,6 @@
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 
-
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
     public class ListingsMapperProfile : Profile
@@ -15,7 +14,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings
                 .ForMember(dst => dst.NumberOfSavedRentalSearches, map => map.NullSubstitute(0))
                 .ForMember(dst => dst.NumberOfSavedRentalListings, map => map.NullSubstitute(0))
                 .ForMember(dst => dst.NumberOfSavedSalesListings, map => map.NullSubstitute(0))
-                .ForMember(dst => dst.NumberOfSavedSalesSearches, map => map.NullSubstitute(0));
+                .ForMember(dst => dst.NumberOfSavedSalesSearches, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.MinPriceForSalesSavedListings, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.MaxPriceForSalesSavedListings, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.MinPriceForRentalSavedListings, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.MaxPriceForRentalSavedListings, map => map.NullSubstitute(0));
 
 
             CreateMap<MarketPulseDataInfo, MarketPulseData>()

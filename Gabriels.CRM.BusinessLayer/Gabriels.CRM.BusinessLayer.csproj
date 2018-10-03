@@ -90,6 +90,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Campaign\CampaignBL.cs" />
+    <Compile Include="Campaign\CampaignMapperProfile.cs" />
     <Compile Include="Account\AccountMapperProfile.cs" />
     <Compile Include="Account\IAccountBL.cs" />
     <Compile Include="Account\AccountBL.cs" />
@@ -100,6 +102,7 @@
     <Compile Include="Authorization\ViewsPermissionsDictionaryProvider.cs" />
     <Compile Include="Base\BaseBL.cs" />
     <Compile Include="BusinessLayerModule.cs" />
+    <Compile Include="Campaign\ICampaignBL.cs" />
     <Compile Include="ContextDataProvider\ContextRemoverFactory.cs" />
     <Compile Include="ContextDataProvider\IContextRemoverFactory.cs" />
     <Compile Include="DataMiddleware\Endeca\ConnectionProviderBL.cs" />
@@ -110,6 +113,8 @@
     <Compile Include="DXServiceProxy\IDXServiceProxyBL.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesBL.cs" />
     <Compile Include="EnviromentVariables\IEnviromentVariablesBL.cs" />
+    <Compile Include="Security\MD5Hasher.cs" />
+    <Compile Include="Security\IMD5Hasher.cs" />
     <Compile Include="MassEmail\IMassEmailBL.cs" />
     <Compile Include="MassEmail\MassEmailBL.cs" />
     <Compile Include="MassEmail\MassEmailMapperProfile.cs" />

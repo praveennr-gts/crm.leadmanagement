@@ -50,6 +50,8 @@
   <ItemGroup>
     <Compile Include="Account\Agent.cs" />
     <Compile Include="Account\ApplicationUser.cs" />
+    <Compile Include="Account\RentalsPipeline.cs" />
+    <Compile Include="Account\SalesPipeline.cs" />
     <Compile Include="Calendar\CalendarEvent.cs" />
     <Compile Include="Campaigns\Campaign.cs" />
     <Compile Include="Campaigns\DripMarketingCampaign.cs" />

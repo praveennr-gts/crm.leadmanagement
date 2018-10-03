@@ -36,7 +36,7 @@ namespace Gabriels.CRM.BusinessLayer.DataMiddleware.Endeca
 
 			return ConnectionDetails;
 		}
-		public async Task<ConnectionDetails> GetConnectionInfo(int idWebsite, PipelineType pipelineType)
+		public async Task<ConnectionDetails> GetConnectionInfoAsync(int idWebsite, PipelineType pipelineType)
 		{
 			var connectionDetails = (await GetConnectionDetails()).FirstOrDefault(connection => connection.IdWebsite == idWebsite && connection.PipelineType == pipelineType);
 
