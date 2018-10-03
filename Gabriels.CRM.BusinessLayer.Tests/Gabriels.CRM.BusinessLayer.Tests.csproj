@@ -107,6 +107,7 @@
     <Compile Include="DXServiceProxy\DXServiceProviderBLTest.cs" />
     <Compile Include="DXServiceProxy\DXServiceProxyBLTest.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesBLTest.cs" />
+    <Compile Include="MassEmail\MassEmailBLTest.cs" />
     <Compile Include="PropertyMarketingPackage\PropertyMarketingPackageBLTest.cs" />
     <Compile Include="Templates\TemplatesBLTest.cs" />
     <Compile Include="ListingSearchFilters\ListingSearchFiltersBLTest.cs" />

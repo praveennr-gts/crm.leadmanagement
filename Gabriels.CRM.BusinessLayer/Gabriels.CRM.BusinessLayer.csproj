@@ -115,6 +115,9 @@
     <Compile Include="EnviromentVariables\IEnviromentVariablesBL.cs" />
     <Compile Include="Security\MD5Hasher.cs" />
     <Compile Include="Security\IMD5Hasher.cs" />
+    <Compile Include="MassEmail\IMassEmailBL.cs" />
+    <Compile Include="MassEmail\MassEmailBL.cs" />
+    <Compile Include="MassEmail\MassEmailMapperProfile.cs" />
     <Compile Include="Templates\TemplatesMapperProfile.cs" />
     <Compile Include="Templates\TemplatesBL.cs" />
     <Compile Include="Templates\ITemplatesBL.cs" />

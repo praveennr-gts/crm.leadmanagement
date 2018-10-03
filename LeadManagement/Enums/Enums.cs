@@ -440,7 +440,9 @@
 		RemoveTagFromAllContacts,
 		ContactLeadAgent,
 		ContactRenterAgent,
-		ContactListingAgent
+		ContactListingAgent,
+		GetMassEmailClickThroughUrlStats,
+		GetMassEmailContactStats
 	}
 
 	public enum ListingFilterType
