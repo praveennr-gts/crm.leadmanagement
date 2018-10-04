@@ -356,6 +356,8 @@ namespace LeadManagement.Includes.ajax
 
 							actionResult = new ProcessActionResult() { Status = status, Message = message };
 
+							currentUser = AuthenticationManager.RefreshCurrentUser();
+
 							var currUserDetailDataObject =
 								new
 								{
@@ -383,7 +385,11 @@ namespace LeadManagement.Includes.ajax
 									LeadRoutingEnabled = currentUser.LeadRoutingEnabled,
 									IdWebsite = currentUser.Website.IdWebsite,
 									TemplateHeaderLogo = currentUser.HeaderLogo,
-									IdNotificationPreference = currentUser.IdNotificationPreference
+									IdNotificationPreference = currentUser.IdNotificationPreference,
+									SalesGoal = currentUser.SalesGoal,
+									RentalsGoal = currentUser.RentalsGoal,
+									SalesCommissionGoal = currentUser.SalesCommissionGoal,
+									RentalsCommissionGoal = currentUser.RentalsCommissionGoal,
 								};
 
 							actionResult.Data = new { user = currUserDetailDataObject };

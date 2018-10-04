@@ -7,8 +7,6 @@ using System.IdentityModel.Services;
 using System.IdentityModel.Tokens;
 using System.Linq;
 using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
@@ -63,6 +61,18 @@ namespace Gabriels.CRM.LeadManagement
 				
 				return null;
 			}
+		}
+
+		public static ApplicationUser RefreshCurrentUser()
+		{
+			if(HttpContext.Current?.User?.Identity != null && HttpContext.Current.User.Identity.IsAuthenticated && HttpContext.Current.User.Identity is ClaimsIdentity)
+			{
+				var securityIdentifier = ((ClaimsIdentity) HttpContext.Current.User.Identity).FindFirst(ClaimTypes.Sid).Value;
+				AuthenticatedUser user;
+				AuthenticatedUsers.TryRemove(securityIdentifier, out user);
+				return GetLoginUser(securityIdentifier);
+			}
+			return null;
 		}
 
 		public static async Task<ApplicationUser> SetLoginUserByUsernameAndPasswordAsync(string username, string password)
