@@ -39,10 +39,10 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 
 		public string TimeFormat { get; set; }
 
-		public decimal SalesGoal { get; set; }
-		public decimal RentalsGoal { get; set; }
-		public double SalesCommissionGoal { get; set; }
-		public double RentalsCommissionGoal { get; set; }
+		public decimal? SalesGoal { get; set; }
+		public decimal? RentalsGoal { get; set; }
+		public double? SalesCommissionGoal { get; set; }
+		public double? RentalsCommissionGoal { get; set; }
 
 		public int RecordType { get; set; }
 
