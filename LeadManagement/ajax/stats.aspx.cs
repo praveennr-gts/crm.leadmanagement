@@ -217,34 +217,38 @@ namespace LeadManagement.Includes.ajax
                     #region GetSuggest
 
                     case PageAction.GetSuggest:
-                        {
-							List<int> regionLevels = new List<int> { 30, 70, 80 };
-                            string levels = ActionParameters.GetString("levels");
-                            if (!string.IsNullOrEmpty(levels) &&
-                                levels.Split(',').All(l =>
-                                {
-                                    var level = 0;
-                                    return int.TryParse(l, out level) && regionLevels.Contains(level);
-                                }
-                                    ))
-                            {
+					{
+						var suggestWithCount = ActionParameters.GetBoolorNull("suggestWithCount") ?? true;
 
-                                regionLevels = levels.Split(',').Select(int.Parse).ToList();
-                            }
+						List<int> regionLevels = new List<int> { 30, 70, 80 };
+						string levels = ActionParameters.GetString("levels");
+						if (!string.IsNullOrEmpty(levels) &&
+								levels.Split(',').All(l =>
+								{
+									var level = 0;
+									return int.TryParse(l, out level) && regionLevels.Contains(level);
+								})
+							)
+						{
 
-							var results = await DXServiceProxyBL.GetLocationSuggestResultAsync(ActionParameters.GetString("keyword"), "sales", regionLevels);
-							var suggest =
-								results.Select(
-									result =>
-										new KeyValuePair<String, String>(result.SuggestFull,
-											String.Format("{0}:{1}", result.DimValId, result.IdRegion)));
+							regionLevels = levels.Split(',').Select(int.Parse).ToList();
+						}
 
-							actionResult = new ProcessActionResult { Status = true, Data = new { suggest = suggest.ToArray() } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
+						var results = suggestWithCount
+										? await DXServiceProxyBL.GetRegionsByNameWithCountAsync(ActionParameters.GetString("keyword"), "sales", regionLevels)
+										: await DXServiceProxyBL.GetRegionsByNameAsync(ActionParameters.GetString("keyword"), regionLevels);
+						var suggest =
+							results.Select(
+								result =>
+									new KeyValuePair<String, String>(result.SuggestFull,
+										String.Format("{0}:{1}", result.DimValId, result.IdRegion)));
 
-                            break;
+						actionResult = new ProcessActionResult { Status = true, Data = new { suggest = suggest.ToArray() } };
+						returnValue = LeadManagementHelper.Serialize(actionResult);
 
-                        }
+						break;
+
+					}
 
                     #endregion
 
