@@ -352,6 +352,7 @@
 		GetAETaskType,
 		AddAEProjectTask,
 		TransitionTask,
+		ApproveTask,
 		CompleteAEProject,
 		GetAssistantAvailabilityCalendarAdminView,
 		DeleteAssistantAvailability,
@@ -439,7 +440,9 @@
 		RemoveTagFromAllContacts,
 		ContactLeadAgent,
 		ContactRenterAgent,
-		ContactListingAgent
+		ContactListingAgent,
+		GetMassEmailClickThroughUrlStats,
+		GetMassEmailContactStats
 	}
 
 	public enum ListingFilterType

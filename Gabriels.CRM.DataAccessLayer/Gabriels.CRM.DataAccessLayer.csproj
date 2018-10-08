@@ -67,6 +67,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Campaign\CampaignDAL.cs" />
     <Compile Include="Authorization\AuthorizationDAL.cs" />
     <Compile Include="Base\BaseDataAccessLayer.cs" />
     <Compile Include="Base\IEndecaDataAccessLayer.cs" />
@@ -76,6 +77,7 @@
     <Compile Include="DataAccessLayerModule.cs" />
     <Compile Include="DataMiddleware\ConnectionProviderDAL.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesDAL.cs" />
+    <Compile Include="MassEmail\MassEmailDAL.cs" />
     <Compile Include="Templates\TemplatesDAL.cs" />
     <Compile Include="Instrumentation\DapperStatsMessageProvider.cs" />
     <Compile Include="Listings\ListingsDAL.cs" />

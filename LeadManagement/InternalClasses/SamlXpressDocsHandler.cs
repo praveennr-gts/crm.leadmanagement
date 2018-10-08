@@ -66,9 +66,6 @@ namespace LeadManagement.InternalClasses
 				    throw new AuthenticationException("User is not authenticated");
 			    }
 				
-				// TODO: remove before commit
-			    curLoginUser.CurrentContext.IdAppUserContext = 1038;
-
 				// get the SAML details
 				var relayState = context.Request.Form["RelayState"];
 			    var rawSamlRequest = context.Request.Form["SAMLRequest"];

@@ -97,6 +97,8 @@
     <Otherwise />
   </Choose>
   <ItemGroup>
+    <Compile Include="Campaign\CampaignBLTest.cs" />
+    <Compile Include="Security\MD5HasherTest.cs" />
     <Compile Include="Configuration\ConfigurationBLTest.cs" />
     <Compile Include="Account\AccountBLTest.cs" />
     <Compile Include="Authorization\ViewsPermissionsDictionaryProviderTest.cs" />
@@ -105,6 +107,7 @@
     <Compile Include="DXServiceProxy\DXServiceProviderBLTest.cs" />
     <Compile Include="DXServiceProxy\DXServiceProxyBLTest.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesBLTest.cs" />
+    <Compile Include="MassEmail\MassEmailBLTest.cs" />
     <Compile Include="PropertyMarketingPackage\PropertyMarketingPackageBLTest.cs" />
     <Compile Include="Templates\TemplatesBLTest.cs" />
     <Compile Include="ListingSearchFilters\ListingSearchFiltersBLTest.cs" />

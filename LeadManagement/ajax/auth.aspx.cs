@@ -59,7 +59,7 @@ namespace LeadManagement.Includes.ajax
 						break;
 
 					case PageAction.ForgotPassword:
-						KeyValuePair<bool, string> found = AuthenticationManager.ResetPasswordByEmail(ActionParameters);
+						KeyValuePair<bool, string> found = await AuthenticationManager.ResetPasswordByEmail(ActionParameters);
 						result = found.Key;
 						message = found.Value;
 						break;
@@ -67,7 +67,6 @@ namespace LeadManagement.Includes.ajax
 
 				Response.Write(string.Format("{{ \"id\" : \"{0}\", \"success\" : {1}, \"token\" : \"{2}\", \"message\" : \"{3}\" }}", id, (result) ? "true" : "false", token, message));
 			}));
-
         }
     }
 }

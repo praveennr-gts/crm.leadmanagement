@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
-using Gabriels.CRM.DataAccessLayer.Entities.Base;
+﻿using Gabriels.CRM.DataAccessLayer.Entities.Base;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.Listings
 {
@@ -8,11 +6,13 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Listings
 	{
 		public int? NumberOfSalesInquiries { get; set; }
 		public int? NumberOfSavedSalesListings { get; set; }
-		public string PriceRangeSalesSavedListings { get; set; }
+		public decimal? MinPriceForSalesSavedListings { get; set; }
+		public decimal? MaxPriceForSalesSavedListings { get; set; }
+		public decimal? MinPriceForRentalSavedListings { get; set; }
+		public decimal? MaxPriceForRentalSavedListings { get; set; }
 		public int? NumberOfSavedSalesSearches { get; set; }
 		public int? NumberOfRentalInquiries { get; set; }
 		public int? NumberOfSavedRentalListings { get; set; }
-		public string PriceRangeRentalSavedListings { get; set; }
 		public int? NumberOfSavedRentalSearches { get; set; }
 		public string MostRecentLogin { get; set; }
 	   
