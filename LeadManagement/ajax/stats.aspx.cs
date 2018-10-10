@@ -218,20 +218,23 @@ namespace LeadManagement.Includes.ajax
 
                     case PageAction.GetSuggest:
 					{
-						var suggestWithCount = ActionParameters.GetBoolorNull("suggestWithCount") ?? true;
+						var suggestWithCount = ActionParameters.GetBoolorNull("suggestWithCount") ?? true;						
+						var levels = ActionParameters.GetString("levels");
 
-						List<int> regionLevels = new List<int> { 30, 70, 80 };
-						string levels = ActionParameters.GetString("levels");
-						if (!string.IsNullOrEmpty(levels) &&
-								levels.Split(',').All(l =>
-								{
-									var level = 0;
-									return int.TryParse(l, out level) && regionLevels.Contains(level);
-								})
-							)
+						var regionLevels = new List<int>();
+						if (!string.IsNullOrEmpty(levels))
 						{
-
-							regionLevels = levels.Split(',').Select(int.Parse).ToList();
+							regionLevels.AddRange(levels.Split(',')
+								.Select(level =>
+								{
+									int i;
+									return int.TryParse(level, out i) ? i : -1;
+								})
+								.Where(level => Enum.IsDefined(typeof(RegionLevel), level)));
+						}
+						else
+						{
+							regionLevels.AddRange(new List<int> { (int)RegionLevel.Country, (int)RegionLevel.State, (int)RegionLevel.City, (int)RegionLevel.Neighborhood });
 						}
 
 						var results = suggestWithCount
