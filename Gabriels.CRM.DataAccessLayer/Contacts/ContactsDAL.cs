@@ -460,13 +460,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAccount, int idAccountGroup, string idAgentSelected = null)
+		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAccount, int idAccountGroup, string idAgentSelected = null, bool includeSharedTags = true)
 		{
 			return await QueryAsync<ContactTagInfo>("usp_CRM_GetContactTags", new
 			{
 				IdAccount = idAccount,
 				IdAccountGroup = idAccountGroup,
-				IdAgent = idAgentSelected
+				IdAgent = idAgentSelected,
+				IncludeSharedTags = includeSharedTags
 			});
 		}
 

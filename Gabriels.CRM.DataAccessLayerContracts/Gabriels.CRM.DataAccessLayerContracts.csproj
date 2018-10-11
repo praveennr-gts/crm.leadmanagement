@@ -55,6 +55,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Campaign\ICampaignDAL.cs" />
     <Compile Include="Authorization\IAuthorizationDAL.cs" />
     <Compile Include="Account\IAccountDAL.cs" />
     <Compile Include="Base\IDataAccessLayer.cs" />
@@ -62,6 +63,7 @@
     <Compile Include="Contacts\IContactsDAL.cs" />
     <Compile Include="DataMiddleware\IConnectionProviderDAL.cs" />
     <Compile Include="EnviromentVariables\IEnviromentVariablesDAL.cs" />
+    <Compile Include="MassEmail\IMassEmailDAL.cs" />
     <Compile Include="Templates\ITemplatesDAL.cs" />
     <Compile Include="Instrumentation\IQueryStatsMessageProvider.cs" />
     <Compile Include="Listings\IListingsDAL.cs" />

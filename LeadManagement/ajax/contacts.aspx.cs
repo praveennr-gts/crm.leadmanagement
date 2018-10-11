@@ -163,7 +163,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.GetTags:
 						{
 
-							var tags = await ContactsBL.GetContactTagsAsync();
+							var tags = await ContactsBL.GetContactTagsAsync(null, ActionParameters.GetBoolorNull("includeSharedTags") ?? true);
 
 							actionResult = new ProcessActionResult
 							{
@@ -781,6 +781,7 @@ namespace LeadManagement.Includes.ajax
 														ActionParameters.GetIntOrNull("bedrooms"),
 														ActionParameters.GetIntOrNull("bathrooms"),
 														(ContactLocation[])LeadManagementHelper.Deserialize(ActionParameters.GetString("locations", "[]"), typeof(ContactLocation[])),
+														(ContactArea[])LeadManagementHelper.Deserialize(ActionParameters.GetString("areas", "[]"), typeof(ContactArea[])),
 														(PropertyType[])LeadManagementHelper.Deserialize(ActionParameters.GetString("propertyTypes", "[]"), typeof(PropertyType[])),
 														(Channel[])LeadManagementHelper.Deserialize(ActionParameters.GetString("channels", "[]"), typeof(Channel[])),
 														recordsFrom,
@@ -858,7 +859,7 @@ namespace LeadManagement.Includes.ajax
 
 							if (!string.IsNullOrEmpty(idListing))
 							{
-								renderData.Add("listingUrl", string.Format("http://{0}/listingdetails/{1}", currentUser.Website.WebsiteUrl, idListing));
+								renderData.Add("listingUrl", string.Format("http://{0}/listingdetail/{1}", HttpContext.Current.Request.Headers[HttpRequestHeader.Host.ToString()], idListing));
 							}
 
 							var notificationdata = LeadManagementHelper.Serialize(renderData);

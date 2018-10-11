@@ -9,15 +9,17 @@ BEGIN
 	----------------------------------------------------------------
 	-- Temporary Variables
 	----------------------------------------------------------------
-	DECLARE @IdAccount INT
+	DECLARE @IdAppUser INT
+		,@IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
 
 	----------------------------------------------------------------
 	-- Get Account Details
 	----------------------------------------------------------------
-	SELECT @IdAccountGroup = IdAccountGroup
-		,@IdAccount = IdAccount
+	SELECT @IdAppUser = IdAppUser, 
+		@IdAccountGroup = IdAccountGroup
+		,@IdAccount =  dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAgent = IdAgent
 	FROM dbo.AppUser_Contexts
 	WHERE IdAppUserContext = @IdAppUserContext
@@ -33,7 +35,7 @@ BEGIN
 			,IdAgent
 			,ListingInfo
 			,AllowUpdate = CASE 
-				WHEN IdAgent = ISNULL(@IdAgent, IdAgent)
+				WHEN IdAgent = ISNULL(@IdAgent, IdAgent) OR dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-account-level-pocket-listing') = 1
 					THEN 'Y'
 				ELSE 'N'
 				END

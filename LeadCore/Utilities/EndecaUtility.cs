@@ -742,7 +742,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			IEnumerable<long> refinements,
 			string idOffice,
 			string keyword,
-			string customNeighborhood,
+			IEnumerable<string> customNeighborhoods,
 			out Int64 totalRecords,
 			double priceMin = 0,
 			double priceMax = 999000000,
@@ -877,13 +877,17 @@ namespace Gabriels.CRM.LeadCore.Utilities
 				i++;
 			}*/
 
-			if (!String.IsNullOrEmpty(customNeighborhood))
+			var customNeighborhoodsEql = string.Empty;
+			// build the eql conditions for each custom neighborhood
+			if (customNeighborhoods != null)
 			{
-
-				erecSearchList.Add(i, new ERecSearch("AddrNeighborhoodPrimary", customNeighborhood));
-				i++;
-
+				var customNeighborhoodsConditions = customNeighborhoods.Select(customNeighborhoodId => string.Format("endeca:matches(., \"AddrNeighborhood\", \"{0}\", \"all\")", customNeighborhoodId)).ToList();
+				if (customNeighborhoodsConditions.Any())
+				{
+					customNeighborhoodsEql = string.Format(" and ({0})", string.Join(" or ", customNeighborhoodsConditions));
+				}
 			}
+			
 
 			if (!String.IsNullOrEmpty(idAgent))
 			{
@@ -909,8 +913,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
 			eneQuery.NavERecSearches = erecSearchList;
 			//last step - custom filters
-			eneQuery.NavRecordStructureExpr = String.Format("collection()/record[{0} and IdClient={1} {2} {3} {4}]",
-				eqlRecordType, Config.GetOverrideIdWebsite(idWebsite), eqlMatchSelectedIds, eqlMatchSelectedIdAccounts, eqlMatchKeyword);
+			eneQuery.NavRecordStructureExpr = String.Format("collection()/record[{0} and IdClient={1} {2} {3} {4} {5}]",
+				eqlRecordType, Config.GetOverrideIdWebsite(idWebsite), eqlMatchSelectedIds, eqlMatchSelectedIdAccounts, eqlMatchKeyword, customNeighborhoodsEql);
 			eneQuery = CustomFilterHelper.SetCustomFiltersToENEQuery(customFilters, eneQuery);
 
 			try

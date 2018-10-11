@@ -56,7 +56,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 				.ReturnsAsync(dxServiceModelConfigurationXml);
 
 			//Act
-			var result = await new DXServiceProviderBL(enviromentVariablesBL.Object).GetDXServiceInstance();
+			var result = await new DXServiceProviderBL(enviromentVariablesBL.Object).GetDXServiceInstanceAsync();
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -72,7 +72,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 				.ReturnsAsync((string)null);
 
 			//Act
-			AsyncTestDelegate testDelegate = async () => await new DXServiceProviderBL(enviromentVariablesBL.Object).GetDXServiceInstance();
+			AsyncTestDelegate testDelegate = async () => await new DXServiceProviderBL(enviromentVariablesBL.Object).GetDXServiceInstanceAsync();
 
 			//Assert
 			Assert.ThrowsAsync<ArgumentNullException>(testDelegate);
@@ -88,7 +88,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 				.ReturnsAsync(String.Empty);
 
 			//Act
-			AsyncTestDelegate testDelegate = async () => await new DXServiceProviderBL(enviromentVariablesBL.Object).GetDXServiceInstance();
+			AsyncTestDelegate testDelegate = async () => await new DXServiceProviderBL(enviromentVariablesBL.Object).GetDXServiceInstanceAsync();
 
 			//Assert
 			Assert.ThrowsAsync<InvalidOperationException>(testDelegate);
