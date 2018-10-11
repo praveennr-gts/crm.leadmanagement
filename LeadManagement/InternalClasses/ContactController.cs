@@ -177,8 +177,6 @@ namespace LeadManagement.InternalClasses
 				if (groups != null)
 				{
 					contactGroups.AddRange(from DataRow record in groups.Tables[0].Rows select new ContactGroup(record));
-
-					return contactGroups;
 				}
 			}
 			catch (Exception ex)
