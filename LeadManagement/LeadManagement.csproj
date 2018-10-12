@@ -574,9 +574,6 @@
     <Content Include="ajax\TemplatesHandler.ashx" />
     <Content Include="ajax\UserHandler.ashx" />
     <Content Include="ajax\CampaignHandler.ashx" />
-    <Content Include="App.Release.config">
-      <SubType>Designer</SubType>
-    </Content>
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
