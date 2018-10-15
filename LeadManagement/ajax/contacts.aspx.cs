@@ -861,7 +861,7 @@ namespace LeadManagement.Includes.ajax
 
 							if (!string.IsNullOrEmpty(idListing))
 							{
-								renderData.Add("listingUrl", string.Format("http://{0}/listingdetails/{1}", currentUser.Website.WebsiteUrl, idListing));
+								renderData.Add("listingUrl", string.Format("http://{0}/listingdetail/{1}", HttpContext.Current.Request.Headers[HttpRequestHeader.Host.ToString()], idListing));
 							}
 
 							var notificationdata = LeadManagementHelper.Serialize(renderData);

@@ -162,6 +162,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var enableAgentContactGroup = _configurationBL.IsConfigurationFeatureEnabled(user.Configuration,
 				"enableAgentContactGroup");
 
+			if (idAgent == "-1") idAgent = "";
+
 			var result =
 				await
 					_contactsDAL.GetContactsWithFilterAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount,

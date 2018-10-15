@@ -712,7 +712,7 @@ namespace LeadManagement.Includes.ajax
 									idContact = contactResult.IdContact;
 								}
 
-								if (idContact > 0)
+								if (idContact >= 0)
 								{
 									status = ListingController.AddShowing(ActionParameters.GetString("idlisting"),
 										ActionParameters.GetString("startDate"),

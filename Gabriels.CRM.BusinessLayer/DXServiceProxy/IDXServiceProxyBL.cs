@@ -8,7 +8,9 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 {
 	public interface IDXServiceProxyBL
 	{
-		Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(String term, String channel, List<Int32> regionLevels, int maxResults = 50);
+		Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameWithCountAsync(String term, String channel, List<Int32> regionLevels, int maxResults = 50);
+
+		Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameAsync(String term, List<Int32> regionLevels, int maxResults = 50);
 
 		Task<IEnumerable<RenoRegion>> GetRegionsByRegionIdsAsync(IEnumerable<decimal> regionIds);
 	}

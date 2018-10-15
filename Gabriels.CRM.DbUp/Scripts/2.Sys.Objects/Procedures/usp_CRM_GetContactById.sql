@@ -287,6 +287,7 @@ BEGIN
 
 	SELECT IdContactArea
 		,NAME
+		,Region
 	FROM ContactArea
 	WHERE Idcontact = @IdContact
 

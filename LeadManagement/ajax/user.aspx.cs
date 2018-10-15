@@ -7,6 +7,7 @@ using System.Net.Mail;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.ContextDataProvider;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
@@ -21,6 +22,7 @@ namespace LeadManagement.Includes.ajax
 		public IAccountBL AccountBL { get; set; }
 		public IContactsBL ContactsBL { get; set; }
 	    public IApplicationUserProvider ApplicationUserProvider { get; set; }
+		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
 	    protected void Page_Load(object Sender, EventArgs E)
         {
@@ -356,6 +358,12 @@ namespace LeadManagement.Includes.ajax
 
 							actionResult = new ProcessActionResult() { Status = status, Message = message };
 
+							if (status)
+							{
+								DynamicDataProviderFactory.SessionDataProvider.UpdateProfileDateTime = DateTime.Now;
+							}
+							currentUser = AuthenticationManager.CurrentUser;
+
 							var currUserDetailDataObject =
 								new
 								{
@@ -383,7 +391,11 @@ namespace LeadManagement.Includes.ajax
 									LeadRoutingEnabled = currentUser.LeadRoutingEnabled,
 									IdWebsite = currentUser.Website.IdWebsite,
 									TemplateHeaderLogo = currentUser.HeaderLogo,
-									IdNotificationPreference = currentUser.IdNotificationPreference
+									IdNotificationPreference = currentUser.IdNotificationPreference,
+									SalesGoal = currentUser.SalesGoal,
+									RentalsGoal = currentUser.RentalsGoal,
+									SalesCommissionGoal = currentUser.SalesCommissionGoal,
+									RentalsCommissionGoal = currentUser.RentalsCommissionGoal,
 								};
 
 							actionResult.Data = new { user = currUserDetailDataObject };
