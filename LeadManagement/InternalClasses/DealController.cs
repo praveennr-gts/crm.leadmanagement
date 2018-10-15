@@ -179,13 +179,15 @@ namespace Gabriels.CRM.LeadManagement
 		#endregion
 		#region GetDeals
 		[RequiresAuthentication]
-		public static Tuple<List<Deal>, int> GetDeals(int? recordsFrom, int? recordsTo, string searchTerm, string orderBy, bool? orderAscending, int? dealStatus, int? channel)
+		public static Tuple<List<Deal>, int> GetDeals(int? recordsFrom, int? recordsTo, string searchTerm, string orderBy, bool? orderAscending, int? dealStatus, int? channel, DateTime? startDate, DateTime? endDate, List<BusinessLayer.Entities.Contacts.ContactType> contactTypes)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			int IdAccount = currentUser.IdAccount;
 			int IdAccountGroup = currentUser.IdAccountGroup;
 			string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
 			Website Website = currentUser.Website;
+
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
 
 			List<Deal> deals = new List<Deal>();
 			SqlParameter[] parameters = {
@@ -198,7 +200,10 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@OrderBy", orderBy),
                                                 new SqlParameter("@OrderAscending", orderAscending),
                                                 new SqlParameter("@DealStatus", dealStatus),
-                                                new SqlParameter("@Channel", channel)
+                                                new SqlParameter("@Channel", channel),
+												new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(startDate, currentUser.UTCOffsetMinutes)),
+												new SqlParameter("@EndDate", timezoneBL.ConvertToServerTimeZone(endDate, currentUser.UTCOffsetMinutes)),
+												new SqlParameter("@ContactType",  LeadManagementHelper.ConvertToDataTable(contactTypes.ConvertAll(item => new {item.IdContactType, item.Name, item.Action}))){ SqlDbType = SqlDbType.Structured }
                                             };
 			try
 			{

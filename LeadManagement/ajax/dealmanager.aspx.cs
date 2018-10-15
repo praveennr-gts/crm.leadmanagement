@@ -5,7 +5,6 @@ using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
-using LeadManagement.InternalClasses;
 
 namespace LeadManagement.ajax
 {
@@ -106,8 +105,22 @@ namespace LeadManagement.ajax
 								var orderAscending = ActionParameters.GetBoolorNull("OrderAscending");
 								var dealStatus = ActionParameters.GetIntOrNull("DealStatus");
 								var channel = ActionParameters.GetIntOrNull("Channel");
+								var startDate = ActionParameters.GetDateTimeOrNull("startDate");
+								if (startDate != null)
+								{
+									startDate = (DateTime)startDate;
+								}
+								var endDate = ActionParameters.GetDateTimeOrNull("endDate");
+								if (endDate != null)
+								{
+									endDate = (DateTime)endDate;
+								}
+								var contactTypes =
+									(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)
+										LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"),
+											typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>));
 
-								var dealsTuple = DealController.GetDeals(recordsFrom, recordsTo, searchTerm, orderBy, orderAscending, dealStatus, channel);
+								var dealsTuple = DealController.GetDeals(recordsFrom, recordsTo, searchTerm, orderBy, orderAscending, dealStatus, channel, startDate, endDate, contactTypes);
 								//populate the names
 								ExceptionLogger.LogException(new CRMException("end getting deals "));
 								ExceptionLogger.LogException(new CRMException("start getting NameAgentBuy, NameAgentList and lead name for each deal"));
