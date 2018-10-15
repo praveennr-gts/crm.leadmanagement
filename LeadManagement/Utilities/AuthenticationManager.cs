@@ -12,6 +12,7 @@ using System.Web;
 using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Configuration;
+using Gabriels.CRM.BusinessLayer.ContextDataProvider;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.Common.Logging;
@@ -35,9 +36,11 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			// get current session id
 			var currentSessionId = HttpContext.Current.Session?.SessionID;
+			var dynamicDataProviderFactory = Container.Resolve<IDynamicDataProviderFactory>();
 
 			AuthenticatedUser authenticatedUser;
-			if (!AuthenticatedUsers.TryGetValue(securityIdentifier, out authenticatedUser) || !authenticatedUser.IsValidForSession(currentSessionId))
+			if (!AuthenticatedUsers.TryGetValue(securityIdentifier, out authenticatedUser) || !authenticatedUser.IsValidForSession(currentSessionId)
+				|| authenticatedUser.AuthenticationDateTime < dynamicDataProviderFactory.SessionDataProvider.UpdateProfileDateTime)
 			{
 				// get user details
 				var user = AsyncPump.Run(() => Container.Resolve<IAccountBL>().GetApplicationUserInfoByIdAppUserAsync(int.Parse(securityIdentifier)));
@@ -61,18 +64,6 @@ namespace Gabriels.CRM.LeadManagement
 				
 				return null;
 			}
-		}
-
-		public static ApplicationUser RefreshCurrentUser()
-		{
-			if(HttpContext.Current?.User?.Identity != null && HttpContext.Current.User.Identity.IsAuthenticated && HttpContext.Current.User.Identity is ClaimsIdentity)
-			{
-				var securityIdentifier = ((ClaimsIdentity) HttpContext.Current.User.Identity).FindFirst(ClaimTypes.Sid).Value;
-				AuthenticatedUser user;
-				AuthenticatedUsers.TryRemove(securityIdentifier, out user);
-				return GetLoginUser(securityIdentifier);
-			}
-			return null;
 		}
 
 		public static async Task<ApplicationUser> SetLoginUserByUsernameAndPasswordAsync(string username, string password)

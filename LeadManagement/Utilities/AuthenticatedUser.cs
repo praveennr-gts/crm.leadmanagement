@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
+﻿using System;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 
 namespace LeadManagement.Utilities
 {
@@ -8,10 +9,13 @@ namespace LeadManagement.Utilities
 
 		public ApplicationUser ApplicationUser { get; private set; }
 
+		public DateTime AuthenticationDateTime { get; private set; }
+
 		public AuthenticatedUser(ApplicationUser applicationUser, string sessionId)
 		{
 			ApplicationUser = applicationUser;
 			_sessionId = sessionId;
+			AuthenticationDateTime = DateTime.Now;
 		}
 
 		public bool IsValidForSession(string sessionIdToCheck)

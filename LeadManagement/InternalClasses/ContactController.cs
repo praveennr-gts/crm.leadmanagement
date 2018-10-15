@@ -177,19 +177,6 @@ namespace LeadManagement.InternalClasses
 				if (groups != null)
 				{
 					contactGroups.AddRange(from DataRow record in groups.Tables[0].Rows select new ContactGroup(record));
-
-					// order first 10 by id 
-					// order the rest alphabetically
-					var systemGroups =
-						contactGroups.Where(Group => Group.IdContactGroup <= 10).OrderBy(Group => Group.IdContactGroup).ToList();
-					var customGroups =
-						contactGroups.Where(Group => Group.IdContactGroup > 10).OrderBy(Group => Group.IdContactGroup).ToList();
-
-					for (var ind = 0; ind < systemGroups.Count; ind++)
-					{
-						customGroups.Insert(ind, systemGroups[ind]);
-					}
-					return customGroups;
 				}
 			}
 			catch (Exception ex)
