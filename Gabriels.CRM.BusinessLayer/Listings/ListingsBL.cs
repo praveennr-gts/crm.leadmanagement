@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
@@ -69,6 +70,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			return await _listingsDAL.UpdatePocketListingAsync(idListing, listingInfo, active, zipCode, user.Token) > 0;
+		}
+
+		public async Task<IEnumerable<ListingExpenseCategory>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite)
+		{
+			var result = await _listingsDAL.GetListingExpenseCategoriesByIdWebsiteAsync(idWebsite);
+
+			return Mapper.Map<IEnumerable<ListingExpenseCategory>>(result);
 		}
 	}
 }
