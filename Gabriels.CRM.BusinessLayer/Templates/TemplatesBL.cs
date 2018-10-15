@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
@@ -45,7 +46,7 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			return await _templatesDAL.DeleteTemplateDraftsAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, (int)templateType);
 		}
 
-		public async Task<int> SaveTemplateShareOptionAsync(int idAppUser, int idTemplate, bool isShared, IEnumerable<int> sharedIdAppUsers)
+		public async Task<int> SaveTemplateShareOptionAsync(int idAppUser, int idTemplate, bool isShared, IEnumerable<IntValue> sharedIdAppUsers)
 		{
 			return await _templatesDAL.SaveTemplateShareOptionAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, isShared, Mapper.Map<IEnumerable<IntValueInfo>>(sharedIdAppUsers));
 		}

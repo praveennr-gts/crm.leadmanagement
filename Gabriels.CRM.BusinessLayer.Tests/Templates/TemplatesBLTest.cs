@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.BusinessLayer.Templates;
@@ -119,7 +120,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var templatesBL = new TemplatesBL(shareTemplatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
 
 			//Act
-			var result = await templatesBL.SaveTemplateShareOptionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<IEnumerable<int>>());
+			var result = await templatesBL.SaveTemplateShareOptionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValue>>());
 
 			//Assert
 			Assert.IsTrue(result > 0);

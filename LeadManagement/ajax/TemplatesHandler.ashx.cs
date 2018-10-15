@@ -1,7 +1,9 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.LeadManagement;
@@ -56,11 +58,22 @@ namespace LeadManagement.ajax
 				}
 				case GetTemplateShareOption:
 				{
-					var templateShareOption = await TemplatesBL.GetTemplateShareOptionAsync(currentUser.IdAppUser, ActionParameters.GetInt("idTemplate"));
+					var idTemplate = ActionParameters.GetIntOrNull("idTemplate");
+					if (idTemplate == null)
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Invalid 'idTemplate' parameter."
+						};
+					}
+
+					var templateShareOption = await TemplatesBL.GetTemplateShareOptionAsync(currentUser.IdAppUser, idTemplate.Value);
 					
 					return new ProcessActionResult
 					{
 						Status = true,
+						Message = "Success",
 						Data = new
 						{
 							templateShareOption
@@ -69,26 +82,48 @@ namespace LeadManagement.ajax
 				}
 				case SetTemplateShareOption:
 				{
-					var sharedIdAppUsers = !String.IsNullOrEmpty(ActionParameters.GetString("sharedIdAppUsers"))
-						? ActionParameters.GetString("sharedIdAppUsers").Split(new[] {","}, StringSplitOptions.RemoveEmptyEntries)
-							.Select(
-								id =>
-								{
-									int i;
-									return int.TryParse(id, out i) ? i : 0;
-								})
-							.Where(u => u > 0)
-						: new List<int>();
+					var idTemplate = ActionParameters.GetIntOrNull("idTemplate");
+					if (idTemplate == null)
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Invalid 'idTemplate' parameter."
+						};
+					}
 
-					var result = await TemplatesBL.SaveTemplateShareOptionAsync(
-											currentUser.IdAppUser, 
-											ActionParameters.GetInt("idTemplate"), 
-											ActionParameters.GetInt("idTemplate").Equals(0), 
-											sharedIdAppUsers);
+					var isShared = ActionParameters.GetIntOrNull("isShared");
+					// should have one of these values: 0 - for public template, 1 - for private template, 2 - for custom shared template
+					if (isShared == null || !new List<int?>{0, 1, 2}.Contains(isShared))
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Invalid 'isShared' parameter."
+						};
+					}
+
+					var sharedIdAppUsers = (ArrayList)ActionParameters.GetObject("sharedIdAppUsers");
+					List<IntValue> idAppUsers;
+					try
+					{
+						idAppUsers = sharedIdAppUsers.Cast<int>().Select(value => new IntValue {Value = value}).ToList();
+					}
+					catch (Exception)
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Invalid 'sharedIdAppUsers' parameter."
+						};
+					}
+
+					var result = await TemplatesBL.SaveTemplateShareOptionAsync(currentUser.IdAppUser, idTemplate.Value, isShared.Equals(0), idAppUsers);
 					
 					return new ProcessActionResult
 					{
-						Status = result > 0
+						Status = result > 0, 
+						Message = "Success"
 					};
 				}
 				default:
