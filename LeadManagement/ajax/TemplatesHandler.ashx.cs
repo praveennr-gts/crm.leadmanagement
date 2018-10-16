@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.LeadManagement;
@@ -94,7 +95,7 @@ namespace LeadManagement.ajax
 
 					var isShared = ActionParameters.GetIntOrNull("isShared");
 					// should have one of these values: 0 - for public template, 1 - for private template, 2 - for custom shared template
-					if (isShared == null || !new List<int?>{0, 1, 2}.Contains(isShared))
+					if (isShared == null || !Enum.IsDefined(typeof(ShareType), isShared))
 					{
 						return new ProcessActionResult
 						{

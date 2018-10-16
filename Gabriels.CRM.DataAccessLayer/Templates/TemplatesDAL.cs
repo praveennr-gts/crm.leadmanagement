@@ -1,11 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
+using System.Linq;
 using System.Threading.Tasks;
-using Dapper;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Templates;
@@ -50,56 +48,34 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 
 		public async Task<TemplateShareOptionInfo> GetTemplateShareOptionAsync(int idAppUser, int idTemplate)
 		{
-			return await GetTemplateShareOptionResultAsync("usp_CRM_GetTemplateShareOption", new { IdAppUser = idAppUser, IdTemplate = idTemplate});
+			return await GetTemplateShareOptionResultAsync("usp_CRM_GetTemplateShareOption", new { IdAppUser = idAppUser, IdEmailTemplate = idTemplate });
 		}
 
 		private async Task<TemplateShareOptionInfo> GetTemplateShareOptionResultAsync(string storedProcedure, object parameters)
 		{
 			var result = new TemplateShareOptionInfo();
-
-			using (var connection = new SqlConnection(Config.CRMConnectionString))
+			try
 			{
-				connection.StatisticsEnabled = true;
+				var resultSets = await QueryMultipleAsync<int, dynamic>(storedProcedure, parameters);
 
-				await connection.OpenAsync();
-
-				try
+				var shareType = resultSets.Item1.FirstOrDefault();
+				if (Enum.IsDefined(typeof(ShareType), shareType))
 				{
-					using (var resultSets = await connection.ExecuteReaderAsync(storedProcedure, parameters))
-					{
-						while (resultSets.Read())
-						{
-							var shareType = resultSets.GetInt16(0);
-							if (Enum.IsDefined(typeof(ShareType), shareType))
-							{
-								result.Type = (ShareType) shareType;
-							}
-							else
-							{
-								throw new CRMException("Invalid template ShareType value.");
-							}
-						}
-						if (resultSets.NextResult())
-						{
-							while (resultSets.Read())
-							{
-								var shareUser = new TemplateShareUserInfo
-								{
-									Id = Convert.ToInt32(resultSets["IdAppUser"]),
-									Name = Convert.ToString(resultSets["Name"])
-								};
-								result.Users.Add(shareUser);
-							}
-						}
-					}
+					result.Type = (ShareType) shareType;
 				}
-				catch (Exception ex)
+				else
 				{
-					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(storedProcedure, parameters), ex);
+					throw new CRMException("Invalid template ShareType value.");
 				}
 
-				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(storedProcedure, parameters, connection.RetrieveStatistics())));
+				result.Users = Slapper.AutoMapper.MapDynamic<TemplateShareUserInfo>(resultSets.Item2).ToList();
 			}
+			catch (Exception ex)
+			{
+				throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(storedProcedure, parameters), ex);
+			}
+
+			ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(storedProcedure, parameters)));
 
 			return result;
 		}		

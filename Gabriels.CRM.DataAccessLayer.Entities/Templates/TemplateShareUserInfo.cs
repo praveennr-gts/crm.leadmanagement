@@ -5,7 +5,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Templates
 {
 	public class TemplateShareUserInfo : IEntity
 	{
-		public int Id { get; set; }
+		public int IdAppUser { get; set; }
 		public String Name { get; set; }
 	}
 }

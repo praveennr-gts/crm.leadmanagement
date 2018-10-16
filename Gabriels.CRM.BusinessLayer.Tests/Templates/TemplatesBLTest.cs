@@ -89,7 +89,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var testValue = new TemplateShareOptionInfo
 			{
 				Type = ShareType.Private,
-				Users = new List<TemplateShareUserInfo> { new TemplateShareUserInfo { Id = 1, Name = "test name" } }
+				Users = new List<TemplateShareUserInfo> { new TemplateShareUserInfo { IdAppUser = 1, Name = "test name" } }
 			};
 			shareTemplatesDAL.Setup(dal => dal.GetTemplateShareOptionAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(testValue));
 
@@ -102,7 +102,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 
 			//Assert
 			Assert.AreEqual(result.Type, ShareType.Private);
-			Assert.AreEqual(result.Users[0].Id, 1);
+			Assert.AreEqual(result.Users[0].IdAppUser, 1);
 			Assert.AreEqual(result.Users[0].Name, "test name");
 		}
 
