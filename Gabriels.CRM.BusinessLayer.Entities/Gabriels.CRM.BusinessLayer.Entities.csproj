@@ -80,6 +80,7 @@
     <Compile Include="DX\LocationSuggestResult.cs" />
     <Compile Include="Enums\PipelineType.cs" />
     <Compile Include="Enums\ShareType.cs" />
+    <Compile Include="Listings\ListingExpenseCategory.cs" />
     <Compile Include="MassEmail\MassEmailClickThroughURLStats.cs" />
     <Compile Include="MassEmail\MassEmailContactStats.cs" />
     <Compile Include="MassEmail\MassEmailStats.cs" />

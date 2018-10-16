@@ -308,6 +308,9 @@
     <Compile Include="ajax\CampaignHandler.ashx.cs">
       <DependentUpon>CampaignHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\ListingsHandler.ashx.cs">
+      <DependentUpon>ListingsHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\UserHandler.ashx.cs">
       <DependentUpon>UserHandler.ashx</DependentUpon>
     </Compile>
@@ -574,6 +577,7 @@
     <Content Include="ajax\TemplatesHandler.ashx" />
     <Content Include="ajax\UserHandler.ashx" />
     <Content Include="ajax\CampaignHandler.ashx" />
+    <Content Include="ajax\ListingsHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
