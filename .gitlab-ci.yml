@@ -14,6 +14,7 @@ cache:
 stages:
   - setup
   - test
+  - quality
   - publish
 
 build:
@@ -30,7 +31,21 @@ build:
       - Gabriels.CRM.Common.Tests/bin/
       # add the bin folder for DbUp to the artifacts list, to be used for testing
       - Gabriels.CRM.DbUp/bin/
-        
+
+sonarqube_master:
+  stage: quality
+  only:
+    - master
+  script:
+    - mvn --batch-mode verify sonar:sonar -Dsonar.host.url=$SONAR_URL -Dsonar.login=$SONAR_LOGIN -Dsonar.gitlab.project_id=$CI_PROJECT_PATH -Dsonar.gitlab.commit_sha=$CI_COMMIT_REF -Dsonar.gitlab.ref_name=$CI_COMMIT_REF_NAME
+
+sonarqube:
+  stage: quality
+  only:
+    - /^feature\/*/
+  script:
+    - mvn --batch-mode verify sonar:sonar -Dsonar.host.url=$SONAR_URL -Dsonar.login=$SONAR_LOGIN -Dsonar.analysis.mode=preview -Dsonar.gitlab.project_id=$CI_PROJECT_PATH -Dsonar.gitlab.commit_sha=$CI_COMMIT_REF -Dsonar.gitlab.ref_name=$CI_COMMIT_REF_NAME
+  
 nunit:
   stage: test
   dependencies:
