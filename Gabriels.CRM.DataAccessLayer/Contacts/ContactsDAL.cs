@@ -19,7 +19,6 @@ using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
-using Gabriels.CRM.LeadCore.Utilities;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts
 {

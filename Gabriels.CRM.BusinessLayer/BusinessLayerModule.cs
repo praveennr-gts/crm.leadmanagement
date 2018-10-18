@@ -5,6 +5,8 @@ using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.BusinessLayer.Campaign;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.ContactsES.MetadataMappers;
+using Gabriels.CRM.BusinessLayer.ContactsES.MetadataMappers.Abstract;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Saml;
 using Gabriels.CRM.BusinessLayer.TimeZone;
@@ -56,6 +58,16 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<TemplatesBL>().As<ITemplatesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CampaignBL>().As<ICampaignBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MD5Hasher>().As<IMD5Hasher>();
+			builder.RegisterType<ChannelMetadataMapper>().As<IChannelMetadataMapper>();
+			builder.RegisterType<ClientCustomerTypeMetadataMapper>().As<IClientCustomerTypeMetadataMapper>();
+			builder.RegisterType<ContactPhoneTypeMetadataMapper>().As<IContactPhoneTypeMetadataMapper>();
+			builder.RegisterType<ContactPurchaseTypeMetadataMapper>().As<IContactPurchaseTypeMetadataMapper>();
+			builder.RegisterType<ContactRelationshipTypeMetadataMapper>().As<IContactRelationshipTypeMetadataMapper>();
+			builder.RegisterType<ContactTypeMetadataMapper>().As<IContactTypeMetadataMapper>();
+			builder.RegisterType<LeadStatusMetadataMapper>().As<ILeadStatusMetadataMapper>();
+			builder.RegisterType<LifestyleMetadataMapper>().As<ILifestyleMetadataMapper>();
+			builder.RegisterType<PropertyDescriptionTypeMetadataMapper>().As<IPropertyDescriptionTypeMetadataMapper>();
+			builder.RegisterType<PropertyTypeMetadataMapper>().As<IPropertyTypeMetadataMapper>();
 
             //Singletons
             builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

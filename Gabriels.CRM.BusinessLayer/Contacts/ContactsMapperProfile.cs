@@ -76,6 +76,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				.ForMember(dst => dst.PasswordProtected,
 					map => map.ResolveUsing(src => string.Equals(src.PasswordProtected, "Y", StringComparison.InvariantCultureIgnoreCase)));
 
+			CreateMap<ContactPurchaseTypeInfo, ContactPurchaseType>();
+			CreateMap<LeadStatusInfo, LeadStatus>();
+
 			CreateMap<Contact, ContactInfo>()
 				.ForMember(dst => dst.IdContactGroup, map => map.NullSubstitute(0))
 				.ForMember(dst => dst.Birthday,
@@ -182,6 +185,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			CreateMap<AgentMatchingResidentialBuyersInfo, AgentMatchingResidentialBuyers>();
 			CreateMap<AgentMatchingRentersInfo, AgentMatchingRenters>();
+			CreateMap<ContactPurchaseType, ContactPurchaseTypeInfo>();
+			CreateMap<LeadStatus, LeadStatusInfo>();
 		}
 	}
 }

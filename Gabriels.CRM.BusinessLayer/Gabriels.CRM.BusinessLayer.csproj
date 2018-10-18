@@ -112,6 +112,27 @@
     <Compile Include="Base\BaseBL.cs" />
     <Compile Include="BusinessLayerModule.cs" />
     <Compile Include="Campaign\ICampaignBL.cs" />
+    <Compile Include="ContactsES\MetadataMappers\PropertyTypeMetadataMapper.cs" />
+    <Compile Include="ContactsES\MetadataMappers\PropertyDescriptionTypeMetadataMapper.cs" />
+    <Compile Include="ContactsES\MetadataMappers\LifestyleMetadataMapper.cs" />
+    <Compile Include="ContactsES\MetadataMappers\LeadStatusMetadataMapper.cs" />
+    <Compile Include="ContactsES\MetadataMappers\ContactTypeMetadataMapper.cs" />
+    <Compile Include="ContactsES\MetadataMappers\ContactRelationshipTypeMetadataMapper.cs" />
+    <Compile Include="ContactsES\MetadataMappers\ContactPurchaseTypeMetadataMapper.cs" />
+    <Compile Include="ContactsES\MetadataMappers\ContactPhoneTypeMetadataMapper.cs" />
+    <Compile Include="ContactsES\MetadataMappers\ClientCustomerTypeMetadataMapper.cs" />
+    <Compile Include="ContactsES\MetadataMappers\ChannelMetadataMapper.cs" />
+    <Compile Include="ContactsES\MetadataMappers\Abstract\ILeadStatusMetadataMapper.cs" />
+    <Compile Include="ContactsES\MetadataMappers\Abstract\IContactRelationshipTypeMetadataMapper.cs" />
+    <Compile Include="ContactsES\MetadataMappers\Abstract\IChannelMetadataMapper.cs" />
+    <Compile Include="ContactsES\MetadataMappers\Abstract\IPropertyDescriptionTypeMetadataMapper.cs" />
+    <Compile Include="ContactsES\MetadataMappers\Abstract\IClientCustomerTypeMetadataMapper.cs" />
+    <Compile Include="ContactsES\MetadataMappers\Abstract\IPropertyTypeMetadataMapper.cs" />
+    <Compile Include="ContactsES\MetadataMappers\Abstract\IMetadataMapper.cs" />
+    <Compile Include="ContactsES\MetadataMappers\Abstract\IContactTypeMetadataMapper.cs" />
+    <Compile Include="ContactsES\MetadataMappers\Abstract\ILifestyleMetadataMapper.cs" />
+    <Compile Include="ContactsES\MetadataMappers\Abstract\IContactPhoneTypeMetadataMapper.cs" />
+    <Compile Include="ContactsES\MetadataMappers\Abstract\IContactPurchaseTypeMetadataMapper.cs" />
     <Compile Include="ContextDataProvider\ContextRemoverFactory.cs" />
     <Compile Include="ContextDataProvider\IContextRemoverFactory.cs" />
     <Compile Include="DataMiddleware\Endeca\ConnectionProviderBL.cs" />
@@ -265,7 +286,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
-    <None Include="packages.config" />
+    <None Include="packages.config">
+      <SubType>Designer</SubType>
+    </None>
     <None Include="Service References\DXService\Application.ResponseGetters.Specialized.CustomRegions.ByIds.Request.xsd">
       <SubType>Designer</SubType>
     </None>
