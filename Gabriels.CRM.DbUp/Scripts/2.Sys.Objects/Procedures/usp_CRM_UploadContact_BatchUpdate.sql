@@ -16,6 +16,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UploadContact_BatchUpdate] @IdContact INT
 	,@Consultant VARCHAR(200) = NULL
 	,@Budget DECIMAL(14, 2) = NULL
 	,@IdAgent VARCHAR(50)
+	,@SubscribedToEmails BIT = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -50,6 +51,7 @@ BEGIN
 		SET NAME = @Name
 			,Budget = @Budget
 			,Consultant = @Consultant
+			,SubscribedToEmails = ISNULL(@SubscribedToEmails, SubscribedToEmails)
 		WHERE IdContact = @IdContact
 
 		UPDATE ContactTag
