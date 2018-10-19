@@ -82,8 +82,8 @@
       <HintPath>..\packages\EcmaScript.Net.1.0.1.0\lib\net20\EcmaScript.NET.dll</HintPath>
       <Private>True</Private>
     </Reference>
-    <Reference Include="Gabriels.PerformanceTools, Version=3.1.8.2231, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Gabriels.PerformanceTools.Release.3.1.8.3.1.8.2231\lib\net45\Gabriels.PerformanceTools.dll</HintPath>
+    <Reference Include="Gabriels.PerformanceTools, Version=3.1.8.2329, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Gabriels.PerformanceTools.Release.3.1.8.3.1.8.2329\lib\net45\Gabriels.PerformanceTools.dll</HintPath>
       <Private>True</Private>
     </Reference>
     <Reference Include="Iesi.Collections, Version=1.0.1.0, Culture=neutral, PublicKeyToken=aa95f207798dfdb4, processorArchitecture=MSIL">
@@ -304,6 +304,12 @@
     </Compile>
     <Compile Include="ajax\AjaxHandler.ashx.cs">
       <DependentUpon>AjaxHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ajax\CampaignHandler.ashx.cs">
+      <DependentUpon>CampaignHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ajax\ListingsHandler.ashx.cs">
+      <DependentUpon>ListingsHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\UserHandler.ashx.cs">
       <DependentUpon>UserHandler.ashx</DependentUpon>
@@ -571,6 +577,8 @@
     <Content Include="ajax\AjaxHandler.ashx" />
     <Content Include="ajax\TemplatesHandler.ashx" />
     <Content Include="ajax\UserHandler.ashx" />
+    <Content Include="ajax\CampaignHandler.ashx" />
+    <Content Include="ajax\ListingsHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
@@ -592,6 +600,9 @@
     <Content Include="ServiceProxy.ashx" />
     <Content Include="ResourcesHandler.ashx" />
     <Content Include="sso\SamlHandler.ashx" />
+    <None Include="Web.Release.DE.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
@@ -621,6 +632,17 @@
   </PropertyGroup>
   <PropertyGroup>
     <SignAssembly>false</SignAssembly>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release.DE|AnyCPU'">
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisIgnoreBuiltInRuleSets>false</CodeAnalysisIgnoreBuiltInRuleSets>
+    <CodeAnalysisFailOnMissingRules>true</CodeAnalysisFailOnMissingRules>
   </PropertyGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />

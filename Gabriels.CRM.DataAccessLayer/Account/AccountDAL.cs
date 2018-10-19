@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
@@ -52,5 +53,53 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		{
 			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CanLoginAs", new { CurrentIdAppUser = currentIdAppUser, IdAppUser = idAppUser });
 		}
+
+		public async Task<int> UpdateApplicationUserAsync(string email, string password, string facebookUrl, string twitterUrl,
+			string idNotificationPreference, string linkedInUrl, string realtorProfileUrl, string authenticationToken,
+			string googleSyncEnabled, string googleSyncAccessToken, string googleSyncExpirationDate,
+			string googleSyncRefreshToken,
+			string leadRoutingEnabled, string instagramUrl, string contactEmail, string contactMobile, string contactWebsite,
+			string profileImageUrl, decimal? salesGoal, decimal? rentalsGoal, double? salesCommissionGoal,
+			double? rentalsCommissionGoal)
+		{
+			return await ExecuteAsync("usp_CRM_UpdateAppUser",
+				new
+				{
+					Email = email,
+					Password = password,
+					FacebookUrl = facebookUrl,
+					TwitterUrl = twitterUrl,
+					IdNotificationPreference = idNotificationPreference,
+					LinkedInUrl = linkedInUrl,
+					AuthenticationToken = authenticationToken,
+					GoogleSyncEnabled = googleSyncEnabled,
+					GoogleSyncAccessToken = googleSyncAccessToken,
+					GoogleSyncExpirationDate = googleSyncExpirationDate,
+					GoogleSyncRefreshToken = googleSyncRefreshToken,
+					LeadRoutingEnabled = leadRoutingEnabled,
+					InstagramUrl = instagramUrl,
+					ContactEmail = contactEmail,
+					ContactMobile = contactMobile,
+					ContactWebsite = contactWebsite,
+					RealtorProfileUrl = realtorProfileUrl,
+					ProfileImageUrl = profileImageUrl,
+					SalesGoal = salesGoal,
+					RentalsGoal = rentalsGoal,
+					SalesCommissionGoal = salesCommissionGoal,
+					RentalsCommissionGoal = rentalsCommissionGoal
+				});
+		}
+
+		public async Task<SalesPipelineInfo> GetSalesPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate)
+		{
+			return await QueryFirstOrDefaultAsync<SalesPipelineInfo>("usp_CRM_GetSalesPipelineInfo", new { IdAppUserContext = idAppUserContext, StartDate = startDate, EndDate = endDate });
+		}
+
+		public async  Task<RentalsPipelineInfo> GetRentalsPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate)
+		{
+			return await QueryFirstOrDefaultAsync<RentalsPipelineInfo>("usp_CRM_GetRentalsPipelineInfo", new { IdAppUserContext = idAppUserContext, StartDate = startDate, EndDate = endDate });
+
+		}
 	}
 }
+	

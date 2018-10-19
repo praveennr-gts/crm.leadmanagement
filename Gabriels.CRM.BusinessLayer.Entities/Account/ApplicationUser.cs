@@ -52,6 +52,11 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public string DateFormat { get; set; }
 
 		public string TimeFormat { get; set; }
+		
+		public decimal? SalesGoal { get; set; }
+		public decimal? RentalsGoal { get; set; }
+		public double? SalesCommissionGoal { get; set; }
+		public double? RentalsCommissionGoal { get; set; }
 
 		public virtual Context CurrentContext { get; set; }
 		public virtual IEnumerable<Context> Contexts { get; set; }

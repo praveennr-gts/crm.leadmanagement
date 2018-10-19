@@ -3,12 +3,14 @@ using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Account;
 using Gabriels.CRM.DataAccessLayer.Authorization;
+using Gabriels.CRM.DataAccessLayer.Campaign;
 using Gabriels.CRM.DataAccessLayer.ConfigConfiguration;
 using Gabriels.CRM.DataAccessLayer.Contacts;
 using Gabriels.CRM.DataAccessLayer.DataMiddleware;
 using Gabriels.CRM.DataAccessLayer.EnviromentVariables;
 using Gabriels.CRM.DataAccessLayer.Instrumentation;
 using Gabriels.CRM.DataAccessLayer.Listings;
+using Gabriels.CRM.DataAccessLayer.MassEmail;
 using Gabriels.CRM.DataAccessLayer.Saml;
 using Gabriels.CRM.DataAccessLayer.Views;
 using Gabriels.CRM.DataAccessLayer.PrintProviders.XpressDocs;
@@ -19,12 +21,14 @@ using Gabriels.CRM.DataAccessLayer.Saml.XpressDocs;
 using Gabriels.CRM.DataAccessLayer.Templates;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Authorization;
+using Gabriels.CRM.DataAccessLayerContracts.Campaign;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.DataMiddleware;
 using Gabriels.CRM.DataAccessLayerContracts.EnviromentVariables;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
+using Gabriels.CRM.DataAccessLayerContracts.MassEmail;
 using Gabriels.CRM.DataAccessLayerContracts.Saml;
 using Gabriels.CRM.DataAccessLayerContracts.Views;
 using Gabriels.CRM.DataAccessLayerContracts.PrintProviders.XpressDocs;
@@ -61,6 +65,8 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<ConnectionProviderDAL>().As<IConnectionProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<PropertyMarketingPackageDAL>().As<IPropertyMarketingPackageDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<TemplatesDAL>().As<ITemplatesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<CampaignDAL>().As<ICampaignDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<MassEmailDAL>().As<IMassEmailDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 		}
 	}
 }

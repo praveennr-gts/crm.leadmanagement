@@ -6,7 +6,7 @@ using System.Text;
 using DbUp.Engine;
 using DbUp.Engine.Transactions;
 
-namespace Gabriels.CRM.DbUp
+namespace Gabriels.DbUp
 {
 	public class RecursiveFileSystemScriptProvider : IScriptProvider
   {

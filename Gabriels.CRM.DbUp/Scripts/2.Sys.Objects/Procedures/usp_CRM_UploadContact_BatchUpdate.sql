@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_UploadContact_BatchUpdate') IS NOT NULL
 	DROP PROCEDURE usp_CRM_UploadContact_BatchUpdate
 GO
 
-CREATE PROCEDURE usp_CRM_UploadContact_BatchUpdate @IdContact INT
+CREATE PROCEDURE [dbo].[usp_CRM_UploadContact_BatchUpdate] @IdContact INT
 	,@Name NVARCHAR(100)
 	,@Tag VARCHAR(MAX) = ''
 	,@ContactEmails ContactEmailTVP READONLY
@@ -16,6 +16,7 @@ CREATE PROCEDURE usp_CRM_UploadContact_BatchUpdate @IdContact INT
 	,@Consultant VARCHAR(200) = NULL
 	,@Budget DECIMAL(14, 2) = NULL
 	,@IdAgent VARCHAR(50)
+	,@SubscribedToEmails BIT = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -50,6 +51,7 @@ BEGIN
 		SET NAME = @Name
 			,Budget = @Budget
 			,Consultant = @Consultant
+			,SubscribedToEmails = ISNULL(@SubscribedToEmails, SubscribedToEmails)
 		WHERE IdContact = @IdContact
 
 		UPDATE ContactTag
@@ -63,7 +65,7 @@ BEGIN
 
 		INSERT INTO #Tag (TagName)
 		SELECT TagName = a.Value
-		FROM dbo.Split(@Tag, ',') a
+		FROM dbo.Split(@Tag, '^') a
 		WHERE ISNULL(a.value, '') <> ''
 
 		SELECT @MinId = MIN(IdNo)
@@ -77,7 +79,7 @@ BEGIN
 			WHERE IdNo = @MinId
 
 			SELECT @TagId = IdTag
-			FROM Configuration_Tags
+			FROM Configuration_Tags WITH (NOLOCK)
 			WHERE IdAccountGroup = @IdAccountGroup
 				AND (
 					IdAccount = @IdAccount
@@ -128,25 +130,16 @@ BEGIN
 			END
 
 			SET @MinId = @MinId + 1
-			SET @TagId=NULL
+			SET @TagId = NULL
 		END
-
-		UPDATE ContactEmails
-		SET [Primary] = 0
-		WHERE Idcontact = @Idcontact
-			AND IdContactEmail NOT IN (
-				SELECT IdContactEmail
-				FROM @ContactEmails
-				WHERE [Primary] = 1
-				)
 
 		DELETE
 		FROM ContactEmails
-		WHERE IdContactEmail IN (
-				SELECT IdContactEmail
+		WHERE Email NOT IN (
+				SELECT Email
 				FROM @ContactEmails
-				WHERE Action = 'delete'
 				)
+			AND Idcontact = @Idcontact
 
 		INSERT INTO ContactEmails (
 			IdContact
@@ -159,16 +152,11 @@ BEGIN
 			,Verified
 			,[Primary]
 		FROM @ContactEmails
-		WHERE Action = 'add'
-		AND Email NOT IN(Select Email From ContactEmails Where IdContact=@IdContact)
-
-		UPDATE a
-		SET a.Email = b.Email
-			,a.Verified = b.Verified
-			,a.[Primary] = b.[Primary]
-		FROM ContactEmails a
-		INNER JOIN @ContactEmails b ON a.IdContactEmail = b.IdContactEmail
-		WHERE b.Action = 'update'
+		WHERE Email NOT IN (
+				SELECT Email
+				FROM ContactEmails WITH (NOLOCK)
+				WHERE IdContact = @IdContact
+				)
 
 		IF NOT EXISTS (
 				SELECT TOP 1 1
@@ -176,10 +164,9 @@ BEGIN
 				WHERE IDCONTACT = @IdContact
 					AND [Primary] = 1
 				)
-			AND NOT EXISTS (
+			AND EXISTS (
 				SELECT TOP 1 1
 				FROM @ContactEmails
-				WHERE ISNULL(IdContactEmail, 0) > 1
 				)
 		BEGIN
 			UPDATE ContactEmails
@@ -192,22 +179,13 @@ BEGIN
 					)
 		END
 
-		UPDATE ContactPhones
-		SET [Primary] = 0
-		WHERE Idcontact = @Idcontact
-			AND IdContactPhone NOT IN (
-				SELECT IdContactPhone
-				FROM @ContactPhones
-				WHERE [Primary] = 1
-				)
-
 		DELETE
 		FROM ContactPhones
-		WHERE IdContactPhone IN (
-				SELECT IdContactPhone
+		WHERE Phone NOT IN (
+				SELECT Phone
 				FROM @ContactPhones
-				WHERE Action = 'delete'
 				)
+			AND Idcontact = @Idcontact
 
 		INSERT INTO ContactPhones (
 			IdContact
@@ -222,17 +200,11 @@ BEGIN
 			,Verified
 			,[Primary]
 		FROM @ContactPhones
-		WHERE Action = 'add'
-		AND Phone NOT IN(Select Phone From ContactPhones Where IdContact=@IdContact)
-
-		UPDATE a
-		SET a.IdPhoneType = b.IdPhoneType
-			,a.Phone = b.Phone
-			,a.Verified = b.Verified
-			,a.[Primary] = b.[Primary]
-		FROM ContactPhones a
-		INNER JOIN @ContactPhones b ON a.IdContactPhone = b.IdContactPhone
-		WHERE b.Action = 'update'
+		WHERE Phone NOT IN (
+				SELECT Phone
+				FROM ContactPhones WITH (NOLOCK)
+				WHERE IdContact = @IdContact
+				)
 
 		IF NOT EXISTS (
 				SELECT TOP 1 1
@@ -240,10 +212,9 @@ BEGIN
 				WHERE IDCONTACT = @IdContact
 					AND [Primary] = 1
 				)
-			AND NOT EXISTS (
+			AND EXISTS (
 				SELECT TOP 1 1
 				FROM @ContactPhones
-				WHERE ISNULL(IdContactPhone, 0) > 1
 				)
 		BEGIN
 			UPDATE ContactPhones
@@ -259,7 +230,6 @@ BEGIN
 END
 
 GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_UploadContact_BatchUpdate
 	TO [crm]

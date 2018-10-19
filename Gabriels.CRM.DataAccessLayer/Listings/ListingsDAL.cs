@@ -44,5 +44,10 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		{
 			return await ExecuteAsync("usp_Listing_UpdatePocketListing", new { IdListing = idListing, ListingInfo = listingInfo, Active = active, ZipCode = zipCode, AuthenticationToken = authenticationToken });
 		}
+
+		public async Task<IEnumerable<ListingExpenseCategoryInfo>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite)
+		{
+			return await QueryAsync<ListingExpenseCategoryInfo>("usp_CRM_GetListingExpenseCategories", new { idWebsite = idWebsite });
+		}
 	}
 }

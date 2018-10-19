@@ -51,6 +51,7 @@ namespace LeadManagement
 	        try
 	        {
 		        curLoginUser = AuthenticationManager.CurrentUser;
+				
 		        if (curLoginUser == null)
 			        throw new CRMException("User not authenticated");
 	        }
@@ -67,10 +68,10 @@ namespace LeadManagement
                 switch (context.Request["service"].ToLower())
                 {
 	                case "awsservice":
-		                uriString = string.Format("{0}/{1}?IdAppUser={2}&Token={3}", LeadManagementHelper.FileServiceUrl, context.Request["method"], curLoginUser.IdAppUser, curLoginUser.Token);
+		                uriString = string.Format("{0}/{1}?IdAppUser={2}&Token={3}&IdAppUserContext={4}", LeadManagementHelper.FileServiceUrl, context.Request["method"], curLoginUser.IdAppUser, curLoginUser.Token, curLoginUser.CurrentContext.IdAppUserContext);
 		                break;
 	                case "mailer":
-		                uriString = string.Format("{0}/{1}?IdAppUser={2}&Token={3}", LeadManagementHelper.EmailServiceUrl, context.Request["method"], curLoginUser.IdAppUser, curLoginUser.Token);
+		                uriString = string.Format("{0}/{1}?IdAppUser={2}&Token={3}&IdAppUserContext={4}", LeadManagementHelper.EmailServiceUrl, context.Request["method"], curLoginUser.IdAppUser, curLoginUser.Token, curLoginUser.CurrentContext.IdAppUserContext);
 		                break;
 	                default:
 		                throw new Exception("Wrong Service Parameter");

@@ -7,6 +7,7 @@ using System.Net.Mail;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.ContextDataProvider;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
@@ -20,6 +21,8 @@ namespace LeadManagement.Includes.ajax
     {
 		public IAccountBL AccountBL { get; set; }
 		public IContactsBL ContactsBL { get; set; }
+	    public IApplicationUserProvider ApplicationUserProvider { get; set; }
+		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
 	    protected void Page_Load(object Sender, EventArgs E)
         {
@@ -293,7 +296,11 @@ namespace LeadManagement.Includes.ajax
 									IdNotificationPreference = currentUser.IdNotificationPreference,
 									AgentDecodeSpokenLanguages = currentUser.AgentDecodeSpokenLanguages,
 									DateFormat = currentUser.DateFormat,
-									TimeFormat = currentUser.TimeFormat
+									TimeFormat = currentUser.TimeFormat,
+									SalesGoal = currentUser.SalesGoal,
+									RentalsGoal = currentUser.RentalsGoal,
+									SalesCommissionGoal = currentUser.SalesCommissionGoal,
+									RentalsCommissionGoal = currentUser.RentalsCommissionGoal,
 								};
 							actionResult = new ProcessActionResult { Status = true, Data = new { user = currUserDetailDataObject } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -327,22 +334,8 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.UpdateProfile:
 						{
-							status = await UserController.UpdateUserProfile(ActionParameters.GetString("password"),
-								ActionParameters.GetString("facebookurl"),
-								ActionParameters.GetString("twitterurl"),
-								ActionParameters.GetString("IdNotificationPreference"),
-								ActionParameters.GetString("linkedinurl"),
-								ActionParameters.GetString("RealtorProfileUrl"),
-								LeadRoutingEnabled: ActionParameters.GetString("LeadRoutingEnabled"),
-								ContactEmail: ActionParameters.GetString("ContactEmail"),
-								ContactMobile: ActionParameters.GetString("ContactMobile"),
-								ContactWebsite: ActionParameters.GetString("ContactWebsite"),
-								InstagramUrl: ActionParameters.GetString("InstagramUrl"),
-								ProfileImageUrl: ActionParameters.GetString("ProfileImageUrl"));
-							//QUESTION TO ALEX - how do we update new application user - how should we reload/refresh the loaded session user?
-							//I wanted to do so in UpdateUserProfile 
-							//
-							/*var appUser = Gabriels.CRM.LeadManagement.AuthenticationManager.UpdateAppUser(Email, 
+
+							status = await AccountBL.UpdateApplicationUserAsync(ApplicationUserProvider.GetApplicationUser().Email,
 								ActionParameters.GetString("password"),
 								ActionParameters.GetString("facebookurl"),
 								ActionParameters.GetString("twitterurl"),
@@ -354,26 +347,22 @@ namespace LeadManagement.Includes.ajax
 								contactMobile: ActionParameters.GetString("ContactMobile"),
 								contactWebsite: ActionParameters.GetString("ContactWebsite"),
 								instagramUrl: ActionParameters.GetString("InstagramUrl"),
-								profileImageUrl: ActionParameters.GetString("ProfileImageUrl"));
-							if (appUser != null)
-							{
-								status = true;
-								FacebookUrl = ActionParameters.GetString("facebookurl");
-								TwitterUrl = ActionParameters.GetString("twitterurl");
-								LinkedInUrl = ActionParameters.GetString("linkedinurl");
-								RealtorProfileUrl = ActionParameters.GetString("RealtorProfileUrl");
-								IdNotificationPreference = ActionParameters.GetString("IdNotificationPreference");
-								ContactEmail = ActionParameters.GetString("ContactEmail");
-								ContactMobile = ActionParameters.GetString("ContactMobile");
-								ContactWebsite = ActionParameters.GetString("ContactWebsite");
-								InstagramUrl = ActionParameters.GetString("InstagramUrl");
-								LeadRoutingEnabled = ActionParameters.GetString("LeadRoutingEnabled");
-								ProfileImageUrl = Convert.ToString(appUser["ProfileImageUrl"]);
-
-							}*/
+								profileImageUrl: ActionParameters.GetString("ProfileImageUrl"),
+								salesGoal: ActionParameters.GetDecimalOrNull("SalesGoal"),
+								rentalsGoal: ActionParameters.GetDecimalOrNull("RentalsGoal"),
+								salesCommissionGoal: ActionParameters.GetDoubleOrNull("SalesCommissionGoal"),
+								rentalsCommissionGoal: ActionParameters.GetDoubleOrNull("RentalsCommissionGoal")
+								);
+							
 							string message = status ? "" : "Error Updating Profile";
 
 							actionResult = new ProcessActionResult() { Status = status, Message = message };
+
+							if (status)
+							{
+								DynamicDataProviderFactory.SessionDataProvider.UpdateProfileDateTime = DateTime.Now;
+							}
+							currentUser = AuthenticationManager.CurrentUser;
 
 							var currUserDetailDataObject =
 								new
@@ -384,7 +373,6 @@ namespace LeadManagement.Includes.ajax
 									IdAppUser = currentUser.IdAppUser,
 									AppUserName = currentUser.AppUserName,
 									ProfileImageUrl = currentUser.ProfileImageUrl,
-									//UserType = Enum.GetName(typeof(UserType), currentUser.UserType),
 									RecordType = Enum.GetName(typeof(RecordType), currentUser.RecordType),
 									Name = currentUser.Name,
 									LastName = currentUser.LastName,
@@ -403,7 +391,11 @@ namespace LeadManagement.Includes.ajax
 									LeadRoutingEnabled = currentUser.LeadRoutingEnabled,
 									IdWebsite = currentUser.Website.IdWebsite,
 									TemplateHeaderLogo = currentUser.HeaderLogo,
-									IdNotificationPreference = currentUser.IdNotificationPreference
+									IdNotificationPreference = currentUser.IdNotificationPreference,
+									SalesGoal = currentUser.SalesGoal,
+									RentalsGoal = currentUser.RentalsGoal,
+									SalesCommissionGoal = currentUser.SalesCommissionGoal,
+									RentalsCommissionGoal = currentUser.RentalsCommissionGoal,
 								};
 
 							actionResult.Data = new { user = currUserDetailDataObject };

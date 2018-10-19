@@ -2,7 +2,6 @@
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 
-
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
     public class ListingsMapperProfile : Profile
@@ -15,10 +14,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
                 .ForMember(dst => dst.NumberOfSavedRentalSearches, map => map.NullSubstitute(0))
                 .ForMember(dst => dst.NumberOfSavedRentalListings, map => map.NullSubstitute(0))
                 .ForMember(dst => dst.NumberOfSavedSalesListings, map => map.NullSubstitute(0))
-                .ForMember(dst => dst.NumberOfSavedSalesSearches, map => map.NullSubstitute(0));
+                .ForMember(dst => dst.NumberOfSavedSalesSearches, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.MinPriceForSalesSavedListings, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.MaxPriceForSalesSavedListings, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.MinPriceForRentalSavedListings, map => map.NullSubstitute(0))
+                .ForMember(dst => dst.MaxPriceForRentalSavedListings, map => map.NullSubstitute(0));
 
-
-            CreateMap<MarketPulseDataInfo, MarketPulseData>()
+			CreateMap<MarketPulseDataInfo, MarketPulseData>()
                 .ForMember(dst => dst.BuyerNeeds, map => map.NullSubstitute(0))
                 .ForMember(dst => dst.PocketListings, map => map.NullSubstitute(0))
                 .ForMember(dst => dst.ComingSoon, map => map.NullSubstitute(0))
@@ -30,7 +32,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				.ForMember(dst => dst.AveragePricePerSquareFoot, map => map.NullSubstitute(0))
 				.ForMember(dst => dst.BrokerListings, map => map.NullSubstitute(0));
 
+	        CreateMap<ListingExpenseCategoryInfo, ListingExpenseCategory>();
         }
-
     }
 }
