@@ -15,6 +15,7 @@ namespace Gabriels.CRM.ESUp.MigrationCore
 				try
 				{
 					migrationCode.Rollout();
+
 					MarkMigrationCode(migrationCode);
 
 				}
