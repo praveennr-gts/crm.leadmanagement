@@ -112,6 +112,7 @@
     <Compile Include="Base\BaseBL.cs" />
     <Compile Include="BusinessLayerModule.cs" />
     <Compile Include="Campaign\ICampaignBL.cs" />
+    <Compile Include="ContactsES\ContactsESMapperProfile.cs" />
     <Compile Include="ContactsES\MetadataMappers\PropertyTypeMetadataMapper.cs" />
     <Compile Include="ContactsES\MetadataMappers\PropertyDescriptionTypeMetadataMapper.cs" />
     <Compile Include="ContactsES\MetadataMappers\LifestyleMetadataMapper.cs" />

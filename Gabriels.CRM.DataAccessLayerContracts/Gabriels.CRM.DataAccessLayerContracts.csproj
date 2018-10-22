@@ -69,6 +69,7 @@
     <Compile Include="Account\IAccountDAL.cs" />
     <Compile Include="Base\IDataAccessLayer.cs" />
     <Compile Include="Configuration\IConfigurationDAL.cs" />
+    <Compile Include="Contacts\IContactsAdminDAL.cs" />
     <Compile Include="Contacts\IContactsDAL.cs" />
     <Compile Include="DataMiddleware\IConnectionProviderDAL.cs" />
     <Compile Include="EnviromentVariables\IEnviromentVariablesDAL.cs" />

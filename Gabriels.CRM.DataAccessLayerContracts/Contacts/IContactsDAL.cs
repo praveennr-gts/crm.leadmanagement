@@ -9,7 +9,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 {
 	[Intercept(InterceptorService.Security)]
-	public interface IContactsDAL
+	public partial interface IContactsDAL
 	{
 		Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken, bool includeCustomerInfo);
 		Task<ContactInfo> GetContactByIdLeadAsync(int idLead, string authenticationToken);

@@ -22,7 +22,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Common;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts
 {
-	class ContactsDAL : BaseDataAccessLayer, IContactsDAL
+	partial class ContactsDAL : BaseDataAccessLayer, IContactsDAL
 	{
 		public ContactsDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
 			: base(queryStatsMessageProvider)

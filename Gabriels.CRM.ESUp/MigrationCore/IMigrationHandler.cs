@@ -4,7 +4,9 @@ namespace Gabriels.CRM.ESUp.MigrationCore
 {
 	public interface IMigrationHandler
 	{
-		bool PerformMigration();
+		bool Rollout();
+
+		bool Rollback();
 
 		IEnumerable<IMigrationCode> GetMigrationCodes();
 

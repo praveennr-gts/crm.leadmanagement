@@ -6,8 +6,9 @@ namespace Gabriels.CRM.ESUp.MigrationCore
 {
 	public class MigrationHandler : IMigrationHandler
 	{
-		public bool PerformMigration()
+		public bool Rollout()
 		{
+			var result = true;
 			var migrationCodes = GetMigrationCodes();
 
 			foreach (var migrationCode in migrationCodes)
@@ -22,10 +23,15 @@ namespace Gabriels.CRM.ESUp.MigrationCore
 				catch (Exception)
 				{
 					migrationCode.Rollback();
-					return false;
+					result = false;
 				}
 			}
-			return true;
+			return result;
+		}
+
+		public bool Rollback()
+		{
+			throw new NotImplementedException();
 		}
 
 		public IEnumerable<IMigrationCode> GetMigrationCodes()

@@ -1,9 +1,11 @@
-﻿namespace Gabriels.CRM.ESUp.MigrationCore
+﻿using System.Threading.Tasks;
+
+namespace Gabriels.CRM.ESUp.MigrationCore
 {
 	public interface IMigrationCode
 	{
-		void Rollout();
+		Task Rollout();
 
-		void Rollback();
+		Task Rollback();
 	}
 }

@@ -14,7 +14,12 @@ namespace Gabriels.CRM.ESUp
 
 			var migrationHandler = Container.Resolve<IMigrationHandler>();
 
-			migrationHandler.PerformMigration();
+			var success =  migrationHandler.Rollout();
+
+			if (!success)
+			{
+				migrationHandler.Rollback();
+			}
 		}
 	}
 }

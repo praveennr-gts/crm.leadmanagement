@@ -42,6 +42,10 @@
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="Newtonsoft.Json, Version=11.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.11.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="Slapper, Version=1.0.0.7, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Slapper.AutoMapper.1.0.0.9\lib\Slapper.dll</HintPath>
       <Private>True</Private>
@@ -70,6 +74,22 @@
     <Compile Include="Campaigns\ListingSearchCampaignInfo.cs" />
     <Compile Include="Common\TypeValueInfo.cs" />
     <Compile Include="Common\IntValueInfo.cs" />
+    <Compile Include="ContactsES\AddressESInfo.cs" />
+    <Compile Include="ContactsES\BasePreferenceESInfo.cs" />
+    <Compile Include="ContactsES\CommercialBuyerESInfo.cs" />
+    <Compile Include="ContactsES\ContactESInfo.cs" />
+    <Compile Include="ContactsES\DateContainerESInfo.cs" />
+    <Compile Include="ContactsES\DecimalIntervalESInfo.cs" />
+    <Compile Include="ContactsES\EmailESInfo.cs" />
+    <Compile Include="ContactsES\ExternalSyncESInfo.cs" />
+    <Compile Include="ContactsES\FamilyMemberESInfo.cs" />
+    <Compile Include="ContactsES\LandlordESInfo.cs" />
+    <Compile Include="ContactsES\LeadContainerESInfo.cs" />
+    <Compile Include="ContactsES\PhoneESInfo.cs" />
+    <Compile Include="ContactsES\PreferenceContainerESInfo.cs" />
+    <Compile Include="ContactsES\RenterESInfo.cs" />
+    <Compile Include="ContactsES\ResidentialBuyerESInfo.cs" />
+    <Compile Include="ContactsES\SellerESInfo.cs" />
     <Compile Include="Contacts\AgentMatchingRentersInfo.cs" />
     <Compile Include="Contacts\ContactActivityInfo.cs" />
     <Compile Include="Contacts\AgentMatchingResidentialBuyersInfo.cs" />
