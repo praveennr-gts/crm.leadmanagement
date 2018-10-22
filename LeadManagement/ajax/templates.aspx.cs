@@ -89,9 +89,11 @@ namespace LeadManagement.Includes.ajax
                             ActionParameters.GetString("IdListing"),
 							ActionParameters.GetString("AdditionalData"));
 
+	                        result = idEmailTemlate > 0;
+
                             actionResult = new ProcessActionResult
                             {
-                                Status = idEmailTemlate > 0,
+								Status = result,
                                 Message = result ? "New template has been created" : "Error creating template",
                                 Data = new { IdEmailTemplate = idEmailTemlate }
                             };
