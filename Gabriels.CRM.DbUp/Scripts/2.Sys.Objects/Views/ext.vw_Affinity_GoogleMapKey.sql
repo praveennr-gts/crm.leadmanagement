@@ -13,7 +13,7 @@ AS
 SELECT IdWebsite
 	,NAME
 	,Value
-FROM [CMSDBServer].CMSDBName.dbo.CMS_CustomSiteVariables
+FROM [$CMSDBServer$].$CMSDBName$.dbo.CMS_CustomSiteVariables
 WHERE NAME = 'GoogleMapKey'
 GO
 
