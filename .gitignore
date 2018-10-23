@@ -6,3 +6,5 @@ LeadManagement/ErrorLog/
 */obj/*
 LeadService/ErrorLog/20180523_10_lead.log
 LeadService/ErrorLog/20180523_10.log
+.scannerwork/
+codeclimate.json
