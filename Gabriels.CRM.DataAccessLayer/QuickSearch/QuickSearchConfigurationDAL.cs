@@ -1,4 +1,5 @@
 ﻿using System.Threading.Tasks;
+using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.QuickSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
@@ -8,8 +9,8 @@ namespace Gabriels.CRM.DataAccessLayer.QuickSearch
 {
 	class QuickSearchConfigurationDAL : BaseDataAccessLayer, IQuickSearchConfigurationDAL
 	{
-		public QuickSearchConfigurationDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
-			: base(queryStatsMessageProvider)
+		public QuickSearchConfigurationDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
 

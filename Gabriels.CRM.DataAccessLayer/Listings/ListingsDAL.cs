@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
@@ -10,8 +11,8 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 {
 	class ListingsDAL : BaseDataAccessLayer, IListingsDAL
 	{
-		public ListingsDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
-			: base(queryStatsMessageProvider)
+		public ListingsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
 

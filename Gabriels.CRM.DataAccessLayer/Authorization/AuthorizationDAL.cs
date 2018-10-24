@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.Authorization;
@@ -9,8 +10,8 @@ namespace Gabriels.CRM.DataAccessLayer.Authorization
 {
 	class AuthorizationDAL : BaseDataAccessLayer, IAuthorizationDAL
 	{
-		public AuthorizationDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
-			: base(queryStatsMessageProvider)
+		public AuthorizationDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
 

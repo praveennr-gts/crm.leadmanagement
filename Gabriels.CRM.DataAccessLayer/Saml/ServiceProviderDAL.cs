@@ -1,4 +1,5 @@
 ﻿using System.Threading.Tasks;
+using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Saml;
@@ -7,8 +8,8 @@ namespace Gabriels.CRM.DataAccessLayer.Saml
 {
 	internal class ServiceProviderDAL : BaseDataAccessLayer, IServiceProviderDAL
 	{
-		public ServiceProviderDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
-			: base(queryStatsMessageProvider)
+		public ServiceProviderDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
 

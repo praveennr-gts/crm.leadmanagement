@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.DataMiddleware;
 using Gabriels.CRM.DataAccessLayerContracts.DataMiddleware;
@@ -12,8 +13,8 @@ namespace Gabriels.CRM.DataAccessLayer.DataMiddleware
 {
 	class ConnectionProviderDAL : BaseDataAccessLayer, IConnectionProviderDAL
 	{
-		public ConnectionProviderDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
-			: base(queryStatsMessageProvider)
+		public ConnectionProviderDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{			
 		}
 

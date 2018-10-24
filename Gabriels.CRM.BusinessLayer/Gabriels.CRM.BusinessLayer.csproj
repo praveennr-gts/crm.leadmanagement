@@ -142,8 +142,8 @@
     <Compile Include="ContactsES\MetadataMappers\Abstract\IContactPurchaseTypeMetadataMapper.cs" />
     <Compile Include="ContextDataProvider\ContextRemoverFactory.cs" />
     <Compile Include="ContextDataProvider\IContextRemoverFactory.cs" />
-    <Compile Include="DataMiddleware\Endeca\ConnectionProviderBL.cs" />
-    <Compile Include="DataMiddleware\IConnectionProviderBL.cs" />
+    <Compile Include="DataMiddleware\Endeca\EndecaConnectionProvider.cs" />
+    <Compile Include="DataMiddleware\IEndecaConnectionProvider.cs" />
     <Compile Include="DXServiceProxy\DXServiceProviderBL.cs" />
     <Compile Include="DXServiceProxy\DXServiceProxyBL.cs" />
     <Compile Include="DXServiceProxy\IDXServiceProviderBL.cs" />

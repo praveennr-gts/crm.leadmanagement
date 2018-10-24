@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Threading.Tasks;
+using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
@@ -9,8 +10,8 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 {
 	class AccountDAL : BaseDataAccessLayer, IAccountDAL
 	{
-		public AccountDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
-			: base(queryStatsMessageProvider)
+		public AccountDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
 

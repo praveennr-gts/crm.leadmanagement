@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.MassEmail;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
@@ -11,8 +12,8 @@ namespace Gabriels.CRM.DataAccessLayer.MassEmail
 {
 	class MassEmailDAL : BaseDataAccessLayer, IMassEmailDAL
 	{
-		public MassEmailDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
-			: base(queryStatsMessageProvider)
+		public MassEmailDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
 

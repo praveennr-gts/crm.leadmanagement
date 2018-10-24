@@ -1,4 +1,5 @@
 ﻿using System.Threading.Tasks;
+using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.PropertyMarketingPackage;
@@ -7,8 +8,8 @@ namespace Gabriels.CRM.DataAccessLayer.PropertyMarketingPackage
 {
 	class PropertyMarketingPackageDAL : BaseDataAccessLayer, IPropertyMarketingPackageDAL
 	{
-		public PropertyMarketingPackageDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
-			: base(queryStatsMessageProvider)
+		public PropertyMarketingPackageDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
 

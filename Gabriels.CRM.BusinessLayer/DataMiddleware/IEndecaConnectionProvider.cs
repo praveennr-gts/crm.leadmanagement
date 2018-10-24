@@ -5,7 +5,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Enums;
 
 namespace Gabriels.CRM.BusinessLayer.DataMiddleware
 {
-	public interface IConnectionProviderBL
+	public interface IEndecaConnectionProvider
 	{
 		Task<ConnectionDetails> GetConnectionInfoAsync(Int32 idWebsite, PipelineType pipelineType);
 	}

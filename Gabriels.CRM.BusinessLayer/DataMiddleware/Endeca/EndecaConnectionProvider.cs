@@ -5,20 +5,22 @@ using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.DataMiddleware;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.DataMiddleware;
 
 namespace Gabriels.CRM.BusinessLayer.DataMiddleware.Endeca
 {
-	public class ConnectionProviderBL : BaseBL, IConnectionProviderBL
+	public class EndecaEndecaConnectionProvider : BaseBL, IEndecaConnectionProvider
 	{
 		private readonly IConnectionProviderDAL _connectionProviderDAL;
-		private static IList<ConnectionDetails> ConnectionDetails { get; set; }
+		private IList<ConnectionDetails> ConnectionDetails { get; set; }
+		private readonly IWebsiteConfigurationProvider _websiteConfigurationProvider;
 
-		public ConnectionProviderBL(IConnectionProviderDAL connectionProviderDAL)
+		public EndecaEndecaConnectionProvider(IConnectionProviderDAL connectionProviderDAL, IWebsiteConfigurationProvider websiteConfigurationProvider)
 		{
 			_connectionProviderDAL = connectionProviderDAL;
+			_websiteConfigurationProvider = websiteConfigurationProvider;
 		}
 
 		private async Task<IList<ConnectionDetails>> GetConnectionDetails()
@@ -28,7 +30,7 @@ namespace Gabriels.CRM.BusinessLayer.DataMiddleware.Endeca
 				ConnectionDetails = (await _connectionProviderDAL.GetAllConnectionDetailsAsync()).Select(connectionDetailsInfo =>
 				{
 					var connectionDetails = Mapper.Map<ConnectionDetails>(connectionDetailsInfo);
-					connectionDetails.IdWebsite = Config.GetOverrideIdWebsite(connectionDetails.IdWebsite);
+					connectionDetails.IdWebsite = _websiteConfigurationProvider.GetOverrideIdWebsite(connectionDetails.IdWebsite);
 
 					return connectionDetails;
 				}).ToList();

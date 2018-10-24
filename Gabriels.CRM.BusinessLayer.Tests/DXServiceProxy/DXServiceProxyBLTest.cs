@@ -25,7 +25,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IConnectionProviderBL>();
+			var connectionProvider = new Mock<IEndecaConnectionProvider>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -50,7 +50,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IConnectionProviderBL>();
+			var connectionProvider = new Mock<IEndecaConnectionProvider>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -80,7 +80,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IConnectionProviderBL>();
+			var connectionProvider = new Mock<IEndecaConnectionProvider>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -112,7 +112,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IConnectionProviderBL>();
+			var connectionProvider = new Mock<IEndecaConnectionProvider>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -157,7 +157,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IConnectionProviderBL>();
+			var connectionProvider = new Mock<IEndecaConnectionProvider>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -200,7 +200,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IConnectionProviderBL>();
+			var connectionProvider = new Mock<IEndecaConnectionProvider>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -242,7 +242,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IConnectionProviderBL>();
+			var connectionProvider = new Mock<IEndecaConnectionProvider>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -270,7 +270,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IConnectionProviderBL>();
+			var connectionProvider = new Mock<IEndecaConnectionProvider>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -302,7 +302,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IConnectionProviderBL>();
+			var connectionProvider = new Mock<IEndecaConnectionProvider>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -344,7 +344,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IConnectionProviderBL>();
+			var connectionProvider = new Mock<IEndecaConnectionProvider>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -384,7 +384,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IConnectionProviderBL>();
+			var connectionProvider = new Mock<IEndecaConnectionProvider>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -423,7 +423,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IConnectionProviderBL>();
+			var connectionProvider = new Mock<IEndecaConnectionProvider>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -448,7 +448,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IConnectionProviderBL>();
+			var connectionProvider = new Mock<IEndecaConnectionProvider>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -473,7 +473,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IConnectionProviderBL>();
+			var connectionProvider = new Mock<IEndecaConnectionProvider>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -498,7 +498,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IConnectionProviderBL>();
+			var connectionProvider = new Mock<IEndecaConnectionProvider>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -528,7 +528,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IConnectionProviderBL>();
+			var connectionProvider = new Mock<IEndecaConnectionProvider>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())

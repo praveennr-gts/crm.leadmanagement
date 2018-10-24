@@ -137,7 +137,8 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<EnviromentVariablesBL>().As<IEnviromentVariablesBL>();
 			builder.RegisterType<DXServiceProxyBL>().As<IDXServiceProxyBL>();
 			builder.RegisterType<DXServiceProviderBL>().As<IDXServiceProviderBL>();
-			builder.RegisterType<ConnectionProviderBL>().As<IConnectionProviderBL>();
+
+			builder.RegisterType<EndecaEndecaConnectionProvider>().As<IEndecaConnectionProvider>().SingleInstance();
 		}
 	}
 }

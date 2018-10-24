@@ -1,4 +1,5 @@
 ﻿using System.Threading.Tasks;
+using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.PrintProviders.XpressDocs;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
@@ -8,8 +9,8 @@ namespace Gabriels.CRM.DataAccessLayer.PrintProviders.XpressDocs
 {
 	internal class XpressDocsPrintProviderDAL : BaseDataAccessLayer, IXpressDocsPrintProviderDAL
 	{
-		public XpressDocsPrintProviderDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
-			: base(queryStatsMessageProvider)
+		public XpressDocsPrintProviderDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
 

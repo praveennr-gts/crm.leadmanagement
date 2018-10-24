@@ -7,8 +7,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.LeadCore.Utilities;
 
@@ -16,10 +16,13 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 {
 	abstract class BaseDataAccessLayer : ISqlDataAccessLayer, IEndecaDataAccessLayer
 	{
+		protected readonly ISqlConfigurationProvider SqlConfigurationProvider;
+
 		protected readonly IQueryStatsMessageProvider QueryStatsMessageProvider;
 
-		protected BaseDataAccessLayer(IQueryStatsMessageProvider queryStatsMessageProvider)
+		protected BaseDataAccessLayer(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
 		{
+			SqlConfigurationProvider = sqlConfigurationProvider;
 			QueryStatsMessageProvider = queryStatsMessageProvider;
 		}
 
@@ -27,7 +30,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 		{
 			T result;
 
-			using (var connection = new SqlConnection(Config.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -35,7 +38,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					result = await connection.QueryFirstOrDefaultAsync<T>(sql, parameters, null, Config.SqlTimeout, commandType);
+					result = await connection.QueryFirstOrDefaultAsync<T>(sql, parameters, null, SqlConfigurationProvider.SqlTimeout, commandType);
 				}
 				catch (Exception ex)
 				{
@@ -51,7 +54,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 		{
 			dynamic result;
 
-			using (var connection = new SqlConnection(Config.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -59,7 +62,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					result = await connection.QueryAsync(sql, parameters, null, Config.SqlTimeout, commandType);
+					result = await connection.QueryAsync(sql, parameters, null, SqlConfigurationProvider.SqlTimeout, commandType);
 				}
 				catch (Exception ex)
 				{
@@ -76,7 +79,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 		{
 			IEnumerable<T> result;
 
-			using (var connection = new SqlConnection(Config.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -84,7 +87,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					result = await connection.QueryAsync<T>(new CommandDefinition(sql, parameters, null, Config.SqlTimeout, commandType,cancellationToken: cancellationToken));
+					result = await connection.QueryAsync<T>(new CommandDefinition(sql, parameters, null, SqlConfigurationProvider.SqlTimeout, commandType, cancellationToken: cancellationToken));
 				}
 				catch (Exception ex)
 				{
@@ -102,7 +105,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T2> result2;
 
 
-			using (var connection = new SqlConnection(Config.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -110,7 +113,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Config.SqlTimeout, commandType))
+					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, SqlConfigurationProvider.SqlTimeout, commandType))
 					{
 						result1 = await resultSets.ReadAsync<T1>();
 						result2 = await resultSets.ReadAsync<T2>();
@@ -132,7 +135,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T2> result2;
 			IEnumerable<T3> result3;
 
-			using (var connection = new SqlConnection(Config.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -140,7 +143,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Config.SqlTimeout, commandType))
+					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, SqlConfigurationProvider.SqlTimeout, commandType))
 					{
 						result1 = await resultSets.ReadAsync<T1>();
 						result2 = await resultSets.ReadAsync<T2>();
@@ -164,7 +167,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T3> result3;
 			IEnumerable<T4> result4;
 
-			using (var connection = new SqlConnection(Config.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -172,7 +175,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Config.SqlTimeout, commandType))
+					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, SqlConfigurationProvider.SqlTimeout, commandType))
 					{
 						result1 = await resultSets.ReadAsync<T1>();
 						result2 = await resultSets.ReadAsync<T2>();
@@ -198,7 +201,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T4> result4;
 			IEnumerable<T5> result5;
 
-			using (var connection = new SqlConnection(Config.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -206,7 +209,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Config.SqlTimeout, commandType))
+					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, SqlConfigurationProvider.SqlTimeout, commandType))
 					{
 						result1 = await resultSets.ReadAsync<T1>();
 						result2 = await resultSets.ReadAsync<T2>();
@@ -234,7 +237,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T5> result5;
 			IEnumerable<T6> result6;
 
-			using (var connection = new SqlConnection(Config.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -242,7 +245,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Config.SqlTimeout, commandType))
+					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, SqlConfigurationProvider.SqlTimeout, commandType))
 					{
 						result1 = await resultSets.ReadAsync<T1>();
 						result2 = await resultSets.ReadAsync<T2>();
@@ -272,7 +275,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T6> result6;
 			IEnumerable<T7> result7;
 
-			using (var connection = new SqlConnection(Config.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -280,7 +283,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Config.SqlTimeout, commandType))
+					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, SqlConfigurationProvider.SqlTimeout, commandType))
 					{
 						result1 = await resultSets.ReadAsync<T1>();
 						result2 = await resultSets.ReadAsync<T2>();
@@ -312,7 +315,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T7> result7;
 			IEnumerable<T8> result8;
 
-			using (var connection = new SqlConnection(Config.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -320,7 +323,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				try
 				{
-					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Config.SqlTimeout, commandType))
+					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, SqlConfigurationProvider.SqlTimeout, commandType))
 					{
 						result1 = await resultSets.ReadAsync<T1>();
 						result2 = await resultSets.ReadAsync<T2>();
@@ -344,7 +347,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 		public async Task<int> ExecuteAsync(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
-			using (var connection = new SqlConnection(Config.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -353,7 +356,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 				int result;
 				try
 				{
-					result = await connection.ExecuteAsync(sql, parameters, null, Config.SqlTimeout, commandType);
+					result = await connection.ExecuteAsync(sql, parameters, null, SqlConfigurationProvider.SqlTimeout, commandType);
 				}
 				catch (Exception ex)
 				{

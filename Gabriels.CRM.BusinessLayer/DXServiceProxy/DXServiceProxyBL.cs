@@ -16,14 +16,14 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 	{
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IDXServiceProviderBL _dxServiceProvider;
-		private readonly IConnectionProviderBL _connectionProviderBL;
+		private readonly IEndecaConnectionProvider _endecaConnectionProvider;
 
 
-		public DXServiceProxyBL(IApplicationUserProvider applicationUserProvider, IDXServiceProviderBL dxServiceProvider, IConnectionProviderBL connectionProviderBL)
+		public DXServiceProxyBL(IApplicationUserProvider applicationUserProvider, IDXServiceProviderBL dxServiceProvider, IEndecaConnectionProvider endecaConnectionProvider)
 		{
 			_applicationUserProvider = applicationUserProvider;
 			_dxServiceProvider = dxServiceProvider;
-			_connectionProviderBL = connectionProviderBL;
+			_endecaConnectionProvider = endecaConnectionProvider;
 		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameWithCountAsync(String term, String channel, List<Int32> regionLevels, int maxResults = 50)
@@ -32,7 +32,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var idWebsite = currentUser.Website.IdWebsite;
 			var levels = regionLevels.Select(Convert.ToByte).ToArray();
 
-			var connectionInfo = await _connectionProviderBL.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
+			var connectionInfo = await _endecaConnectionProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
 			if (connectionInfo == null)
 				return new List<LocationSuggestResult>();
 
@@ -96,7 +96,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			if (regionIds == null || !regionIds.Any()) return new List<RenoRegion>();
 			
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var connectionInfo = await _connectionProviderBL.GetConnectionInfoAsync(currentUser.Website.IdWebsite, PipelineType.ActiveListings);
+			var connectionInfo = await _endecaConnectionProvider.GetConnectionInfoAsync(currentUser.Website.IdWebsite, PipelineType.ActiveListings);
 			
 			if (connectionInfo == null)
 				return new List<RenoRegion>();

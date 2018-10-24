@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Dapper;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Base;
@@ -24,8 +25,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 {
 	partial class ContactsDAL : BaseDataAccessLayer, IContactsDAL
 	{
-		public ContactsDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
-			: base(queryStatsMessageProvider)
+		public ContactsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
 
@@ -377,7 +378,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			ContactInfo result;
 
-			using (var connection = new SqlConnection(Config.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -385,7 +386,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 				try
 				{
-					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, Config.SqlTimeout, CommandType.StoredProcedure))
+					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, SqlConfigurationProvider.SqlTimeout, CommandType.StoredProcedure))
 					{
 						result = (await resultSets.ReadAsync<ContactInfo>()).FirstOrDefault();
 						if (result != null)

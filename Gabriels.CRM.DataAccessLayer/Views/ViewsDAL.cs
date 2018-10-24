@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Views;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
@@ -9,8 +10,8 @@ namespace Gabriels.CRM.DataAccessLayer.Views
 {
 	class ViewsDAL : BaseDataAccessLayer, IViewsDAL
 	{
-		public ViewsDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
-			: base(queryStatsMessageProvider)
+		public ViewsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
 
