@@ -3,6 +3,7 @@ using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Account;
 using Gabriels.CRM.DataAccessLayer.Authorization;
+using Gabriels.CRM.DataAccessLayer.Base.Configuration;
 using Gabriels.CRM.DataAccessLayer.Campaign;
 using Gabriels.CRM.DataAccessLayer.ConfigConfiguration;
 using Gabriels.CRM.DataAccessLayer.Contacts;
@@ -43,6 +44,8 @@ namespace Gabriels.CRM.DataAccessLayer
 	{
 		protected override void Load(ContainerBuilder builder)
 		{
+			builder.RegisterType<SqlConfigurationProvider>().As<ISqlConfigurationProvider>().SingleInstance();
+			
 			builder.RegisterType<AccountDAL>().As<IAccountDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AuthorizationDAL>().As<IAuthorizationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ServiceProviderDAL>().As<IServiceProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

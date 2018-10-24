@@ -10,9 +10,15 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 	public interface IConfigurationDAL
 	{
 		Task<IEnumerable<PropertyTypeInfo>> GetPropertyTypesAsync();
+		
 		Task<IEnumerable<LifeStyleInfo>> GetLifeStylesAsync();
+		
 		Task<IEnumerable<ChannelInfo>> GetChannelsAsync();
+		
 		Task<IEnumerable<ClientCustomerTypeInfo>> GetClientCustomerTypesAsync(int idWebsite);
+		
 		Task<IEnumerable<PropertyDescriptionTypeInfo>> GetPropertyDescriptionTypesAsync();
+
+		Task<ElasticSearchConfigurationInfo> GetElasticSearchConfigurationInfoByIdWebsite(int idWebsite);
 	}
 }

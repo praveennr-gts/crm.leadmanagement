@@ -1,4 +1,4 @@
-﻿namespace Gabriels.CRM.Common.Configuration
+﻿namespace Gabriels.CRM.DataAccessLayer.Base.Configuration
 {
 	public interface ISqlConfigurationProvider
 	{

@@ -112,6 +112,8 @@
     <Compile Include="Base\BaseBL.cs" />
     <Compile Include="BusinessLayerModule.cs" />
     <Compile Include="Campaign\ICampaignBL.cs" />
+    <Compile Include="ConfigurationProviders\ElasticSearch\ElasticSearchConfigurationProvider.cs" />
+    <Compile Include="ConfigurationProviders\ElasticSearch\IElasticSearchConfigurationProvider.cs" />
     <Compile Include="ContactsES\ContactsESBL.cs" />
     <Compile Include="ContactsES\ContactsESMapperProfile.cs" />
     <Compile Include="ContactsES\IContactsESBL.cs" />
@@ -142,8 +144,8 @@
     <Compile Include="ContactsES\MetadataMappers\Abstract\IContactPurchaseTypeMetadataMapper.cs" />
     <Compile Include="ContextDataProvider\ContextRemoverFactory.cs" />
     <Compile Include="ContextDataProvider\IContextRemoverFactory.cs" />
-    <Compile Include="DataMiddleware\Endeca\EndecaConnectionProvider.cs" />
-    <Compile Include="DataMiddleware\IEndecaConnectionProvider.cs" />
+    <Compile Include="ConfigurationProviders\Endeca\EndecaConfigurationProvider.cs" />
+    <Compile Include="ConfigurationProviders\Endeca\IEndecaConfigurationProvider.cs" />
     <Compile Include="DXServiceProxy\DXServiceProviderBL.cs" />
     <Compile Include="DXServiceProxy\DXServiceProxyBL.cs" />
     <Compile Include="DXServiceProxy\IDXServiceProviderBL.cs" />
@@ -639,6 +641,9 @@
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.cs</LastGenOutput>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="DataMiddleware\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="$(SolutionDir)\.nuget\NuGet.targets" Condition="Exists('$(SolutionDir)\.nuget\NuGet.targets')" />

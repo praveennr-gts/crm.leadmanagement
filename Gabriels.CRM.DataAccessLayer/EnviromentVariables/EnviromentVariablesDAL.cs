@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
-using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.DataAccessLayer.Base.Configuration;
 using Gabriels.CRM.DataAccessLayerContracts.EnviromentVariables;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 

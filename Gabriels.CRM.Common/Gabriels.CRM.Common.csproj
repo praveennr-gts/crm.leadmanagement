@@ -90,7 +90,6 @@
     <Compile Include="Authorization\IAuthorizationManager.cs" />
     <Compile Include="CommonModule.cs" />
     <Compile Include="Configuration\IWebsiteConfigurationProvider.cs" />
-    <Compile Include="Configuration\ISqlConfigurationProvider.cs" />
     <Compile Include="Configuration\WebsiteConfigurationProvider.cs" />
     <Compile Include="Interceptors\CachingInterceptor.cs" />
     <Compile Include="Interceptors\Setup\InterceptorService.cs" />
@@ -115,7 +114,6 @@
     <Compile Include="SAML\SAMLSchema.cs" />
     <Compile Include="Serialization\IJSSerializer.cs" />
     <Compile Include="Serialization\JSSerializer.cs" />
-    <Compile Include="Configuration\SqlConfigurationProvider.cs" />
     <Compile Include="Utilities\EndecaRegionLevels.cs" />
     <Compile Include="Utilities\SignedXmlValidator.cs" />
     <Compile Include="Utilities\StringFormatters.cs" />

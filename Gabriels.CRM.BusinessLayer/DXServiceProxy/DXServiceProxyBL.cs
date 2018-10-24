@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
-using Gabriels.CRM.BusinessLayer.DataMiddleware;
+using Gabriels.CRM.BusinessLayer.ConfigurationProviders.Endeca;
 using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.Entities.DX;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
@@ -16,14 +16,14 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 	{
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IDXServiceProviderBL _dxServiceProvider;
-		private readonly IEndecaConnectionProvider _endecaConnectionProvider;
+		private readonly IEndecaConfigurationProvider _endecaConfigurationProvider;
 
 
-		public DXServiceProxyBL(IApplicationUserProvider applicationUserProvider, IDXServiceProviderBL dxServiceProvider, IEndecaConnectionProvider endecaConnectionProvider)
+		public DXServiceProxyBL(IApplicationUserProvider applicationUserProvider, IDXServiceProviderBL dxServiceProvider, IEndecaConfigurationProvider endecaConfigurationProvider)
 		{
 			_applicationUserProvider = applicationUserProvider;
 			_dxServiceProvider = dxServiceProvider;
-			_endecaConnectionProvider = endecaConnectionProvider;
+			_endecaConfigurationProvider = endecaConfigurationProvider;
 		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameWithCountAsync(String term, String channel, List<Int32> regionLevels, int maxResults = 50)
@@ -32,7 +32,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var idWebsite = currentUser.Website.IdWebsite;
 			var levels = regionLevels.Select(Convert.ToByte).ToArray();
 
-			var connectionInfo = await _endecaConnectionProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
+			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
 			if (connectionInfo == null)
 				return new List<LocationSuggestResult>();
 
@@ -96,7 +96,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			if (regionIds == null || !regionIds.Any()) return new List<RenoRegion>();
 			
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var connectionInfo = await _endecaConnectionProvider.GetConnectionInfoAsync(currentUser.Website.IdWebsite, PipelineType.ActiveListings);
+			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(currentUser.Website.IdWebsite, PipelineType.ActiveListings);
 			
 			if (connectionInfo == null)
 				return new List<RenoRegion>();

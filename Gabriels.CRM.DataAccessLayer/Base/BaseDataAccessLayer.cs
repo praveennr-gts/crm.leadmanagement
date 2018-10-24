@@ -7,8 +7,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.DataAccessLayer.Base.Configuration;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.LeadCore.Utilities;
 

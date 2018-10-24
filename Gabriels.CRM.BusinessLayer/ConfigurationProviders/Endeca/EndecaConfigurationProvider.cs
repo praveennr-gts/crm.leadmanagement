@@ -9,15 +9,15 @@ using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayerContracts.DataMiddleware;
 
-namespace Gabriels.CRM.BusinessLayer.DataMiddleware.Endeca
+namespace Gabriels.CRM.BusinessLayer.ConfigurationProviders.Endeca
 {
-	public class EndecaEndecaConnectionProvider : BaseBL, IEndecaConnectionProvider
+	public class EndecaConfigurationProvider : BaseBL, IEndecaConfigurationProvider
 	{
 		private readonly IConnectionProviderDAL _connectionProviderDAL;
 		private IList<ConnectionDetails> ConnectionDetails { get; set; }
 		private readonly IWebsiteConfigurationProvider _websiteConfigurationProvider;
 
-		public EndecaEndecaConnectionProvider(IConnectionProviderDAL connectionProviderDAL, IWebsiteConfigurationProvider websiteConfigurationProvider)
+		public EndecaConfigurationProvider(IConnectionProviderDAL connectionProviderDAL, IWebsiteConfigurationProvider websiteConfigurationProvider)
 		{
 			_connectionProviderDAL = connectionProviderDAL;
 			_websiteConfigurationProvider = websiteConfigurationProvider;

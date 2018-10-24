@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
-using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.DataAccessLayer.Base.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
@@ -38,6 +38,11 @@ namespace Gabriels.CRM.DataAccessLayer.ConfigConfiguration
 		public async Task<IEnumerable<PropertyDescriptionTypeInfo>> GetPropertyDescriptionTypesAsync()
 		{
 			return await QueryAsync<PropertyDescriptionTypeInfo>("usp_Configuration_GetPropertyDescriptionTypes");
+		}
+
+		public async Task<ElasticSearchConfigurationInfo> GetElasticSearchConfigurationInfoByIdWebsite(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<ElasticSearchConfigurationInfo>("usp_Configuration_GetElasticSearchSettingsByIdWebsite", new { IdWebsite = idWebsite });
 		}
 	}
 }

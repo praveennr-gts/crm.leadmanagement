@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.DataMiddleware.Endeca;
+using Gabriels.CRM.BusinessLayer.ConfigurationProviders.Endeca;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.DataMiddleware;
@@ -27,7 +27,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DataMiddleware.Endeca
 					new ConnectionDetailsInfo{PipelineType = PipelineType.ActiveListings}, 
 					new ConnectionDetailsInfo{PipelineType = PipelineType.ExpiredListings}
 				});
-			var connectionProviderBL = new EndecaEndecaConnectionProvider(connectionProviderDAL.Object, websiteConfigurationProvider.Object);
+			var connectionProviderBL = new EndecaConfigurationProvider(connectionProviderDAL.Object, websiteConfigurationProvider.Object);
 
 			//Act
 			var result = await connectionProviderBL.GetConnectionInfoAsync(It.IsAny<int>(), PipelineType.ActiveListings);
@@ -50,7 +50,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DataMiddleware.Endeca
 					new ConnectionDetailsInfo{PipelineType = PipelineType.ActiveListings}, 
 					new ConnectionDetailsInfo{PipelineType = PipelineType.ExpiredListings}
 				});
-			var connectionProviderBL = new EndecaEndecaConnectionProvider(connectionProviderDAL.Object, websiteConfigurationProvider.Object);
+			var connectionProviderBL = new EndecaConfigurationProvider(connectionProviderDAL.Object, websiteConfigurationProvider.Object);
 
 			//Act
 			var result = await connectionProviderBL.GetConnectionInfoAsync(It.IsAny<int>(), PipelineType.OfflineListings);

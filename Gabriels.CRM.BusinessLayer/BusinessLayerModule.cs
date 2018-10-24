@@ -4,6 +4,9 @@ using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.BusinessLayer.Campaign;
 using Gabriels.CRM.BusinessLayer.Configuration;
+using Gabriels.CRM.BusinessLayer.ConfigurationProviders;
+using Gabriels.CRM.BusinessLayer.ConfigurationProviders.ElasticSearch;
+using Gabriels.CRM.BusinessLayer.ConfigurationProviders.Endeca;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.ContactsES;
 using Gabriels.CRM.BusinessLayer.ContactsES.MetadataMappers;
@@ -18,8 +21,6 @@ using Gabriels.CRM.BusinessLayer.ContextDataProvider.CacheContext;
 using Gabriels.CRM.BusinessLayer.ContextDataProvider.HttpContext;
 using Gabriels.CRM.BusinessLayer.ContextDataProvider.SessionContext;
 using Gabriels.CRM.BusinessLayer.ContextDataProvider.StaticContext;
-using Gabriels.CRM.BusinessLayer.DataMiddleware;
-using Gabriels.CRM.BusinessLayer.DataMiddleware.Endeca;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.EnviromentVariables;
 using Gabriels.CRM.BusinessLayer.Http;
@@ -138,7 +139,9 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<DXServiceProxyBL>().As<IDXServiceProxyBL>();
 			builder.RegisterType<DXServiceProviderBL>().As<IDXServiceProviderBL>();
 
-			builder.RegisterType<EndecaEndecaConnectionProvider>().As<IEndecaConnectionProvider>().SingleInstance();
+			builder.RegisterType<EndecaConfigurationProvider>().As<IEndecaConfigurationProvider>().SingleInstance();
+			builder.RegisterType<ElasticSearchConfigurationProvider>().As<IElasticSearchConfigurationProvider>().SingleInstance();
+
 		}
 	}
 }
