@@ -7,6 +7,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("phone")]
 		public string Phone { get; set; }
 
+		[JsonIgnore]
+		public int IdPhoneType { get; set; }
+
 		[JsonProperty("type")]
 		public string Type { get; set; }
 

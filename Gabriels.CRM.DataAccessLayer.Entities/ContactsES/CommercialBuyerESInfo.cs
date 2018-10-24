@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
@@ -23,9 +24,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		public bool? HasLoadingDock { get; set; }
 
 		[JsonProperty("customerTypes")]
-		public string[] CustomerTypes { get; set; }
+		public IEnumerable<string> CustomerTypes { get; set; }
 
 		[JsonProperty("propertyDescriptionTypes")]
-		public string[] PropertyDescriptionTypes { get; set; }
+		public IEnumerable<string> PropertyDescriptionTypes { get; set; }
 	}
 }

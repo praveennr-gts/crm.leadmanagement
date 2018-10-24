@@ -93,6 +93,7 @@
     <Compile Include="Contacts\AgentMatchingRentersInfo.cs" />
     <Compile Include="Contacts\ContactActivityInfo.cs" />
     <Compile Include="Contacts\AgentMatchingResidentialBuyersInfo.cs" />
+    <Compile Include="Contacts\LeadTypeInfo.cs" />
     <Compile Include="Contacts\LeadStatusInfo.cs" />
     <Compile Include="Contacts\LandlordPreferenceInfo.cs" />
     <Compile Include="Contacts\ContactPurchaseTypeInfo.cs" />

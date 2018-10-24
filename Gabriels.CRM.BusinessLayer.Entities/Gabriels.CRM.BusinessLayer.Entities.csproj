@@ -74,6 +74,7 @@
     <Compile Include="Contacts\LaunchStatus.cs" />
     <Compile Include="Contacts\LandlordPreference.cs" />
     <Compile Include="Contacts\LeadStatus.cs" />
+    <Compile Include="Contacts\LeadType.cs" />
     <Compile Include="Contacts\RenterPreference.cs" />
     <Compile Include="Contacts\SellerPreference.cs" />
     <Compile Include="Contacts\UploadedProtectedFile.cs" />

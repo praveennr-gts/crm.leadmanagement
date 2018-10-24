@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using System.Collections.Generic;
+using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 {
@@ -74,24 +75,24 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		public string ContactGroup { get; set; }
 
 		[JsonProperty("emails")]
-		public EmailESInfo[] Emails { get; set; }
+		public IEnumerable<EmailESInfo> Emails { get; set; }
 
 		[JsonProperty("types")]
-		public string[] Types { get; set; }
+		public IEnumerable<string> Types { get; set; }
 
 		[JsonProperty("preference")]
 		public PreferenceContainerESInfo Preference { get; set; }
 
 		[JsonProperty("tags")]
-		public string[] Tags { get; set; }
+		public IEnumerable<string> Tags { get; set; }
 
 		[JsonProperty("familyMembers")]
-		public FamilyMemberESInfo[] FamilyMembersEsInfo { get; set; }
+		public IEnumerable<FamilyMemberESInfo> FamilyMembersESInfo { get; set; }
 
 		[JsonProperty("phones")]
-		public PhoneESInfo[] PhonesEsInfo { get; set; }
+		public IEnumerable<PhoneESInfo> PhonesESInfo { get; set; }
 
 		[JsonProperty("addresses")]
-		public AddressESInfo[] Addresses { get; set; }
+		public IEnumerable<AddressESInfo> Addresses { get; set; }
 	}
 }

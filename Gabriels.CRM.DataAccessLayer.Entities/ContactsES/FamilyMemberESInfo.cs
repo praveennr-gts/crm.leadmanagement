@@ -4,9 +4,12 @@ using Newtonsoft.Json;
 namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 {
 	public class FamilyMemberESInfo
-	{
+	{	
 		[JsonProperty("name")]
 		public string Name { get; set; }
+
+		[JsonIgnore]
+		public int IdContactRelationshipType { get; set; }
 
 		[JsonProperty("relationshipType")]
 		public string RelationshipType { get; set; }

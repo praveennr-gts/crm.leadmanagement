@@ -28,7 +28,11 @@ namespace Gabriels.CRM.BusinessLayer.ContactsES
 				.ForMember(dst => dst.ExternalSyncEsInfo,
 					map => map.ResolveUsing(src => new ExternalSyncESInfo { Google = "tbc", Outlook = "tbc" }))
 				.ForMember(dst => dst.Lead,
-					map => map.ResolveUsing(src => new LeadContainerESInfo { Flag = src.Flag }));
+					map => map.ResolveUsing(src => new LeadContainerESInfo { Flag = src.Flag }))
+				.ForMember(dst => dst.Tags,
+					map => map.ResolveUsing(src => src.ContactTags.ConvertAll(item => item.Key)))
+				.ForMember(dst => dst.ContactGroup,
+					map => map.ResolveUsing(src => src.ContactGroupKey));
 
 			CreateMap<ContactEmailInfo, EmailESInfo>()
 				.ForMember(dst => dst.EmailAddress,
@@ -49,6 +53,8 @@ namespace Gabriels.CRM.BusinessLayer.ContactsES
 					map => map.ResolveUsing(src => src.Verified));
 
 			CreateMap<ContactAddressInfo, AddressESInfo>();
+
+			CreateMap<ContactListingInfo, AddressESInfo>();
 
 			CreateMap<ContactPreferenceInfo, ResidentialBuyerESInfo>()
 				.ForMember(dst => dst.Price,

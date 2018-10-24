@@ -35,7 +35,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
 
-			contactsDAL.Setup(dal => dal.GetContactByIdContactAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
+			contactsDAL.Setup(dal => dal.GetContactByIdContactAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult(new ContactInfo()));
 			contactsDAL.Setup(dal => dal.GetContactsViewedEneListingsByIdsAsync(It.IsAny<int>(), It.IsAny<List<string>>()))
 				.Returns(Task.FromResult<IEnumerable<Dictionary<string, string>>>(new List<Dictionary<string, string>>()));

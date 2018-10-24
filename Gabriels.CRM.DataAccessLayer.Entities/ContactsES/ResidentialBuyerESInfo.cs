@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
@@ -38,18 +39,18 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		public bool? IsCurrentlyRenting { get; set; }
 
 		[JsonProperty("lifeStyles")]
-		public string[] LifeStyles { get; set; }
+		public IEnumerable<string> LifeStyles { get; set; }
 
 		[JsonProperty("channel")]
 		public string Channel { get; set; }
 
 		[JsonProperty("propertyTypes")]
-		public string[] PropertyTypes { get; set; }
+		public IEnumerable<string> PropertyTypes { get; set; }
 
 		[JsonProperty("locations")]
-		public string[] Locations { get; set; }
+		public IEnumerable<string> Locations { get; set; }
 
 		[JsonProperty("listings")]
-		public AddressESInfo[] Listings { get; set; }
+		public IEnumerable<AddressESInfo> Listings { get; set; }
 	}
 }

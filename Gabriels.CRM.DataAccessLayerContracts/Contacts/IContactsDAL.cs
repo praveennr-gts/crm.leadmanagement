@@ -11,7 +11,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 	[Intercept(InterceptorService.Security)]
 	public partial interface IContactsDAL
 	{
-		Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken, bool includeCustomerInfo);
+		Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken = null, bool includeCustomerInfo = false, bool isAdminMode = false);
 		Task<ContactInfo> GetContactByIdLeadAsync(int idLead, string authenticationToken);
 
 		Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser, int idAccountGroup,

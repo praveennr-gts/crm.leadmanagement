@@ -7,6 +7,7 @@ using Gabriels.CRM.BusinessLayer.ContactsES.MetadataMappers.Abstract;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 
@@ -32,9 +33,8 @@ namespace Gabriels.CRM.BusinessLayer.ContactsES
 			_metadataMapperFactory = metadataMapperFactory;
 		}
 
-		public async Task<ContactESInfo> GetContactESInfoByIdContactAsync(int idContact)
+		public async Task<ContactESInfo> GetContactESInfoFromContactInfo(ContactInfo contactInfo)
 		{
-			var contactInfo = await _contactsDAL.GetContactByIdAsync(idContact);
 			var contactESInfo = Mapper.Map<ContactESInfo>(contactInfo);
 
 			if (contactInfo.IdPurchaseType.HasValue)
@@ -92,7 +92,7 @@ namespace Gabriels.CRM.BusinessLayer.ContactsES
 
 				if (contactInfo.Locations != null)
 				{
-					var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(contactInfo.Locations.ConvertAll(item => item.Region!=null ? decimal.Parse(item.Region.Split(':')[0]): 0));
+					var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(contactInfo.Locations.ConvertAll(item => item.Region != null ? decimal.Parse(item.Region.Split(':')[0]) : 0));
 
 					contactESInfo.Preference.ResidentialBuyer.Locations = regions.ToList().ConvertAll(item => item.SEOPath);
 				}
@@ -102,12 +102,28 @@ namespace Gabriels.CRM.BusinessLayer.ContactsES
 			{
 				if (contactInfo.ClientCustomerTypes != null)
 				{
-					contactESInfo.Preference.CommercialBuyer.CustomerTypes= _metadataMapperFactory.ClientCustomerTypeMetadataMapper.GetMetadataKeysByIds(contactInfo.ClientCustomerTypes.ConvertAll(item => item.IdClientCustomerType));
+					contactESInfo.Preference.CommercialBuyer.CustomerTypes = _metadataMapperFactory.ClientCustomerTypeMetadataMapper.GetMetadataKeysByIds(contactInfo.ClientCustomerTypes.ConvertAll(item => item.IdClientCustomerType));
 				}
 				if (contactInfo.PropertyDescriptionTypes != null)
 				{
 					contactESInfo.Preference.CommercialBuyer.PropertyDescriptionTypes = _metadataMapperFactory.PropertyDescriptionTypeMetadataMapper.GetMetadataKeysByIds(contactInfo.PropertyDescriptionTypes.ConvertAll(item => item.IdPropertyDescriptionType));
 				}
+			}
+
+			if (contactESInfo.PhonesESInfo != null)
+			{
+				contactESInfo.PhonesESInfo.ToList().ForEach(item =>
+				{
+					item.Type = _metadataMapperFactory.ContactPhoneTypeMetadataMapper.GetMetadataKeyById(item.IdPhoneType);
+				});
+			}
+
+			if (contactESInfo.FamilyMembersESInfo != null)
+			{
+				contactESInfo.FamilyMembersESInfo.ToList().ForEach(item =>
+				{
+					item.RelationshipType = _metadataMapperFactory.ContactRelationshipTypeMetadataMapper.GetMetadataKeyById(item.IdContactRelationshipType);
+				});
 			}
 
 			return contactESInfo;

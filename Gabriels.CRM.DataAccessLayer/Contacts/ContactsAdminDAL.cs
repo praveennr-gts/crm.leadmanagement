@@ -6,14 +6,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 {
 	partial class ContactsDAL 
 	{
-		public Task<IEnumerable<int>> GetAllContactsIds()
+		public async Task<IEnumerable<int>> GetAllContactsIdsAsync()
 		{
-			throw new System.NotImplementedException();
-		}
-
-		public Task<ContactInfo> GetContactById(int id)
-		{
-			throw new System.NotImplementedException();
+			return await QueryAsync<int>("usp_Admin_GetAllContactIds");
 		}
 	}
 }

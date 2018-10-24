@@ -78,6 +78,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			CreateMap<ContactPurchaseTypeInfo, ContactPurchaseType>();
 			CreateMap<LeadStatusInfo, LeadStatus>();
+			CreateMap<LeadTypeInfo, LeadType>();
 
 			CreateMap<Contact, ContactInfo>()
 				.ForMember(dst => dst.IdContactGroup, map => map.NullSubstitute(0))

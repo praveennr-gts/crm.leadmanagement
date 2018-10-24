@@ -13,6 +13,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetContactById] --947330,'3B810F62-7229-4839-A4D
 	,@AuthenticationToken VARCHAR(500) = NULL
 	,@AllowAgentAccessBrokerContacts CHAR(1) = 'N'
 	,@IncludeCustomerInfo BIT = 0
+	,@IsAdminMode BIT = 0
 AS
 BEGIN
 	--08/21/15: Adjust DateCreated with UTC offset for display
@@ -36,16 +37,22 @@ BEGIN
 	------------------------------------------------------------------
 	-- User Details
 	------------------------------------------------------------------
-	SELECT @IdAccount = IdAccount
-		,@IdAccountGroup = IdAccountGroup
-		,@IdAgent = CASE 
-			WHEN RecordType = 2
-				THEN IdRecord
-			ELSE NULL
-			END
-	FROM dbo.AppUser WITH (NOLOCK)
-	WHERE AuthenticationToken = @AuthenticationToken
-
+	IF(@IsAdminMode = 0)
+	BEGIN
+		SELECT @IdAccount = IdAccount
+			,@IdAccountGroup = IdAccountGroup
+			,@IdAgent = CASE 
+				WHEN RecordType = 2
+					THEN IdRecord
+				ELSE NULL
+				END
+		FROM dbo.AppUser WITH (NOLOCK)
+		WHERE AuthenticationToken = @AuthenticationToken
+	END
+	ELSE
+	BEGIN 
+		SELECT @IdAccountGroup = IdAccountGroup, @IdAccount = IdAccount FROM Contact WHERE IdContact = @IdContact
+	END
 	SELECT @IdWebsite = IdWebsite
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
