@@ -566,7 +566,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			await _contactsDAL.RemoveTagFromAllContactsAsync(idTag, user.IdAccount, user.IdAccountGroup);
+			await _contactsDAL.RemoveTagFromAllContactsAsync(idTag, user.IdAppUser);
 		}
 
 		public async Task TagContactsAsync(IEnumerable<IntValue> idTags, IEnumerable<IntValue> idContacts)

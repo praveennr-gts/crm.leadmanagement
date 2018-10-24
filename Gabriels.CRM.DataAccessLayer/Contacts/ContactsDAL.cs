@@ -520,14 +520,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
-		public async Task RemoveTagFromAllContactsAsync(int idTag, int idAccount, int idAccountGroup)
+		public async Task RemoveTagFromAllContactsAsync(int idTag, int idAppUser)
 		{
 			await ExecuteAsync("usp_Remove_ContactTag_All",
 				new
 				{
 					Tag = idTag,
-					IdAccount = idAccount,
-					IdAccountGroup = idAccountGroup
+					IdAppUser = idAppUser
 				});
 
 		}
