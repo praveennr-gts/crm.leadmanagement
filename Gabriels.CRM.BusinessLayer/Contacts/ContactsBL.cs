@@ -610,6 +610,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<Contact>>(result);
 		}
 
+		public async Task<IEnumerable<ContactConsultant>> GetConsultantsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetConsultantsAsync(user.Website.IdWebsite);
+
+			return Mapper.Map<IEnumerable<ContactConsultant>>(result);
+		}
+
 		private Listing GetListingFromDictionary(Dictionary<string, string> listingDictionary)
 		{
 			// get listing price
