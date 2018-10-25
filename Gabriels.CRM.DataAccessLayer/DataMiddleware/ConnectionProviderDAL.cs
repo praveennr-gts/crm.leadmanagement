@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Base.Configuration;
+using Gabriels.CRM.DataAccessLayer.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayer.Entities.DataMiddleware;
 using Gabriels.CRM.DataAccessLayerContracts.DataMiddleware;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;

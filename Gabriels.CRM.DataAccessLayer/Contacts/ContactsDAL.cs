@@ -8,7 +8,8 @@ using Dapper;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
-using Gabriels.CRM.DataAccessLayer.Base.Configuration;
+using Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch;
+using Gabriels.CRM.DataAccessLayer.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Utilities;
@@ -24,8 +25,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 {
 	partial class ContactsDAL : BaseDataAccessLayer, IContactsDAL
 	{
-		public ContactsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
-			: base(sqlConfigurationProvider, queryStatsMessageProvider)
+		public ContactsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchConfigurationProvider)
 		{
 		}
 

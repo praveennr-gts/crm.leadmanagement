@@ -4,6 +4,8 @@ using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Account;
 using Gabriels.CRM.DataAccessLayer.Authorization;
 using Gabriels.CRM.DataAccessLayer.Base.Configuration;
+using Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch;
+using Gabriels.CRM.DataAccessLayer.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayer.Campaign;
 using Gabriels.CRM.DataAccessLayer.ConfigConfiguration;
 using Gabriels.CRM.DataAccessLayer.Contacts;
@@ -67,6 +69,8 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<TemplatesDAL>().As<ITemplatesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CampaignDAL>().As<ICampaignDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MassEmailDAL>().As<IMassEmailDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+
+			builder.RegisterType<ElasticSearchConfigurationProvider>().As<IElasticSearchConfigurationProvider>().SingleInstance();
 		}
 	}
 }

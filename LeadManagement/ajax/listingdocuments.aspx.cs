@@ -8,8 +8,8 @@ using LeadManagement.Utilities;
 using LeadManagement.Utilities;
 using System.Net;
 using System.Web.UI;
-using Gabriels.CRM.BusinessLayer.ContextDataProvider;
 using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
+using Gabriels.CRM.Common.ContextDataProvider;
 
 // ReSharper disable once CheckNamespace
 namespace LeadManagement.Includes.ajax

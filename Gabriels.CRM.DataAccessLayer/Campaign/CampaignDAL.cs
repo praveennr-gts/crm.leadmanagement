@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Base.Configuration;
+using Gabriels.CRM.DataAccessLayer.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Campaign;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 

@@ -4,8 +4,6 @@ using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.BusinessLayer.Campaign;
 using Gabriels.CRM.BusinessLayer.Configuration;
-using Gabriels.CRM.BusinessLayer.ConfigurationProviders;
-using Gabriels.CRM.BusinessLayer.ConfigurationProviders.ElasticSearch;
 using Gabriels.CRM.BusinessLayer.ConfigurationProviders.Endeca;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.ContactsES;
@@ -16,11 +14,6 @@ using Gabriels.CRM.BusinessLayer.Saml;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BusinessLayer.Views;
 using Gabriels.CRM.BusinessLayer.Views.Validators;
-using Gabriels.CRM.BusinessLayer.ContextDataProvider;
-using Gabriels.CRM.BusinessLayer.ContextDataProvider.CacheContext;
-using Gabriels.CRM.BusinessLayer.ContextDataProvider.HttpContext;
-using Gabriels.CRM.BusinessLayer.ContextDataProvider.SessionContext;
-using Gabriels.CRM.BusinessLayer.ContextDataProvider.StaticContext;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.EnviromentVariables;
 using Gabriels.CRM.BusinessLayer.Http;
@@ -77,21 +70,6 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<XpressDocsPrintProviderBL>().As<IXpressDocsPrintProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<HttpRequestor>().As<IHttpRequestor>();
 			builder.RegisterType<XmlSerializerBL>().As<IXmlSerializerBL>();
-			//Contexts
-			builder.RegisterType<CacheContextGetter>();
-			builder.RegisterType<HttpContextGetter>();
-			builder.RegisterType<SessionContextGetter>();
-			builder.RegisterType<StaticContextGetter>();
-			builder.RegisterType<CacheContextSetter>();
-			builder.RegisterType<HttpContextSetter>();
-			builder.RegisterType<SessionContextSetter>();
-			builder.RegisterType<StaticContextSetter>();
-			builder.RegisterType<CacheContextRemover>();
-			builder.RegisterType<HttpContextRemover>();
-			builder.RegisterType<SessionContextRemover>();
-			builder.RegisterType<StaticContextRemover>();
-			builder.RegisterType<DynamicDataProviderFactory>().As<IDynamicDataProviderFactory>();
-			builder.RegisterType<ContextRemoverFactory>().As<IContextRemoverFactory>();
 			//Searchers
 			builder.RegisterType<LeadsDetailsSearcher>();
 			builder.RegisterType<LeadsAdditionalDocsSearcher>();
@@ -140,8 +118,6 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<DXServiceProviderBL>().As<IDXServiceProviderBL>();
 
 			builder.RegisterType<EndecaConfigurationProvider>().As<IEndecaConfigurationProvider>().SingleInstance();
-			builder.RegisterType<ElasticSearchConfigurationProvider>().As<IElasticSearchConfigurationProvider>().SingleInstance();
-
 		}
 	}
 }

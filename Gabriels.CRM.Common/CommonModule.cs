@@ -3,6 +3,11 @@ using Castle.DynamicProxy;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Authorization.Validators;
 using Gabriels.CRM.Common.Configuration;
+using Gabriels.CRM.Common.ContextDataProvider;
+using Gabriels.CRM.Common.ContextDataProvider.CacheContext;
+using Gabriels.CRM.Common.ContextDataProvider.HttpContext;
+using Gabriels.CRM.Common.ContextDataProvider.SessionContext;
+using Gabriels.CRM.Common.ContextDataProvider.StaticContext;
 using Gabriels.CRM.Common.Interceptors;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.Common.Reflection;
@@ -28,6 +33,23 @@ namespace Gabriels.CRM.Common
 			builder.RegisterType<AuthenticationAttributeValidator>();
 			builder.RegisterType<AuthorizationAttributeValidator>();
 			builder.RegisterType<AuthorizationAttributeValidatorFactory>().As<IAuthorizationAttributeValidatorFactory>();
+
+			//Contexts
+			builder.RegisterType<CacheContextGetter>();
+			builder.RegisterType<HttpContextGetter>();
+			builder.RegisterType<SessionContextGetter>();
+			builder.RegisterType<StaticContextGetter>();
+			builder.RegisterType<CacheContextSetter>();
+			builder.RegisterType<HttpContextSetter>();
+			builder.RegisterType<SessionContextSetter>();
+			builder.RegisterType<StaticContextSetter>();
+			builder.RegisterType<CacheContextRemover>();
+			builder.RegisterType<HttpContextRemover>();
+			builder.RegisterType<SessionContextRemover>();
+			builder.RegisterType<StaticContextRemover>();
+			builder.RegisterType<DynamicDataProviderFactory>().As<IDynamicDataProviderFactory>();
+			builder.RegisterType<ContextRemoverFactory>().As<IContextRemoverFactory>();
+
 		}
 	}
 }
