@@ -13,15 +13,13 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 	{
 		readonly ConcurrentBag<int> idBag = new ConcurrentBag<int>();
 
-		readonly IContactsDAL contactsDAL = Container.Resolve<IContactsDAL>();
-
 		readonly IContactsESBL contactsESBL = Container.Resolve<IContactsESBL>();
 
 
 		public async Task Rollout()
 		{
 
-			IEnumerable<int> contactsIds = await contactsDAL.GetAllContactsIdsAsync();
+			IEnumerable<int> contactsIds = await contactsESBL.GetAllContactsIdsAsync();
 
 			RolloutInternal(contactsIds);
 
@@ -38,10 +36,8 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 			{
 				try
 				{
-					var contact = await contactsDAL.GetContactByIdContactAsync(idContact, isAdminMode: true);
-
 					//map to ES entity
-					contactsESBL.GetContactESInfoFromContactInfo(contact);
+					contactsESBL.GetContactESInfoFromDbByIdContact(idContact);
 
 					//call ES dal
 				}

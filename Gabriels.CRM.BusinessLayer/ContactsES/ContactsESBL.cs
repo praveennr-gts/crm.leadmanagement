@@ -33,8 +33,16 @@ namespace Gabriels.CRM.BusinessLayer.ContactsES
 			_metadataMapperFactory = metadataMapperFactory;
 		}
 
-		public async Task<ContactESInfo> GetContactESInfoFromContactInfo(ContactInfo contactInfo)
+		public async Task<IEnumerable<int>> GetAllContactsIdsAsync()
 		{
+			return await _contactsDAL.GetAllContactsIdsAsync();
+		}
+
+		public async Task<ContactESInfo> GetContactESInfoFromDbByIdContact(int idContact)
+		{
+			var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, isAdminMode: true);
+		
+
 			var contactESInfo = Mapper.Map<ContactESInfo>(contactInfo);
 
 			if (contactInfo.IdPurchaseType.HasValue)

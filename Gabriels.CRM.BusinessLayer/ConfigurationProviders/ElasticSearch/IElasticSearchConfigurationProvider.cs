@@ -2,6 +2,8 @@
 {
 	public interface IElasticSearchConfigurationProvider
 	{
+		int IdWebsite { get; }
+
 		string Uri { get; }
 
 		string Alias { get; }
