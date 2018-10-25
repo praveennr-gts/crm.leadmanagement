@@ -191,6 +191,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			var accountBL = Container.Resolve<IAccountBL>();
 			var md5Hasher = Container.Resolve<IMD5Hasher>();
+
 			var success = await accountBL.UpdateApplicationUserAsync(email, tempPwd);
 
 			if (success)

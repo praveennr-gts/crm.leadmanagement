@@ -25,6 +25,8 @@ namespace Gabriels.CRM.DbUp
 				{ "TTREndecaDBName" , ConfigurationManager.AppSettings["TTREndecaDBName"] },
 				{ "IBEndecaServer" , ConfigurationManager.AppSettings["IBEndecaServer"] },
 				{ "IBEndecaDBName" , ConfigurationManager.AppSettings["IBEndecaDBName"] },
+				{ "CMSDBServer" , ConfigurationManager.AppSettings["CMSDBServer"] },
+				{ "CMSDBName" , ConfigurationManager.AppSettings["CMSDBName"] },
 			};
 
 			var runner = new Runner(connectionString, variables);
