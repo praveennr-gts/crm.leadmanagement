@@ -11,6 +11,6 @@ namespace Gabriels.CRM.BusinessLayer.ContactsES
 	{
 		Task<IEnumerable<int>> GetAllContactsIdsAsync();
 
-		Task<ContactESInfo> GetContactESInfoFromDbByIdContact(int idContact);
+		Task<ContactESInfo> GetContactESInfoByIdContact(int idContact);
 	}
 }

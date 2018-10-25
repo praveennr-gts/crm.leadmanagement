@@ -37,7 +37,7 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 				try
 				{
 					//map to ES entity
-					contactsESBL.GetContactESInfoFromDbByIdContact(idContact);
+					contactsESBL.GetContactESInfoByIdContact(idContact);
 
 					//call ES dal
 				}

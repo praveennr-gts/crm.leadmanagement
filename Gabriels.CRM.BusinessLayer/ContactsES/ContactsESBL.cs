@@ -7,7 +7,6 @@ using Gabriels.CRM.BusinessLayer.ContactsES.MetadataMappers.Abstract;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 
@@ -38,7 +37,7 @@ namespace Gabriels.CRM.BusinessLayer.ContactsES
 			return await _contactsDAL.GetAllContactsIdsAsync();
 		}
 
-		public async Task<ContactESInfo> GetContactESInfoFromDbByIdContact(int idContact)
+		public async Task<ContactESInfo> GetContactESInfoByIdContact(int idContact)
 		{
 			var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, isAdminMode: true);
 		
