@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Gabriels.CRM.ESUp.Migration._4._7._0;
 
 namespace Gabriels.CRM.ESUp.MigrationCore
 {
 	public class MigrationHandler : IMigrationHandler
 	{
-		public bool Rollout()
+		public async Task<bool> Rollout()
 		{
 			var result = true;
 			var migrationCodes = GetMigrationCodes();
@@ -15,7 +16,7 @@ namespace Gabriels.CRM.ESUp.MigrationCore
 			{
 				try
 				{
-					migrationCode.Rollout();
+					await migrationCode.Rollout();
 
 					MarkMigrationCode(migrationCode);
 
@@ -29,7 +30,7 @@ namespace Gabriels.CRM.ESUp.MigrationCore
 			return result;
 		}
 
-		public bool Rollback()
+		public async Task<bool> Rollback()
 		{
 			throw new NotImplementedException();
 		}

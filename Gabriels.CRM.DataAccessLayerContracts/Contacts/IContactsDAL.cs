@@ -5,6 +5,7 @@ using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 {
@@ -73,5 +74,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<IEnumerable<ContactInfo>> GetOwnMatchingRentersResultsAsync(int idContact);
 
 		Task<IEnumerable<ContactInfo>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact);
+
+		Task<bool> Index(ContactESInfo contactInfo);
 	}	
 }

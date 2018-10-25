@@ -1,12 +1,13 @@
 ﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.ESUp.MigrationCore
 {
 	public interface IMigrationHandler
 	{
-		bool Rollout();
+		Task<bool> Rollout();
 
-		bool Rollback();
+		Task<bool> Rollback();
 
 		IEnumerable<IMigrationCode> GetMigrationCodes();
 

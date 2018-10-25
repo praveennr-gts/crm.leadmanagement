@@ -2,7 +2,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.ContactsES;
+using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.ESUp.MigrationCore;
 using Gabriels.CRM.ModuleContainer;
@@ -13,13 +13,13 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 	{
 		readonly ConcurrentBag<int> idBag = new ConcurrentBag<int>();
 
-		readonly IContactsESBL contactsESBL = Container.Resolve<IContactsESBL>();
+		readonly IContactsDAL contactsDAL = Container.Resolve<IContactsDAL>();
 
+		readonly IContactsBL contactsBL = Container.Resolve<IContactsBL>();
 
 		public async Task Rollout()
 		{
-
-			IEnumerable<int> contactsIds = await contactsESBL.GetAllContactsIdsAsync();
+			IEnumerable<int> contactsIds = await contactsBL.GetAllContactsIdsAsync();
 
 			RolloutInternal(contactsIds);
 
@@ -32,14 +32,21 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 		private async Task RolloutInternal(IEnumerable<int> idContacts)
 		{
 
+			//map to ES entity
+			var tt = await contactsBL.GetContactESInfoByIdContactAsync(1);
+
+			//call ES dal
+			var ttt = await contactsDAL.Index(tt);
+
 			Parallel.ForEach(idContacts, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, async idContact =>
 			{
 				try
 				{
 					//map to ES entity
-					contactsESBL.GetContactESInfoByIdContact(idContact);
+					var contact = await contactsBL.GetContactESInfoByIdContactAsync(idContact);
 
 					//call ES dal
+					var result = await contactsDAL.Index(contact);
 				}
 				catch (Exception ex)
 				{

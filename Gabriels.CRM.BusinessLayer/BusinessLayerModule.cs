@@ -6,9 +6,8 @@ using Gabriels.CRM.BusinessLayer.Campaign;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.ConfigurationProviders.Endeca;
 using Gabriels.CRM.BusinessLayer.Contacts;
-using Gabriels.CRM.BusinessLayer.ContactsES;
-using Gabriels.CRM.BusinessLayer.ContactsES.MetadataMappers;
-using Gabriels.CRM.BusinessLayer.ContactsES.MetadataMappers.Abstract;
+using Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers;
+using Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers.Abstract;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Saml;
 using Gabriels.CRM.BusinessLayer.TimeZone;
@@ -53,7 +52,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<TemplatesBL>().As<ITemplatesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CampaignBL>().As<ICampaignBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MD5Hasher>().As<IMD5Hasher>();
-			builder.RegisterType<ContactsESBL>().As<IContactsESBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+
             //Singletons
             builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MassEmailBL>().As<IMassEmailBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

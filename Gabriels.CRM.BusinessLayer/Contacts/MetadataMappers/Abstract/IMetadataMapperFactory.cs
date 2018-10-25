@@ -1,0 +1,17 @@
+﻿namespace Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers.Abstract
+{
+	public interface IMetadataMapperFactory
+	{
+		IChannelMetadataMapper ChannelMetadataMapper { get; set; }
+		IClientCustomerTypeMetadataMapper ClientCustomerTypeMetadataMapper { get; set; }
+		IContactPhoneTypeMetadataMapper ContactPhoneTypeMetadataMapper { get; set; }
+		IContactPurchaseTypeMetadataMapper ContactPurchaseTypeMetadataMapper { get; set; }
+		IContactRelationshipTypeMetadataMapper ContactRelationshipTypeMetadataMapper { get; set; }
+		IContactTypeMetadataMapper ContactTypeMetadataMapper { get; set; }
+		ILeadStatusMetadataMapper LeadStatusMetadataMapper { get; set; }
+		ILifestyleMetadataMapper LifestyleMetadataMapper { get; set; }
+		IPropertyDescriptionTypeMetadataMapper PropertyDescriptionTypeMetadataMapper { get; set; }
+		IPropertyTypeMetadataMapper PropertyTypeMetadataMapper { get; set; }
+		ILeadTypeMetadataMapper LeadTypeMetadataMapper { get; set; }
+	}
+}

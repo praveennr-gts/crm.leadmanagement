@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayer.Base.Configuration.Sql;
+using Gabriels.CRM.DataAccessLayer.Base.Contracts;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 
 namespace Gabriels.CRM.DataAccessLayer.Base

@@ -7,6 +7,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.Common.Interceptors.Setup;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
@@ -79,5 +80,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<IEnumerable<Contact>> GetOwnMatchingRentersResultsAsync(int idContact);
 
 		Task<IEnumerable<Contact>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact);
+
+		Task<IEnumerable<int>> GetAllContactsIdsAsync();
+
+		Task<ContactESInfo> GetContactESInfoByIdContactAsync(int idContact);
+
+		Task<ContactESInfo> GetContactESInfoByContactInfo(ContactInfo contactInfo);
 	}
 }
