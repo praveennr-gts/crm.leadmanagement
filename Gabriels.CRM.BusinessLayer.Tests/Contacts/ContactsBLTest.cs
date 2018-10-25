@@ -922,7 +922,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
 
 			//Act
-			var result = await contactsBL.GetContactTypesAsync();
+			var result = await contactsBL.GetConsultantsAsync();
 
 			//Assert
 			Assert.IsNotNull(result);
