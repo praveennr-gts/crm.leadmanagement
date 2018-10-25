@@ -78,6 +78,7 @@
   <ItemGroup>
     <Compile Include="Base\BaseEndecaDataAccessLayer.cs" />
     <Compile Include="Base\BaseDataAccessLayer.cs" />
+    <Compile Include="Base\IElasticSearchAccessLayer.cs" />
     <Compile Include="Campaign\CampaignDAL.cs" />
     <Compile Include="Authorization\AuthorizationDAL.cs" />
     <Compile Include="Base\BaseSqlDataAccessLayer.cs" />
