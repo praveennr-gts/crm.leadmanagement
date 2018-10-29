@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
@@ -41,9 +42,17 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 
 		private ElasticSearchConfigurationInfo ElasticSearchConfigurationInformation
 		{
-			get {
-				return _dynamicDataProviderFactory.StaticDataProvider[CacheKey] ??
-						(_dynamicDataProviderFactory.StaticDataProvider[CacheKey] = _configurationDAL.GetElasticSearchConfigurationInfoByIdWebsite(IdWebsite));
+			get
+			{
+				var configInfo = _dynamicDataProviderFactory.StaticDataProvider[CacheKey];
+
+				if (configInfo == null)
+				{
+					configInfo = _configurationDAL.GetElasticSearchConfigurationInfoByIdWebsite(IdWebsite);
+					_dynamicDataProviderFactory.StaticDataProvider[CacheKey] = configInfo;
+				}
+
+				return configInfo;
 			}
 		}
 	}

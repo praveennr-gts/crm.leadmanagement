@@ -1,8 +1,11 @@
 ﻿using System.Collections.Generic;
+using Nest;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 {
+	[JsonObject(Title = "contact")]
+	[Nest.ElasticsearchType(IdProperty = "IdContact", Name = "contact")]
 	public class ContactESInfo
 	{
 		[JsonProperty("id")]
@@ -41,9 +44,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("idAppUserConsultant")]
 		public int IdAppUserConsultant { get; set; }
 
-		[JsonProperty("budget")]
-		public decimal? Budget { get; set; }
-
 		[JsonProperty("title")]
 		public string Title { get; set; }
 
@@ -74,6 +74,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("contactGroup")]
 		public string ContactGroup { get; set; }
 
+		[Nested]
 		[JsonProperty("emails")]
 		public IEnumerable<EmailESInfo> Emails { get; set; }
 
@@ -86,6 +87,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("tags")]
 		public IEnumerable<string> Tags { get; set; }
 
+		[Nested]
 		[JsonProperty("familyMembers")]
 		public IEnumerable<FamilyMemberESInfo> FamilyMembersESInfo { get; set; }
 

@@ -7,7 +7,13 @@ namespace Gabriels.CRM.ESUp.Fakes
 	{
 		public ApplicationUser GetApplicationUser()
 		{
-			return new ApplicationUser();
+			return new ApplicationUser()
+			{
+				Website = new Website()
+				{
+					IdWebsite = 0
+				}
+			};
 		}
 	}
 }

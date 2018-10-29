@@ -12,6 +12,30 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 {
 	abstract partial class BaseDataAccessLayer : ISqlDataAccessLayer, IEndecaDataAccessLayer
 	{
+		public T QueryFirstOrDefault<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
+		{
+			T result;
+
+			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
+			{
+				connection.StatisticsEnabled = true;
+
+				connection.Open();
+
+				try
+				{
+					result = connection.QueryFirstOrDefault<T>(sql, parameters, null, SqlConfigurationProvider.SqlTimeout, commandType);
+				}
+				catch (Exception ex)
+				{
+					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
+				}
+
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
+			}
+			return result;
+		}
+
 		public async Task<T> QueryFirstOrDefaultAsync<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			T result;

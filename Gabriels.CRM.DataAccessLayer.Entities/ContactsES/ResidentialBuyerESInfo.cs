@@ -17,6 +17,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("sqft")]
 		public DecimalIntervalESInfo Sqft { get; set; }
 
+		[JsonProperty("budget")]
+		public decimal? Budget { get; set; }
+
 		[JsonProperty("lotAcreage")]
 		public string LotAcreage { get; set; }
 

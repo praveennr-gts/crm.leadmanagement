@@ -5,9 +5,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 {
 	partial class ContactsDAL 
 	{
-		public async Task<IEnumerable<int>> GetAllContactsIdsAsync()
+		public async Task<IEnumerable<int>> GetContactsIdsAsync(int pageNumber, int recordsPerPage)
 		{
-			return await QueryAsync<int>("usp_Admin_GetAllContactIds");
+			return await QueryAsync<int>("usp_Admin_GetContactIds", new { PageNumber = pageNumber , RecordsPerPage = recordsPerPage});
 		}
 	}
 }

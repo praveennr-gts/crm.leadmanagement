@@ -52,6 +52,19 @@ BEGIN
 	ELSE
 	BEGIN 
 		SELECT @IdAccountGroup = IdAccountGroup, @IdAccount = IdAccount FROM Contact WHERE IdContact = @IdContact
+		
+		SELECT TOP 1 @AuthenticationToken = AuthenticationToken
+		FROM AppUser 
+		WHERE IdAccountGroup = @IdAccountGroup AND dbo.[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount) = @IdAccount
+			AND RecordType = 3 AND Active='Y'
+			
+		IF(@AuthenticationToken IS NULL)
+		BEGIN 
+			SELECT TOP 1 @AuthenticationToken = AuthenticationToken
+			FROM AppUser 
+			WHERE IdAccountGroup = @IdAccountGroup
+				AND RecordType = 3 AND Active='Y'
+		END
 	END
 	SELECT @IdWebsite = IdWebsite
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)

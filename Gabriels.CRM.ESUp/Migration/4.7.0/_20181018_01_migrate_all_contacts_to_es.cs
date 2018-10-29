@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
@@ -19,40 +20,51 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 
 		public async Task Rollout()
 		{
-			IEnumerable<int> contactsIds = await contactsBL.GetAllContactsIdsAsync();
-
-			RolloutInternal(contactsIds);
-
-			if (!idBag.IsEmpty)
+			var pageNumber = 1;
+			var recordsPerPage = 150;
+			IEnumerable<int> contactsIds = null;
+			do
 			{
-				RolloutInternal(idBag.ToArray());
-			}
+				contactsIds = await contactsBL.GetContactsIdsAsync(pageNumber, recordsPerPage);
+
+				RolloutInternal(contactsIds);
+
+				Console.WriteLine("Processed record count: " + pageNumber * recordsPerPage);
+
+				pageNumber++;
+			} while (contactsIds.Any());
 		}
 
 		private async Task RolloutInternal(IEnumerable<int> idContacts)
 		{
+			List<Task> taskCollection = new List<Task>();
 
-			//map to ES entity
-			var tt = await contactsBL.GetContactESInfoByIdContactAsync(1);
-
-			//call ES dal
-			var ttt = await contactsDAL.Index(tt);
-
-			Parallel.ForEach(idContacts, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, async idContact =>
+			foreach (var idContact in idContacts)
 			{
-				try
+				Task task = new Task(() =>
 				{
-					//map to ES entity
-					var contact = await contactsBL.GetContactESInfoByIdContactAsync(idContact);
+					try
+					{
+						Console.WriteLine("Processing contact: " + idContact);
 
-					//call ES dal
-					var result = await contactsDAL.Index(contact);
-				}
-				catch (Exception ex)
-				{
-					idBag.Add(idContact);
-				}
-			});
+						//map to ES entity
+						var contact = contactsBL.GetContactESInfoByIdContactAsync(idContact).Result;
+
+						//call ES dal
+						var result = contactsDAL.Index(contact).Result;
+
+						Console.WriteLine("Processed contact: " + idContact);
+
+					}
+					catch (Exception ex)
+					{
+						idBag.Add(idContact);
+					}
+				});
+				task.Start();
+				taskCollection.Add(task);
+			}
+			Task.WaitAll(taskCollection.ToArray());
 		}
 
 		public Task Rollback()

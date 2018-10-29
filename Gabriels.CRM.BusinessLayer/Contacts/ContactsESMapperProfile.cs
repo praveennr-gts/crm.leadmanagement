@@ -66,7 +66,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					map => map.ResolveUsing(src => new DecimalIntervalESInfo
 					{
 						Min = src.MinSqFtResidential, Max = src.MaxSqFtResidential
-					}));
+					}))
+				.ForMember(dst => dst.Budget,
+					map => map.ResolveUsing(src => src.ResidentialBudget));
 
 			CreateMap<ContactPreferenceInfo, CommercialBuyerESInfo>()
 				.ForMember(dst => dst.Price,
@@ -93,7 +95,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					map => map.ResolveUsing(src => new DecimalIntervalESInfo
 					{
 						Min = src.MinPercentageOfOffice, Max = src.MaxPercentageOfOffice
-					}));
+					}))
+				.ForMember(dst => dst.Budget,
+					map => map.ResolveUsing(src => src.CommercialBudget)); ;
 
 			CreateMap<SellerPreferenceInfo, SellerESInfo>()
 				.ForMember(dst => dst.Price,

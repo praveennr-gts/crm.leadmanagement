@@ -41,9 +41,9 @@ namespace Gabriels.CRM.DataAccessLayer.ConfigConfiguration
 			return await QueryAsync<PropertyDescriptionTypeInfo>("usp_Configuration_GetPropertyDescriptionTypes");
 		}
 
-		public async Task<ElasticSearchConfigurationInfo> GetElasticSearchConfigurationInfoByIdWebsite(int idWebsite)
+		public ElasticSearchConfigurationInfo GetElasticSearchConfigurationInfoByIdWebsite(int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<ElasticSearchConfigurationInfo>("usp_Configuration_GetElasticSearchSettingsByIdWebsite", new { IdWebsite = idWebsite });
+			return QueryFirstOrDefault<ElasticSearchConfigurationInfo>("usp_Configuration_GetElasticSearchSettingsByIdWebsite", new { IdWebsite = idWebsite });
 		}
 	}
 }

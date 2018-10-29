@@ -19,6 +19,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		
 		Task<IEnumerable<PropertyDescriptionTypeInfo>> GetPropertyDescriptionTypesAsync();
 
-		Task<ElasticSearchConfigurationInfo> GetElasticSearchConfigurationInfoByIdWebsite(int idWebsite);
+		ElasticSearchConfigurationInfo GetElasticSearchConfigurationInfoByIdWebsite(int idWebsite);
 	}
 }

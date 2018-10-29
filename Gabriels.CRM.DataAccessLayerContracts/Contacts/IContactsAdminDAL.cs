@@ -8,6 +8,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 	[Intercept(InterceptorService.Security)]
 	public partial interface IContactsDAL
 	{
-		Task<IEnumerable<int>> GetAllContactsIdsAsync();
+		Task<IEnumerable<int>> GetContactsIdsAsync(int pageNumber, int recordsPerPage);
 	}	
 }
