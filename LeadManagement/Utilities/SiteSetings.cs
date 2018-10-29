@@ -83,6 +83,7 @@ namespace LeadManagement.Utilities
 		public string LoginBackgroundImageUrl { get; private set; }
 		public string LoginPageLayout { get; private set; }
 		public string FavIconUrl { get; private set; }
+		public string GoogleMapKey { get; private set; }
 
 		private SiteSettings(int idWebsite)
 		{
@@ -141,7 +142,8 @@ namespace LeadManagement.Utilities
 						LogoUrl = Convert.ToString(websiteDataReader["LogoUrl"]),
 						LoginBackgroundImageUrl = Convert.ToString(websiteDataReader["LoginBackgroundImageUrl"]),
 						LoginPageLayout = Convert.ToString(websiteDataReader["LoginPageLayout"]),
-						FavIconUrl = Convert.ToString(websiteDataReader["FavIconUrl"])
+						FavIconUrl = Convert.ToString(websiteDataReader["FavIconUrl"]),
+						GoogleMapKey = Convert.ToString(websiteDataReader["GoogleMapKey"])
 					};
 				}
 			}
