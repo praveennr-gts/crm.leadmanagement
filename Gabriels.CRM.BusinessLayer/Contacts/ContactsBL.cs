@@ -578,6 +578,40 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					Mapper.Map<IEnumerable<IntValueInfo>>(idContacts), user.Token);
 		}
 
+		public async Task<ContactGroup> CreateContactGroupAsync(ContactGroup contactGroup)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.CreateContactGroupAsync(Mapper.Map<ContactGroupInfo>(contactGroup), user.IdAppUser);
+
+			return Mapper.Map<ContactGroup>(result);
+
+		}
+
+		public async Task<IEnumerable<ContactGroup>> GetContactGroupsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result =
+				await _contactsDAL.GetContactGroupsAsync(user.IdAppUser);
+
+			return Mapper.Map<IEnumerable<ContactGroup>>(result);
+		}
+
+		public async Task DeleteContactGroupAsync(int idContactGroup)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			await _contactsDAL.DeleteContactGroupAsync(idContactGroup, user.IdAppUser);
+		}
+
+		public async Task MoveContactsToContactGroupAsync(IEnumerable<IntValue> idContacts, int idContactGroup)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			await
+				_contactsDAL.MoveContactsToContactGroupAsync(Mapper.Map<IEnumerable<IntValueInfo>>(idContacts), idContactGroup, user.IdAppUser);
+		}
+
 		public async Task<IEnumerable<AgentMatchingResidentialBuyers>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact)
 		{
 			var result = await _contactsDAL.GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(idContact);

@@ -69,6 +69,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task TagContactsAsync(IEnumerable<IntValue> idTags, IEnumerable<IntValue> idContacts);
 
+		Task<ContactGroup> CreateContactGroupAsync(ContactGroup contactGroup);
+
+		Task<IEnumerable<ContactGroup>> GetContactGroupsAsync();
+
+		Task DeleteContactGroupAsync(int idContactGroup);
+
+		Task MoveContactsToContactGroupAsync(IEnumerable<IntValue> idContacts, int idContactGroup);
+
 		Task<IEnumerable<AgentMatchingResidentialBuyers>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact);
 
 		Task<IEnumerable<Contact>> GetOwnMatchingResidentialBuyersResultsAsync(int idContact);

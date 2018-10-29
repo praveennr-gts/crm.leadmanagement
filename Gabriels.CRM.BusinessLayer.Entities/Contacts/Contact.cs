@@ -14,6 +14,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public int? IdParentContact { get; set; }
 		public string ParentContactName { get; set; }
 		public int? IdContactGroup { get; set; }
+		public bool? IsRestrictedContactGroup { get; set; }
 		public string ContactGroupName { get; set; }
 		public int IdAccount { get; set; }
 		public ContactCompany Company;

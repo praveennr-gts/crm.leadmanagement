@@ -197,6 +197,10 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string AddEditContactGroup = "add-edit-contact-group";
 		[JsonProperty]
+		public const string ManageRestrictedContactGroup = "manage-restricted-contact-group";
+		[JsonProperty]
+		public const string DisassociateRestrictedContactGroup = "disassociate-restricted-contact-group";
+		[JsonProperty]
 		public const string FloorDuty = "floor-duty";
 		[JsonProperty]
 		public const string RemoveTags = "remove-tags";
@@ -240,5 +244,9 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string ManageCompanyTag = "manage-company-tag";
 		[JsonProperty]
 		public const string ViewTagCreatorInfo = "view-tag-creator-info";
+		[JsonProperty]
+		public const string ManageRestrictedTag = "manage-restricted-tag";
+		[JsonProperty]
+		public const string DisassociateRestrictedTag = "disassociate-restricted-tag";
 	}
 }

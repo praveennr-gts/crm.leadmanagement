@@ -301,14 +301,14 @@ namespace LeadManagement.Includes.ajax
 							    contactTags = contactTags.OrderBy(c => c.Name);
 
                                 // get contact groups
-                                var contactGroups = ContactController.GetContactGroups(idAgent).Select(ContactGroup => new
+                                var groups = await ContactsBL.GetContactGroupsAsync();
+								var contactGroups = groups.Select(g => new
 								{
-									IdGroup = ContactGroup.IdContactGroup,
-									ContactGroup.Name,
-									ContactGroup.IsShared
+									IdGroup = g.IdContactGroup,
+									g.Name,
+									g.IsShared,
+									g.IsRestricted
 								});
-
-
 								// get lead status
 
 
