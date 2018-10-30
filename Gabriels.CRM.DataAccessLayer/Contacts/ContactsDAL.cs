@@ -56,7 +56,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					IdParentContact = contactInfo.IdParentContact,
 					ExtraInfo = contactInfo.ExtraInfo,
 					Consultant = contactInfo.Consultant,
-					Budget = contactInfo.Budget,
 					Birthday = contactInfo.Birthday,
 					Anniversary = contactInfo.Anniversary,
 					IdPurchaseType = contactInfo.IdPurchaseType,
@@ -114,6 +113,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					MaxPercentageOfOffice = contactInfo.Preference != null ? contactInfo.Preference.MaxPercentageOfOffice : null,
 					MinCapRate = contactInfo.Preference != null ? contactInfo.Preference.MinCapRate : null,
 					MaxCapRate = contactInfo.Preference != null ? contactInfo.Preference.MaxCapRate : null,
+					ResidentialBudget = contactInfo.Preference != null ? contactInfo.Preference.ResidentialBudget : null,
+					CommercialBudget = contactInfo.Preference != null ? contactInfo.Preference.CommercialBudget : null,
 
 					SellerIdListing = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.IdListing : null,
 					SellerAddress1 = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Address1 : null,
@@ -138,6 +139,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					RenterBathrooms = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Bathrooms : null,
 					RenterMinPrice = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.MinPrice : null,
 					RenterMaxPrice = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.MaxPrice : null,
+					RenterBudget = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Budget : null,
 
 					LandlordIdListing = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.IdListing : null,
 					LandlordAddress1 = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.Address1 : null,
@@ -168,7 +170,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					AuthenticationToken = authenticationToken,
 					Title = contactInfo.Title,
 					Consultant = contactInfo.Consultant,
-					Budget = contactInfo.Budget,
 					Birthday = contactInfo.Birthday,
 					Anniversary = contactInfo.Anniversary,
 					IdPurchaseType = contactInfo.IdPurchaseType,
@@ -225,6 +226,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					MaxPercentageOfOffice = contactInfo.Preference != null ? contactInfo.Preference.MaxPercentageOfOffice : null,
 					MinCapRate = contactInfo.Preference != null ? contactInfo.Preference.MinCapRate : null,
 					MaxCapRate = contactInfo.Preference != null ? contactInfo.Preference.MaxCapRate : null,
+					ResidentialBudget = contactInfo.Preference != null ? contactInfo.Preference.ResidentialBudget : null,
+					CommercialBudget = contactInfo.Preference != null ? contactInfo.Preference.CommercialBudget : null,
 
 					SellerIdListing = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.IdListing : null,
 					SellerAddress1 = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Address1 : null,
@@ -249,6 +252,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					RenterBathrooms = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Bathrooms : null,
 					RenterMinPrice = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.MinPrice : null,
 					RenterMaxPrice = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.MaxPrice : null,
+					RenterBudget = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Budget : null,
 
 					LandlordIdListing = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.IdListing : null,
 					LandlordAddress1 = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.Address1 : null,
