@@ -21,8 +21,9 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 		public async Task Rollout()
 		{
 			var pageNumber = 1;
-			var recordsPerPage = 150;
+			var recordsPerPage = 25;
 			IEnumerable<int> contactsIds = null;
+			var start = DateTime.Now;
 			do
 			{
 				contactsIds = await contactsBL.GetContactsIdsAsync(pageNumber, recordsPerPage);
@@ -32,6 +33,8 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 				Console.WriteLine("Processed record count: " + pageNumber * recordsPerPage);
 
 				pageNumber++;
+
+				Console.WriteLine("Elapsed time: "+ (DateTime.Now - start).TotalMinutes);
 			} while (contactsIds.Any());
 		}
 
@@ -45,7 +48,7 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 				{
 					try
 					{
-						Console.WriteLine("Processing contact: " + idContact);
+						//Console.WriteLine("Processing contact: " + idContact);
 
 						//map to ES entity
 						var contact = contactsBL.GetContactESInfoByIdContactAsync(idContact).Result;
@@ -53,7 +56,7 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 						//call ES dal
 						var result = contactsDAL.Index(contact).Result;
 
-						Console.WriteLine("Processed contact: " + idContact);
+						//Console.WriteLine("Processed contact: " + idContact);
 
 					}
 					catch (Exception ex)
@@ -64,6 +67,7 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 				task.Start();
 				taskCollection.Add(task);
 			}
+
 			Task.WaitAll(taskCollection.ToArray());
 		}
 

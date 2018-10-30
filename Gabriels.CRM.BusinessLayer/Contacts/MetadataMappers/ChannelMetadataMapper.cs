@@ -1,24 +1,31 @@
 using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers.Abstract;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers
 {
-	public class ChannelMetadataMapper : IChannelMetadataMapper
+	public class ChannelMetadataMapper : BaseMetadataMapperBase<Channel>, IChannelMetadataMapper
 	{
-		public string GetMetadataKeyById(int id)
+		private readonly IConfigurationBL _configurationBL;
+
+		public ChannelMetadataMapper(IConfigurationBL configurationBL)
 		{
-			return "tbd";
+			_configurationBL = configurationBL;
+
+			_configurationBL.GetChannelsAsync();
 		}
 
-		public IEnumerable<string> GetMetadataKeysByIds(IEnumerable<int> ids)
+		protected override async Task<IDictionary<int, Channel>> GetIdDictionary()
 		{
-			return new List<string> { "tbd" };
+			return IdDictionary ?? (IdDictionary = (await _configurationBL.GetChannelsAsync()).ToDictionary(item => item.IdChannel, item => item));
 		}
 
-		public IEnumerable<Channel> GetRecordsByMetadataKeys(IEnumerable<string> keys)
+		protected override async Task<IDictionary<string, Channel>> GetKeyDictionary()
 		{
-			throw new System.NotImplementedException();
+			return KeyDictionary ?? (KeyDictionary = (await _configurationBL.GetChannelsAsync()).ToDictionary(item => item.Key, item => item));
 		}
 	}
 }

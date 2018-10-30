@@ -34,7 +34,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			IEnumerable<ContactTypeInfo> contactTypes, IEnumerable<ContactTypeInfo> excludedContactTypes,
 			IEnumerable<IntValueInfo> leadStatuses, IEnumerable<IntValueInfo> leadTypes, string leadFlag);
 
-		Task<IEnumerable<ContactTypeInfo>> GetContactTypesByIdWebsiteAsync(int idWebsite);
+		Task<IEnumerable<ContactTypeInfo>> GetContactTypesAsync(int? idWebsite = null);
 		Task<IEnumerable<ContactTypeInfo>> GetContactTypesByIdContactAsync(int idContact);
 		Task<IEnumerable<ContactInfo>> GetContactsByParentContactIdAsync(int idContact);
 		Task<IEnumerable<ContactPhoneTypeInfo>> GetContactPhoneTypesAsync();

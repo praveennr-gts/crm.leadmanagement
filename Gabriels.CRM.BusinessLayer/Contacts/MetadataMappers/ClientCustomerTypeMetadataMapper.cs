@@ -1,24 +1,24 @@
 using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers.Abstract;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers
 {
-	public class ClientCustomerTypeMetadataMapper : IClientCustomerTypeMetadataMapper
+	public class ClientCustomerTypeMetadataMapper : BaseMetadataMapperBase<ClientCustomerType>, IClientCustomerTypeMetadataMapper
 	{
-		public string GetMetadataKeyById(int id)
+		private readonly IConfigurationBL _configurationBL;
+
+		protected override async Task<IDictionary<int, ClientCustomerType>> GetIdDictionary()
 		{
-			return "tbd";
+			return IdDictionary ?? (IdDictionary = (await _configurationBL.GetClientCustomerTypesAsync()).ToDictionary(item => item.IdClientCustomerType, item => item));
 		}
 
-		public IEnumerable<string> GetMetadataKeysByIds(IEnumerable<int> ids)
+		protected override async Task<IDictionary<string, ClientCustomerType>> GetKeyDictionary()
 		{
-			return new List<string> { "tbd" };
-		}
-
-		public IEnumerable<ClientCustomerType> GetRecordsByMetadataKeys(IEnumerable<string> keys)
-		{
-			throw new System.NotImplementedException();
+			return KeyDictionary ?? (KeyDictionary = (await _configurationBL.GetClientCustomerTypesAsync()).ToDictionary(item => item.Key, item => item));
 		}
 	}
 }

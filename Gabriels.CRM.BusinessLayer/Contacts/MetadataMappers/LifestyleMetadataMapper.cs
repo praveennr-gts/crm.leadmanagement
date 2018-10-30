@@ -1,24 +1,29 @@
 using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers.Abstract;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers
 {
-	public class LifestyleMetadataMapper : ILifestyleMetadataMapper
+	public class LifestyleMetadataMapper : BaseMetadataMapperBase<LifeStyle>, ILifestyleMetadataMapper
 	{
-		public string GetMetadataKeyById(int id)
+		private readonly IConfigurationBL _configurationBL;
+
+		public LifestyleMetadataMapper(IConfigurationBL configurationBL)
 		{
-			return "tbd";
+			_configurationBL = configurationBL;
 		}
 
-		public IEnumerable<string> GetMetadataKeysByIds(IEnumerable<int> ids)
+		protected override async Task<IDictionary<int, LifeStyle>> GetIdDictionary()
 		{
-			return new List<string> { "tbd" };
+			return IdDictionary ?? (IdDictionary = (await _configurationBL.GetLifeStylesAsync()).ToDictionary(item => item.IdLifeStyle, item => item));
 		}
 
-		public IEnumerable<LifeStyle> GetRecordsByMetadataKeys(IEnumerable<string> keys)
+		protected override async Task<IDictionary<string, LifeStyle>> GetKeyDictionary()
 		{
-			throw new System.NotImplementedException();
+			return KeyDictionary ?? (KeyDictionary = (await _configurationBL.GetLifeStylesAsync()).ToDictionary(item => item.Key, item => item));
 		}
 	}
 }

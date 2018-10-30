@@ -574,7 +574,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.GetContactTypesByIdWebsite:
 						{
 
-							var contactTypes = await ContactsBL.GetContactTypesAsync();
+							var contactTypes = await ContactsBL.GetContactTypesAsync(ApplicationUserProvider.GetApplicationUser().Website.IdWebsite);
 
 							actionResult = new ProcessActionResult
 							{

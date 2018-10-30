@@ -66,22 +66,23 @@ BEGIN
 				AND RecordType = 3 AND Active='Y'
 		END
 	END
+
 	SELECT @IdWebsite = IdWebsite
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	IF EXISTS (
+	IF((@IsAdminMode = 0) AND EXISTS (
 			SELECT 1
 			FROM dbo.TeamAgentAssociation a WITH (NOLOCK)
 			INNER JOIN dbo.Team b WITH (NOLOCK) ON a.IdTeam = b.IdTeam
 			WHERE a.IdAgent = @IdAgent
 				AND a.IsTeamLeader = 'Y'
 				AND b.IdAccountGroup = @IdAccountGroup
-			)
+			))
 		SET @IdAgent = NULL
 
-	IF @AllowAgentAccessBrokerContacts = 'Y'
+	IF(@IsAdminMode = 0 AND @AllowAgentAccessBrokerContacts = 'Y')
 	BEGIN
 		SET @IdAgent = NULL
 	END
@@ -97,46 +98,49 @@ BEGIN
 				AND a.IsTeamLeader = 'Y'
 				AND b.IdAccountGroup = @IdAccountGroup --Assume IdAgent is unique for same IdAccountGroup
 			)
-
+	
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Lead Routing Details
 	-------------------------------------------------------------------------------------------------------------------------
-	SELECT @RoutingMode = RoutingMode
-	FROM dbo.Configuration_LeadRouting WITH (NOLOCK)
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount
-
-	SELECT @LatestNotifiedAgent = LatestNotifiedAgent
-		,@VerificationCode = VerificationCode
-	FROM dbo.Process_LeadRouting WITH (NOLOCK)
-	WHERE IdLead = @IdLead
-
-	IF @RoutingMode = 1
+	IF(@IsAdminMode = 0)
 	BEGIN
-		SELECT @RoutingAgents = STUFF((
-					SELECT ',' + b.IdAgent
-					FROM dbo.Team a WITH (NOLOCK)
-					INNER JOIN dbo.TeamAgentAssociation b WITH (NOLOCK) ON a.IdTeam = b.IdTeam
-					INNER JOIN dbo.AppUser c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
-						AND a.IdAccount = c.IdAccount
-						AND b.IdAgent = c.IdRecord
-					WHERE a.IdTeam = @LatestNotifiedAgent
-						AND c.RecordType = 2
-						AND ISNULL(c.LeadRoutingEnabled, 'Y') = 'Y'
-					FOR XML PATH('')
-					), 1, 1, '')
-	END
-	ELSE
-	BEGIN
-		SELECT @RoutingAgents = IdRecord
-		FROM dbo.AppUser WITH (NOLOCK)
+		SELECT @RoutingMode = RoutingMode
+		FROM dbo.Configuration_LeadRouting WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = @IdAccount
-			AND IdRecord = @LatestNotifiedAgent
-			AND RecordType = 2
-			AND ISNULL(LeadRoutingEnabled, 'Y') = 'Y'
+
+		SELECT @LatestNotifiedAgent = LatestNotifiedAgent
+			,@VerificationCode = VerificationCode
+		FROM dbo.Process_LeadRouting WITH (NOLOCK)
+		WHERE IdLead = @IdLead
+
+		IF @RoutingMode = 1
+		BEGIN
+			SELECT @RoutingAgents = STUFF((
+						SELECT ',' + b.IdAgent
+						FROM dbo.Team a WITH (NOLOCK)
+						INNER JOIN dbo.TeamAgentAssociation b WITH (NOLOCK) ON a.IdTeam = b.IdTeam
+						INNER JOIN dbo.AppUser c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
+							AND a.IdAccount = c.IdAccount
+							AND b.IdAgent = c.IdRecord
+						WHERE a.IdTeam = @LatestNotifiedAgent
+							AND c.RecordType = 2
+							AND ISNULL(c.LeadRoutingEnabled, 'Y') = 'Y'
+						FOR XML PATH('')
+						), 1, 1, '')
+		END
+		ELSE
+		BEGIN
+			SELECT @RoutingAgents = IdRecord
+			FROM dbo.AppUser WITH (NOLOCK)
+			WHERE IdAccountGroup = @IdAccountGroup
+				AND IdAccount = @IdAccount
+				AND IdRecord = @LatestNotifiedAgent
+				AND RecordType = 2
+				AND ISNULL(LeadRoutingEnabled, 'Y') = 'Y'
+		END
 	END
 
 	------------------------------------------------------------------
@@ -200,9 +204,9 @@ BEGIN
 			,a.OfficeLocation
 			,IdWebsite = d.IdWebsite
 			,LastActive = d.DateLastActive
-			,ContactListingsCount = dbo.udf_CRM_GetContactListingsCount(d.IdLead)
-			,SavedListingsCount = dbo.udf_CRM_SavedEntryCount(d.IdUser, d.IdWebsite, 'Listing', NULL)
-			,SavedSearchesCount = dbo.udf_CRM_SavedEntryCount(d.IdUser, d.IdWebsite, 'Search', NULL)
+			,ContactListingsCount = CASE WHEN (@IsAdminMode = 0) THEN dbo.udf_CRM_GetContactListingsCount(d.IdLead) ELSE 0 END
+			,SavedListingsCount = CASE WHEN (@IsAdminMode = 0) THEN dbo.udf_CRM_SavedEntryCount(d.IdUser, d.IdWebsite, 'Listing', NULL) ELSE 0 END
+			,SavedSearchesCount = CASE WHEN (@IsAdminMode = 0) THEN dbo.udf_CRM_SavedEntryCount(d.IdUser, d.IdWebsite, 'Search', NULL) ELSE 0 END
 			,IdUser = d.IdUser
 			,IdLeadStatus = d.IdLeadStatus
 			,LeadStatusName = s.NAME
@@ -413,28 +417,28 @@ BEGIN
 	FROM LandlordPreference
 	Where IdContact=@IdContact
 
-	EXEC usp_CRM_GetContactListings @IdLead
+	IF(@IsAdminMode = 0)
+		EXEC usp_CRM_GetContactListings @IdLead
 
-	EXEC [usp_CRM_GetContactByParentContactId] @IdContact
+	IF(@IsAdminMode = 0)
+		EXEC [usp_CRM_GetContactByParentContactId] @IdContact
 
-	EXEC usp_CRM_GetSavedListings @IdLead
-		,@IdWebsite
+	IF(@IsAdminMode = 0)
+		EXEC usp_CRM_GetSavedListings @IdLead, @IdWebsite
 
-	EXEC usp_CRM_GetSavedSearches @IdLead
-		,@IdWebsite
+	IF(@IsAdminMode = 0)
+		EXEC usp_CRM_GetSavedSearches @IdLead, @IdWebsite
+	
+	IF(@IsAdminMode = 0)
+		EXEC usp_CRM_GetContactCalendarEvents @IdContact, @AuthenticationToken
 
-	EXEC usp_CRM_GetContactCalendarEvents @IdContact
-		,@AuthenticationToken
+	IF(@IsAdminMode = 0)
+		EXEC usp_CRM_GetCampaignByIdLead @IdLead, 10, @AuthenticationToken
 
-	EXEC usp_CRM_GetCampaignByIdLead @IdLead
-		,10
-		,@AuthenticationToken
-
-	EXEC usp_CRM_GetCampaignByIdLead @IdLead
-		,50
-		,@AuthenticationToken
-
-	EXEC usp_CRM_GetLeadActivities @IdLead
+	IF(@IsAdminMode = 0)
+		EXEC usp_CRM_GetCampaignByIdLead @IdLead, 50, @AuthenticationToken
+	IF(@IsAdminMode = 0)
+		EXEC usp_CRM_GetLeadActivities @IdLead
 
 	SELECT b.IdTag AS IdTag
 		,b.Name AS Name
@@ -449,13 +453,11 @@ BEGIN
 	WHERE a.IdContact = @IdContact AND a.Active = 1
 
 
-	IF @IncludeCustomerInfo=1
-	Begin
-	EXEC usp_GTS_GetCustomerLaunchStatus @IdLead
+	IF (@IsAdminMode = 0 AND @IncludeCustomerInfo = 1)
+	BEGIN
+		EXEC usp_GTS_GetCustomerLaunchStatus @IdLead
 
-	EXEC [usp_File_GetProtectedFiles] @AuthenticationToken
-		,2
-		,@Idlead
+		EXEC [usp_File_GetProtectedFiles] @AuthenticationToken, 2, @Idlead
 	END
 END
 GO

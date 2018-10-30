@@ -4,6 +4,7 @@ using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Base.Configuration;
 using Gabriels.CRM.DataAccessLayer.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 
@@ -31,7 +32,7 @@ namespace Gabriels.CRM.DataAccessLayer.ConfigConfiguration
 			return await QueryAsync<ChannelInfo>("usp_Configuration_GetChannels");
 		}
 
-		public async Task<IEnumerable<ClientCustomerTypeInfo>> GetClientCustomerTypesAsync(int idWebsite)
+		public async Task<IEnumerable<ClientCustomerTypeInfo>> GetClientCustomerTypesAsync(int? idWebsite = null)
 		{
 			return await QueryAsync<ClientCustomerTypeInfo>("usp_Configuration_GetClientCustomerTypes", new { IdWebsite = idWebsite });
 		}
@@ -39,6 +40,21 @@ namespace Gabriels.CRM.DataAccessLayer.ConfigConfiguration
 		public async Task<IEnumerable<PropertyDescriptionTypeInfo>> GetPropertyDescriptionTypesAsync()
 		{
 			return await QueryAsync<PropertyDescriptionTypeInfo>("usp_Configuration_GetPropertyDescriptionTypes");
+		}
+
+		public async Task<IEnumerable<ContactPurchaseTypeInfo>> GetPurchaseTypesAsync()
+		{
+			return await QueryAsync<ContactPurchaseTypeInfo>("usp_Configuration_GetPurchaseTypes");
+		}
+
+		public async Task<IEnumerable<LeadStatusInfo>> GetLeadStatusesAsync(int? idAccountGroup = null, int? idAccount = null)
+		{
+			return await QueryAsync<LeadStatusInfo>("usp_Configuration_LeadStatus", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount });
+		}
+
+		public async Task<IEnumerable<LeadTypeInfo>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null)
+		{
+			return await QueryAsync<LeadTypeInfo>("usp_Configuration_LeadType", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount });
 		}
 
 		public ElasticSearchConfigurationInfo GetElasticSearchConfigurationInfoByIdWebsite(int idWebsite)

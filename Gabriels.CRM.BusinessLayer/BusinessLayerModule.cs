@@ -97,18 +97,19 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<PMPProjectDetailsSearcher>();
 			builder.RegisterType<WorkflowDetailsSearcher>();
 			builder.RegisterType<QuickSearcherFactory>().As<IQuickSearcherFactory>();
+			
 			//Metadata
-			builder.RegisterType<ChannelMetadataMapper>();
-			builder.RegisterType<ClientCustomerTypeMetadataMapper>();
-			builder.RegisterType<ContactPhoneTypeMetadataMapper>();
-			builder.RegisterType<ContactPurchaseTypeMetadataMapper>();
-			builder.RegisterType<ContactRelationshipTypeMetadataMapper>();
-			builder.RegisterType<ContactTypeMetadataMapper>();
-			builder.RegisterType<LeadStatusMetadataMapper>();
-			builder.RegisterType<LifestyleMetadataMapper>();
-			builder.RegisterType<PropertyDescriptionTypeMetadataMapper>();
-			builder.RegisterType<PropertyTypeMetadataMapper>();
-			builder.RegisterType<LeadTypeMetadataMapper>();
+			builder.RegisterType<ChannelMetadataMapper>().SingleInstance();
+			builder.RegisterType<ClientCustomerTypeMetadataMapper>().SingleInstance();
+			builder.RegisterType<ContactPhoneTypeMetadataMapper>().SingleInstance();
+			builder.RegisterType<ContactPurchaseTypeMetadataMapper>().SingleInstance();
+			builder.RegisterType<ContactRelationshipTypeMetadataMapper>().SingleInstance();
+			builder.RegisterType<ContactTypeMetadataMapper>().SingleInstance();
+			builder.RegisterType<LeadStatusMetadataMapper>().SingleInstance();
+			builder.RegisterType<LifestyleMetadataMapper>().SingleInstance();
+			builder.RegisterType<PropertyDescriptionTypeMetadataMapper>().SingleInstance();
+			builder.RegisterType<PropertyTypeMetadataMapper>().SingleInstance();
+			builder.RegisterType<LeadTypeMetadataMapper>().SingleInstance();
 			builder.RegisterType<MetadataMapperFactory>().As<IMetadataMapperFactory>();
 
 			// DX

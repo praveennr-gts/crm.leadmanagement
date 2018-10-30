@@ -1,4 +1,3 @@
-using System.Threading.Tasks;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;

@@ -33,7 +33,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken = null, bool includeCustomerInfo = false, bool isAdminMode = false)
 		{
-			return await GetContactAsync("usp_CRM_GetContactById", new { IdContact = idContact, AuthenticationToken = authenticationToken, IncludeCustomerInfo = includeCustomerInfo, IsAdminMode = isAdminMode }, includeCustomerInfo);
+			return await GetContactAsync("usp_CRM_GetContactById", new { IdContact = idContact, AuthenticationToken = authenticationToken, IncludeCustomerInfo = includeCustomerInfo, IsAdminMode = isAdminMode }, includeCustomerInfo, isAdminMode);
 
 		}
 
@@ -328,7 +328,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<IEnumerable<ContactTypeInfo>> GetContactTypesByIdWebsiteAsync(int idWebsite)
+		public async Task<IEnumerable<ContactTypeInfo>> GetContactTypesAsync(int? idWebsite = null)
 		{
 			return await QueryAsync<ContactTypeInfo>("usp_Configuration_ContactTypes", new { IdWebsite = idWebsite });
 		}
@@ -375,7 +375,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				});
 		}
 
-		private async Task<ContactInfo> GetContactAsync(string sql, object parameters, bool includeCustomerInfo = false)
+		private async Task<ContactInfo> GetContactAsync(string sql, object parameters, bool includeCustomerInfo = false, bool isAdminMode = false)
 		{
 			ContactInfo result;
 
@@ -411,14 +411,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							result.RenterPreference = (await resultSets.ReadAsync<RenterPreferenceInfo>()).FirstOrDefault();
 							result.LandlordPreference = (await resultSets.ReadAsync<LandlordPreferenceInfo>()).FirstOrDefault();
 
-							result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();
-							result.ChildContacts = (await resultSets.ReadAsync<ContactInfo>()).ToArray();
-							result.SavedListings = (await resultSets.ReadAsync<ListingInfo>()).ToList();
-							result.SavedSearches = (await resultSets.ReadAsync<SavedSearchInfo>()).ToList();
-							result.CalendarEvents = (await resultSets.ReadAsync<CalendarEventInfo>()).ToList();
-							result.ListingSearchCampaigns = (await resultSets.ReadAsync<ListingSearchCampaignInfo>()).ToList();
-							result.DripMarketingCampaigns = (await resultSets.ReadAsync<DripMarketingCampaignInfo>()).ToList();
-							result.Activities = (await resultSets.ReadAsync<ContactActivityInfo>()).ToList();
+							if(!isAdminMode) result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();
+							if (!isAdminMode) result.ChildContacts = (await resultSets.ReadAsync<ContactInfo>()).ToArray();
+							if (!isAdminMode) result.SavedListings = (await resultSets.ReadAsync<ListingInfo>()).ToList();
+							if (!isAdminMode) result.SavedSearches = (await resultSets.ReadAsync<SavedSearchInfo>()).ToList();
+							if (!isAdminMode) result.CalendarEvents = (await resultSets.ReadAsync<CalendarEventInfo>()).ToList();
+							if (!isAdminMode) result.ListingSearchCampaigns = (await resultSets.ReadAsync<ListingSearchCampaignInfo>()).ToList();
+							if (!isAdminMode) result.DripMarketingCampaigns = (await resultSets.ReadAsync<DripMarketingCampaignInfo>()).ToList();
+							if (!isAdminMode) result.Activities = (await resultSets.ReadAsync<ContactActivityInfo>()).ToList();
 							result.ContactTags = (await resultSets.ReadAsync<ContactTagInfo>()).ToList();
 
 							if (includeCustomerInfo)

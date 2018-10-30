@@ -310,7 +310,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
 
-			contactsDAL.Setup(dal => dal.GetContactTypesByIdWebsiteAsync(It.IsAny<int>()))
+			contactsDAL.Setup(dal => dal.GetContactTypesAsync(It.IsAny<int>()))
 				.Returns(Task.FromResult<IEnumerable<ContactTypeInfo>>(new List<ContactTypeInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser {Website = new Website()});

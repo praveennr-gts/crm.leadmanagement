@@ -1,24 +1,28 @@
 using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers.Abstract;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers
 {
-	public class ContactPhoneTypeMetadataMapper : IContactPhoneTypeMetadataMapper
+	public class ContactPhoneTypeMetadataMapper : BaseMetadataMapperBase<ContactPhoneType>, IContactPhoneTypeMetadataMapper
 	{
-		public string GetMetadataKeyById(int id)
+		private readonly IContactsBL _contactsBL;
+
+		public ContactPhoneTypeMetadataMapper(IContactsBL contactsBL)
 		{
-			return "tbd";
+			_contactsBL = contactsBL;
 		}
 
-		public IEnumerable<string> GetMetadataKeysByIds(IEnumerable<int> ids)
+		protected override async Task<IDictionary<int, ContactPhoneType>> GetIdDictionary()
 		{
-			return new List<string> { "tbd" };
+			return IdDictionary ?? (IdDictionary = (await _contactsBL.GetContactPhoneTypesAsync()).ToDictionary(item => item.IdPhoneType, item => item));
 		}
 
-		public IEnumerable<ContactPhoneType> GetRecordsByMetadataKeys(IEnumerable<string> keys)
+		protected override async Task<IDictionary<string, ContactPhoneType>> GetKeyDictionary()
 		{
-			throw new System.NotImplementedException();
+			return KeyDictionary ?? (KeyDictionary = (await _contactsBL.GetContactPhoneTypesAsync()).ToDictionary(item => item.Key, item => item));
 		}
 	}
 }

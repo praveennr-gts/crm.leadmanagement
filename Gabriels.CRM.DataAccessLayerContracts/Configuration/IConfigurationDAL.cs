@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 {
@@ -15,9 +16,15 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		
 		Task<IEnumerable<ChannelInfo>> GetChannelsAsync();
 		
-		Task<IEnumerable<ClientCustomerTypeInfo>> GetClientCustomerTypesAsync(int idWebsite);
+		Task<IEnumerable<ClientCustomerTypeInfo>> GetClientCustomerTypesAsync(int? idWebsite = null);
 		
 		Task<IEnumerable<PropertyDescriptionTypeInfo>> GetPropertyDescriptionTypesAsync();
+
+		Task<IEnumerable<ContactPurchaseTypeInfo>> GetPurchaseTypesAsync();
+
+		Task<IEnumerable<LeadStatusInfo>> GetLeadStatusesAsync(int? idAccountGroup = null, int? idAccount = null);
+
+		Task<IEnumerable<LeadTypeInfo>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null);
 
 		ElasticSearchConfigurationInfo GetElasticSearchConfigurationInfoByIdWebsite(int idWebsite);
 	}

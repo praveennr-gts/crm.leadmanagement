@@ -8,6 +8,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers.Abstract
 
 		IEnumerable<string> GetMetadataKeysByIds(IEnumerable<int> ids);
 
+		T GetRecordByMetadataKey(string key);
+
 		IEnumerable<T> GetRecordsByMetadataKeys(IEnumerable<string> keys);
 	}
 }

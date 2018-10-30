@@ -1,8 +1,9 @@
 ﻿using System;
+using Gabriels.CRM.BusinessLayer.Entities.Base;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 {
-	public class PropertyType
+	public class PropertyType : IKey
 	{
 		public int IdPropertyType { get; set; }
 		public String Name { get; set; }

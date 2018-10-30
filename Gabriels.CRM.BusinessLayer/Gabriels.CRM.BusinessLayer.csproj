@@ -115,6 +115,7 @@
     <Compile Include="Contacts\ContactsESMapperProfile.cs" />
     <Compile Include="Contacts\MetadataMappers\Abstract\ILeadTypeMetadataMapper.cs" />
     <Compile Include="Contacts\MetadataMappers\Abstract\IMetadataMapperFactory.cs" />
+    <Compile Include="Contacts\MetadataMappers\Abstract\BaseMetadataMapperBase.cs" />
     <Compile Include="Contacts\MetadataMappers\MetadataMapperFactory.cs" />
     <Compile Include="Contacts\MetadataMappers\LeadTypeMetadataMapper.cs" />
     <Compile Include="Contacts\MetadataMappers\PropertyTypeMetadataMapper.cs" />

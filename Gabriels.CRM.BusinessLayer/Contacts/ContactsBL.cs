@@ -209,11 +209,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<Contact>>(result);
 		}
 
-		public async Task<IEnumerable<ContactType>> GetContactTypesAsync()
+		public async Task<IEnumerable<ContactType>> GetContactTypesAsync(int? idWebsite = null)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _contactsDAL.GetContactTypesByIdWebsiteAsync(user.Website.IdWebsite);
+			var result = await _contactsDAL.GetContactTypesAsync(idWebsite);
 
 			return Mapper.Map<IEnumerable<ContactType>>(result);
 		}
