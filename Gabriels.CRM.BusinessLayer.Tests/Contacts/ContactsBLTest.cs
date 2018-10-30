@@ -811,13 +811,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-			listingsDAL.Setup(
-				dal =>
-					dal.GetFilteredListingsAsync(It.IsAny<int>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<int>(),
-						It.IsAny<int>(), It.IsAny<IEnumerable<long>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<int>()))
-				.Returns(
-					Task.FromResult(new Tuple<IEnumerable<Dictionary<string, string>>, long>(new List<Dictionary<string, string>>(),
-						It.IsAny<long>())));
+			
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser { Website = new Website() });
 
@@ -845,13 +839,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-			listingsDAL.Setup(
-				dal =>
-					dal.GetFilteredListingsAsync(It.IsAny<int>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<int>(),
-						It.IsAny<int>(), It.IsAny<IEnumerable<long>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<int>()))
-				.Returns(
-					Task.FromResult(new Tuple<IEnumerable<Dictionary<string, string>>, long>(new List<Dictionary<string, string>>(),
-						It.IsAny<long>())));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser { Website = new Website() });
 
@@ -876,13 +863,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-			listingsDAL.Setup(
-				dal =>
-					dal.GetFilteredListingsAsync(It.IsAny<int>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<int>(),
-						It.IsAny<int>(), It.IsAny<IEnumerable<long>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<int>()))
-				.Returns(
-					Task.FromResult(new Tuple<IEnumerable<Dictionary<string, string>>, long>(new List<Dictionary<string, string>>(),
-						It.IsAny<long>())));
+			
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser { Website = new Website() });
 
@@ -908,14 +889,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-
-			listingsDAL.Setup(
-				dal =>
-					dal.GetFilteredListingsAsync(It.IsAny<int>(), It.IsAny<decimal>(), It.IsAny<decimal>(), It.IsAny<int>(),
-						It.IsAny<int>(), It.IsAny<IEnumerable<long>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<int>()))
-				.Returns(
-					Task.FromResult(new Tuple<IEnumerable<Dictionary<string, string>>, long>(new List<Dictionary<string, string>>(),
-						It.IsAny<long>())));
+			
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser { Website = new Website() });
 
