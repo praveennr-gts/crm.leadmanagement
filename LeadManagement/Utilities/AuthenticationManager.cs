@@ -190,12 +190,13 @@ namespace Gabriels.CRM.LeadManagement
 			var tempPwd = Guid.NewGuid().ToString("d").Substring(1, 7);
 
 			var accountBL = Container.Resolve<IAccountBL>();
+			var md5Hasher = Container.Resolve<IMD5Hasher>();
 
 			var success = await accountBL.UpdateApplicationUserAsync(email, tempPwd);
 
 			if (success)
 			{
-				var applicationUserInfo = await accountBL.GetApplicationUserInfoByUsernameAndPasswordAsync(email, tempPwd);
+				var applicationUserInfo = await accountBL.GetApplicationUserInfoByUsernameAndPasswordAsync(email, md5Hasher.GetHash(tempPwd));
 				SendUserConfirmationEmail(applicationUserInfo.IdAppUser, $"{applicationUserInfo.FirstName} {applicationUserInfo.LastName}", applicationUserInfo.Email, tempPwd, false, applicationUserInfo.HeaderLogo);
 				return new KeyValuePair<bool, string>(true, "");
 			}
