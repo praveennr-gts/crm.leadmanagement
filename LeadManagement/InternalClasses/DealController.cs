@@ -178,35 +178,49 @@ namespace Gabriels.CRM.LeadManagement
 		}
 		#endregion
 		#region GetDeals
+
 		[RequiresAuthentication]
-		public static Tuple<List<Deal>, int> GetDeals(int? recordsFrom, int? recordsTo, string searchTerm, string orderBy, bool? orderAscending, int? dealStatus, int? channel)
+		public static Tuple<List<Deal>, int> GetDeals(int? recordsFrom, int? recordsTo, string searchTerm, string orderBy,
+			bool? orderAscending, int? dealStatus, int? channel, DateTime? startDate, DateTime? endDate,
+			List<BusinessLayer.Entities.Contacts.ContactType> contactTypes)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
-			Website Website = currentUser.Website;
+			var idAccount = currentUser.IdAccount;
+			var idAccountGroup = currentUser.IdAccountGroup;
+			var idAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+			var website = currentUser.Website;
 
-			List<Deal> deals = new List<Deal>();
-			SqlParameter[] parameters = {
-                                                new SqlParameter("@IdAgent", IdAgent),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter("@IdAccount", IdAccount),
-                                                new SqlParameter("@RecordsFrom", recordsFrom),
-                                                new SqlParameter("@RecordsTo", recordsTo),
-                                                new SqlParameter("@SearchTerm", searchTerm),
-                                                new SqlParameter("@OrderBy", orderBy),
-                                                new SqlParameter("@OrderAscending", orderAscending),
-                                                new SqlParameter("@DealStatus", dealStatus),
-                                                new SqlParameter("@Channel", channel)
-                                            };
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+
+			var deals = new List<Deal>();
+			IDataParameter[] parameters =
+			{
+				new SqlParameter("@IdAgent", idAgent),
+				new SqlParameter("@IdAccountGroup", idAccountGroup),
+				new SqlParameter("@IdAccount", idAccount),
+				new SqlParameter("@RecordsFrom", recordsFrom),
+				new SqlParameter("@RecordsTo", recordsTo),
+				new SqlParameter("@SearchTerm", searchTerm),
+				new SqlParameter("@OrderBy", orderBy),
+				new SqlParameter("@OrderAscending", orderAscending),
+				new SqlParameter("@DealStatus", dealStatus),
+				new SqlParameter("@Channel", channel),
+				new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(startDate, currentUser.UTCOffsetMinutes)),
+				new SqlParameter("@EndDate", timezoneBL.ConvertToServerTimeZone(endDate, currentUser.UTCOffsetMinutes)),
+				new SqlParameter("@ContactType",
+					LeadManagementHelper.ConvertToDataTable(
+						contactTypes.ConvertAll(item => new {item.IdContactType, item.Name, item.Action})))
+				{
+					SqlDbType = SqlDbType.Structured
+				}
+			};
 			try
 			{
-				DataSet dealsSet = DbHelperSQL.RunProcedure("usp_CRM_GetDeals", parameters, "deals");
+				var dealsSet = DbHelperSQL.RunProcedure("usp_CRM_GetDeals", parameters, "deals");
 				var totalResults = 0;
 				if (dealsSet != null)
 				{
-					deals.AddRange(from DataRow record in dealsSet.Tables[0].Rows select new Deal(record, Website.WebsiteUrl));
+					deals.AddRange(from DataRow record in dealsSet.Tables[0].Rows select new Deal(record, website.WebsiteUrl));
 					totalResults = dealsSet.Tables[0].Rows.Count > 0 ? Convert.ToInt32(dealsSet.Tables[0].Rows[0]["TotalResults"]) : 0;
 				}
 
@@ -215,11 +229,14 @@ namespace Gabriels.CRM.LeadManagement
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(
-					new CRMException(String.Format("CRM Agent Retrieving deals for {0} Error ", (string.IsNullOrEmpty(IdAgent) ? IdAccount.ToString() : IdAgent)), ex));
+					new CRMException(
+						String.Format("CRM Agent Retrieving deals for {0} Error ",
+							(string.IsNullOrEmpty(idAgent) ? idAccount.ToString() : idAgent)), ex));
 
 			}
 			return null;
 		}
+
 		[RequiresAuthentication]
 		public static Deal GetDeal(int IdDeal)
 		{
