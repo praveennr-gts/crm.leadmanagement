@@ -30,7 +30,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				.ForMember(dst => dst.Lead,
 					map => map.ResolveUsing(src => new LeadContainerESInfo { Flag = src.Flag }))
 				.ForMember(dst => dst.Tags,
-					map => map.ResolveUsing(src => src.ContactTags.ConvertAll(item => item.Key)))
+					map => map.ResolveUsing(src => src.ContactTags != null ? src.ContactTags.ConvertAll(item => item.Key) : null))
 				.ForMember(dst => dst.ContactGroup,
 					map => map.ResolveUsing(src => src.ContactGroupKey));
 

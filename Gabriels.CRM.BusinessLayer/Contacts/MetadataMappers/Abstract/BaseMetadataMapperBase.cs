@@ -14,40 +14,42 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers.Abstract
 
 		protected abstract Task<IDictionary<string, T>> GetKeyDictionary();
 
-		public string GetMetadataKeyById(int id)
+		public async Task<string> GetMetadataKeyByIdAsync(int id)
 		{
-			return GetMetadataKeysByIds(new[] { id }).FirstOrDefault();
+			return  (await GetMetadataKeysByIdsAsync(new[] { id })).FirstOrDefault();
 		}
 
-		public IEnumerable<string> GetMetadataKeysByIds(IEnumerable<int> ids)
+		public async Task<IEnumerable<string>> GetMetadataKeysByIdsAsync(IEnumerable<int> ids)
 		{
 			var result = new List<string>();
+			var dictionary = await GetIdDictionary();
 
 			foreach (var id in ids)
 			{
-				if (IdDictionary.ContainsKey(id))
+				if (dictionary.ContainsKey(id))
 				{
-					result.Add(IdDictionary[id].Key);
+					result.Add(dictionary[id].Key);
 				}
 			}
 
 			return result;
 		}
 
-		public T GetRecordByMetadataKey(string key)
+		public async Task<T> GetRecordByMetadataKeyAsync(string key)
 		{
-			return GetRecordsByMetadataKeys(new[] { key }).FirstOrDefault();
+			return (await GetRecordsByMetadataKeysAsync(new[] { key })).FirstOrDefault();
 		}
 
-		public IEnumerable<T> GetRecordsByMetadataKeys(IEnumerable<string> keys)
+		public async Task<IEnumerable<T>> GetRecordsByMetadataKeysAsync(IEnumerable<string> keys)
 		{
 			var result = new List<T>();
+			var dictionary = await GetKeyDictionary();
 
 			foreach (var key in keys)
 			{
-				if (KeyDictionary.ContainsKey(key))
+				if (dictionary.ContainsKey(key))
 				{
-					result.Add(KeyDictionary[key]);
+					result.Add(dictionary[key]);
 				}
 			}
 

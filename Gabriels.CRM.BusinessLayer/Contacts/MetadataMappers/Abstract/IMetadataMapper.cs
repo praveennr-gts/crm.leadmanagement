@@ -1,15 +1,16 @@
 ﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers.Abstract
 {
-	public interface IMetadataMapper<out T> where T: class 
+	public interface IMetadataMapper<T> where T: class 
 	{
-		string GetMetadataKeyById(int id);
+		Task<string> GetMetadataKeyByIdAsync(int id);
 
-		IEnumerable<string> GetMetadataKeysByIds(IEnumerable<int> ids);
+		Task<IEnumerable<string>> GetMetadataKeysByIdsAsync(IEnumerable<int> ids);
 
-		T GetRecordByMetadataKey(string key);
+		Task<T> GetRecordByMetadataKeyAsync(string key);
 
-		IEnumerable<T> GetRecordsByMetadataKeys(IEnumerable<string> keys);
+		Task<IEnumerable<T>> GetRecordsByMetadataKeysAsync(IEnumerable<string> keys);
 	}
 }

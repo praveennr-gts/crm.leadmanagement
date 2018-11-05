@@ -763,28 +763,28 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return await GetContactESInfoByContactInfo(contactInfo);
 		}
 
-		public async Task<ContactESInfo> GetContactESInfoByContactInfo(ContactInfo contactInfo)
+		private async Task<ContactESInfo> GetContactESInfoByContactInfo(ContactInfo contactInfo)
 		{
 			var contactESInfo = Mapper.Map<ContactESInfo>(contactInfo);
 
 			if (contactInfo.IdPurchaseType.HasValue)
 			{
-				contactESInfo.PurchaseType = _metadataMapperFactory.ContactPurchaseTypeMetadataMapper.GetMetadataKeyById(contactInfo.IdPurchaseType.Value);
+				contactESInfo.PurchaseType = await _metadataMapperFactory.ContactPurchaseTypeMetadataMapper.GetMetadataKeyByIdAsync(contactInfo.IdPurchaseType.Value);
 			}
 
 			if (contactInfo.IdLeadStatus.HasValue)
 			{
-				contactESInfo.Lead.Status = _metadataMapperFactory.LeadStatusMetadataMapper.GetMetadataKeyById(contactInfo.IdLeadStatus.Value);
+				contactESInfo.Lead.Status = await _metadataMapperFactory.LeadStatusMetadataMapper.GetMetadataKeyByIdAsync(contactInfo.IdLeadStatus.Value);
 			}
 
 			if (contactInfo.IdLeadType.HasValue)
 			{
-				contactESInfo.Lead.Type = _metadataMapperFactory.LeadTypeMetadataMapper.GetMetadataKeyById(contactInfo.IdLeadType.Value);
+				contactESInfo.Lead.Type = await _metadataMapperFactory.LeadTypeMetadataMapper.GetMetadataKeyByIdAsync(contactInfo.IdLeadType.Value);
 			}
 
 			if (contactInfo.ContactTypes != null)
 			{
-				contactESInfo.Types = _metadataMapperFactory.ContactTypeMetadataMapper.GetMetadataKeysByIds(contactInfo.ContactTypes.ConvertAll(item => item.IdContactType));
+				contactESInfo.Types = await _metadataMapperFactory.ContactTypeMetadataMapper.GetMetadataKeysByIdsAsync(contactInfo.ContactTypes.ConvertAll(item => item.IdContactType));
 			}
 
 			contactESInfo.Preference = new PreferenceContainerESInfo
@@ -802,22 +802,22 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 				if (contactInfo.Preference != null && contactInfo.Preference.IdLevelOfInterest.HasValue)
 				{
-					contactESInfo.Preference.ResidentialBuyer.LevelOfInterest = _metadataMapperFactory.LeadStatusMetadataMapper.GetMetadataKeyById(contactInfo.Preference.IdLevelOfInterest.Value);
+					contactESInfo.Preference.ResidentialBuyer.LevelOfInterest = await _metadataMapperFactory.LeadStatusMetadataMapper.GetMetadataKeyByIdAsync(contactInfo.Preference.IdLevelOfInterest.Value);
 				}
 
 				if (contactInfo.LifeStyles != null)
 				{
-					contactESInfo.Preference.ResidentialBuyer.LifeStyles = _metadataMapperFactory.LifestyleMetadataMapper.GetMetadataKeysByIds(contactInfo.LifeStyles.ConvertAll(item => item.IdLifeStyle));
+					contactESInfo.Preference.ResidentialBuyer.LifeStyles = await _metadataMapperFactory.LifestyleMetadataMapper.GetMetadataKeysByIdsAsync(contactInfo.LifeStyles.ConvertAll(item => item.IdLifeStyle));
 				}
 
 				if (contactInfo.Channels != null && contactInfo.Channels.Any())
 				{
-					contactESInfo.Preference.ResidentialBuyer.Channel = _metadataMapperFactory.ChannelMetadataMapper.GetMetadataKeyById(contactInfo.Channels.ConvertAll(item => item.IdChannel).First());
+					contactESInfo.Preference.ResidentialBuyer.Channel = await _metadataMapperFactory.ChannelMetadataMapper.GetMetadataKeyByIdAsync(contactInfo.Channels.ConvertAll(item => item.IdChannel).First());
 				}
 
 				if (contactInfo.PropertyTypes != null)
 				{
-					contactESInfo.Preference.ResidentialBuyer.PropertyTypes = _metadataMapperFactory.PropertyTypeMetadataMapper.GetMetadataKeysByIds(contactInfo.PropertyTypes.ConvertAll(item => item.IdPropertyType));
+					contactESInfo.Preference.ResidentialBuyer.PropertyTypes = await _metadataMapperFactory.PropertyTypeMetadataMapper.GetMetadataKeysByIdsAsync(contactInfo.PropertyTypes.ConvertAll(item => item.IdPropertyType));
 				}
 
 				if (contactInfo.Locations != null)
@@ -832,27 +832,27 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				if (contactInfo.ClientCustomerTypes != null)
 				{
-					contactESInfo.Preference.CommercialBuyer.CustomerTypes = _metadataMapperFactory.ClientCustomerTypeMetadataMapper.GetMetadataKeysByIds(contactInfo.ClientCustomerTypes.ConvertAll(item => item.IdClientCustomerType));
+					contactESInfo.Preference.CommercialBuyer.CustomerTypes = await _metadataMapperFactory.ClientCustomerTypeMetadataMapper.GetMetadataKeysByIdsAsync(contactInfo.ClientCustomerTypes.ConvertAll(item => item.IdClientCustomerType));
 				}
 				if (contactInfo.PropertyDescriptionTypes != null)
 				{
-					contactESInfo.Preference.CommercialBuyer.PropertyDescriptionTypes = _metadataMapperFactory.PropertyDescriptionTypeMetadataMapper.GetMetadataKeysByIds(contactInfo.PropertyDescriptionTypes.ConvertAll(item => item.IdPropertyDescriptionType));
+					contactESInfo.Preference.CommercialBuyer.PropertyDescriptionTypes = await _metadataMapperFactory.PropertyDescriptionTypeMetadataMapper.GetMetadataKeysByIdsAsync(contactInfo.PropertyDescriptionTypes.ConvertAll(item => item.IdPropertyDescriptionType));
 				}
 			}
 
 			if (contactESInfo.PhonesESInfo != null)
 			{
-				contactESInfo.PhonesESInfo.ToList().ForEach(item =>
+				contactESInfo.PhonesESInfo.ToList().ForEach(async item =>
 				{
-					item.Type = _metadataMapperFactory.ContactPhoneTypeMetadataMapper.GetMetadataKeyById(item.IdPhoneType);
+					item.Type = await _metadataMapperFactory.ContactPhoneTypeMetadataMapper.GetMetadataKeyByIdAsync(item.IdPhoneType);
 				});
 			}
 
 			if (contactESInfo.FamilyMembersESInfo != null)
 			{
-				contactESInfo.FamilyMembersESInfo.ToList().ForEach(item =>
+				contactESInfo.FamilyMembersESInfo.ToList().ForEach(async item =>
 				{
-					item.RelationshipType = _metadataMapperFactory.ContactRelationshipTypeMetadataMapper.GetMetadataKeyById(item.IdContactRelationshipType);
+					item.RelationshipType = await _metadataMapperFactory.ContactRelationshipTypeMetadataMapper.GetMetadataKeyByIdAsync(item.IdContactRelationshipType);
 				});
 			}
 

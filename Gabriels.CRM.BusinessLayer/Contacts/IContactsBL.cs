@@ -84,7 +84,5 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<IEnumerable<int>> GetContactsIdsAsync(int pageNumber, int recordsPerPage);
 
 		Task<ContactESInfo> GetContactESInfoByIdContactAsync(int idContact);
-
-		Task<ContactESInfo> GetContactESInfoByContactInfo(ContactInfo contactInfo);
 	}
 }

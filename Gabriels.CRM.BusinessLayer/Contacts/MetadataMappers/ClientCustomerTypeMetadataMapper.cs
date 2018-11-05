@@ -11,6 +11,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers
 	{
 		private readonly IConfigurationBL _configurationBL;
 
+		public ClientCustomerTypeMetadataMapper(IConfigurationBL configurationBL)
+		{
+			_configurationBL = configurationBL;
+		}
+
 		protected override async Task<IDictionary<int, ClientCustomerType>> GetIdDictionary()
 		{
 			return IdDictionary ?? (IdDictionary = (await _configurationBL.GetClientCustomerTypesAsync()).ToDictionary(item => item.IdClientCustomerType, item => item));

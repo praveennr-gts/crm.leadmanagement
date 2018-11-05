@@ -107,6 +107,17 @@
   </Choose>
   <ItemGroup>
     <Compile Include="Campaign\CampaignBLTest.cs" />
+    <Compile Include="Contacts\MetadataMappers\PropertyTypeMetadataMapperTest.cs" />
+    <Compile Include="Contacts\MetadataMappers\PropertyDescriptionTypeMetadataMapperTest.cs" />
+    <Compile Include="Contacts\MetadataMappers\LifestyleMetadataMapperTest.cs" />
+    <Compile Include="Contacts\MetadataMappers\LeadTypeMetadataMapperTest.cs" />
+    <Compile Include="Contacts\MetadataMappers\LeadStatusMetadataMapperTest.cs" />
+    <Compile Include="Contacts\MetadataMappers\ContactTypeMetadataMapperTest.cs" />
+    <Compile Include="Contacts\MetadataMappers\ContactRelationshipTypeMetadataMapperTest.cs" />
+    <Compile Include="Contacts\MetadataMappers\ContactPurchaseTypeMetadataMapperTest.cs" />
+    <Compile Include="Contacts\MetadataMappers\ContactPhoneTypeMetadataMapperTest.cs" />
+    <Compile Include="Contacts\MetadataMappers\ClientCustomerTypeMetadataMapperTest.cs" />
+    <Compile Include="Contacts\MetadataMappers\ChannelMetadataMapperTest.cs" />
     <Compile Include="Security\MD5HasherTest.cs" />
     <Compile Include="Configuration\ConfigurationBLTest.cs" />
     <Compile Include="Account\AccountBLTest.cs" />
