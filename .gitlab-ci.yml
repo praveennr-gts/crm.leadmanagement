@@ -53,6 +53,12 @@ nunit:
 
 sqllint:
   stage: test
+  only:
+    # run this only when changes to scripts folder, or when ran from the GitLab web UI
+    changes:
+      - Gabriels.CRM.DbUp/Scripts/**/*
+    refs:
+      - web
   script:
     - mkdir ${PWD}\_artifacts -Force | Out-Null
     - docker run -t
@@ -70,6 +76,12 @@ sqllint:
 
 dbuptest:
   stage: test
+  only:
+    # run this only when changes to scripts folder, or when ran from the GitLab web UI
+    changes:
+      - Gabriels.CRM.DbUp/Scripts/**/*
+    refs:
+      - web
   dependencies:
     - build
   script:
@@ -84,9 +96,10 @@ publish:
   stage: publish
   dependencies: []
   only:
-    - tags
-    - master
-    - develop
+    refs:
+      - tags
+      - master
+      - develop
   script:
     - mkdir ${PWD}\_artifacts -Force | Out-Null
     - docker run -t
