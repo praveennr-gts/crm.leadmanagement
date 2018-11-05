@@ -293,13 +293,15 @@ namespace LeadManagement.Includes.ajax
 							try
 							{
 								// get contact tags
-								string IdAgent = ActionParameters.GetString("IdAgent");
-                                
-                                var contactTags = await ContactsBL.GetContactTagsAsync(IdAgent);
+								string idAgent = ActionParameters.GetString("IdAgent");
+								var contactTags = String.IsNullOrEmpty(idAgent) ?  
+													await ContactsBL.GetContactTagsAsync(): 
+													await ContactsBL.GetContactTagsByIdAgentAsync(idAgent);
+								
 							    contactTags = contactTags.OrderBy(c => c.Name);
 
                                 // get contact groups
-                                var contactGroups = ContactController.GetContactGroups(IdAgent).Select(ContactGroup => new
+                                var contactGroups = ContactController.GetContactGroups(idAgent).Select(ContactGroup => new
 								{
 									IdGroup = ContactGroup.IdContactGroup,
 									ContactGroup.Name,
