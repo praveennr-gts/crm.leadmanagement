@@ -236,6 +236,9 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string SendEblastOnBehalfOfMultipleAgents = "send-eblast-behalf-multiple-agents";
 		[JsonProperty]
 		public const string UpdateCampaignScheduledDateTime = "update-campaign-scheduled-datetime";
-
+		[JsonProperty]
+		public const string ManageCompanyTag = "manage-company-tag";
+		[JsonProperty]
+		public const string ViewTagCreatorInfo = "view-tag-creator-info";
 	}
 }

@@ -460,14 +460,23 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAccount, int idAccountGroup, string idAgentSelected = null, bool includeSharedTags = true)
+		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAppUser, bool includePredefined = true, bool includeCompany = true, bool includeCreatedByInfo = false)
 		{
 			return await QueryAsync<ContactTagInfo>("usp_CRM_GetContactTags", new
 			{
-				IdAccount = idAccount,
-				IdAccountGroup = idAccountGroup,
-				IdAgent = idAgentSelected,
-				IncludeSharedTags = includeSharedTags
+				IdAppUser = idAppUser,
+				IncludePredefined = includePredefined,
+				IncludeCompany = includeCompany,
+				IncludeCreatedByInfo = includeCreatedByInfo
+			});
+		}
+
+		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsByIdAgentAsync(int idAppUser, string idAgentSelected)
+		{
+			return await QueryAsync<ContactTagInfo>("usp_CRM_GetContactTagsByIdAgent", new
+			{
+				IdAppUser = idAppUser,
+				IdAgent = idAgentSelected
 			});
 		}
 
@@ -479,6 +488,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				{
 					Name = contactTagInfo.Name,
 					IsPredefined = contactTagInfo.IsPredefined,
+					IsCompany = contactTagInfo.IsCompany,
 					IdAppUser = idAppUser
 				});
 
@@ -494,6 +504,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					IdTag = contactTagInfo.IdTag,
 					Name = contactTagInfo.Name,
 					IsPredefined = contactTagInfo.IsPredefined,
+					IsCompany = contactTagInfo.IsCompany,
 					IdAppUser = idAppUser
 				});
 		}
@@ -509,14 +520,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
-		public async Task RemoveTagFromAllContactsAsync(int idTag, int idAccount, int idAccountGroup)
+		public async Task RemoveTagFromAllContactsAsync(int idTag, int idAppUser)
 		{
 			await ExecuteAsync("usp_Remove_ContactTag_All",
 				new
 				{
 					Tag = idTag,
-					IdAccount = idAccount,
-					IdAccountGroup = idAccountGroup
+					IdAppUser = idAppUser
 				});
 
 		}
