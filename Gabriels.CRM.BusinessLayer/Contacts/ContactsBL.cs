@@ -502,7 +502,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				refinements.AddRange(GetFilterOptions("Channel", channels.ToList().ConvertAll(item => item.Name), filters));
 			}
 
-			var listings = await _listingsDAL.GetFilteredListingsAsync(user.Website.IdWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements,
+			var listings = await _listingsDAL.GetMatchedListingsAsync(user.Website.IdWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements,
 						new List<string>
 						{
 							"Address",
