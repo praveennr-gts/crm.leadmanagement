@@ -89,5 +89,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public List<CalendarEvent> CalendarEvents { get; set; }
 		public List<DripMarketingCampaign> DripMarketingCampaigns { get; set; }
 		public List<ListingSearchCampaign> ListingSearchCampaigns { get; set; }
+
+		public int? IdAppUserConsultant { get; set; }
 	}
 }

@@ -98,5 +98,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public List<ContactTagInfo> ContactTags { get; set; }
 
 		public string ContactTypeIds { get; set; }
+
+		public int? IdAppUserConsultant { get; set; }
 	}
 }

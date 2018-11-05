@@ -88,6 +88,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					LeadFlag = contactInfo.Flag,
 					Referral = contactInfo.Referral,
 					Comments = contactInfo.Comments,
+					IdAppUserConsultant = contactInfo.IdAppUserConsultant,
 
 					Bedrooms = contactInfo.Preference != null ? contactInfo.Preference.Bedrooms : null,
 					Bathrooms = contactInfo.Preference != null ? contactInfo.Preference.Bathrooms : null,
@@ -201,6 +202,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					LeadFlag = contactInfo.Flag,
 					Referral = contactInfo.Referral,
 					Comments = contactInfo.Comments,
+					IdAppUserConsultant = contactInfo.IdAppUserConsultant,
 
 					Bedrooms = contactInfo.Preference != null ? contactInfo.Preference.Bedrooms : null,
 					Bathrooms = contactInfo.Preference != null ? contactInfo.Preference.Bathrooms : null,
@@ -596,6 +598,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			{
 				IdAppUser = idAppUser,
 				IdContact = idContact
+			});
+		}
+
+		public async Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idWebsite)
+		{
+			return await QueryAsync<ContactConsultantInfo>("usp_CRM_GetConsultants", new
+			{
+				IdWebsite = idWebsite
 			});
 		}
 	}

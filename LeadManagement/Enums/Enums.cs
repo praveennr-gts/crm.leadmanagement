@@ -441,6 +441,7 @@
 		ContactLeadAgent,
 		ContactRenterAgent,
 		ContactListingAgent,
+		GetConsultants,
 		GetMassEmailClickThroughUrlStats,
 		GetMassEmailContactStats
 	}
