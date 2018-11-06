@@ -6,6 +6,8 @@ IF NOT EXISTS (
 		)
 	ALTER TABLE ContactPreference ADD ResidentialBudget DECIMAL(14, 2)
 
+GO
+
 IF NOT EXISTS (
 		SELECT *
 		FROM INFORMATION_SCHEMA.COLUMNS
@@ -14,6 +16,8 @@ IF NOT EXISTS (
 		)
 	ALTER TABLE ContactPreference ADD CommercialBudget DECIMAL(14, 2)
 
+GO
+
 IF NOT EXISTS (
 		SELECT *
 		FROM INFORMATION_SCHEMA.COLUMNS
@@ -21,6 +25,8 @@ IF NOT EXISTS (
 			AND COLUMN_NAME = 'Budget'
 		)
 	ALTER TABLE RenterPreference ADD Budget DECIMAL(14, 2)
+
+GO
 
 UPDATE b
 SET b.ResidentialBudget = a.Budget
