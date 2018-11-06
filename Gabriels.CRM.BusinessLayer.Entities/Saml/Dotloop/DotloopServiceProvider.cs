@@ -13,8 +13,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Saml.Dotloop
 
 		public string Audience { get; set; }
 
-		public string Subject { get; set; }
-
 		public string Recipient { get; set; }
 
 		public string Certificate { get; set; }

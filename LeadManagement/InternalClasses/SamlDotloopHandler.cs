@@ -44,15 +44,17 @@ namespace LeadManagement.InternalClasses
 					throw new SecurityTokenInvalidIssuerException("Cannot find Dotloop service provider configuration.");
 				}
 
-				var signingCert = new X509Certificate2(Convert.FromBase64String(dotloopServiceProvider.Certificate), dotloopServiceProvider.CertificatePassword);
+				var decryptCert = StringCipher.Decrypt(dotloopServiceProvider.Certificate, dotloopServiceProvider.CertificatePassword);
+
+				var signingCert = new X509Certificate2(Convert.FromBase64String(decryptCert), dotloopServiceProvider.CertificatePassword);
 
 				var samlResponseString = SAML20Assertion.CreateSAML20Response(
-											dotloopServiceProvider.Issuer,//"http://dotloop-sso.crm.gabriels.net/saml/dotloop/joycerealty"
-											dotloopServiceProvider.AssertionExpirationMinutes,//10,
-											dotloopServiceProvider.Audience,//"https://saml.stage-dotloop.com"
-											dotloopServiceProvider.Subject,//"test@gabriels.net"
-											dotloopServiceProvider.Recipient,//"https://www.stage-dotloop.com/my/saml/SSO/alias/dlSamlAlias"
-											new Dictionary<string, string>(), 
+											dotloopServiceProvider.Issuer,
+											dotloopServiceProvider.AssertionExpirationMinutes,
+											dotloopServiceProvider.Audience,
+											curLoginUser.Email,
+											dotloopServiceProvider.Recipient,
+											new Dictionary<string, string>{{"Name", "UserExists"}}, 
 											signingCert);
 
 				context.Response.Write(String.Format(@"

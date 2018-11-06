@@ -48,12 +48,9 @@ namespace Gabriels.CRM.Common.SAML
             signedXml.ComputeSignature();
 
             var signature = signedXml.GetXml();
-			signature.Prefix = "ds";
-			foreach (XmlNode n in signature.SelectNodes("//*"))
-			{
-				n.Prefix = "ds";
-			}
-            xmlSerializedSamlResponse.DocumentElement.SelectSingleNode("saml:Assertion", ns).PrependChild(signature);
+
+			var assertionRoot = xmlSerializedSamlResponse.DocumentElement.SelectSingleNode("saml:Assertion", ns);
+	        if (assertionRoot != null) assertionRoot.InsertAfter(signature, assertionRoot.FirstChild);	
         }
     }
 }

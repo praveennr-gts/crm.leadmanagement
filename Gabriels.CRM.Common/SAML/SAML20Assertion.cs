@@ -102,7 +102,8 @@ namespace Gabriels.CRM.Common.SAML
 				Items = new object[]
 				{
 					CreateSAML20Assertion(issuer, assertionExpirationMinutes, audience, subject, recipient, attributes)
-				}
+				},
+				ID = "_" + Guid.NewGuid()
 	        };
 
 	        var xmlResponse = SerializeAndSignSAMLResponse(response, signingCert);
