@@ -49,7 +49,6 @@ BEGIN
 
 		UPDATE Contact
 		SET NAME = @Name
-			,Budget = @Budget
 			,Consultant = @Consultant
 			,SubscribedToEmails = ISNULL(@SubscribedToEmails, SubscribedToEmails)
 		WHERE IdContact = @IdContact

@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Templates;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Templates
@@ -14,5 +15,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 		Task<int> SaveTemplateDraftAsync(int idAppUser, int? idTemplate, int templateType, string templateContent, string additionalData);
 
 		Task<int> DeleteTemplateDraftsAsync(int idAppUser, int? idTemplate, int templateType);
+
+		Task<int> SaveTemplateShareOptionAsync(int idAppUser, int idTemplate, bool isShared, IEnumerable<IntValueInfo> sharedIdAppUsers);
+
+		Task<TemplateShareOptionInfo> GetTemplateShareOptionAsync(int idAppUser, int idTemplate);
 	}
 }

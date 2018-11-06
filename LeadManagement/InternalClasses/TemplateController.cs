@@ -138,8 +138,7 @@ namespace Gabriels.CRM.LeadManagement
         public static int AddTemplate(string Name, 
             int IdEmailTemplateGroup, 
             string DefaultCC,
-            string DefaultBCC, 
-            string IsShared, 
+            string DefaultBCC,
             string UseTemplateStudio, 
             string Subject, 
             string Body, 
@@ -164,7 +163,6 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdEmailTemplateType", IdEmailTemplateType),
                                                 new SqlParameter("@DefaultCC", DefaultCC),
                                                 new SqlParameter("@DefaultBCC", DefaultBCC),
-                                                new SqlParameter("@IsShared", IsShared),
                                                 new SqlParameter("@useTemplateStudio", UseTemplateStudio ),
                                                 new SqlParameter("@Subject", Subject),
                                                 new SqlParameter("@Body", Body),
@@ -267,7 +265,6 @@ namespace Gabriels.CRM.LeadManagement
                                             string DefaultCC, 
                                             string DefaultBCC,
                                             string DefaultFrom,
-                                            string IsShared,
                                             string Subject, 
                                             string Body)
         {
@@ -282,7 +279,6 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@DefaultCC", DefaultCC),
                                                 new SqlParameter("@DefaultBCC", DefaultBCC),
                                                 new SqlParameter("@DefaultFrom", DefaultFrom),
-                                                new SqlParameter("@IsShared", IsShared),
                                                 new SqlParameter("@Subject", Subject),
                                                 new SqlParameter("@Body", Body)
                                               };

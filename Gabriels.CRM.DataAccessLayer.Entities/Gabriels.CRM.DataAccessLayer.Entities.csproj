@@ -73,6 +73,8 @@
     <Compile Include="Contacts\AgentMatchingRentersInfo.cs" />
     <Compile Include="Contacts\ContactActivityInfo.cs" />
     <Compile Include="Contacts\AgentMatchingResidentialBuyersInfo.cs" />
+    <Compile Include="Contacts\ContactConsultantInfo.cs" />
+    <Compile Include="Contacts\ContactGroupInfo.cs" />
     <Compile Include="Contacts\LandlordPreferenceInfo.cs" />
     <Compile Include="Contacts\RenterPreferenceInfo.cs" />
     <Compile Include="Contacts\SellerPreferenceInfo.cs" />
@@ -116,6 +118,8 @@
     <Compile Include="QuickSearch\QuickSearchConfigurationInfo.cs" />
     <Compile Include="QuickSearch\QuickSearchResultItemInfo.cs" />
     <Compile Include="Saml\IdentityProviderInfo.cs" />
+    <Compile Include="Templates\TemplateShareOptionInfo.cs" />
+    <Compile Include="Templates\TemplateShareUserInfo.cs" />
     <Compile Include="Saml\Dotloop\DotloopServiceProviderInfo.cs" />
     <Compile Include="Views\FeatureFlagInfo.cs" />
     <Compile Include="Views\ViewFeatureFlagsInfo.cs" />
