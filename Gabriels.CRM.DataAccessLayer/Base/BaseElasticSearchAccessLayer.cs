@@ -14,13 +14,17 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 				var connectionSettings = new ConnectionSettings(new Uri(ElasticSearchConfigurationProvider.Uri))
 												.DefaultIndex(ElasticSearchConfigurationProvider.Alias)
 												.DisableDirectStreaming();
+
 				var elasticClient = new ElasticClient(connectionSettings);
-				IIndexResponse response = await elasticClient.IndexAsync<T>(document, descriptor => { return descriptor;
-				},CancellationToken.None);
+
+				IIndexResponse response = await elasticClient.IndexAsync<T>(document, descriptor =>
+				{
+					return descriptor;
+				}, CancellationToken.None);
 			}
 			catch (Exception)
 			{
-				
+
 				throw;
 			}
 
