@@ -73,9 +73,6 @@ namespace LeadManagement.Includes.ajax
                             ActionParameters.Exists("DefaultBCC")
                                 ? ActionParameters.GetString("DefaultBCC")
                                 : null,
-                            ActionParameters.Exists("IsShared")
-                                ? ActionParameters.GetString("IsShared")
-                                : null,
                             ActionParameters.Exists("UseTemplateStudio")
                                 ? ActionParameters.GetString("UseTemplateStudio")
                                 : "N",
@@ -127,9 +124,6 @@ namespace LeadManagement.Includes.ajax
                                 ? ActionParameters.GetString("DefaultBCC")
                                 : null,
                             defaultFrom,
-                            ActionParameters.Exists("IsShared")
-                                ? ActionParameters.GetString("IsShared")
-                                : null,
                             ActionParameters.Exists("Subject")
                                 ? ActionParameters.GetString("Subject")
                                 : null,

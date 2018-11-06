@@ -148,28 +148,34 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 					#endregion
+					
 					#region Agents
 					case PageAction.GetAgentContactInfo:
-						{
-							actionResult = new ProcessActionResult { Status = true, Data = new { agentContactInfo = UserController.GetRenderContext() } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
+					{
+						actionResult = new ProcessActionResult { Status = true, Data = new { agentContactInfo = UserController.GetRenderContext() } };
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
 					case PageAction.ViewAll:
+					{
+						//gets the agent registered...
+						actionResult = new ProcessActionResult
 						{
-							//gets the agent registered...
-							actionResult = new ProcessActionResult { Status = true, Data = new { agents = UserController.GetAgents().Select(A => new { Key = A.AgentId, Value = A.AgentName, IdTeam = A.IdTeam, Active = A.Active }).ToArray() } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
+							Status = true,
+							Data =new { agents = UserController.GetAgents().Select(agent => new { Key = agent.AgentId, Value = agent.AgentName, agent.IdTeam, agent.Active, agent.IdAppUser }).ToArray() }
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
 					case PageAction.GetBrokerAgents:
-						{
-							var myagents = UserController.GetBrokerAgents().Select(A => new { Key = A.AgentId, Value = A.AgentName, Active = A.Active }).ToList();
-							actionResult = new ProcessActionResult { Status = true, Data = new { brokerAgents = myagents.ToArray() } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
+					{
+						var myagents = UserController.GetBrokerAgents().Select(A => new { Key = A.AgentId, Value = A.AgentName, Active = A.Active }).ToList();
+						actionResult = new ProcessActionResult { Status = true, Data = new { brokerAgents = myagents.ToArray() } };
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
 					#endregion
+
 					#region Teams
 					case PageAction.AllowSiteSetup:
 						var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
