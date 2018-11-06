@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
@@ -62,6 +61,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task TagContactsAsync(IEnumerable<IntValueInfo> idTags, IEnumerable<IntValueInfo> idContacts,
 			string authenticationToken);
+
+		Task FlagContactsAsync(IEnumerable<StringValueInfo> flags, IEnumerable<IntValueInfo> idContacts,
+			int idAppUserContext);
 
 		Task RemoveTagFromAllContactsAsync(int idTag, int idAppUser);
 

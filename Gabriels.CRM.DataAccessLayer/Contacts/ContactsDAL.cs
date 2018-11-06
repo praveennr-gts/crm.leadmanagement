@@ -19,7 +19,6 @@ using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
-using Gabriels.CRM.LeadCore.Utilities;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts
 {
@@ -553,9 +552,19 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
+		public async Task FlagContactsAsync(IEnumerable<StringValueInfo> flags, IEnumerable<IntValueInfo> idContacts, int idAppUserContext)
+		{
+			await ExecuteAsync("usp_CRM_BatchUpdateContactFlag",
+				new
+				{
+					Flags = (flags ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
+					IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+					IdAppUserContext = idAppUserContext
+				});
+		}
+
 		public async Task<ContactGroupInfo> CreateContactGroupAsync(ContactGroupInfo contactGroupInfo, int idAppUser)
 		{
-
 			ContactGroupInfo result = await QueryFirstOrDefaultAsync<ContactGroupInfo>("usp_CRM_CreateContactGroup",
 				new
 				{
