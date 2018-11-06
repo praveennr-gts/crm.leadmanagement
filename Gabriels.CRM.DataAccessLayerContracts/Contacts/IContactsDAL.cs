@@ -65,6 +65,14 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task RemoveTagFromAllContactsAsync(int idTag, int idAppUser);
 
+		Task<ContactGroupInfo> CreateContactGroupAsync(ContactGroupInfo contactGroupInfo, int idAppUser);
+
+		Task<IEnumerable<ContactGroupInfo>> GetContactGroupsAsync(int idAppUser);
+
+		Task DeleteContactGroupAsync(int idContactGroup, int idAppUser);
+
+		Task MoveContactsToContactGroupAsync(IEnumerable<IntValueInfo> idContacts, int idContactGroup, int idAppUser);
+
 		Task<IEnumerable<AgentMatchingResidentialBuyersInfo>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact);
 		
 		Task<IEnumerable<ContactInfo>> GetOwnMatchingResidentialBuyersResultsAsync(int idContact);

@@ -495,6 +495,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					Name = contactTagInfo.Name,
 					IsPredefined = contactTagInfo.IsPredefined,
 					IsCompany = contactTagInfo.IsCompany,
+					IsRestricted = contactTagInfo.IsRestricted,
 					IdAppUser = idAppUser
 				});
 
@@ -511,6 +512,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					Name = contactTagInfo.Name,
 					IsPredefined = contactTagInfo.IsPredefined,
 					IsCompany = contactTagInfo.IsCompany,
+					IsRestricted = contactTagInfo.IsRestricted,
 					IdAppUser = idAppUser
 				});
 		}
@@ -536,7 +538,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				});
 
 		}
-
+		
 		public async Task TagContactsAsync(IEnumerable<IntValueInfo> idTags, IEnumerable<IntValueInfo> idContacts,
 			string authenticationToken)
 		{
@@ -547,6 +549,53 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					AuthenticationToken = authenticationToken,
 					Tags = (idTags ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 					IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+				});
+
+		}
+
+		public async Task<ContactGroupInfo> CreateContactGroupAsync(ContactGroupInfo contactGroupInfo, int idAppUser)
+		{
+
+			ContactGroupInfo result = await QueryFirstOrDefaultAsync<ContactGroupInfo>("usp_CRM_CreateContactGroup",
+				new
+				{
+					Name = contactGroupInfo.Name,
+					IsShared = contactGroupInfo.IsShared,
+					IsRestricted = contactGroupInfo.IsRestricted,
+					Description = contactGroupInfo.Description, 
+
+					IdAppUser = idAppUser
+				});
+
+			return result;
+
+		}
+
+		public async Task<IEnumerable<ContactGroupInfo>> GetContactGroupsAsync(int idAppUser)
+		{
+			return await QueryAsync<ContactGroupInfo>("usp_CRM_GetContactGroup ", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
+
+		public async Task DeleteContactGroupAsync(int idContactGroup, int idAppUser)
+		{
+			await ExecuteAsync("usp_CRM_DeleteContactGroup", new
+			{
+				IdContactGroup = idContactGroup,
+				IdAppUser = idAppUser
+			});
+		}
+
+		public async Task MoveContactsToContactGroupAsync(IEnumerable<IntValueInfo> idContacts, int idContactGroup, int idAppUser)
+		{
+			await ExecuteAsync("usp_CRM_MoveContactGroup",
+				new
+				{
+					IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+					IdContactGroup = idContactGroup,
+					IdAppUser = idAppUser
 				});
 
 		}

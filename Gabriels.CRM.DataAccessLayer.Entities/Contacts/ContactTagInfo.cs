@@ -13,6 +13,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public string Name { get; set; }
 		public bool IsPredefined { get; set; }
 		public bool IsCompany { get; set; }
+		public bool IsRestricted { get; set; }
 		public int? NumberOfContacts { get; set; }
 	}
 }
