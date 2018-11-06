@@ -33,7 +33,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public string AgentName { get; set; }
 		public string Name { get; set; }
 		public string Consultant { get; set; }
-		public decimal? Budget { get; set; }
 		public string Title { get; set; }
 		public string Type { get; set; }
 		public DateTime DateCreated { get; set; }
@@ -99,5 +98,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public List<ContactTagInfo> ContactTags { get; set; }
 
 		public string ContactTypeIds { get; set; }
+
+		public int? IdAppUserConsultant { get; set; }
 	}
 }

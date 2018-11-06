@@ -26,7 +26,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public string AgentName { get; set; }
 		public string Name { get; set; }
 		public string Consultant { get; set; }
-		public decimal? Budget { get; set; }
 		public string Title { get; set; }
 		public string Type { get; set; }
 		public string DateCreated { get; set; }
@@ -90,5 +89,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public List<CalendarEvent> CalendarEvents { get; set; }
 		public List<DripMarketingCampaign> DripMarketingCampaigns { get; set; }
 		public List<ListingSearchCampaign> ListingSearchCampaigns { get; set; }
+
+		public int? IdAppUserConsultant { get; set; }
 	}
 }

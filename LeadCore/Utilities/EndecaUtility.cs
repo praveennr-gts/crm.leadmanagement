@@ -8,6 +8,7 @@
  using Gabriels.CRM.BusinessLayer.Entities.Enums;
  using Gabriels.CRM.Common.Logging;
  using Gabriels.CRM.Common.Utilities;
+ using LeadCore.Utilities.EndecaSort;
 
 namespace Gabriels.CRM.LeadCore.Utilities
 {   
@@ -760,7 +761,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			string ids = null,
 			bool usePriceLocal = false,
 			long navERecsOffset = 0,
-			long navNumERecs = 500)
+			long navNumERecs = 500, 
+			IEnumerable<IEndecaSort> sorts = null)
 		{
 			List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
 			totalRecords = 0;
@@ -916,6 +918,20 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			eneQuery.NavRecordStructureExpr = String.Format("collection()/record[{0} and IdClient={1} {2} {3} {4} {5}]",
 				eqlRecordType, Config.GetOverrideIdWebsite(idWebsite), eqlMatchSelectedIds, eqlMatchSelectedIdAccounts, eqlMatchKeyword, customNeighborhoodsEql);
 			eneQuery = CustomFilterHelper.SetCustomFiltersToENEQuery(customFilters, eneQuery);
+
+			if (sorts != null)
+			{
+				var sortList = new ERecSortKeyList();
+
+				var j = 0;
+				foreach (var sort in sorts)
+				{
+					sortList.Add(j, sort.GetEndecaERecSortKey());
+					j++;
+				}
+
+				eneQuery.SetNavActiveSortKeys(sortList);
+			}			
 
 			try
 			{
