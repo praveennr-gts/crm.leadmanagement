@@ -974,6 +974,23 @@ namespace LeadManagement.Includes.ajax
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
+
+					#region GetConsultants
+					case PageAction.GetConsultants:
+					{
+						var results = await ContactsBL.GetConsultantsAsync();
+
+						actionResult = new ProcessActionResult
+						{
+							Status = true,
+							Data = new { results }
+						};
+
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+
+						break;
+					}
+					#endregion
 				}
 
 

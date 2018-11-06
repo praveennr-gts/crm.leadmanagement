@@ -185,6 +185,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			
 			CreateMap<AgentMatchingResidentialBuyersInfo, AgentMatchingResidentialBuyers>();
 			CreateMap<AgentMatchingRentersInfo, AgentMatchingRenters>();
+
+			CreateMap<ContactConsultantInfo, ContactConsultant>();
 		}
 	}
 }

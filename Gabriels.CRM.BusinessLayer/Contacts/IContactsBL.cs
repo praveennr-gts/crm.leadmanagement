@@ -88,5 +88,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<IEnumerable<Contact>> GetOwnMatchingRentersResultsAsync(int idContact);
 
 		Task<IEnumerable<Contact>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact);
+
+		Task<IEnumerable<ContactConsultant>> GetConsultantsAsync();
 	}
 }
