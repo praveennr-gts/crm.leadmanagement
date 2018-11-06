@@ -21,7 +21,6 @@ SELECT Idcontact
 	,Active
 	,SubscribedToEmails
 	,Consultant
-	,Budget
 	,IdCompany
 	,STUFF((
 			SELECT '^' + Con.NAME

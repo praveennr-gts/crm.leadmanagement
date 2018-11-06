@@ -57,7 +57,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<ContactArea> areas, IEnumerable<PropertyType> propertyTypes, IEnumerable<Channel> channels, 
 			int recordsFrom, int recordsTo);
 
-		Task<IEnumerable<ContactTag>> GetContactTagsAsync(string idAgent = null, bool includeSharedTags = true);
+		Task<IEnumerable<ContactTag>> GetContactTagsAsync(bool includePredefined = true, bool includeCompany = true, bool includeCreatedByInfo = false);
+
+		Task<IEnumerable<ContactTag>> GetContactTagsByIdAgentAsync(string idAgent = null);
 
 		Task<ContactTag> CreateContactTagAsync(ContactTag contactTag);
 
@@ -68,6 +70,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task RemoveTagFromAllContactsAsync(int idTag);
 
 		Task TagContactsAsync(IEnumerable<IntValue> idTags, IEnumerable<IntValue> idContacts);
+
+		Task<ContactGroup> CreateContactGroupAsync(ContactGroup contactGroup);
+
+		Task<IEnumerable<ContactGroup>> GetContactGroupsAsync();
+
+		Task DeleteContactGroupAsync(int idContactGroup);
+
+		Task MoveContactsToContactGroupAsync(IEnumerable<IntValue> idContacts, int idContactGroup);
 
 		Task<IEnumerable<AgentMatchingResidentialBuyers>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact);
 
@@ -81,6 +91,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<IEnumerable<Contact>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact);
 
+		Task<IEnumerable<ContactConsultant>> GetConsultantsAsync();
 		Task<IEnumerable<int>> GetContactsIdsAsync(int pageNumber, int recordsPerPage);
 
 		Task<ContactESInfo> GetContactESInfoByIdContactAsync(int idContact);

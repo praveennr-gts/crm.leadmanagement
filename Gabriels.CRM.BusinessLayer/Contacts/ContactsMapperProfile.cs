@@ -82,6 +82,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			CreateMap<Contact, ContactInfo>()
 				.ForMember(dst => dst.IdContactGroup, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.IsContactGroupRestricted, map => map.NullSubstitute(false))
 				.ForMember(dst => dst.Birthday,
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Birthday) ? Convert.ToDateTime(src.Birthday) : (DateTime?)null))
 				.ForMember(dst => dst.Anniversary,
@@ -184,8 +185,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				
 			CreateMap<ContactTagInfo, ContactTag>();
 
+			CreateMap<ContactGroupInfo, ContactGroup>();
+			
 			CreateMap<AgentMatchingResidentialBuyersInfo, AgentMatchingResidentialBuyers>();
 			CreateMap<AgentMatchingRentersInfo, AgentMatchingRenters>();
+
+			CreateMap<ContactConsultantInfo, ContactConsultant>();
 			CreateMap<ContactPurchaseType, ContactPurchaseTypeInfo>();
 			CreateMap<LeadStatus, LeadStatusInfo>();
 		}

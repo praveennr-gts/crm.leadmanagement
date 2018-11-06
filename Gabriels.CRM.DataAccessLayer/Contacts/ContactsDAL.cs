@@ -58,7 +58,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					IdParentContact = contactInfo.IdParentContact,
 					ExtraInfo = contactInfo.ExtraInfo,
 					Consultant = contactInfo.Consultant,
-					Budget = contactInfo.Budget,
 					Birthday = contactInfo.Birthday,
 					Anniversary = contactInfo.Anniversary,
 					IdPurchaseType = contactInfo.IdPurchaseType,
@@ -91,6 +90,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					LeadFlag = contactInfo.Flag,
 					Referral = contactInfo.Referral,
 					Comments = contactInfo.Comments,
+					IdAppUserConsultant = contactInfo.IdAppUserConsultant,
 
 					Bedrooms = contactInfo.Preference != null ? contactInfo.Preference.Bedrooms : null,
 					Bathrooms = contactInfo.Preference != null ? contactInfo.Preference.Bathrooms : null,
@@ -116,6 +116,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					MaxPercentageOfOffice = contactInfo.Preference != null ? contactInfo.Preference.MaxPercentageOfOffice : null,
 					MinCapRate = contactInfo.Preference != null ? contactInfo.Preference.MinCapRate : null,
 					MaxCapRate = contactInfo.Preference != null ? contactInfo.Preference.MaxCapRate : null,
+					ResidentialBudget = contactInfo.Preference != null ? contactInfo.Preference.ResidentialBudget : null,
+					CommercialBudget = contactInfo.Preference != null ? contactInfo.Preference.CommercialBudget : null,
 
 					SellerIdListing = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.IdListing : null,
 					SellerAddress1 = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Address1 : null,
@@ -140,6 +142,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					RenterBathrooms = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Bathrooms : null,
 					RenterMinPrice = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.MinPrice : null,
 					RenterMaxPrice = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.MaxPrice : null,
+					RenterBudget = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Budget : null,
 
 					LandlordIdListing = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.IdListing : null,
 					LandlordAddress1 = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.Address1 : null,
@@ -170,7 +173,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					AuthenticationToken = authenticationToken,
 					Title = contactInfo.Title,
 					Consultant = contactInfo.Consultant,
-					Budget = contactInfo.Budget,
 					Birthday = contactInfo.Birthday,
 					Anniversary = contactInfo.Anniversary,
 					IdPurchaseType = contactInfo.IdPurchaseType,
@@ -202,6 +204,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					LeadFlag = contactInfo.Flag,
 					Referral = contactInfo.Referral,
 					Comments = contactInfo.Comments,
+					IdAppUserConsultant = contactInfo.IdAppUserConsultant,
 
 					Bedrooms = contactInfo.Preference != null ? contactInfo.Preference.Bedrooms : null,
 					Bathrooms = contactInfo.Preference != null ? contactInfo.Preference.Bathrooms : null,
@@ -227,6 +230,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					MaxPercentageOfOffice = contactInfo.Preference != null ? contactInfo.Preference.MaxPercentageOfOffice : null,
 					MinCapRate = contactInfo.Preference != null ? contactInfo.Preference.MinCapRate : null,
 					MaxCapRate = contactInfo.Preference != null ? contactInfo.Preference.MaxCapRate : null,
+					ResidentialBudget = contactInfo.Preference != null ? contactInfo.Preference.ResidentialBudget : null,
+					CommercialBudget = contactInfo.Preference != null ? contactInfo.Preference.CommercialBudget : null,
 
 					SellerIdListing = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.IdListing : null,
 					SellerAddress1 = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Address1 : null,
@@ -251,6 +256,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					RenterBathrooms = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Bathrooms : null,
 					RenterMinPrice = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.MinPrice : null,
 					RenterMaxPrice = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.MaxPrice : null,
+					RenterBudget = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Budget : null,
 
 					LandlordIdListing = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.IdListing : null,
 					LandlordAddress1 = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.Address1 : null,
@@ -462,14 +468,23 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAccount, int idAccountGroup, string idAgentSelected = null, bool includeSharedTags = true)
+		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAppUser, bool includePredefined = true, bool includeCompany = true, bool includeCreatedByInfo = false)
 		{
 			return await QueryAsync<ContactTagInfo>("usp_CRM_GetContactTags", new
 			{
-				IdAccount = idAccount,
-				IdAccountGroup = idAccountGroup,
-				IdAgent = idAgentSelected,
-				IncludeSharedTags = includeSharedTags
+				IdAppUser = idAppUser,
+				IncludePredefined = includePredefined,
+				IncludeCompany = includeCompany,
+				IncludeCreatedByInfo = includeCreatedByInfo
+			});
+		}
+
+		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsByIdAgentAsync(int idAppUser, string idAgentSelected)
+		{
+			return await QueryAsync<ContactTagInfo>("usp_CRM_GetContactTagsByIdAgent", new
+			{
+				IdAppUser = idAppUser,
+				IdAgent = idAgentSelected
 			});
 		}
 
@@ -481,6 +496,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				{
 					Name = contactTagInfo.Name,
 					IsPredefined = contactTagInfo.IsPredefined,
+					IsCompany = contactTagInfo.IsCompany,
+					IsRestricted = contactTagInfo.IsRestricted,
 					IdAppUser = idAppUser
 				});
 
@@ -496,6 +513,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					IdTag = contactTagInfo.IdTag,
 					Name = contactTagInfo.Name,
 					IsPredefined = contactTagInfo.IsPredefined,
+					IsCompany = contactTagInfo.IsCompany,
+					IsRestricted = contactTagInfo.IsRestricted,
 					IdAppUser = idAppUser
 				});
 		}
@@ -511,18 +530,17 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
-		public async Task RemoveTagFromAllContactsAsync(int idTag, int idAccount, int idAccountGroup)
+		public async Task RemoveTagFromAllContactsAsync(int idTag, int idAppUser)
 		{
 			await ExecuteAsync("usp_Remove_ContactTag_All",
 				new
 				{
 					Tag = idTag,
-					IdAccount = idAccount,
-					IdAccountGroup = idAccountGroup
+					IdAppUser = idAppUser
 				});
 
 		}
-
+		
 		public async Task TagContactsAsync(IEnumerable<IntValueInfo> idTags, IEnumerable<IntValueInfo> idContacts,
 			string authenticationToken)
 		{
@@ -533,6 +551,53 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					AuthenticationToken = authenticationToken,
 					Tags = (idTags ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 					IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+				});
+
+		}
+
+		public async Task<ContactGroupInfo> CreateContactGroupAsync(ContactGroupInfo contactGroupInfo, int idAppUser)
+		{
+
+			ContactGroupInfo result = await QueryFirstOrDefaultAsync<ContactGroupInfo>("usp_CRM_CreateContactGroup",
+				new
+				{
+					Name = contactGroupInfo.Name,
+					IsShared = contactGroupInfo.IsShared,
+					IsRestricted = contactGroupInfo.IsRestricted,
+					Description = contactGroupInfo.Description, 
+
+					IdAppUser = idAppUser
+				});
+
+			return result;
+
+		}
+
+		public async Task<IEnumerable<ContactGroupInfo>> GetContactGroupsAsync(int idAppUser)
+		{
+			return await QueryAsync<ContactGroupInfo>("usp_CRM_GetContactGroup ", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
+
+		public async Task DeleteContactGroupAsync(int idContactGroup, int idAppUser)
+		{
+			await ExecuteAsync("usp_CRM_DeleteContactGroup", new
+			{
+				IdContactGroup = idContactGroup,
+				IdAppUser = idAppUser
+			});
+		}
+
+		public async Task MoveContactsToContactGroupAsync(IEnumerable<IntValueInfo> idContacts, int idContactGroup, int idAppUser)
+		{
+			await ExecuteAsync("usp_CRM_MoveContactGroup",
+				new
+				{
+					IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+					IdContactGroup = idContactGroup,
+					IdAppUser = idAppUser
 				});
 
 		}
@@ -585,6 +650,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				IdAppUser = idAppUser,
 				IdContact = idContact
 			});
+		}
+
+		public async Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idWebsite)
+		{
+			return await QueryAsync<ContactConsultantInfo>("usp_CRM_GetConsultants", new
+			{
+				IdWebsite = idWebsite
+			});
+
 		}
 
 		public async Task<bool> Index(ContactESInfo contactInfo)
