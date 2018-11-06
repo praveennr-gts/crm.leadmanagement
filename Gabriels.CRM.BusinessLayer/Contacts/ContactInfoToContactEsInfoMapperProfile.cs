@@ -5,9 +5,9 @@ using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
-	public class ContactsESMapperProfile : Profile
+	public class ContactInfoToContactESInfoMapperProfile : Profile
 	{
-		public ContactsESMapperProfile()
+		public ContactInfoToContactESInfoMapperProfile()
 		{
 			CreateMap<ContactInfo, ContactESInfo>()
 				.ForMember(dst => dst.Account,
