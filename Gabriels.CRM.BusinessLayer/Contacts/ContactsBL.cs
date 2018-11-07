@@ -12,6 +12,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using System.Linq;
 using System.Text;
+using Castle.Core.Internal;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
 using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
@@ -588,6 +589,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					Mapper.Map<IEnumerable<IntValueInfo>>(idContacts), user.Token);
 		}
 
+		public async Task FlagContactsAsync(IEnumerable<StringValue> flags, IEnumerable<IntValue> idContacts)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			await
+				_contactsDAL.FlagContactsAsync(Mapper.Map<IEnumerable<StringValueInfo>>(flags),
+					Mapper.Map<IEnumerable<IntValueInfo>>(idContacts), user.CurrentContext.IdAppUserContext);
+		}
+
 		public async Task<ContactGroup> CreateContactGroupAsync(ContactGroup contactGroup)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -821,6 +831,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var contactESInfo = Mapper.Map<ContactESInfo>(contactInfo);
 
+			if (!contactInfo.ContactTags.IsNullOrEmpty())
+
 			if (contactInfo.IdPurchaseType.HasValue)
 			{
 				contactESInfo.PurchaseType = await _metadataMapperFactory.ContactPurchaseTypeMetadataMapper.GetMetadataKeyByIdAsync(contactInfo.IdPurchaseType.Value);
@@ -916,6 +928,20 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private async Task<ContactInfo> GetContactInfoByContactESInfo(ContactESInfo contactESInfo)
 		{
 			var contactInfo = Mapper.Map<ContactInfo>(contactESInfo);
+
+			if (contactESInfo.Tags != null)
+			{
+				contactInfo.ContactTags = (List<ContactTagInfo>)await _contactsDAL.GetTagsByKeysAsync(contactESInfo.Tags.ToList().ConvertAll(item => new StringValueInfo { Value = item }));
+			}
+
+			if (contactESInfo.ContactGroup != null)
+			{
+				var group = (await _contactsDAL.GetContactGroupsByKeysAsync(new List<StringValueInfo> { new StringValueInfo { Value = contactESInfo.ContactGroup } })).FirstOrDefault();
+				if (group != null)
+				{
+					contactInfo.ContactGroupName = group.Name;
+				}
+			}
 
 			if (!string.IsNullOrEmpty(contactESInfo.PurchaseType))
 			{

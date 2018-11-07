@@ -530,6 +530,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
+		public Task FlagContactsAsync(IEnumerable<StringValueInfo> flags, IEnumerable<IntValueInfo> idContacts, int idAppUserContext)
+		{
+			throw new NotImplementedException();
+		}
+
 		public async Task RemoveTagFromAllContactsAsync(int idTag, int idAppUser)
 		{
 			await ExecuteAsync("usp_Remove_ContactTag_All",
@@ -649,6 +654,38 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			{
 				IdAppUser = idAppUser,
 				IdContact = idContact
+			});
+		}
+
+		public async Task<IEnumerable<ContactTagInfo>> GetTagsByKeysAsync(IEnumerable<StringValueInfo> keys)
+		{
+			return await QueryAsync<ContactTagInfo>("usp_CRM_GetTagsByKeys", new
+			{
+				Keys = (keys ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
+			});
+		}
+
+		public async Task<IEnumerable<ContactTagInfo>> GetTagsByIdsAsync(IEnumerable<IntValueInfo> ids)
+		{
+			return await QueryAsync<ContactTagInfo>("usp_CRM_GetTagsByIds", new
+			{
+				Ids = (ids ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+			});
+		}
+
+		public async Task<IEnumerable<ContactGroupInfo>> GetContactGroupsByKeysAsync(IEnumerable<StringValueInfo> keys)
+		{
+			return await QueryAsync<ContactGroupInfo>("usp_CRM_GetContactGroupsByKeys", new
+			{
+				Keys = (keys ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
+			});
+		}
+
+		public async Task<IEnumerable<ContactGroupInfo>> GetContactGroupsByIdsAsync(IEnumerable<IntValueInfo> ids)
+		{
+			return await QueryAsync<ContactGroupInfo>("usp_CRM_GetContactGroupsByIds", new
+			{
+				Ids = (ids ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 			});
 		}
 

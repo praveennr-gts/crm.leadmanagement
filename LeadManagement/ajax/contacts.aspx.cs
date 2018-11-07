@@ -215,7 +215,43 @@ namespace LeadManagement.Includes.ajax
 								}
 								await ContactsBL.TagContactsAsync(idTags, idContacts);
 
-								actionResult = new ProcessActionResult { Status = true, Data = new { tag = ActionParameters.GetString("tag") } };
+								actionResult = new ProcessActionResult { Status = true };
+							}
+							catch (Exception ex)
+							{
+								actionResult = new ProcessActionResult { Status = false };
+							}
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+
+					#endregion
+
+					#region FlagContacts
+
+					case PageAction.FlagContacts:
+						{
+							try
+							{
+								var flags = (List<StringValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("flags", "[]"), typeof(List<StringValue>));
+
+								var idContacts = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("idcontacts", "[]"), typeof(List<IntValue>));
+
+								if (flags.Count == 0)
+								{
+
+									returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+										{
+											Status = false,
+											Message = "Bad Parameters"
+										});
+									break;
+								}
+								await ContactsBL.FlagContactsAsync(flags, idContacts);
+
+								actionResult = new ProcessActionResult { Status = true };
 							}
 							catch (Exception ex)
 							{

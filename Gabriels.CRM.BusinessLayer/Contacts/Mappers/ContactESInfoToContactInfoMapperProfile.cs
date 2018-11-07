@@ -25,10 +25,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				//	map => map.ResolveUsing(src => new ExternalSyncESInfo { Google = "tbc", Outlook = "tbc" }))
 				.ForMember(dst => dst.Flag,
 					map => map.ResolveUsing(src => src.Lead));
-				//.ForMember(dst => dst.Tags,
-				//	map => map.ResolveUsing(src => src.ContactTags != null ? src.ContactTags.ConvertAll(item => item.Key) : null))
-				//.ForMember(dst => dst.ContactGroup,
-				//	map => map.ResolveUsing(src => src.ContactGroupKey));
 
 			CreateMap<EmailESInfo, ContactEmailInfo>()
 				.ForMember(dst => dst.Email,

@@ -312,6 +312,7 @@
 		GetTestimonial,
 		ResendTestimonial,
 		TagContacts,
+		FlagContacts,
 		RemoveContactsTag,
 		GetStaticPage,
 		GetCMSWebsiteRedirect,
