@@ -117,7 +117,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<CustomerDetailsSearcher>();
 			builder.RegisterType<PMPProjectDetailsSearcher>();
 			builder.RegisterType<WorkflowDetailsSearcher>();
-			builder.RegisterType<QuickSearcherFactory>().As<IQuickSearcherFactory>();			
+			builder.RegisterType<QuickSearcherFactory>().As<IQuickSearcherFactory>();
 
 			// DX
 			builder.RegisterType<EnviromentVariablesBL>().As<IEnviromentVariablesBL>();

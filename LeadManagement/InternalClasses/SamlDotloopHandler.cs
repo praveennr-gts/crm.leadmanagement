@@ -14,22 +14,21 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace LeadManagement.InternalClasses
 {
-    public class SamlDotloopHandler : BaseHttpTaskAsyncHandler, IReadOnlySessionState
-    {
+	public class SamlDotloopHandler : BaseHttpTaskAsyncHandler, IReadOnlySessionState
+	{
 		public IDotloopServiceProviderBL DotloopServiceProviderBL { get; set; }
 
-	    #region SamlDotloopHandler Members
+		#region SamlDotloopHandler Members
 
-	    /// <summary>When overridden in a derived class, provides code that handles an asynchronous task.</summary>
-	    /// <returns>The asynchronous task.</returns>
-	    /// <param name="context">The HTTP context.</param>
-	    public override async Task ProcessRequestAsync(HttpContext context)
-        {
+		/// <summary>When overridden in a derived class, provides code that handles an asynchronous task.</summary>
+		/// <returns>The asynchronous task.</returns>
+		/// <param name="context">The HTTP context.</param>
+		public override async Task ProcessRequestAsync(HttpContext context)
+		{
 			await base.ProcessRequestAsync(context);
-		
-		    try
-		    {
 
+			try
+			{
 				// check if the current user is authenticated
 				var curLoginUser = AuthenticationManager.CurrentUser;
 				if (curLoginUser == null)
@@ -37,7 +36,7 @@ namespace LeadManagement.InternalClasses
 					throw new AuthenticationException("User is not authenticated");
 				}
 
-				// get the xpressdocs provider associated with the issue id
+				// get the dotloop provider associated with the website
 				var dotloopServiceProvider = await DotloopServiceProviderBL.GetServiceProviderByIdWebsiteAsync(curLoginUser.Website.IdWebsite);
 				if (dotloopServiceProvider == null)
 				{
@@ -75,15 +74,13 @@ namespace LeadManagement.InternalClasses
 
 				context.Response.Flush();
 				context.Response.End();
-
-
 			}
 			catch (AuthenticationException)
-		    {
+			{
 				context.Response.Redirect(AuthenticationManager.DefaultLoginPage);
 			}
 			catch (Exception ex)
-            {
+			{
 				ExceptionLogger.LogException(new CRMException("SamlDotloopHandler try/catch block request", ex));
 			}
 		}
