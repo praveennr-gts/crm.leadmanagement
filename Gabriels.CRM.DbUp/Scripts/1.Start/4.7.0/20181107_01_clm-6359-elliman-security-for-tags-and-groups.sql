@@ -14,11 +14,11 @@ GO
 IF NOT EXISTS (
 		SELECT *
 		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE TABLE_NAME = 'ContactTag'
+		WHERE TABLE_NAME = 'configuration_tags'
 			AND COLUMN_NAME = 'IsRestricted'
 		)
 BEGIN
-	ALTER TABLE ContactTag ADD IsRestricted  Bit Default(0)
+	ALTER TABLE configuration_tags ADD IsRestricted  Bit Default(0)
 
 END
 
