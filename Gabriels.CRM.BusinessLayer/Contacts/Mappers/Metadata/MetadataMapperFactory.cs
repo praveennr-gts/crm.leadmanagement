@@ -1,7 +1,7 @@
 using System;
-using Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers.Abstract;
+using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
 
-namespace Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers
+namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata
 {
 	public class MetadataMapperFactory : IMetadataMapperFactory
 	{

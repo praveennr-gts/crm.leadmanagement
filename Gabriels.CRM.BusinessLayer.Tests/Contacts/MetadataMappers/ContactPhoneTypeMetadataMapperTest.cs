@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Contacts;
-using Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers;
+using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Moq;
 using NUnit.Framework;

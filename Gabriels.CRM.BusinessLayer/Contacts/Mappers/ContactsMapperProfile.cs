@@ -3,20 +3,19 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using AutoMapper;
+using Gabriels.CRM.BusinessLayer.Entities.Calendar;
+using Gabriels.CRM.BusinessLayer.Entities.Campaigns;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
-using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
-using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
-using Gabriels.CRM.BusinessLayer.Entities.Calendar;
-
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
-using Gabriels.CRM.BusinessLayer.Entities.Campaigns;
+using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 
-namespace Gabriels.CRM.BusinessLayer.Contacts
+namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 {
 	public class ContactsMapperProfile : Profile
 	{

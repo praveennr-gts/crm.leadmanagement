@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers.Abstract
+namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract
 {
 	public interface IMetadataMapper<T> where T: class 
 	{

@@ -114,6 +114,29 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			return response.Success ? response.Result.ToList() : new List<RenoRegion>();
 		}
 
+		public async Task<IEnumerable<RenoRegion>> GetRegionsBySeoPathsAsync(IEnumerable<string> regionSeoPaths)
+		{
+			if (regionSeoPaths == null || !regionSeoPaths.Any()) return new List<RenoRegion>();
+
+			var currentUser = _applicationUserProvider.GetApplicationUser();
+			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(currentUser.Website.IdWebsite, PipelineType.ActiveListings);
+
+			if (connectionInfo == null)
+				return new List<RenoRegion>();
+
+			var request = new RegionsBySeoPathsRequest
+			{
+				SeoPaths = regionSeoPaths.ToArray(),
+				OverrideContext = await GetOverrideContextAsync(connectionInfo.Port)
+			};
+
+			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
+
+			var response = await dxServiceClient.GetRegionsBySeoPathsAsync(request);
+
+			return response.Success ? response.Result.ToList() : new List<RenoRegion>();
+		}
+
 		private static IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegion(IEnumerable<RenoRegionWithCount> regionsWithCount)
 		{
 			return GetLocationsSuggestResultFromRenoRegion(regionsWithCount.Select(r => r.Region)).ToList();			

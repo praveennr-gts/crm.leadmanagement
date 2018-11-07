@@ -3,7 +3,7 @@ using AutoMapper;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 
-namespace Gabriels.CRM.BusinessLayer.Contacts
+namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 {
 	public class ContactInfoToContactESInfoMapperProfile : Profile
 	{

@@ -1,4 +1,4 @@
-﻿namespace Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers.Abstract
+﻿namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract
 {
 	public interface IMetadataMapperFactory
 	{

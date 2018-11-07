@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers.Abstract;
+using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 
-namespace Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers
+namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata
 {
 	public class ContactRelationshipTypeMetadataMapper : BaseMetadataMapperBase<ContactRelationshipType>, IContactRelationshipTypeMetadataMapper
 	{

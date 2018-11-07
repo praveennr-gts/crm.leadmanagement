@@ -3,7 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Base;
 
-namespace Gabriels.CRM.BusinessLayer.Contacts.MetadataMappers.Abstract
+namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract
 {
 	public abstract class BaseMetadataMapperBase<T> : IMetadataMapper<T> where T : class, IKey
 	{
