@@ -12,6 +12,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using System.Linq;
 using System.Text;
+using System.Transactions;
 using Castle.Core.Internal;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
 using Gabriels.CRM.BusinessLayer.DXService;
@@ -103,9 +104,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
-			var result = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent, user.Token);
+			using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+			{
+				var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent, user.Token);
 
-			return Mapper.Map<ContactResult>(result);
+				var contactESInfo = await GetContactESInfoByContactInfo(contactInfo);
+
+				await _contactsDAL.IndexAsync(contactESInfo);
+
+				transaction.Complete();
+
+				return Mapper.Map<ContactResult>(contactResultInfo);
+			}
 		}
 
 		public async Task UpdateContactAsync(Contact contact)
@@ -126,7 +136,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
-			await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.Token);
+			using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+			{
+				await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.Token);
+
+				var contactESInfo = await GetContactESInfoByContactInfo(contactInfo);
+
+				await _contactsDAL.UpdateAsync(contactESInfo);
+
+				transaction.Complete();
+			}
 		}
 
 		public async Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact)
@@ -833,10 +852,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			if (!contactInfo.ContactTags.IsNullOrEmpty())
 
-			if (contactInfo.IdPurchaseType.HasValue)
-			{
-				contactESInfo.PurchaseType = await _metadataMapperFactory.ContactPurchaseTypeMetadataMapper.GetMetadataKeyByIdAsync(contactInfo.IdPurchaseType.Value);
-			}
+				if (contactInfo.IdPurchaseType.HasValue)
+				{
+					contactESInfo.PurchaseType = await _metadataMapperFactory.ContactPurchaseTypeMetadataMapper.GetMetadataKeyByIdAsync(contactInfo.IdPurchaseType.Value);
+				}
 
 			if (contactInfo.IdLeadStatus.HasValue)
 			{

@@ -702,5 +702,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			await base.IndexAsync(contactInfo);
 		}
+
+		public async Task UpdateAsync(ContactESInfo contactInfo)
+		{
+			await base.UpdateAsync(contactInfo);
+		}
 	}
 }
