@@ -64,6 +64,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Base\Configuration\ElasticSearch\IElasticSearchConfigurationProvider.cs" />
+    <Compile Include="Base\Configuration\Sql\ISqlConfigurationProvider.cs" />
     <Compile Include="Campaign\ICampaignDAL.cs" />
     <Compile Include="Authorization\IAuthorizationDAL.cs" />
     <Compile Include="Account\IAccountDAL.cs" />

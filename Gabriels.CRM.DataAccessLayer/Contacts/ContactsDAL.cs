@@ -21,6 +21,8 @@ using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts
 {

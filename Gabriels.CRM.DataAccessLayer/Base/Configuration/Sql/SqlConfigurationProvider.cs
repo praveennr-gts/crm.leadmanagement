@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Configuration;
 using System.Threading;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 
 namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.Sql
 {

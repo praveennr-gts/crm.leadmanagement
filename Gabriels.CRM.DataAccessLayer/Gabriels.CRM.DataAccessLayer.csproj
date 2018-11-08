@@ -88,7 +88,6 @@
     <Compile Include="Base\BaseEndecaDataAccessLayer.cs" />
     <Compile Include="Base\BaseDataAccessLayer.cs" />
     <Compile Include="Base\Configuration\ElasticSearch\ElasticSearchConfigurationProvider.cs" />
-    <Compile Include="Base\Configuration\ElasticSearch\IElasticSearchConfigurationProvider.cs" />
     <Compile Include="Base\Contracts\IElasticSearchDataAccessLayer.cs" />
     <Compile Include="Campaign\CampaignDAL.cs" />
     <Compile Include="Authorization\AuthorizationDAL.cs" />
@@ -96,7 +95,6 @@
     <Compile Include="Base\Contracts\IEndecaDataAccessLayer.cs" />
     <Compile Include="Base\Contracts\ISqlDataAccessLayer.cs" />
     <Compile Include="Configuration\ConfigurationDAL.cs" />
-    <Compile Include="Base\Configuration\Sql\ISqlConfigurationProvider.cs" />
     <Compile Include="Base\Configuration\Sql\SqlConfigurationProvider.cs" />
     <Compile Include="Contacts\ContactsAdminDAL.cs" />
     <Compile Include="Contacts\ContactsDAL.cs" />

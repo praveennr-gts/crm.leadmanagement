@@ -24,6 +24,7 @@ using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.LeadCore.Utilities;
 
@@ -39,6 +40,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IListingsDAL _listingsDAL;
 		private readonly IDXServiceProxyBL _dxServiceProxyBL;
 		private readonly IMetadataMapperFactory _metadataMapperFactory;
+		private readonly IElasticSearchConfigurationProvider _elasticSearchConfigurationProvider;
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
@@ -53,10 +55,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		}
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
-			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL, IMetadataMapperFactory metadataMapperFactory)
+			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL, IMetadataMapperFactory metadataMapperFactory, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
 		{
 			_metadataMapperFactory = metadataMapperFactory;
+			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
 		}
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
@@ -108,9 +111,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent, user.Token);
 
-				var contactESInfo = await GetContactESInfoByContactInfo(contactInfo);
+				if (_elasticSearchConfigurationProvider.Enabled)
+				{
+					var contactESInfo = await GetContactESInfoByContactInfo(contactInfo);
 
-				await _contactsDAL.IndexAsync(contactESInfo);
+					await _contactsDAL.IndexAsync(contactESInfo);
+				}
 
 				transaction.Complete();
 
@@ -140,9 +146,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.Token);
 
-				var contactESInfo = await GetContactESInfoByContactInfo(contactInfo);
+				if (_elasticSearchConfigurationProvider.Enabled)
+				{
+					var contactESInfo = await GetContactESInfoByContactInfo(contactInfo);
 
-				await _contactsDAL.UpdateAsync(contactESInfo);
+					await _contactsDAL.UpdateAsync(contactESInfo);
+				}
 
 				transaction.Complete();
 			}

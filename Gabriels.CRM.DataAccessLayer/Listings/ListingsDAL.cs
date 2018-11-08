@@ -2,11 +2,10 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Base;
-using Gabriels.CRM.DataAccessLayer.Base.Configuration;
-using Gabriels.CRM.DataAccessLayer.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using LeadCore.Utilities.EndecaSort;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings

@@ -1,4 +1,4 @@
-﻿namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.Sql
+﻿namespace Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql
 {
 	public interface ISqlConfigurationProvider
 	{
@@ -7,3 +7,4 @@
 		int SqlTimeout { get; }
 	}
 }
+	
