@@ -698,9 +698,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
-		public async Task<bool> Index(ContactESInfo contactInfo)
+		public async Task IndexAsync(ContactESInfo contactInfo)
 		{
-			return await base.Index(contactInfo);
+			await base.IndexAsync(contactInfo);
 		}
 	}
 }

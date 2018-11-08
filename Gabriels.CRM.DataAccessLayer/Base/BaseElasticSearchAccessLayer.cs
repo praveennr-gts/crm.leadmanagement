@@ -1,37 +1,58 @@
 ﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Gabriels.CRM.Common.Logging;
 using Nest;
 
 namespace Gabriels.CRM.DataAccessLayer.Base
 {
 	abstract partial class BaseDataAccessLayer
 	{
-		public async Task<bool> Index<T>(T document) where T : class
+		public async Task IndexAsync<T>(T document) where T : class
 		{
 			try
 			{
-				var connectionSettings = new ConnectionSettings(new Uri(ElasticSearchConfigurationProvider.Uri))
+				var elasticClient = GetElasticClient();
+
+				IIndexResponse response = await elasticClient.IndexAsync(document, descriptor => descriptor, CancellationToken.None);
+
+				if (!(response.IsValid && response.Result == Result.Created))
+				{
+					throw new CRMException(response.DebugInformation, response.OriginalException);
+				}
+			}
+			catch (Exception ex)
+			{
+				throw new CRMException(ex);
+			}
+		}
+
+		public async Task UpdateAsync<T>(T document) where T : class
+		{
+			try
+			{
+				var elasticClient = GetElasticClient();
+
+				IUpdateResponse<T> response = await elasticClient.UpdateAsync<T>(document, descriptor => descriptor, CancellationToken.None);
+
+				if (!(response.IsValid && response.Result == Result.Updated))
+				{
+					throw new CRMException(response.DebugInformation, response.OriginalException);
+				}
+			}
+			catch (Exception ex)
+			{
+				throw new CRMException(ex);
+			}
+		}
+
+		private ElasticClient GetElasticClient()
+		{
+			var connectionSettings = new ConnectionSettings(new Uri(ElasticSearchConfigurationProvider.Uri))
 												.DefaultIndex(ElasticSearchConfigurationProvider.Alias)
 												.DisableDirectStreaming();
 
-				var elasticClient = new ElasticClient(connectionSettings);
-
-				IIndexResponse response = await elasticClient.IndexAsync<T>(document, descriptor =>
-				{
-					return descriptor;
-				}, CancellationToken.None);
-			}
-			catch (Exception)
-			{
-
-				throw;
-			}
-
-
-			return true;
+			return new ElasticClient(connectionSettings);
 		}
-
-		//IndexManyAsync
 	}
 }

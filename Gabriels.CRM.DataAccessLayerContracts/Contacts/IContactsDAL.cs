@@ -98,6 +98,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idWebsite);
 
-		Task<bool> Index(ContactESInfo contactInfo);
+		Task IndexAsync(ContactESInfo contactInfo);
 	}	
 }

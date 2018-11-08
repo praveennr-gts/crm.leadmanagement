@@ -7,5 +7,7 @@
 		string Uri { get; }
 
 		string Alias { get; }
+
+		bool Enabled { get; }
 	}
 }

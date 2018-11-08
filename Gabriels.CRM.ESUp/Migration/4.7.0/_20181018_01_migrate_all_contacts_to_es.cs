@@ -54,7 +54,8 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 						var contact = contactsBL.GetContactESInfoByIdContactAsync(idContact).Result;
 
 						//call ES dal
-						var result = contactsDAL.Index(contact).Result;
+						var t = contactsDAL.IndexAsync(contact);
+						t.Wait();
 
 						//Console.WriteLine("Processed contact: " + idContact);
 
