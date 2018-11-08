@@ -848,11 +848,28 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return await _contactsDAL.GetContactsIdsAsync(pageNumber, recordsPerPage);
 		}
 
-		public async Task<ContactESInfo> GetContactESInfoByIdContactAsync(int idContact)
+		public async Task IndexByIdContactAsync(int idContact)
 		{
-			var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, isAdminMode: true);
+			if (_elasticSearchConfigurationProvider.Enabled)
+			{
+				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, isAdminMode: true);
 
-			return await GetContactESInfoByContactInfo(contactInfo);
+				var contactESInfo = await GetContactESInfoByContactInfo(contactInfo);
+
+				await _contactsDAL.IndexAsync(contactESInfo);
+			}
+		}
+
+		public async Task IndexByIdLeadAsync(int idLead)
+		{
+			if (_elasticSearchConfigurationProvider.Enabled)
+			{
+				var contactInfo = await _contactsDAL.GetContactByIdLeadAsync(idLead, isAdminMode: true);
+
+				var contactESInfo = await GetContactESInfoByContactInfo(contactInfo);
+
+				await _contactsDAL.IndexAsync(contactESInfo);
+			}
 		}
 
 		private async Task<ContactESInfo> GetContactESInfoByContactInfo(ContactInfo contactInfo)

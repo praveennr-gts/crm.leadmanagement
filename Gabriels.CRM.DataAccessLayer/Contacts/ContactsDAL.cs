@@ -39,9 +39,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
-		public async Task<ContactInfo> GetContactByIdLeadAsync(int idLead, string authenticationToken)
+		public async Task<ContactInfo> GetContactByIdLeadAsync(int idLead, string authenticationToken = null, bool isAdminMode = false)
 		{
-			return await GetContactAsync("usp_CRM_GetContactByIdLead", new { idLead = idLead, AuthenticationToken = authenticationToken });
+			return await GetContactAsync("usp_CRM_GetContactByIdLead", new { idLead = idLead, AuthenticationToken = authenticationToken, IsAdminMode = isAdminMode }, isAdminMode: isAdminMode);
 		}
 
 		public async Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser, int idAccountGroup, int idAccount, string idAgent, string authenticationToken)
@@ -419,7 +419,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							result.RenterPreference = (await resultSets.ReadAsync<RenterPreferenceInfo>()).FirstOrDefault();
 							result.LandlordPreference = (await resultSets.ReadAsync<LandlordPreferenceInfo>()).FirstOrDefault();
 
-							if(!isAdminMode) result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();
+							if (!isAdminMode) result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();
 							if (!isAdminMode) result.ChildContacts = (await resultSets.ReadAsync<ContactInfo>()).ToArray();
 							if (!isAdminMode) result.SavedListings = (await resultSets.ReadAsync<ListingInfo>()).ToList();
 							if (!isAdminMode) result.SavedSearches = (await resultSets.ReadAsync<SavedSearchInfo>()).ToList();
@@ -547,7 +547,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				});
 
 		}
-		
+
 		public async Task TagContactsAsync(IEnumerable<IntValueInfo> idTags, IEnumerable<IntValueInfo> idContacts,
 			string authenticationToken)
 		{
@@ -571,7 +571,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					Name = contactGroupInfo.Name,
 					IsShared = contactGroupInfo.IsShared,
 					IsRestricted = contactGroupInfo.IsRestricted,
-					Description = contactGroupInfo.Description, 
+					Description = contactGroupInfo.Description,
 
 					IdAppUser = idAppUser
 				});
