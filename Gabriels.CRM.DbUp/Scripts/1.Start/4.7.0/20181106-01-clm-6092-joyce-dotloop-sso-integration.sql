@@ -5,7 +5,8 @@ IF EXISTS (
 		)
 	DROP TABLE Configuration_SAML_DotloopServiceProviders
 
-CREATE TABLE Configuration_SAML_DotloopServiceProviders (
+CREATE TABLE Configuration_SAML_DotloopServiceProviders 
+(
 	IdServiceProvider INT NOT NULL IDENTITY
 	,IdWebsite INT NOT NULL
 	,Issuer VARCHAR(256) NOT NULL
@@ -14,13 +15,13 @@ CREATE TABLE Configuration_SAML_DotloopServiceProviders (
 	,Recipient VARCHAR(256)
 	,Certificate VARCHAR(MAX) NOT NULL
 	,CertificatePassword VARCHAR(256) NOT NULL
+	CONSTRAINT [PK_Configuration_SAML_DotloopServiceProviders] PRIMARY KEY CLUSTERED 
+	(
+		[IdServiceProvider] ASC
 	)
-CONSTRAINT [PK_Configuration_SAML_DotloopServiceProviders] PRIMARY KEY CLUSTERED 
-(
-	[IdServiceProvider] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
-) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
-
+	WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]	
+)
+ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
 
 INSERT INTO Configuration_SAML_DotloopServiceProviders (
 	IdWebsite
