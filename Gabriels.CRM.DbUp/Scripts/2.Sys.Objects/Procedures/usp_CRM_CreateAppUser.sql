@@ -84,7 +84,7 @@ BEGIN
 				[DateCreated]				= GETDATE(),
 				[AuthenticationToken]		= NEWID(),
 				[LeadRoutingEnabled]		= @LeadRoutingEnabled,
-				[IdNotificationPreference]	= CASE WHEN (@IdWebsite = 279) THEN 3 ELSE @IdNotificationPreference END,
+				[IdNotificationPreference]	= @IdNotificationPreference,
 				[InstagramUrl]				= @InstagramUrl,
 				[ContactEmail]				= ISNULL(@ContactEmail,''),
 				[ContactMobile]				= CASE WHEN @IdWebsite = 561 THEN @ContactMobile1 ELSE ISNULL(@ContactMobile,'') END,
