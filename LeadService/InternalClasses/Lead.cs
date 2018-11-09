@@ -105,7 +105,17 @@ namespace Gabriels.CRM.LeadService
         /// either ContactAgentId (for listing) or IdRecord for agent or broker
         /// </summary>
         public string EneContactId { get; set; }
-        
+
+		/// <summary>
+		/// PropertyLink info
+		/// </summary>
+		public string PropertyLink { get; set; }
+
+		/// <summary>
+		/// IdLeadType info
+		/// </summary>
+		public int? IdLeadType { get; set; }
+
         /// <summary>
         /// raw qs lead data.
         /// </summary>
@@ -194,13 +204,12 @@ namespace Gabriels.CRM.LeadService
             IdUser = (data.AllKeys.Contains(RequestKeys.IdUser)) ? Convert.ToInt32(data[RequestKeys.IdUser]) : 0;
             Message = data[RequestKeys.Message];
             SEOUrl = data[RequestKeys.SEOUrl];
+			PropertyLink = data[RequestKeys.PropertyLink] ?? String.Empty;
+			IdLeadType = !string.IsNullOrEmpty(data[RequestKeys.IdLeadType]) ? Convert.ToInt32(data[RequestKeys.IdLeadType]) : (int?) null;
 
             //lets put all dates into dictionary
 
             this.RequestDateTime = SetContactDateTime(data, "|", "^");
-            
-
-
         }
 
        #region Helper Methods

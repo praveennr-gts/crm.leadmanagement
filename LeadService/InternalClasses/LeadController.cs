@@ -1,31 +1,27 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using System.Text.RegularExpressions;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadService.Entities;
 using System.Net.Mail;
 using System.Transactions;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadService
 {
 	public static class LeadController
 	{
-		private static readonly Regex digitsOnly = new Regex(@"[^\d]");
-
-
 		public static ResponseMessage ProcessLead(Lead Lead)
 		{
 
 			ResponseMessage result = new ResponseMessage() { Success = false, IdLead = -1, Message = "" };
 			string strSqlProcedureLog = "";
 			string errorId = "";
-			SqlParameter[] parameters = new SqlParameter[]
+			var parameters = new List<SqlParameter>
                                         {
                                             new SqlParameter("@IdWebsite", Lead.IdWebsite),
                                             new SqlParameter("@IdAccount", Lead.IdAccount),
@@ -43,8 +39,14 @@ namespace Gabriels.CRM.LeadService
                                             new SqlParameter("@Channel", Lead.Channel),
                                             new SqlParameter("@ListingPrice", Lead.ListingPrice),
                                             new SqlParameter("@RecordType", (int)Lead.RecordType),
-                                            new SqlParameter("@RequestDateTime", Lead.RequestDateTime)
+                                            new SqlParameter("@RequestDateTime", Lead.RequestDateTime),
+                                            new SqlParameter("@PropertyLink", Lead.PropertyLink),
                                         };
+
+			if (Lead.IdLeadType.HasValue)
+			{
+				parameters.Add(new SqlParameter("@IdLeadType", Lead.IdLeadType.Value));
+			}
 
 			try
 			{
@@ -52,7 +54,7 @@ namespace Gabriels.CRM.LeadService
 
 				using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
 				{
-					DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_SaveLead", parameters, "Lead");
+					DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_SaveLead", parameters.ToArray(), "Lead");
 					if (ds != null && ds.Tables[0] != null)
 					{
 						int idLead = Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]);
