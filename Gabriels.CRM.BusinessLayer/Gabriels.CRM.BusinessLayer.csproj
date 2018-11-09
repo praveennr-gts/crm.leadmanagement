@@ -112,6 +112,10 @@
     <Compile Include="Base\BaseBL.cs" />
     <Compile Include="BusinessLayerModule.cs" />
     <Compile Include="Campaign\ICampaignBL.cs" />
+    <Compile Include="Contacts\Getters\ContactESInfoByContactInfoGetter.cs" />
+    <Compile Include="Contacts\Getters\ContactInfoByContactESInfoGetter.cs" />
+    <Compile Include="Contacts\Getters\IContactInfoByContactESInfoGetter.cs" />
+    <Compile Include="Contacts\Getters\IContactESInfoByContactInfoGetter.cs" />
     <Compile Include="Contacts\Mappers\ContactESInfoToContactInfoMapperProfile.cs" />
     <Compile Include="Contacts\Mappers\ContactInfoToContactESInfoMapperProfile.cs" />
     <Compile Include="Contacts\Mappers\Metadata\Abstract\ILeadTypeMetadataMapper.cs" />
