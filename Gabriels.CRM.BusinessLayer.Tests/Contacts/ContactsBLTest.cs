@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Contacts.Getters;
+using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
@@ -14,6 +16,8 @@ using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Moq;
@@ -95,6 +99,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
+			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 
 			contactsDAL.Setup(
 				dal =>
@@ -103,8 +110,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser {Website = new Website()});
 
+			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
+
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
+				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object);
 
 			//Act
 			var result = await contactsBL.CreateContactAsync(new Contact());
@@ -124,12 +134,16 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
+			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser {Website = new Website()});
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
+				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate = async () => await contactsBL.UpdateContactAsync(new Contact());
@@ -364,12 +378,18 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
+			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
+			
 			contactsDAL.Setup(dal => dal.GetContactByIdContactAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult(new ContactInfo()));
 
+			contactESInfoByContactInfoGetter.Setup(getter => getter.GetRecordAsync(It.IsAny<ContactInfo>())).Returns(Task.FromResult(new ContactESInfo()));
+
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
+				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object);
 
 			//Act
 			var result = await contactsBL.GetContactESInfoByIdContactAsync(It.IsAny<int>());
