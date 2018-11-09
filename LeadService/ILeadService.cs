@@ -15,12 +15,20 @@ namespace Gabriels.CRM.LeadService
         /// <returns>The string message.</returns>
         [OperationContract(Name = "CRMPostLead"), WebInvoke(Method = "POST", RequestFormat = WebMessageFormat.Json, ResponseFormat = WebMessageFormat.Json,  UriTemplate = "/crmpostlead")]
         ResponseMessage CRMPostLead(PostData leadPostData);
-        /// <summary>
+        
+		/// <summary>
         ///  Method used for posting email leads
         /// </summary>
         /// <returns>The ResponseMessage json object.</returns>
         [OperationContract(Name = "CRMSubmitLead"), WebGet(ResponseFormat = WebMessageFormat.Json, UriTemplate = "/crmsubmitlead")]
         ResponseMessage CRMSubmitLead();
+
+		/// <summary>
+		///  Method used for indexing leads
+		/// </summary>
+		/// <returns>The ResponseMessage json object.</returns>
+		[OperationContract(Name = "CRMIndexLead"), WebGet(ResponseFormat = WebMessageFormat.Json, UriTemplate = "/crmindexlead")]
+		ResponseMessage CRMIndexLead();
 
          /// <summary>
         ///  Method used for submitting error lead code
