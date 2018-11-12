@@ -55,61 +55,25 @@ GO
 
 UPDATE Configuration_Website_Settings
 SET InstagramUrl = 'https://www.instagram.com/KuperSIR/'
-WHERE Idwebsite = 452
-GO
-
-UPDATE Configuration_Website_Settings
-SET FacebookUrl = 'http://www.facebook.com/KuperSIR/'
-WHERE Idwebsite = 452
-GO
-
-UPDATE Configuration_Website_Settings
-SET TwitterUrl = 'http://www.twitter.com/KuperSIR/'
-WHERE Idwebsite = 452
-GO
-
-UPDATE Configuration_Website_Settings
-SET LinkedInUrl = 'http://www.linkedin.com/company/kuper-sothebys-international-realty/'
+	,FacebookUrl = 'http://www.facebook.com/KuperSIR/'
+	,TwitterUrl = 'http://www.twitter.com/KuperSIR/'
+	,LinkedInUrl = 'http://www.linkedin.com/company/kuper-sothebys-international-realty/'
 WHERE Idwebsite = 452
 GO
 
 UPDATE Configuration_Website_Settings
 SET InstagramUrl = 'https://www.instagram.com/bhhsnj/'
-WHERE Idwebsite = 514
-GO
-
-UPDATE Configuration_Website_Settings
-SET FacebookUrl = 'https://www.facebook.com/BHHSNJ/'
-WHERE Idwebsite = 514
-GO
-
-UPDATE Configuration_Website_Settings
-SET TwitterUrl = 'https://twitter.com/BHHSNJ'
-WHERE Idwebsite = 514
-GO
-
-UPDATE Configuration_Website_Settings
-SET LinkedInUrl = 'https://www.linkedin.com/company/bhhsnj'
+	,FacebookUrl = 'https://www.facebook.com/BHHSNJ/'
+	,TwitterUrl = 'https://twitter.com/BHHSNJ'
+	,LinkedInUrl = 'https://www.linkedin.com/company/bhhsnj'
 WHERE Idwebsite = 514
 GO
 
 UPDATE Configuration_Website_Settings
 SET InstagramUrl = 'https://www.instagram.com/goldengatesir'
-WHERE Idwebsite = 561
-GO
-
-UPDATE Configuration_Website_Settings
-SET FacebookUrl = 'https://www.facebook.com/goldengatesothebysrealty'
-WHERE Idwebsite = 561
-GO
-
-UPDATE Configuration_Website_Settings
-SET TwitterUrl = 'https://twitter.com/goldengatesir'
-WHERE Idwebsite = 561
-GO
-
-UPDATE Configuration_Website_Settings
-SET LinkedInUrl = 'https://www.linkedin.com/company/324415'
+	,FacebookUrl = 'https://www.facebook.com/goldengatesothebysrealty'
+	,TwitterUrl = 'https://twitter.com/goldengatesir'
+	,LinkedInUrl = 'https://www.linkedin.com/company/324415'
 WHERE Idwebsite = 561
 GO
 
