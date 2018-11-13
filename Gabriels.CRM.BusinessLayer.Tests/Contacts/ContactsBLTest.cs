@@ -436,6 +436,41 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
+		public async Task Test_UpdateLastActiveDateAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
+			var listingsDAL = new Mock<IListingsDAL>();
+			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
+			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser());
+
+			timeZoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime?>(),It.IsAny<int>())).Returns(DateTime.Now);
+
+			contactsDAL.Setup(dal => dal.UpdateLastActiveDateAsync(It.IsAny<int>(), It.IsAny<DateTime>()))
+				.Returns(Task.FromResult(true));
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
+				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object);
+
+			//Act
+			AsyncTestDelegate testDelegate =
+				async () => await contactsBL.UpdateLastActiveDateAsync(It.IsAny<int>(), It.IsAny<DateTime>());
+
+			//Assert
+			Assert.DoesNotThrowAsync(testDelegate);
+		}
+
+		[Test]
 		public async Task Test_GetContactTypesByIdContactAsync()
 		{
 			//Arrange

@@ -11,6 +11,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("dateModified")]
 		public DateTime DateModified { get; set; }
 
+		[JsonProperty("lastActive")]
+		public DateTime? LastActive { get; set; }
+
 		[JsonProperty("birthday")]
 		public DateTime? Birthday { get; set; }
 

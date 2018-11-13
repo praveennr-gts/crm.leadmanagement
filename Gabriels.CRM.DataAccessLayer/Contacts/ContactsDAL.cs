@@ -8,8 +8,6 @@ using Dapper;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
-using Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch;
-using Gabriels.CRM.DataAccessLayer.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Utilities;
@@ -708,6 +706,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public async Task UpdateAsync(ContactESInfo contactInfo)
 		{
 			await base.UpdateAsync(contactInfo);
+		}
+
+		public async Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime)
+		{
+			await UpdatePartialAsync<ContactESInfo>(idContact, new { Date = new { LastActive = dateTime } });
 		}
 	}
 }

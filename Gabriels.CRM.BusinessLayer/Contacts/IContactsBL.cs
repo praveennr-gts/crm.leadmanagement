@@ -99,5 +99,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task IndexByIdContactAsync(int idContact);
 
 		Task IndexByIdLeadAsync(int idLead);
+
+		Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime);
 	}
 }

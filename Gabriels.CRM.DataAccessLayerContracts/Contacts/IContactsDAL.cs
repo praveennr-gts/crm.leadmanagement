@@ -101,5 +101,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task IndexAsync(ContactESInfo contactInfo);
 
 		Task UpdateAsync(ContactESInfo contactInfo);
+
+		Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime);
 	}	
 }

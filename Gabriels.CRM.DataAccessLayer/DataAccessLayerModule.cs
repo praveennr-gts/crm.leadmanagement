@@ -18,6 +18,7 @@ using Gabriels.CRM.DataAccessLayer.Views;
 using Gabriels.CRM.DataAccessLayer.PrintProviders.XpressDocs;
 using Gabriels.CRM.DataAccessLayer.PropertyMarketingPackage;
 using Gabriels.CRM.DataAccessLayer.QuickSearch;
+using Gabriels.CRM.DataAccessLayer.Saml.Dotloop;
 using Gabriels.CRM.DataAccessLayer.Saml.XpressDocs;
 using Gabriels.CRM.DataAccessLayer.Templates;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
@@ -37,6 +38,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Views;
 using Gabriels.CRM.DataAccessLayerContracts.PrintProviders.XpressDocs;
 using Gabriels.CRM.DataAccessLayerContracts.PropertyMarketingPackage;
 using Gabriels.CRM.DataAccessLayerContracts.QuickSearch;
+using Gabriels.CRM.DataAccessLayerContracts.Saml.Dotloop;
 using Gabriels.CRM.DataAccessLayerContracts.Saml.XpressDocs;
 using Gabriels.CRM.DataAccessLayerContracts.Templates;
 using Module = Autofac.Module;
@@ -57,6 +59,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<ViewsDAL>().As<IViewsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<XpressDocsServiceProviderDAL>().As<IXpressDocsServiceProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<XpressDocsPrintProviderDAL>().As<IXpressDocsPrintProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<DotloopServiceProviderDAL>().As<IDotloopServiceProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<DapperStatsMessageProvider>().As<IQueryStatsMessageProvider>();
 

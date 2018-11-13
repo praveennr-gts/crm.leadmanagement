@@ -25,12 +25,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 		{
 			var contactESInfo = Mapper.Map<ContactESInfo>(contactInfo);
 
-			if (!contactInfo.ContactTags.IsNullOrEmpty())
-
-				if (contactInfo.IdPurchaseType.HasValue)
-				{
-					contactESInfo.PurchaseType = await _metadataMapperFactory.ContactPurchaseTypeMetadataMapper.GetMetadataKeyByIdAsync(contactInfo.IdPurchaseType.Value);
-				}
+			if (contactInfo.IdPurchaseType.HasValue)
+			{
+				contactESInfo.PurchaseType = await _metadataMapperFactory.ContactPurchaseTypeMetadataMapper.GetMetadataKeyByIdAsync(contactInfo.IdPurchaseType.Value);
+			}
 
 			if (contactInfo.IdLeadStatus.HasValue)
 			{

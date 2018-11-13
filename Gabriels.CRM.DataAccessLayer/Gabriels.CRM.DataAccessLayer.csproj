@@ -113,6 +113,7 @@
     <Compile Include="QuickSearch\QuickSearchConfigurationDAL.cs" />
     <Compile Include="Saml\ServiceProviderDAL.cs" />
     <Compile Include="Saml\IdentityProviderDAL.cs" />
+    <Compile Include="Saml\Dotloop\DotloopServiceProviderDAL.cs" />
     <Compile Include="Utilities\Extensions.cs" />
     <Compile Include="Utilities\TVPColumnDefinition.cs" />
     <Compile Include="Utilities\TVPType.cs" />
