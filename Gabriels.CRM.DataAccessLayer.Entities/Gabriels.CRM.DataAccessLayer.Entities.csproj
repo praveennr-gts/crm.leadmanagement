@@ -153,6 +153,7 @@
     <Compile Include="Saml\IdentityProviderInfo.cs" />
     <Compile Include="Templates\TemplateShareOptionInfo.cs" />
     <Compile Include="Templates\TemplateShareUserInfo.cs" />
+    <Compile Include="Saml\Dotloop\DotloopServiceProviderInfo.cs" />
     <Compile Include="Views\FeatureFlagInfo.cs" />
     <Compile Include="Views\ViewFeatureFlagsInfo.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderInfo.cs" />
