@@ -1,0 +1,460 @@
+/****** Object:  StoredProcedure [dbo].[usp_Utility_PushEmailQueue]    Script Date: 11/09/2018 10:17:10 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+IF OBJECT_ID('usp_Utility_PushEmailQueue') IS NOT NULL
+    DROP PROCEDURE usp_Utility_PushEmailQueue
+GO
+
+CREATE PROCEDURE [dbo].[usp_Utility_PushEmailQueue] @IdContact INT
+	,@IdCampaign INT = 0
+	,@IdRecords VARCHAR(MAX) = ''
+	,@IdAgent VARCHAR(50) = ''
+	,@ActivityComments VARCHAR(MAX) = NULL
+	,@FromAddress VARCHAR(4000)
+	,@ReplyToAddress VARCHAR(4000) = ''
+	,@ToAddress VARCHAR(4000)
+	,@CCAddress VARCHAR(4000) = ''
+	,@BCCAddress VARCHAR(4000) = ''
+	,@Subject VARCHAR(200) = ''
+	,@Body VARCHAR(MAX) = ''
+	,@Headers VARCHAR(MAX) = ''
+	,@Attachments VARCHAR(MAX) = ''
+	,@MassEmail CHAR(1) = 'N'
+	,@IdDripEmail INT = 0
+	,@BodyText VARCHAR(MAX) = NULL
+	,@ValidationGuid VARCHAR(500) = NULL
+	,@IdAccountGroup INT = NULL
+	,@IdAccount INT = NULL
+	,@AccountName VARCHAR(500) = NULL
+	,@IdWebsite INT = NULL
+	,@IdContactGroup INT = NULL
+	,@PublicAccessToken VARCHAR(500) = NULL
+AS
+BEGIN
+	-- SET NOCOUNT ON added to prevent extra result sets from
+	-- interfering with SELECT statements.
+	SET NOCOUNT ON;
+
+	-----------------------------------------------------------------------------------------------------------------
+	-- Declare Variables
+	-----------------------------------------------------------------------------------------------------------------
+	DECLARE @ServiceUrl VARCHAR(200)
+		,@CRMEnvironment VARCHAR(200)
+		,@EmailEnableTracking VARCHAR(200)
+		,@EmailEnableUnsubscription VARCHAR(200)
+		,@IdLeadActivity INT
+		,@Comments VARCHAR(MAX)
+		,@ActivityType INT = 10
+		,--Default "Email" Activity
+		@TrackBody VARCHAR(MAX)
+		,@TrackClick VARCHAR(MAX)
+		,@IdCampaignEmail INT
+		,@TrackOpen VARCHAR(MAX)
+		,@TrackOpenText VARCHAR(MAX)
+		,@Unsubscribe VARCHAR(MAX) = ''
+		,@UnsubscribeText VARCHAR(MAX) = ''
+		,@IdSMTPConfig INT = 0
+		,@IdEmail INT
+		,@FooterCode NVARCHAR(4000)
+		,@FooterCodeText NVARCHAR(4000)
+		,@FooterChange CHAR(1) = 'N'
+		,@IdParentContact INT
+		,@CampaignPublicAccessUrl VARCHAR(500) = 'http://stmservice.crm.gabriels.net/viewInBrowser?accesstoken='
+		,@PoweredBy VARCHAR(MAX)
+		,@PoweredByText VARCHAR(MAX)
+
+	-----------------------------------------------------------------------------------------------------------------
+	-- Get Environment Variables
+	-----------------------------------------------------------------------------------------------------------------
+	SET @ServiceUrl = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')
+	SET @CRMEnvironment = dbo.udf_CRM_GetEnvironmentVariable('CRMEnvironment')
+	SET @EmailEnableTracking = dbo.udf_CRM_GetEnvironmentVariable('EmailEnableTracking') --'Y'
+	SET @EmailEnableUnsubscription = dbo.udf_CRM_GetEnvironmentVariable('EmailEnableUnsubscription')
+	SET @PoweredBy = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666">Powered By <a href="https://www.gabriels.net/">Gabriels Technology Solutions - Real Estate Websites & CRM</a></span></p></td></tr></tbody></table></div><br /><br />'
+	SET @PoweredBytext = 'Powered By Gabriels Technology Solutions - Real Estate Websites & CRM'
+	-----------------------------------------------------------------------------------------------------------------
+	-- Get Other Variables
+	-----------------------------------------------------------------------------------------------------------------
+	SET @ValidationGuid = CASE 
+			WHEN ISNULL(@ValidationGuid, '') = ''
+				THEN NEWID()
+			ELSE @ValidationGuid
+			END
+
+	IF @IdAccountGroup = 434
+		AND @IdAccount = 435
+	BEGIN
+		SELECT @IdAccountGroup = IdAccountGroup
+			,@IdAccount = IdAccount
+			,@IdParentContact = IdParentContact
+		FROM dbo.Contact
+		WHERE IdContact = @IdContact
+
+		IF EXISTS (
+				SELECT 1
+				FROM dbo.Lead
+				WHERE IdContact = @IdParentContact
+					AND IdLeadStatus < 1000
+				)
+			AND EXISTS (
+				SELECT 1
+				FROM dbo.Campaign
+				WHERE IdCampaign = @IdCampaign
+					AND IdCampaignType = 50
+				)
+		BEGIN
+			SET @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><td style="padding:0;"><p align="center" style="text-align:center;width:600px;text-decoration:none;"><span style="font-size:7.5pt; font-family:"Arial","sans-serif"; color:#666666"> @2016 <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> 9 East 40th Street, 2nd Floor New York, NY 10016 <br> <a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '">Unsubscribe</a> | <a target="_blank" href="https://www.gabriels.net/">Privacy Policy</a>'
+			SET @UnsubscribeText = '@2016 https://www.gabriels.net/ Gabriels Technology Solutions 9 East 40th Street, 2nd Floor New York, NY 10016' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + ' https://www.gabriels.net/ Privacy Policy'
+		END
+	END
+
+	-- To Remove CC recipient for Rodeo Mass Email
+	IF ISNULL(@CCAddress, '') <> ''
+		OR ISNULL(@BCCAddress, '') <> ''
+	BEGIN
+		IF EXISTS (
+				SELECT 1
+				FROM Queue_DripEmail_ProcessLog WITH (NOLOCK)
+				WHERE IdDripEmail = @IdDripEmail
+				)
+		BEGIN
+			SET @CCAddress = ''
+			SET @BCCAddress = ''
+		END
+		ELSE
+		BEGIN
+			INSERT INTO Queue_DripEmail_ProcessLog (IdDripEmail)
+			VALUES (@IdDripEmail)
+		END
+	END
+
+	IF ISNULL(@PublicAccessToken, '') <> ''
+	BEGIN
+		SET @CampaignPublicAccessUrl = @CampaignPublicAccessUrl + @PublicAccessToken
+	END
+	ELSE
+		SET @CampaignPublicAccessUrl = ''
+
+	-- Keep unsubscription link for all emails
+	-- Exclude single recipient email for Kuper Realty.
+	IF NOT EXISTS (
+			SELECT 1
+			FROM dbo.Campaign_MassEmail WITH (NOLOCK)
+			WHERE IdCampaign = @IdCampaign
+			)
+		AND @IdWebsite = 452
+		SET @EmailEnableUnsubscription = 'N'
+
+	IF ISNULL(@IdContactGroup, '') = 325
+		SET @EmailEnableUnsubscription = 'N'
+
+	--Kuper Service URL change--KUPER-441
+	IF @IdWebsite = 452
+		SET @ServiceUrl = 'http://subscription.kupersir.com'
+
+	-----------------------------------------------------------------------------------------------------------------
+	--Decker Bullock link to view the mail in the browser
+	IF @IdAccountGroup = 10
+		AND @IdAccount IN (
+			517
+			,4246
+			,83246
+			)
+		AND @IdCampaign <> 0
+		OR @IdAccountGroup = 493
+	BEGIN
+		--SELECT @PublicAccessToken=PublicAccessToken FROM dbo.Campaign_MassEmail  WITH(NOLOCK)
+		--							WHERE IdCampaign=@IdCampaign
+		-- Listing Alert Campaign doesn't have its own public access url, need to exclude. --11/04/2016 by Brian
+		IF @PublicAccessToken IS NOT NULL
+			SET @Body = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666">Having difficulty reading this e-mail? <a href="http://stmservice.crm.gabriels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your Web Browser</a></span></p></td></tr></tbody></table></div><br /><br />' + @Body
+		SET @BodyText = 'Having difficulty reading this e-mail? http://stmservice.crm.gabriels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + 'View it in your Web Browser' + @BodyText
+	END
+
+	-----------------------------------------------------------------------------------------------------------------
+	IF (
+			@IdAccountGroup IN (
+				514
+				,562
+				)
+			OR (
+				@IdAccountGroup IN (
+					493
+					,170
+					)
+				AND @IdAccount IN (
+					495
+					,82278
+					)
+				)
+			)
+		AND @IdCampaign <> 0
+	BEGIN
+		--SELECT @CampaignPublicAccessUrl=@CampaignPublicAccessUrl+PublicAccessToken FROM dbo.Campaign_MassEmail  WITH(NOLOCK)
+		--	WHERE IdCampaign=@IdCampaign
+		SET @Body = REPLACE(@Body, '{CampaignPublicAccessUrl}', @CampaignPublicAccessUrl)
+	END
+
+	SET @Comments = COALESCE(@ActivityComments, @Body)
+
+	IF @CRMEnvironment = 'GTS'
+	BEGIN
+		SET @ActivityType = CASE 
+				WHEN @MassEmail = 'N'
+					THEN 10
+				ELSE 1020
+				END
+	END
+
+	-----------------------------------------------------------------------------------------------------------------
+	-- Processing
+	-----------------------------------------------------------------------------------------------------------------
+	IF @ToAddress <> ''
+		AND @ToAddress <> 'none@none.com'
+	BEGIN
+		-------------------------------------------
+		-- Add Email Activity
+		-------------------------------------------
+		EXEC @IdLeadActivity = [usp_CRM_AppendLeadActivity] @IdLeadContact = @IdContact
+			,@ActivityType = @ActivityType
+			,@IdAgent = @IdAgent
+			,@IdRecord = ''
+			,@Comments = @Comments
+			,@IdContact = @IdContact
+			,@IdAccountGroup = @IdAccountGroup
+			,@IdAccount = @IdAccount
+			,@IdWebsite = @IdWebsite -- POTENTIAL CHANGE -- TEMP LOGIC
+
+		-------------------------------------------
+		-- Tracking
+		-------------------------------------------
+		IF @EmailEnableTracking = 'Y'
+		BEGIN
+			--Add Campaign Email
+			INSERT INTO dbo.CampaignEmail (
+				IdCampaign
+				,IdContact
+				,IdRecords
+				,DateCreated
+				,ValidationGuid
+				,ValidationStatus
+				,IdDripEmail
+				)
+			VALUES (
+				@IdCampaign
+				,-- IdCampaign - int
+				@IdContact
+				,@IdRecords
+				,-- IdRecords - varchar(max)
+				GETDATE()
+				,@ValidationGuid
+				,-- ValidationGuid - varchar(200)
+				0
+				,@IdDripEmail
+				)
+
+			SET @IdCampaignEmail = SCOPE_IDENTITY()
+
+			--Update Log Activity with IdCampaignEmail
+			UPDATE dbo.LeadActivity
+			WITH (ROWLOCK)
+
+			SET IdCampaignEmail = @IdCampaignEmail
+			WHERE IdLeadActivity = @IdLeadActivity
+
+			--Set SMTP Configurations (0 = GTS hosted mail server, otherwise client is using their own mail server)
+			--Added IdAccount = 0 for "enableSingleAccount" = false
+			SELECT @IdSMTPConfig = ISNULL(IdSMTPConfig, 0)
+			FROM dbo.Configuration_CustomSMTP WITH (NOLOCK)
+			WHERE (
+					IdAccount = @IdAccount
+					OR IdAccount = 0
+					)
+				AND IdAccountGroup = @IdAccountGroup
+				AND Active = 'Y'
+
+			---------------------------------------------------------------------------------------------------------				
+			--Rodeo Footer Code
+			IF @IdAccountGroup = 546
+			BEGIN
+				SET @FooterCode = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important; "><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr>
+								<td style="color:#737373; font-size: 8px; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">Rodeo Realty,Inc does not guarantee the accuracy of the square footage, lot size or other information concerning the conditions or other features of property provided by the seller or obtained from public records or other sources, and the buyer is advised to independently verify the accuracy of the information through personal inspection and with appropriate professionals. This is not intended as a solicitation if your property is currently listed with another broker.<br>
+								Equal Housing Opportunity. CalBRE Lic#00951359<br>Rodeo Realty, Inc, CalBRE Lic#00951359<br>
+											 </td>
+												</tr></tbody></table></div>'
+				SET @FooterCodeText = 'Rodeo Realty,Inc does not guarantee the accuracy of the square footage, lot size or other information concerning the conditions or other features of property provided by the seller or obtained from public records or other sources, and the buyer is advised to independently verify the accuracy of the information through personal inspection and with appropriate professionals. This is not intended as a solicitation if your property is currently listed with another broker.
+								Equal Housing Opportunity. CalBRE Lic#00951359
+								Rodeo Realty, Inc, CalBRE Lic#00951359'
+				SET @FooterChange = 'Y'
+			END
+
+			---------------------------------------------------------------------------------------------------------
+			--AFH Footer Code
+			IF @IdWebsite = 258
+			BEGIN
+				SET @FooterCode = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important; "><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr>
+												<td style="color:#737373; font-size: 6pt; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;MMXVII Sotheby’s International Realty and the Sotheby’s International Realty logo are registered (or unregistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity.
+												</tr></tbody></table></div>'
+				SET @FooterCodeText = '©MMXVII Sotheby’s International Realty and the Sotheby’s International Realty logo are registered (or unregistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity.'
+				SET @FooterChange = 'Y'
+			END
+
+			------------------------------------------------------------------------------------------------------------
+			--Decker Unsubscribe change
+			IF @EmailEnableUnsubscription = 'Y'
+				AND ISNULL(@IdSMTPConfig, 0) <> 1
+			BEGIN
+				IF @IdAccountGroup = 10
+					AND @IdAccount = 83246 -------------For Decker Bullock	
+					SELECT @Unsubscribe = '<div style="margin:0;padding-bottom:20px;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:600px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of GoldenGate SIR 
+                                                <br> located at 100 Tiburon Blvd., Suite 200, Mill Valley, CA 94941.<br>Golden Gate Sotheby’s International Realty respects your privacy. To opt-out of this mailing, please click here: ' --------------Line Break remove
+						+ '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
+						,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of GoldenGate SIR 
+                                                <br> located at 100 Tiburon Blvd., Suite 200, Mill Valley, CA 94941.<br>Golden Gate Sotheby’s International Realty respects your privacy. To opt-out of this mailing, please click here: ' --------------Line Break remove
+						+ @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
+						--FROM vw_Admin_Accounts a  WITH(NOLOCK)
+						--                LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] b  WITH(NOLOCK)
+						--                                ON a.IdAccount = b.IdAccount AND a.IdAccountGroup = b.IdAccountGroup
+						--WHERE a.IdAccount = @IdAccount AND a.IdAccountGroup = @IdAccountGroup
+				ELSE IF @IdAccount = 0 -- For Independent Broker Company Shared Contacts
+					SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of ' + ISNULL(a.AccountName, '') + '.<br>' + @AccountName + ' respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
+						,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of ' + ISNULL(a.AccountName, '') + '.' + @AccountName + ' respect your privacy. To opt-out of this mailing, 
+									please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
+					FROM vw_Admin_Accounts a WITH (NOLOCK)
+					WHERE a.IdAccount = 1
+						AND a.IdAccountGroup = @IdAccountGroup
+				ELSE IF @IdWebsite = 258
+					SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + LTRIM(RTRIM(ISNULL(b.AccountAddress1, ''))) + CASE 
+							WHEN ISNULL(b.AccountAddress2, '') = ''
+								THEN ''
+							ELSE ' '
+							END + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + '<br>' + LTRIM(RTRIM(ISNULL(b.AccountAddressCity, ''))) + ', ' + LTRIM(RTRIM(ISNULL(b.AccountAddressState, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '. ' + 'Office: 404.237.5000' + '<br>' + @AccountName + ' respects your privacy' + '.<br>' + 'To opt-out of this mailing, please click here: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
+						,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + LTRIM(RTRIM(ISNULL(b.AccountAddress1, ''))) + CASE 
+							WHEN ISNULL(b.AccountAddress2, '') = ''
+								THEN ''
+							ELSE ' '
+							END + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + LTRIM(RTRIM(ISNULL(b.AccountAddressCity, ''))) + ', ' + LTRIM(RTRIM(ISNULL(b.AccountAddressState, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '. ' + 'Office: 404.237.5000' + @AccountName + ' respects your privacy' + '.' + 'To opt-out of this mailing, please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
+					FROM vw_Admin_Accounts a WITH (NOLOCK)
+					LEFT JOIN CRM.[dbo].[Cache_Accounts_LocationInfo] b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
+						AND a.IdAccountGroup = b.IdAccountGroup
+					WHERE a.IdAccount = @IdAccount
+						AND a.IdAccountGroup = @IdAccountGroup
+				ELSE IF @IdWebsite = 493
+					SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + LTRIM(RTRIM(ISNULL(b.AccountAddress1, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + '<br/>' + LTRIM(RTRIM(ISNULL(b.AccountAddressCity, ''))) + ', ' + LTRIM(RTRIM(ISNULL(b.AccountAddressState, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '. ' + ' Office: 404.237.5000' + ' ' + @AccountName + ' respect your privacy' + '.<br/>' + 
+						'To opt-out of this mailing, please click here: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
+						,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + LTRIM(RTRIM(ISNULL(b.AccountAddress1, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + LTRIM(RTRIM(ISNULL(b.AccountAddressCity, ''))) + ', ' + LTRIM(RTRIM(ISNULL(b.AccountAddressState, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '. ' + ' Office: 404.237.5000' + ' ' + @AccountName + ' respect your privacy' + '.' + 'To opt-out of this mailing, please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
+					FROM vw_Admin_Accounts a WITH (NOLOCK)
+					LEFT JOIN CRM.[dbo].[Cache_Accounts_LocationInfo] b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
+						AND a.IdAccountGroup = b.IdAccountGroup
+					WHERE a.IdAccount = @IdAccount
+						AND a.IdAccountGroup = @IdAccountGroup
+				ELSE IF @IdWebsite = 567
+					SET @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:8.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> Town Residential LLC<br>
+												33 Irving Place, New York, NY 10003<br>
+												Office: 212.557.6500<br>
+												Town Residential LLC respects your privacy.<br>
+												To opt out of this mailing, please click here: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + 
+						'">Unsubscribe</a>.<br>
+												Sent by Town Residential LLC.</span></p>
+												<p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:4pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666">Powered By: GTS</p></td></tr></tbody></table></div>'
+				ELSE IF @IdWebsite = 452
+					SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by ' + ISNULL(a.AccountName, '') + '<br>located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.<br>' + @AccountName + ' respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
+						,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.' + @AccountName + ' respect your privacy. To opt-out of this mailing, 
+														please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
+					FROM vw_Admin_Accounts a WITH (NOLOCK)
+					LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
+						AND a.IdAccountGroup = b.IdAccountGroup
+					WHERE a.IdAccount = @IdAccount
+						AND a.IdAccountGroup = @IdAccountGroup
+				ELSE IF @IdWebsite = 434
+					OR @IdAccountGroup = 434
+					SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> ' + 'located at ' + b.AccountAddress1 + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + b.AccountAddressCity + ', ' + b.AccountAddressState + ' ' + b.AccountAddressZip + '.<br>To unsubscribe, please ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '">follow this link</a>.</span></p></td></tr></tbody></table></div>'
+						,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of ' + a.AccountName + ' located at ' + b.AccountAddress1 + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + b.AccountAddressCity + ', ' + b.AccountAddressState + ' ' + b.AccountAddressZip + '.To unsubscribe, please ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + 'follow this link'
+					FROM vw_Admin_Accounts a
+					INNER JOIN vw_Admin_Accounts_LocationInfo b ON a.IdAccount = b.IdAccount
+						AND a.IdAccountGroup = b.IdAccountGroup
+					WHERE a.IdAccount = @IdAccount
+						AND a.IdAccountGroup = @IdAccountGroup
+				ELSE --Allow unsubscribe if email is GTS hosted -- Remove GTS footer if not Unlimited SIR
+					SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.<br>' + @AccountName + ' respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + 
+						'/unsubscribe?verificationcode=' + @ValidationGuid + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
+						,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.' + @AccountName + ' respect your privacy. To opt-out of this mailing, 
+														please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
+					FROM vw_Admin_Accounts a WITH (NOLOCK)
+					LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
+						AND a.IdAccountGroup = b.IdAccountGroup
+					WHERE a.IdAccount = @IdAccount
+						AND a.IdAccountGroup = @IdAccountGroup
+			END
+
+			SET @TrackOpen = '<img alt="tracking pixel" onerror="this.onerror = null; this.src = ''data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7''" src="' + @ServiceUrl + '/tracking?action=open&verificationcode=' + @ValidationGuid + '" style="width: 1px; height: 1px;" />'
+			SET @TrackOpenText = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' + @ServiceUrl + '/tracking?action=open&verificationcode=' + @ValidationGuid
+			SET @TrackClick = CASE 
+					WHEN @IdAccountGroup = 10
+						AND @IdAccount = 696
+						THEN ''
+					ELSE @ServiceUrl + '/tracking?action=redirect&verificationcode=' + @ValidationGuid + '&redirect='
+					END
+			SET @TrackBody = CASE 
+					WHEN @FooterChange = 'Y'
+						THEN REPLACE(@Body, '(TrackClick)', @TrackClick) + '<div>' + @TrackOpen + @FooterCode + @Unsubscribe + '</div><br/>' + @PoweredBy
+					ELSE REPLACE(@Body, '(TrackClick)', @TrackClick) + '<div>' + @TrackOpen + @Unsubscribe + '</div><br/>' + @PoweredBy
+					END
+			SET @BodyText = CASE 
+					WHEN @FooterChange = 'Y'
+						THEN REPLACE(@BodyText, '(TrackClick)', @TrackClick) + @TrackOpenText + @FooterCodeText + @UnsubscribeText + @PoweredByText
+					ELSE REPLACE(@BodyText, '(TrackClick)', @TrackClick) + @TrackOpenText + @UnsubscribeText + @PoweredByText
+					END
+			SET @Body = REPLACE(@Body, '(TrackClick)', '')
+			SET @BodyText = REPLACE(@BodyText, '(TrackClick)', '')
+		END
+
+		-------------------------------------------
+		-- Create Main Email
+		-------------------------------------------
+		INSERT INTO dbo.Queue_Email (
+			FromAddress
+			,ReplyToAddress
+			,ToAddress
+			,CCAddress
+			,BCCAddress
+			,[Subject]
+			,Body
+			,Headers
+			,Attachments
+			,DateCreated
+			,IdSMTPConfig
+			,IdCampaignEmail
+			,CampaignPublicAccessUrl
+			,BodyText
+			,ValidationGuid
+			)
+		VALUES (
+			@FromAddress
+			,@ReplyToAddress
+			,@ToAddress
+			,@CCAddress
+			,@BCCAddress
+			,@Subject
+			,@TrackBody
+			,@Headers
+			,@Attachments
+			,GETDATE()
+			,ISNULL(@IdSMTPConfig, 0)
+			,@IdCampaignEmail
+			,@CampaignPublicAccessUrl
+			,ISNULL(@BodyText, '')
+			,@ValidationGuid
+			)
+
+		SET @IdEmail = SCOPE_IDENTITY()
+	END
+END
+GO
+
+GRANT EXEC ON [dbo].usp_Utility_PushEmailQueue TO [crm]
