@@ -15,6 +15,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public int? IdParentContact { get; set; }
 		public string ParentContactName { get; set; }
 		public int? IdContactGroup { get; set; }
+		public bool? IsContactGroupRestricted { get; set; }
 		public string ContactGroupName { get; set; }
 		public int IdAccount { get; set; }
 
@@ -25,12 +26,14 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 
 
 		public ContactPreferenceInfo Preference { get; set; }
+		public SellerPreferenceInfo SellerPreference { get; set; }
+		public RenterPreferenceInfo RenterPreference { get; set; }
+		public LandlordPreferenceInfo LandlordPreference { get; set; }
 		public int IdAccountGroup { get; set; }
 		public string IdAgent { get; set; }
 		public string AgentName { get; set; }
 		public string Name { get; set; }
 		public string Consultant { get; set; }
-		public decimal? Budget { get; set; }
 		public string Title { get; set; }
 		public string Type { get; set; }
 		public DateTime DateCreated { get; set; }
@@ -96,5 +99,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public List<ContactTagInfo> ContactTags { get; set; }
 
 		public string ContactTypeIds { get; set; }
+
+		public int? IdAppUserConsultant { get; set; }
 	}
 }

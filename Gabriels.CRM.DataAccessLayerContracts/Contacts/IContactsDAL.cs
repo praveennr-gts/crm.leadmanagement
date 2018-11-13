@@ -49,7 +49,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactTypeInfo> contactTypes, string authenticationToken);
 
-		Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAccount, int idAccountGroup, string idAgentSelected = null);
+		Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAppUser, bool includePredefined = true, bool includeCompany = true, bool includeCreatedByInfo = false);
+		
+		Task<IEnumerable<ContactTagInfo>> GetContactTagsByIdAgentAsync(int idAppUser, string idAgentSelected);
 
 		Task<ContactTagInfo> CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser);
 
@@ -60,6 +62,31 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task TagContactsAsync(IEnumerable<IntValueInfo> idTags, IEnumerable<IntValueInfo> idContacts,
 			string authenticationToken);
 
-		Task RemoveTagFromAllContactsAsync(int idTag, int idAccount, int idAccountGroup);
-	}
+		Task FlagContactsAsync(IEnumerable<StringValueInfo> flags, IEnumerable<IntValueInfo> idContacts,
+			int idAppUserContext);
+
+		Task RemoveTagFromAllContactsAsync(int idTag, int idAppUser);
+
+		Task<ContactGroupInfo> CreateContactGroupAsync(ContactGroupInfo contactGroupInfo, int idAppUser);
+
+		Task<IEnumerable<ContactGroupInfo>> GetContactGroupsAsync(int idAppUser);
+
+		Task DeleteContactGroupAsync(int idContactGroup, int idAppUser);
+
+		Task MoveContactsToContactGroupAsync(IEnumerable<IntValueInfo> idContacts, int idContactGroup, int idAppUser);
+
+		Task<IEnumerable<AgentMatchingResidentialBuyersInfo>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact);
+		
+		Task<IEnumerable<ContactInfo>> GetOwnMatchingResidentialBuyersResultsAsync(int idContact);
+
+		Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersByAgentAsync(int idAppUser, int idContact);
+		
+		Task<IEnumerable<AgentMatchingRentersInfo>> GetMatchingRentersResultsFromOtherAgentsAsync(int idContact);
+
+		Task<IEnumerable<ContactInfo>> GetOwnMatchingRentersResultsAsync(int idContact);
+
+		Task<IEnumerable<ContactInfo>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact);
+
+		Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idWebsite);
+	}	
 }

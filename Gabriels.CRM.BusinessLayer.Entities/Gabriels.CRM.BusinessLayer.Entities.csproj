@@ -32,6 +32,15 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release.DE|AnyCPU'">
+    <OutputPath>bin\Release.DE\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="Newtonsoft.Json, Version=11.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.11.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
@@ -48,7 +57,10 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Account\Agent.cs" />
     <Compile Include="Account\ApplicationUser.cs" />
+    <Compile Include="Account\RentalsPipeline.cs" />
+    <Compile Include="Account\SalesPipeline.cs" />
     <Compile Include="Calendar\CalendarEvent.cs" />
     <Compile Include="Campaigns\Campaign.cs" />
     <Compile Include="Campaigns\DripMarketingCampaign.cs" />
@@ -56,9 +68,26 @@
     <Compile Include="Common\IntValue.cs" />
     <Compile Include="Common\StringValue.cs" />
     <Compile Include="Common\TypeValue.cs" />
+    <Compile Include="Contacts\AgentMatchingRenters.cs" />
+    <Compile Include="Contacts\AgentMatchingResidentialBuyers.cs" />
+    <Compile Include="Contacts\ContactConsultant.cs" />
+    <Compile Include="Contacts\ContactGroup.cs" />
     <Compile Include="Contacts\LaunchStatus.cs" />
+    <Compile Include="Contacts\LandlordPreference.cs" />
+    <Compile Include="Contacts\RenterPreference.cs" />
+    <Compile Include="Contacts\SellerPreference.cs" />
     <Compile Include="Contacts\UploadedProtectedFile.cs" />
     <Compile Include="Contacts\ContactTag.cs" />
+    <Compile Include="DataMiddleware\ConnectionDetails.cs" />
+    <Compile Include="DX\LocationSuggestResult.cs" />
+    <Compile Include="Enums\PipelineType.cs" />
+    <Compile Include="Enums\ShareType.cs" />
+    <Compile Include="Listings\ListingExpenseCategory.cs" />
+    <Compile Include="MassEmail\MassEmailClickThroughURLStats.cs" />
+    <Compile Include="MassEmail\MassEmailContactStats.cs" />
+    <Compile Include="MassEmail\MassEmailStats.cs" />
+    <Compile Include="Templates\TemplateDraft.cs" />
+    <Compile Include="Enums\NotificationType.cs" />
     <Compile Include="ListingSearchFilters\area.cs" />
     <Compile Include="ListingSearchFilters\lifeStyle.cs" />
     <Compile Include="ListingSearchFilters\ListingSearchFilters.cs" />
@@ -115,10 +144,14 @@
     <Compile Include="QuickSearch\QuickSearchResultSection.cs" />
     <Compile Include="QuickSearch\QuickSearchSectionConfiguration.cs" />
     <Compile Include="QuickSearch\QuickSearchConfiguration.cs" />
+    <Compile Include="Saml\Dotloop\DotloopServiceProvider.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsPrintOrder.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProvider.cs" />
     <Compile Include="Saml\IdentityProvider.cs" />
     <Compile Include="Saml\ServiceProviderResponseRequestResult.cs" />
+    <Compile Include="Templates\TemplateShareOption.cs" />
+    <Compile Include="Templates\TemplateShareUser.cs" />
+    <Compile Include="Templates\TemplateType.cs" />
     <Compile Include="Views\FeatureFlag.cs" />
     <Compile Include="Views\ViewFeatureFlags.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUser.cs" />

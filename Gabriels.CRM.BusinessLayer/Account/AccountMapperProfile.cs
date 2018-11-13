@@ -26,6 +26,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					switch ((RecordType)src.RecordType)
 					{
 						case RecordType.Agent:
+						case RecordType.Consultant:
+						case RecordType.Manager:
+						case RecordType.TeamMember:
 							return src.IdRecord;
 						case RecordType.Broker:
 							return string.Format("{0}-{1}", src.IdAccount, "admin");
@@ -34,8 +37,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				}))
 				.AfterMap((src, dst) =>
 				{
-					dst.IdAgent = dst.RecordType == RecordType.Agent ? dst.IdUser : null;
+					dst.IdAgent = dst.RecordType == RecordType.Agent || dst.RecordType == RecordType.Consultant
+								|| dst.RecordType == RecordType.Manager || dst.RecordType == RecordType.TeamMember 
+									? dst.IdUser : null;
 				});
+			CreateMap<AgentInfo, Agent>();
 		}
 	}
 }

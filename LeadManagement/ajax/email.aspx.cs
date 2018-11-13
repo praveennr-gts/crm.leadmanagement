@@ -177,7 +177,7 @@ namespace LeadManagement.Includes.ajax
 
 							int campaignId = 0;
 							bool postToYapmo = FeatureConfiguration.IsFeatureEnabled("enableYapmoIntegration") &&
-												ActionParameters.GetBool("postToYapmo");
+												ActionParameters.Exists("postToYapmo") && ActionParameters.GetBool("postToYapmo");
 
 							var campaignName = ActionParameters.GetString("campaignname");
 

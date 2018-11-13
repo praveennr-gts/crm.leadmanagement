@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
@@ -18,6 +19,19 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<AgentInfo> GetAgentInfoByAuthenticationTokenAsync(string token);
 
+		Task<AgentInfo> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing, int idAppUser);
+
 		Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext);
+
+		Task<bool> CanLoginAsAsync(int currentIdAppUser, int idAppUser);
+
+		Task<int> UpdateApplicationUserAsync(string email, string password, string facebookUrl, string twitterUrl,
+			string idNotificationPreference, string linkedInUrl, string realtorProfileUrl, string authenticationToken,
+			string googleSyncEnabled, string googleSyncAccessToken, string googleSyncExpirationDate, string googleSyncRefreshToken,
+			string leadRoutingEnabled, string instagramUrl, string contactEmail, string contactMobile, string contactWebsite,
+			string profileImageUrl, decimal? salesGoal, decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal);
+		Task<SalesPipelineInfo> GetSalesPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate);
+
+		Task<RentalsPipelineInfo> GetRentalsPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate);
 	}
 }

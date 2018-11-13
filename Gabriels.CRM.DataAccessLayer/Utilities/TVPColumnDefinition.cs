@@ -58,7 +58,14 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			"Action"
 		};
 
-		private static readonly List<string> contactArea = new List<string> { "IdContactArea", "Name", "Action" };
+		private static readonly List<string> contactArea = new List<string>
+		{
+			"IdContactArea",
+			"Name",
+			"Region",
+			"Action" 
+		
+		};
 		private static readonly List<string> contactPropertyType = new List<string> { "IdPropertyType", "Action" };
 		private static readonly List<string> contactLifeStyle = new List<string> { "IdLifeStyle", "Action" };
 		private static readonly List<string> contactChannel = new List<string> { "IdChannel", "Action" };
@@ -72,7 +79,7 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 
 		private static readonly List<string> contactNoteType = new List<string> { "IdContactNote", "Note", "Action" };
 		private static readonly List<string> contactTagType = new List<string> { "IdTag", "Name", "IsPredefined", "Action" };
-		private static readonly List<string> intType = new List<string> { "Value" };
+		private static readonly List<string> valueType = new List<string> { "Value" };
 
 		public static List<string> ContactPhone
 		{
@@ -151,7 +158,12 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 
 		public static List<string> IntType
 		{
-			get { return intType; }
+			get { return valueType; }
+		}
+
+		public static List<string> StringType
+		{
+			get { return valueType; }
 		}
 	}
 }

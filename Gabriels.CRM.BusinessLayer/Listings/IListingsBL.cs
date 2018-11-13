@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.Common.Interceptors.Setup;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
@@ -11,14 +12,16 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 	{
 		Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate);
 		
-		Task<BusinessLayer.Entities.Listings.AccountSummary> GetAccountSummaryAsync(string email, int idContact);
+		Task<AccountSummary> GetAccountSummaryAsync(string email, int idContact);
 		
-		Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, int recordCount, IEnumerable<string> attributes);
+		Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo);
 		
-		Task<Entities.Listings.MarketPulseData> GetMarketPulseDataAsync(string addrZip);
+		Task<MarketPulseData> GetMarketPulseDataAsync(string addrZip);
 		
 		Task<int> CreatePocketListingAsync(string listingInfo, string zipCode);
 
 		Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, string active, string zipCode);
+
+		Task<IEnumerable<ListingExpenseCategory>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite);
 	}
 }

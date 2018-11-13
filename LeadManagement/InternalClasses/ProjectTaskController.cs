@@ -56,8 +56,6 @@ namespace Gabriels.CRM.LeadManagement
         [RequiresAuthentication]
         public static List<ProjectTask> GetProjectTasks( int? IdTasTypeGroup, string IdTaskType = null, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
         {
-			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin, PermissionKey.ViewPmpTask });
-
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
@@ -998,7 +996,7 @@ namespace Gabriels.CRM.LeadManagement
                 DataSet dsusers = DbHelperSQL.RunProcedure("usp_AOD_GetAssistants", parameters, "appusers");
                 if (dsusers != null)
                 {
-                    assistants.AddRange(from DataRow record in dsusers.Tables[0].Rows select new KeyValuePair<int,string>(Convert.ToInt16(record["IdAppUser"]), Convert.ToString(record["Name"])));
+                    assistants.AddRange(from DataRow record in dsusers.Tables[0].Rows select new KeyValuePair<int,string>(Convert.ToInt32(record["IdAppUser"]), Convert.ToString(record["Name"])));
                 }
 
             }

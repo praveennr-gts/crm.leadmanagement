@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
@@ -41,18 +42,18 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return listings;
 		}
 
-		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, int recordCount, IEnumerable<string> attributes)
+		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo)
 		{
-			return await _listingsDAL.GetFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, recordCount, attributes);
+			return await _listingsDAL.GetFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, attributes, recordsFrom, recordsTo);
 		}
 
 		public async Task<Entities.Listings.MarketPulseData> GetMarketPulseDataAsync(string addrZip)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var marketPulseDataInfo = await _listingsDAL.GetMarketPulseDataAsync(addrZip, user.Website.IdWebsite);
+			var marketPulseDataInfo = await _listingsDAL.GetMarketPulseDataAsync(addrZip, user.Website.IdWebsite, user.IdAppUser);
 
-			var marketPulseData = Mapper.Map<BusinessLayer.Entities.Listings.MarketPulseData>(marketPulseDataInfo);
+			var marketPulseData = Mapper.Map<Entities.Listings.MarketPulseData>(marketPulseDataInfo);
 
 			return marketPulseData;
 		}
@@ -69,6 +70,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			return await _listingsDAL.UpdatePocketListingAsync(idListing, listingInfo, active, zipCode, user.Token) > 0;
+		}
+
+		public async Task<IEnumerable<ListingExpenseCategory>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite)
+		{
+			var result = await _listingsDAL.GetListingExpenseCategoriesByIdWebsiteAsync(idWebsite);
+
+			return Mapper.Map<IEnumerable<ListingExpenseCategory>>(result);
 		}
 	}
 }

@@ -9,7 +9,10 @@ namespace Gabriels.CRM.BusinessLayer
 		public CommonMapperProfile()
         {
 			CreateMap<IntValueInfo, IntValue>();
+			CreateMap<StringValueInfo, StringValue>();
+
 			CreateMap<IntValue, IntValueInfo>();
+			CreateMap<StringValue, StringValueInfo>();
         }
     }
 }

@@ -9,34 +9,37 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 	public class Contact
 	{
 		public string Action { get; set; }
-        public int IdContact { get; set; }
-        public int IdLead { get; set; }
-        public int? IdParentContact { get; set; }
-        public string ParentContactName { get; set; }
-        public int? IdContactGroup { get; set; }
-        public string ContactGroupName { get; set; }
-        public int IdAccount { get; set; }
-        public ContactCompany Company;
+		public int IdContact { get; set; }
+		public int IdLead { get; set; }
+		public int? IdParentContact { get; set; }
+		public string ParentContactName { get; set; }
+		public int? IdContactGroup { get; set; }
+		public bool? IsRestrictedContactGroup { get; set; }
+		public string ContactGroupName { get; set; }
+		public int IdAccount { get; set; }
+		public ContactCompany Company;
 		public ContactPreference Preference { get; set; }
-        public int IdAccountGroup { get; set; }
-        public string IdAgent { get; set; }
-        public string AgentName { get; set; }
-        public string Name { get; set; }
-        public string Consultant {  get;set; }
-        public decimal? Budget { get; set; }
-        public string Title { get; set; }
-        public string Type { get; set; }
-        public string DateCreated { get; set; }
-        public string Birthday { get; set; }
-        public string Anniversary { get; set; }
-        public string PurchaseDate { get; set; }
-        public string PurchaseName { get; set; }
-        public int? IdPurchaseType { get; set; }
-        public bool? Active { get; set; }
-        public bool? SubscribedToEmails { get; set; }
-        public string ExtraInfo { get; set; }
-        public string Phone { get; set; }
-        public string Email { get; set; }
+		public SellerPreference SellerPreference { get; set; }
+		public RenterPreference RenterPreference { get; set; }
+		public LandlordPreference LandlordPreference { get; set; }
+		public int IdAccountGroup { get; set; }
+		public string IdAgent { get; set; }
+		public string AgentName { get; set; }
+		public string Name { get; set; }
+		public string Consultant { get; set; }
+		public string Title { get; set; }
+		public string Type { get; set; }
+		public string DateCreated { get; set; }
+		public string Birthday { get; set; }
+		public string Anniversary { get; set; }
+		public string PurchaseDate { get; set; }
+		public string PurchaseName { get; set; }
+		public int? IdPurchaseType { get; set; }
+		public bool? Active { get; set; }
+		public bool? SubscribedToEmails { get; set; }
+		public string ExtraInfo { get; set; }
+		public string Phone { get; set; }
+		public string Email { get; set; }
 		public string AdditionalInfo { get; set; }
 		public string OfficeLocation { get; set; }
 		public string Website { get; set; }
@@ -58,7 +61,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public List<LaunchStatus> LaunchStatuses { get; set; }
 		public List<UploadedProtectedFile> UploadedProtectedFiles { get; set; }
 		public List<ContactTag> ContactTags { get; set; }
-		
+
 		public int IdUser { get; set; }
 		public int IdWebsite { get; set; }
 		public string LastActive { get; set; }
@@ -79,13 +82,15 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 
 		public int TotalResults { get; set; }
 
-        public List<ContactInquiry> ContactInquiries { get; set; }
-        public Contact[] ChildContacts { get; set; }
-        public List<Listing> SavedListings { get; set; }
-        public List<SavedSearch> SavedSearches { get; set; }
-        public List<ContactActivity> Activities { get; set; }
-        public List<CalendarEvent> CalendarEvents { get; set; }
-        public List<DripMarketingCampaign> DripMarketingCampaigns { get; set; }
-        public List<ListingSearchCampaign> ListingSearchCampaigns { get; set; }
-    }
+		public List<ContactInquiry> ContactInquiries { get; set; }
+		public Contact[] ChildContacts { get; set; }
+		public List<Listing> SavedListings { get; set; }
+		public List<SavedSearch> SavedSearches { get; set; }
+		public List<ContactActivity> Activities { get; set; }
+		public List<CalendarEvent> CalendarEvents { get; set; }
+		public List<DripMarketingCampaign> DripMarketingCampaigns { get; set; }
+		public List<ListingSearchCampaign> ListingSearchCampaigns { get; set; }
+
+		public int? IdAppUserConsultant { get; set; }
+	}
 }

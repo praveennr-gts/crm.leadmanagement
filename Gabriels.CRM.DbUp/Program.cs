@@ -1,57 +1,37 @@
-﻿using System;
+﻿using System.Collections.Generic;
 using System.Configuration;
-using System.Transactions;
+using Gabriels.DbUp;
 
 namespace Gabriels.CRM.DbUp
 {
-	class Program
+	static class Program
 	{
 		static int Main(string[] args)
 		{
 			var connectionString = ConfigurationManager.ConnectionStrings["CRM"].ConnectionString;
-			var sqlExecutionTimeout = int.Parse(ConfigurationManager.AppSettings["SqlExecutionTimeout"]);
-			var transactionScopeTimeout = int.Parse(ConfigurationManager.AppSettings["TransactionScopeTimeout"]);
-			var listingsLinkedServer = ConfigurationManager.AppSettings["ListingsLinkedServer"];
-			var listingsAlertLinkedServer = ConfigurationManager.AppSettings["ListingsAlertLinkedServer"];
 
-			var runner = new DbUpRunner(connectionString, sqlExecutionTimeout, listingsLinkedServer, listingsAlertLinkedServer, ConsoleLogger);
-
-			var testModeEnabled = args != null && args.Length > 0 && string.Equals(args[0], "test");
-			Console.WriteLine("Test mode: " + testModeEnabled);
-
-			bool result;
-			using (var transactionScope = new TransactionScope(TransactionScopeOption.Required, TimeSpan.FromSeconds(transactionScopeTimeout)))
+			Dictionary<string, string> variables = new Dictionary<string, string>
 			{
-				result = runner.ExecuteAll();
+				{ "ListingsDatabase" , ConfigurationManager.AppSettings["ListingsDatabase"] },
+				{ "ListingsLinkedServer" , ConfigurationManager.AppSettings["ListingsLinkedServer"] },
+				{ "ListingsAlertLinkedServer" , ConfigurationManager.AppSettings["ListingsAlertLinkedServer"] },
+				{ "SIREndecaServer" , ConfigurationManager.AppSettings["SIREndecaServer"] },
+				{ "SIREndecaDBName" , ConfigurationManager.AppSettings["SIREndecaDBName"] },
+				{ "CIREEndecaServer" , ConfigurationManager.AppSettings["CIREEndecaServer"] },
+				{ "CIREEndecaDBName" , ConfigurationManager.AppSettings["CIREEndecaDBName"] },
+				{ "DEEndecaServer" , ConfigurationManager.AppSettings["DEEndecaServer"] },
+				{ "DEEndecaDBName" , ConfigurationManager.AppSettings["DEEndecaDBName"] },
+				{ "TTREndecaServer" , ConfigurationManager.AppSettings["TTREndecaServer"] },
+				{ "TTREndecaDBName" , ConfigurationManager.AppSettings["TTREndecaDBName"] },
+				{ "IBEndecaServer" , ConfigurationManager.AppSettings["IBEndecaServer"] },
+				{ "IBEndecaDBName" , ConfigurationManager.AppSettings["IBEndecaDBName"] },
+				{ "CMSDBServer" , ConfigurationManager.AppSettings["CMSDBServer"] },
+				{ "CMSDBName" , ConfigurationManager.AppSettings["CMSDBName"] },
+			};
 
-				if (!testModeEnabled) transactionScope.Complete();
-			}
-#if DEBUG
-			var unattendedModeEnabled = args != null && args.Length > 1 && string.Equals(args[1], "unattended");
-			if (unattendedModeEnabled == false)
-			{
-				Console.ReadLine();
-			}
-#endif
+			var runner = new Runner(connectionString, variables);
 
-			return result ? 0 : -1;
-
-		}
-
-		private static void ConsoleLogger(string message, bool isError)
-		{
-			if (isError)
-			{
-				Console.ForegroundColor = ConsoleColor.Red;
-				Console.WriteLine(message);
-				Console.ResetColor();
-#if DEBUG
-				Console.ReadLine();
-#endif
-			}
-			Console.ForegroundColor = ConsoleColor.Green;
-			Console.WriteLine(message);
-			Console.ResetColor();
+			return runner.Run(args);
 		}
 	}
 }

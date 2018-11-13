@@ -4,6 +4,8 @@ using System.Linq;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.DXService;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
@@ -142,7 +144,7 @@ namespace LeadManagement.Includes.ajax
 									}
 									KeyValuePair<Int64, List<Listing>> offlinelistingsResult =
 										ListingController.GetFilteredListings(ActionParameters,
-											Pipeline: Pipeline.OfflineListings);
+											pipelineType: PipelineType.OfflineListings);
 									totalListingCount = offlinelistingsResult.Key;
 									mylistings = offlinelistingsResult.Value;
 								}
@@ -208,7 +210,7 @@ namespace LeadManagement.Includes.ajax
 									{
 										throw new AuthorizationException();
 									}
-									KeyValuePair<Int64, List<Listing>> offlinelistingsResult = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.AgentListings, Pipeline.OfflineListings);
+									KeyValuePair<Int64, List<Listing>> offlinelistingsResult = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.AgentListings, PipelineType.OfflineListings);
 									totalListingCount = offlinelistingsResult.Key;
 									mylistings = offlinelistingsResult.Value;
 
@@ -535,7 +537,7 @@ namespace LeadManagement.Includes.ajax
 							if (!String.IsNullOrEmpty(ActionParameters.GetString("idmls")))
 							{
 								Listing listing = ListingController.GetListingByIdMLS(ActionParameters.GetString("idmls"),
-									(Pipeline)ActionParameters.GetInt("pipeline"));
+									(PipelineType)ActionParameters.GetInt("pipeline"));
 								result = new ProcessActionResult { Status = (listing != null), Data = new { listing = listing } };
 								returnValue = LeadManagementHelper.Serialize(result);
 							}
@@ -710,7 +712,7 @@ namespace LeadManagement.Includes.ajax
 									idContact = contactResult.IdContact;
 								}
 
-								if (idContact > 0)
+								if (idContact >= 0)
 								{
 									status = ListingController.AddShowing(ActionParameters.GetString("idlisting"),
 										ActionParameters.GetString("startDate"),

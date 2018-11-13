@@ -38,7 +38,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 								() => new UsersSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new RSVPSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new AQProjectDetailsSearcher(It.IsAny<IQuickSearcherDAL>()),
-								() => new AEProjectDetailsSearcher(It.IsAny<IQuickSearcherDAL>())
+								() => new AEProjectDetailsSearcher(It.IsAny<IQuickSearcherDAL>()),
+								() => new CustomerDetailsSearcher(It.IsAny<IQuickSearcherDAL>()),
+								() => new PMPProjectDetailsSearcher(It.IsAny<IQuickSearcherDAL>()),
+								() => new WorkflowDetailsSearcher(It.IsAny<IQuickSearcherDAL>())
 
 			);
 		}
@@ -305,6 +308,42 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 
 			//Assert
 			Assert.IsInstanceOf<AEProjectDetailsSearcher>(result);
+		}
+
+		[Test]
+		public void Test_GetSearcher_CustomerDetailsSearcher()
+		{
+			//Arrange
+
+			//Act
+			var result = _factory.GetSearcher(typeof(CustomerDetailsSearcher).Name);
+
+			//Assert
+			Assert.IsInstanceOf<CustomerDetailsSearcher>(result);
+		}
+
+		[Test]
+		public void Test_GetSearcher_PMPProjectDetailsSearcher()
+		{
+			//Arrange
+
+			//Act
+			var result = _factory.GetSearcher(typeof(PMPProjectDetailsSearcher).Name);
+
+			//Assert
+			Assert.IsInstanceOf<PMPProjectDetailsSearcher>(result);
+		}
+
+		[Test]
+		public void Test_GetSearcher_WorkflowDetailsSearcher()
+		{
+			//Arrange
+
+			//Act
+			var result = _factory.GetSearcher(typeof(WorkflowDetailsSearcher).Name);
+
+			//Assert
+			Assert.IsInstanceOf<WorkflowDetailsSearcher>(result);
 		}
 
 		[Test]

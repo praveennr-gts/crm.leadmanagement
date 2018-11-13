@@ -379,5 +379,37 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 			//Assert
 			Assert.IsNotNull(result);
 		}
+
+		[Test]
+		public async Task Test_CustomerDetailsSearcher()
+		{
+			//Arrange
+			var quickSearcherDAL = new Mock<IQuickSearcherDAL>();
+			var searcher = new CustomerDetailsSearcher(quickSearcherDAL.Object);
+
+			quickSearcherDAL.Setup(dal => dal.GetCustomerDetailsQuickSearchResultsAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).Returns(() => Task.FromResult(Enumerable.Empty<QuickSearchResultItemInfo>()));
+
+			//Act
+			var result = await searcher.GetQuickSearchResultsAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_WorkflowDetailsSearcher()
+		{
+			//Arrange
+			var quickSearcherDAL = new Mock<IQuickSearcherDAL>();
+			var searcher = new WorkflowDetailsSearcher(quickSearcherDAL.Object);
+
+			quickSearcherDAL.Setup(dal => dal.GetWorkflowDetailsQuickSearchResultsAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).Returns(() => Task.FromResult(Enumerable.Empty<QuickSearchResultItemInfo>()));
+
+			//Act
+			var result = await searcher.GetQuickSearchResultsAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
 	}
 }

@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-using Gabriels.CRM.BusinessLayer.Entities.Configuration;
-
+﻿
 namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 {
     public class MarketPulseData
@@ -13,7 +11,9 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Listings
         public int ClosedSales { get; set; }
         public int AverageTimeOnMarket { get; set; }
         public decimal AverageSoldPrice { get; set; }
-    }
+		public decimal AveragePricePerSquareFoot { get; set; }
+		public int BrokerListings { get; set; }
+	}
 }
 
 

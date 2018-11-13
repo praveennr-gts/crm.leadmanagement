@@ -32,6 +32,15 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release.DE|AnyCPU'">
+    <OutputPath>bin\Release.DE\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="Autofac, Version=4.0.1.0, Culture=neutral, PublicKeyToken=17863af14b0044da, processorArchitecture=MSIL">
       <HintPath>..\packages\Autofac.4.0.1\lib\net45\Autofac.dll</HintPath>
@@ -55,17 +64,24 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Campaign\ICampaignDAL.cs" />
     <Compile Include="Authorization\IAuthorizationDAL.cs" />
     <Compile Include="Account\IAccountDAL.cs" />
     <Compile Include="Base\IDataAccessLayer.cs" />
     <Compile Include="Configuration\IConfigurationDAL.cs" />
     <Compile Include="Contacts\IContactsDAL.cs" />
+    <Compile Include="DataMiddleware\IConnectionProviderDAL.cs" />
+    <Compile Include="EnviromentVariables\IEnviromentVariablesDAL.cs" />
+    <Compile Include="MassEmail\IMassEmailDAL.cs" />
+    <Compile Include="Templates\ITemplatesDAL.cs" />
     <Compile Include="Instrumentation\IQueryStatsMessageProvider.cs" />
     <Compile Include="Listings\IListingsDAL.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="PrintProviders\XpressDocs\IXpressDocsPrintProviderDAL.cs" />
+    <Compile Include="PropertyMarketingPackage\IPropertyMarketingPackageDAL.cs" />
     <Compile Include="QuickSearch\IQuickSearcherDAL.cs" />
     <Compile Include="QuickSearch\IQuickSearchConfigurationDAL.cs" />
+    <Compile Include="Saml\Dotloop\IDotloopServiceProviderDAL.cs" />
     <Compile Include="Saml\XpressDocs\IXpressDocsServiceProviderDAL.cs" />
     <Compile Include="Saml\IServiceProviderDAL.cs" />
     <Compile Include="Saml\IIdentityProviderDAL.cs" />

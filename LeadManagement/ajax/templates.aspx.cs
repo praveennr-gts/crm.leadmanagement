@@ -47,7 +47,7 @@ namespace LeadManagement.Includes.ajax
                         }
                         else
                         {
-                            actionResult = new ProcessActionResult {Status = true, Data = new {template = template}};
+                            actionResult = new ProcessActionResult {Status = true, Data = new { template = template }};
                            
                         }
                         returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -72,9 +72,6 @@ namespace LeadManagement.Includes.ajax
                                 : null,
                             ActionParameters.Exists("DefaultBCC")
                                 ? ActionParameters.GetString("DefaultBCC")
-                                : null,
-                            ActionParameters.Exists("IsShared")
-                                ? ActionParameters.GetString("IsShared")
                                 : null,
                             ActionParameters.Exists("UseTemplateStudio")
                                 ? ActionParameters.GetString("UseTemplateStudio")
@@ -127,9 +124,6 @@ namespace LeadManagement.Includes.ajax
                                 ? ActionParameters.GetString("DefaultBCC")
                                 : null,
                             defaultFrom,
-                            ActionParameters.Exists("IsShared")
-                                ? ActionParameters.GetString("IsShared")
-                                : null,
                             ActionParameters.Exists("Subject")
                                 ? ActionParameters.GetString("Subject")
                                 : null,

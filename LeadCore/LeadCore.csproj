@@ -35,6 +35,15 @@
     <WarningLevel>4</WarningLevel>
     <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release.DE|AnyCPU'">
+    <OutputPath>bin\Release.DE\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="AuthorizeNet, Version=0.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\AuthorizeNet.1.9.3\lib\AuthorizeNet.dll</HintPath>
@@ -74,8 +83,11 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Utilities\DBHelperSQL.cs" />
+    <Compile Include="Utilities\EndecaSort\EndecaStratifySort.cs" />
+    <Compile Include="Utilities\EndecaSort\EndecaFieldSort.cs" />
     <Compile Include="Utilities\EndecaUtility.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Utilities\EndecaSort\IEndecaSort.cs" />
     <Compile Include="Utilities\MailUtility.cs" />
   </ItemGroup>
   <ItemGroup>
