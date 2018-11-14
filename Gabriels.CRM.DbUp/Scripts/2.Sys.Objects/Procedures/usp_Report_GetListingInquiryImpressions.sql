@@ -1,14 +1,17 @@
 
-/****** Object:  StoredProcedure [dbo].[usp_Report_GetListingInquiryImpressions]    Script Date: 11/01/2018 05:22:27 ******/
+/****** Object:  StoredProcedure [dbo].[usp_Report_GetListingInquiryImpressions]    Script Date: 11/14/2018 06:34:04 ******/
 SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
 GO
 
+
 IF OBJECT_ID('usp_Report_GetListingInquiryImpressions') IS NOT NULL
     DROP PROCEDURE usp_Report_GetListingInquiryImpressions
 GO
+
+
 
 CREATE PROCEDURE [dbo].[usp_Report_GetListingInquiryImpressions] -- 10,913,'913-tcb3qd',4
 	@IdAccountGroup INT
@@ -412,13 +415,10 @@ BEGIN
 
 	SELECT IdWebsite = IdWebsite
 		,CASE 
-			WHEN (
-					@IdWebsite = 280
-					AND WebsiteName = 'GLS Dataset'
-					)
-				THEN 'SIR Affiliates'
 			WHEN WebsiteName = 'GLS Dataset'
-				THEN 'Affiliate Network (GLS)'
+				THEN 'GLS'
+			WHEN WebsiteName = 'SIR Corporate'
+				THEN 'SIR'
 			ELSE WebsiteName
 			END AS WebsiteName
 		,
