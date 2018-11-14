@@ -290,6 +290,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var listingsDAL = new Mock<IListingsDAL>();
 			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
+			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
+			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 
 			contactsDAL.Setup(
 				dal =>
@@ -304,7 +306,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, elasticSearchConfigurationProvider.Object,
+				contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object);
 
 			//Act
 			var result =
