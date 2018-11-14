@@ -288,6 +288,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
 			var listingsDAL = new Mock<IListingsDAL>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
 
 			contactsDAL.Setup(
@@ -299,6 +300,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 						It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<string>()))
 				.Returns(Task.FromResult<IEnumerable<ContactInfo>>(new List<ContactInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+
+			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
