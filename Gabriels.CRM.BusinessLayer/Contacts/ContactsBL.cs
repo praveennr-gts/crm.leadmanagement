@@ -104,6 +104,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			contact.PurchaseDate =
 				_timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.PurchaseDate), user.UTCOffsetMinutes)
 					.ToString();
+			contact.LastActive = _timeZoneBL.ConvertToServerTimeZone(DateTime.Now, user.UTCOffsetMinutes).ToString();
 
 			await ProcessCityRegionId(contact);
 
@@ -115,6 +116,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 				if (_elasticSearchConfigurationProvider.Enabled)
 				{
+					contactInfo.IdContact = contactResultInfo.IdContact;
+
 					var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
 
 					await _contactsDAL.IndexAsync(contactESInfo);
@@ -139,6 +142,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			contact.PurchaseDate =
 				_timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.PurchaseDate), user.UTCOffsetMinutes)
 					.ToString();
+			contact.LastActive = _timeZoneBL.ConvertToServerTimeZone(DateTime.Now, user.UTCOffsetMinutes).ToString();
 
 			await ProcessCityRegionId(contact);
 
@@ -328,8 +332,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			await
-				_contactsDAL.ConvertContactToLeadAsync(idContact, Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes), user.Token);
+			await _contactsDAL.ConvertContactToLeadAsync(idContact, Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes), user.Token);
 		}
 
 		private async Task<Contact> GetContact(Func<Task<Contact>> contactProvider)
@@ -893,11 +896,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 		}
 
-		public async Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime)
+		public async Task UpdateLastActiveDateAsync(int idContact, DateTime? dateTime = null)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
+			if (_elasticSearchConfigurationProvider.Enabled)
+			{
+				if(dateTime == null) dateTime = DateTime.Now;
 
-			await _contactsDAL.UpdateLastActiveDateAsync(idContact, (DateTime)_timeZoneBL.ConvertToServerTimeZone(dateTime, user.UTCOffsetMinutes));
+				var user = _applicationUserProvider.GetApplicationUser();
+
+				await _contactsDAL.UpdateLastActiveDateAsync(idContact, (DateTime) _timeZoneBL.ConvertToServerTimeZone(dateTime, user.UTCOffsetMinutes));
+			}
 		}
 
 	}

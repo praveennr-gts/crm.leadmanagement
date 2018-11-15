@@ -7,7 +7,6 @@ using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.Common.Interceptors.Setup;
-using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -100,6 +99,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task IndexByIdLeadAsync(int idLead);
 
-		Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime);
+		Task UpdateLastActiveDateAsync(int idContact, DateTime? dateTime = null);
 	}
 }
