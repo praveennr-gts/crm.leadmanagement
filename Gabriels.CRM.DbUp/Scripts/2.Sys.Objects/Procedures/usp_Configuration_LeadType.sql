@@ -416,6 +416,8 @@ BEGIN
 				,4107
 				,4108
 				,2210
+				,4325
+				,4320
 				)
 		ORDER BY CASE IdLeadType
 				WHEN 23
