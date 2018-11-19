@@ -32,11 +32,6 @@ using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.Serialization;
 using Gabriels.CRM.BusinessLayer.Templates;
-using Gabriels.CRM.Common.ContextDataProvider;
-using Gabriels.CRM.Common.ContextDataProvider.CacheContext;
-using Gabriels.CRM.Common.ContextDataProvider.HttpContext;
-using Gabriels.CRM.Common.ContextDataProvider.SessionContext;
-using Gabriels.CRM.Common.ContextDataProvider.StaticContext;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Module = Autofac.Module;
 
