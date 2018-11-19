@@ -87,6 +87,7 @@
     <Compile Include="MassEmail\MassEmailClickThroughUrlStatsInfo.cs" />
     <Compile Include="MassEmail\MassEmailContactStatsInfo.cs" />
     <Compile Include="MassEmail\MassEmailStatsInfo.cs" />
+    <Compile Include="PropertyWebsite\PropertyWebsiteDataInfo.cs" />
     <Compile Include="Templates\TemplateDraftInfo.cs" />
     <Compile Include="Listings\ContactInquiryInfo.cs" />
     <Compile Include="Contacts\ContactNoteInfo.cs" />

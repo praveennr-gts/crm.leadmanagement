@@ -24,6 +24,7 @@ using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.BusinessLayer.MassEmail;
 using Gabriels.CRM.BusinessLayer.PrintProviders.XpressDocs;
 using Gabriels.CRM.BusinessLayer.PropertyMarketingPackage;
+using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 using Gabriels.CRM.BusinessLayer.QuickSearch;
 using Gabriels.CRM.BusinessLayer.QuickSearch.Searcher;
 using Gabriels.CRM.BusinessLayer.Saml.Dotloop;
@@ -31,6 +32,11 @@ using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.Serialization;
 using Gabriels.CRM.BusinessLayer.Templates;
+using Gabriels.CRM.Common.ContextDataProvider;
+using Gabriels.CRM.Common.ContextDataProvider.CacheContext;
+using Gabriels.CRM.Common.ContextDataProvider.HttpContext;
+using Gabriels.CRM.Common.ContextDataProvider.SessionContext;
+using Gabriels.CRM.Common.ContextDataProvider.StaticContext;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Module = Autofac.Module;
 
@@ -57,11 +63,12 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<TemplatesBL>().As<ITemplatesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CampaignBL>().As<ICampaignBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MD5Hasher>().As<IMD5Hasher>();
+			builder.RegisterType<PropertyWebsiteBL>().As<IPropertyWebsiteBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
-            //Singletons
-            builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			//Singletons
+			builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MassEmailBL>().As<IMassEmailBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-
+			
 			//Singletons
 			builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ViewPermissionsDictionaryProvider>().As<IViewPermissionsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

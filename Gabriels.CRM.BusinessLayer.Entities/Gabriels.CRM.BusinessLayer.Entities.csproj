@@ -86,6 +86,7 @@
     <Compile Include="MassEmail\MassEmailClickThroughURLStats.cs" />
     <Compile Include="MassEmail\MassEmailContactStats.cs" />
     <Compile Include="MassEmail\MassEmailStats.cs" />
+    <Compile Include="PropertyWebsite\PropertyWebsiteData.cs" />
     <Compile Include="Templates\TemplateDraft.cs" />
     <Compile Include="Enums\NotificationType.cs" />
     <Compile Include="ListingSearchFilters\area.cs" />

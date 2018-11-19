@@ -73,6 +73,7 @@
     <Compile Include="DataMiddleware\IConnectionProviderDAL.cs" />
     <Compile Include="EnviromentVariables\IEnviromentVariablesDAL.cs" />
     <Compile Include="MassEmail\IMassEmailDAL.cs" />
+    <Compile Include="PropertyWebsite\IPropertyWebsiteDAL.cs" />
     <Compile Include="Templates\ITemplatesDAL.cs" />
     <Compile Include="Instrumentation\IQueryStatsMessageProvider.cs" />
     <Compile Include="Listings\IListingsDAL.cs" />
