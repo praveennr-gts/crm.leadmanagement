@@ -444,7 +444,8 @@
 		ContactListingAgent,
 		GetConsultants,
 		GetMassEmailClickThroughUrlStats,
-		GetMassEmailContactStats
+		GetMassEmailContactStats,
+		GetPropertyWebsiteThemes
 	}
 
 	public enum ListingFilterType

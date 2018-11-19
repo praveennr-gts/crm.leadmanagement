@@ -21,5 +21,28 @@ namespace Gabriels.CRM.DataAccessLayer.PropertyWebsite
 		{
 			return await QueryFirstOrDefaultAsync<PropertyWebsiteDataInfo>("usp_Listing_GetPropertyWebsite", new { IdListing = idListing });
 		}
+
+		public async Task<IEnumerable<PropertyWebsiteThemeInfo>> GetPropertyWebsiteThemesAsync(int idWebsite)
+		{
+			return await QueryAsync<PropertyWebsiteThemeInfo>("usp_Listing_GetPropertyWebsiteTheme", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<PropertyWebsiteDataInfo> CreatePropertyWebsiteRequestAsync(int idAppUser, string idListing,
+			string domainName, int idTemplate)
+		{
+			return await QueryFirstOrDefaultAsync<PropertyWebsiteDataInfo>("usp_Listing_CreatePropertyWebsiteRequest", new { IdAppUser = idAppUser, IdListing = idListing, DomainName = domainName, IdTemplate = idTemplate });
+		}
+
+		public async Task UpdatePropertyWebsiteSiteSettingsAsync(int idPropertyWebsite, int processStatus, string siteSettings)
+		{
+			await ExecuteAsync("usp_Listing_UpdatePropertyWebsite",
+				new
+				{
+					IdPropertyWebsite = idPropertyWebsite,
+					ProcessStatus = processStatus,
+					SiteSettings = siteSettings
+				});
+		}
+
 	}
 }

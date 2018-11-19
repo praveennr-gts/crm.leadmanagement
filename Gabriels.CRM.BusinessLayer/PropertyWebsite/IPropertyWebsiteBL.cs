@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.PropertyWebsite;
@@ -10,5 +11,11 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 	public interface IPropertyWebsiteBL
 	{
 		Task<PropertyWebsiteData> GetPropertyWebsiteAsync(string idListing);
+
+		Task<IEnumerable<PropertyWebsiteTheme>> GetPropertyWebsiteThemesAsync();
+
+		Task<PropertyWebsiteData> CreatePropertyWebsiteRequestAsync(string idListing, string domainName, int idTemplate);
+
+		Task UpdatePropertyWebsiteSiteSettingsAsync(int idPropertyWebsite, int processStatus, string siteSettings);
 	}
 }

@@ -16,18 +16,36 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 	{
 		private readonly IPropertyWebsiteDAL _propertyWebsiteDAL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
-		private readonly ITimeZoneBL _timeZoneBL;
-		public PropertyWebsiteBL(IPropertyWebsiteDAL propertyWebsiteDAL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL)
+		
+		public PropertyWebsiteBL(IPropertyWebsiteDAL propertyWebsiteDAL, IApplicationUserProvider applicationUserProvider)
 		{
 			_propertyWebsiteDAL = propertyWebsiteDAL;
 			_applicationUserProvider = applicationUserProvider;
-			_timeZoneBL = timeZoneBL;
 		}
 
 		public async Task<PropertyWebsiteData> GetPropertyWebsiteAsync(string idListing)
 		{
 			var result = await _propertyWebsiteDAL.GetPropertyWebsiteAsync(idListing);
 			return Mapper.Map<PropertyWebsiteData>(result);
+		}
+
+		public async Task<IEnumerable<PropertyWebsiteTheme>> GetPropertyWebsiteThemesAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _propertyWebsiteDAL.GetPropertyWebsiteThemesAsync(user.Website.IdWebsite);
+			return Mapper.Map<IEnumerable<PropertyWebsiteTheme>>(result);
+		}
+
+		public async Task<PropertyWebsiteData> CreatePropertyWebsiteRequestAsync(string idListing, string domainName, int idTemplate)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _propertyWebsiteDAL.CreatePropertyWebsiteRequestAsync(user.IdAppUser, idListing, domainName, idTemplate);
+			return Mapper.Map<PropertyWebsiteData>(result);
+		}
+
+		public async Task UpdatePropertyWebsiteSiteSettingsAsync(int idPropertyWebsite, int processStatus, string siteSettings)
+		{
+			await _propertyWebsiteDAL.UpdatePropertyWebsiteSiteSettingsAsync(idPropertyWebsite, processStatus, siteSettings);
 		}
 
 	}

@@ -7,6 +7,7 @@ using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Listings;
+using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
@@ -22,6 +23,7 @@ namespace LeadManagement.Includes.ajax
 		public IAccountBL AccountBL { get; set; }
 		public IContactsBL ContactsBL { get; set; }
 		public IListingsBL ListingsBL { get; set; }
+		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
 
 		protected void Page_Load(object Sender, EventArgs E)
 		{
@@ -855,41 +857,127 @@ namespace LeadManagement.Includes.ajax
 					#endregion
 
 					#region Property Website Logic
+					
+					case PageAction.CreatePropertyWebsite:
+						{
+							string idListing = ActionParameters.GetString("idlisting");
+							if (String.IsNullOrEmpty(idListing))
+							{
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+								break;
+							}
+							int listingType = ActionParameters.GetInt("listingtype");
+							//var ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3, OFFLINE:4 };
+							if (listingType == 4) //offline listing
+							{
+								idListing = idListing + "-offline";
+							}
+							else if (listingType == 3)
+							{
+								idListing = idListing + "-pocket";
+							}
+							else if (listingType == 2) //do we support the expired listings property website?
+							{
+								idListing = idListing + "-expired";
+							}
 
+							int idTemplate = ActionParameters.Exists("IdTemplate")
+								? ActionParameters.GetInt("IdTemplate")
+								: -1;
+							string domainName = ActionParameters.GetString("domainName");
+
+							var propertyWebsite = await PropertyWebsiteBL.CreatePropertyWebsiteRequestAsync(idListing, domainName, idTemplate);
+							result = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { propertyWebsite }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(result);
+							break;
+						}
+					case PageAction.GetPropertyWebsiteThemes:
+					{
+							var themes = await PropertyWebsiteBL.GetPropertyWebsiteThemesAsync();
+
+							result = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { themes }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(result);
+							break;
+					}
 					case PageAction.GetPropertyWebsite:
 						{
 							//ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3, OFFLINE:4 };
 							string idListing = ActionParameters.GetString("idlisting");
-							if (!String.IsNullOrEmpty(idListing))
+							if (String.IsNullOrEmpty(idListing))
 							{
-								//idListing = idListing.Replace("-offline", "").Replace("-expired", "");
-								PropertyWebsite propertWebsite = ListingController.GetPropertyWebsite(idListing);
-								List<KeyValuePair<int, string>> themes = UserController.GetPropertyWebsiteThemes();
-								returnValue =
-									LeadManagementHelper.Serialize(new ProcessActionResult
-									{
-										Data = new { themes = themes.ToArray(), propertyWebsite = propertWebsite },
-										Message = "",
-										Status = (propertWebsite.ProcessStatus != -1)
-									});
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+								break;
 							}
+							var propertyWebsite = await PropertyWebsiteBL.GetPropertyWebsiteAsync(idListing);
+							var themes = await PropertyWebsiteBL.GetPropertyWebsiteThemesAsync();
 
+							result = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { propertyWebsite, themes }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(result);
 							break;
 						}
 
 					case PageAction.UpdatePropertyWebsiteSettings:
 						{
-							//ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3, OFFLINE:4 };
-
+							
+					
 							string siteSettings = ActionParameters.GetString("siteSettings");
-							int IdPropertyWebsite = ActionParameters.GetInt("IdPropertyWEbsite");
-							int ProcessStatus = ActionParameters.GetInt("ProcessStatus");
+							int idPropertyWebsite = ActionParameters.GetInt("IdPropertyWebsite");
+							int? processStatus = ActionParameters.GetIntOrNull("ProcessStatus");
 
-							bool propertywebsitesettingsstatus = ListingController.UpdatePropertyWebsite(IdPropertyWebsite, ProcessStatus,
-								SiteSettings: siteSettings);
-							returnValue =
-								LeadManagementHelper.Serialize(new ProcessActionResult { Status = propertywebsitesettingsstatus });
+							if (!(idPropertyWebsite > 0 && processStatus.HasValue))
+							{
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+								break;
+							}
 
+							try
+							{
+								await PropertyWebsiteBL.UpdatePropertyWebsiteSiteSettingsAsync(idPropertyWebsite, processStatus.Value , siteSettings);
+								
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = true
+								});
+
+							}
+							catch (Exception ex)
+							{
+								//errror parsing contact
+								ExceptionLogger.LogException(new CRMException(String.Format("UpdatePropertyWebsiteSettings parsing error {0} - {1}", idPropertyWebsite, siteSettings), ex));
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+							}
+							
 							break;
 						}
 

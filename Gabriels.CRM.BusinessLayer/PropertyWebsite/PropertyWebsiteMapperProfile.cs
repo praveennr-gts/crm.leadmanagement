@@ -17,7 +17,9 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 		{
 			CreateMap<PropertyWebsiteDataInfo, PropertyWebsiteData>()
 				.ForMember(dst => dst.DateCreated,
-					map => map.ResolveUsing(src => src.DateCreated.ToString(CultureInfo.InvariantCulture))); 
+					map => map.ResolveUsing(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)));
+
+			CreateMap<PropertyWebsiteThemeInfo, PropertyWebsiteTheme>();
 		}
 	}
 }

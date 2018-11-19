@@ -111,38 +111,7 @@ namespace Gabriels.CRM.LeadManagement
 
             return null;
         }
-            
-        [RequiresAuthentication]
-        public static List<KeyValuePair<int, string>> GetPropertyWebsiteThemes()
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdWebsite = currentUser.Website.IdWebsite;
-
-            var themes = new List<KeyValuePair<int, string>>();
-
-            IDataParameter[] parameters =
-            {
-                new SqlParameter("@IdWebsite", IdWebsite)
-            };
-            try
-            {
-                var dsThemes = DbHelperSQL.RunProcedure("usp_Listing_GetPropertyWebsiteTheme", parameters, "themes");
-                if (dsThemes != null && dsThemes.Tables.Count > 0 && dsThemes.Tables[0].Rows.Count > 0)
-                {
-                    themes.AddRange(from DataRow record in dsThemes.Tables[0].Rows
-                                    select new KeyValuePair<int, string>(Convert.ToInt32(record["IdPropertyWebsiteTheme"]),
-                                        Convert.ToString(record["ThemeName"].ToString())));
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(string.Format("LeadController GetPropertyWebsiteThemes Error IdWebsite {0}", IdWebsite), ex));
-            }
-
-            return themes;
-        }
-
+        
         [RequiresAuthentication]
         public static string GetTempAuthenticationToken(int idAppUserPassed)
         {
