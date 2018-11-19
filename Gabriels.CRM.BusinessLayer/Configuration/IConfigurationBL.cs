@@ -4,7 +4,6 @@ using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Interceptors.Setup;
-using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Newtonsoft.Json.Linq;
 
 namespace Gabriels.CRM.BusinessLayer.Configuration
@@ -22,9 +21,13 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			JToken views = null,
 			int idAccountGroup = -1, int idAccount = -1);
 
-		bool IsConfigurationFeatureEnabled(Entities.Configuration.Configuration configuration, string key);
+		bool IsConfigurationFeatureEnabled(string key, Entities.Configuration.Configuration configuration = null);
 
-		bool ExistsKeyInConfiguration(Entities.Configuration.Configuration configuration, string key);
+		bool ExistsKeyInConfiguration(string key, Entities.Configuration.Configuration configuration = null);
+
+		bool AllowAgentAccessBrokerContacts(Entities.Configuration.Configuration configuration = null);
+
+		bool AllowBrokerAccessAgentContacts(Entities.Configuration.Configuration configuration = null);
 
 		Task<IEnumerable<PropertyType>> GetPropertyTypesAsync();
 		Task<IEnumerable<LifeStyle>> GetLifeStylesAsync();

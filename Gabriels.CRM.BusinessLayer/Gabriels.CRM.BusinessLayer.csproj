@@ -112,6 +112,7 @@
     <Compile Include="Base\BaseBL.cs" />
     <Compile Include="BusinessLayerModule.cs" />
     <Compile Include="Campaign\ICampaignBL.cs" />
+    <Compile Include="Configuration\FeatureFlags.cs" />
     <Compile Include="Contacts\Getters\ContactESInfoByContactInfoGetter.cs" />
     <Compile Include="Contacts\Getters\ContactInfoByContactESInfoGetter.cs" />
     <Compile Include="Contacts\Getters\IContactInfoByContactESInfoGetter.cs" />

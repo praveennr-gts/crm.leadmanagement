@@ -25,12 +25,38 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<Tuple<IEnumerable<ContactNote>, int>> GetContactNotesAsync(int idContact, int recordsFrom = 0,
 			int? recordsTo = null);
 
-		Task<IEnumerable<Contact>> GetContactsWithFilterAsync(string idAgent = null, string idContacts = null,
-			int? idContactGroup = null,
-			string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name",
-			bool orderAscending = true, bool? includeCompanyDetails = null,
-			IEnumerable<ContactType> contactTypes = null, IEnumerable<ContactType> excludedContactTypes = null,
-			IEnumerable<IntValue> leadStatuses = null, IEnumerable<IntValue> leadTypes = null, string leadFlag = null);
+		Task<IEnumerable<Contact>> GetContactsWithFilterAsync(
+																string idAgent = null, 
+																string idContacts = null, 
+																int? idContactGroup = null,
+																string tag = null, 
+																int recordsFrom = 0, 
+																int? recordsTo = null, 
+																string searchTerm = null, 
+																string orderBy = "name",
+																bool orderAscending = true, 
+																bool? includeCompanyDetails = null,
+																IEnumerable<ContactType> contactTypes = null, 
+																IEnumerable<ContactType> excludedContactTypes = null,
+																IEnumerable<IntValue> leadStatuses = null, 
+																IEnumerable<IntValue> leadTypes = null, 
+																string leadFlag = null);
+
+		Task<IEnumerable<Contact>> SearchContactsAsync(
+														string idAgent = null, 
+														string idContacts = null, 
+														int? idContactGroup = null,
+														string tag = null, 
+														int recordsFrom = 0, 
+														int? recordsTo = null, 
+														string searchTerm = null, 
+														string orderBy = "name",
+														bool orderAscending = true, 
+														IEnumerable<ContactType> contactTypes = null, 
+														IEnumerable<ContactType> excludedContactTypes = null,
+														IEnumerable<IntValue> leadStatuses = null, 
+														IEnumerable<IntValue> leadTypes = null, 
+														string leadFlag = null);
 
 		Task<IEnumerable<ContactType>> GetContactTypesAsync(int? idWebsite = null);
 
@@ -92,6 +118,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<IEnumerable<Contact>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact);
 
 		Task<IEnumerable<ContactConsultant>> GetConsultantsAsync();
+
+		bool IsElasticSearchConfigurationEnabled();
 
 		Task<IEnumerable<int>> GetContactsIdsAsync(int pageNumber, int recordsPerPage);
 

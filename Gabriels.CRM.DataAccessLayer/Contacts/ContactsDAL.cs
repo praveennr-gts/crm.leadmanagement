@@ -305,11 +305,25 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return new Tuple<IEnumerable<ContactNoteInfo>, int>(result.Item1, result.Item2.FirstOrDefault());
 		}
 
-		public async Task<IEnumerable<ContactInfo>> GetContactsWithFilterAsync(bool enableAgentContactGroup, int idAccountGroup, int idAccount, string idAgent, string idContacts, int? idContactGroup,
-																		 string tag, int recordsFrom, int? recordsTo, string searchTerm, string orderBy,
-																		 bool orderAscending, bool? includeCompanyDetails,
-																		 IEnumerable<ContactTypeInfo> contactTypes, IEnumerable<ContactTypeInfo> excludedContactTypes,
-																		 IEnumerable<IntValueInfo> leadStatuses, IEnumerable<IntValueInfo> leadTypes, string leadFlag)
+		public async Task<IEnumerable<ContactInfo>> GetContactsWithFilterAsync(
+																				bool enableAgentContactGroup, 
+																				int idAccountGroup, 
+																				int idAccount, 
+																				string idAgent, 
+																				string idContacts, 
+																				int? idContactGroup, 	
+																				string tag, 
+																				int recordsFrom, 
+																				int? recordsTo, 
+																				string searchTerm, 
+																				string orderBy,
+																				bool orderAscending, 
+																				bool? includeCompanyDetails,
+																				IEnumerable<ContactTypeInfo> contactTypes, 
+																				IEnumerable<ContactTypeInfo> excludedContactTypes,
+																				IEnumerable<IntValueInfo> leadStatuses, 
+																				IEnumerable<IntValueInfo> leadTypes, 
+																				string leadFlag)
 		{
 			return await QueryAsync<ContactInfo>("usp_CRM_GetContactsWithFilter", new
 			{
@@ -332,6 +346,30 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				LeadTypes = (leadTypes ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 				LeadFlag = leadFlag
 			});
+		}
+
+		public Task<IEnumerable<ContactESInfo>> SearchContactsAsync(
+																	bool enableAgentContactGroup, 
+																	int idAccountGroup, 
+																	int idAccount, 
+																	string idAgent,
+																	IEnumerable<int> idContacts, 
+																	int? idContactGroup,
+																	IEnumerable<string> tags, 
+																	int recordsFrom, 
+																	int? size, 
+																	string searchTerm, 
+																	string orderBy,
+																	bool orderAscending, 
+																	IEnumerable<string> contactTypeKeys, 
+																	IEnumerable<string> excludedContactTypeKeys, 
+																	IEnumerable<string> leadStatusKeys,
+																	IEnumerable<string> leadTypeKeys, 
+																	string leadFlag,
+																	bool allowAccessAgentContacts,
+																	bool allowAccessBrokerContacts)
+		{
+			throw new NotImplementedException();
 		}
 
 		public async Task<IEnumerable<ContactTypeInfo>> GetContactTypesAsync(int? idWebsite = null)

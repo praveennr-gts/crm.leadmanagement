@@ -34,7 +34,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 				{
 					{EnabledConfigurationKey, bool.TrueString},
 					{DisabledConfigurationKey, bool.FalseString}
-
 				}
 			};
 		}
@@ -111,13 +110,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 
 			//Act
 			var result = configurationBL.GetConfiguration(serializedConfig, JToken.FromObject(It.IsAny<int>()), JToken.FromObject(It.IsAny<int>()), JToken.FromObject(It.IsAny<int>()), JToken.FromObject(It.IsAny<int>()), JToken.FromObject(It.IsAny<int>()), It.IsAny<int>(), It.IsAny<int>());
-			
+
 			//Assert
-			Assert.True(configurationBL.ExistsKeyInConfiguration(result, LeadType)
-				&& configurationBL.ExistsKeyInConfiguration(result, LeadFlag)
-				&& configurationBL.ExistsKeyInConfiguration(result, LeadStatus)
-				&& configurationBL.ExistsKeyInConfiguration(result, Templates)
-				&& configurationBL.ExistsKeyInConfiguration(result, Views));
+			Assert.True(configurationBL.ExistsKeyInConfiguration(LeadType, result)
+				&& configurationBL.ExistsKeyInConfiguration(LeadFlag, result)
+				&& configurationBL.ExistsKeyInConfiguration(LeadStatus, result)
+				&& configurationBL.ExistsKeyInConfiguration(Templates, result)
+				&& configurationBL.ExistsKeyInConfiguration(Views, result));
 		}
 
 		[Test]
@@ -127,7 +126,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			var configurationBL = new ConfigurationBL(It.IsAny<IConfigurationDAL>());
 
 			//Act
-			var result = configurationBL.ExistsKeyInConfiguration(_config, EnabledConfigurationKey);
+			var result = configurationBL.ExistsKeyInConfiguration(EnabledConfigurationKey, _config);
 
 			//Assert
 			Assert.IsTrue(result);
@@ -140,7 +139,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			var configurationBL = new ConfigurationBL(It.IsAny<IConfigurationDAL>());
 
 			//Act
-			var result = configurationBL.IsConfigurationFeatureEnabled(_config, EnabledConfigurationKey);
+			var result = configurationBL.IsConfigurationFeatureEnabled(EnabledConfigurationKey, _config);
 
 			//Assert
 			Assert.True(result);
@@ -153,7 +152,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			var configurationBL = new ConfigurationBL(It.IsAny<IConfigurationDAL>());
 
 			//Act
-			var result = configurationBL.IsConfigurationFeatureEnabled(_config, DisabledConfigurationKey);
+			var result = configurationBL.IsConfigurationFeatureEnabled(DisabledConfigurationKey, _config);
 
 			//Assert
 			Assert.False(result);
@@ -166,10 +165,74 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			var configurationBL = new ConfigurationBL(It.IsAny<IConfigurationDAL>());
 
 			//Act
-			var result = configurationBL.IsConfigurationFeatureEnabled(_config, Guid.NewGuid().ToString());
+			var result = configurationBL.IsConfigurationFeatureEnabled(Guid.NewGuid().ToString(), _config);
 
 			//Assert
 			Assert.False(result);
+		}
+
+		[Test]
+		public void Test_AllowAgentAccessBrokerContacts_ShouldReturnFalse_OnMissingConfigurationKey()
+		{
+			//Arrange
+			var configurationBL = new ConfigurationBL(It.IsAny<IConfigurationDAL>());
+
+			//Act
+			var result = configurationBL.AllowAgentAccessBrokerContacts(new Entities.Configuration.Configuration { Current = new Dictionary<string, object>() });
+
+			//Assert
+			Assert.False(result);
+		}
+
+		[Test]
+		public void Test_AllowAgentAccessBrokerContacts_ShouldReturnTrue_OnEnabledConfigurationKey()
+		{
+			//Arrange
+			var configurationBL = new ConfigurationBL(It.IsAny<IConfigurationDAL>());
+
+			//Act
+			var result = configurationBL.AllowAgentAccessBrokerContacts(new Entities.Configuration.Configuration
+			{
+				Current = new Dictionary<string, object>
+				{
+					{FeatureFlags.AllowAgentAccessBrokerContacts, true}
+				}
+			});
+
+			//Assert
+			Assert.True(result);
+		}
+
+		[Test]
+		public void Test_AllowBrokerAccessAgentContacts_ShouldReturnTrue_OnMissingConfigurationKey()
+		{
+			//Arrange
+			var configurationBL = new ConfigurationBL(It.IsAny<IConfigurationDAL>());
+
+			//Act
+			var result = configurationBL.AllowBrokerAccessAgentContacts(new Entities.Configuration.Configuration { Current = new Dictionary<string, object>() });
+
+			//Assert
+			Assert.True(result);
+		}
+
+		[Test]
+		public void Test_AllowBrokerAccessAgentContacts_ShouldReturnTrue_OnEnabledConfigurationKey()
+		{
+			//Arrange
+			var configurationBL = new ConfigurationBL(It.IsAny<IConfigurationDAL>());
+
+			//Act
+			var result = configurationBL.AllowBrokerAccessAgentContacts(new Entities.Configuration.Configuration
+			{
+				Current = new Dictionary<string, object>
+				{
+					{FeatureFlags.AllowBrokerAccessAgentContacts, true}
+				}
+			});
+
+			//Assert
+			Assert.True(result);
 		}
 
 		[Test]
