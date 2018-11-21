@@ -32,7 +32,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IEnumerable<ContactType> contactTypes = null, IEnumerable<ContactType> excludedContactTypes = null,
 			IEnumerable<IntValue> leadStatuses = null, IEnumerable<IntValue> leadTypes = null, string leadFlag = null);
 
-		Task<IEnumerable<ContactType>> GetContactTypesAsync();
+		Task<IEnumerable<ContactType>> GetContactTypesAsync(int? idWebsite = null);
 
 		Task<IEnumerable<ContactType>> GetContactTypesByIdContactAsync(int idContact);
 
@@ -92,5 +92,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<IEnumerable<Contact>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact);
 
 		Task<IEnumerable<ContactConsultant>> GetConsultantsAsync();
+
+		Task<IEnumerable<int>> GetContactsIdsAsync(int pageNumber, int recordsPerPage);
+
+		Task IndexByIdContactAsync(int idContact);
+
+		Task IndexByIdLeadAsync(int idLead);
+
+		Task UpdateLastActiveDateAsync(int idContact, DateTime? dateTime = null);
 	}
 }

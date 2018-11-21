@@ -12,6 +12,8 @@ using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using System.Linq;
 using System.Text;
+using System.Transactions;
+using Gabriels.CRM.BusinessLayer.Contacts.Getters;
 using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
@@ -19,12 +21,13 @@ using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.LeadCore.Utilities;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
-	public class ContactsBL : BaseBL, IContactsBL
+	public partial class ContactsBL : BaseBL, IContactsBL
 	{
 		private readonly IContactsDAL _contactsDAL;
 		private readonly ITimeZoneBL _timeZoneBL;
@@ -33,6 +36,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IListingSearchFilters _listingSearchFilters;
 		private readonly IListingsDAL _listingsDAL;
 		private readonly IDXServiceProxyBL _dxServiceProxyBL;
+		private readonly IElasticSearchConfigurationProvider _elasticSearchConfigurationProvider;
+		private readonly IContactESInfoByContactInfoGetter _contactESInfoByContactInfoGetter;
+		private readonly IContactInfoByContactESInfoGetter _contactInfoByContactESInfoGetter;
+
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
 		{
@@ -43,6 +50,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_listingSearchFilters = listingSearchFilters;
 			_listingsDAL = listingsDAL;
 			_dxServiceProxyBL = dxServiceProxyBL;
+		}
+
+		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
+			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
+			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
+			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter,
+			IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter)
+			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
+		{
+			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
+			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
+			_contactInfoByContactESInfoGetter = contactInfoByContactESInfoGetter;
 		}
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
@@ -85,14 +104,29 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			contact.PurchaseDate =
 				_timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.PurchaseDate), user.UTCOffsetMinutes)
 					.ToString();
+			contact.LastActive = _timeZoneBL.ConvertToServerTimeZone(DateTime.Now, user.UTCOffsetMinutes).ToString();
 
 			await ProcessCityRegionId(contact);
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
-			var result = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent, user.Token);
+			using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+			{
+				var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent, user.Token);
 
-			return Mapper.Map<ContactResult>(result);
+				if (_elasticSearchConfigurationProvider.Enabled)
+				{
+					contactInfo.IdContact = contactResultInfo.IdContact;
+
+					var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
+
+					await _contactsDAL.IndexAsync(contactESInfo);
+				}
+
+				transaction.Complete();
+
+				return Mapper.Map<ContactResult>(contactResultInfo);
+			}
 		}
 
 		public async Task UpdateContactAsync(Contact contact)
@@ -108,12 +142,27 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			contact.PurchaseDate =
 				_timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.PurchaseDate), user.UTCOffsetMinutes)
 					.ToString();
+			contact.LastActive = _timeZoneBL.ConvertToServerTimeZone(DateTime.Now, user.UTCOffsetMinutes).ToString();
 
 			await ProcessCityRegionId(contact);
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
-			await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.Token);
+			using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+			{
+				await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.Token);
+
+				if (_elasticSearchConfigurationProvider.Enabled)
+				{
+					contactInfo = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.Token);
+
+					var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
+
+					await _contactsDAL.UpdateAsync(contactESInfo);
+				}
+
+				transaction.Complete();
+			}
 		}
 
 		public async Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact)
@@ -159,15 +208,32 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var enableAgentContactGroup = _configurationBL.IsConfigurationFeatureEnabled(user.Configuration,
-				"enableAgentContactGroup");
+			var enableAgentContactGroup = _configurationBL.IsConfigurationFeatureEnabled(user.Configuration, "enableAgentContactGroup");
 
-			if (idAgent == "-1") idAgent = "";
+			idAgent = !string.IsNullOrEmpty(user.IdAgent) ? user.IdAgent : idAgent;
+			
+			if (string.Equals(idAgent, "-1")) idAgent = string.Empty;
+			
+			if (_elasticSearchConfigurationProvider.Enabled)
+			{
+				//var idContactsCollection = !string.IsNullOrEmpty(idContacts) 
+				//							? idContacts.Split(new []{","}, StringSplitOptions.None).ToList().ConvertAll(int.Parse): Enumerable.Empty<int>();
 
-			var result =
-				await
-					_contactsDAL.GetContactsWithFilterAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount,
-						!string.IsNullOrEmpty(user.IdAgent) ? user.IdAgent : idAgent, idContacts, idContactGroup, tag, recordsFrom,
+				//var idTagCollection = !string.IsNullOrEmpty(idContacts) 
+				//							? tag.Split(new []{","}, StringSplitOptions.None).ToList().ConvertAll(item => new IntValueInfo {Value = int.Parse(item) }): Enumerable.Empty<IntValueInfo>();
+
+				//var tags = (await _contactsDAL.GetTagsByIdsAsync(idTagCollection)).ToList().ConvertAll(item => item.Key);
+
+				//var result = 
+				//	await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, idAgent, 
+				//		idContactsCollection, idContactGroup, tags, recordsFrom,
+				//		recordsTo - recordsFrom + 1, searchTerm, orderBy, orderAscending, includeCompanyDetails,
+				//		Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes),
+				//		Mapper.Map<IEnumerable<ContactTypeInfo>>(excludedContactTypes),
+				//		Mapper.Map<IEnumerable<IntValueInfo>>(leadStatuses), Mapper.Map<IEnumerable<IntValueInfo>>(leadTypes), leadFlag)
+			}
+			var result = await _contactsDAL.GetContactsWithFilterAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, idAgent, 
+						idContacts, idContactGroup, tag, recordsFrom,
 						recordsTo, searchTerm, orderBy, orderAscending, includeCompanyDetails,
 						Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes),
 						Mapper.Map<IEnumerable<ContactTypeInfo>>(excludedContactTypes),
@@ -198,11 +264,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<Contact>>(result);
 		}
 
-		public async Task<IEnumerable<ContactType>> GetContactTypesAsync()
+		public async Task<IEnumerable<ContactType>> GetContactTypesAsync(int? idWebsite = null)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _contactsDAL.GetContactTypesByIdWebsiteAsync(user.Website.IdWebsite);
+			var result = await _contactsDAL.GetContactTypesAsync(idWebsite);
 
 			return Mapper.Map<IEnumerable<ContactType>>(result);
 		}
@@ -268,8 +332,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			await
-				_contactsDAL.ConvertContactToLeadAsync(idContact, Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes), user.Token);
+			await _contactsDAL.ConvertContactToLeadAsync(idContact, Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes), user.Token);
 		}
 
 		private async Task<Contact> GetContact(Func<Task<Contact>> contactProvider)
@@ -712,8 +775,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			};
 
 			var codeListingType = listingDictionary.ContainsKey("CodeListingType") ? listingDictionary["CodeListingType"] : string.Empty;
-			
-			listing.Channel = GetChannelByCodeListingType(codeListingType); 
+
+			listing.Channel = GetChannelByCodeListingType(codeListingType);
 
 			if (listingDictionary.ContainsKey("IdListing"))
 			{
@@ -803,5 +866,47 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 			}
 		}
+
+		public async Task<IEnumerable<int>> GetContactsIdsAsync(int pageNumber, int recordsPerPage)
+		{
+			return await _contactsDAL.GetContactsIdsAsync(pageNumber, recordsPerPage);
+		}
+
+		public async Task IndexByIdContactAsync(int idContact)
+		{
+			if (_elasticSearchConfigurationProvider.Enabled)
+			{
+				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, isAdminMode: true);
+
+				var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
+
+				await _contactsDAL.IndexAsync(contactESInfo);
+			}
+		}
+
+		public async Task IndexByIdLeadAsync(int idLead)
+		{
+			if (_elasticSearchConfigurationProvider.Enabled)
+			{
+				var contactInfo = await _contactsDAL.GetContactByIdLeadAsync(idLead, isAdminMode: true);
+
+				var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
+
+				await _contactsDAL.IndexAsync(contactESInfo);
+			}
+		}
+
+		public async Task UpdateLastActiveDateAsync(int idContact, DateTime? dateTime = null)
+		{
+			if (_elasticSearchConfigurationProvider.Enabled)
+			{
+				if(dateTime == null) dateTime = DateTime.Now;
+
+				var user = _applicationUserProvider.GetApplicationUser();
+
+				await _contactsDAL.UpdateLastActiveDateAsync(idContact, (DateTime) _timeZoneBL.ConvertToServerTimeZone(dateTime, user.UTCOffsetMinutes));
+			}
+		}
+
 	}
 }

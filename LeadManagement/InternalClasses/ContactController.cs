@@ -251,39 +251,5 @@ namespace LeadManagement.InternalClasses
 		}
 
         #endregion
-
-        
-        #region ConvertToLead
-        [RequiresAuthentication]
-        public static KeyValuePair<int, string> ConvertContactToLead( int IdContact)
-		{
-            var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
-
-            IDataParameter[] parameters =
-			{
-				new SqlParameter("@AuthenticationToken", AuthenticationToken),
-				new SqlParameter("@IdContact", IdContact)
-			};
-
-			try
-			{
-				var ds = DbHelperSQL.RunProcedure("usp_CRM_ConvertContactToLead", parameters, "Lead");
-				var idlead = Convert.ToInt32(ds.Tables[0].Rows[0]["IdLead"]);
-				return new KeyValuePair<int, string>(idlead,
-					idlead > -1 ? "" : Convert.ToString(ds.Tables[0].Rows[0]["ErrorMessage"]));
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(string.Format("ConvertContactToLead AuthenticationToken {0}", AuthenticationToken), ex));
-			}
-
-			return new KeyValuePair<int, string>(-1, "DB Error");
-		}
-
-        #endregion
-
-		
 	}
 }

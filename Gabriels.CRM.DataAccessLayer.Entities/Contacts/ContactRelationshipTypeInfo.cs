@@ -6,5 +6,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 	{
 		public int IdContactRelationshipType { get; set; }
 		public String Name { get; set; }
+		public string Key { get; set; }
 	}
 }

@@ -1,4 +1,4 @@
-﻿using Gabriels.CRM.BusinessLayer.ContextDataProvider;
+﻿using Gabriels.CRM.Common.ContextDataProvider;
 using Moq;
 using NUnit.Framework;
 
