@@ -1,17 +1,10 @@
-USE [CRM]
-GO
-
-/****** Object:  StoredProcedure [dbo].[usp_Report_GetMassEmail]    Script Date: 11/21/2018 06:52:38 ******/
-SET ANSI_NULLS ON
-GO
 
 SET QUOTED_IDENTIFIER ON
 GO
 
-
-
-
-
+IF OBJECT_ID('usp_Report_GetMassEmail') IS NOT NULL
+    DROP PROCEDURE usp_Report_GetMassEmail
+GO
 
 CREATE PROCEDURE [dbo].[usp_Report_GetMassEmail]
 
@@ -183,3 +176,4 @@ END
 
 GO
 
+GRANT EXEC ON [dbo].usp_Report_GetMassEmail TO [crm]
