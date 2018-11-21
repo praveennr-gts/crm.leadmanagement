@@ -474,7 +474,7 @@ BEGIN
 						WHEN @IdAccountGroup = 483
 							THEN 'Info@WaterPointe.com,bdean@WaterPointe.com'
 						WHEN @IdAccountGroup = 558
-							THEN 'anthony.godwin@guamhome.com,santy.lazarte@guamhome.com,karthik@gabriels.net'
+							THEN 'anthony.godwin@guamhome.com,santy.lazarte@guamhome.com'
 						ELSE @CCAddress
 						END
 					,BCCAddress = @BCCAddress
@@ -587,7 +587,7 @@ BEGIN
 							WHEN @IdAccountGroup = 483
 								THEN 'Info@WaterPointe.com,bdean@WaterPointe.com'
 							WHEN @IdAccountGroup = 558
-								THEN 'anthony.godwin@guamhome.com,santy.lazarte@guamhome.com,karthik@gabriels.net'
+								THEN 'anthony.godwin@guamhome.com,santy.lazarte@guamhome.com'
 							ELSE @CCAddress
 							END
 						,BCCAddress = @BCCAddress
