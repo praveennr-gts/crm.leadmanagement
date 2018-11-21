@@ -1,9 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Templates;
 
 namespace Gabriels.CRM.BusinessLayer.Templates
@@ -42,6 +44,18 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		public async Task<int> DeleteTemplateDraftsAsync(int? idTemplate, TemplateType templateType)
 		{
 			return await _templatesDAL.DeleteTemplateDraftsAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, (int)templateType);
+		}
+
+		public async Task<int> SaveTemplateShareOptionAsync(int idAppUser, int idTemplate, bool isShared, IEnumerable<IntValue> sharedIdAppUsers)
+		{
+			return await _templatesDAL.SaveTemplateShareOptionAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, isShared, Mapper.Map<IEnumerable<IntValueInfo>>(sharedIdAppUsers));
+		}
+
+		public async Task<TemplateShareOption> GetTemplateShareOptionAsync(int idAppUser, int idTemplate)
+		{
+			var result = await _templatesDAL.GetTemplateShareOptionAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate);
+
+			return Mapper.Map<TemplateShareOption>(result);
 		}
 	}
 }

@@ -312,6 +312,7 @@
 		GetTestimonial,
 		ResendTestimonial,
 		TagContacts,
+		FlagContacts,
 		RemoveContactsTag,
 		GetStaticPage,
 		GetCMSWebsiteRedirect,
@@ -441,6 +442,7 @@
 		ContactLeadAgent,
 		ContactRenterAgent,
 		ContactListingAgent,
+		GetConsultants,
 		GetMassEmailClickThroughUrlStats,
 		GetMassEmailContactStats
 	}

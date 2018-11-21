@@ -70,6 +70,8 @@
     <Compile Include="Common\TypeValue.cs" />
     <Compile Include="Contacts\AgentMatchingRenters.cs" />
     <Compile Include="Contacts\AgentMatchingResidentialBuyers.cs" />
+    <Compile Include="Contacts\ContactConsultant.cs" />
+    <Compile Include="Contacts\ContactGroup.cs" />
     <Compile Include="Contacts\LaunchStatus.cs" />
     <Compile Include="Contacts\LandlordPreference.cs" />
     <Compile Include="Contacts\RenterPreference.cs" />
@@ -79,6 +81,7 @@
     <Compile Include="DataMiddleware\ConnectionDetails.cs" />
     <Compile Include="DX\LocationSuggestResult.cs" />
     <Compile Include="Enums\PipelineType.cs" />
+    <Compile Include="Enums\ShareType.cs" />
     <Compile Include="Listings\ListingExpenseCategory.cs" />
     <Compile Include="MassEmail\MassEmailClickThroughURLStats.cs" />
     <Compile Include="MassEmail\MassEmailContactStats.cs" />
@@ -141,10 +144,13 @@
     <Compile Include="QuickSearch\QuickSearchResultSection.cs" />
     <Compile Include="QuickSearch\QuickSearchSectionConfiguration.cs" />
     <Compile Include="QuickSearch\QuickSearchConfiguration.cs" />
+    <Compile Include="Saml\Dotloop\DotloopServiceProvider.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsPrintOrder.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProvider.cs" />
     <Compile Include="Saml\IdentityProvider.cs" />
     <Compile Include="Saml\ServiceProviderResponseRequestResult.cs" />
+    <Compile Include="Templates\TemplateShareOption.cs" />
+    <Compile Include="Templates\TemplateShareUser.cs" />
     <Compile Include="Templates\TemplateType.cs" />
     <Compile Include="Views\FeatureFlag.cs" />
     <Compile Include="Views\ViewFeatureFlags.cs" />

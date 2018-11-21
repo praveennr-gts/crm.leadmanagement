@@ -1070,12 +1070,14 @@ namespace Gabriels.CRM.LeadManagement
 			var currentUser = AuthenticationManager.CurrentUser;            
 			int IdAccount = currentUser.IdAccount;
 			int IdAccountGroup = currentUser.IdAccountGroup;
+			string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdAgent : null;
 
-			List<Listing> pocketListings = new List<Listing>();
+			List <Listing> pocketListings = new List<Listing>();
 			SqlParameter[] parameters = new SqlParameter[]
 										{
 											new SqlParameter("@IdAccount", IdAccount),
-											new SqlParameter("@IdAccountGroup", IdAccountGroup)
+											new SqlParameter("@IdAccountGroup", IdAccountGroup),
+											new SqlParameter("@IdAgent", IdAgent)
 										};
 			try
 			{

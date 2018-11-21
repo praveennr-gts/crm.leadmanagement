@@ -10,13 +10,17 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+IF OBJECT_ID('usp_Utility_ProcessLeadRouting') IS NOT NULL
+	DROP PROCEDURE usp_Utility_ProcessLeadRouting
+GO
+
 CREATE PROCEDURE [dbo].[usp_Utility_ProcessLeadRouting] @IdLead INT
 AS
 BEGIN
 	----------------------------------------------------------------------------------------
 	-- Temp Variables & Tables
 	----------------------------------------------------------------------------------------
-	DECLARE @NewIdAgent VARCHAR(50)
+	DECLARE @NewIdAgent VARCHAR(500)
 		,@IdAccount INT
 		,@IdAccountGroup INT
 		,@TemplateHeaderLogo VARCHAR(500)
@@ -41,6 +45,8 @@ BEGIN
 		,@IdWebsite INT
 		,@LeadType VARCHAR(100)
 		,@ContactName VARCHAR(200)
+		,@NoOfRoutes INT
+		,@IdAgent VARCHAR(50)
 		,@EmailServiceUrl VARCHAR(500)
 
 	CREATE TABLE #AgentEmailList (
@@ -52,6 +58,7 @@ BEGIN
 		,AgentPhonePrimary VARCHAR(100)
 		,AgentPhoneOffice VARCHAR(100)
 		,AgentUrl VARCHAR(500)
+		,AgentName VARCHAR(100)
 		)
 
 	----------------------------------------------------------------------------------------
@@ -101,9 +108,18 @@ BEGIN
 		FROM dbo.Process_LeadRouting WITH (NOLOCK)
 		WHERE IdLead = @IdLead
 
+	IF @IdAccount = 916
+		AND @IdAccountGroup = 10
+		SELECT @IdAgent = IdAgentTeamList
+		FROM dbo.Process_LeadRouting WITH (NOLOCK)
+		WHERE IdLead = @IdLead
+
 	SELECT @NotifiedAgentList = NotifiedAgentList
+		,@NoOfRoutes = NoOfRoutes
 	FROM dbo.Process_LeadRouting WITH (NOLOCK)
 	WHERE IdLead = @IdLead
+
+	SET @NoOfRoutes = ISNULL(@NoOfRoutes, 0) + 1
 
 	SELECT @IdNotificationPreference = ISNULL(a.IdNotificationPreference, 0)
 		,@TemplateHeaderLogo = TemplateHeaderLogo
@@ -170,6 +186,14 @@ BEGIN
 			)
 		SET @FreezeRouting = 1
 
+	--TTR SIR Freezing Period 7PM to 7AM
+	IF @IdAccountGroup = 279
+		AND (
+			convert(VARCHAR(10), GETDATE(), 108) >= '19:00:00'
+			OR convert(VARCHAR(10), GETDATE(), 108) <= '07:00:00'
+			)
+		SET @FreezeRouting = 1
+
 	----------------------------------------------------------------------------------------
 	-- Lead Routing
 	----------------------------------------------------------------------------------------
@@ -188,7 +212,11 @@ BEGIN
 			-------------------------------------------------
 			-- Get New Routing Agent/Team
 			-------------------------------------------------
-			SELECT @NewIdAgent = dbo.udf_CRM_GetNextRoutingAgent(@IdAccountGroup, @IdAccount, @ProcessingAgentList, @NotifiedAgentList, @RoutingMode)
+			IF @IdAccount = 916
+				AND @IdAccountGroup = 10
+				SELECT @NewIdAgent = dbo.udf_CRM_GetNextRoutingAgentSummitSIR(@IdAccountGroup, @IdAccount, @ProcessingAgentList, @NotifiedAgentList, @RoutingMode, @IdLead, @IdAgent, @NoOfRoutes)
+			ELSE
+				SELECT @NewIdAgent = dbo.udf_CRM_GetNextRoutingAgent(@IdAccountGroup, @IdAccount, @ProcessingAgentList, @NotifiedAgentList, @RoutingMode)
 
 			-------------------------------------------------
 			-- Advance to Next Agent/Team
@@ -218,6 +246,7 @@ BEGIN
 						THEN @NewIdAgent
 					ELSE LatestNotifiedAgent
 					END
+				,NoOfRoutes = @NoOfRoutes
 			WHERE IdLead = @IdLead
 
 			--Update Config's Processing List
@@ -229,6 +258,10 @@ BEGIN
 			-- If No Routing Agents/Teams... Routing Ended
 			-------------------------------------------------
 			IF @NewIdAgent IS NULL
+				OR (
+					@IdAccount = 916
+					AND @NoOfRoutes > 4
+					)
 			BEGIN
 				EXEC usp_Utility_CompleteLeadRouting @IdLead = @IdLead
 					,@Comments = 'Automated Lead Routing Completed. Please Assign Manually.'
@@ -308,8 +341,7 @@ BEGIN
 					WHERE IdTeam = @NewIdAgent
 						AND IdAccountGroup = @IdAccountGroup
 				END
-				ELSE
-					--Round Robin or Round Robin Floor Duty
+				ELSE IF @RoutingMode = 3
 				BEGIN
 					INSERT INTO #AgentEmailList (
 						IdAgent
@@ -320,6 +352,7 @@ BEGIN
 						,AgentTitle
 						,AgentUrl
 						,AgentPhoto
+						,AgentName
 						)
 					SELECT DISTINCT IdAgent = a.IdAgent
 						,AgentEmail = a.AgentEmail
@@ -339,6 +372,67 @@ BEGIN
 						,a.AgentTitle
 						,a.AgentUrl
 						,a.AgentPhoto
+						,a.AgentNameFirst + ' ' + a.AgentNameLast
+					FROM dbo.Cache_Agent a WITH (NOLOCK)
+					INNER JOIN appuser b WITH (NOLOCK) ON a.idagent = b.idrecord
+					WHERE IdAgent IN (
+							SELECT a.Value
+							FROM dbo.Split(@NewIdAgent, ',') a
+							WHERE ISNULL(a.Value, '') <> ''
+							)
+						AND a.IdAccountGroup = b.IdAccountGroup
+						AND a.IdAccount = b.IdAccount
+						AND a.IdAccountGroup = @IdAccountGroup
+						AND IdWebsite = @IdWebsite
+
+					SET @NotifiedAgentName = STUFF((
+								SELECT ',' + LTRIM(RTRIM(ISNULL(AgentNameFirst, '') + ' ' + ISNULL(AgentNameLast, '')))
+								FROM dbo.Cache_Agent WITH (NOLOCK)
+								WHERE IdAgent IN (
+										SELECT a.Value
+										FROM dbo.Split(@NewIdAgent, ',') a
+										WHERE ISNULL(a.Value, '') <> ''
+										)
+									AND IdAccountGroup = @IdAccountGroup
+									AND IdWebsite = @IdWebsite
+								FOR XML PATH('')
+								), 1, 1, '')
+
+					SELECT @NotifiedAgentName
+				END
+						--Round Robin or Round Robin Floor Duty
+				ELSE
+				BEGIN
+					INSERT INTO #AgentEmailList (
+						IdAgent
+						,AgentEmail
+						,ContactMobile
+						,AgentPhonePrimary
+						,AgentPhoneOffice
+						,AgentTitle
+						,AgentUrl
+						,AgentPhoto
+						,AgentName
+						)
+					SELECT DISTINCT IdAgent = a.IdAgent
+						,AgentEmail = a.AgentEmail
+						,ContactMobile = CASE 
+							WHEN b.IdNotificationPreference & 2 = 2
+								THEN (
+										CASE 
+											WHEN ISNULL(b.ContactMobile, '') <> ''
+												THEN b.ContactMobile
+											ELSE a.AgentPhoneMobile
+											END
+										)
+							ELSE ''
+							END
+						,a.AgentPhonePrimary
+						,a.AgentPhoneOffice
+						,a.AgentTitle
+						,a.AgentUrl
+						,a.AgentPhoto
+						,a.AgentNameFirst + ' ' + a.AgentNameLast
 					FROM dbo.Cache_Agent a WITH (NOLOCK)
 					INNER JOIN appuser b WITH (NOLOCK) ON a.idagent = b.idrecord
 					WHERE IdAgent = @NewIdAgent
@@ -350,6 +444,7 @@ BEGIN
 					FROM dbo.Cache_Agent WITH (NOLOCK)
 					WHERE IdAgent = @NewIdAgent
 						AND IdAccountGroup = @IdAccountGroup
+						AND IdWebsite = @IdWebsite
 				END
 
 				-------------------------------------------------
@@ -386,12 +481,16 @@ BEGIN
 						WHEN @IdAccountGroup = 483
 							THEN 'Info@WaterPointe.com,bdean@WaterPointe.com'
 						WHEN @IdAccountGroup = 558
-							THEN 'anthony.godwin@guamhome.com,santy.lazarte@guamhome.com,karthik@gabriels.net'
+							THEN 'anthony.godwin@guamhome.com,santy.lazarte@guamhome.com'
 						ELSE @CCAddress
 						END
 					,BCCAddress = @BCCAddress
 					,[Subject] = @Subject
-					,Body = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(@Message, '{{LeadRoutingCode}}', @VerificationCode + '~' + IdAgent), '{{EmailServiceUrl}}', dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')), '{{AgentName}}', @NotifiedAgentName), '{{TemplateHeaderLogo}}', @TemplateHeaderLogo), '{{ListingAddress}}', ISNULL(@ListingAddress, '')), '{{LeadType}}', ISNULL(@LeadType, '')), '{{ContactName}}', ISNULL(@ContactName, '')), '{{Title}}', ISNULL(@ListingAddress, '')), '{{{Message}}}', ISNULL(@ListingNote, '')), '{{AgentPhoto}}', ISNULL(AgentPhoto, '')), '{{AgentTitle}}', ISNULL(AgentTitle, '')), '{{AgentPhonePrimary}}', ISNULL(AgentPhonePrimary, '')), '{{AgentPhoneOffice}}', ISNULL(AgentPhoneOffice, '')), '{{AgentEmail}}', ISNULL(AgentEmail, '')), '{{AgentUrl}}', ISNULL(AgentUrl, ''))
+					,Body = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(@Message, '{{LeadRoutingCode}}', @VerificationCode + '~' + IdAgent), '{{EmailServiceUrl}}', dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')), '{{AgentName}}', CASE 
+																			WHEN @RoutingMode = 1
+																				THEN @NotifiedAgentName
+																			ELSE AgentName
+																			END), '{{TemplateHeaderLogo}}', @TemplateHeaderLogo), '{{ListingAddress}}', ISNULL(@ListingAddress, '')), '{{LeadType}}', ISNULL(@LeadType, '')), '{{ContactName}}', ISNULL(@ContactName, '')), '{{Title}}', ISNULL(@ListingAddress, '')), '{{{Message}}}', ISNULL(@ListingNote, '')), '{{AgentPhoto}}', ISNULL(AgentPhoto, '')), '{{AgentTitle}}', ISNULL(AgentTitle, '')), '{{AgentPhonePrimary}}', ISNULL(AgentPhonePrimary, '')), '{{AgentPhoneOffice}}', ISNULL(AgentPhoneOffice, '')), '{{AgentEmail}}', ISNULL(AgentEmail, '')), '{{AgentUrl}}', ISNULL(AgentUrl, ''))
 					,Headers = ''
 					,Attachments = ''
 					,DateCreated = GETDATE()
@@ -499,7 +598,7 @@ BEGIN
 							WHEN @IdAccountGroup = 483
 								THEN 'Info@WaterPointe.com,bdean@WaterPointe.com'
 							WHEN @IdAccountGroup = 558
-								THEN 'anthony.godwin@guamhome.com,santy.lazarte@guamhome.com,karthik@gabriels.net'
+								THEN 'anthony.godwin@guamhome.com,santy.lazarte@guamhome.com'
 							ELSE @CCAddress
 							END
 						,BCCAddress = @BCCAddress
@@ -534,6 +633,7 @@ BEGIN
 							AND @RoutingMode IN (
 								0
 								,2
+								,3
 								)
 							THEN ' to Agent "' + @NotifiedAgentName + '"'
 						WHEN ISNULL(@NotifiedAgentName, '') <> ''

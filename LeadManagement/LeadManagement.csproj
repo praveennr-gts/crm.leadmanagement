@@ -418,7 +418,9 @@
     <Compile Include="InternalClasses\ContactPhone.cs" />
     <Compile Include="InternalClasses\ContactResult.cs" />
     <Compile Include="InternalClasses\ContactType.cs" />
+    <Compile Include="InternalClasses\SamlDotloopHandler.cs" />
     <Compile Include="InternalClasses\SamlXpressDocsHandler.cs" />
+    <Compile Include="InternalClasses\StringCipher.cs" />
     <Compile Include="PresentationModule.cs" />
     <Compile Include="InternalClasses\AEProject.cs" />
     <Compile Include="InternalClasses\AETask.cs" />
@@ -450,7 +452,6 @@
     <Compile Include="InternalClasses\CalendarController.cs" />
     <Compile Include="InternalClasses\CalendarEvent.cs" />
     <Compile Include="InternalClasses\ChargeCreditCard.cs" />
-    <Compile Include="InternalClasses\ContactGroup.cs" />
     <Compile Include="InternalClasses\CustomerInfo.cs" />
     <Compile Include="InternalClasses\CustomWidgetContoller.cs" />
     <Compile Include="InternalClasses\Deal.cs" />
