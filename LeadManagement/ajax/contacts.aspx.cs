@@ -108,6 +108,10 @@ namespace LeadManagement.Includes.ajax
 
 							contactTag.IsPredefined = AuthorizationManager.IsUserAuthorized(PermissionKey.ManagePredefinedTag) && contactTag.IsPredefined;
 
+							contactTag.IsCompany = AuthorizationManager.IsUserAuthorized(PermissionKey.ManageCompanyTag) && contactTag.IsCompany;
+
+							contactTag.IsRestricted = AuthorizationManager.IsUserAuthorized(PermissionKey.ManageRestrictedTag) && contactTag.IsRestricted;
+
 							await ContactsBL.UpdateContactTagAsync(contactTag);
 
 							actionResult = new ProcessActionResult { Status = true };
@@ -127,6 +131,8 @@ namespace LeadManagement.Includes.ajax
 							var contactTagData = ActionParameters.GetString("contactTag");
 							var tag = (ContactTag)LeadManagementHelper.Deserialize(contactTagData, typeof(ContactTag));
 							tag.IsPredefined = AuthorizationManager.IsUserAuthorized(PermissionKey.ManagePredefinedTag) && tag.IsPredefined;
+							tag.IsCompany = AuthorizationManager.IsUserAuthorized(PermissionKey.ManageCompanyTag) && tag.IsCompany;
+							tag.IsRestricted = AuthorizationManager.IsUserAuthorized(PermissionKey.ManageRestrictedTag) && tag.IsRestricted;
 							if (String.IsNullOrEmpty(tag.Name))
 							{
 								actionResult.Message = "Invalid Tag Data";
@@ -163,7 +169,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.GetTags:
 						{
 
-							var tags = await ContactsBL.GetContactTagsAsync(null, ActionParameters.GetBoolorNull("includeSharedTags") ?? true);
+							var tags = await ContactsBL.GetContactTagsAsync(ActionParameters.GetBoolorNull("includePredefinedTags") ?? true, ActionParameters.GetBoolorNull("includeCompanyTags") ?? true, ActionParameters.GetBoolorNull("includeCreatedByInfo") ?? false);
 
 							actionResult = new ProcessActionResult
 							{
@@ -209,7 +215,43 @@ namespace LeadManagement.Includes.ajax
 								}
 								await ContactsBL.TagContactsAsync(idTags, idContacts);
 
-								actionResult = new ProcessActionResult { Status = true, Data = new { tag = ActionParameters.GetString("tag") } };
+								actionResult = new ProcessActionResult { Status = true };
+							}
+							catch (Exception ex)
+							{
+								actionResult = new ProcessActionResult { Status = false };
+							}
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+
+					#endregion
+
+					#region FlagContacts
+
+					case PageAction.FlagContacts:
+						{
+							try
+							{
+								var flags = (List<StringValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("flags", "[]"), typeof(List<StringValue>));
+
+								var idContacts = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("idcontacts", "[]"), typeof(List<IntValue>));
+
+								if (flags.Count == 0)
+								{
+
+									returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+										{
+											Status = false,
+											Message = "Bad Parameters"
+										});
+									break;
+								}
+								await ContactsBL.FlagContactsAsync(flags, idContacts);
+
+								actionResult = new ProcessActionResult { Status = true };
 							}
 							catch (Exception ex)
 							{
@@ -307,8 +349,18 @@ namespace LeadManagement.Includes.ajax
 					#region ViewAllGroups
 
 					case PageAction.ViewAllGroups:
-						List<ContactGroup> groups = ContactController.GetContactGroups();
-						actionResult = new ProcessActionResult { Status = true, Data = new { groups = groups.ToArray() } };
+						var groups = await ContactsBL.GetContactGroupsAsync();
+
+						actionResult = new ProcessActionResult
+						{
+							Message = "",
+							Status = true,
+							Data =
+									new
+									{
+										groups = groups.ToArray()
+									}
+						};
 						returnValue = LeadManagementHelper.Serialize(actionResult);
 						break;
 
@@ -323,18 +375,32 @@ namespace LeadManagement.Includes.ajax
 								//agents are not allowed to modify groups
 								HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot add or edit group");
 							}
-							var idContactGroup = ContactController.AddContactGroup(
-								ActionParameters.GetString("Name"),
-								ActionParameters.GetString("Description"),
-								ActionParameters.GetString("IsShared"));
+							
+							actionResult = new ProcessActionResult();
 
-							actionResult = new ProcessActionResult
+							var contactGroupData = ActionParameters.GetString("contactGroup");
+							var group = (ContactGroup)LeadManagementHelper.Deserialize(contactGroupData, typeof(ContactGroup));
+							group.IsRestricted = AuthorizationManager.IsUserAuthorized(PermissionKey.ManageRestrictedContactGroup) && group.IsRestricted;
+							
+							try
 							{
-								Status = idContactGroup > -1,
-								Data = new { IdContactGroup = idContactGroup },
-								Message = idContactGroup > -1 ? "New contact group has been created" : "Error creating group"
-							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
+								var contactGroup = await ContactsBL.CreateContactGroupAsync(group);
+
+								if (contactGroup != null && contactGroup.IdContactGroup > 0)
+									actionResult = new ProcessActionResult { Status = true, Data = new { contactGroup } };
+								else
+									actionResult = new ProcessActionResult { Status = false };
+
+								returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							}
+							catch (Exception ex)
+							{
+								ExceptionLogger.LogException(new CRMException(string.Format("AddContactGroup parsing error. JSON [{0}]", ActionParameters.GetString("contactGroup")), ex));
+								actionResult.Message = "Invalid ContactGroup Data";
+								actionResult.Status = false;
+								returnValue = LeadManagementHelper.Serialize(actionResult);
+							}
 
 							break;
 						}
@@ -352,17 +418,13 @@ namespace LeadManagement.Includes.ajax
 								break;
 							}
 
-							result = ContactController.DeleteContactGroup(ActionParameters.GetInt("IdContactGroup"));
+							await ContactsBL.DeleteContactGroupAsync(ActionParameters.GetInt("IdContactGroup"));
 
-							actionResult = new ProcessActionResult
-							{
-								Status = result,
-								Message =
-									result ? "Success Deleting Contact Group" : "Error Deleting Contact Group"
-							};
+							actionResult = new ProcessActionResult { Status = true };
+
 							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
 
+							break;
 						}
 
 					#endregion
@@ -371,16 +433,32 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.MoveContactGroup:
 						{
-							result = ContactController.MoveContactGroup(ActionParameters.GetString("IdContacts"),
-								ActionParameters.GetString("IdContactGroup"));
 
-							actionResult = new ProcessActionResult
+							var idContacts = (List<IntValue>)
+									LeadManagementHelper.Deserialize(ActionParameters.GetString("idcontacts", "[]"),
+										typeof(List<IntValue>));
+							int idContactGroup = ActionParameters.GetIntOrNull("IdContactGroup") ?? -1;
+							try
 							{
-								Status = result,
-								Message =
-									result ? "Success Moving Contact to Group" : "Error Moving Contact to Group"
-							};
+								if (idContactGroup == -1 || idContacts.Count == 0)
+								{
 
+									returnValue =
+										LeadManagementHelper.Serialize(new ProcessActionResult
+										{
+											Status = false,
+											Message = "Invalid Data"
+										});
+									break;
+								}
+								await ContactsBL.MoveContactsToContactGroupAsync(idContacts, idContactGroup);
+								actionResult = new ProcessActionResult { Status = true };
+							}
+							catch (Exception ex)
+							{
+								ExceptionLogger.LogException(new CRMException(string.Format("MoveContactsToContactGroupAsync idContactGroup:{0}", idContactGroup), ex));
+								actionResult = new ProcessActionResult { Status = false };
+							}
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 
@@ -932,6 +1010,23 @@ namespace LeadManagement.Includes.ajax
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
+
+					#region GetConsultants
+					case PageAction.GetConsultants:
+					{
+						var results = await ContactsBL.GetConsultantsAsync();
+
+						actionResult = new ProcessActionResult
+						{
+							Status = true,
+							Data = new { results }
+						};
+
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+
+						break;
+					}
+					#endregion
 				}
 
 

@@ -17,7 +17,8 @@
 		public const string ContactPropertyDescriptionType = "dbo.ContactPropertyDescriptionTypeTVP";
 		public const string ContactNoteType = "dbo.ContactNoteTVP";
         public const string ContactTagType = "dbo.ContactTagTVP";
-        public const string Int = "dbo.IntTVP";
+		public const string Int = "dbo.IntTVP";
+		public const string String = "dbo.NVarCharTVP";
 
 	}
 }

@@ -7,6 +7,7 @@ using System.Net.Mail;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.ContextDataProvider;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
@@ -21,6 +22,7 @@ namespace LeadManagement.Includes.ajax
 		public IAccountBL AccountBL { get; set; }
 		public IContactsBL ContactsBL { get; set; }
 	    public IApplicationUserProvider ApplicationUserProvider { get; set; }
+		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
 	    protected void Page_Load(object Sender, EventArgs E)
         {
@@ -146,28 +148,34 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 					#endregion
+					
 					#region Agents
 					case PageAction.GetAgentContactInfo:
-						{
-							actionResult = new ProcessActionResult { Status = true, Data = new { agentContactInfo = UserController.GetRenderContext() } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
+					{
+						actionResult = new ProcessActionResult { Status = true, Data = new { agentContactInfo = UserController.GetRenderContext() } };
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
 					case PageAction.ViewAll:
+					{
+						//gets the agent registered...
+						actionResult = new ProcessActionResult
 						{
-							//gets the agent registered...
-							actionResult = new ProcessActionResult { Status = true, Data = new { agents = UserController.GetAgents().Select(A => new { Key = A.AgentId, Value = A.AgentName, IdTeam = A.IdTeam, Active = A.Active }).ToArray() } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
+							Status = true,
+							Data =new { agents = UserController.GetAgents().Select(agent => new { Key = agent.AgentId, Value = agent.AgentName, agent.IdTeam, agent.Active, agent.IdAppUser }).ToArray() }
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
 					case PageAction.GetBrokerAgents:
-						{
-							var myagents = UserController.GetBrokerAgents().Select(A => new { Key = A.AgentId, Value = A.AgentName, Active = A.Active }).ToList();
-							actionResult = new ProcessActionResult { Status = true, Data = new { brokerAgents = myagents.ToArray() } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
+					{
+						var myagents = UserController.GetBrokerAgents().Select(A => new { Key = A.AgentId, Value = A.AgentName, Active = A.Active }).ToList();
+						actionResult = new ProcessActionResult { Status = true, Data = new { brokerAgents = myagents.ToArray() } };
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
 					#endregion
+
 					#region Teams
 					case PageAction.AllowSiteSetup:
 						var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
@@ -356,7 +364,11 @@ namespace LeadManagement.Includes.ajax
 
 							actionResult = new ProcessActionResult() { Status = status, Message = message };
 
-							currentUser = AuthenticationManager.RefreshCurrentUser();
+							if (status)
+							{
+								DynamicDataProviderFactory.SessionDataProvider.UpdateProfileDateTime = DateTime.Now;
+							}
+							currentUser = AuthenticationManager.CurrentUser;
 
 							var currUserDetailDataObject =
 								new

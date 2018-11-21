@@ -1,0 +1,24 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_Configuration_GetWebsiteSettingsById') IS NOT NULL
+	DROP PROCEDURE usp_Configuration_GetWebsiteSettingsById
+GO
+
+CREATE PROCEDURE [dbo].[usp_Configuration_GetWebsiteSettingsById] @IdWebsite INT
+AS
+BEGIN
+	SELECT a.*
+		,b.Value GoogleMapKey
+	FROM Configuration_Website_Settings a WITH (NOLOCK)
+	LEFT JOIN [ext].[vw_Affinity_GoogleMapKey] b WITH (NOLOCK) ON a.IdWebsite = b.IdWebsite
+	WHERE a.IdWebsite = @IdWebsite
+END
+GO
+
+GRANT EXEC
+	ON [dbo].usp_Configuration_GetWebsiteSettingsById
+	TO [crm]

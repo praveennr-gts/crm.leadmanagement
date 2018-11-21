@@ -308,6 +308,9 @@
     <Compile Include="ajax\CampaignHandler.ashx.cs">
       <DependentUpon>CampaignHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\ListingsHandler.ashx.cs">
+      <DependentUpon>ListingsHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\UserHandler.ashx.cs">
       <DependentUpon>UserHandler.ashx</DependentUpon>
     </Compile>
@@ -415,7 +418,9 @@
     <Compile Include="InternalClasses\ContactPhone.cs" />
     <Compile Include="InternalClasses\ContactResult.cs" />
     <Compile Include="InternalClasses\ContactType.cs" />
+    <Compile Include="InternalClasses\SamlDotloopHandler.cs" />
     <Compile Include="InternalClasses\SamlXpressDocsHandler.cs" />
+    <Compile Include="InternalClasses\StringCipher.cs" />
     <Compile Include="PresentationModule.cs" />
     <Compile Include="InternalClasses\AEProject.cs" />
     <Compile Include="InternalClasses\AETask.cs" />
@@ -447,7 +452,6 @@
     <Compile Include="InternalClasses\CalendarController.cs" />
     <Compile Include="InternalClasses\CalendarEvent.cs" />
     <Compile Include="InternalClasses\ChargeCreditCard.cs" />
-    <Compile Include="InternalClasses\ContactGroup.cs" />
     <Compile Include="InternalClasses\CustomerInfo.cs" />
     <Compile Include="InternalClasses\CustomWidgetContoller.cs" />
     <Compile Include="InternalClasses\Deal.cs" />
@@ -574,6 +578,7 @@
     <Content Include="ajax\TemplatesHandler.ashx" />
     <Content Include="ajax\UserHandler.ashx" />
     <Content Include="ajax\CampaignHandler.ashx" />
+    <Content Include="ajax\ListingsHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
@@ -595,6 +600,9 @@
     <Content Include="ServiceProxy.ashx" />
     <Content Include="ResourcesHandler.ashx" />
     <Content Include="sso\SamlHandler.ashx" />
+    <None Include="Web.Release.DE.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
@@ -624,6 +632,17 @@
   </PropertyGroup>
   <PropertyGroup>
     <SignAssembly>false</SignAssembly>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release.DE|AnyCPU'">
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisIgnoreBuiltInRuleSets>false</CodeAnalysisIgnoreBuiltInRuleSets>
+    <CodeAnalysisFailOnMissingRules>true</CodeAnalysisFailOnMissingRules>
   </PropertyGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />

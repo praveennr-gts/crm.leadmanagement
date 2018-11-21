@@ -30,7 +30,7 @@ BEGIN
 		,@RoutingMode INT
 
 	SELECT @Idlead = IdLead
-	FROM Lead
+	FROM Lead WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 
 	------------------------------------------------------------------
@@ -127,20 +127,17 @@ BEGIN
 		SELECT IdContact = a.IdContact
 			,IdContactGroup = a.IdContactGroup
 			,ContactGroupName = b.NAME
+			,IsContactGroupRestricted = b.IsRestricted
 			,IdParentContact = a.IdParentContact
 			,ParentContactName = ISNULL(c.NAME, '')
 			,IdAccount = a.IdAccount
 			,IdAccountGroup = a.IdAccountGroup
 			,IdAgent = a.IdAgent
 			,AgentName = cag.AgentNameFirst + ' ' + cag.AgentNameLast
-			,Name = a.NAME
+			,NAME = a.NAME
 			,Email = cee.Email
-			,
-			--Emails					= ce1.Email,
-			Phone = cp.Phone
-			,
-			--Phones					= ce1.Phone,
-			ExtraInfo = a.ExtraInfo
+			,Phone = cp.Phone
+			,ExtraInfo = a.ExtraInfo
 			,Tag = ce1.tag
 			,DateCreated = a.DateCreated
 			,Active = a.Active
@@ -162,11 +159,7 @@ BEGIN
 			,a.Anniversary
 			,cpt.IdPurchaseType
 			,cpt.NAME AS PurchaseName
-			,
-			--cc.IdCompany,
-			--cc.Name as CompanyName,
-			--cc.EmployeeCount,
-			a.PurchaseDate
+			,a.PurchaseDate
 			,Address1 = ca.Address1
 			,Address2 = ca.Address2
 			,City = ca.City
@@ -174,7 +167,6 @@ BEGIN
 			,Zip = ca.Zip
 			,Country = ca.Country
 			,a.Consultant
-			,a.Budget
 			,a.AdditionalInfo
 			,a.Website
 			,a.OfficeLocation
@@ -197,6 +189,7 @@ BEGIN
 			,LeadRoutingVertificationCode = @VerificationCode
 			,Referral = d.Referral
 			,LeadTypeName = ltt.NAME
+			,a.IdAppUserConsultant
 		FROM dbo.Contact a WITH (NOLOCK)
 		INNER JOIN dbo.ContactGroup b WITH (NOLOCK) ON a.IdContactGroup = b.IdContactGroup
 		LEFT JOIN dbo.Contact c WITH (NOLOCK) ON a.IdParentContact = c.IdContact
@@ -207,13 +200,11 @@ BEGIN
 		LEFT JOIN dbo.RecommendedLeadTokens r WITH (NOLOCK) ON d.IdLead = r.IdLead
 		LEFT JOIN dbo.Lead e WITH (NOLOCK) ON c.IdContact = e.IdContact
 			AND e.IdLeadStatus > 0
-		LEFT JOIN ContactPurchaseType cpt ON a.IdPurchaseType = cpt.IdPurchaseType
-		--left Join ContactCompanies cc
-		--	ON a.IdCompany=cc.IdCompany
-		LEFT JOIN ContactEmails cee ON a.IdContact = cee.Idcontact
+		LEFT JOIN ContactPurchaseType cpt WITH (NOLOCK) ON a.IdPurchaseType = cpt.IdPurchaseType
+		LEFT JOIN ContactEmails cee WITH (NOLOCK) ON a.IdContact = cee.Idcontact
 			AND cee.[Primary] = 1
 		INNER JOIN [vw_ContactDetails] ce1 ON a.IdContact = ce1.IdContact
-		LEFT JOIN ContactPhones cp ON a.IdContact = cp.IdContact
+		LEFT JOIN ContactPhones cp WITH (NOLOCK) ON a.IdContact = cp.IdContact
 			AND cp.[Primary] = 1
 		LEFT JOIN (
 			SELECT Idcontact
@@ -226,7 +217,7 @@ BEGIN
 				,ROW_NUMBER() OVER (
 					PARTITION BY IdContactAddress ORDER BY IdContactAddress
 					) AS RowNo
-			FROM ContactAddresses
+			FROM ContactAddresses WITH (NOLOCK)
 			) ca ON a.IdContact = ca.IdContact
 			AND RowNo = 1
 		LEFT JOIN dbo.Configuration_UnsubscribedEmails CU WITH (NOLOCK) ON cee.Email = CU.Email
@@ -276,49 +267,49 @@ BEGIN
 	SELECT cc.IdCompany
 		,cc.NAME
 		,cc.EmployeeCount
-	FROM ContactCompanies cc
+	FROM ContactCompanies cc WITH (NOLOCK)
 	INNER JOIN Contact a ON a.IdCompany = cc.IdCompany
 	WHERE a.IdContact = @IdContact
 
 	SELECT IdContactLocation
 		,NAME
-	FROM ContactLocation
+	FROM ContactLocation WITH (NOLOCK)
 	WHERE Idcontact = @IdContact
 
 	SELECT IdContactArea
 		,NAME
 		,Region
-	FROM ContactArea
+	FROM ContactArea WITH (NOLOCK)
 	WHERE Idcontact = @IdContact
 
 	SELECT a.IdPropertyType
 		,b.NAME
-	FROM ContactPropertyType a
-	INNER JOIN Configuration_PropertyType b ON a.IdPropertyType = b.IdPropertyType
+	FROM ContactPropertyType a WITH (NOLOCK)
+	INNER JOIN Configuration_PropertyType b WITH (NOLOCK) ON a.IdPropertyType = b.IdPropertyType
 	WHERE Idcontact = @IdContact
 
 	SELECT a.IdLifeStyle
 		,b.NAME
-	FROM ContactLifeStyle a
-	INNER JOIN Configuration_LifeStyle b ON a.IdLifeStyle = b.IdLifeStyle
+	FROM ContactLifeStyle a WITH (NOLOCK)
+	INNER JOIN Configuration_LifeStyle b WITH (NOLOCK) ON a.IdLifeStyle = b.IdLifeStyle
 	WHERE Idcontact = @IdContact
 
 	SELECT a.IdChannel
 		,b.NAME
-	FROM ContactChannel a
-	INNER JOIN Configuration_Channel b ON a.IdChannel = b.IdChannel
+	FROM ContactChannel a WITH (NOLOCK)
+	INNER JOIN Configuration_Channel b WITH (NOLOCK) ON a.IdChannel = b.IdChannel
 	WHERE Idcontact = @IdContact
 
 	SELECT a.IdClientCustomerType
 		,b.NAME
-	FROM ContactClientCustomerType a
-	INNER JOIN Configuration_ClientCustomerType b ON a.IdClientCustomerType = b.IdClientCustomerType
+	FROM ContactClientCustomerType a WITH (NOLOCK)
+	INNER JOIN Configuration_ClientCustomerType b WITH (NOLOCK) ON a.IdClientCustomerType = b.IdClientCustomerType
 	WHERE Idcontact = @IdContact
 
 	SELECT a.IdPropertyDescriptionType
 		,b.NAME
-	FROM ContactPropertyDescriptionType a
-	INNER JOIN Configuration_PropertyDescriptionType b ON a.IdPropertyDescriptionType = b.IdPropertyDescriptionType
+	FROM ContactPropertyDescriptionType a WITH (NOLOCK)
+	INNER JOIN Configuration_PropertyDescriptionType b WITH (NOLOCK) ON a.IdPropertyDescriptionType = b.IdPropertyDescriptionType
 	WHERE Idcontact = @IdContact
 
 	SELECT Bedrooms
@@ -347,51 +338,54 @@ BEGIN
 		,MaxSqFtCommercial
 		,IdLevelOfInterest
 		,s.NAME AS LevelOfInterest
-	FROM ContactPreference c
+		,ResidentialBudget
+		,CommercialBudget
+	FROM ContactPreference c WITH (NOLOCK)
 	LEFT JOIN dbo.LeadStatus s WITH (NOLOCK) ON c.IdLevelOfInterest = s.IdLeadStatus
 	WHERE Idcontact = @IdContact
 
-	Select IdListing
+	SELECT IdListing
 		,Address1
 		,Address2
 		,Country
-		,State
+		,STATE
 		,City
 		,Zip
 		,Bedrooms
 		,Bathrooms
 		,MinPrice
 		,MaxPrice
-	FROM SellerPreference
-	Where IdContact=@IdContact
+	FROM SellerPreference WITH (NOLOCK)
+	WHERE IdContact = @IdContact
 
-	Select IdListing
+	SELECT IdListing
 		,Address1
 		,Address2
 		,Country
-		,State
+		,STATE
 		,City
 		,Zip
 		,Bedrooms
 		,Bathrooms
 		,MinPrice
 		,MaxPrice
-	FROM RenterPreference
-	Where IdContact=@IdContact
+		,Budget
+	FROM RenterPreference WITH (NOLOCK)
+	WHERE IdContact = @IdContact
 
-	Select IdListing
+	SELECT IdListing
 		,Address1
 		,Address2
 		,Country
-		,State
+		,STATE
 		,City
 		,Zip
 		,Bedrooms
 		,Bathrooms
 		,MinPrice
 		,MaxPrice
-	FROM LandlordPreference
-	Where IdContact=@IdContact
+	FROM LandlordPreference WITH (NOLOCK)
+	WHERE IdContact = @IdContact
 
 	EXEC usp_CRM_GetContactListings @IdLead
 
@@ -417,25 +411,26 @@ BEGIN
 	EXEC usp_CRM_GetLeadActivities @IdLead
 
 	SELECT b.IdTag AS IdTag
-		,b.Name AS Name
+		,b.NAME AS NAME
 		,b.IsPredefined AS IsPredefined
-	FROM ContactTag a
-	INNER JOIN Configuration_Tags b ON a.IdTag = b.IdTag
+		,ISNULL(b.IsRestricted, 0) AS IsRestricted
+	FROM ContactTag a WITH (NOLOCK)
+	INNER JOIN Configuration_Tags b WITH (NOLOCK) ON a.IdTag = b.IdTag
 		AND b.IdAccountGroup = @IdAccountGroup
 		AND (
 			b.IdAccount = @IdAccount
 			OR b.IdAccount = 0
 			)
-	WHERE a.IdContact = @IdContact AND a.Active = 1
+	WHERE a.IdContact = @IdContact
+		AND a.Active = 1
 
+	IF @IncludeCustomerInfo = 1
+	BEGIN
+		EXEC usp_GTS_GetCustomerLaunchStatus @IdLead
 
-	IF @IncludeCustomerInfo=1
-	Begin
-	EXEC usp_GTS_GetCustomerLaunchStatus @IdLead
-
-	EXEC [usp_File_GetProtectedFiles] @AuthenticationToken
-		,2
-		,@Idlead
+		EXEC [usp_File_GetProtectedFiles] @AuthenticationToken
+			,2
+			,@Idlead
 	END
 END
 GO
@@ -443,5 +438,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactById
 	TO [crm]
-
-

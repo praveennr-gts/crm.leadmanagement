@@ -502,7 +502,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				refinements.AddRange(GetFilterOptions("Channel", channels.ToList().ConvertAll(item => item.Name), filters));
 			}
 
-			var listings = await _listingsDAL.GetFilteredListingsAsync(user.Website.IdWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements,
+			var listings = await _listingsDAL.GetMatchedListingsAsync(user.Website.IdWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements,
 						new List<string>
 						{
 							"Address",
@@ -520,12 +520,22 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return new Tuple<IEnumerable<Listing>, long>(listings.Item1.ToList().ConvertAll(GetListingFromDictionary), listings.Item2);
 		}
 
-		public async Task<IEnumerable<ContactTag>> GetContactTagsAsync(string idAgentSelected = null, bool includeSharedTags = true)
+		public async Task<IEnumerable<ContactTag>> GetContactTagsAsync(bool includePredefined = true, bool includeCompany = true, bool includeCreatedByInfo = false)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result =
-				await _contactsDAL.GetContactTagsAsync(user.IdAccount, user.IdAccountGroup, user.IdAgent ?? idAgentSelected, includeSharedTags);
+				await _contactsDAL.GetContactTagsAsync(user.IdAppUser, includePredefined, includeCompany, includeCreatedByInfo);
+
+			return Mapper.Map<IEnumerable<ContactTag>>(result);
+		}
+
+		public async Task<IEnumerable<ContactTag>> GetContactTagsByIdAgentAsync(string idAgentSelected)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result =
+				await _contactsDAL.GetContactTagsByIdAgentAsync(user.IdAppUser, user.IdAgent ?? idAgentSelected);
 
 			return Mapper.Map<IEnumerable<ContactTag>>(result);
 		}
@@ -556,7 +566,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			await _contactsDAL.RemoveTagFromAllContactsAsync(idTag, user.IdAccount, user.IdAccountGroup);
+			await _contactsDAL.RemoveTagFromAllContactsAsync(idTag, user.IdAppUser);
 		}
 
 		public async Task TagContactsAsync(IEnumerable<IntValue> idTags, IEnumerable<IntValue> idContacts)
@@ -566,6 +576,49 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			await
 				_contactsDAL.TagContactsAsync(Mapper.Map<IEnumerable<IntValueInfo>>(idTags),
 					Mapper.Map<IEnumerable<IntValueInfo>>(idContacts), user.Token);
+		}
+
+		public async Task FlagContactsAsync(IEnumerable<StringValue> flags, IEnumerable<IntValue> idContacts)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			await
+				_contactsDAL.FlagContactsAsync(Mapper.Map<IEnumerable<StringValueInfo>>(flags),
+					Mapper.Map<IEnumerable<IntValueInfo>>(idContacts), user.CurrentContext.IdAppUserContext);
+		}
+
+		public async Task<ContactGroup> CreateContactGroupAsync(ContactGroup contactGroup)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.CreateContactGroupAsync(Mapper.Map<ContactGroupInfo>(contactGroup), user.IdAppUser);
+
+			return Mapper.Map<ContactGroup>(result);
+
+		}
+
+		public async Task<IEnumerable<ContactGroup>> GetContactGroupsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result =
+				await _contactsDAL.GetContactGroupsAsync(user.IdAppUser);
+
+			return Mapper.Map<IEnumerable<ContactGroup>>(result);
+		}
+
+		public async Task DeleteContactGroupAsync(int idContactGroup)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			await _contactsDAL.DeleteContactGroupAsync(idContactGroup, user.IdAppUser);
+		}
+
+		public async Task MoveContactsToContactGroupAsync(IEnumerable<IntValue> idContacts, int idContactGroup)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			await
+				_contactsDAL.MoveContactsToContactGroupAsync(Mapper.Map<IEnumerable<IntValueInfo>>(idContacts), idContactGroup, user.IdAppUser);
 		}
 
 		public async Task<IEnumerable<AgentMatchingResidentialBuyers>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact)
@@ -608,6 +661,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var result = await _contactsDAL.GetMatchingRentersByAgentAsync(idAppUser, idContact);
 
 			return Mapper.Map<IEnumerable<Contact>>(result);
+		}
+
+		public async Task<IEnumerable<ContactConsultant>> GetConsultantsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetConsultantsAsync(user.Website.IdWebsite);
+
+			return Mapper.Map<IEnumerable<ContactConsultant>>(result);
 		}
 
 		private Listing GetListingFromDictionary(Dictionary<string, string> listingDictionary)

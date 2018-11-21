@@ -32,6 +32,15 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release.DE|AnyCPU'">
+    <OutputPath>bin\Release.DE\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="Slapper, Version=1.0.0.7, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Slapper.AutoMapper.1.0.0.9\lib\Slapper.dll</HintPath>
@@ -59,11 +68,14 @@
     <Compile Include="Campaigns\CampaignInfo.cs" />
     <Compile Include="Campaigns\DripMarketingCampaignInfo.cs" />
     <Compile Include="Campaigns\ListingSearchCampaignInfo.cs" />
+    <Compile Include="Common\StringValueInfo.cs" />
     <Compile Include="Common\TypeValueInfo.cs" />
     <Compile Include="Common\IntValueInfo.cs" />
     <Compile Include="Contacts\AgentMatchingRentersInfo.cs" />
     <Compile Include="Contacts\ContactActivityInfo.cs" />
     <Compile Include="Contacts\AgentMatchingResidentialBuyersInfo.cs" />
+    <Compile Include="Contacts\ContactConsultantInfo.cs" />
+    <Compile Include="Contacts\ContactGroupInfo.cs" />
     <Compile Include="Contacts\LandlordPreferenceInfo.cs" />
     <Compile Include="Contacts\RenterPreferenceInfo.cs" />
     <Compile Include="Contacts\SellerPreferenceInfo.cs" />
@@ -71,6 +83,7 @@
     <Compile Include="Contacts\UploadedProtectedFileInfo.cs" />
     <Compile Include="Contacts\ContactTagInfo.cs" />
     <Compile Include="DataMiddleware\ConnectionDetailsInfo.cs" />
+    <Compile Include="Listings\ListingExpenseCategoryInfo.cs" />
     <Compile Include="MassEmail\MassEmailClickThroughUrlStatsInfo.cs" />
     <Compile Include="MassEmail\MassEmailContactStatsInfo.cs" />
     <Compile Include="MassEmail\MassEmailStatsInfo.cs" />
@@ -106,6 +119,9 @@
     <Compile Include="QuickSearch\QuickSearchConfigurationInfo.cs" />
     <Compile Include="QuickSearch\QuickSearchResultItemInfo.cs" />
     <Compile Include="Saml\IdentityProviderInfo.cs" />
+    <Compile Include="Templates\TemplateShareOptionInfo.cs" />
+    <Compile Include="Templates\TemplateShareUserInfo.cs" />
+    <Compile Include="Saml\Dotloop\DotloopServiceProviderInfo.cs" />
     <Compile Include="Views\FeatureFlagInfo.cs" />
     <Compile Include="Views\ViewFeatureFlagsInfo.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderInfo.cs" />

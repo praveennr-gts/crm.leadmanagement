@@ -151,60 +151,8 @@ namespace LeadManagement.InternalClasses
         }
 
         #endregion
-
-       
-        #region GetContactGroups
-        [RequiresAuthentication]
-        public static List<ContactGroup> GetContactGroups(string IdAgentPassed = null)
-		{
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            
-            var contactGroups = new List<ContactGroup>();
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : IdAgentPassed;
-            IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdAgent", IdAgent),
-				new SqlParameter("@IdAccountGroup", IdAccountGroup),
-				new SqlParameter("@IdAccount", IdAccount)
-			};
-
-			try
-			{
-				var groups = DbHelperSQL.RunProcedure("usp_CRM_GetContactGroup", parameters, "ContactGroups");
-				if (groups != null)
-				{
-					contactGroups.AddRange(from DataRow record in groups.Tables[0].Rows select new ContactGroup(record));
-
-					// order first 10 by id 
-					// order the rest alphabetically
-					var systemGroups =
-						contactGroups.Where(Group => Group.IdContactGroup <= 10).OrderBy(Group => Group.IdContactGroup).ToList();
-					var customGroups =
-						contactGroups.Where(Group => Group.IdContactGroup > 10).OrderBy(Group => Group.IdContactGroup).ToList();
-
-					for (var ind = 0; ind < systemGroups.Count; ind++)
-					{
-						customGroups.Insert(ind, systemGroups[ind]);
-					}
-					return customGroups;
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(
-						string.Format("usp_CRM_GetContactGroup for {0}", IdAppUser), ex));
-
-			}
-			return contactGroups;
-		}
-
-        #endregion
-
-        #region GetContactTagsCount
+		
+		#region GetContactTagsCount
         [RequiresAuthentication]
         public static List<KeyValuePair<string, int>> GetContactTagsCount()
 		{
@@ -245,45 +193,6 @@ namespace LeadManagement.InternalClasses
 
         #endregion
         
-
-        #region AddContactGroup
-        [RequiresAuthentication]
-        public static int AddContactGroup(string Name, string Description, string IsShared)
-		{
-            string strSqlProcedureLog = "";
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            //agent are not allowed to add the group = the check is on ajax page, prob. added later...
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
-
-            IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdAgent", IdAgent),
-				new SqlParameter("@IdAccount", IdAccount),
-				new SqlParameter("@IdAccountGroup", IdAccountGroup),
-				new SqlParameter("@Name", Name),
-				new SqlParameter("@IsShared", IsShared),
-				new SqlParameter("@Description", Description)
-			};
-
-			try
-			{
-                strSqlProcedureLog = "usp_CRM_CreateContactGroup " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
-                var ds = DbHelperSQL.RunProcedure("usp_CRM_CreateContactGroup", parameters, "group");
-				return Convert.ToInt32(ds.Tables[0].Rows[0]["IdContactGroup"]);
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(string.Format("AddContactGroup IdAccount {0}", IdAccount), ex));
-			}
-
-			return -1;
-		}
-
-        #endregion
-
         #region AddShowingAgent
         [RequiresAuthentication]
         public static int AddShowingAgent(string Name, string Email, string Phone, string ExtraInfo)
@@ -318,36 +227,7 @@ namespace LeadManagement.InternalClasses
 
         #endregion
 
-        #region MoveContactGroup
-
-        public static bool MoveContactGroup(string IdContacts, string IdContactGroup)
-		{
-			IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdContactGroup", IdContactGroup),
-				new SqlParameter("@IdContacts", IdContacts)
-
-			};
-
-			try
-			{
-				int rowsAffected;
-				DbHelperSQL.RunProcedure("usp_CRM_MoveContactGroup", parameters, out rowsAffected);
-				return rowsAffected > 0;
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(string.Format("UpdateContact IdContac {0} Move to Group {1} ", IdContacts, IdContactGroup), ex));
-			}
-
-			return false;
-		}
-
-		#endregion
-
-
-		#region DeleteContact
+        #region DeleteContact
 
 		public static bool DeleteContact(int IdContact)
 		{
@@ -372,42 +252,7 @@ namespace LeadManagement.InternalClasses
 
         #endregion
 
-        #region DeleteContactGroup
-        [RequiresAuthentication]
-        public static bool DeleteContactGroup(int IdContactGroup)
-		{
-            var currentUser = AuthenticationManager.CurrentUser;
-
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
-
-            IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdContactGroup", IdContactGroup),
-				new SqlParameter("@IdAccount", IdAccount),
-				new SqlParameter("@IdAccountGroup", IdAccountGroup),
-				new SqlParameter("@IdAgent", IdAgent)
-			};
-
-			try
-			{
-				int rowsAffected;
-				DbHelperSQL.RunProcedure("usp_CRM_DeleteContactGroup", parameters, out rowsAffected);
-				return rowsAffected > 0;
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(
-					string.Format("DeleteContactGroup IdContactGroup {0}", IdContactGroup), ex));
-			}
-
-			return false;
-		}
-
-        #endregion
-
-
+        
         #region ConvertToLead
         [RequiresAuthentication]
         public static KeyValuePair<int, string> ConvertContactToLead( int IdContact)

@@ -34,6 +34,15 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release.DE|AnyCPU'">
+    <OutputPath>bin\Release.DE\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="Autofac, Version=4.6.2.0, Culture=neutral, PublicKeyToken=17863af14b0044da, processorArchitecture=MSIL">
       <HintPath>..\packages\Autofac.4.6.2\lib\net45\Autofac.dll</HintPath>
@@ -200,6 +209,9 @@
     <Compile Include="QuickSearch\Searcher\MyListingsDetailsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\MyListingsDocumentsSearcher.cs" />
     <Compile Include="QuickSearch\Searcher\LeadsDetailsSearcher.cs" />
+    <Compile Include="Saml\Dotloop\IDotloopServiceProviderBL.cs" />
+    <Compile Include="Saml\Dotloop\DotloopServiceProviderBL.cs" />
+    <Compile Include="Saml\Dotloop\DotloopServiceProviderMapperProfile.cs" />
     <Compile Include="Saml\XpressDocs\IXpressDocsServiceProviderBL.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderBL.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderMapperProfile.cs" />
