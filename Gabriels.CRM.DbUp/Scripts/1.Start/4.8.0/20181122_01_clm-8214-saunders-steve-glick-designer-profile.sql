@@ -14,7 +14,7 @@ BEGIN
 	SET @PMPRole = (
 			SELECT IdRole
 			FROM Roles
-			WHERE RoleName = 'PMP – Designer'
+			WHERE RoleName = N'PMP – Designer'
 				AND IdWebsite = 258
 			)
 
@@ -22,7 +22,7 @@ BEGIN
 		RoleName
 		,Idwebsite
 		)
-	SELECT 'PMP – Designer'
+	SELECT N'PMP – Designer'
 		,524
 
 	SET @IdRole = SCOPE_IDENTITY()
@@ -78,7 +78,7 @@ BEGIN
 		,IdAccountgroup
 		,IdAccount
 		,NULL
-		,'Master Admin'
+		,N'PMP – Designer'
 		,1
 	FROM Appuser
 	WHERE IdAppUser = @IdAppuser
