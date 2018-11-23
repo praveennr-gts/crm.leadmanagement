@@ -78,7 +78,7 @@ BEGIN
 		,IdAccountgroup
 		,IdAccount
 		,NULL
-		,'Master Admin'
+		,'PMP – Designer'
 		,1
 	FROM Appuser
 	WHERE IdAppUser = @IdAppuser
