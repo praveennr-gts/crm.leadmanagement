@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Moq;
 using Newtonsoft.Json;
@@ -230,6 +231,54 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 
 			//Act
 			var result = configurationBL.GetClientCustomerTypesAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetPurchaseTypesAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var configurationBL = new ConfigurationBL(configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetPurchaseTypesAsync()).Returns(Task.FromResult<IEnumerable<ContactPurchaseTypeInfo>>(new List<ContactPurchaseTypeInfo>()));
+
+			//Act
+			var result = configurationBL.GetPurchaseTypesAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetLeadStatusesAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var configurationBL = new ConfigurationBL(configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetLeadStatusesAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<LeadStatusInfo>>(new List<LeadStatusInfo>()));
+
+			//Act
+			var result = configurationBL.GetLeadStatusesAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetLeadTypesAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var configurationBL = new ConfigurationBL(configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetLeadTypesAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<LeadTypeInfo>>(new List<LeadTypeInfo>()));
+
+			//Act
+			var result = configurationBL.GetLeadTypesAsync();
 
 			//Assert
 			Assert.IsNotNull(result);

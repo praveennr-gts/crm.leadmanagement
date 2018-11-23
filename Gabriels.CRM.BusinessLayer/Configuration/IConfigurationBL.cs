@@ -2,7 +2,9 @@
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Interceptors.Setup;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Newtonsoft.Json.Linq;
 
 namespace Gabriels.CRM.BusinessLayer.Configuration
@@ -27,7 +29,10 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<IEnumerable<PropertyType>> GetPropertyTypesAsync();
 		Task<IEnumerable<LifeStyle>> GetLifeStylesAsync();
 		Task<IEnumerable<Channel>> GetChannelsAsync();
-		Task<IEnumerable<ClientCustomerType>> GetClientCustomerTypesAsync(int idWebsite);
+		Task<IEnumerable<ClientCustomerType>> GetClientCustomerTypesAsync(int? idWebsite = null);
 		Task<IEnumerable<PropertyDescriptionType>> GetPropertyDescriptionTypesAsync();
+		Task<IEnumerable<ContactPurchaseType>> GetPurchaseTypesAsync();
+		Task<IEnumerable<LeadStatus>> GetLeadStatusesAsync(int? idAccountGroup = null, int? idAccount = null);
+		Task<IEnumerable<LeadType>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null);
 	}
 }

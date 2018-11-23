@@ -601,6 +601,8 @@ namespace LeadManagement.Includes.ajax
 							await ContactsBL.ConvertContactToLeadAsync(ActionParameters.GetInt("IdContact"),
 																					(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"), typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)));
 
+							await ContactsBL.UpdateLastActiveDateAsync(ActionParameters.GetInt("IdContact"));
+
 							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = true });
 
 							break;
@@ -652,7 +654,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.GetContactTypesByIdWebsite:
 						{
 
-							var contactTypes = await ContactsBL.GetContactTypesAsync();
+							var contactTypes = await ContactsBL.GetContactTypesAsync(ApplicationUserProvider.GetApplicationUser().Website.IdWebsite);
 
 							actionResult = new ProcessActionResult
 							{

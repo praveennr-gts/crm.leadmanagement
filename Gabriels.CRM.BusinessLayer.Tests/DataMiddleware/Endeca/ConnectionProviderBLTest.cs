@@ -1,7 +1,8 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.DataMiddleware.Endeca;
+using Gabriels.CRM.BusinessLayer.ConfigurationProviders.Endeca;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.DataMiddleware;
 using Gabriels.CRM.DataAccessLayerContracts.DataMiddleware;
 using Moq;
@@ -16,6 +17,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DataMiddleware.Endeca
 		public async Task Test_GetConnectionInfo_ReturnsRequestedPipelineType()
 		{
 			//Arrange
+			var websiteConfigurationProvider = new Mock<IWebsiteConfigurationProvider>();
+
 			var connectionProviderDAL = new Mock<IConnectionProviderDAL>();
 
 			connectionProviderDAL.Setup(proxy => proxy.GetAllConnectionDetailsAsync())
@@ -24,7 +27,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DataMiddleware.Endeca
 					new ConnectionDetailsInfo{PipelineType = PipelineType.ActiveListings}, 
 					new ConnectionDetailsInfo{PipelineType = PipelineType.ExpiredListings}
 				});
-			var connectionProviderBL = new ConnectionProviderBL(connectionProviderDAL.Object);
+			var connectionProviderBL = new EndecaConfigurationProvider(connectionProviderDAL.Object, websiteConfigurationProvider.Object);
 
 			//Act
 			var result = await connectionProviderBL.GetConnectionInfoAsync(It.IsAny<int>(), PipelineType.ActiveListings);
@@ -37,6 +40,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DataMiddleware.Endeca
 		public async Task Test_GetConnectionInfo_ReturnsNullWhenRequestedPipelineTypeNotFound()
 		{
 			//Arrange
+			var websiteConfigurationProvider = new Mock<IWebsiteConfigurationProvider>();
+
 			var connectionProviderDAL = new Mock<IConnectionProviderDAL>();
 
 			connectionProviderDAL.Setup(proxy => proxy.GetAllConnectionDetailsAsync())
@@ -45,7 +50,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DataMiddleware.Endeca
 					new ConnectionDetailsInfo{PipelineType = PipelineType.ActiveListings}, 
 					new ConnectionDetailsInfo{PipelineType = PipelineType.ExpiredListings}
 				});
-			var connectionProviderBL = new ConnectionProviderBL(connectionProviderDAL.Object);
+			var connectionProviderBL = new EndecaConfigurationProvider(connectionProviderDAL.Object, websiteConfigurationProvider.Object);
 
 			//Act
 			var result = await connectionProviderBL.GetConnectionInfoAsync(It.IsAny<int>(), PipelineType.OfflineListings);

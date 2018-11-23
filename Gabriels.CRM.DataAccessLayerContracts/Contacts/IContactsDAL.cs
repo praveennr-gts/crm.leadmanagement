@@ -5,14 +5,15 @@ using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 {
 	[Intercept(InterceptorService.Security)]
-	public interface IContactsDAL
+	public partial interface IContactsDAL
 	{
-		Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken, bool includeCustomerInfo);
-		Task<ContactInfo> GetContactByIdLeadAsync(int idLead, string authenticationToken);
+		Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken = null, bool includeCustomerInfo = false, bool isAdminMode = false);
+		Task<ContactInfo> GetContactByIdLeadAsync(int idLead, string authenticationToken = null, bool isAdminMode = false);
 
 		Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser, int idAccountGroup,
 			int idAccount, string idAgent, string authenticationToken);
@@ -33,7 +34,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			IEnumerable<ContactTypeInfo> contactTypes, IEnumerable<ContactTypeInfo> excludedContactTypes,
 			IEnumerable<IntValueInfo> leadStatuses, IEnumerable<IntValueInfo> leadTypes, string leadFlag);
 
-		Task<IEnumerable<ContactTypeInfo>> GetContactTypesByIdWebsiteAsync(int idWebsite);
+		Task<IEnumerable<ContactTypeInfo>> GetContactTypesAsync(int? idWebsite = null);
 		Task<IEnumerable<ContactTypeInfo>> GetContactTypesByIdContactAsync(int idContact);
 		Task<IEnumerable<ContactInfo>> GetContactsByParentContactIdAsync(int idContact);
 		Task<IEnumerable<ContactPhoneTypeInfo>> GetContactPhoneTypesAsync();
@@ -87,6 +88,20 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ContactInfo>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact);
 
+		Task<IEnumerable<ContactTagInfo>> GetTagsByKeysAsync(IEnumerable<StringValueInfo> keys);
+
+		Task<IEnumerable<ContactTagInfo>> GetTagsByIdsAsync(IEnumerable<IntValueInfo> ids);
+
+		Task<IEnumerable<ContactGroupInfo>> GetContactGroupsByKeysAsync(IEnumerable<StringValueInfo> keys);
+
+		Task<IEnumerable<ContactGroupInfo>> GetContactGroupsByIdsAsync(IEnumerable<IntValueInfo> ids);
+
 		Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idWebsite);
+
+		Task IndexAsync(ContactESInfo contactInfo);
+
+		Task UpdateAsync(ContactESInfo contactInfo);
+
+		Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime);
 	}	
 }
