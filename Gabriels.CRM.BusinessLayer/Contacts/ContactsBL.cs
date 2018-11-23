@@ -58,7 +58,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
 			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter,
-			IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter, 
+			IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter,
 			IMetadataMapperFactory metadataMapperFactory)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
 		{
@@ -288,15 +288,25 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 									? await _metadataMapperFactory.LeadTypeMetadataMapper.GetMetadataKeysByIdsAsync(leadTypes.ToList().ConvertAll(item => item.Value))
 									: Enumerable.Empty<string>();
 
-			var result = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, idAgent,
-							idContactsCollection, idContactGroup, tags, recordsFrom,
+			var contactGroup = idContactGroup.HasValue
+				? (await _contactsDAL.GetContactGroupsByIdsAsync(new List<IntValueInfo> { new IntValueInfo { Value = idContactGroup.Value } })).FirstOrDefault()
+				: null;
+			var contacts = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, idAgent,
+							idContactsCollection, (contactGroup != null ? contactGroup.Key : null), tags, recordsFrom,
 							recordsTo - recordsFrom + 1, searchTerm, orderBy, orderAscending,
 							contactTypeKeys, excludedContactTypeKeys, leadStatusKeys, leadTypeKeys, leadFlag,
 							_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts());
 
-			var contactInfoCollection = result.ToList().ConvertAll(async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item));
+			var contactInfoCollection = contacts.Item1.ToList().ConvertAll(async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item));
 
-			return Mapper.Map<IEnumerable<Contact>>(contactInfoCollection);
+			var result = Mapper.Map<IEnumerable<Contact>>(contactInfoCollection);
+
+			if (result.Any())
+			{
+				result.First().TotalResults = contacts.Item2;
+			}
+
+			return result;
 		}
 
 		public async Task<IEnumerable<ContactType>> GetContactTypesAsync(int? idWebsite = null)

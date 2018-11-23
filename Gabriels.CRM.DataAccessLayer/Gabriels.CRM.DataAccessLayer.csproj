@@ -98,6 +98,10 @@
     <Compile Include="Base\Configuration\Sql\SqlConfigurationProvider.cs" />
     <Compile Include="Contacts\ContactsAdminDAL.cs" />
     <Compile Include="Contacts\ContactsDAL.cs" />
+    <Compile Include="Contacts\Search\ContactSearchFilterProvider.cs" />
+    <Compile Include="Contacts\Search\ContactSortFieldProvider.cs" />
+    <Compile Include="Contacts\Search\IContactSearchFilterProvider.cs" />
+    <Compile Include="Contacts\Search\IContactSortFieldProvider.cs" />
     <Compile Include="DataAccessLayerModule.cs" />
     <Compile Include="DataMiddleware\ConnectionProviderDAL.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesDAL.cs" />

@@ -68,7 +68,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			}
 		}
 
-		private ElasticClient GetElasticClient()
+		protected ElasticClient GetElasticClient()
 		{
 			var connectionSettings = new ConnectionSettings(new Uri(ElasticSearchConfigurationProvider.Uri))
 												.DefaultIndex(ElasticSearchConfigurationProvider.Alias)

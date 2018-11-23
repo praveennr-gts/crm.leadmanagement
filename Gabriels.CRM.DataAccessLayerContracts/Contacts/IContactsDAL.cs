@@ -52,13 +52,13 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 																	IEnumerable<IntValueInfo> leadTypes,
 																	string leadFlag);
 
-		Task<IEnumerable<ContactESInfo>> SearchContactsAsync(
+		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsAsync(
 																bool enableAgentContactGroup,
 																int idAccountGroup,
 																int idAccount,
 																string idAgent,
 																IEnumerable<int> idContacts,
-																int? idContactGroup,
+																string contactGroupKey,
 																IEnumerable<string> tags,
 																int recordsFrom,
 																int? size,
@@ -116,6 +116,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<ContactGroupInfo> CreateContactGroupAsync(ContactGroupInfo contactGroupInfo, int idAppUser);
 
 		Task<IEnumerable<ContactGroupInfo>> GetContactGroupsAsync(int idAppUser);
+
+		Task<IEnumerable<ContactGroupInfo>> GetContactGroupsByAccountDataAsync(int idAccountGroup, int idAccount);
 
 		Task DeleteContactGroupAsync(int idContactGroup, int idAppUser);
 
