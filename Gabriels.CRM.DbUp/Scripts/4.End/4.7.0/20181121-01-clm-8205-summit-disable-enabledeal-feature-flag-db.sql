@@ -1,3 +1,0 @@
-UPDATE A SET Configuration = '{"enableSingleAccount":true,"enableDripMarketing":true,"enableServiceProvider":true,"enableLeadCalendar":true,"enableListingExpense":true,"enableListingImpression":true,"enableListingNotes":true,"enableSendEmailUsingTemplateStudio":true,"enableTemplateStudio":true,"enableNewListingsWidget":true,"enableAutoConvertToLead":true,"enableAutoConvertToLead" : true,"enableListingWorkflow":true,"enablePropertyWebsite":true,"enableListingEnhancement":true,"enablePropertyMarketingImageUpload":true,"enableDeal":false}'
-from Configuration_Feature A where IdAccount IN (select IdAccount
-from Cache_ParentAccounts where IdWebsite = 280) and IdAccountGroup = 10
