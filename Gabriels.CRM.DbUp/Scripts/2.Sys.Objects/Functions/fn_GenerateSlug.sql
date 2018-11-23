@@ -30,10 +30,17 @@ SET @str = REPLACE(REPLACE(REPLACE(@str,'-','<>'),'><',''),'<>','-')
 SET @str = LTRIM(RTRIM(@str));
 
 SET @str = REPLACE(@str,' ','-')
+
+SET @str =CASE WHEN  LEFT(@str,1)='-' Then SUBSTRING(@str,2,len(@str)) ELSE @str END
+
+SET @str =CASE WHEN  RIGHT(@str,1)='-' Then SUBSTRING(@str,1,len(@str)-1) ELSE @str END
+
+
 RETURN @str
 END
 
 GO
+
 
 GRANT EXEC
 	ON [dbo].fn_GenerateSlug
