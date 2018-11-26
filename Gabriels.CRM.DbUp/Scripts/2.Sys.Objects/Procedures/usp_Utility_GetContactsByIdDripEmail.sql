@@ -308,7 +308,6 @@ BEGIN
 		AND CAT.IdWebsite = @IdWebsite
 	LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON b.IdAgent = AD.IdAgent
 		AND AD.IdWebsite = @IdWebsite
-	LEFT JOIN dbo.AppUser_ProfileInfo api WITH (NOLOCK) ON ap.IdAppUser = api.IdAppUser
 	LEFT JOIN dbo.vw_CMS_WebsiteURLsPerId CW WITH (NOLOCK) ON b.IdWebsite = CW.IdWebsite
 		AND CW.IsDefault = 1
 	LEFT JOIN dbo.ContactEmails ce WITH (NOLOCK) ON a.IdContact = ce.IdContact
