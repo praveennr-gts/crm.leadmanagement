@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using Castle.Core.Internal;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Nest;
@@ -10,8 +11,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 	{
 		public QueryContainer GetAccountFilter(int idAccountGroup, int idAccount)
 		{
-			var result = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAccountGroup).Value(idAccountGroup))
-						&& new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IsActive).Value(true));
+			var result = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAccountGroup).Value(idAccountGroup));
 			if (idAccount != 0)
 			{
 				return result && new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAccount).Value(idAccount));
@@ -57,7 +57,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 
 		public QueryContainer GetIdContactsFilter(IEnumerable<int> idContacts)
 		{
-			if (idContacts != null && idContacts.Any())
+			if (!idContacts.IsNullOrEmpty())
 			{
 				return new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.IdContact).Terms(idContacts));
 			}
@@ -78,6 +78,21 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 									nested =>
 										nested.Path(path => path.Emails)
 											.Query(query => query.Match(match => match.Field(field => field.Emails.First().EmailAddress).Query(searchTerm)))))
+						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
+							nested =>
+								nested.Path(path => path.Phones)
+									.Query(query => query.Term(term => term.Field(field => field.Phones.First().IsPrimary).Value(true))))
+								&& new QueryContainerDescriptor<ContactESInfo>().Nested(
+									nested =>
+										nested.Path(path => path.Phones)
+											.Query(query => query.Match(match => match.Field(field => field.Phones.First().Phone).Query(searchTerm)))))
+						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
+							nested =>
+								nested.Path(path => path.Addresses))
+								&& new QueryContainerDescriptor<ContactESInfo>().Nested(
+									nested =>
+										nested.Path(path => path.Phones)
+											.Query(query => query.Match(match => match.Field(field => field.Addresses.First().Address1).Query(searchTerm)))))
 
 						|| new QueryContainerDescriptor<ContactESInfo>().Match(match => match.Field(field => field.ContactGroup).Query(searchTerm));
 			}
@@ -95,7 +110,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 
 		public QueryContainer GetTagsFilter(IEnumerable<string> tags)
 		{
-			if (tags != null && tags.Any())
+			if (!tags.IsNullOrEmpty())
 			{
 				if (!string.Equals(tags.First(), "-1"))
 				{
@@ -108,7 +123,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 
 		public QueryContainer GetContactsTypesFilter(IEnumerable<string> contactTypes, bool exclude = false)
 		{
-			if (contactTypes != null && contactTypes.Any())
+			if (!contactTypes.IsNullOrEmpty())
 			{
 				if (!exclude)
 				{
@@ -121,7 +136,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 
 		public QueryContainer GetLeadStatusesFilter(IEnumerable<string> leadStatuses)
 		{
-			if (leadStatuses != null && leadStatuses.Any())
+			if (!leadStatuses.IsNullOrEmpty())
 			{
 				return
 					new QueryContainerDescriptor<ContactESInfo>().Nested(
@@ -134,13 +149,22 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 
 		public QueryContainer GetLeadTypesFilter(IEnumerable<string> leadTypes)
 		{
-			if (leadTypes != null && leadTypes.Any())
+			if (!leadTypes.IsNullOrEmpty())
 			{
 				return
 					new QueryContainerDescriptor<ContactESInfo>().Nested(
 						nested =>
 							nested.Path(path => path.Lead)
 								.Query(query => query.Terms(term => term.Field(field => field.Lead.Type).Terms(leadTypes))));
+			}
+			return null;
+		}
+
+		public QueryContainer GetConsultantFilter(int? idAppUserConsultant)
+		{
+			if (idAppUserConsultant.HasValue)
+			{
+				return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAppUserConsultant).Value(idAppUserConsultant.Value));
 			}
 			return null;
 		}

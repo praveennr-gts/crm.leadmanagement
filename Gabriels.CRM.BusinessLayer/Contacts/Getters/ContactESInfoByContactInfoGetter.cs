@@ -32,87 +32,119 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 
 			if (contactInfo.IdLeadStatus.HasValue)
 			{
+				if (contactESInfo.Lead == null) contactESInfo.Lead = new LeadContainerESInfo();
+
 				contactESInfo.Lead.Status = await _metadataMapperFactory.LeadStatusMetadataMapper.GetMetadataKeyByIdAsync(contactInfo.IdLeadStatus.Value);
 			}
 
 			if (contactInfo.IdLeadType.HasValue)
 			{
+				if (contactESInfo.Lead == null) contactESInfo.Lead = new LeadContainerESInfo();
+
 				contactESInfo.Lead.Type = await _metadataMapperFactory.LeadTypeMetadataMapper.GetMetadataKeyByIdAsync(contactInfo.IdLeadType.Value);
 			}
 
-			if (contactInfo.ContactTypes != null)
+			if (!contactInfo.ContactTypes.IsNullOrEmpty())
 			{
 				contactESInfo.Types = await _metadataMapperFactory.ContactTypeMetadataMapper.GetMetadataKeysByIdsAsync(contactInfo.ContactTypes.ConvertAll(item => item.IdContactType));
 			}
 
-			contactESInfo.Preference = new PreferenceContainerESInfo
+			var ResidentialBuyer = contactInfo.Preference != null ? Mapper.Map<ResidentialBuyerESInfo>(contactInfo.Preference) : null;
+			var CommercialBuyer = contactInfo.Preference != null ? Mapper.Map<CommercialBuyerESInfo>(contactInfo.Preference) : null;
+			var Seller = contactInfo.SellerPreference != null ? Mapper.Map<SellerESInfo>(contactInfo.SellerPreference) : null;
+			var Renter = contactInfo.RenterPreference != null ? Mapper.Map<RenterESInfo>(contactInfo.RenterPreference) : null;
+			var Landlord = contactInfo.LandlordPreference != null ? Mapper.Map<LandlordESInfo>(contactInfo.LandlordPreference) : null;
+
+			if (ResidentialBuyer != null || CommercialBuyer != null || Seller != null || Renter != null || Landlord != null)
 			{
-				ResidentialBuyer = contactInfo.Preference != null ? Mapper.Map<ResidentialBuyerESInfo>(contactInfo.Preference) : null,
-				CommercialBuyer = contactInfo.Preference != null ? Mapper.Map<CommercialBuyerESInfo>(contactInfo.Preference) : null,
-				Seller = contactInfo.SellerPreference != null ? Mapper.Map<SellerESInfo>(contactInfo.SellerPreference) : null,
-				Renter = contactInfo.RenterPreference != null ? Mapper.Map<RenterESInfo>(contactInfo.RenterPreference) : null,
-				Landlord = contactInfo.LandlordPreference != null ? Mapper.Map<LandlordESInfo>(contactInfo.LandlordPreference) : null
-			};
-
-			if (contactESInfo.Preference.ResidentialBuyer != null)
-			{
-				contactESInfo.Preference.ResidentialBuyer.Listings = Mapper.Map<IEnumerable<AddressESInfo>>(contactInfo.Listings);
-
-				if (contactInfo.Preference != null && contactInfo.Preference.IdLevelOfInterest.HasValue)
+				contactESInfo.Preference = new PreferenceContainerESInfo
 				{
-					contactESInfo.Preference.ResidentialBuyer.LevelOfInterest = await _metadataMapperFactory.LeadStatusMetadataMapper.GetMetadataKeyByIdAsync(contactInfo.Preference.IdLevelOfInterest.Value);
+					ResidentialBuyer = contactInfo.Preference != null ? Mapper.Map<ResidentialBuyerESInfo>(contactInfo.Preference) : null,
+					CommercialBuyer = contactInfo.Preference != null ? Mapper.Map<CommercialBuyerESInfo>(contactInfo.Preference) : null,
+					Seller = contactInfo.SellerPreference != null ? Mapper.Map<SellerESInfo>(contactInfo.SellerPreference) : null,
+					Renter = contactInfo.RenterPreference != null ? Mapper.Map<RenterESInfo>(contactInfo.RenterPreference) : null,
+					Landlord = contactInfo.LandlordPreference != null ? Mapper.Map<LandlordESInfo>(contactInfo.LandlordPreference) : null
+				};
+
+				if (contactESInfo.Preference.ResidentialBuyer != null)
+				{
+					contactESInfo.Preference.ResidentialBuyer.Listings = Mapper.Map<IEnumerable<AddressESInfo>>(contactInfo.Listings);
+
+					if (contactInfo.Preference != null && contactInfo.Preference.IdLevelOfInterest.HasValue)
+					{
+						contactESInfo.Preference.ResidentialBuyer.LevelOfInterest = await _metadataMapperFactory.LeadStatusMetadataMapper.GetMetadataKeyByIdAsync(contactInfo.Preference.IdLevelOfInterest.Value);
+					}
+
+					if (!contactInfo.LifeStyles.IsNullOrEmpty())
+					{
+						contactESInfo.Preference.ResidentialBuyer.LifeStyles = await _metadataMapperFactory.LifestyleMetadataMapper.GetMetadataKeysByIdsAsync(contactInfo.LifeStyles.ConvertAll(item => item.IdLifeStyle));
+					}
+
+					if (!contactInfo.Channels.IsNullOrEmpty())
+					{
+						contactESInfo.Preference.ResidentialBuyer.Channel = await _metadataMapperFactory.ChannelMetadataMapper.GetMetadataKeyByIdAsync(contactInfo.Channels.ConvertAll(item => item.IdChannel).First());
+					}
+
+					if (!contactInfo.PropertyTypes.IsNullOrEmpty())
+					{
+						contactESInfo.Preference.ResidentialBuyer.PropertyTypes = await _metadataMapperFactory.PropertyTypeMetadataMapper.GetMetadataKeysByIdsAsync(contactInfo.PropertyTypes.ConvertAll(item => item.IdPropertyType));
+					}
+
+					if (!contactInfo.Locations.IsNullOrEmpty())
+					{
+						var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(contactInfo.Locations.ConvertAll(item => item.Region != null ? decimal.Parse(item.Region.Split(':')[0]) : 0));
+
+						if (!regions.IsNullOrEmpty())
+						{
+							regions = regions.Where(item => item != null);
+							if (regions.Any())
+							{
+								contactESInfo.Preference.ResidentialBuyer.Locations = regions.ToList().ConvertAll(item => item.SEOPath);
+							}
+						}
+					}
 				}
 
-				if (contactInfo.LifeStyles != null)
+				if (contactESInfo.Preference.CommercialBuyer != null)
 				{
-					contactESInfo.Preference.ResidentialBuyer.LifeStyles = await _metadataMapperFactory.LifestyleMetadataMapper.GetMetadataKeysByIdsAsync(contactInfo.LifeStyles.ConvertAll(item => item.IdLifeStyle));
-				}
-
-				if (contactInfo.Channels != null && contactInfo.Channels.Any())
-				{
-					contactESInfo.Preference.ResidentialBuyer.Channel = await _metadataMapperFactory.ChannelMetadataMapper.GetMetadataKeyByIdAsync(contactInfo.Channels.ConvertAll(item => item.IdChannel).First());
-				}
-
-				if (contactInfo.PropertyTypes != null)
-				{
-					contactESInfo.Preference.ResidentialBuyer.PropertyTypes = await _metadataMapperFactory.PropertyTypeMetadataMapper.GetMetadataKeysByIdsAsync(contactInfo.PropertyTypes.ConvertAll(item => item.IdPropertyType));
-				}
-
-				if (contactInfo.Locations != null)
-				{
-					var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(contactInfo.Locations.ConvertAll(item => item.Region != null ? decimal.Parse(item.Region.Split(':')[0]) : 0));
-
-					contactESInfo.Preference.ResidentialBuyer.Locations = regions.ToList().ConvertAll(item => item.SEOPath);
+					if (!contactInfo.ClientCustomerTypes.IsNullOrEmpty())
+					{
+						contactESInfo.Preference.CommercialBuyer.CustomerTypes = await _metadataMapperFactory.ClientCustomerTypeMetadataMapper.GetMetadataKeysByIdsAsync(contactInfo.ClientCustomerTypes.ConvertAll(item => item.IdClientCustomerType));
+					}
+					if (!contactInfo.PropertyDescriptionTypes.IsNullOrEmpty())
+					{
+						contactESInfo.Preference.CommercialBuyer.PropertyDescriptionTypes = await _metadataMapperFactory.PropertyDescriptionTypeMetadataMapper.GetMetadataKeysByIdsAsync(contactInfo.PropertyDescriptionTypes.ConvertAll(item => item.IdPropertyDescriptionType));
+					}
 				}
 			}
 
-			if (contactESInfo.Preference.CommercialBuyer != null)
+			if (!contactESInfo.Phones.IsNullOrEmpty())
 			{
-				if (contactInfo.ClientCustomerTypes != null)
-				{
-					contactESInfo.Preference.CommercialBuyer.CustomerTypes = await _metadataMapperFactory.ClientCustomerTypeMetadataMapper.GetMetadataKeysByIdsAsync(contactInfo.ClientCustomerTypes.ConvertAll(item => item.IdClientCustomerType));
-				}
-				if (contactInfo.PropertyDescriptionTypes != null)
-				{
-					contactESInfo.Preference.CommercialBuyer.PropertyDescriptionTypes = await _metadataMapperFactory.PropertyDescriptionTypeMetadataMapper.GetMetadataKeysByIdsAsync(contactInfo.PropertyDescriptionTypes.ConvertAll(item => item.IdPropertyDescriptionType));
-				}
-			}
-
-			if (contactESInfo.PhonesESInfo != null)
-			{
-				contactESInfo.PhonesESInfo.ToList().ForEach(async item =>
+				contactESInfo.Phones.ToList().ForEach(async item =>
 				{
 					item.Type = await _metadataMapperFactory.ContactPhoneTypeMetadataMapper.GetMetadataKeyByIdAsync(item.IdPhoneType);
 				});
 			}
-
-			if (contactESInfo.FamilyMembersESInfo != null)
+			else
 			{
-				contactESInfo.FamilyMembersESInfo.ToList().ForEach(async item =>
+				contactESInfo.Phones = null;
+			}
+
+			if (!contactESInfo.FamilyMembers.IsNullOrEmpty())
+			{
+				contactESInfo.FamilyMembers.ToList().ForEach(async item =>
 				{
 					item.RelationshipType = await _metadataMapperFactory.ContactRelationshipTypeMetadataMapper.GetMetadataKeyByIdAsync(item.IdContactRelationshipType);
 				});
 			}
+			else
+			{
+				contactESInfo.FamilyMembers = null;
+			}
+
+			if (contactESInfo.Tags.IsNullOrEmpty()) contactESInfo.Tags = null;
+			if (contactESInfo.Emails.IsNullOrEmpty()) contactESInfo.Emails = null;
+			if (contactESInfo.Addresses.IsNullOrEmpty()) contactESInfo.Addresses = null;
 
 			return contactESInfo;
 		}

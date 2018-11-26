@@ -15,7 +15,7 @@ BEGIN
 	SELECT IdContact
 	FROM (
 		SELECT ROW_NUMBER() OVER (
-				ORDER BY IdContact
+				ORDER BY IdContact DESC
 				) AS RowNumber
 			,*
 		FROM Contact

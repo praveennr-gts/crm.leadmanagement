@@ -55,18 +55,18 @@ BEGIN
 	BEGIN 
 		SELECT @IdAccountGroup = IdAccountGroup, @IdAccount = IdAccount FROM Contact WHERE IdContact = @IdContact
 		
-		SELECT TOP 1 @AuthenticationToken = AuthenticationToken
-		FROM AppUser 
-		WHERE IdAccountGroup = @IdAccountGroup AND dbo.[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount) = @IdAccount
-			AND RecordType = 3 AND Active='Y'
+	--	SELECT TOP 1 @AuthenticationToken = AuthenticationToken
+	--	FROM AppUser 
+	--	WHERE IdAccountGroup = @IdAccountGroup AND dbo.[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount) = @IdAccount
+	--		AND RecordType = 3 AND Active='Y'
 			
-		IF(@AuthenticationToken IS NULL)
-		BEGIN 
-			SELECT TOP 1 @AuthenticationToken = AuthenticationToken
-			FROM AppUser 
-			WHERE IdAccountGroup = @IdAccountGroup
-				AND RecordType = 3 AND Active='Y'
-		END
+	--	IF(@AuthenticationToken IS NULL)
+	--	BEGIN 
+	--		SELECT TOP 1 @AuthenticationToken = AuthenticationToken
+	--		FROM AppUser 
+	--		WHERE IdAccountGroup = @IdAccountGroup
+	--			AND RecordType = 3 AND Active='Y'
+	--	END
 	END
 
 	SELECT @IdWebsite = IdWebsite
@@ -223,15 +223,15 @@ BEGIN
 		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON a.IdContact = d.IdContact
 			AND d.IdLeadStatus > 0
 		LEFT JOIN dbo.LeadStatus s WITH (NOLOCK) ON d.IdLeadStatus = s.IdLeadStatus
-		LEFT JOIN dbo.Process_LeadRouting p WITH (NOLOCK) ON d.IdLead = p.IdLead
-		LEFT JOIN dbo.RecommendedLeadTokens r WITH (NOLOCK) ON d.IdLead = r.IdLead
+		LEFT JOIN dbo.Process_LeadRouting p WITH (NOLOCK) ON @IsAdminMode = 0 AND d.IdLead = p.IdLead
+		LEFT JOIN dbo.RecommendedLeadTokens r WITH (NOLOCK) ON @IsAdminMode = 0 AND d.IdLead = r.IdLead
 		LEFT JOIN dbo.Lead e WITH (NOLOCK) ON c.IdContact = e.IdContact
 			AND e.IdLeadStatus > 0
 		LEFT JOIN ContactPurchaseType cpt WITH (NOLOCK) ON a.IdPurchaseType = cpt.IdPurchaseType
-		LEFT JOIN ContactEmails cee WITH (NOLOCK) ON a.IdContact = cee.Idcontact
+		LEFT JOIN ContactEmails cee WITH (NOLOCK) ON @IsAdminMode = 0 AND a.IdContact = cee.Idcontact
 			AND cee.[Primary] = 1
 		INNER JOIN [vw_ContactDetails] ce1 ON a.IdContact = ce1.IdContact
-		LEFT JOIN ContactPhones cp WITH (NOLOCK) ON a.IdContact = cp.IdContact
+		LEFT JOIN ContactPhones cp WITH (NOLOCK) ON @IsAdminMode = 0 AND a.IdContact = cp.IdContact
 			AND cp.[Primary] = 1
 		LEFT JOIN (
 			SELECT Idcontact
@@ -245,7 +245,7 @@ BEGIN
 					PARTITION BY IdContactAddress ORDER BY IdContactAddress
 					) AS RowNo
 			FROM ContactAddresses WITH (NOLOCK)
-			) ca ON a.IdContact = ca.IdContact
+			) ca ON @IsAdminMode = 0 AND a.IdContact = ca.IdContact
 			AND RowNo = 1
 		LEFT JOIN dbo.Configuration_UnsubscribedEmails CU WITH (NOLOCK) ON cee.Email = CU.Email
 			AND CU.IdWebsite = @IdWebsite
@@ -253,11 +253,11 @@ BEGIN
 				ISNULL(@IdAgent, '') = CU.IdAgent
 				OR CU.IdAgent = ''
 				)
-		LEFT JOIN dbo.LeadType ltt WITH (NOLOCK) ON d.IdLeadType = ltt.IdLeadType
+		LEFT JOIN dbo.LeadType ltt WITH (NOLOCK) ON @IsAdminMode = 0 AND d.IdLeadType = ltt.IdLeadType
 		LEFT JOIN Cache_Agent cag WITH (NOLOCK) ON a.IdAgent = cag.IdAgent
 			AND cag.IdWebsite = @IdWebsite
 		WHERE a.IdContact = @IdContact
-			AND (
+			AND (@IsAdminMode = 1 OR ((
 				a.IdAccount = @IdAccount
 				OR @IdAccount = 0
 				)
@@ -276,7 +276,7 @@ BEGIN
 					)
 				OR b.IsShared = 'Y'
 				)
-			AND a.Active = 1
+			AND a.Active = 1))
 	END
 
 	EXEC [usp_GetContactTypesByIdContact] @IdContact

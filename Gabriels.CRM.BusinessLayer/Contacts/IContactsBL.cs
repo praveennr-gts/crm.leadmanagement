@@ -7,6 +7,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.Common.Interceptors.Setup;
+using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -56,7 +57,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 														IEnumerable<ContactType> excludedContactTypes = null,
 														IEnumerable<IntValue> leadStatuses = null, 
 														IEnumerable<IntValue> leadTypes = null, 
-														string leadFlag = null);
+														string leadFlag = null, 
+														int? idAppUserConsultant = null);
 
 		Task<IEnumerable<ContactType>> GetContactTypesAsync(int? idWebsite = null);
 
@@ -126,6 +128,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task IndexByIdContactAsync(int idContact);
 
 		Task IndexByIdLeadAsync(int idLead);
+
+		Task IndexMany(IEnumerable<ContactESInfo> contacts);
 
 		Task UpdateLastActiveDateAsync(int idContact, DateTime? dateTime = null);
 	}

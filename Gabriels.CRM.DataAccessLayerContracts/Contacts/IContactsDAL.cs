@@ -70,6 +70,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 																IEnumerable<string> leadStatusKeys,
 																IEnumerable<string> leadTypeKeys,
 																string leadFlag,
+																int? idAppUserConsultant,
 																bool allowAccessAgentContacts, 
 																bool allowAccessBrokerContacts);
 
@@ -147,6 +148,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task IndexAsync(ContactESInfo contactInfo);
 
+		Task IndexManyAsync(IEnumerable<ContactESInfo> contacts);
+		
 		Task UpdateAsync(ContactESInfo contactInfo);
 
 		Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime);

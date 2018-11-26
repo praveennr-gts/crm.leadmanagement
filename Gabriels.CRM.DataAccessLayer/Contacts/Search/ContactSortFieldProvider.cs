@@ -43,10 +43,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 				sortField = new SortField
 				{
 					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Lead.Status)),
-					Nested = new NestedSort
-					{
-						Path = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Lead)),
-					}
+					//Nested = new NestedSort
+					//{
+					//	Path = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Lead)),
+					//}
 				};
 			}
 			else if (string.Equals(orderBy, "LastActive", StringComparison.CurrentCultureIgnoreCase))
@@ -54,10 +54,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 				sortField = new SortField
 				{
 					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Date.LastActive)),
-					Nested = new NestedSort
-					{
-						Path = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Date)),
-					}
+					//Nested = new NestedSort
+					//{
+					//	Path = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Date)),
+					//}
 				};
 			}
 			else if (string.Equals(orderBy, "AgentName", StringComparison.CurrentCultureIgnoreCase))
@@ -72,10 +72,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 				sortField = new SortField
 				{
 					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Date.DateCreated)),
-					Nested = new NestedSort
-					{
-						Path = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Date)),
-					}
+					//Nested = new NestedSort
+					//{
+					//	Path = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Date)),
+					//}
 				};
 			}
 

@@ -11,13 +11,13 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("id")]
 		public int IdContact { get; set; }
 
-		[JsonProperty("idParentContact")]
+		[JsonProperty("idParentContact", DefaultValueHandling = DefaultValueHandling.Ignore)]
 		public int? IdParentContact { get; set; }
 
 		[JsonProperty("idAgent")]
 		public string IdAgent { get; set; }
 
-		[JsonProperty("idAccount")]
+		[JsonProperty("idAccount", DefaultValueHandling = DefaultValueHandling.Include)]
 		public int IdAccount { get; set; }
 
 		[JsonProperty("idAccountGroup")]
@@ -35,8 +35,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("extraInfo")]
 		public string ExtraInfo { get; set; }
 
-		[JsonProperty("isActive")]
-		public bool IsActive { get; set; }
+		//[JsonProperty("isActive", DefaultValueHandling = DefaultValueHandling.Include)]
+		//public bool IsActive { get; set; }
 
 		[JsonProperty("isSubscribedToEmails")]
 		public bool IsSubscribedToEmails { get; set; }
@@ -44,7 +44,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("consultant")]
 		public string Consultant { get; set; }
 
-		[JsonProperty("idAppUserConsultant")]
+		[JsonProperty("idAppUserConsultant", DefaultValueHandling = DefaultValueHandling.Ignore)]
 		public int IdAppUserConsultant { get; set; }
 
 		[JsonProperty("title")]
@@ -81,22 +81,26 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("emails")]
 		public IEnumerable<EmailESInfo> Emails { get; set; }
 
+		[Nested]
 		[JsonProperty("types")]
 		public IEnumerable<string> Types { get; set; }
 
 		[JsonProperty("preference")]
 		public PreferenceContainerESInfo Preference { get; set; }
 
+		[Nested]
 		[JsonProperty("tags")]
 		public IEnumerable<string> Tags { get; set; }
 
 		[Nested]
 		[JsonProperty("familyMembers")]
-		public IEnumerable<FamilyMemberESInfo> FamilyMembersESInfo { get; set; }
+		public IEnumerable<FamilyMemberESInfo> FamilyMembers { get; set; }
 
+		[Nested]
 		[JsonProperty("phones")]
-		public IEnumerable<PhoneESInfo> PhonesESInfo { get; set; }
+		public IEnumerable<PhoneESInfo> Phones { get; set; }
 
+		[Nested]
 		[JsonProperty("addresses")]
 		public IEnumerable<AddressESInfo> Addresses { get; set; }
 	}

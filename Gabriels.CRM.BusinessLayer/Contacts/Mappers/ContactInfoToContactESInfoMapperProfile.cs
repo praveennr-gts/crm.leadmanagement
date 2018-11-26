@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Linq;
 using AutoMapper;
+using Castle.Core.Internal;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 
@@ -12,9 +14,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactInfo, ContactESInfo>()
 				.ForMember(dst => dst.Account,
 					map => map.ResolveUsing(
-							src => String.Format(@"{0}\{1}\{2}", src.IdAccountGroup, src.IdWebsite, src.IdAccount) + (string.IsNullOrEmpty(src.IdAgent) ? string.Empty : src.IdAgent)))
-				.ForMember(dst => dst.IsActive,
-					map => map.ResolveUsing(src => src.Active))
+						src =>
+							String.Format(@"{0}\{1}\{2}", src.IdAccountGroup, src.IdWebsite, src.IdAccount) +
+							(string.IsNullOrEmpty(src.IdAgent) ? string.Empty : src.IdAgent)))
 				.ForMember(dst => dst.IsSubscribedToEmails,
 					map => map.ResolveUsing(src => src.SubscribedToEmails))
 				.ForMember(dst => dst.Date,
@@ -29,11 +31,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.ExternalSyncEsInfo,
 					map => map.ResolveUsing(src => new ExternalSyncESInfo { Google = "tbc", Outlook = "tbc" }))
 				.ForMember(dst => dst.Lead,
-					map => map.ResolveUsing(src => new LeadContainerESInfo { Flag = src.Flag }))
+					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Flag) ? new LeadContainerESInfo { Flag = src.Flag } : null))
 				.ForMember(dst => dst.Tags,
-					map => map.ResolveUsing(src => src.ContactTags != null ? src.ContactTags.ConvertAll(item => item.Key) : null))
+					map => map.ResolveUsing(src => !src.ContactTags.IsNullOrEmpty() ? src.ContactTags.ConvertAll(item => item.Key) : null))
 				.ForMember(dst => dst.ContactGroup,
-					map => map.ResolveUsing(src => src.ContactGroupKey));
+					map => map.ResolveUsing(src => src.ContactGroupKey))
+				.ForMember(x => x.Preference, opt => opt.Ignore());
 
 			CreateMap<ContactEmailInfo, EmailESInfo>()
 				.ForMember(dst => dst.EmailAddress,
@@ -59,67 +62,77 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<ContactPreferenceInfo, ResidentialBuyerESInfo>()
 				.ForMember(dst => dst.Price,
-					map => map.ResolveUsing(src => new DecimalIntervalESInfo
+					map => map.ResolveUsing(src => src.MinPriceResidential.HasValue || src.MaxPriceResidential.HasValue ? new DecimalIntervalESInfo
 					{
-						Min = src.MinPriceResidential, Max = src.MaxPriceResidential
-					}))
+						Min = src.MinPriceResidential,
+						Max = src.MaxPriceResidential
+					} : null))
 				.ForMember(dst => dst.Sqft,
-					map => map.ResolveUsing(src => new DecimalIntervalESInfo
+					map => map.ResolveUsing(src => src.MinSqFtResidential.HasValue || src.MaxSqFtResidential.HasValue ? new DecimalIntervalESInfo
 					{
-						Min = src.MinSqFtResidential, Max = src.MaxSqFtResidential
-					}))
+						Min = src.MinSqFtResidential,
+						Max = src.MaxSqFtResidential
+					} : null))
 				.ForMember(dst => dst.Budget,
 					map => map.ResolveUsing(src => src.ResidentialBudget));
 
 			CreateMap<ContactPreferenceInfo, CommercialBuyerESInfo>()
 				.ForMember(dst => dst.Price,
-					map => map.ResolveUsing(src => new DecimalIntervalESInfo
+					map => map.ResolveUsing(src => src.MinPriceCommercial.HasValue || src.MaxPriceCommercial.HasValue ? new DecimalIntervalESInfo
 					{
-						Min = src.MinPriceCommercial, Max = src.MaxPriceCommercial
-					}))
+						Min = src.MinPriceCommercial,
+						Max = src.MaxPriceCommercial
+					} : null))
 				.ForMember(dst => dst.Sqft,
-					map => map.ResolveUsing(src => new DecimalIntervalESInfo
+					map => map.ResolveUsing(src => src.MinSqFtCommercial.HasValue || src.MaxSqFtCommercial.HasValue ? new DecimalIntervalESInfo
 					{
-						Min = src.MinSqFtCommercial, Max = src.MaxSqFtCommercial
-					}))
+						Min = src.MinSqFtCommercial,
+						Max = src.MaxSqFtCommercial
+					} : null))
 				.ForMember(dst => dst.CeilingHeight,
-					map => map.ResolveUsing(src => new DecimalIntervalESInfo
+					map => map.ResolveUsing(src => src.MinCeilingHeight.HasValue || src.MaxCeilingHeight.HasValue ? new DecimalIntervalESInfo
 					{
-						Min = src.MinCeilingHeight, Max = src.MaxCeilingHeight
-					}))
+						Min = src.MinCeilingHeight,
+						Max = src.MaxCeilingHeight
+					} : null))
 				.ForMember(dst => dst.CapRate,
-					map => map.ResolveUsing(src => new DecimalIntervalESInfo
+					map => map.ResolveUsing(src => src.MinCapRate.HasValue || src.MaxCapRate.HasValue ? new DecimalIntervalESInfo
 					{
-						Min = src.MinCapRate, Max = src.MaxCapRate
-					}))
+						Min = src.MinCapRate,
+						Max = src.MaxCapRate
+					} : null))
 				.ForMember(dst => dst.PercentageOfOffice,
-					map => map.ResolveUsing(src => new DecimalIntervalESInfo
+					map => map.ResolveUsing(src => src.MinPercentageOfOffice.HasValue || src.MaxPercentageOfOffice.HasValue ? new DecimalIntervalESInfo
 					{
-						Min = src.MinPercentageOfOffice, Max = src.MaxPercentageOfOffice
-					}))
+						Min = src.MinPercentageOfOffice,
+						Max = src.MaxPercentageOfOffice
+					} : null))
 				.ForMember(dst => dst.Budget,
 					map => map.ResolveUsing(src => src.CommercialBudget)); ;
 
 			CreateMap<SellerPreferenceInfo, SellerESInfo>()
 				.ForMember(dst => dst.Price,
-					map => map.ResolveUsing(src => new DecimalIntervalESInfo
+					map => map.ResolveUsing(src => src.MinPrice.HasValue || src.MaxPrice.HasValue ? new DecimalIntervalESInfo
 					{
-						Min = src.MinPrice, Max = src.MaxPrice
-					}));
+						Min = src.MinPrice,
+						Max = src.MaxPrice
+					} : null));
 
 			CreateMap<RenterPreferenceInfo, RenterESInfo>()
 				.ForMember(dst => dst.Price,
-					map => map.ResolveUsing(src => new DecimalIntervalESInfo
+					map => map.ResolveUsing(src => src.MinPrice.HasValue || src.MaxPrice.HasValue ? new DecimalIntervalESInfo
 					{
-						Min = src.MinPrice, Max = src.MaxPrice
-					}));
+						Min = src.MinPrice,
+						Max = src.MaxPrice
+					} : null));
 
 			CreateMap<LandlordPreferenceInfo, LandlordESInfo>()
 				.ForMember(dst => dst.Price,
-					map => map.ResolveUsing(src => new DecimalIntervalESInfo
+					map => map.ResolveUsing(src => src.MinPrice.HasValue || src.MaxPrice.HasValue ? new DecimalIntervalESInfo
 					{
-						Min = src.MinPrice, Max = src.MaxPrice
-					}));
+						Min = src.MinPrice,
+						Max = src.MaxPrice
+					} : null));
 		}
 	}
 }

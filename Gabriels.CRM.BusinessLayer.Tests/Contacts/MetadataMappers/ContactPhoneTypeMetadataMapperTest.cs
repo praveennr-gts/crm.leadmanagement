@@ -23,7 +23,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 			contactsBL.Setup(bl => bl.GetContactPhoneTypesAsync())
 				.Returns(Task.FromResult(_collection));
 
-			var mapper = new ContactPhoneTypeMetadataMapper(contactsBL.Object);
+			var mapper = new ContactPhoneTypeMetadataMapper
+			{
+				ContactsBL = contactsBL.Object
+			};
 
 			//Act
 			var result = await mapper.GetMetadataKeyByIdAsync(It.IsAny<int>());
@@ -41,7 +44,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 			contactsBL.Setup(bl => bl.GetContactPhoneTypesAsync())
 				.Returns(Task.FromResult(_collection));
 
-			var mapper = new ContactPhoneTypeMetadataMapper(contactsBL.Object);
+			var mapper = new ContactPhoneTypeMetadataMapper
+			{
+				ContactsBL = contactsBL.Object
+			};
 
 			//Act
 			var result = await mapper.GetMetadataKeysByIdsAsync(new List<int> { It.IsAny<int>() });
@@ -59,7 +65,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 			contactsBL.Setup(bl => bl.GetContactPhoneTypesAsync())
 				.Returns(Task.FromResult(_collection));
 
-			var mapper = new ContactPhoneTypeMetadataMapper(contactsBL.Object);
+			var mapper = new ContactPhoneTypeMetadataMapper
+			{
+				ContactsBL = contactsBL.Object
+			};
 
 			//Act
 			var result = await mapper.GetRecordByMetadataKeyAsync(testKey);
@@ -77,7 +86,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 			contactsBL.Setup(bl => bl.GetContactPhoneTypesAsync())
 				.Returns(Task.FromResult(_collection));
 
-			var mapper = new ContactPhoneTypeMetadataMapper(contactsBL.Object);
+			var mapper = new ContactPhoneTypeMetadataMapper
+			{
+				ContactsBL = contactsBL.Object
+			};
 
 			//Act
 			var result = await mapper.GetRecordsByMetadataKeysAsync(new List<string> { testKey });

@@ -375,6 +375,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 																	IEnumerable<string> leadStatusKeys,
 																	IEnumerable<string> leadTypeKeys,
 																	string leadFlag,
+																	int? idAppUserConsultant,
 																	bool allowAccessAgentContacts,
 																	bool allowAccessBrokerContacts)
 		{
@@ -383,7 +384,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 				var sharedContactGroups = (await GetContactGroupsByAccountDataAsync(idAccountGroup, idAccount)).Where(item => item.IsShared);
 
-				var sortField = _contactSortFieldProvider.GetSortField(orderBy, orderAscending);
+				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending);
+				var sortField = fieldSort;
 
 				 var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 10)
 					.Query(query => 
@@ -396,7 +398,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					_contactSearchFilterProvider.GetContactsTypesFilter(contactTypeKeys) &&
 					_contactSearchFilterProvider.GetContactsTypesFilter(excludedContactTypeKeys, true) &&
 					_contactSearchFilterProvider.GetLeadStatusesFilter(leadStatusKeys) &&
-					_contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys)
+					_contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
+					_contactSearchFilterProvider.GetConsultantFilter(idAppUserConsultant)
 					).Sort(sort => sort.Field(field => sortField));
 
 				var elasticClient = GetElasticClient();
@@ -792,6 +795,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public async Task IndexAsync(ContactESInfo contactInfo)
 		{
 			await base.IndexAsync(contactInfo);
+		}
+
+		public async Task IndexManyAsync(IEnumerable<ContactESInfo> contacts)
+		{
+			await base.IndexManyAsync(contacts);
 		}
 
 		public async Task UpdateAsync(ContactESInfo contactInfo)

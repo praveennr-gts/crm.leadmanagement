@@ -31,7 +31,7 @@ namespace Gabriels.CRM.ESUp
 
 			if (!success)
 			{
-				migrationHandler.Rollback();
+				await migrationHandler.Rollback();
 			}
 
 		}

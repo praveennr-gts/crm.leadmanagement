@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Castle.Core.Internal;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
@@ -29,7 +30,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 		{
 			var contactInfo = Mapper.Map<ContactInfo>(contactESInfo);
 
-			if (contactESInfo.Tags != null)
+			if (!contactESInfo.Tags.IsNullOrEmpty())
 			{
 				contactInfo.ContactTags = (List<ContactTagInfo>)await _contactsDAL.GetTagsByKeysAsync(contactESInfo.Tags.ToList().ConvertAll(item => new StringValueInfo { Value = item }));
 			}
@@ -61,7 +62,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 				contactInfo.LeadTypeName = record.Name;
 			}
 
-			if (contactESInfo.Types != null)
+			if (!contactESInfo.Types.IsNullOrEmpty())
 			{
 				var records = await _metadataMapperFactory.ContactTypeMetadataMapper.GetRecordsByMetadataKeysAsync(contactESInfo.Types);
 				contactInfo.ContactTypes = Mapper.Map<List<ContactTypeInfo>>(records);
@@ -104,7 +105,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 						contactInfo.Preference.IdLevelOfInterest = record.IdLeadStatus;
 					}
 
-					if (contactESInfo.Preference.ResidentialBuyer.LifeStyles != null)
+					if (!contactESInfo.Preference.ResidentialBuyer.LifeStyles.IsNullOrEmpty())
 					{
 						var records = await _metadataMapperFactory.LifestyleMetadataMapper.GetRecordsByMetadataKeysAsync(contactESInfo.Preference.ResidentialBuyer.LifeStyles);
 						contactInfo.LifeStyles = Mapper.Map<List<LifeStyleInfo>>(records);
@@ -116,13 +117,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 						contactInfo.Channels = Mapper.Map<List<ChannelInfo>>(records);
 					}
 
-					if (contactESInfo.Preference.ResidentialBuyer.PropertyTypes != null)
+					if (!contactESInfo.Preference.ResidentialBuyer.PropertyTypes.IsNullOrEmpty())
 					{
 						var records = await _metadataMapperFactory.PropertyTypeMetadataMapper.GetRecordsByMetadataKeysAsync(contactESInfo.Preference.ResidentialBuyer.PropertyTypes);
 						contactInfo.PropertyTypes = Mapper.Map<List<PropertyTypeInfo>>(records);
 					}
 
-					if (contactESInfo.Preference.ResidentialBuyer.Locations != null)
+					if (!contactESInfo.Preference.ResidentialBuyer.Locations.IsNullOrEmpty())
 					{
 						var regions = await _dxServiceProxyBL.GetRegionsBySeoPathsAsync(contactESInfo.Preference.ResidentialBuyer.Locations);
 
@@ -136,12 +137,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 
 				if (contactESInfo.Preference.CommercialBuyer != null)
 				{
-					if (contactESInfo.Preference.CommercialBuyer.CustomerTypes != null)
+					if (!contactESInfo.Preference.CommercialBuyer.CustomerTypes.IsNullOrEmpty())
 					{
 						var records = await _metadataMapperFactory.ClientCustomerTypeMetadataMapper.GetRecordsByMetadataKeysAsync(contactESInfo.Preference.CommercialBuyer.CustomerTypes);
 						contactInfo.ClientCustomerTypes = Mapper.Map<List<ClientCustomerTypeInfo>>(records);
 					}
-					if (contactESInfo.Preference.CommercialBuyer.PropertyDescriptionTypes != null)
+					if (!contactESInfo.Preference.CommercialBuyer.PropertyDescriptionTypes.IsNullOrEmpty())
 					{
 						var records = await _metadataMapperFactory.PropertyDescriptionTypeMetadataMapper.GetRecordsByMetadataKeysAsync(contactESInfo.Preference.CommercialBuyer.PropertyDescriptionTypes);
 						contactInfo.PropertyDescriptionTypes = Mapper.Map<List<PropertyDescriptionTypeInfo>>(records);
@@ -149,7 +150,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 				}
 			}
 
-			if (contactInfo.Phones != null)
+			if (!contactInfo.Phones.IsNullOrEmpty())
 			{
 				contactInfo.Phones.ToList().ForEach(async item =>
 				{
@@ -158,7 +159,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 				});
 			}
 
-			if (contactInfo.FamilyMembers != null)
+			if (!contactInfo.FamilyMembers.IsNullOrEmpty())
 			{
 				contactInfo.FamilyMembers.ToList().ForEach(async item =>
 				{
