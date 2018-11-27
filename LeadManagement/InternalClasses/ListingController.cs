@@ -694,7 +694,7 @@ namespace Gabriels.CRM.LeadManagement
 			int IdAccountGroup = currentUser.IdAccountGroup;
 			Website Website = currentUser.Website;
 
-			string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+			string IdAgent = currentUser.IdAgent;
 
 			bool BrokerListingsOnly = false;
 			bool IncludeRecentSales = false;
@@ -988,7 +988,10 @@ namespace Gabriels.CRM.LeadManagement
 
 			if (ShowExclusive)
 			{
-				if (currentUser.RecordType == RecordType.Agent)
+				if (currentUser.RecordType == RecordType.Agent || 
+				currentUser.RecordType == RecordType.Consultant ||
+				currentUser.RecordType == RecordType.Manager ||
+				currentUser.RecordType == RecordType.TeamMember)
 				{
 					IdAgent = currentUser.IdUser;
 					IdOffice = IdAccount.ToString();
@@ -1070,7 +1073,7 @@ namespace Gabriels.CRM.LeadManagement
 			var currentUser = AuthenticationManager.CurrentUser;            
 			int IdAccount = currentUser.IdAccount;
 			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdAgent : null;
+			string IdAgent = currentUser.IdAgent;
 
 			List <Listing> pocketListings = new List<Listing>();
 			SqlParameter[] parameters = new SqlParameter[]
@@ -1228,7 +1231,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			int IdAccount = currentUser.IdAccount;
 			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+			string IdAgent = currentUser.IdAgent;
 
 			List<Showing> listingShowings = new List<Showing>();
 			SqlParameter[] parameters = new SqlParameter[]

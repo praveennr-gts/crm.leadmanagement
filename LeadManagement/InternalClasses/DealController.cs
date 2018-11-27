@@ -187,7 +187,7 @@ namespace Gabriels.CRM.LeadManagement
 			var currentUser = AuthenticationManager.CurrentUser;
 			var idAccount = currentUser.IdAccount;
 			var idAccountGroup = currentUser.IdAccountGroup;
-			var idAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+			var idAgent = currentUser.IdAgent;
 			var website = currentUser.Website;
 
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
