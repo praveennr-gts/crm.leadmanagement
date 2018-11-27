@@ -98,7 +98,8 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 															(builtin, settings) =>
 																new JsonNetSerializer(builtin, settings, () => new JsonSerializerSettings
 																												{
-																													NullValueHandling = NullValueHandling.Ignore
+																													NullValueHandling = NullValueHandling.Ignore,
+																													DateFormatString = "yyyy-MM-dd HH:mm:ss Z"
 																												}, 
 																												resolver => resolver.NamingStrategy = new SnakeCaseNamingStrategy()
 												))

@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.ESUp.MigrationCore;
@@ -33,11 +34,11 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 
 			var partitionSize = allContactsIds.Count() / MigrationPartitionNumber.Value + 1;
 
-			allContactsIds = allContactsIds.Skip((MigrationPartitionIndex.Value - 1) * partitionSize).Take(partitionSize);
+			allContactsIds = allContactsIds.Skip((MigrationPartitionIndex.Value - 1) * partitionSize).Take(partitionSize).ToList();
 
 			do
 			{
-				contactsIds = allContactsIds.Skip(recordCount).Take(recordsPerPage);
+				contactsIds = allContactsIds.Skip(recordCount).Take(recordsPerPage).ToList();
 				//contactsIds = await contactsBL.GetContactsIdsAsync(pageNumber, recordsPerPage);
 
 				await RolloutInternal(contactsIds);
@@ -60,12 +61,12 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 			foreach (var idContact in idContacts)
 			{
 				var localIdContact = idContact;
-				Task task = new Task(async () =>
+
+				taskCollection.Add(Task.Run(async () =>
 				{
 					try
 					{
 						//Console.WriteLine("Processing contact: " + idContact);
-
 						await contactsBL.IndexByIdContactAsync(localIdContact);
 						//indexTask.Wait();
 
@@ -77,9 +78,8 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 						Console.WriteLine(ex.Message);
 						idBag.Add(localIdContact);
 					}
-				});
-				task.Start();
-				taskCollection.Add(task);
+				}));
+
 				//taskCollection.Add(contactsBL.IndexByIdContactAsync(localIdContact));
 			}
 			await Task.WhenAll(taskCollection);
