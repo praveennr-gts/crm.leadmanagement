@@ -4,18 +4,7 @@ SET
   Configuration = dbo.[fn_UpdateConfiguration](
     Configuration,
     'enableSalesPipelineWidget',
-    'true'
+    'false'
   )
-GO
-UPDATE
-  Configuration_Feature
-SET
-  Configuration = REPLACE(
-    Configuration,
-    '"enableSalesPipelineWidget":true',
-    '"enableSalesPipelineWidget":false'
-  )
-FROM
-  Configuration_Feature
 WHERE
   IdAccountGroup = 279
