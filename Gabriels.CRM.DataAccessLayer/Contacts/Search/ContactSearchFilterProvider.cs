@@ -9,10 +9,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 {
 	class ContactSearchFilterProvider : IContactSearchFilterProvider
 	{
+		private readonly ICompanyLeadFlagProvider _companyLeadFlagProvider;
 		private readonly IFieldSuffixProvider _fieldSuffixProvider;
 
-		public ContactSearchFilterProvider(IFieldSuffixProvider fieldSuffixProvider)
+		public ContactSearchFilterProvider(ICompanyLeadFlagProvider companyLeadFlagProvider, IFieldSuffixProvider fieldSuffixProvider)
 		{
+			_companyLeadFlagProvider = companyLeadFlagProvider;
 			_fieldSuffixProvider = fieldSuffixProvider;
 		}
 
@@ -47,7 +49,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 					}
 					else
 					{
-						result = sharedFilter || new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Lead.Flag).Value("Company Lead"));
+						result = sharedFilter || new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Lead.Flag).Value(_companyLeadFlagProvider.Value));
 					}
 				}
 				else

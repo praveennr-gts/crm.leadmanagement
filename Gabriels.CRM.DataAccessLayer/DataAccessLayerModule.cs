@@ -76,6 +76,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<ContactSortFieldProvider>().As<IContactSortFieldProvider>();
 			builder.RegisterType<ContactSearchFilterProvider>().As<IContactSearchFilterProvider>();
 			builder.RegisterType<FieldSuffixProvider>().As<IFieldSuffixProvider>();
+			builder.RegisterType<CompanyLeadFlagProvider>().As<ICompanyLeadFlagProvider>();
 
 			builder.RegisterType<ElasticSearchConfigurationProvider>().As<IElasticSearchConfigurationProvider>().SingleInstance();
 		}
