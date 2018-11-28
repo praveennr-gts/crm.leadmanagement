@@ -890,7 +890,9 @@ namespace LeadManagement.Includes.ajax
 								: -1;
 							string domainName = ActionParameters.GetString("domainName");
 
-							var propertyWebsite = await PropertyWebsiteBL.CreatePropertyWebsiteRequestAsync(idListing, domainName, idTemplate);
+							string listingAddress = ActionParameters.GetString("listingAddress");
+
+							var propertyWebsite = await PropertyWebsiteBL.CreatePropertyWebsiteRequestAsync(idListing, listingAddress, domainName, idTemplate);
 							result = new ProcessActionResult
 							{
 								Status = true,
