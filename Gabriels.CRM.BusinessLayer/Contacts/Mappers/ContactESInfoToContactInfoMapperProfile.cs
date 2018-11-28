@@ -9,6 +9,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 		public ContactESInfoToContactInfoMapperProfile()
 		{
 			CreateMap<ContactESInfo, ContactInfo>()
+				.ForMember(dst => dst.IdAgent,
+					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : string.Empty))
 				.ForMember(dst => dst.SubscribedToEmails,
 					map => map.ResolveUsing(src => src.IsSubscribedToEmails))
 				.ForMember(dst => dst.DateCreated,

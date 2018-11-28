@@ -8,6 +8,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 {
 	class ContactSortFieldProvider : IContactSortFieldProvider
 	{
+		private readonly IFieldSuffixProvider _fieldSuffixProvider;
+
+		public ContactSortFieldProvider(IFieldSuffixProvider fieldSuffixProvider)
+		{
+			_fieldSuffixProvider = fieldSuffixProvider;
+		}
 		public SortField GetSortField(string orderBy, bool orderAscending)
 		{
 			SortField sortField;
@@ -16,7 +22,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 			{
 				sortField = new SortField
 				{
-					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Name))
+					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Name.Suffix(_fieldSuffixProvider.Keyword)))
 				};
 			}
 			else if (string.Equals(orderBy, "IdContactGroup", StringComparison.CurrentCultureIgnoreCase))
@@ -30,7 +36,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 			{
 				sortField = new SortField
 				{
-					Field =  new Field((Expression<Func<ContactESInfo, object>>)(item => item.Emails.First().EmailAddress)),
+					Field =  new Field((Expression<Func<ContactESInfo, object>>)(item => item.Emails.First().EmailAddress.Suffix(_fieldSuffixProvider.Keyword))),
 					Nested = new NestedSort
 					{
 						Path = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Emails)),
@@ -43,10 +49,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 				sortField = new SortField
 				{
 					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Lead.Status)),
-					//Nested = new NestedSort
-					//{
-					//	Path = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Lead)),
-					//}
 				};
 			}
 			else if (string.Equals(orderBy, "LastActive", StringComparison.CurrentCultureIgnoreCase))
@@ -54,10 +56,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 				sortField = new SortField
 				{
 					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Date.LastActive)),
-					//Nested = new NestedSort
-					//{
-					//	Path = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Date)),
-					//}
 				};
 			}
 			else if (string.Equals(orderBy, "AgentName", StringComparison.CurrentCultureIgnoreCase))
@@ -72,10 +70,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 				sortField = new SortField
 				{
 					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Date.DateCreated)),
-					//Nested = new NestedSort
-					//{
-					//	Path = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Date)),
-					//}
 				};
 			}
 

@@ -9,6 +9,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 {
 	class ContactSearchFilterProvider : IContactSearchFilterProvider
 	{
+		private readonly IFieldSuffixProvider _fieldSuffixProvider;
+
+		public ContactSearchFilterProvider(IFieldSuffixProvider fieldSuffixProvider)
+		{
+			_fieldSuffixProvider = fieldSuffixProvider;
+		}
+
 		public QueryContainer GetAccountFilter(int idAccountGroup, int idAccount)
 		{
 			var result = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAccountGroup).Value(idAccountGroup));
@@ -24,13 +31,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 		{
 			QueryContainer result = null;
 
-			var agentFilter = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent));
+			var agentFilter = !string.IsNullOrEmpty(idAgent)
+									? new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent))
+									: !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
 
 			if (!allowAccessBrokerContacts)
 			{
 				var sharedFilter = new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.ContactGroup).Terms(sharedContactGroupInfoCollection.ToList().ConvertAll(item => item.Key)));
 
-				if (string.IsNullOrEmpty(idAgent))
+				if (idAgent == null)
 				{
 					if (allowAccessAgentContacts)
 					{
@@ -38,7 +47,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 					}
 					else
 					{
-						result = sharedFilter || new QueryContainerDescriptor<ContactESInfo>().Nested(nested => nested.Path(path => path.Lead).Query(query => query.Term(term => term.Field(field => field.Lead.Flag).Value("Company Lead"))));
+						result = sharedFilter || new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Lead.Flag).Value("Company Lead"));
 					}
 				}
 				else
@@ -47,7 +56,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 				}
 			}
 
-			if (!enableAgentContactGroup && !string.IsNullOrEmpty(idAgent))
+			if (!enableAgentContactGroup && idAgent != null)
 			{
 				result = result && agentFilter;
 			}
@@ -139,10 +148,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 			if (!leadStatuses.IsNullOrEmpty())
 			{
 				return
-					new QueryContainerDescriptor<ContactESInfo>().Nested(
-						nested =>
-							nested.Path(path => path.Lead)
-								.Query(query => query.Terms(term => term.Field(field => field.Lead.Status).Terms(leadStatuses))));
+					new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Lead.Status).Terms(leadStatuses));
 			}
 			return null;
 		}
@@ -152,10 +158,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 			if (!leadTypes.IsNullOrEmpty())
 			{
 				return
-					new QueryContainerDescriptor<ContactESInfo>().Nested(
-						nested =>
-							nested.Path(path => path.Lead)
-								.Query(query => query.Terms(term => term.Field(field => field.Lead.Type).Terms(leadTypes))));
+					new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Lead.Type).Terms(leadTypes));
 			}
 			return null;
 		}

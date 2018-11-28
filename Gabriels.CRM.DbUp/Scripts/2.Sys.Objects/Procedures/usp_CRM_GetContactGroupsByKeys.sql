@@ -11,7 +11,7 @@ GO
 CREATE PROCEDURE usp_CRM_GetContactGroupsByKeys @Keys NVarcharTVP READONLY
 AS
 BEGIN
-	ELECT IdContactGroup
+	SELECT IdContactGroup
 		,CASE 
 			WHEN IsShared = 'Y'
 				THEN ISNULL(NAME, '') + ' Shared'
