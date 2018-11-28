@@ -68,7 +68,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 		{
 			if (!string.IsNullOrEmpty(searchTerm))
 			{
-				return new QueryContainerDescriptor<ContactESInfo>().Match(match => match.Field(field => field.Name).Query(searchTerm))
+				return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Name).Value(searchTerm))
 
 						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
 							nested =>
@@ -77,7 +77,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 								&& new QueryContainerDescriptor<ContactESInfo>().Nested(
 									nested =>
 										nested.Path(path => path.Emails)
-											.Query(query => query.Match(match => match.Field(field => field.Emails.First().EmailAddress).Query(searchTerm)))))
+											.Query(query => query.Term(term => term.Field(field => field.Emails.First().EmailAddress).Value(searchTerm)))))
 						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
 							nested =>
 								nested.Path(path => path.Phones)
@@ -85,16 +85,16 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 								&& new QueryContainerDescriptor<ContactESInfo>().Nested(
 									nested =>
 										nested.Path(path => path.Phones)
-											.Query(query => query.Match(match => match.Field(field => field.Phones.First().Phone).Query(searchTerm)))))
+											.Query(query => query.Term(term => term.Field(field => field.Phones.First().Phone).Value(searchTerm)))))
 						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
 							nested =>
 								nested.Path(path => path.Addresses))
 								&& new QueryContainerDescriptor<ContactESInfo>().Nested(
 									nested =>
-										nested.Path(path => path.Phones)
-											.Query(query => query.Match(match => match.Field(field => field.Addresses.First().Address1).Query(searchTerm)))))
+										nested.Path(path => path.Addresses)
+											.Query(query => query.Term(term => term.Field(field => field.Addresses.First().Address1).Value(searchTerm)))))
 
-						|| new QueryContainerDescriptor<ContactESInfo>().Match(match => match.Field(field => field.ContactGroup).Query(searchTerm));
+						|| new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.ContactGroup).Value(searchTerm));
 			}
 			return null;
 		}

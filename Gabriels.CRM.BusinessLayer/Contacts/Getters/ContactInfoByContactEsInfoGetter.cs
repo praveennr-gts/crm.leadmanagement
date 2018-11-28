@@ -47,19 +47,31 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 			if (!string.IsNullOrEmpty(contactESInfo.PurchaseType))
 			{
 				var record = await _metadataMapperFactory.ContactPurchaseTypeMetadataMapper.GetRecordByMetadataKeyAsync(contactESInfo.PurchaseType);
-				contactInfo.PurchaseName = record.Name;
+
+				if (record != null)
+				{
+					contactInfo.PurchaseName = record.Name;
+				}
 			}
 
 			if (contactESInfo.Lead != null && !string.IsNullOrEmpty(contactESInfo.Lead.Status))
 			{
 				var record = await _metadataMapperFactory.LeadStatusMetadataMapper.GetRecordByMetadataKeyAsync(contactESInfo.Lead.Status);
-				contactInfo.LeadStatusName = record.Name;
+
+				if (record != null)
+				{
+					contactInfo.LeadStatusName = record.Name;
+				}
 			}
 
 			if (contactESInfo.Lead != null && !string.IsNullOrEmpty(contactESInfo.Lead.Type))
 			{
 				var record = await _metadataMapperFactory.LeadTypeMetadataMapper.GetRecordByMetadataKeyAsync(contactESInfo.Lead.Type);
-				contactInfo.LeadTypeName = record.Name;
+
+				if (record != null)
+				{
+					contactInfo.LeadTypeName = record.Name;
+				}
 			}
 
 			if (!contactESInfo.Types.IsNullOrEmpty())
@@ -102,7 +114,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 					if (!string.IsNullOrEmpty(contactESInfo.Preference.ResidentialBuyer.LevelOfInterest))
 					{
 						var record = await _metadataMapperFactory.LeadStatusMetadataMapper.GetRecordByMetadataKeyAsync(contactESInfo.Preference.ResidentialBuyer.LevelOfInterest);
-						contactInfo.Preference.IdLevelOfInterest = record.IdLeadStatus;
+
+						if (record != null)
+						{
+							contactInfo.Preference.IdLevelOfInterest = record.IdLeadStatus;
+						}
 					}
 
 					if (!contactESInfo.Preference.ResidentialBuyer.LifeStyles.IsNullOrEmpty())
@@ -155,7 +171,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 				contactInfo.Phones.ToList().ForEach(async item =>
 				{
 					var record = await _metadataMapperFactory.ContactPhoneTypeMetadataMapper.GetRecordByMetadataKeyAsync(item.Type);
-					item.IdPhoneType = record.IdPhoneType;
+
+					if (record != null)
+					{
+						item.IdPhoneType = record.IdPhoneType;
+					}
 				});
 			}
 
@@ -164,7 +184,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 				contactInfo.FamilyMembers.ToList().ForEach(async item =>
 				{
 					var record = await _metadataMapperFactory.ContactRelationshipTypeMetadataMapper.GetRecordByMetadataKeyAsync(item.Type);
-					item.IdContactRelationshipType = record.IdContactRelationshipType;
+					if (record != null)
+					{
+						item.IdContactRelationshipType = record.IdContactRelationshipType;
+					}
 				});
 			}
 

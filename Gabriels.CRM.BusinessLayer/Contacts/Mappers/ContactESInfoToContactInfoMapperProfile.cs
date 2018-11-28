@@ -26,7 +26,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.Company,
 					map => map.ResolveUsing(src => new ContactCompanyInfo { Name = src.CompanyName }))
 				.ForMember(dst => dst.Flag,
-					map => map.ResolveUsing(src => src.Lead != null ? src.Lead.Flag : null));
+					map => map.ResolveUsing(src => src.Lead != null ? src.Lead.Flag : null))
+				.ForMember(x => x.Preference, opt => opt.Ignore());
 
 			CreateMap<EmailESInfo, ContactEmailInfo>()
 				.ForMember(dst => dst.Email,

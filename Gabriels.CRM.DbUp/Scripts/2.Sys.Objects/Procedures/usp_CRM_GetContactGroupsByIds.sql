@@ -11,7 +11,21 @@ GO
 CREATE PROCEDURE usp_CRM_GetContactGroupsByIds @Ids IntTVP READONLY
 AS
 BEGIN
-	SELECT *
+	SELECT IdContactGroup
+		,CASE 
+			WHEN IsShared = 'Y'
+				THEN ISNULL(NAME, '') + ' Shared'
+			ELSE ISNULL(NAME, '')
+			END AS NAME
+		,ISNULL(Description, '') AS [Description]
+		,CASE 
+			WHEN ISNULL(IsShared, 'N') = 'N'
+				THEN 0
+			ELSE 1
+			END AS IsShared
+		,ISNULL(IsRestricted, 0) AS IsRestricted
+		,[Key] as 'Key'
+	
 	FROM ContactGroup WITH (NOLOCK)
 	WHERE IdContactGroup IN (
 			SELECT [Value]

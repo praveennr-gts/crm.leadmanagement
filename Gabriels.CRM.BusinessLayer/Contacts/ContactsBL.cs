@@ -252,20 +252,20 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		}
 
 		public async Task<IEnumerable<Contact>> SearchContactsAsync(
-																	string idAgent = null, 
-																	string idContacts = null, 
+																	string idAgent = null,
+																	string idContacts = null,
 																	int? idContactGroup = null,
-																	string tag = null, 
-																	int recordsFrom = 0, 
-																	int? recordsTo = null, 
-																	string searchTerm = null, 
+																	string tag = null,
+																	int recordsFrom = 0,
+																	int? recordsTo = null,
+																	string searchTerm = null,
 																	string orderBy = "name",
-																	bool orderAscending = true, 
-																	IEnumerable<ContactType> contactTypes = null, 
+																	bool orderAscending = true,
+																	IEnumerable<ContactType> contactTypes = null,
 																	IEnumerable<ContactType> excludedContactTypes = null,
-																	IEnumerable<IntValue> leadStatuses = null, 
-																	IEnumerable<IntValue> leadTypes = null, 
-																	string leadFlag = null, 
+																	IEnumerable<IntValue> leadStatuses = null,
+																	IEnumerable<IntValue> leadTypes = null,
+																	string leadFlag = null,
 																	int? idAppUserConsultant = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -280,10 +280,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var idContactsCollection = !string.IsNullOrEmpty(idContacts)
 										? idContacts.Split(new[] { "," }, StringSplitOptions.None).ToList().ConvertAll(int.Parse) : Enumerable.Empty<int>();
 
-			var idTagCollection = !string.IsNullOrEmpty(idContacts)
+			var idTagCollection = !string.IsNullOrEmpty(tag)
 										? tag.Split(new[] { "," }, StringSplitOptions.None).ToList().ConvertAll(item => new IntValueInfo { Value = int.Parse(item) }) : Enumerable.Empty<IntValueInfo>();
 
-			var tags = (await _contactsDAL.GetTagsByIdsAsync(idTagCollection)).ToList().ConvertAll(item => item.Key);
+			var tags = !string.Equals(tag, "-1") ? (IEnumerable<string>) (await _contactsDAL.GetTagsByIdsAsync(idTagCollection)).ToList().ConvertAll(item => item.Key) : new[] { tag };
 
 			var contactTypeKeys = contactTypes != null
 									? await _metadataMapperFactory.ContactTypeMetadataMapper.GetMetadataKeysByIdsAsync(contactTypes.ToList().ConvertAll(item => item.IdContactType))
@@ -306,11 +306,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				: null;
 			var contacts = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, idAgent,
 							idContactsCollection, (contactGroup != null ? contactGroup.Key : null), tags, recordsFrom,
-							recordsTo - recordsFrom + 1, searchTerm, orderBy, orderAscending,
+							recordsTo - recordsFrom, searchTerm, orderBy, orderAscending,
 							contactTypeKeys, excludedContactTypeKeys, leadStatusKeys, leadTypeKeys, leadFlag, idAppUserConsultant,
 							_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts());
 
-			var contactInfoCollection = contacts.Item1.ToList().ConvertAll(async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item));
+			var contactInfoCollection = await Task.WhenAll(contacts.Item1.ToList().ConvertAll(async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item)));
 
 			var result = Mapper.Map<IEnumerable<Contact>>(contactInfoCollection);
 

@@ -77,20 +77,18 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("contactGroup")]
 		public string ContactGroup { get; set; }
 
-		[Nested]
-		[JsonProperty("emails")]
-		public IEnumerable<EmailESInfo> Emails { get; set; }
-
-		[Nested]
-		[JsonProperty("types")]
-		public IEnumerable<string> Types { get; set; }
-
 		[JsonProperty("preference")]
 		public PreferenceContainerESInfo Preference { get; set; }
 
-		[Nested]
+		[JsonProperty("types")]
+		public IEnumerable<string> Types { get; set; }
+
 		[JsonProperty("tags")]
 		public IEnumerable<string> Tags { get; set; }
+
+		[Nested]
+		[JsonProperty("emails")]
+		public IEnumerable<EmailESInfo> Emails { get; set; }
 
 		[Nested]
 		[JsonProperty("familyMembers")]

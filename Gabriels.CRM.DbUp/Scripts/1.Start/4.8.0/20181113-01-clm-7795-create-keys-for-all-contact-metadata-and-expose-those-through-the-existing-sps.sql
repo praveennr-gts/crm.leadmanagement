@@ -158,7 +158,7 @@ IF NOT EXISTS (
 GO
 
 UPDATE LeadStatus
-SET [key] = Lower(dbo.[fn_GenerateSlug](NAME))
+SET [key] = Lower(dbo.[fn_GenerateSlug](NAME +'-'+ CAST(IdLeadStatus AS VARCHAR)))
 
 IF NOT EXISTS (
 		SELECT *
