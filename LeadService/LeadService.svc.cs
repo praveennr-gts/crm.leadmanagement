@@ -50,8 +50,7 @@ namespace Gabriels.CRM.LeadService
         /// <returns>The string response message.</returns>
         public ResponseMessage CRMPostZtcLead(ZtcLead ztcLead)
         {
-			Debugger.Break();
-	        try
+			try
 			{
 				if (ztcLead.IdWebsite > 0
 					&& !String.IsNullOrEmpty(ztcLead.Name)
@@ -61,11 +60,11 @@ namespace Gabriels.CRM.LeadService
 					return LeadController.ProcessLead(ztcLead);
 				}
 				
-					DataContractJsonSerializer s = new DataContractJsonSerializer(typeof (ZtcLead));
+					DataContractJsonSerializer jsonSerializer = new DataContractJsonSerializer(typeof (ZtcLead));
 					string ztcPosted = "";
 					using (MemoryStream ms = new MemoryStream())
 					{
-						s.WriteObject(ms, ztcLead);
+						jsonSerializer.WriteObject(ms, ztcLead);
 						ztcPosted = Encoding.Default.GetString(ms.ToArray());
 					}
 					ExceptionLogger.LogException(new CRMException(String.Format("Invalid ZTCLeadData {0}", ztcPosted)));
