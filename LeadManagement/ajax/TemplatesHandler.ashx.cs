@@ -1,13 +1,10 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.LeadManagement;
+using Gabriels.CRM.Common.Utilities;
 
 namespace LeadManagement.ajax
 {
@@ -18,6 +15,12 @@ namespace LeadManagement.ajax
 		private const string DeleteTemplateDrafts = "DeleteTemplateDrafts";
 		private const string GetTemplateShareOption = "GetTemplateShareOption";
 		private const string SetTemplateShareOption = "SetTemplateShareOption";
+		private const string GetTemplates = "GetTemplates";
+		private const string AddTemplate = "AddTemplate";
+		private const string UpdateTemplate = "UpdateTemplate";
+		private const string DeleteTemplate = "DeleteTemplate";
+		private const string EnableCrossMarketingSettingForTemplates = "EnableCrossMarketingSettingForTemplates";
+		private const string GetTemplatesTags = "GetTemplatesTags";
 
 		public ITemplatesBL TemplatesBL { get; set; }
 
@@ -27,106 +30,200 @@ namespace LeadManagement.ajax
 			switch (action)
 			{
 				case GetTemplateDrafts:
-				{
-					var templateDrafts = await TemplatesBL.GetTemplateDraftsAsync(ActionParameters.GetIntOrNull("idTemplate"), (TemplateType)ActionParameters.GetInt("templateType"), ActionParameters.GetBoolorNull("includeTemplateContent") ?? false);
-					
-					return new ProcessActionResult
 					{
-						Status = true,
-						Data = new
+						var templateDrafts = await TemplatesBL.GetTemplateDraftsAsync(ActionParameters.GetIntOrNull("idTemplate"), (TemplateType)ActionParameters.GetInt("templateType"), ActionParameters.GetBoolorNull("includeTemplateContent") ?? false);
+
+						return new ProcessActionResult
 						{
-							templateDrafts
-						}
-					};
-				}
+							Status = true,
+							Data = new
+							{
+								templateDrafts
+							}
+						};
+					}
 				case SaveTemplateDraft:
-				{
-					var itemCount = await TemplatesBL.SaveTemplateDraftAsync(ActionParameters.GetIntOrNull("idTemplate"), (TemplateType)ActionParameters.GetInt("templateType"), ActionParameters.GetString("templateContent"), ActionParameters.GetString("additionalData"));
-					
-					return new ProcessActionResult
 					{
-						Status = itemCount > 0,
-					};
-				}
+						var itemCount = await TemplatesBL.SaveTemplateDraftAsync(ActionParameters.GetIntOrNull("idTemplate"), (TemplateType)ActionParameters.GetInt("templateType"), ActionParameters.GetString("templateContent"), ActionParameters.GetString("additionalData"));
+
+						return new ProcessActionResult
+						{
+							Status = itemCount > 0,
+						};
+					}
 				case DeleteTemplateDrafts:
-				{
-					var itemCount = await TemplatesBL.DeleteTemplateDraftsAsync(ActionParameters.GetIntOrNull("idTemplate"), (TemplateType)ActionParameters.GetInt("templateType"));
-					
-					return new ProcessActionResult
 					{
-						Status = itemCount > 0,
-					};
-				}
+						var itemCount = await TemplatesBL.DeleteTemplateDraftsAsync(ActionParameters.GetIntOrNull("idTemplate"), (TemplateType)ActionParameters.GetInt("templateType"));
+
+						return new ProcessActionResult
+						{
+							Status = itemCount > 0,
+						};
+					}
 				case GetTemplateShareOption:
-				{
-					var idTemplate = ActionParameters.GetIntOrNull("idTemplate");
-					if (idTemplate == null)
 					{
-						return new ProcessActionResult
+						var idTemplate = ActionParameters.GetIntOrNull("idTemplate");
+						if (idTemplate == null)
 						{
-							Status = false,
-							Message = "Invalid 'idTemplate' parameter."
-						};
-					}
-
-					var templateShareOption = await TemplatesBL.GetTemplateShareOptionAsync(currentUser.IdAppUser, idTemplate.Value);
-					
-					return new ProcessActionResult
-					{
-						Status = true,
-						Message = "Success",
-						Data = new
-						{
-							templateShareOption
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "Invalid 'idTemplate' parameter."
+							};
 						}
-					};
-				}
+
+						var templateShareOption = await TemplatesBL.GetTemplateShareOptionAsync(currentUser.IdAppUser, idTemplate.Value);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = "Success",
+							Data = new
+							{
+								templateShareOption
+							}
+						};
+					}
 				case SetTemplateShareOption:
-				{
-					var idTemplate = ActionParameters.GetIntOrNull("idTemplate");
-					if (idTemplate == null)
 					{
+						var idTemplate = ActionParameters.GetIntOrNull("idTemplate");
+						if (idTemplate == null)
+						{
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "Invalid 'idTemplate' parameter."
+							};
+						}
+
+						var isShared = ActionParameters.GetIntOrNull("isShared");
+						// should have one of these values: 0 - for public template, 1 - for private template, 2 - for custom shared template
+						if (isShared == null || !Enum.IsDefined(typeof(ShareType), isShared))
+						{
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "Invalid 'isShared' parameter."
+							};
+						}
+
+						var idAppUsers = HelperMethods.ConvertFromObjectToIntValueList(ActionParameters.GetObject("sharedIdAppUsers"));
+						if (idAppUsers == null)
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "Invalid 'sharedIdAppUsers' parameter."
+							};
+
+						var result = await TemplatesBL.SaveTemplateShareOptionAsync(currentUser.IdAppUser, idTemplate.Value, isShared.Equals(0), idAppUsers);
+
 						return new ProcessActionResult
 						{
-							Status = false,
-							Message = "Invalid 'idTemplate' parameter."
+							Status = result > 0,
+							Message = "Success"
 						};
 					}
-
-					var isShared = ActionParameters.GetIntOrNull("isShared");
-					// should have one of these values: 0 - for public template, 1 - for private template, 2 - for custom shared template
-					if (isShared == null || !Enum.IsDefined(typeof(ShareType), isShared))
+				case GetTemplates:
 					{
+						var forEmail = ActionParameters.GetBoolorNull("forEmail");
+						var idTemplateTags = HelperMethods.ConvertFromObjectToIntValueList(ActionParameters.GetObject("idTemplateTags"));
+						if (idTemplateTags == null)
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "Invalid 'idTemplateTags' parameter."
+							};
+
+						var templates = TemplatesBL.GetTemplatesAsync(forEmail, idTemplateTags);
+
 						return new ProcessActionResult
 						{
-							Status = false,
-							Message = "Invalid 'isShared' parameter."
+							Status = true,
+							Message = "Success",
+							Data = new
+							{
+								templates
+							}
 						};
 					}
+				case AddTemplate:
+					{
+						var idTemplateTags = HelperMethods.ConvertFromObjectToIntValueList(ActionParameters.GetObject("idTemplateTags"));
+						if (idTemplateTags == null)
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "Invalid 'idTemplateTags' parameter."
+							};
 
-					var sharedIdAppUsers = (ArrayList)ActionParameters.GetObject("sharedIdAppUsers");
-					List<IntValue> idAppUsers;
-					try
-					{
-						idAppUsers = sharedIdAppUsers.Cast<int>().Select(value => new IntValue {Value = value}).ToList();
-					}
-					catch (Exception)
-					{
+						var result = await TemplatesBL.AddTemplateAsync(ActionParameters.GetString("name"), ActionParameters.GetString("content"), ActionParameters.GetBool("forPrint"), ActionParameters.GetBool("forEmail"), idTemplateTags);
+
 						return new ProcessActionResult
 						{
-							Status = false,
-							Message = "Invalid 'sharedIdAppUsers' parameter."
+							Status = result > 0,
+							Message = result > 0 ? "Success" : "Error"
 						};
 					}
-
-					var result = await TemplatesBL.SaveTemplateShareOptionAsync(currentUser.IdAppUser, idTemplate.Value, isShared.Equals(0), idAppUsers);
-					
-					return new ProcessActionResult
+				case UpdateTemplate:
 					{
-						Status = result > 0, 
-						Message = "Success"
-					};
-				}
+						var idTemplateTags = HelperMethods.ConvertFromObjectToIntValueList(ActionParameters.GetObject("idTemplateTags"));
+						if (idTemplateTags == null)
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "Invalid 'idTemplateTags' parameter."
+							};
+
+						var result = await TemplatesBL.UpdateTemplateAsync(ActionParameters.GetInt("idTemplate"), ActionParameters.GetString("name"), ActionParameters.GetString("content"), ActionParameters.GetBool("forPrint"), ActionParameters.GetBool("forEmail"), idTemplateTags);
+
+						return new ProcessActionResult
+						{
+							Status = result > 0,
+							Message = result > 0 ? "Success" : "Error"
+						};
+					}
+				case DeleteTemplate:
+					{
+						var result = await TemplatesBL.DeleteTemplateAsync(ActionParameters.GetInt("idTemplate"));
+
+						return new ProcessActionResult
+						{
+							Status = result > 0,
+							Message = result > 0 ? "Success" : "Error"
+						};
+					}
+				case EnableCrossMarketingSettingForTemplates:
+					{
+						var idTemplates = HelperMethods.ConvertFromObjectToIntValueList(ActionParameters.GetObject("idTemplates"));
+						if (idTemplates == null)
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "Invalid 'idTemplates' parameter."
+							};
+
+						var result = await TemplatesBL.EnableCrossMarketingSettingForTemplatesAync(idTemplates);
+
+						return new ProcessActionResult
+						{
+							Status = result > 0,
+							Message = result > 0 ? "Success" : "Error"
+						};
+					}
+				case GetTemplatesTags:
+					{
+						var templatesTags = await TemplatesBL.GetTemplatesTagsAsync();
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = "Success",
+							Data = new
+							{
+								templatesTags
+							}
+						};
+					}
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}

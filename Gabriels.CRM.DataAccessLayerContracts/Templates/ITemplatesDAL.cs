@@ -19,5 +19,17 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 		Task<int> SaveTemplateShareOptionAsync(int idAppUser, int idTemplate, bool isShared, IEnumerable<IntValueInfo> sharedIdAppUsers);
 
 		Task<TemplateShareOptionInfo> GetTemplateShareOptionAsync(int idAppUser, int idTemplate);
+
+		Task<IEnumerable<TemplateInfo>> GetTemplatesAsync(int idAppUserContext, bool? forEmail, IEnumerable<IntValueInfo> idTemplateTags);
+
+		Task<int> AddTemplateAsync(int idAppUserContext, string name, string content, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags);
+
+		Task<int> UpdateTemplateAsync(int idAppUserContext, int idTemplate, string name, string content, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags);
+
+		Task<int> DeleteTemplateAsync(int idAppUserContext, int idTemplate);
+
+		Task<int> EnableCrossMarketingSettingForTemplatesAync(int idAppUserContext, IEnumerable<IntValueInfo> idTemplates);
+
+		Task<IEnumerable<TemplatesTagsInfo>> GetTemplatesTagsAsync();
 	}
 }

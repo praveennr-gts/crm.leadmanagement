@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.Common.Interceptors.Setup;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -11,17 +12,25 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 	public interface IListingsBL
 	{
 		Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate);
-		
+
 		Task<AccountSummary> GetAccountSummaryAsync(string email, int idContact);
-		
+
 		Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo);
-		
+
 		Task<MarketPulseData> GetMarketPulseDataAsync(string addrZip);
-		
+
 		Task<int> CreatePocketListingAsync(string listingInfo, string zipCode);
 
 		Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, string active, string zipCode);
 
 		Task<IEnumerable<ListingExpenseCategory>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite);
+
+		Task<int> AddListingForCrossMarketingAsync(string idListing, bool isSharedGlobally, IEnumerable<IntValue> idAppUsers, string notificationData);
+
+		Task<bool> CheckIfCrossMarketingIsAvailableForListingAsync(string idListing);
+
+		Task<IEnumerable<Dictionary<string, string>>> GetCrossMarketingListingsAsync();
+
+		Task<int> UpdateCrossMarketingEBlastDateAsync(string idListing, DateTime? date);
 	}
 }

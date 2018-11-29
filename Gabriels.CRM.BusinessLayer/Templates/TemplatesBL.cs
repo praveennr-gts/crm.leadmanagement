@@ -26,10 +26,10 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		public async Task<IEnumerable<TemplateDraft>> GetTemplateDraftsAsync(int? idTemplate, TemplateType templateType, bool includeTemplateContent)
 		{
 			var templateDrafts = Mapper.Map<IEnumerable<TemplateDraft>>(await _templatesDAL.GetTemplateDraftsAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, (int)templateType, includeTemplateContent));
-			
+
 			foreach (var templateDraft in templateDrafts)
 			{
-				templateDraft.LastSavedDate = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(templateDraft.LastSavedDate), 
+				templateDraft.LastSavedDate = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(templateDraft.LastSavedDate),
 																						_applicationUserProvider.GetApplicationUser().UTCOffsetMinutes).ToString();
 			}
 
@@ -56,6 +56,46 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			var result = await _templatesDAL.GetTemplateShareOptionAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate);
 
 			return Mapper.Map<TemplateShareOption>(result);
+		}
+
+		public async Task<IEnumerable<Template>> GetTemplatesAsync(bool? forEmail, IEnumerable<IntValue> idTemplateTags)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return Mapper.Map<IEnumerable<Template>>(await _templatesDAL.GetTemplatesAsync(user.CurrentContext.IdAppUserContext, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags)));
+		}
+
+		public async Task<int> AddTemplateAsync(string name, string content, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return await _templatesDAL.AddTemplateAsync(user.CurrentContext.IdAppUserContext, name, content, forPrint, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags));
+		}
+
+		public async Task<int> UpdateTemplateAsync(int idTemplate, string name, string content, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return await _templatesDAL.UpdateTemplateAsync(user.CurrentContext.IdAppUserContext, idTemplate, name, content, forPrint, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags));
+		}
+
+		public async Task<int> DeleteTemplateAsync(int idTemplate)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return await _templatesDAL.DeleteTemplateAsync(user.CurrentContext.IdAppUserContext, idTemplate);
+		}
+
+		public async Task<int> EnableCrossMarketingSettingForTemplatesAync(IEnumerable<IntValue> idTemplates)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return await _templatesDAL.EnableCrossMarketingSettingForTemplatesAync(user.CurrentContext.IdAppUserContext, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplates));
+		}
+
+		public async Task<IEnumerable<TemplatesTags>> GetTemplatesTagsAsync()
+		{
+			return Mapper.Map<IEnumerable<TemplatesTags>>(await _templatesDAL.GetTemplatesTagsAsync());
 		}
 	}
 }

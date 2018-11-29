@@ -1,14 +1,25 @@
 ﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
+using Gabriels.CRM.LeadCore.Utilities;
+using System.Web;
+using System.Net;
 
 namespace LeadManagement.ajax
 {
 	public class ListingsHandler : AjaxHandler
 	{
 		private const string GetListingExpenseCategories = "GetListingExpenseCategories";
+		private const string AddListingForCrossMarketing = "AddListingForCrossMarketing";
+		private const string CheckIfCrossMarketingIsAvailableForListing = "CheckIfCrossMarketingIsAvailableForListing";
+		private const string GetCrossMarketingListings = "GetCrossMarketingListings";
+		private const string UpdateCrossMarketingEBlastDate = "UpdateCrossMarketingEBlastDate";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IListingsBL ListingsBL { get; set; }
@@ -18,19 +29,94 @@ namespace LeadManagement.ajax
 			switch (action)
 			{
 				case GetListingExpenseCategories:
-				{
-					var idWebsite = ApplicationUserProvider.GetApplicationUser().Website.IdWebsite;
-					var result = await ListingsBL.GetListingExpenseCategoriesByIdWebsiteAsync(idWebsite);
-					
-					return new ProcessActionResult
 					{
-						Status = true,
-						Data = new
+						var idWebsite = ApplicationUserProvider.GetApplicationUser().Website.IdWebsite;
+						var result = await ListingsBL.GetListingExpenseCategoriesByIdWebsiteAsync(idWebsite);
+
+						return new ProcessActionResult
 						{
-							result = result
+							Status = true,
+							Data = new
+							{
+								result = result
+							}
+						};
+					}
+
+				#region Cross Marketing
+				case AddListingForCrossMarketing:
+					{
+						var sharedIdAppUsers = (ArrayList)ActionParameters.GetObject("idAppUsers");
+						List<IntValue> idAppUsers;
+						try
+						{
+							idAppUsers = sharedIdAppUsers.Cast<int>().Select(value => new IntValue { Value = value }).ToList();
 						}
-					};
-				}
+						catch (Exception)
+						{
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "Invalid 'idAppUsers' parameter."
+							};
+						}
+
+						var idListing = ActionParameters.GetString("idListing");
+						var renderData = new Dictionary<string, object>
+						{
+							{"forCrossMarketingListing", true},
+							{"listingUrl", string.Format("http://{0}/listingdetail/{1}", HttpContext.Current.Request.Headers[HttpRequestHeader.Host.ToString()], idListing)}
+						};
+
+						var notificationData = LeadManagementHelper.Serialize(renderData);
+
+						var result = await ListingsBL.AddListingForCrossMarketingAsync(idListing, ActionParameters.GetBool("isSharedGlobally"), idAppUsers, notificationData);
+
+						return new ProcessActionResult
+						{
+							Status = result > 0,
+							Message = result > 0 ? "Success" : "Error"
+						};
+					}
+				case CheckIfCrossMarketingIsAvailableForListing:
+					{
+						var result = await ListingsBL.CheckIfCrossMarketingIsAvailableForListingAsync(ActionParameters.GetString("idListing"));
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								result
+							}
+						};
+					}
+				case GetCrossMarketingListings:
+					{
+						var listings = await ListingsBL.GetCrossMarketingListingsAsync();
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = "Success",
+							Data = new
+							{
+								listings
+							}
+						};
+					}
+				case UpdateCrossMarketingEBlastDate:
+					{
+						var result = await ListingsBL.UpdateCrossMarketingEBlastDateAsync(ActionParameters.GetString("idListing"), ActionParameters.GetDateTimeOrNull("date"));
+
+						return new ProcessActionResult
+						{
+							Status = result > 0,
+							Message = result > 0 ? "Success" : "Error"
+						};
+					}
+				#endregion
+
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}
