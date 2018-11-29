@@ -21,6 +21,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 							(string.IsNullOrEmpty(src.IdAgent) ? string.Empty : @"\" + src.IdAgent)))
 				.ForMember(dst => dst.IsSubscribedToEmails,
 					map => map.ResolveUsing(src => src.SubscribedToEmails))
+				.ForMember(dst => dst.UnsubscribedFrom,
+					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.UnsubscribedFrom) ? src.UnsubscribedFrom.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries) : null))
 				.ForMember(dst => dst.Date,
 					map => map.ResolveUsing(src => new DateContainerESInfo
 					{

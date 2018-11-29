@@ -181,6 +181,10 @@ BEGIN
 					THEN 0
 				ELSE a.SubscribedToEmails
 				END
+			,(SELECT (CASE WHEN ISNULL(IdAgent, '') <> '' 
+							THEN CAST(IdAgent AS VARCHAR) 
+							ELSE 'from-company' END)  + ',' FROM Configuration_UnsubscribedEmails WHERE IdWebsite = @IdWebsite AND Email = cee.Email 
+			 FOR XML PATH ('')) AS UnsubscribedFrom
 			,a.Title
 			,a.Birthday
 			,a.Anniversary
