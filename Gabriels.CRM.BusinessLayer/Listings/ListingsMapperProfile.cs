@@ -33,7 +33,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				.ForMember(dst => dst.BrokerListings, map => map.NullSubstitute(0));
 
 			CreateMap<ListingExpenseCategoryInfo, ListingExpenseCategory>();
+
 			CreateMap<CrossMarketingListingInfo, CrossMarketingListing>();
+
+			CreateMap<CrossMarketingListingShareOptionInfo, CrossMarketingListingShareOption>();
+
+			CreateMap<CrossMarketingListingShareUserInfo, CrossMarketingListingShareUser>();
 		}
 	}
 }

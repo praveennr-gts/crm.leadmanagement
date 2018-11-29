@@ -83,6 +83,8 @@
     <Compile Include="Enums\PipelineType.cs" />
     <Compile Include="Enums\ShareType.cs" />
     <Compile Include="Listings\CrossMarketingListing.cs" />
+    <Compile Include="Listings\CrossMarketingListingShareOption.cs" />
+    <Compile Include="Listings\CrossMarketingListingShareUser.cs" />
     <Compile Include="Listings\ListingExpenseCategory.cs" />
     <Compile Include="MassEmail\MassEmailClickThroughURLStats.cs" />
     <Compile Include="MassEmail\MassEmailContactStats.cs" />

@@ -7,7 +7,6 @@ using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
-using Gabriels.CRM.LeadCore.Utilities;
 using System.Web;
 using System.Net;
 
@@ -20,6 +19,7 @@ namespace LeadManagement.ajax
 		private const string CheckIfCrossMarketingIsAvailableForListing = "CheckIfCrossMarketingIsAvailableForListing";
 		private const string GetCrossMarketingListings = "GetCrossMarketingListings";
 		private const string UpdateCrossMarketingEBlastDate = "UpdateCrossMarketingEBlastDate";
+		private const string GetListingForCrossMarketing = "GetListingForCrossMarketing";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IListingsBL ListingsBL { get; set; }
@@ -76,6 +76,22 @@ namespace LeadManagement.ajax
 						{
 							Status = result > 0,
 							Message = result > 0 ? "Success" : "Error"
+						};
+					}
+				case GetListingForCrossMarketing:
+					{
+						var idListing = ActionParameters.GetString("idListing");
+
+						var listingForCrossMarketing = await ListingsBL.GetListingForCrossMarketingAsync(idListing);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = "Success",
+							Data = new
+							{
+								listingForCrossMarketing
+							}
 						};
 					}
 				case CheckIfCrossMarketingIsAvailableForListing:

@@ -4,7 +4,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 {
 	public class CrossMarketingListing : IBusinessEntity
 	{
-		public int IdListingExpenseCategory { get; set; }
+		public int IdCrossMarketingListing { get; set; }
 		public int IdWebsite { get; set; }
 		public string IdListing { get; set; }
 	}

@@ -64,6 +64,13 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return await ExecuteAsync("usp_CRM_AddListingForCrossMarketing", new { IdAppUserContext = idAppUserContext, IdListing = idListing, IsSharedGlobally = isSharedGlobally, IdAppUsers = idAppUsers.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
 		}
 
+		public async Task<IEnumerable<CrossMarketingListingShareOptionInfo>> GetListingForCrossMarketingAsync(int idAppUserContext, string idListing)
+		{
+			var listing = await QueryAsync<dynamic>("usp_CRM_GetListingForCrossMarketing", new { IdAppUserContext = idAppUserContext, IdListing = idListing });
+
+			return Slapper.AutoMapper.MapDynamic<CrossMarketingListingShareOptionInfo>(listing);
+		}
+
 		public async Task<bool> CheckIfCrossMarketingIsAvailableForListingAsync(int idAppUserContext, string idListing)
 		{
 			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckIfCrossMarketingIsAvailableForListing", new { IdAppUserContext = idAppUserContext, IdListing = idListing });

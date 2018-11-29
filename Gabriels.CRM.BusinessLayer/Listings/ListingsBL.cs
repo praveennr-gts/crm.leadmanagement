@@ -102,6 +102,15 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return result;
 		}
 
+		public async Task<IEnumerable<CrossMarketingListingShareOption>> GetListingForCrossMarketingAsync(string idListing)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var listingInfos = await _listingsDAL.GetListingForCrossMarketingAsync(user.CurrentContext.IdAppUserContext, idListing);
+
+			return Mapper.Map<IEnumerable<CrossMarketingListingShareOption>>(listingInfos);
+		}
+
 		public async Task<bool> CheckIfCrossMarketingIsAvailableForListingAsync(string idListing)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
