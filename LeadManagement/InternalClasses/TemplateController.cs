@@ -64,8 +64,8 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;            
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+			string IdAgent = currentUser.IdAgent;
             List<Template> templates = new List<Template>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -101,8 +101,8 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;           
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+			string IdAgent = currentUser.IdAgent;
 
             List<KeyValuePair<string, int>> templateGroups = new List<KeyValuePair<string, int>>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -151,7 +151,7 @@ namespace Gabriels.CRM.LeadManagement
             //int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : "";
+			string IdAgent = currentUser.IdAgent;
             int  IdAppUser = currentUser.IdAppUser;
             SqlParameter[] parameters = new SqlParameter[]
                                             {

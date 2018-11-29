@@ -97,7 +97,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			string idAgent = user.RecordType == RecordType.Agent ? user.IdAgent : contact.IdAgent;
+			string idAgent = user.RecordType == RecordType.Agent ||
+							user.RecordType == RecordType.Consultant ||
+							user.RecordType == RecordType.Manager ||
+							user.RecordType == RecordType.TeamMember ? user.IdAgent : contact.IdAgent;
 			if (idAgent == "0") idAgent = null;
 
 			contact.Birthday =

@@ -604,7 +604,7 @@ namespace LeadManagement.Includes.ajax
 							}
 							catch (Exception ex)
 							{
-								ExceptionLogger.LogException(new CRMException(String.Format("Send toolkit/xpressdoc login data account: {0} user:{1}, comments:{2}", currentUser.IdAccount, currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : "", ActionParameters.GetString("comments")), ex));
+								ExceptionLogger.LogException(new CRMException(String.Format("Send toolkit/xpressdoc login data account: {0} user:{1}, comments:{2}", currentUser.IdAccount, currentUser.IdAgent, ActionParameters.GetString("comments")), ex));
 								returnValue =
 									LeadManagementHelper.Serialize(new ProcessActionResult()
 									{
@@ -968,7 +968,7 @@ namespace LeadManagement.Includes.ajax
 							}
 							catch (Exception ex)
 							{
-								ExceptionLogger.LogException(new CRMException(String.Format("Send listing support request account: {0} user:{1}, listing:{2}", currentUser.IdAccount, currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : "", ActionParameters.GetString("listing")), ex));
+								ExceptionLogger.LogException(new CRMException(String.Format("Send listing support request account: {0} user:{1}, listing:{2}", currentUser.IdAccount, currentUser.IdAgent, ActionParameters.GetString("listing")), ex));
 								returnValue =
 									LeadManagementHelper.Serialize(new ProcessActionResult()
 									{

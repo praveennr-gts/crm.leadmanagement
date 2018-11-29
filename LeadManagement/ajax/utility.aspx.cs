@@ -623,9 +623,7 @@ namespace LeadManagement.Includes.ajax
 							postData += "&idaccountgroup=" + currentUser.IdAccountGroup.ToString();
 							postData += "&idwebsite=" + currentUser.Website.IdWebsite.ToString();
 							postData += "&websiteurl=" + currentUser.Website.WebsiteUrl;
-							postData += "&idagent=" + (currentUser.RecordType == RecordType.Agent
-								? currentUser.IdUser.ToString()
-								: null);
+							postData += "&idagent=" + currentUser.IdAgent;
 
 							returnValue = GetUtilityActionResultString(currentUser, url, postData);
 							break;

@@ -165,7 +165,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException($"CRM GetTempAuthenticationToken  {idAppUserPassed} Error ", ex));
+                ExceptionLogger.LogException(new CRMException(
+	                $"CRM GetTempAuthenticationToken  {idAppUserPassed} Error ", ex));
             }
 
             return null;
@@ -196,7 +197,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException($"CRM usp_Admin_GetUsers {IdAccount} Error", ex));
+                ExceptionLogger.LogException(new CRMException(
+	                $"CRM usp_Admin_GetUsers {IdAccount} Error", ex));
 
             }
             return users;
@@ -266,7 +268,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
             return GetDbAgents(IdAgent, IdAccountGroup, IdAccount);
         }
         [RequiresAuthentication]
@@ -283,7 +285,7 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
             return GetDbAgents(IdAgent, IdAccountGroup, IdAccount, (currentUser.RecordType != RecordType.Agent));
         }
         [RequiresAuthentication]
@@ -292,7 +294,7 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
             var agents = new List<Dictionary<string, object>>();
 
             IDataParameter[] parameters =
@@ -515,7 +517,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
 
             var url = "";
 
