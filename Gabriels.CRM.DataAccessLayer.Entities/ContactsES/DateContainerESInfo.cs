@@ -5,22 +5,22 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 {
 	public class DateContainerESInfo
 	{
-		[JsonProperty("dateCreated")]
+		[JsonProperty("dateCreated", DefaultValueHandling = DefaultValueHandling.Ignore)]
 		public DateTime DateCreated { get; set; }
 
-		[JsonProperty("dateModified")]
+		[JsonProperty("dateModified", DefaultValueHandling = DefaultValueHandling.Ignore)]
 		public DateTime DateModified { get; set; }
 
-		[JsonProperty("lastActive")]
+		[JsonProperty("lastActive", DefaultValueHandling = DefaultValueHandling.Ignore)]
 		public DateTime? LastActive { get; set; }
 
-		[JsonProperty("birthday")]
+		[JsonProperty("birthday", DefaultValueHandling = DefaultValueHandling.Ignore)]
 		public DateTime? Birthday { get; set; }
 
-		[JsonProperty("anniversary")]
+		[JsonProperty("anniversary", DefaultValueHandling = DefaultValueHandling.Ignore)]
 		public DateTime? Anniversary { get; set; }
 
-		[JsonProperty("purchaseDate")]
+		[JsonProperty("purchaseDate", DefaultValueHandling = DefaultValueHandling.Ignore)]
 		public DateTime? PurchaseDate { get; set; }
 	}
 }

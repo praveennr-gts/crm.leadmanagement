@@ -1,8 +1,13 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Elasticsearch.Net;
 using Gabriels.CRM.Common.Logging;
 using Nest;
+using Nest.JsonNetSerializer;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 
 namespace Gabriels.CRM.DataAccessLayer.Base
 {
@@ -16,7 +21,26 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				IIndexResponse response = await elasticClient.IndexAsync(document, descriptor => descriptor, CancellationToken.None);
 
-				if (!(response.IsValid && response.Result == Result.Created))
+				if (!response.IsValid)
+				{
+					throw new CRMException(response.DebugInformation, response.OriginalException);
+				}
+			}
+			catch (Exception ex)
+			{
+				throw new CRMException(ex);
+			}
+		}
+
+		public async Task IndexManyAsync<T>(IEnumerable<T> documents) where T : class
+		{
+			try
+			{
+				var elasticClient = GetElasticClient();
+
+				IBulkResponse response = await elasticClient.IndexManyAsync(documents);
+
+				if (!response.IsValid)
 				{
 					throw new CRMException(response.DebugInformation, response.OriginalException);
 				}
@@ -35,7 +59,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				IUpdateResponse<T> response = await elasticClient.UpdateAsync<T>(document, descriptor => descriptor, CancellationToken.None);
 
-				if (!(response.IsValid && response.Result == Result.Updated))
+				if (!response.IsValid)
 				{
 					throw new CRMException(response.DebugInformation, response.OriginalException);
 				}
@@ -57,7 +81,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 					Doc = partialDocument
 				});
 
-				if (!(response.IsValid && response.Result == Result.Updated))
+				if (!response.IsValid)
 				{
 					throw new CRMException(response.DebugInformation, response.OriginalException);
 				}
@@ -68,13 +92,22 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			}
 		}
 
-		private ElasticClient GetElasticClient()
+		protected ElasticClient GetElasticClient()
 		{
-			var connectionSettings = new ConnectionSettings(new Uri(ElasticSearchConfigurationProvider.Uri))
+			var connectionSettings = new ConnectionSettings(new SingleNodeConnectionPool(new Uri(ElasticSearchConfigurationProvider.Uri)),
+															(builtin, settings) =>
+																new JsonNetSerializer(builtin, settings, () => new JsonSerializerSettings
+																												{
+																													NullValueHandling = NullValueHandling.Ignore,
+																													DateFormatString = "yyyy-MM-dd HH:mm:ss Z"
+																												}, 
+																												resolver => resolver.NamingStrategy = new SnakeCaseNamingStrategy()
+												))
 												.DefaultIndex(ElasticSearchConfigurationProvider.Alias)
 												.DisableDirectStreaming();
 
 			return new ElasticClient(connectionSettings);
+
 		}
 	}
 }

@@ -107,10 +107,10 @@ namespace Gabriels.CRM.BusinessLayer
 			//Metadata
 			builder.RegisterType<ChannelMetadataMapper>().SingleInstance();
 			builder.RegisterType<ClientCustomerTypeMetadataMapper>().SingleInstance();
-			builder.RegisterType<ContactPhoneTypeMetadataMapper>().SingleInstance();
+			builder.RegisterType<ContactPhoneTypeMetadataMapper>().SingleInstance().PropertiesAutowired(PropertyWiringOptions.AllowCircularDependencies);
 			builder.RegisterType<ContactPurchaseTypeMetadataMapper>().SingleInstance();
-			builder.RegisterType<ContactRelationshipTypeMetadataMapper>().SingleInstance();
-			builder.RegisterType<ContactTypeMetadataMapper>().SingleInstance();
+			builder.RegisterType<ContactRelationshipTypeMetadataMapper>().SingleInstance().PropertiesAutowired(PropertyWiringOptions.AllowCircularDependencies);
+			builder.RegisterType<ContactTypeMetadataMapper>().SingleInstance().SingleInstance().PropertiesAutowired(PropertyWiringOptions.AllowCircularDependencies);
 			builder.RegisterType<LeadStatusMetadataMapper>().SingleInstance();
 			builder.RegisterType<LifestyleMetadataMapper>().SingleInstance();
 			builder.RegisterType<PropertyDescriptionTypeMetadataMapper>().SingleInstance();

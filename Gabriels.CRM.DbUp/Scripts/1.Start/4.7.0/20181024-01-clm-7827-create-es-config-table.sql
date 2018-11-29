@@ -27,6 +27,6 @@ GO
 
 IF( NOT EXISTS(SELECT 1 FROM Configuration_ElasticSearch WHERE IdWebsite = 0))
 	INSERT INTO Configuration_ElasticSearch
-	VALUES(0, 'http://172.20.1.63:9200', 'crm-contacts', 1)
+	VALUES(0, 'http://172.20.1.63:9200', 'development-crm-contacts', 1)
 
 

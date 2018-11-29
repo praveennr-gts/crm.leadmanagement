@@ -47,7 +47,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract
 
 			foreach (var key in keys)
 			{
-				if (dictionary.ContainsKey(key))
+				if (!string.IsNullOrEmpty(key) && dictionary.ContainsKey(key))
 				{
 					result.Add(dictionary[key]);
 				}

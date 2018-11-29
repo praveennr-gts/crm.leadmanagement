@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
-using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -13,12 +13,18 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 {
 	public class ConfigurationBL : BaseBL, IConfigurationBL
 	{
-
+		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IConfigurationDAL _configurationDAL;
 
 		public ConfigurationBL(IConfigurationDAL configurationDAL)
 		{
 			_configurationDAL = configurationDAL;
+		}
+
+		public ConfigurationBL(IApplicationUserProvider applicationUserProvider, IConfigurationDAL configurationDAL)
+			: this(configurationDAL)
+		{
+			_applicationUserProvider = applicationUserProvider;
 		}
 
 		public string GetJsonConfiguration(Entities.Configuration.Configuration configuration)
@@ -67,14 +73,44 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return new Entities.Configuration.Configuration { Current = defaultConfigurationJson.ToObject<Dictionary<string, object>>() };
 		}
 
-		public bool IsConfigurationFeatureEnabled(Entities.Configuration.Configuration configuration, string key)
+		public bool IsConfigurationFeatureEnabled(string key, Entities.Configuration.Configuration configuration = null)
 		{
-			return ExistsKeyInConfiguration(configuration, key) && Convert.ToBoolean(configuration.Current[key]);
+			if (configuration == null)
+			{
+				configuration = _applicationUserProvider.GetApplicationUser().Configuration;
+			}
+			
+			return ExistsKeyInConfiguration(key, configuration) && Convert.ToBoolean(configuration.Current[key]);
 		}
 
-		public bool ExistsKeyInConfiguration(Entities.Configuration.Configuration configuration, string key)
+		public bool ExistsKeyInConfiguration(string key, Entities.Configuration.Configuration configuration = null)
 		{
+			if (configuration == null)
+			{
+				configuration = _applicationUserProvider.GetApplicationUser().Configuration;
+			}
+
 			return configuration != null && configuration.Current.ContainsKey(key);
+		}
+
+		public bool AllowAgentAccessBrokerContacts(Entities.Configuration.Configuration configuration = null)
+		{
+			if (!ExistsKeyInConfiguration(FeatureFlags.AllowAgentAccessBrokerContacts, configuration))
+			{
+				return false;
+			}
+
+			return IsConfigurationFeatureEnabled(FeatureFlags.AllowAgentAccessBrokerContacts, configuration);
+		}
+
+		public bool AllowBrokerAccessAgentContacts(Entities.Configuration.Configuration configuration = null)
+		{
+			if (!ExistsKeyInConfiguration(FeatureFlags.AllowBrokerAccessAgentContacts, configuration))
+			{
+				return true;
+			}
+
+			return IsConfigurationFeatureEnabled(FeatureFlags.AllowBrokerAccessAgentContacts, configuration);
 		}
 
 		public async Task<IEnumerable<PropertyType>> GetPropertyTypesAsync()

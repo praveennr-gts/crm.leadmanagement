@@ -1,5 +1,6 @@
 ﻿
 
+
 DELETE FROM NotificationType WHERE IdNotificationType = 6 AND Description = 'Contact Type Match Notification'
 
 IF NOT EXISTS(SELECT 1 FROM NotificationType WHERE IdNotificationType = 6)
