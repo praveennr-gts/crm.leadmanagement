@@ -61,7 +61,7 @@ namespace LeadManagement.InternalClasses
         public static Dictionary<string, object> GetContactContext(string IdContact, bool? IncludeCompanyDetails = null)
 		{
             var currentUser = AuthenticationManager.CurrentUser;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string AuthenticationToken = currentUser.Token;
@@ -109,7 +109,7 @@ namespace LeadManagement.InternalClasses
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            IdAgent = (currentUser.RecordType == RecordType.Agent) ? currentUser.IdUser : IdAgent;
+            IdAgent = currentUser.IdAgent;
             
             var leads = new List<Lead>();
             var totalResults = 0;
@@ -159,7 +159,7 @@ namespace LeadManagement.InternalClasses
             var currentUser = AuthenticationManager.CurrentUser;            
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;           
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
 
             var result = new List<KeyValuePair<string, int>>();
 
