@@ -1,19 +1,16 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetListingForCrossMarketing') IS NOT NULL
-    DROP PROCEDURE usp_CRM_GetListingForCrossMarketing
+IF OBJECT_ID('usp_CRM_GetCrossMarketingListings') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetCrossMarketingListings
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetListingForCrossMarketing] 
-	@IdAppUserContext INT
-	,@IdListing VARCHAR(30)
+CREATE PROCEDURE usp_CRM_GetCrossMarketingListings @IdAppUserContext INT
 AS
 BEGIN
-	SET NOCOUNT ON;
-
 	DECLARE @IdAppUser INT
 		,@IdWebsite INT
 
@@ -25,17 +22,21 @@ BEGIN
 		AND b.IdAccount = c.IdAccount
 	WHERE a.IdAppUserContext = @IdAppUserContext
 
-	SELECT 
-		l.IsSharedGlobally
-		,u.IdAppUser AS Users_IdAppUser
-		,FirstName + ' ' + LastName AS Users_Name
-	FROM CrossMarketing_Listings l
-	INNER JOIN CrossMarketing_Listings_Users u ON l.IdCrossMarketingListing = u.IdCrossMarketingListing
-	INNER JOIN AppUser b ON u.IdAppUser = b.IdAppUser
-	WHERE l.IdListing = @IdListing 
-		AND l.IdAppUser = @IdAppUser
+	SELECT a.IdCrossMarketingListing
+		,IdWebsite
+		,IdListing
+	FROM CrossMarketing_Listings a WITH (NOLOCK)
+	LEFT JOIN CrossMarketing_Listings_Users b WITH (NOLOCK) ON a.IdCrossMarketingListing = b.IdCrossMarketingListing
+		AND b.IdAppUser = @IdAppUser
+	WHERE a.IdWebsite = @IdWebsite
+		AND (
+			a.IsSharedGlobally = 1
+			OR b.IdAppUser = @IdAppUser
+			OR a.IdAppUser = @IdAppUser
+			)
 END
-
 GO
 
-GRANT EXEC ON [dbo].[usp_CRM_GetListingForCrossMarketing] TO [crm]
+GRANT EXEC
+	ON [dbo].usp_CRM_GetCrossMarketingListings
+	TO [crm]
