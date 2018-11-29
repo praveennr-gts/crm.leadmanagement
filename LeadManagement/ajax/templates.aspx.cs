@@ -132,7 +132,10 @@ namespace LeadManagement.Includes.ajax
                                 : null,
                             ActionParameters.Exists("Body")
                                 ? ActionParameters.GetString("Body")
-                                : null);
+                                : null,
+							ActionParameters.Exists("AdditionalData")
+								? ActionParameters.GetString("AdditionalData")
+								:null);
 
                         Template template = null;
                         if (result)

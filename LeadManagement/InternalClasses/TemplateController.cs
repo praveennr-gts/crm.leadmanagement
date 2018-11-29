@@ -268,7 +268,8 @@ namespace Gabriels.CRM.LeadManagement
 											string DefaultBCC,
 											string DefaultFrom,
 											string Subject,
-											string Body)
+											string Body,
+											string AdditionalData = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			string AuthenticationToken = currentUser.Token;
@@ -282,7 +283,8 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@DefaultBCC", DefaultBCC),
                                                 new SqlParameter("@DefaultFrom", DefaultFrom),
                                                 new SqlParameter("@Subject", Subject),
-                                                new SqlParameter("@Body", Body)
+                                                new SqlParameter("@Body", Body),
+												new SqlParameter("@AdditionalData", AdditionalData)
                                               };
 
 			string strSqlProcedureLog = "usp_CRM_UpdateEmailTemplates " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
