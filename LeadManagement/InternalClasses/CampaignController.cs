@@ -211,7 +211,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string AuthenticationToken = currentUser.Token;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
             List<ListingSearchCampaign> lstSearches = new List<ListingSearchCampaign>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -253,7 +253,7 @@ namespace Gabriels.CRM.LeadManagement
             
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;           
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
 
             List<MassEmailCampaign> lstMassCampaigns = new List<MassEmailCampaign>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -297,7 +297,7 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
             List<DripMarketingWorkflow> lstWorkflows = new List<DripMarketingWorkflow>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -363,7 +363,7 @@ namespace Gabriels.CRM.LeadManagement
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
 
             List<DripMarketingCampaign> lstCampaigns = new List<DripMarketingCampaign>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -731,7 +731,7 @@ namespace Gabriels.CRM.LeadManagement
 
                 int IdAccount = currentUser.IdAccount;
                 int IdAccountGroup = currentUser.IdAccountGroup;
-                string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+                string IdAgent = currentUser.IdAgent;
                 int IdAppUser = currentUser.IdAppUser;
                 string CreatedBy = currentUser.IdUser;
                 int rowsAffected = 0;
@@ -883,7 +883,7 @@ namespace Gabriels.CRM.LeadManagement
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
 
             SqlParameter[] parameters = new SqlParameter[]
                                             {
