@@ -1,8 +1,8 @@
 IF NOT EXISTS (
 		SELECT *
 		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE TABLE_NAME = 'Appuser'
+		WHERE TABLE_NAME = 'AppUser_Contexts'
 			AND COLUMN_NAME = 'Dashboard'
 		)
-	ALTER TABLE Appuser ADD Dashboard VARCHAR(50)
+	ALTER TABLE AppUser_Contexts ADD Dashboard VARCHAR(50)
 GO
