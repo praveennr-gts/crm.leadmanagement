@@ -5,6 +5,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Templates
 	public class TemplateInfo : IEntity
 	{
 		public int IdTemplate { get; set; }
+		public string Name { get; set; }
 		public string TemplatePath { get; set; }
 		public string Content { get; set; }
 		public string PreviewImageUrl { get; set; }

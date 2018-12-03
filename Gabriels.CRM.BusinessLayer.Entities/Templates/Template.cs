@@ -5,6 +5,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Templates
 	public class Template : IBusinessEntity
 	{
 		public int IdTemplate { get; set; }
+		public string Name { get; set; }
 		public string TemplatePath { get; set; }
 		public string TemplateFileName { get; set; }
 		public string Content { get; set; }

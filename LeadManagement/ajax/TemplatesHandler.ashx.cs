@@ -134,7 +134,7 @@ namespace LeadManagement.ajax
 								Message = "Invalid 'idTemplateTags' parameter."
 							};
 
-						var templates = TemplatesBL.GetTemplatesAsync(forEmail, idTemplateTags);
+						var templates = await TemplatesBL.GetTemplatesAsync(forEmail, idTemplateTags);
 
 						return new ProcessActionResult
 						{

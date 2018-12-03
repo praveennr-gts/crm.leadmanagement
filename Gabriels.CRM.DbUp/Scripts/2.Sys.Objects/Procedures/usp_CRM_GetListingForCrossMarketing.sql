@@ -30,8 +30,8 @@ BEGIN
 		,u.IdAppUser AS Users_IdAppUser
 		,FirstName + ' ' + LastName AS Users_Name
 	FROM CrossMarketing_Listings l
-	INNER JOIN CrossMarketing_Listings_Users u ON l.IdCrossMarketingListing = u.IdCrossMarketingListing
-	INNER JOIN AppUser b ON u.IdAppUser = b.IdAppUser
+	LEFT JOIN CrossMarketing_Listings_Users u ON l.IdCrossMarketingListing = u.IdCrossMarketingListing
+	LEFT JOIN AppUser b ON u.IdAppUser = b.IdAppUser
 	WHERE l.IdListing = @IdListing 
 		AND l.IdAppUser = @IdAppUser
 END
