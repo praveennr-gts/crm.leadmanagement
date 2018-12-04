@@ -13,6 +13,10 @@ CREATE PROCEDURE [dbo].[usp_CRM_DeleteTemplate] @IdAppUserContext INT
 	,@IdTemplate INT
 AS
 BEGIN
+	DELETE 
+	FROM Templates_TemplateTags
+	WHERE IdTemplate = @IdTemplate
+
 	DELETE
 	FROM Templates
 	WHERE IdTemplate = @IdTemplate
