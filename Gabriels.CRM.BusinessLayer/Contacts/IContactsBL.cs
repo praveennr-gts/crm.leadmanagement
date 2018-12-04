@@ -132,5 +132,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task IndexMany(IEnumerable<ContactESInfo> contacts);
 
 		Task UpdateLastActiveDateAsync(int idContact, DateTime? dateTime = null);
+
+		Task<IEnumerable<ContactChangeLog>> GetUnprocessedContactChangeLogsAsync();
+
+		Task<bool> UpdateContactChangeLogStatusAsync(int idContactChangeLog, bool isProcessed);
 	}
 }

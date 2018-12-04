@@ -1371,5 +1371,55 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			//Assert
 			Assert.IsNotNull(result);
 		}
+
+		[Test]
+		public async Task Test_GetUnprocessedContactChangeLogsAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
+			var listingsDAL = new Mock<IListingsDAL>();
+			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
+
+			contactsDAL.Setup(dal => dal.GetUnprocessedContactChangeLogsAsync())
+				.Returns(Task.FromResult<IEnumerable<ContactChangeLogInfo>>(new List<ContactChangeLogInfo>()));
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
+
+			//Act
+			var result = await contactsBL.GetUnprocessedContactChangeLogsAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_UpdateContactChangeLogStatusAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
+			var listingsDAL = new Mock<IListingsDAL>();
+			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
+
+			contactsDAL.Setup(dal => dal.UpdateContactChangeLogStatusAsync(It.IsAny<int>(), It.IsAny<bool>()))
+				.Returns(Task.FromResult<int>(1));
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
+
+			//Act
+			var result = await contactsBL.UpdateContactChangeLogStatusAsync(It.IsAny<int>(), It.IsAny<bool>());
+
+			//Assert
+			Assert.IsTrue(result);
+		}
 	}
 }

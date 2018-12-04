@@ -998,5 +998,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 		}
 
+		public async Task<IEnumerable<ContactChangeLog>> GetUnprocessedContactChangeLogsAsync()
+		{
+			var result = await _contactsDAL.GetUnprocessedContactChangeLogsAsync();
+
+			return Mapper.Map<IEnumerable<ContactChangeLog>>(result);
+		}
+
+		public async Task<bool> UpdateContactChangeLogStatusAsync(int idContactChangeLog, bool isProcessed)
+		{
+			return (await _contactsDAL.UpdateContactChangeLogStatusAsync(idContactChangeLog, isProcessed)) > 0;
+		}
 	}
 }

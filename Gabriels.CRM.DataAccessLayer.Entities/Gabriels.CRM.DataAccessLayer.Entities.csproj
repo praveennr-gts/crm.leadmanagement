@@ -87,6 +87,7 @@
     <Compile Include="ContactsES\AddressESInfo.cs" />
     <Compile Include="ContactsES\BasePreferenceESInfo.cs" />
     <Compile Include="ContactsES\CommercialBuyerESInfo.cs" />
+    <Compile Include="ContactsES\ContactChangeLogInfo.cs" />
     <Compile Include="ContactsES\ContactESInfo.cs" />
     <Compile Include="ContactsES\DateContainerESInfo.cs" />
     <Compile Include="ContactsES\DecimalIntervalESInfo.cs" />
