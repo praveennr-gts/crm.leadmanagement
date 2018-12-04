@@ -22,14 +22,6 @@ namespace Gabriels.CRM.Monitor
 
 			TaskScheduler.UnobservedTaskException += TaskScheduler_UnobservedTaskException;
 			AsyncContext.Run(() => MainAsync());
-			//Gabriels.CRM.ModuleContainer.Container.Initialize(new List<Module> { new MonitorModule() });
-
-			//ServiceBase[] ServicesToRun;
-			//ServicesToRun = new ServiceBase[]
-			//{
-			//	new ContactMonitorService()
-			//};
-			//ServiceBase.Run(ServicesToRun);
 		}
 
 		static void TaskScheduler_UnobservedTaskException(object sender, UnobservedTaskExceptionEventArgs e)
@@ -46,13 +38,9 @@ namespace Gabriels.CRM.Monitor
 				ServiceBase[] ServicesToRun;
 				ServicesToRun = new ServiceBase[]
 				{
-				new ContactMonitorService()
+					new ContactMonitorService()
 				};
 				ServiceBase.Run(ServicesToRun);
-				
-				//var contactMonitorService = new ContactMonitorService();
-				//contactMonitorService.Initialize();
-				//await contactMonitorService.Execute();
 			});
 		}
 	}
