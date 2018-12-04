@@ -64,7 +64,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 		    {"enablePrintOrderRadiusSupport", false},
 		    {"enableApprovalQueue", false},
 			{"enableYapmoIntegration", false},
-			{"enableSalesPipelineWidget", true }
+			{"enableSalesPipelineWidget", true },
+			{"enableMarketPulseWidget", true }
 		};
     }
 }
