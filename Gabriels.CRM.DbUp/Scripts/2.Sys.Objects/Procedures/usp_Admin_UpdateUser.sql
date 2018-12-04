@@ -36,7 +36,7 @@ BEGIN
 
 	IF @IdAccountGroup = 530 AND @Active = 'N'
 	BEGIN
-	EXEC [172.20.20.20].[REALESTATE_ADMIN].[dbo].[uspAdmin_Agents_DeleteManuallyEnteredByIdAgent]
+	EXEC [172.20.21.21].[REALESTATE_ADMIN].[dbo].[uspAdmin_Agents_DeleteManuallyEnteredByIdAgent]
 		@pIdUser = 10252739 --xcelerate user
       ,@pIdAccountGroup = @IdAccountGroup
       ,@pIdPermission = 93

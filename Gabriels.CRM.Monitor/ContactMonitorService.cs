@@ -90,7 +90,7 @@ namespace Gabriels.CRM.Monitor
 		{
 			if (item.IsProcessed) return;
 
-			if (string.Equals(item.Action, "insert") || string.Equals(item.Action, "update"))
+			if (string.Equals(item.Action, "insert", StringComparison.CurrentCultureIgnoreCase) || string.Equals(item.Action, "update", StringComparison.CurrentCultureIgnoreCase))
 			{
 				var contactsBL = ModuleContainer.Container.Resolve<IContactsBL>();
 

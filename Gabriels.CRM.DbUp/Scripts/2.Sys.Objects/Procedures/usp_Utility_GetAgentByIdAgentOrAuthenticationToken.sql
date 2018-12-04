@@ -133,7 +133,7 @@ BEGIN
 			,@AgentAddressState = ISNULL(BrokerAddressState, '')
 			,@AgentAddressZip = ISNULL(BrokerAddressZip, '')
 			,@AgentAddressCountry = ISNULL(BrokerAddressCountry, '')
-		FROM [172.20.20.20].REALESTATE_ADMIN.dbo.Brokers_ManuallyEntered c WITH (NOLOCK)
+		FROM [172.20.21.21].REALESTATE_ADMIN.dbo.Brokers_ManuallyEntered c WITH (NOLOCK)
 		LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.BrokerAddressState = Us.[state]
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = @IdAccount

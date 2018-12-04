@@ -46,8 +46,8 @@
 			// ProjectInstaller
 			// 
 			this.Installers.AddRange(new System.Configuration.Install.Installer[] {
-            this.monitorServiceProcessInstaller,
-            this.monitorServiceInstaller});
+			this.monitorServiceProcessInstaller,
+			this.monitorServiceInstaller});
 
 		}
 
