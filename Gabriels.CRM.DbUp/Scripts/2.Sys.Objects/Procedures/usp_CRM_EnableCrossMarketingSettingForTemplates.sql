@@ -14,15 +14,7 @@ AS
 BEGIN
 	DECLARE @CrossMarketingIdTag INT
 		,@IdWebsite INT
-		,@MinId INT = 0
-		,@MaxId INT = 0
-		,@TempIdTemplate INT
 		,@IdAppUser INT
-
-	CREATE TABLE #TemplateAddition (
-		IdNo INT IDENTITY(1, 1)
-		,IdTemplate INT
-		)
 
 	SELECT @IdWebsite = c.IdWebsite
 		,@IdAppUser = b.IdAppUser
@@ -32,99 +24,28 @@ BEGIN
 		AND b.IdAccount = c.IdAccount
 	WHERE a.IdAppUserContext = @IdAppUserContext
 
-	INSERT INTO #TemplateAddition (IdTemplate)
-	SELECT [Value]
-	FROM @IdTemplates
-	WHERE [Value] NOT IN (
-			SELECT IdTemplate
-			FROM Templates WITH (NOLOCK)
-			WHERE IdWebsite = @IdWebsite
-			)
-
-	SELECT @MinId = MIN(IdNo)
-		,@MaxId = MAX(IdNo)
-	FROM #TemplateAddition
-
 	SELECT @CrossMarketingIdTag = IdTemplateTag
 	FROM TemplatesTags WITH (NOLOCK)
 	WHERE NAME = 'Cross Marketing'
 
 	IF dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'set-cross-marketing-templates') = 1
 	BEGIN
-		DELETE
-		FROM Templates_TemplateTags
-		WHERE IdTemplateTag = @CrossMarketingIdTag
-			AND IdTemplate IN (
-				SELECT [value]
-				FROM @IdTemplates
-				)
+		DELETE FROM CrossMarketing_Website_Templates WHERE IdWebsite = @IdWebsite
 
-		INSERT INTO Templates_TemplateTags (
-			IdTemplateTag
-			,IdTemplate
-			)
-		SELECT @CrossMarketingIdTag
-			,[value]
+		INSERT INTO CrossMarketing_Website_Templates(IdWebsite, IdTemplate)
+		SELECT @IdWebsite, b.IdTemplate 
 		FROM @IdTemplates a
 		INNER JOIN Templates b ON a.[value] = b.IdTemplate
-		WHERE b.IdWebsite = @IdWebsite
-			OR (
-				b.IdWebsite = 0
-				AND b.IsPredefined = 1
-				)
-
-		WHILE @MinId <= @MaxId
-		BEGIN
-			INSERT INTO Templates (
-				IdWebsite
-				,NAME
-				,Content
-				,DateCreated
-				,DateUpdated
-				,CreatedBy
-				,UpdatedBy
-				,ForPrint
-				,ForEmail
-				)
-			SELECT @IdWebsite
-				,NAME
-				,Content
-				,GetDate()
-				,GetDate()
-				,@IdAppUser
-				,@IdAppUser
-				,ForPrint
-				,ForEmail
-			FROM Templates
-			WHERE IdTemplate IN (
-					SELECT IdTemplate
-					FROM #TemplateAddition
-					WHERE IdNo = @MinId
-					)
-
-			SET @TempIdTemplate = SCOPE_IDENTITY()
-
-			INSERT INTO Templates_TemplateTags (
-				IdTemplateTag
-				,IdTemplate
-				)
-			SELECT @CrossMarketingIdTag
-				,@TempIdTemplate
-
-			SET @MinId = @MinId + 1
-			SET @TempIdTemplate = 0
-		END
+		INNER JOIN Templates_TemplateTags t ON b.IdTemplate = t.IdTemplate
+		WHERE IdTemplateTag = @CrossMarketingIdTag
 	END
-
+	
 	SELECT a.*
-	FROM Templates a WITH (NOLOCK)
+	FROM CrossMarketing_Website_Templates t
+	INNER JOIN Templates a WITH (NOLOCK) ON t.IdTemplate = a.IdTemplate
 	INNER JOIN Templates_TemplateTags b WITH (NOLOCK) ON a.IdTemplate = b.IdTemplate
 	INNER JOIN TemplatesTags c WITH (NOLOCK) ON b.IdTemplateTag = c.IdTemplateTag
-	WHERE c.NAME = 'Cross Marketing'
-		AND (
-			a.IdWebsite = @IdWebsite
-			OR a.IdWebsite = 0
-			)
+	WHERE c.IdTemplateTag = @CrossMarketingIdTag AND t.IdWebsite = @IdWebsite
 END
 GO
 

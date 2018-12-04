@@ -77,3 +77,19 @@ IF NOT EXISTS (
 			,IdTemplateTag
 			)
 		)
+GO
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'CrossMarketing_Website_Templates'
+		)
+	CREATE TABLE CrossMarketing_Website_Templates (
+		[IdWebsite] [int] NOT NULL,
+		[IdTemplate] [int] NOT NULL FOREIGN KEY REFERENCES Templates(IdTemplate),
+	 CONSTRAINT [PK_CrossMarketing_Website_Templates] PRIMARY KEY CLUSTERED 
+	(
+		[IdWebsite] ASC,
+		[IdTemplate] ASC 
+	)WITH (PAD_INDEX  = OFF, STATISTICS_NORECOMPUTE  = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS  = ON, ALLOW_PAGE_LOCKS  = ON) ON [PRIMARY]
+	) ON [PRIMARY]
+	GO

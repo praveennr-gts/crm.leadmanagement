@@ -25,16 +25,13 @@ BEGIN
 	SELECT a.*
 	FROM Templates a WITH (NOLOCK)
 	INNER JOIN Templates_TemplateTags b WITH (NOLOCK) ON a.IdTemplate = b.IdTemplate
-	WHERE (
-			a.IdWebsite = @IdWebsite
-			OR a.IdWebsite = 0
-			)
+	WHERE a.IdWebsite = @IdWebsite
 		AND b.IdTemplateTag IN (
 			SELECT [Value]
 			FROM @IdTemplateTags
 			)
 		AND (
-			ISNULL(@ForEmail, '') = ''
+			(@ForEmail IS NULL)
 			OR (
 				@ForEmail = 0
 				AND a.ForPrint = 1

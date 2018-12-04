@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -13,7 +14,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_DeleteTemplate] @IdAppUserContext INT
 AS
 BEGIN
 	DELETE
-	FROM Template
+	FROM Templates
 	WHERE IdTemplate = @IdTemplate
 END
 GO
