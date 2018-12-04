@@ -109,7 +109,9 @@ namespace LeadManagement.ajax
 					}
 				case GetCrossMarketingListings:
 					{
-						var listings = await ListingsBL.GetCrossMarketingListingsAsync();
+						var eneRecords = await ListingsBL.GetCrossMarketingListingsAsync();
+
+						var listings = eneRecords.Select(rec => new Listing(rec));
 
 						return new ProcessActionResult
 						{
