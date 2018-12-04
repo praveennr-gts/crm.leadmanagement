@@ -40,8 +40,8 @@
 			// monitorServiceInstaller
 			// 
 			this.monitorServiceInstaller.Description = "Service used for contact monitoring";
-			this.monitorServiceInstaller.DisplayName = "CRM - ContactMonitor";
-			this.monitorServiceInstaller.ServiceName = "CRM - ContactMonitor";
+			this.monitorServiceInstaller.DisplayName = "CRM - Contact Monitor";
+			this.monitorServiceInstaller.ServiceName = "CRM - Contact Monitor";
 			// 
 			// ProjectInstaller
 			// 

@@ -23,7 +23,6 @@ namespace Gabriels.CRM.Monitor
 
 		private SqlTableDependency<ContactChangeLog> contactChangeLogDependency;
 		private ActionBlock<ContactChangeLog> contactIndexBlock;
-		private System.Timers.Timer timer = new System.Timers.Timer();
 
 		public ContactMonitorService()
 		{
@@ -34,7 +33,7 @@ namespace Gabriels.CRM.Monitor
 		{
 			Initialize();
 
-			Execute();
+			ProcessPendingContacts();
 		}
 
 		protected override void OnStop()
@@ -46,23 +45,10 @@ namespace Gabriels.CRM.Monitor
 		{
 			try
 			{
-				timer.Elapsed += Timer_Elapsed;
-				timer.Interval = 5000; //number in milisecinds  
-				timer.Enabled = true;
-
 				contactIndexBlock = new ActionBlock<ContactChangeLog>(
 													async item =>
 													{
-														if (item.IsProcessed) return;
-
-														if (string.Equals(item.Action, "insert") || string.Equals(item.Action, "update"))
-														{
-															var contactsBL = ModuleContainer.Container.Resolve<IContactsBL>();
-
-															await contactsBL.IndexByIdContactAsync(item.IdContact);
-
-															await contactsBL.UpdateContactChangeLogStatusAsync(item.IdContactChangeLog, true);
-														}
+														await ConsumeContactChangeLog(item);
 													},
 													new ExecutionDataflowBlockOptions
 													{
@@ -82,11 +68,39 @@ namespace Gabriels.CRM.Monitor
 			}
 		}
 
-		private void Timer_Elapsed(object sender, ElapsedEventArgs e)
+		private void CleanUp()
 		{
+			try
+			{
+				cancellationTokenSource.Cancel();
+
+				contactChangeLogDependency.Stop();
+				contactChangeLogDependency.Dispose();
+
+				contactIndexBlock.Complete();
+			}
+			catch (Exception ex)
+			{
+				Logger.Error("CleanUp error", ex);
+			}
 		}
 
-		public async Task Execute()
+
+		private static async Task ConsumeContactChangeLog(ContactChangeLog item)
+		{
+			if (item.IsProcessed) return;
+
+			if (string.Equals(item.Action, "insert") || string.Equals(item.Action, "update"))
+			{
+				var contactsBL = ModuleContainer.Container.Resolve<IContactsBL>();
+
+				await contactsBL.IndexByIdContactAsync(item.IdContact);
+
+				await contactsBL.UpdateContactChangeLogStatusAsync(item.IdContactChangeLog, true);
+			}
+		}
+
+		public async Task ProcessPendingContacts()
 		{
 			try
 			{
@@ -101,25 +115,6 @@ namespace Gabriels.CRM.Monitor
 			catch (Exception ex)
 			{
 				Logger.Error("Execute error", ex);
-			}
-		}
-
-		private  void CleanUp()
-		{
-			try
-			{
-				cancellationTokenSource.Cancel();
-
-				contactChangeLogDependency.Stop();
-				contactChangeLogDependency.Dispose();
-
-				contactIndexBlock.Complete();
-				timer.Enabled = false;
-				timer.Dispose();
-			}
-			catch (Exception ex)
-			{
-				Logger.Error("CleanUp error", ex);
 			}
 		}
 
