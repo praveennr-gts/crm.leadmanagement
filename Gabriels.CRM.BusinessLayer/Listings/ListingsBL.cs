@@ -102,13 +102,19 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return result;
 		}
 
-		public async Task<IEnumerable<CrossMarketingListingShareOption>> GetListingForCrossMarketingAsync(string idListing)
+		public async Task<CrossMarketingListingShareOption> GetListingForCrossMarketingAsync(string idListing)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var listingInfos = await _listingsDAL.GetListingForCrossMarketingAsync(user.CurrentContext.IdAppUserContext, idListing);
 
-			return Mapper.Map<IEnumerable<CrossMarketingListingShareOption>>(listingInfos);
+			var crossMarketingListingShareOption = new CrossMarketingListingShareOption
+			{
+				IsSharedGlobally = listingInfos.Select(l => l.IsSharedGlobally).FirstOrDefault(),
+				Users = Mapper.Map<List<CrossMarketingListingShareUser>>(listingInfos.Select(l => l.Users.FirstOrDefault()))
+			};
+
+			return crossMarketingListingShareOption;
 		}
 
 		public async Task<bool> CheckIfCrossMarketingIsAvailableForListingAsync(string idListing)
