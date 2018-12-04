@@ -17,7 +17,7 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 
 			CreateMap<TemplateInfo, Template>()
 				.ForMember(t => t.TemplateFileName,
-					map => map.ResolveUsing(ti => !string.IsNullOrEmpty(ti.TemplatePath) ? ti.TemplatePath.Split(',').Last() : ti.TemplatePath));
+					map => map.ResolveUsing(ti => !string.IsNullOrEmpty(ti.TemplatePath) ? ti.TemplatePath.Split('\\').Last() : ti.TemplatePath));
 
 			CreateMap<TemplatesTagsInfo, TemplatesTags>();
 		}

@@ -21,6 +21,7 @@ namespace LeadManagement.ajax
 		private const string DeleteTemplate = "DeleteTemplate";
 		private const string EnableCrossMarketingSettingForTemplates = "EnableCrossMarketingSettingForTemplates";
 		private const string GetTemplatesTags = "GetTemplatesTags";
+		private const string GetCrossMarketingWebsiteTemplates = "GetCrossMarketingWebsiteTemplates";
 
 		public ITemplatesBL TemplatesBL { get; set; }
 
@@ -190,6 +191,20 @@ namespace LeadManagement.ajax
 						{
 							Status = result > 0,
 							Message = result > 0 ? "Success" : "Error"
+						};
+					}
+				case GetCrossMarketingWebsiteTemplates:
+					{
+						var templates = await TemplatesBL.GetCrossMarketingWebsiteTemplatesAync();
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = "Success",
+							Data = new
+							{
+								templates
+							}
 						};
 					}
 				case EnableCrossMarketingSettingForTemplates:

@@ -86,6 +86,13 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			return await _templatesDAL.DeleteTemplateAsync(user.CurrentContext.IdAppUserContext, idTemplate);
 		}
 
+		public async Task<IEnumerable<Template>> GetCrossMarketingWebsiteTemplatesAync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return Mapper.Map<IEnumerable<Template>>(await _templatesDAL.GetCrossMarketingWebsiteTemplatesAync(user.CurrentContext.IdAppUserContext));
+		}
+
 		public async Task<int> EnableCrossMarketingSettingForTemplatesAync(IEnumerable<IntValue> idTemplates)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();

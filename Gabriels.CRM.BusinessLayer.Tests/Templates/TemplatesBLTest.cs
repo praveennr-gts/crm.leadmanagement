@@ -225,6 +225,30 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 		}
 
 		[Test]
+		public async Task Test_GetCrossMarketingWebsiteTemplatesAync()
+		{
+			//Arrange
+			var templatesDAL = new Mock<ITemplatesDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+
+			templatesDAL.Setup(dal => dal.GetCrossMarketingWebsiteTemplatesAync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Empty<TemplateInfo>()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context { IdAppUserContext = 1 }
+			  });
+
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
+
+			//Act
+			var result = await templatesBL.GetCrossMarketingWebsiteTemplatesAync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
 		public async Task Test_EnableCrossMarketingSettingForTemplatesAync()
 		{
 			//Arrange
