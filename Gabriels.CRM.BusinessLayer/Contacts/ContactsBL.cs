@@ -158,7 +158,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name",
 			bool orderAscending = true, bool? includeCompanyDetails = null,
 			IEnumerable<ContactType> contactTypes = null, IEnumerable<ContactType> excludedContactTypes = null,
-			IEnumerable<IntValue> leadStatuses = null, IEnumerable<IntValue> leadTypes = null, string leadFlag = null)
+			IEnumerable<IntValue> leadStatuses = null, IEnumerable<IntValue> leadTypes = null, string leadFlag = null, int? idAppUserConsultant = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -174,7 +174,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						recordsTo, searchTerm, orderBy, orderAscending, includeCompanyDetails,
 						Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes),
 						Mapper.Map<IEnumerable<ContactTypeInfo>>(excludedContactTypes),
-						Mapper.Map<IEnumerable<IntValueInfo>>(leadStatuses), Mapper.Map<IEnumerable<IntValueInfo>>(leadTypes), leadFlag);
+						Mapper.Map<IEnumerable<IntValueInfo>>(leadStatuses), Mapper.Map<IEnumerable<IntValueInfo>>(leadTypes), leadFlag, idAppUserConsultant);
 
 			foreach (var contact in result)
 			{
