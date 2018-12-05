@@ -12,6 +12,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 		public ContactInfoToContactESInfoMapperProfile()
 		{
 			CreateMap<ContactInfo, ContactESInfo>()
+				.ForMember(dst => dst.Id,
+					map => map.ResolveUsing(src => src.IdContact))
 				.ForMember(dst => dst.IdAgent,
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : null))
 				.ForMember(dst => dst.Account,
