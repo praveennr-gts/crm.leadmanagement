@@ -1,4 +1,4 @@
-SET ANSI_NULLS ON
+﻿SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -135,7 +135,11 @@ BEGIN
 
 	SELECT @IdRole = IdRole
 	FROM roles
-	WHERE Rolename = 'Default Agent'
+	WHERE Rolename = CASE 
+			WHEN @IdWebsite = 258
+				THEN 'PMP – Agent'
+			ELSE 'Default Agent'
+			END
 		AND IdWebsite = @IdWebsite
 
 	IF @IdRole IS NULL
@@ -158,7 +162,11 @@ BEGIN
 		,@IdAccountGroup
 		,@IdAccount
 		,@IdRecord
-		,'Default Agent'
+		,CASE 
+			WHEN @IdWebsite = 258
+				THEN 'PMP – Agent'
+			ELSE 'Default Agent'
+			END
 		,1
 
 	INSERT INTO AppUser_Context_Roles (
@@ -212,7 +220,6 @@ BEGIN
 				,agentprofilevideo_evoker = ''
 		END
 	END
-			--SELECT SCOPE_IDENTITY() AS IdAppUser
 END
 GO
 
