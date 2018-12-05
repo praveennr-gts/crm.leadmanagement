@@ -17,8 +17,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.Account,
 					map => map.ResolveUsing(
 						src =>
-							String.Format(@"{0}\{1}\{2}", src.IdAccountGroup, src.IdWebsite, src.IdAccount) +
-							(string.IsNullOrEmpty(src.IdAgent) ? string.Empty : @"\" + src.IdAgent)))
+							String.Format(@"{0}/{1}/{2}", src.IdAccountGroup, src.IdWebsite, src.IdAccount) +
+							(string.IsNullOrEmpty(src.IdAgent) ? string.Empty : @"/" + src.IdAgent)))
 				.ForMember(dst => dst.IsSubscribedToEmails,
 					map => map.ResolveUsing(src => src.SubscribedToEmails))
 				.ForMember(dst => dst.UnsubscribedFrom,
@@ -32,8 +32,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 						Anniversary = src.Anniversary,
 						PurchaseDate = src.PurchaseDate
 					}))
-				.ForMember(dst => dst.ExternalSyncEsInfo,
-					map => map.ResolveUsing(src => new ExternalSyncESInfo { Google = "tbc", Outlook = "tbc" }))
+				//.ForMember(dst => dst.ExternalSyncEsInfo,
+				//	map => map.ResolveUsing(src => new ExternalSyncESInfo { Google = "tbc", Outlook = "tbc" }))
 				.ForMember(dst => dst.Lead,
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Flag) ? new LeadContainerESInfo { Flag = src.Flag } : null))
 				.ForMember(dst => dst.Tags,
