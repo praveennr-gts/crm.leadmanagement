@@ -118,8 +118,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
-			using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
-			{
+			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+			//{
 				var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent, user.Token);
 
 				if (_elasticSearchConfigurationProvider.Enabled)
@@ -135,10 +135,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					await _contactsDAL.IndexAsync(contactESInfo);
 				}
 
-				transaction.Complete();
+			//	transaction.Complete();
 
 				return Mapper.Map<ContactResult>(contactResultInfo);
-			}
+			//}
 		}
 
 		public async Task UpdateContactAsync(Contact contact)
@@ -160,8 +160,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
-			using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
-			{
+			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+			//{
 				await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.Token);
 
 				if (_elasticSearchConfigurationProvider.Enabled)
@@ -173,8 +173,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					await _contactsDAL.IndexAsync(contactESInfo);
 				}
 
-				transaction.Complete();
-			}
+			//	transaction.Complete();
+			//}
 		}
 
 		public async Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact)
