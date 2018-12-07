@@ -1,0 +1,29 @@
+using System.Collections.Generic;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Nest;
+
+namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
+{
+	internal interface IContactSearchFilterProvider
+	{
+		QueryContainer GetAccountFilter(int idAccountGroup, int idAccount);
+
+		QueryContainer GetAgentFilter(string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactGroupInfo> sharedContactGroupInfoCollection, bool enableAgentContactGroup);
+
+		QueryContainer GetIdContactsFilter(IEnumerable<int> idContacts);
+		
+		QueryContainer GetSearchTermFilter(string searchTerm);
+		
+		QueryContainer GetContactGroupFilter(string contactGroup);
+		
+		QueryContainer GetTagsFilter(IEnumerable<string> tags);
+		
+		QueryContainer GetContactsTypesFilter(IEnumerable<string> contactTypes, bool exclude = false);
+		
+		QueryContainer GetLeadStatusesFilter(IEnumerable<string> leadStatuses);
+		
+		QueryContainer GetLeadTypesFilter(IEnumerable<string> leadTypes);
+
+		QueryContainer GetConsultantFilter(int? idAppUserConsultant);
+	}
+}

@@ -13,6 +13,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
@@ -78,6 +79,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactPurchaseTypeInfo, ContactPurchaseType>();
 			CreateMap<LeadStatusInfo, LeadStatus>();
 			CreateMap<LeadTypeInfo, LeadType>();
+			CreateMap<ContactChangeLogInfo, ContactChangeLog>();
 
 			CreateMap<Contact, ContactInfo>()
 				.ForMember(dst => dst.IdContactGroup, map => map.NullSubstitute(0))

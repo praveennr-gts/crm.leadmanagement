@@ -40,22 +40,51 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.ViewAll:
 						{
-							var contacts = await ContactsBL.GetContactsWithFilterAsync(
-								idAgent: ActionParameters.GetString("agentId")
-								, idContactGroup: ActionParameters.GetIntOrNull("contactGroupId")
-								, tag: ActionParameters.GetString("tag")
-								, recordsFrom: ActionParameters.GetInt("from")
-								, recordsTo: ActionParameters.GetIntOrNull("to")
-								, orderBy: ActionParameters.GetString("orderBy")
-								, orderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
-								, searchTerm: ActionParameters.GetString("searchTerm")
-								, includeCompanyDetails: ActionParameters.GetBoolorNull("includeCompanyDetails")
-								, contactTypes: (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"), typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>))
-								, excludedContactTypes: (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)LeadManagementHelper.Deserialize(ActionParameters.GetString("excludedcontactTypes", "[]"), typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>))
-								, leadStatuses: (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("leadStatuses", "[]"), typeof(List<IntValue>))
-								, leadTypes: (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("leadTypes", "[]"), typeof(List<IntValue>))
-								, leadFlag: ActionParameters.GetString("leadFlag")
-								);
+							var idAgent = ActionParameters.GetString("agentId");
+							var idContactGroup = ActionParameters.GetIntOrNull("contactGroupId");
+							var tag = ActionParameters.GetString("tag");
+							var recordsFrom = ActionParameters.GetInt("from");
+							var recordsTo = ActionParameters.GetIntOrNull("to");
+							var orderBy = ActionParameters.GetString("orderBy");
+							var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
+							var searchTerm = ActionParameters.GetString("searchTerm");
+							var includeCompanyDetails = ActionParameters.GetBoolorNull("includeCompanyDetails");
+							var contactTypes = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"), typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>));
+							var excludedContactTypes = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)LeadManagementHelper.Deserialize(ActionParameters.GetString("excludedcontactTypes", "[]"), typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>));
+							var leadStatuses = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("leadStatuses", "[]"), typeof(List<IntValue>));
+							var leadTypes = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("leadTypes", "[]"), typeof(List<IntValue>));
+							var leadFlag = ActionParameters.GetString("leadFlag");
+
+							var contacts = ContactsBL.IsElasticSearchConfigurationEnabled()
+									? await ContactsBL.SearchContactsAsync(
+																				idAgent: idAgent, 
+																				idContactGroup: idContactGroup, 
+																				tag: tag, 
+																				recordsFrom: recordsFrom, 
+																				recordsTo: recordsTo, 
+																				orderBy: orderBy, 
+																				orderAscending: orderAscending, 
+																				searchTerm: searchTerm, 
+																				contactTypes: contactTypes, 
+																				excludedContactTypes: excludedContactTypes, 
+																				leadStatuses: leadStatuses, 
+																				leadTypes: leadTypes, 
+																				leadFlag: leadFlag)
+									: await ContactsBL.GetContactsWithFilterAsync(
+																					idAgent: idAgent, 
+																					idContactGroup: idContactGroup, 
+																					tag: tag, 
+																					recordsFrom: recordsFrom, 
+																					recordsTo: recordsTo, 
+																					orderBy: orderBy, 
+																					orderAscending: orderAscending, 
+																					searchTerm: searchTerm, 
+																					includeCompanyDetails: includeCompanyDetails, 
+																					contactTypes: contactTypes, 
+																					excludedContactTypes: excludedContactTypes, 
+																					leadStatuses: leadStatuses, 
+																					leadTypes: leadTypes, 
+																					leadFlag: leadFlag);
 							;
 							// remove extra info from results page
 							actionResult = new ProcessActionResult

@@ -8,6 +8,7 @@ using Gabriels.CRM.DataAccessLayer.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayer.Campaign;
 using Gabriels.CRM.DataAccessLayer.Configuration;
 using Gabriels.CRM.DataAccessLayer.Contacts;
+using Gabriels.CRM.DataAccessLayer.Contacts.Search;
 using Gabriels.CRM.DataAccessLayer.DataMiddleware;
 using Gabriels.CRM.DataAccessLayer.EnviromentVariables;
 using Gabriels.CRM.DataAccessLayer.Instrumentation;
@@ -60,9 +61,6 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<XpressDocsServiceProviderDAL>().As<IXpressDocsServiceProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<XpressDocsPrintProviderDAL>().As<IXpressDocsPrintProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<DotloopServiceProviderDAL>().As<IDotloopServiceProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-
-			builder.RegisterType<DapperStatsMessageProvider>().As<IQueryStatsMessageProvider>();
-
 			builder.RegisterType<ContactsDAL>().As<IContactsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ConfigurationDAL>().As<IConfigurationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<QuickSearchConfigurationDAL>().As<IQuickSearchConfigurationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -73,6 +71,12 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<TemplatesDAL>().As<ITemplatesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CampaignDAL>().As<ICampaignDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MassEmailDAL>().As<IMassEmailDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+
+			builder.RegisterType<DapperStatsMessageProvider>().As<IQueryStatsMessageProvider>();
+			builder.RegisterType<ContactSortFieldProvider>().As<IContactSortFieldProvider>();
+			builder.RegisterType<ContactSearchFilterProvider>().As<IContactSearchFilterProvider>();
+			builder.RegisterType<FieldSuffixProvider>().As<IFieldSuffixProvider>();
+			builder.RegisterType<CompanyLeadFlagProvider>().As<ICompanyLeadFlagProvider>();
 
 			builder.RegisterType<ElasticSearchConfigurationProvider>().As<IElasticSearchConfigurationProvider>().SingleInstance();
 		}

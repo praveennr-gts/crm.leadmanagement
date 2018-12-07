@@ -31,7 +31,7 @@ namespace Gabriels.CRM.BusinessLayer.Views.Validators
 			{
 				var enabledView = viewFeatureFlagsDictionary[view].FeatureFlags.All(flag =>
 				{
-					var result = _configurationBL.IsConfigurationFeatureEnabled(_applicationUserProvider.GetApplicationUser().Configuration, flag.Name);
+					var result = _configurationBL.IsConfigurationFeatureEnabled(flag.Name);
 
 					if (!result)
 					{
