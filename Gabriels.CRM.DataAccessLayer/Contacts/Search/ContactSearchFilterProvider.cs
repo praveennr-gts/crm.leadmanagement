@@ -36,6 +36,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 			var agentFilter = !string.IsNullOrEmpty(idAgent)
 									? new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent))
 									: !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
+								
+			var alwaysTrue = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Id));
 
 			if (!allowAccessBrokerContacts)
 			{
@@ -45,7 +47,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 				{
 					if (allowAccessAgentContacts)
 					{
-						result = sharedFilter;
+						result = sharedFilter || alwaysTrue;
 					}
 					else
 					{
@@ -70,7 +72,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 		{
 			if (!idContacts.IsNullOrEmpty())
 			{
-				return new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.IdContact).Terms(idContacts));
+				return new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Id).Terms(idContacts));
 			}
 			return null;
 		}

@@ -112,29 +112,33 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			contact.PurchaseDate =
 				_timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.PurchaseDate), user.UTCOffsetMinutes)
 					.ToString();
-			contact.LastActive = _timeZoneBL.ConvertToServerTimeZone(DateTime.Now, user.UTCOffsetMinutes).ToString();
+			contact.DateCreated = contact.LastActive = _timeZoneBL.ConvertToServerTimeZone(DateTime.Now, user.UTCOffsetMinutes).ToString();
 
 			await ProcessCityRegionId(contact);
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
-			using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
-			{
+			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+			//{
 				var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent, user.Token);
 
 				if (_elasticSearchConfigurationProvider.Enabled)
 				{
 					contactInfo.IdContact = contactResultInfo.IdContact;
-
+					contactInfo.IdWebsite = user.Website.IdWebsite;
+					contactInfo.IdAccountGroup = user.IdAccountGroup;
+					contactInfo.IdAccount = user.IdAccount;
+					contactInfo.IdAgent = idAgent;
+					
 					var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
 
 					await _contactsDAL.IndexAsync(contactESInfo);
 				}
 
-				transaction.Complete();
+			//	transaction.Complete();
 
 				return Mapper.Map<ContactResult>(contactResultInfo);
-			}
+			//}
 		}
 
 		public async Task UpdateContactAsync(Contact contact)
@@ -156,8 +160,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
-			using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
-			{
+			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+			//{
 				await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.Token);
 
 				if (_elasticSearchConfigurationProvider.Enabled)
@@ -166,11 +170,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 					var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
 
-					await _contactsDAL.UpdateAsync(contactESInfo);
+					await _contactsDAL.IndexAsync(contactESInfo);
 				}
 
-				transaction.Complete();
-			}
+			//	transaction.Complete();
+			//}
 		}
 
 		public async Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact)

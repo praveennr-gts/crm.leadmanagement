@@ -5,11 +5,11 @@ using Newtonsoft.Json;
 namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 {
 	[JsonObject(Title = "contact")]
-	[Nest.ElasticsearchType(IdProperty = "IdContact", Name = "contact")]
+	[Nest.ElasticsearchType(IdProperty = "Id", Name = "contact")]
 	public class ContactESInfo
 	{
 		[JsonProperty("id")]
-		public int IdContact { get; set; }
+		public int Id { get; set; }
 
 		[JsonProperty("idParentContact", DefaultValueHandling = DefaultValueHandling.Ignore)]
 		public int? IdParentContact { get; set; }
