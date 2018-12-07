@@ -139,6 +139,10 @@ namespace LeadManagement
                         {
                             redirectUrl = "NotOnMLSCompanyListings";
                         }
+                        else if (redirectUrl.Equals("ListingManager/CrossMarketingListings", StringComparison.CurrentCultureIgnoreCase))
+                        {
+                            redirectUrl = "CrossMarketingListings";
+                        }
                         
 						else if (redirectUrl.Equals("OfflineListingManager/DBPrivate", StringComparison.CurrentCultureIgnoreCase))
 						{

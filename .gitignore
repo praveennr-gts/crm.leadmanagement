@@ -4,6 +4,5 @@ packages/
 LeadManagement/ErrorLog/
 */bin/*
 */obj/*
-LeadService/ErrorLog/20180523_10_lead.log
-LeadService/ErrorLog/20180523_10.log
-LeadService/ErrorLog/20181130_10_lead.log
+LeadService/ErrorLog/
+.vs

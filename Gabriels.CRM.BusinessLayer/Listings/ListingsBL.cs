@@ -6,7 +6,10 @@ using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
-
+using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.Common.Logging;
+using System.Linq;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -57,7 +60,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			return marketPulseData;
 		}
-		
+
 		public async Task<int> CreatePocketListingAsync(string listingInfo, string zipCode)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -77,6 +80,64 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			var result = await _listingsDAL.GetListingExpenseCategoriesByIdWebsiteAsync(idWebsite);
 
 			return Mapper.Map<IEnumerable<ListingExpenseCategory>>(result);
+		}
+
+		public async Task<int> AddListingForCrossMarketingAsync(string idListing, bool isSharedGlobally, IEnumerable<IntValue> idAppUsers, string notificationData)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var idAppUsersInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idAppUsers);
+
+			var result = await _listingsDAL.AddListingForCrossMarketingAsync(user.CurrentContext.IdAppUserContext, idListing, isSharedGlobally, idAppUsersInfo);
+
+			if (result > 0)
+			{
+				var notificationResult = _listingsDAL.AddCrossMarketingEmailNotificationAsync(user.CurrentContext.IdAppUserContext, isSharedGlobally, idAppUsersInfo, notificationData);
+				if (notificationResult.Equals(0))
+				{
+					ExceptionLogger.LogException(new CRMException(string.Format("The cross marketing notification for idListing = {0} was not added.", idListing)));
+				}
+			}
+
+			return result;
+		}
+
+		public async Task<CrossMarketingListingShareOption> GetListingForCrossMarketingAsync(string idListing)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var listingInfos = await _listingsDAL.GetListingForCrossMarketingAsync(user.CurrentContext.IdAppUserContext, idListing);
+
+			var crossMarketingListingShareOption = new CrossMarketingListingShareOption
+			{
+				IsSharedGlobally = listingInfos.Select(l => l.IsSharedGlobally).FirstOrDefault(),
+				Users = Mapper.Map<List<CrossMarketingListingShareUser>>(listingInfos.Select(l => l.Users.FirstOrDefault()))
+			};
+
+			return crossMarketingListingShareOption;
+		}
+
+		public async Task<bool> CheckIfCrossMarketingIsAvailableForListingAsync(string idListing)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return await _listingsDAL.CheckIfCrossMarketingIsAvailableForListingAsync(user.CurrentContext.IdAppUserContext, idListing);
+		}
+
+		public async Task<IEnumerable<Dictionary<string, string>>> GetCrossMarketingListingsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var listingIds = Mapper.Map<IEnumerable<CrossMarketingListing>>(await _listingsDAL.GetCrossMarketingListingsAsync(user.CurrentContext.IdAppUserContext)).Select(l => l.IdListing);
+
+			return await _listingsDAL.GetListingsByIdsAsync(user.Website.IdWebsite, listingIds);
+		}
+
+		public async Task<int> UpdateCrossMarketingEBlastDateAsync(string idListing, DateTime? date)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return await _listingsDAL.UpdateCrossMarketingEBlastDateAsync(user.CurrentContext.IdAppUserContext, idListing, date);
 		}
 	}
 }

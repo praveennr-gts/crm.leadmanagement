@@ -158,7 +158,7 @@ namespace Gabriels.CRM.LeadManagement
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
 
             List<WidgetConfig> widgets = new List<WidgetConfig>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -194,7 +194,7 @@ namespace Gabriels.CRM.LeadManagement
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
             int IdAppUser = currentUser.IdAppUser;
 
             List<KeyValuePair<string, int>> widgetData = new List<KeyValuePair<string, int>>();

@@ -81,7 +81,7 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null; 
+            string IdAgent = currentUser.IdAgent; 
             int IdAppUser = currentUser.IdAppUser;
 
             string parametersValues = "";
@@ -135,7 +135,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;            
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
 
 
             List<CalendarEvent> events = new List<CalendarEvent>();
@@ -158,7 +158,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException($"CRM Retrieving Calendar Events for {IdAgent ?? IdAccount.ToString()} Error ", ex));
+                ExceptionLogger.LogException(new CRMException(
+	                $"CRM Retrieving Calendar Events for {IdAgent ?? IdAccount.ToString()} Error ", ex));
             }
 
             return events;
@@ -244,7 +245,7 @@ namespace Gabriels.CRM.LeadManagement
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
             int IdAppUser = currentUser.IdAppUser;
 
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
@@ -388,7 +389,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
 
             List<RsvpEvent> events = new List<RsvpEvent>();
               SqlParameter[] parameters = new SqlParameter[]
@@ -530,7 +531,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
