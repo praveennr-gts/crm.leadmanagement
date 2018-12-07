@@ -122,6 +122,7 @@ namespace Gabriels.CRM.LeadService
         public string LeadDataRaw { get; set; }
        #endregion
 
+
        /// <summary>
        /// Checks the validity of the lead 
        /// </summary>
