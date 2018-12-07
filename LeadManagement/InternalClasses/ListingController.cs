@@ -742,7 +742,12 @@ namespace Gabriels.CRM.LeadManagement
 						return new KeyValuePair<long, List<Listing>>(0, listings);
 					}
 				}
-				
+
+				if (!String.IsNullOrEmpty(Parameters.GetString("idListings")))
+				{
+					ids.AddRange(Parameters.GetString("idListings").Split(',').Select(l => l.Trim()));
+				}
+
 				List<long> refinements = new List<long>();
 			   
 				if (!String.IsNullOrEmpty(Parameters.GetString("openhouse")))

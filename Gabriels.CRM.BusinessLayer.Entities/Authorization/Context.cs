@@ -21,5 +21,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Authorization
 		public IEnumerable<Role> Roles { get; set; }
 
 		public HashSet<string> Permissions { get; set; }
+
+		public string Dashboard { get; set; }
 	}
 }

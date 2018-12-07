@@ -7,6 +7,7 @@ GO
 IF OBJECT_ID('vw_ContactDetails') IS NOT NULL
 	DROP VIEW vw_ContactDetails
 GO
+
 CREATE VIEW [dbo].[vw_ContactDetails]
 AS
 SELECT Idcontact
@@ -22,6 +23,7 @@ SELECT Idcontact
 	,SubscribedToEmails
 	,Consultant
 	,IdCompany
+	,IdAppUserConsultant
 	,STUFF((
 			SELECT '^' + Con.NAME
 			FROM ContactTag CT WITH (NOLOCK)
@@ -49,5 +51,4 @@ SELECT Idcontact
 FROM contact a WITH (NOLOCK)
 WHERE a.active = 1
 GO
-
 

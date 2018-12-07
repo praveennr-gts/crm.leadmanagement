@@ -4,35 +4,41 @@ using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
-    public class ListingsMapperProfile : Profile
-    {
-        public ListingsMapperProfile()
-        {
-            CreateMap<AccountSummaryInfo, AccountSummary>()
-                .ForMember(dst => dst.NumberOfRentalInquiries, map => map.NullSubstitute(0))
-                .ForMember(dst => dst.NumberOfSalesInquiries, map => map.NullSubstitute(0))
-                .ForMember(dst => dst.NumberOfSavedRentalSearches, map => map.NullSubstitute(0))
-                .ForMember(dst => dst.NumberOfSavedRentalListings, map => map.NullSubstitute(0))
-                .ForMember(dst => dst.NumberOfSavedSalesListings, map => map.NullSubstitute(0))
-                .ForMember(dst => dst.NumberOfSavedSalesSearches, map => map.NullSubstitute(0))
-                .ForMember(dst => dst.MinPriceForSalesSavedListings, map => map.NullSubstitute(0))
-                .ForMember(dst => dst.MaxPriceForSalesSavedListings, map => map.NullSubstitute(0))
-                .ForMember(dst => dst.MinPriceForRentalSavedListings, map => map.NullSubstitute(0))
-                .ForMember(dst => dst.MaxPriceForRentalSavedListings, map => map.NullSubstitute(0));
+	public class ListingsMapperProfile : Profile
+	{
+		public ListingsMapperProfile()
+		{
+			CreateMap<AccountSummaryInfo, AccountSummary>()
+				.ForMember(dst => dst.NumberOfRentalInquiries, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.NumberOfSalesInquiries, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.NumberOfSavedRentalSearches, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.NumberOfSavedRentalListings, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.NumberOfSavedSalesListings, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.NumberOfSavedSalesSearches, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.MinPriceForSalesSavedListings, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.MaxPriceForSalesSavedListings, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.MinPriceForRentalSavedListings, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.MaxPriceForRentalSavedListings, map => map.NullSubstitute(0));
 
 			CreateMap<MarketPulseDataInfo, MarketPulseData>()
-                .ForMember(dst => dst.BuyerNeeds, map => map.NullSubstitute(0))
-                .ForMember(dst => dst.PocketListings, map => map.NullSubstitute(0))
-                .ForMember(dst => dst.ComingSoon, map => map.NullSubstitute(0))
-                .ForMember(dst => dst.ActiveListings, map => map.NullSubstitute(0))
-                .ForMember(dst => dst.PendingSales, map => map.NullSubstitute(0))
-                .ForMember(dst => dst.ClosedSales, map => map.NullSubstitute(0))
-                .ForMember(dst => dst.AverageTimeOnMarket, map => map.NullSubstitute(0))
-                .ForMember(dst => dst.AverageSoldPrice, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.BuyerNeeds, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.PocketListings, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.ComingSoon, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.ActiveListings, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.PendingSales, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.ClosedSales, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.AverageTimeOnMarket, map => map.NullSubstitute(0))
+				.ForMember(dst => dst.AverageSoldPrice, map => map.NullSubstitute(0))
 				.ForMember(dst => dst.AveragePricePerSquareFoot, map => map.NullSubstitute(0))
 				.ForMember(dst => dst.BrokerListings, map => map.NullSubstitute(0));
 
-	        CreateMap<ListingExpenseCategoryInfo, ListingExpenseCategory>();
-        }
-    }
+			CreateMap<ListingExpenseCategoryInfo, ListingExpenseCategory>();
+
+			CreateMap<CrossMarketingListingInfo, CrossMarketingListing>();
+
+			CreateMap<CrossMarketingListingShareOptionInfo, CrossMarketingListingShareOption>();
+
+			CreateMap<CrossMarketingListingShareUserInfo, CrossMarketingListingShareUser>();
+		}
+	}
 }

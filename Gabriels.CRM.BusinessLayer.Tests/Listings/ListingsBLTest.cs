@@ -8,7 +8,11 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Moq;
 using NUnit.Framework;
-
+using System.Collections.Generic;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
+using System;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 {
@@ -97,7 +101,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			//Assert
 			Assert.IsNull(result);
 		}
-		
+
 		[Test]
 		public async Task Test_CreatePocketListingAsync()
 		{
@@ -155,6 +159,132 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 
 			//Assert
 			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_AddListingForCrossMarketingAsync()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			listingDAL.Setup(dal => dal.AddListingForCrossMarketingAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValueInfo>>())).Returns(Task.FromResult(1));
+			appUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context { IdAppUserContext = 1 }
+			  });
+
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object);
+
+			//Act
+			var result = await listingsBL.AddListingForCrossMarketingAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValue>>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsTrue(result > 0);
+		}
+
+		[Test]
+		public async Task Test_GetListingForCrossMarketingAsync()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			var testValue = new CrossMarketingListingShareOptionInfo
+			{
+				IsSharedGlobally = 0,
+				Users = new List<CrossMarketingListingShareUserInfo> { new CrossMarketingListingShareUserInfo { IdAppUser = 1, Name = "test name" } }
+			};
+			listingDAL.Setup(dal => dal.GetListingForCrossMarketingAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(Enumerable.Repeat(testValue, 5)));
+			appUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context { IdAppUserContext = 1 }
+			  });
+
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object);
+
+			//Act
+			var result = await listingsBL.GetListingForCrossMarketingAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_CheckIfCrossMarketingIsAvailableForListingAsync()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			listingDAL.Setup(dal => dal.CheckIfCrossMarketingIsAvailableForListingAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(true));
+			appUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context { IdAppUserContext = 1 }
+			  });
+
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object);
+
+			//Act
+			var result = await listingsBL.CheckIfCrossMarketingIsAvailableForListingAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.IsTrue(result);
+		}
+
+		[Test]
+		public async Task Test_GetCrossMarketingListingsAsync()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			listingDAL.Setup(dal => dal.GetCrossMarketingListingsAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Empty<CrossMarketingListingInfo>()));
+			appUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					Website = new Website { IdWebsite = 1 },
+					CurrentContext = new Context { IdAppUserContext = 1 }
+				});
+
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object);
+
+			//Act
+			var result = await listingsBL.GetCrossMarketingListingsAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_UpdateCrossMarketingEBlastDateAsync()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			listingDAL.Setup(dal => dal.UpdateCrossMarketingEBlastDateAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<DateTime>())).Returns(Task.FromResult(1));
+			appUserProvider.Setup(provider => provider.GetApplicationUser())
+			   .Returns(new ApplicationUser
+			   {
+				   CurrentContext = new Context { IdAppUserContext = 1 }
+			   });
+
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object);
+
+			//Act
+			var result = await listingsBL.UpdateCrossMarketingEBlastDateAsync(It.IsAny<string>(), It.IsAny<DateTime>());
+
+			//Assert
+			Assert.IsTrue(result > 0);
 		}
 	}
 }

@@ -319,7 +319,7 @@ namespace LeadManagement.Includes.ajax
 								new
 								{
 									currentUser.CurrentContext,
-									Contexts = currentUser.Contexts.Select(context => new { context.IdAppUserContext, context.IdAppUser, context.IdAccountGroup, context.IdAccount, context.IdAgent, context.Name, context.Permissions })
+									Contexts = currentUser.Contexts.Select(context => new { context.IdAppUserContext, context.IdAppUser, context.IdAccountGroup, context.IdAccount, context.IdAgent, context.Name, context.Permissions, context.Dashboard })
 								};
 
 							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = true, Data = new { contextData } });
