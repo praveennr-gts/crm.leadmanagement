@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio 2013
-VisualStudioVersion = 12.0.40629.0
+# Visual Studio 15
+VisualStudioVersion = 15.0.28010.2050
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LeadManagement", "LeadManagement\LeadManagement.csproj", "{557B98AD-A500-42C3-9832-3CCB0700DC97}"
 	ProjectSection(ProjectDependencies) = postProject
@@ -57,6 +57,10 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Common", "Common", "{0ECA0184-2578-4489-B4E2-0371A44423BA}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.ESUp", "Gabriels.CRM.ESUp\Gabriels.CRM.ESUp.csproj", "{82115C30-A91A-478B-AD80-D0612ACD21D9}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Services", "Services", "{6EBE977C-B96F-4D84-A732-5B398D07B6AC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.Monitor", "Gabriels.CRM.Monitor\Gabriels.CRM.Monitor.csproj", "{4A02AF94-E24B-46D9-B3FC-09D6258C4BCF}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -161,11 +165,18 @@ Global
 		{82115C30-A91A-478B-AD80-D0612ACD21D9}.Release.DE|Any CPU.Build.0 = Release|Any CPU
 		{82115C30-A91A-478B-AD80-D0612ACD21D9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{82115C30-A91A-478B-AD80-D0612ACD21D9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4A02AF94-E24B-46D9-B3FC-09D6258C4BCF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4A02AF94-E24B-46D9-B3FC-09D6258C4BCF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4A02AF94-E24B-46D9-B3FC-09D6258C4BCF}.Release.DE|Any CPU.ActiveCfg = Release|Any CPU
+		{4A02AF94-E24B-46D9-B3FC-09D6258C4BCF}.Release.DE|Any CPU.Build.0 = Release|Any CPU
+		{4A02AF94-E24B-46D9-B3FC-09D6258C4BCF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4A02AF94-E24B-46D9-B3FC-09D6258C4BCF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
+		{435A96B1-5EA0-415E-9CEE-6BB6A4AE2EE0} = {6EBE977C-B96F-4D84-A732-5B398D07B6AC}
 		{4FF7FCD2-E3DE-4461-B1ED-541E651443DD} = {A299AD1B-C12E-4B64-B966-557BB64AB0A7}
 		{A53D32B7-CE44-4684-A859-750D3044673D} = {F7853710-D5D4-4C61-8926-47B26C8482CA}
 		{0022D314-5981-46A1-930C-283AAF554ECB} = {0ECA0184-2578-4489-B4E2-0371A44423BA}
@@ -179,5 +190,9 @@ Global
 		{85321E9B-98E2-4246-8AEA-4C61A4B0AFC4} = {AACE1C19-A8B8-4AC3-BF3F-FE344F4B7D84}
 		{AD0EE4B2-4577-4E60-A72B-542045AC7BE2} = {AACE1C19-A8B8-4AC3-BF3F-FE344F4B7D84}
 		{82115C30-A91A-478B-AD80-D0612ACD21D9} = {AACE1C19-A8B8-4AC3-BF3F-FE344F4B7D84}
+		{4A02AF94-E24B-46D9-B3FC-09D6258C4BCF} = {6EBE977C-B96F-4D84-A732-5B398D07B6AC}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {DF573ABF-E5DF-478D-BC1F-B3546D26C936}
 	EndGlobalSection
 EndGlobal

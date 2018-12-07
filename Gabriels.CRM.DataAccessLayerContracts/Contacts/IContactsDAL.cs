@@ -153,5 +153,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task UpdateAsync(ContactESInfo contactInfo);
 
 		Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime);
+
+		Task<IEnumerable<ContactChangeLogInfo>> GetUnprocessedContactChangeLogsAsync();
+		
+		Task<int> UpdateContactChangeLogStatusAsync(int idContactChangeLog, bool isProcessed);
 	}	
 }

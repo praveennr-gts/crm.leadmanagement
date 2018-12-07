@@ -1,30 +1,27 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.SqlClient;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Threading;
-using System.Threading.Tasks;
-using Dapper;
+﻿using Dapper;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Contacts.Search;
-using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
-using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
-using Gabriels.CRM.DataAccessLayer.Utilities;
-using Gabriels.CRM.DataAccessLayerContracts.Contacts;
-using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
-
-using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using Gabriels.CRM.DataAccessLayer.Entities.Listings;
+using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts;
+using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Nest;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts
 {
@@ -387,20 +384,20 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending);
 				var sortField = fieldSort;
 
-				 var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 10)
-					.Query(query => 
-					_contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
-					_contactSearchFilterProvider.GetAgentFilter(idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactGroups, enableAgentContactGroup) &&
-					_contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
-					_contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
-					_contactSearchFilterProvider.GetContactGroupFilter(contactGroupKey) &&
-					_contactSearchFilterProvider.GetTagsFilter(tags) &&
-					_contactSearchFilterProvider.GetContactsTypesFilter(contactTypeKeys) &&
-					_contactSearchFilterProvider.GetContactsTypesFilter(excludedContactTypeKeys, true) &&
-					_contactSearchFilterProvider.GetLeadStatusesFilter(leadStatusKeys) &&
-					_contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
-					_contactSearchFilterProvider.GetConsultantFilter(idAppUserConsultant)
-					).Sort(sort => sort.Field(field => sortField));
+				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 10)
+				   .Query(query =>
+				   _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
+				   _contactSearchFilterProvider.GetAgentFilter(idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactGroups, enableAgentContactGroup) &&
+				   _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
+				   _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
+				   _contactSearchFilterProvider.GetContactGroupFilter(contactGroupKey) &&
+				   _contactSearchFilterProvider.GetTagsFilter(tags) &&
+				   _contactSearchFilterProvider.GetContactsTypesFilter(contactTypeKeys) &&
+				   _contactSearchFilterProvider.GetContactsTypesFilter(excludedContactTypeKeys, true) &&
+				   _contactSearchFilterProvider.GetLeadStatusesFilter(leadStatusKeys) &&
+				   _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
+				   _contactSearchFilterProvider.GetConsultantFilter(idAppUserConsultant)
+				   ).Sort(sort => sort.Field(field => sortField));
 
 				var elasticClient = GetElasticClient();
 
@@ -810,6 +807,16 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public async Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime)
 		{
 			await UpdatePartialAsync<ContactESInfo>(idContact, new { Date = new { LastActive = dateTime } });
+		}
+
+		public async Task<IEnumerable<ContactChangeLogInfo>> GetUnprocessedContactChangeLogsAsync()
+		{
+			return await QueryAsync<ContactChangeLogInfo>("usp_CRM_GetUnprocessedContactChangeLogs");
+		}
+
+		public Task<int> UpdateContactChangeLogStatusAsync(int idContactChangeLog, bool isProcessed)
+		{
+			return ExecuteAsync("usp_CRM_UpdateContactChangeLogStatus", new { IdContactChangeLog = idContactChangeLog, IsProcessed = isProcessed });
 		}
 	}
 }
