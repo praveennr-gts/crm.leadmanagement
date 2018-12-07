@@ -133,17 +133,15 @@ BEGIN
 
 	DECLARE @IdRole INT = NULL
 
-	SELECT @IdRole = IdRole
-	FROM roles
-	WHERE Rolename = 'Default Agent'
-		AND IdWebsite = @IdWebsite
+	SELECT @IdRole = UserDefaultRole
+	FROM Configuration_Website_Settings
+	WHERE IdWebsite = @IdWebsite
 
 	IF @IdRole IS NULL
 	BEGIN
-		SELECT @IdRole = IdRole
-		FROM roles
-		WHERE Rolename = 'Default Agent'
-			AND IdWebsite = 0
+		SELECT @IdRole = UserDefaultRole
+		FROM Configuration_Website_Settings
+		WHERE IdWebsite = 0
 	END
 
 	INSERT INTO AppUser_Contexts (

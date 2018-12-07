@@ -63,7 +63,7 @@ namespace Gabriels.CRM.LeadManagement
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+			string IdAgent = currentUser.IdAgent;
 
             List<PrintOrder> orders = new List<PrintOrder>();
             SqlParameter[] parameters = new SqlParameter[]

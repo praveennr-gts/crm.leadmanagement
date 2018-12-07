@@ -20,141 +20,141 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdEmailTemplates", IdEmailTemplates)
                                                 
                                             };
-			try
-			{
-				int rowsAffected = 0;
-				DbHelperSQL.RunProcedure("usp_CRM_MoveEmailTemplateGroup", parameters, out rowsAffected);
-				return (rowsAffected > 0);
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("Update EmailTemplate IdEmailTemplates {0} Move to Group {1} ", IdEmailTemplates, IdEmailTemplateGroup), ex));
-			}
-			return false;
-		}
-		#endregion
-		#region Get Template Listing Sections
-		public static List<TemplateListingSection> GetEmailTemplateListingSection()
-		{
-			List<TemplateListingSection> templateListingSection = new List<TemplateListingSection>();
-			SqlParameter[] parameters = new SqlParameter[] { };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_MoveEmailTemplateGroup", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Update EmailTemplate IdEmailTemplates {0} Move to Group {1} ", IdEmailTemplates, IdEmailTemplateGroup), ex));
+            }
+            return false;
+        }
+        #endregion
+        #region Get Template Listing Sections
+        public static List<TemplateListingSection> GetEmailTemplateListingSection()
+        {
+            List<TemplateListingSection> templateListingSection = new List<TemplateListingSection>();
+            SqlParameter[] parameters = new SqlParameter[] { };
 
-			try
-			{
-				DataSet sections = DbHelperSQL.RunProcedure("usp_Listing_GetEmailTemplateListingSection", parameters, "Templates");
-				if (sections != null && sections.Tables.Count > 0)
-				{
-					templateListingSection.AddRange(from DataRow record in sections.Tables[0].Rows select new TemplateListingSection(record));
-				}
+            try
+            {
+                DataSet sections = DbHelperSQL.RunProcedure("usp_Listing_GetEmailTemplateListingSection", parameters, "Templates");
+                if (sections != null && sections.Tables.Count > 0)
+                {
+                    templateListingSection.AddRange(from DataRow record in sections.Tables[0].Rows select new TemplateListingSection(record));
+                }
 
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException("CRM User GetEmailTemplateListingSection for {0} Error ", ex));
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException("CRM User GetEmailTemplateListingSection for {0} Error ", ex));
 
-			}
-			return templateListingSection;
-		}
-		#endregion
-		#region Get Templates and Template Groups
-		[RequiresAuthentication]
-		public static List<Template> GetTemplates(int IdType = 20)
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAppUser = currentUser.IdAppUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
-			List<Template> templates = new List<Template>();
-			SqlParameter[] parameters = new SqlParameter[]
+            }
+            return templateListingSection;
+        }
+        #endregion
+        #region Get Templates and Template Groups
+        [RequiresAuthentication]
+        public static List<Template> GetTemplates(int IdType = 20)
+        {
+            var currentUser = AuthenticationManager.CurrentUser;
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+			string IdAgent = currentUser.IdAgent;
+            List<Template> templates = new List<Template>();
+            SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAccount", IdAccount),
                                                 new SqlParameter("@IdAgent", IdAgent),
                                                 new SqlParameter("@IdEmailTemplateType", IdType)
                                             };
-			try
-			{
-				//string strSqlProcedureLog = "usp_CRM_GetEmailTemplates " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-				//ExceptionLogger.LogException(new CRMException("start getting contacts " + strSqlProcedureLog));
+            try
+            {
+                //string strSqlProcedureLog = "usp_CRM_GetEmailTemplates " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                //ExceptionLogger.LogException(new CRMException("start getting contacts " + strSqlProcedureLog));
 
-				DataSet tblTemplates = DbHelperSQL.RunProcedure("usp_CRM_GetEmailTemplates", parameters, "Templates");
-				if (tblTemplates != null)
-				{
-					templates.AddRange(from DataRow record in tblTemplates.Tables[0].Rows select new Template(record));
-				}
+                DataSet tblTemplates = DbHelperSQL.RunProcedure("usp_CRM_GetEmailTemplates", parameters, "Templates");
+                if (tblTemplates != null)
+                {
+                    templates.AddRange(from DataRow record in tblTemplates.Tables[0].Rows select new Template(record));
+                }
 
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(String.Format("CRM User Retrieving templates for {0} Error ", IdAccount), ex));
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM User Retrieving templates for {0} Error ", IdAccount), ex));
 
-			}
-			return templates;
+            }
+            return templates;
 
-		}
-		[RequiresAuthentication]
-		public static List<KeyValuePair<string, int>> GetEmailTemplateGroups()
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAppUser = currentUser.IdAppUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+        }
+        [RequiresAuthentication]
+        public static List<KeyValuePair<string, int>> GetEmailTemplateGroups()
+        {
+            var currentUser = AuthenticationManager.CurrentUser;
+            int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+			string IdAgent = currentUser.IdAgent;
 
-			List<KeyValuePair<string, int>> templateGroups = new List<KeyValuePair<string, int>>();
-			SqlParameter[] parameters = new SqlParameter[]
+            List<KeyValuePair<string, int>> templateGroups = new List<KeyValuePair<string, int>>();
+            SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                                                 new SqlParameter("@IdAccount", IdAccount),
                                                 new SqlParameter("@IdAgent", IdAgent)
                                             };
-			try
-			{
-				DataSet tblTemplates = DbHelperSQL.RunProcedure("usp_CRM_GetEmailTemplateGroup", parameters, "Templates");
-				if (tblTemplates != null)
-				{
-					templateGroups.AddRange(from DataRow record in tblTemplates.Tables[0].Rows
-											select new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt32(record["IdEmailTemplateGroup"])));
-				}
+            try
+            {
+                DataSet tblTemplates = DbHelperSQL.RunProcedure("usp_CRM_GetEmailTemplateGroup", parameters, "Templates");
+                if (tblTemplates != null)
+                {
+                    templateGroups.AddRange(from DataRow record in tblTemplates.Tables[0].Rows 
+                                            select new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt32(record["IdEmailTemplateGroup"])));
+                }
 
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(String.Format("CRM User Retrieving template groups for {0} Error ", IdAccount), ex));
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(
+                    new CRMException(String.Format("CRM User Retrieving template groups for {0} Error ", IdAccount), ex));
 
-			}
-			return templateGroups;
+            }
+            return templateGroups;
 
-		}
+        }
 
-		#endregion
+        #endregion
 
-		#region AddTemplate
-		[RequiresAuthentication]
-		public static int AddTemplate(string Name,
-			int IdEmailTemplateGroup,
-			string DefaultCC,
-			string DefaultBCC,
-			string UseTemplateStudio,
-			string Subject,
-			string Body,
-			int IdEmailTemplateType,
-			int? NoOfPages,
-			string IdListing = null,
+        #region AddTemplate
+        [RequiresAuthentication]
+        public static int AddTemplate(string Name, 
+            int IdEmailTemplateGroup, 
+            string DefaultCC,
+            string DefaultBCC,
+            string UseTemplateStudio, 
+            string Subject, 
+            string Body, 
+            int IdEmailTemplateType, 
+            int? NoOfPages,  
+            string IdListing = null,
 			string AdditionalData = null)
-		{
-
-			var currentUser = AuthenticationManager.CurrentUser;
-			//int IdAppUser = currentUser.IdAppUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : "";
-			int IdAppUser = currentUser.IdAppUser;
-			SqlParameter[] parameters = new SqlParameter[]
+        {
+           
+            var currentUser = AuthenticationManager.CurrentUser;
+            //int IdAppUser = currentUser.IdAppUser;
+            int IdAccount = currentUser.IdAccount;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+			string IdAgent = currentUser.IdAgent;
+            int  IdAppUser = currentUser.IdAppUser;
+            SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAccount", IdAccount),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup),

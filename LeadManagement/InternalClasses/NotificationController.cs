@@ -38,7 +38,7 @@ namespace Gabriels.CRM.LeadManagement
                 throw new CRMException("Not Supported");
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
 
             List<object> notificationData = new List<object>();
             SqlParameter[] parameters = new SqlParameter[]
