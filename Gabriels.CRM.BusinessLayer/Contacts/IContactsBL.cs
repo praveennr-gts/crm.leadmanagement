@@ -41,7 +41,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 																IEnumerable<ContactType> excludedContactTypes = null,
 																IEnumerable<IntValue> leadStatuses = null, 
 																IEnumerable<IntValue> leadTypes = null, 
-																string leadFlag = null);
+																string leadFlag = null,
+																int? idAppUserConsultant = null);
 
 		Task<IEnumerable<Contact>> SearchContactsAsync(
 														string idAgent = null, 

@@ -309,7 +309,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 						It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(),
 						It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool?>(),
 						It.IsAny<IEnumerable<ContactTypeInfo>>(), It.IsAny<IEnumerable<ContactTypeInfo>>(),
-						It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<string>()))
+						It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<string>(), It.IsAny<int?>()))
 				.Returns(Task.FromResult<IEnumerable<ContactInfo>>(new List<ContactInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
@@ -326,7 +326,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 					contactsBL.GetContactsWithFilterAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(),
 						It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool?>(),
 						It.IsAny<IEnumerable<ContactType>>(), It.IsAny<IEnumerable<ContactType>>(), It.IsAny<IEnumerable<IntValue>>(),
-						It.IsAny<IEnumerable<IntValue>>(), It.IsAny<string>());
+						It.IsAny<IEnumerable<IntValue>>(), It.IsAny<string>(), It.IsAny<int?>());
 
 			//Assert
 			Assert.IsNotNull(result);

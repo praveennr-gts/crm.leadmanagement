@@ -54,6 +54,7 @@ namespace LeadManagement.Includes.ajax
 							var leadStatuses = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("leadStatuses", "[]"), typeof(List<IntValue>));
 							var leadTypes = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("leadTypes", "[]"), typeof(List<IntValue>));
 							var leadFlag = ActionParameters.GetString("leadFlag");
+							var idAppUserConsultant = ActionParameters.GetIntOrNull("idAppUserConsultant");
 
 							var contacts = ContactsBL.IsElasticSearchConfigurationEnabled()
 									? await ContactsBL.SearchContactsAsync(
@@ -69,7 +70,8 @@ namespace LeadManagement.Includes.ajax
 																				excludedContactTypes: excludedContactTypes, 
 																				leadStatuses: leadStatuses, 
 																				leadTypes: leadTypes, 
-																				leadFlag: leadFlag)
+																				leadFlag: leadFlag,
+																				idAppUserConsultant: idAppUserConsultant)
 									: await ContactsBL.GetContactsWithFilterAsync(
 																					idAgent: idAgent, 
 																					idContactGroup: idContactGroup, 
@@ -84,7 +86,8 @@ namespace LeadManagement.Includes.ajax
 																					excludedContactTypes: excludedContactTypes, 
 																					leadStatuses: leadStatuses, 
 																					leadTypes: leadTypes, 
-																					leadFlag: leadFlag);
+																					leadFlag: leadFlag,
+																					idAppUserConsultant: idAppUserConsultant);
 							;
 							// remove extra info from results page
 							actionResult = new ProcessActionResult

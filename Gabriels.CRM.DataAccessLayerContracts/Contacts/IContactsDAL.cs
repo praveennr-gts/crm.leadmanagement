@@ -50,7 +50,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 																	IEnumerable<ContactTypeInfo> excludedContactTypes,
 																	IEnumerable<IntValueInfo> leadStatuses,
 																	IEnumerable<IntValueInfo> leadTypes,
-																	string leadFlag);
+																	string leadFlag,
+																	int? idAppUserConsultant);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsAsync(
 																bool enableAgentContactGroup,

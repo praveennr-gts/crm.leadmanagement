@@ -329,7 +329,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 																				IEnumerable<ContactTypeInfo> excludedContactTypes,
 																				IEnumerable<IntValueInfo> leadStatuses,
 																				IEnumerable<IntValueInfo> leadTypes,
-																				string leadFlag)
+																				string leadFlag,
+																				int? idAppUserConsultant)
 		{
 			return await QueryAsync<ContactInfo>("usp_CRM_GetContactsWithFilter", new
 			{
@@ -350,7 +351,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				ExcludedContactTypes = (excludedContactTypes ?? new List<ContactTypeInfo>()).AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
 				LeadStatuses = (leadStatuses ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 				LeadTypes = (leadTypes ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
-				LeadFlag = leadFlag
+				LeadFlag = leadFlag,
+				IdAppUserConsultant = idAppUserConsultant
 			});
 		}
 

@@ -7,6 +7,9 @@ using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using LeadCore.Utilities.EndecaSort;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayer.Utilities;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
 {
@@ -34,14 +37,14 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetMatchedListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo)
 		{
-			return await GetEndecaFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, attributes, recordsFrom, recordsTo, new []{new EndecaStratifySort("IdAgents")});
+			return await GetEndecaFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, attributes, recordsFrom, recordsTo, new[] { new EndecaStratifySort("IdAgents") });
 		}
 
 		public async Task<MarketPulseDataInfo> GetMarketPulseDataAsync(string zipcode, int idWebsite, int idAppUser)
 		{
 			return await QueryFirstOrDefaultAsync<MarketPulseDataInfo>("usp_GetMarketPulseByZipcode", new { Zipcode = zipcode, IdWebsite = idWebsite, IdAppUser = idAppUser });
 		}
-		
+
 		public async Task<int> CreatePocketListingAsync(int idAccountGroup, int idAccount, string idAgent, string listingInfo, string zipCode)
 		{
 			return await QueryFirstOrDefaultAsync<int>("usp_Listing_CreatePocketListing", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount, IdAgent = idAgent, ListingInfo = listingInfo, ZipCode = zipCode });
@@ -55,6 +58,43 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		public async Task<IEnumerable<ListingExpenseCategoryInfo>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite)
 		{
 			return await QueryAsync<ListingExpenseCategoryInfo>("usp_CRM_GetListingExpenseCategories", new { idWebsite = idWebsite });
+		}
+
+		public async Task<int> AddListingForCrossMarketingAsync(int idAppUserContext, string idListing, bool isSharedGlobally, IEnumerable<IntValueInfo> idAppUsers)
+		{
+			return await ExecuteAsync("usp_CRM_AddListingForCrossMarketing", new { IdAppUserContext = idAppUserContext, IdListing = idListing, IsSharedGlobally = isSharedGlobally, IdAppUsers = idAppUsers.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
+		}
+
+		public async Task<IEnumerable<CrossMarketingListingShareOptionInfo>> GetListingForCrossMarketingAsync(int idAppUserContext, string idListing)
+		{
+			var listing = await QueryAsync<dynamic>("usp_CRM_GetListingForCrossMarketing", new { IdAppUserContext = idAppUserContext, IdListing = idListing });
+
+			return Slapper.AutoMapper.MapDynamic<CrossMarketingListingShareOptionInfo>(listing);
+		}
+
+		public async Task<bool> CheckIfCrossMarketingIsAvailableForListingAsync(int idAppUserContext, string idListing)
+		{
+			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckIfCrossMarketingIsAvailableForListing", new { IdAppUserContext = idAppUserContext, IdListing = idListing });
+		}
+
+		public async Task<IEnumerable<CrossMarketingListingInfo>> GetCrossMarketingListingsAsync(int idAppUserContext)
+		{
+			return await QueryAsync<CrossMarketingListingInfo>("usp_CRM_GetCrossMarketingListings", new { IdAppUserContext = idAppUserContext });
+		}
+
+		public async Task<IEnumerable<Dictionary<string, string>>> GetListingsByIdsAsync(int idWebsite, IEnumerable<string> ids)
+		{
+			return await GetEndecaRecordsAsync(idWebsite, ids, null, PipelineType.ActiveListings);
+		}
+
+		public async Task<int> UpdateCrossMarketingEBlastDateAsync(int idAppUserContext, string idListing, DateTime? date)
+		{
+			return await ExecuteAsync("usp_CRM_UpdateCrossMarketingEBlastDate", new { IdAppUserContext = idAppUserContext, IdListing = idListing, Date = date });
+		}
+
+		public async Task<int> AddCrossMarketingEmailNotificationAsync(int idAppUserContext, bool sendGlobally, IEnumerable<IntValueInfo> idAppUsers, string notificationData)
+		{
+			return await ExecuteAsync("usp_CRM_AddCrossMarketingEmailNotification", new { IdAppUserContext = idAppUserContext, SendGlobally = sendGlobally, IdAppUsers = idAppUsers.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType), NotificationData = notificationData });
 		}
 	}
 }
