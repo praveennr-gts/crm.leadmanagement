@@ -26,6 +26,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -42,6 +43,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IContactESInfoByContactInfoGetter _contactESInfoByContactInfoGetter;
 		private readonly IContactInfoByContactESInfoGetter _contactInfoByContactESInfoGetter;
 		private readonly IMetadataMapperFactory _metadataMapperFactory;
+		private readonly IContactCollectionConsultantProcessor _contactCollectionConsultantProcessor;
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
@@ -60,13 +62,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
 			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter,
 			IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter,
-			IMetadataMapperFactory metadataMapperFactory)
+			IMetadataMapperFactory metadataMapperFactory, IContactCollectionConsultantProcessor contactCollectionConsultantProcessor)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
 		{
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
 			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
 			_contactInfoByContactESInfoGetter = contactInfoByContactESInfoGetter;
 			_metadataMapperFactory = metadataMapperFactory;
+			_contactCollectionConsultantProcessor = contactCollectionConsultantProcessor;
 		}
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
@@ -325,6 +328,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				result.First().TotalResults = contacts.Item2;
 			}
+
+			await _contactCollectionConsultantProcessor.ProcessAsync(result);
 
 			return result;
 		}

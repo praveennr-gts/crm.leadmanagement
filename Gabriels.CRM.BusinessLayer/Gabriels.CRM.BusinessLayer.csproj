@@ -26,7 +26,7 @@
     <WarningLevel>4</WarningLevel>
     <LangVersion>default</LangVersion>
     <GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
-	<SGenUseProxyTypes>false</SGenUseProxyTypes>
+    <SGenUseProxyTypes>false</SGenUseProxyTypes>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -35,8 +35,8 @@
     <DefineConstants>TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
-	<GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
-	<SGenUseProxyTypes>false</SGenUseProxyTypes>
+    <GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
+    <SGenUseProxyTypes>false</SGenUseProxyTypes>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release.DE|AnyCPU'">
     <OutputPath>bin\Release.DE\</OutputPath>
@@ -46,8 +46,8 @@
     <PlatformTarget>AnyCPU</PlatformTarget>
     <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
-	<GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
-	<SGenUseProxyTypes>false</SGenUseProxyTypes>
+    <GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
+    <SGenUseProxyTypes>false</SGenUseProxyTypes>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Autofac, Version=4.6.2.0, Culture=neutral, PublicKeyToken=17863af14b0044da, processorArchitecture=MSIL">
@@ -153,6 +153,8 @@
     <Compile Include="Contacts\Mappers\Metadata\Abstract\IContactPurchaseTypeMetadataMapper.cs" />
     <Compile Include="ConfigurationProviders\Endeca\EndecaConfigurationProvider.cs" />
     <Compile Include="ConfigurationProviders\Endeca\IEndecaConfigurationProvider.cs" />
+    <Compile Include="Contacts\Processsors\ContactCollectionConsultantProcessor.cs" />
+    <Compile Include="Contacts\Processsors\IContactCollectionConsultantProcessor.cs" />
     <Compile Include="DXServiceProxy\DXServiceProviderBL.cs" />
     <Compile Include="DXServiceProxy\DXServiceProxyBL.cs" />
     <Compile Include="DXServiceProxy\IDXServiceProviderBL.cs" />

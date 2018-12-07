@@ -23,6 +23,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Moq;
 using NUnit.Framework;
+using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 {
@@ -104,6 +105,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 			var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
+			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
 
 			contactsDAL.Setup(
 				dal =>
@@ -117,7 +119,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
 				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object,
-				metadataMapperFactory.Object);
+				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object);
 
 			//Act
 			var result = await contactsBL.CreateContactAsync(new Contact());
@@ -141,6 +143,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 			var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
+			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser {Website = new Website()});
@@ -150,7 +153,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
 				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object,
-				metadataMapperFactory.Object);
+				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate = async () => await contactsBL.UpdateContactAsync(new Contact());
@@ -298,6 +301,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 			var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
+			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
 
 			contactsDAL.Setup(
 				dal =>
@@ -314,7 +318,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, elasticSearchConfigurationProvider.Object,
 				contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object,
-				metadataMapperFactory.Object);
+				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object);
 
 			//Act
 			var result =
@@ -343,6 +347,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 			var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
+			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
 
 			contactsDAL.Setup(
 				dal =>
@@ -360,7 +365,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, elasticSearchConfigurationProvider.Object,
 				contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object,
-				metadataMapperFactory.Object);
+				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object);
 
 			//Act
 			var result =
@@ -443,6 +448,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 			var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
+			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
 
 			contactsDAL.Setup(dal => dal.GetContactByIdContactAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult(new ContactInfo()));
@@ -454,7 +460,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
 				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object,
-				metadataMapperFactory.Object);
+				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate =
@@ -479,6 +485,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 			var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
+			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
 
 			contactsDAL.Setup(dal => dal.GetContactByIdLeadAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult(new ContactInfo()));
@@ -488,7 +495,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
 				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object,
-				metadataMapperFactory.Object);
+				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate =
@@ -513,6 +520,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 			var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
+			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
 
 			contactsDAL.Setup(dal => dal.GetContactByIdContactAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult(new ContactInfo()));
@@ -524,7 +532,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
 				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object,
-				metadataMapperFactory.Object);
+				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object);
 
 			//Act
 			var result = await contactsBL.GetContactESInfoByIdContactAsync(It.IsAny<int>());
@@ -548,13 +556,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 			var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
+			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
 
 			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
 				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object,
-				metadataMapperFactory.Object);
+				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate =
@@ -579,6 +588,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 			var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
+			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser());
@@ -591,7 +601,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
 				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object,
-				metadataMapperFactory.Object);
+				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate =
@@ -800,6 +810,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 			var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
+			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
 
 			timeZoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime?>(), It.IsAny<int>())).Returns(DateTime.Now);
 
@@ -810,7 +821,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
 				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object,
-				metadataMapperFactory.Object);
+				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate =

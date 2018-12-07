@@ -1,6 +1,4 @@
-﻿using System;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using Castle.Core.Internal;
 using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
@@ -8,10 +6,14 @@ using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using Gabriels.CRM.DataAccessLayer.Entities.Account;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -45,7 +47,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public async Task<ApplicationUser> GetApplicationUserInfoByIdAppUserAsync(int idAppUser)
 		{
 			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByIdAppUserAsync(idAppUser));
-		}	
+		}
 
 		private async Task<ApplicationUser> GetApplicationUserFromApplicationUserInfoAsync(ApplicationUserInfo applicationUserInfo)
 		{
@@ -173,6 +175,16 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			return Mapper.Map<RentalsPipeline>(result);
 		}
+
+		public async Task<IEnumerable<ApplicationUser>> GetApplicationUsersByIdsAsync(IEnumerable<int> idAppUsers)
+		{
+			if (idAppUsers.IsNullOrEmpty()) return Enumerable.Empty<ApplicationUser>();
+			
+			var result = await _accountDAL.GetApplicationUsersByIdsAsync((idAppUsers ?? new List<int>()).ToList<int>().ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo { Value = item }));
+
+			return Mapper.Map<IEnumerable<ApplicationUser>>(result);
+		}
+
 
 		private string GetFeatureConfiguration(int idAppUser, string accountFeatureConfigurationJson, string userFeatureConfigurationJson)
 		{

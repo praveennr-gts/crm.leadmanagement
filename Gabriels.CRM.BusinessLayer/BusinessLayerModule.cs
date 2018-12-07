@@ -30,6 +30,7 @@ using Gabriels.CRM.BusinessLayer.Serialization;
 using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Module = Autofac.Module;
+using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
 
 namespace Gabriels.CRM.BusinessLayer
 {
@@ -56,9 +57,10 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<MD5Hasher>().As<IMD5Hasher>();
 			builder.RegisterType<ContactESInfoByContactInfoGetter>().As<IContactESInfoByContactInfoGetter>();
 			builder.RegisterType<ContactInfoByContactESInfoGetter>().As<IContactInfoByContactESInfoGetter>();
+			builder.RegisterType<ContactCollectionConsultantProcessor>().As<IContactCollectionConsultantProcessor>();
 
-            //Singletons
-            builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			//Singletons
+			builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MassEmailBL>().As<IMassEmailBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			//Singletons
