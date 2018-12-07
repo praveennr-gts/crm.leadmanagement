@@ -107,6 +107,7 @@
   </Choose>
   <ItemGroup>
     <Compile Include="Campaign\CampaignBLTest.cs" />
+    <Compile Include="PropertyWebsite\PropertyWebsiteBLTest.cs" />
     <Compile Include="Security\MD5HasherTest.cs" />
     <Compile Include="Configuration\ConfigurationBLTest.cs" />
     <Compile Include="Account\AccountBLTest.cs" />
