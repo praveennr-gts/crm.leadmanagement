@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.ESUp.MigrationCore;
 using Gabriels.CRM.ModuleContainer;
+using log4net;
 
 namespace Gabriels.CRM.ESUp.Migration._4._7._0
 {
@@ -20,6 +21,9 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 		private Lazy<int> MigrationRecordCount = new Lazy<int>(() => int.Parse(ConfigurationManager.AppSettings["MigrationRecordCount"]));
 		private Lazy<int> MigrationPartitionNumber = new Lazy<int>(() => int.Parse(ConfigurationManager.AppSettings["MigrationPartitionNumber"]));
 		private Lazy<int> MigrationPartitionIndex = new Lazy<int>(() => int.Parse(ConfigurationManager.AppSettings["MigrationPartitionIndex"]));
+
+		private ILog Logger = LogManager.GetLogger("ESUpExceptionLogger");
+
 
 		public async Task Rollout()
 		{
@@ -71,11 +75,11 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 						//indexTask.Wait();
 
 						//Console.WriteLine("Processed contact: " + idContact);
-
 					}
 					catch (Exception ex)
 					{
-						Console.WriteLine(ex.Message);
+						Console.WriteLine(ex.GetBaseException().Message);
+						Logger.Error(ex.GetBaseException().Message, ex);
 						idBag.Add(localIdContact);
 					}
 				}));

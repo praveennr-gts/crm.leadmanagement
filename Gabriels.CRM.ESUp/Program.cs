@@ -4,6 +4,7 @@ using Autofac;
 using Gabriels.CRM.ESUp.MigrationCore;
 using Gabriels.CRM.ModuleContainer;
 using LeadManagement;
+using log4net.Config;
 using Nito.AsyncEx;
 
 namespace Gabriels.CRM.ESUp
@@ -12,6 +13,8 @@ namespace Gabriels.CRM.ESUp
 	{
 		static void Main(string[] args)
 		{
+			XmlConfigurator.Configure();
+
 			TaskScheduler.UnobservedTaskException += TaskScheduler_UnobservedTaskException;
 			AsyncContext.Run(() => MainAsync());
 		}
