@@ -38,7 +38,7 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 
 			do
 			{
-				contactsIds = new int[] { allContactsIds.First() }; allContactsIds.Skip(recordCount).Take(recordsPerPage).ToList();
+				contactsIds = allContactsIds.Skip(recordCount).Take(recordsPerPage).ToList();
 				//contactsIds = await contactsBL.GetContactsIdsAsync(pageNumber, recordsPerPage);
 
 				await RolloutInternal(contactsIds);
