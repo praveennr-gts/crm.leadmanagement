@@ -25,8 +25,19 @@ GO
 ALTER TABLE [dbo].[Configuration_ElasticSearch] ADD  CONSTRAINT [DF_Configuration_ElasticSearch_Enabled]  DEFAULT ((1)) FOR [Enabled]
 GO
 
-IF( NOT EXISTS(SELECT 1 FROM Configuration_ElasticSearch WHERE IdWebsite = 0))
+IF DB_NAME()='CRM' OR DB_NAME()='CRM_TEMP'
+BEGIN
+	IF( NOT EXISTS(SELECT 1 FROM Configuration_ElasticSearch WHERE IdWebsite = 0))
+	INSERT INTO Configuration_ElasticSearch
+	VALUES(0, 'http://172.20.1.63:9200', 'production-crm-contacts', 1)
+END
+ELSE
+BEGIN
+	IF( NOT EXISTS(SELECT 1 FROM Configuration_ElasticSearch WHERE IdWebsite = 0))
 	INSERT INTO Configuration_ElasticSearch
 	VALUES(0, 'http://172.20.1.63:9200', 'development-crm-contacts', 1)
+END
+
+
 
 
