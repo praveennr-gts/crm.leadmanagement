@@ -31,7 +31,7 @@ IF NOT EXISTS (
 		WHERE TABLE_NAME = 'ContactPurchaseType'
 			AND COLUMN_NAME = 'Key'
 		)
-	ALTER TABLE ContactPreference ADD [Key] VARCHAR(200)
+	ALTER TABLE ContactPurchaseType ADD [Key] VARCHAR(200)
 GO
 
 UPDATE ContactPurchaseType
@@ -63,7 +63,7 @@ GO
 UPDATE a
 SET a.[Key] = b.SEOPath
 FROM Configuration_LifeStyle a
-INNER JOIN [10.80.3.172].RealEstate_Dx.dbo.DX_G_Dim b ON a.NAME = b.DimValName
+INNER JOIN [172.20.0.26].RealEstate_Dx.dbo.DX_G_Dim b ON a.NAME = b.DimValName
 WHERE b.ParentDimValId = 119350
 GO
 
@@ -79,7 +79,7 @@ GO
 UPDATE a
 SET a.[Key] = b.SEOPath
 FROM Configuration_PropertyType a
-INNER JOIN [10.80.3.172].RealEstate_Dx.dbo.DX_G_Dim b ON a.NAME = b.DimValName
+INNER JOIN [172.20.0.26].RealEstate_Dx.dbo.DX_G_Dim b ON a.NAME = b.DimValName
 WHERE b.ParentDimValId = 439964
 GO
 
