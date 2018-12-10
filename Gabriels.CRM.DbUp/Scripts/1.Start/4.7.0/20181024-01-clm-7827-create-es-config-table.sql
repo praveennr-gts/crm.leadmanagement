@@ -25,7 +25,7 @@ GO
 ALTER TABLE [dbo].[Configuration_ElasticSearch] ADD  CONSTRAINT [DF_Configuration_ElasticSearch_Enabled]  DEFAULT ((1)) FOR [Enabled]
 GO
 
-IF DB_NAME()='CRM' OR DB_NAME()='CRM_TEMP'
+IF (DB_NAME()='CRM' OR DB_NAME()='CRM_TEMP' OR DB_NAME()='CRM_TEMP_ES')
 BEGIN
 	IF( NOT EXISTS(SELECT 1 FROM Configuration_ElasticSearch WHERE IdWebsite = 0))
 	INSERT INTO Configuration_ElasticSearch
