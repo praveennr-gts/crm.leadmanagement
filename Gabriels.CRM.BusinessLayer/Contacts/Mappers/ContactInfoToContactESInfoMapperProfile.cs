@@ -1,9 +1,9 @@
-﻿using System;
-using System.Linq;
-using AutoMapper;
+﻿using AutoMapper;
 using Castle.Core.Internal;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using System;
+using System.Linq;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 {
@@ -18,6 +18,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : null))
 				.ForMember(dst => dst.Consultant,
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Consultant) ? src.Consultant : null))
+				.ForMember(dst => dst.Website,
+					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Website) ? src.Website : null))
+				.ForMember(dst => dst.OfficeLocation,
+					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.OfficeLocation) ? src.OfficeLocation : null))
 				.ForMember(dst => dst.Account,
 					map => map.ResolveUsing(
 						src =>
@@ -26,7 +30,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.IsSubscribedToEmails,
 					map => map.ResolveUsing(src => src.SubscribedToEmails))
 				.ForMember(dst => dst.UnsubscribedFrom,
-					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.UnsubscribedFrom) ? src.UnsubscribedFrom.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries) : null))
+					map => map.ResolveUsing(src =>
+					{
+						if (!string.IsNullOrEmpty(src.UnsubscribedFrom))
+						{
+							var emails = src.UnsubscribedFrom.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+							return emails.Any() ? emails : null;
+						}
+						return null;
+					}))
 				.ForMember(dst => dst.Date,
 					map => map.ResolveUsing(src => new DateContainerESInfo
 					{
