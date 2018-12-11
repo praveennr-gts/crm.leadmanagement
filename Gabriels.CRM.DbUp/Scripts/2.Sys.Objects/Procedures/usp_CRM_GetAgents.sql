@@ -407,6 +407,13 @@ BEGIN
 						)
 					OR b.RecordType IS NULL
 					)
+			AND (
+					(@IncludeAgentsWithoutUserAccounts = 1)
+					OR (
+						@IncludeAgentsWithoutUserAccounts = 0
+						AND b.IdAppUser IS NOT NULL
+						)
+					)
 			ORDER BY a.AgentNameFirst
 
 		IF @Mode = 20
