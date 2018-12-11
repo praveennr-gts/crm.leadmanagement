@@ -232,7 +232,7 @@ BEGIN
 		LEFT JOIN dbo.Lead e WITH (NOLOCK) ON c.IdContact = e.IdContact
 			AND e.IdLeadStatus > 0
 		LEFT JOIN ContactPurchaseType cpt WITH (NOLOCK) ON a.IdPurchaseType = cpt.IdPurchaseType
-		LEFT JOIN ContactEmails cee WITH (NOLOCK) ON @IsAdminMode = 0 AND a.IdContact = cee.Idcontact
+		LEFT JOIN ContactEmails cee WITH (NOLOCK) ON a.IdContact = cee.Idcontact
 			AND cee.[Primary] = 1
 		INNER JOIN [vw_ContactDetails] ce1 ON a.IdContact = ce1.IdContact
 		LEFT JOIN ContactPhones cp WITH (NOLOCK) ON @IsAdminMode = 0 AND a.IdContact = cp.IdContact
