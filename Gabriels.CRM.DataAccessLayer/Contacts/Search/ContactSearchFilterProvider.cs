@@ -167,6 +167,16 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 			return null;
 		}
 
+		public QueryContainer GetLeadFlagFilter(string leadFlag)
+		{
+			if (!string.IsNullOrEmpty(leadFlag))
+			{
+				return
+					new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Lead.Flag).Value(leadFlag));
+			}
+			return null;
+		}
+
 		public QueryContainer GetConsultantFilter(int? idAppUserConsultant)
 		{
 			if (idAppUserConsultant.HasValue)

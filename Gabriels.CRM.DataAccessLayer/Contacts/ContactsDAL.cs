@@ -398,6 +398,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				   _contactSearchFilterProvider.GetContactsTypesFilter(excludedContactTypeKeys, true) &&
 				   _contactSearchFilterProvider.GetLeadStatusesFilter(leadStatusKeys) &&
 				   _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
+				   _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
 				   _contactSearchFilterProvider.GetConsultantFilter(idAppUserConsultant)
 				   ).Sort(sort => sort.Field(field => sortField));
 

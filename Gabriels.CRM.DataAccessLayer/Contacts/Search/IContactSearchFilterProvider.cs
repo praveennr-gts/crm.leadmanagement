@@ -24,6 +24,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 		
 		QueryContainer GetLeadTypesFilter(IEnumerable<string> leadTypes);
 
+		QueryContainer GetLeadFlagFilter(string leadFlag);
+
 		QueryContainer GetConsultantFilter(int? idAppUserConsultant);
 	}
 }
