@@ -6,6 +6,7 @@ using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using Nest;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 {
@@ -20,6 +21,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			int idAccount, string idAgent, string authenticationToken);
 
 		Task UpdateContactAsync(ContactInfo contactInfo, int idWebsite, string authenticationToken);
+
+		Task<int> DeleteContactAsync(int idContact);
 		
 		Task<IEnumerable<ContactFamilyMemberInfo>> GetContactFamilyMembersByIdContactAsync(int idContact);
 		
@@ -152,6 +155,12 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task IndexManyAsync(IEnumerable<ContactESInfo> contacts);
 		
 		Task UpdateAsync(ContactESInfo contactInfo);
+
+		Task UpdatePartialAsync(int id, object partialDocument);
+
+		Task DeleteAsync(ContactESInfo contactInfo);
+
+		Task DeleteByIdAsync(int idContact);
 
 		Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime);
 

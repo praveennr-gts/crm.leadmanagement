@@ -587,7 +587,7 @@ namespace LeadManagement.Includes.ajax
 									HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
 								}
 							}
-							result = ContactController.DeleteContact(ActionParameters.GetInt("idcontact"));
+							result = await ContactsBL.DeleteContactAsync(ActionParameters.GetInt("idcontact"));
 							actionResult = new ProcessActionResult
 							{
 								Status = result,
@@ -611,7 +611,9 @@ namespace LeadManagement.Includes.ajax
 
 							foreach (var c in contacts)
 							{
-								statusDeleteContacts = ContactController.DeleteContact(Convert.ToInt32(c));
+								var isSuccessfull = await ContactsBL.DeleteContactAsync(Convert.ToInt32(c));
+
+								if (!isSuccessfull) statusDeleteContacts = false;
 							}
 
 							actionResult = new ProcessActionResult

@@ -1,3 +1,5 @@
+using Nest;
+using System;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Base.Contracts
@@ -9,5 +11,8 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Contracts
 		Task UpdateAsync<T>(T document) where T : class;
 
 		Task UpdatePartialAsync<T>(int id, object partialDocument) where T : class;
+
+		Task DeleteAsync<T>(T document) where T : class;
+		Task DeleteByQueryAsync<T>(Func<DeleteByQueryDescriptor<T>, IDeleteByQueryRequest> selector) where T : class;
 	}
 }

@@ -226,30 +226,5 @@ namespace LeadManagement.InternalClasses
 		}
 
         #endregion
-
-        #region DeleteContact
-
-		public static bool DeleteContact(int IdContact)
-		{
-			IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdContact", IdContact)
-			};
-
-			try
-			{
-				int rowsAffected;
-				DbHelperSQL.RunProcedure("usp_CRM_DeleteContact", parameters, out rowsAffected);
-				return rowsAffected > 0;
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(string.Format("DeleteContact IdContact {0}", IdContact), ex));
-			}
-
-			return false;
-		}
-
-        #endregion
 	}
 }

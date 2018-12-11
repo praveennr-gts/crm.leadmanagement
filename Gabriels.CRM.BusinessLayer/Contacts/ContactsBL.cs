@@ -1,32 +1,32 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Base;
+﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Configuration;
-using Gabriels.CRM.BusinessLayer.Entities.Contacts;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.BusinessLayer.TimeZone;
-using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
-using Gabriels.CRM.DataAccessLayerContracts.Contacts;
-using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
-using System.Linq;
-using System.Text;
-using System.Transactions;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
+using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
 using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
+using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.LeadCore.Utilities;
-using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Transactions;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -123,24 +123,24 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
 			//{
-				var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent, user.Token);
+			var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent, user.Token);
 
-				if (_elasticSearchConfigurationProvider.Enabled)
-				{
-					contactInfo.IdContact = contactResultInfo.IdContact;
-					contactInfo.IdWebsite = user.Website.IdWebsite;
-					contactInfo.IdAccountGroup = user.IdAccountGroup;
-					contactInfo.IdAccount = user.IdAccount;
-					contactInfo.IdAgent = idAgent;
-					
-					var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
+			if (_elasticSearchConfigurationProvider.Enabled)
+			{
+				contactInfo.IdContact = contactResultInfo.IdContact;
+				contactInfo.IdWebsite = user.Website.IdWebsite;
+				contactInfo.IdAccountGroup = user.IdAccountGroup;
+				contactInfo.IdAccount = user.IdAccount;
+				contactInfo.IdAgent = idAgent;
 
-					await _contactsDAL.IndexAsync(contactESInfo);
-				}
+				var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
+
+				await _contactsDAL.IndexAsync(contactESInfo);
+			}
 
 			//	transaction.Complete();
 
-				return Mapper.Map<ContactResult>(contactResultInfo);
+			return Mapper.Map<ContactResult>(contactResultInfo);
 			//}
 		}
 
@@ -165,21 +165,39 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
 			//{
-				await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.Token);
+			await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.Token);
 
-				if (_elasticSearchConfigurationProvider.Enabled)
-				{
-					contactInfo = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.Token);
+			if (_elasticSearchConfigurationProvider.Enabled)
+			{
+				contactInfo = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.Token);
 
-					var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
+				var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
 
-					await _contactsDAL.IndexAsync(contactESInfo);
-				}
+				await _contactsDAL.IndexAsync(contactESInfo);
+			}
 
 			//	transaction.Complete();
 			//}
 		}
 
+		public async Task<bool> DeleteContactAsync(int idContact)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+			{
+				var isSuccessfull = await _contactsDAL.DeleteContactAsync(idContact) > 0;
+
+				if (isSuccessfull && _elasticSearchConfigurationProvider.Enabled)
+				{
+					await _contactsDAL.DeleteByIdAsync(idContact);
+				}
+
+				transaction.Complete();
+
+				return isSuccessfull;
+			}
+		}
 		public async Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact)
 		{
 			var result = await _contactsDAL.GetContactFamilyMembersByIdContactAsync(idContact);
@@ -293,7 +311,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var idTagCollection = !string.IsNullOrEmpty(tag)
 										? tag.Split(new[] { "," }, StringSplitOptions.None).ToList().ConvertAll(item => new IntValueInfo { Value = int.Parse(item) }) : Enumerable.Empty<IntValueInfo>();
 
-			var tags = !string.Equals(tag, "-1") ? (IEnumerable<string>) (await _contactsDAL.GetTagsByIdsAsync(idTagCollection)).ToList().ConvertAll(item => item.Key) : new[] { tag };
+			var tags = !string.Equals(tag, "-1") ? (IEnumerable<string>)(await _contactsDAL.GetTagsByIdsAsync(idTagCollection)).ToList().ConvertAll(item => item.Key) : new[] { tag };
 
 			var contactTypeKeys = contactTypes != null
 									? await _metadataMapperFactory.ContactTypeMetadataMapper.GetMetadataKeysByIdsAsync(contactTypes.ToList().ConvertAll(item => item.IdContactType))

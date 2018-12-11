@@ -278,6 +278,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				});
 		}
 
+		public async Task<int> DeleteContactAsync(int idContact)
+		{
+			return await ExecuteAsync("usp_CRM_DeleteContact", new { IdContact = idContact });
+		}
 		public async Task<IEnumerable<ContactFamilyMemberInfo>> GetContactFamilyMembersByIdContactAsync(int idContact)
 		{
 			return await QueryAsync<ContactFamilyMemberInfo>("usp_GetContactFamilyMembersByIdContact", new { IdContact = idContact });
@@ -805,6 +809,21 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public async Task UpdateAsync(ContactESInfo contactInfo)
 		{
 			await base.UpdateAsync(contactInfo);
+		}
+
+		public async Task UpdatePartialAsync(int id, object partialDocument)
+		{
+			await base.UpdatePartialAsync<ContactESInfo>(id, partialDocument);
+		}
+
+		public async Task DeleteAsync(ContactESInfo contactInfo)
+		{
+			await base.DeleteAsync(contactInfo);
+		}
+
+		public async Task DeleteByIdAsync(int idContact)
+		{
+			await base.DeleteByQueryAsync<ContactESInfo>(selector => selector.Query(query => query.Term(term => term.Field(field => field.Id).Value(idContact))));
 		}
 
 		public async Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime)

@@ -15,12 +15,21 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 	public interface IContactsBL
 	{
 		Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false);
+		
 		Task<Contact> GetContactByIdLeadAsync(int idLead);
+		
 		Task<ContactResult> CreateContactAsync(Contact contact);
+		
 		Task UpdateContactAsync(Contact contact);
+
+		Task<bool> DeleteContactAsync(int idContact);
+
 		Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact);
+		
 		Task AddContactNoteAsync(ContactNote contactNote);
+		
 		Task UpdateContactNoteAsync(ContactNote contactNote);
+		
 		Task DeleteContactNoteAsync(int idContactNote);
 
 		Task<Tuple<IEnumerable<ContactNote>, int>> GetContactNotesAsync(int idContact, int recordsFrom = 0,

@@ -92,6 +92,44 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			}
 		}
 
+		public async Task DeleteAsync<T>(T document) where T : class
+		{
+			try
+			{
+				var elasticClient = GetElasticClient();
+
+				IDeleteResponse response = await elasticClient.DeleteAsync<T>(document, descriptor => descriptor, CancellationToken.None);
+
+				if (!response.IsValid)
+				{
+					throw new CRMException(response.DebugInformation, response.OriginalException);
+				}
+			}
+			catch (Exception ex)
+			{
+				throw new CRMException(ex);
+			}
+		}
+
+		public async Task DeleteByQueryAsync<T>(Func<DeleteByQueryDescriptor<T>, IDeleteByQueryRequest> selector) where T : class
+		{
+			try
+			{
+				var elasticClient = GetElasticClient();
+
+				IDeleteByQueryResponse response = await elasticClient.DeleteByQueryAsync<T>(selector, CancellationToken.None);
+
+				if (!response.IsValid)
+				{
+					throw new CRMException(response.DebugInformation, response.OriginalException);
+				}
+			}
+			catch (Exception ex)
+			{
+				throw new CRMException(ex);
+			}
+		}
+
 		protected ElasticClient GetElasticClient()
 		{
 			var connectionSettings = new ConnectionSettings(new SingleNodeConnectionPool(new Uri(ElasticSearchConfigurationProvider.Uri)),
