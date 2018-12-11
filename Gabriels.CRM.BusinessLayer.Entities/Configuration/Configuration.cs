@@ -66,7 +66,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 			{"enableYapmoIntegration", false},
 			{"enableSalesPipelineWidget", true },
 			{"enableMarketPulseWidget", true },
-			{"enableSearchContactsByConsultant", false }
+			{"enableSearchContactsByConsultant", false },
+			{"enableCrossMarketing", false }
 		};
     }
 }
