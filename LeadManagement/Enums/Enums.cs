@@ -155,6 +155,7 @@
 		GetCustomerInfo,
 		UpdateCustomerInfo,
 		GetBrokerAgents,
+		GetAgentsWithUserAccounts,
 		ConvertContactToLead,
 		AddEventTemplateAssociation,
 		GetEventTemplateAssociations,
