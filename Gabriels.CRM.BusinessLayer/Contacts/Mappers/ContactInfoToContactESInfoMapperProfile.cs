@@ -38,7 +38,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 							return emails.Any() ? emails : null;
 						}
 						return null;
-					}))
+					})).AfterMap((src, dest) => dest.UnsubscribedFrom = dest.UnsubscribedFrom.Any() ? dest.UnsubscribedFrom : null)
 				.ForMember(dst => dst.Date,
 					map => map.ResolveUsing(src => new DateContainerESInfo
 					{
