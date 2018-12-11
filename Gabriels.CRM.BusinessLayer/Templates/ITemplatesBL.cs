@@ -19,5 +19,19 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		Task<int> SaveTemplateShareOptionAsync(int idAppUser, int idTemplate, bool isShared, IEnumerable<IntValue> sharedIdAppUsers);
 
 		Task<TemplateShareOption> GetTemplateShareOptionAsync(int idAppUser, int idTemplate);
+
+		Task<IEnumerable<Template>> GetTemplatesAsync(bool? forEmail, IEnumerable<IntValue> idTemplateTags);
+
+		Task<int> AddTemplateAsync(string name, string content, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags);
+
+		Task<int> UpdateTemplateAsync(int idTemplate, string name, string content, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags);
+
+		Task<int> DeleteTemplateAsync(int idTemplate);
+
+		Task<IEnumerable<Template>> GetCrossMarketingWebsiteTemplatesAync();
+
+		Task<int> EnableCrossMarketingSettingForTemplatesAync(IEnumerable<IntValue> idTemplates);
+
+		Task<IEnumerable<TemplatesTags>> GetTemplatesTagsAsync();
 	}
 }

@@ -4,6 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+
 IF OBJECT_ID('usp_CRM_ContactListingAddressUpdate') IS NOT NULL
 	DROP PROCEDURE usp_CRM_ContactListingAddressUpdate
 GO
@@ -13,6 +14,11 @@ CREATE PROCEDURE [dbo].[usp_CRM_ContactListingAddressUpdate] @IdContact INT
 	,@IdWebsite INT
 AS
 BEGIN
+
+	Declare @Idlead INT
+
+	Select @Idlead=Idlead FROM LEAD WITH(NOLOCK) WHERE IdContact=@IdContact
+
 	IF @IdAccountGroup = 10
 	BEGIN
 		UPDATE c
@@ -23,9 +29,9 @@ BEGIN
 			,c.Zip = b.AddrZip
 		FROM [10.80.0.161].RE_SIR.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
 		INNER JOIN [10.80.0.161].RE_SIR.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		INNER JOIN ContactListings c WITH (NOLOCK) ON a.Idlisting_Web = c.IdListing
+		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON a.Idlisting_Web = c.IdRecord
 		WHERE a.IdWebsite = @IdWebsite
-			AND C.Idcontact = @IdContact
+			AND C.Idlead = @Idlead
 			AND ISNULL(c.Address1, '') = ''
 	END
 	ELSE IF @IdAccountGroup = 170
@@ -38,9 +44,9 @@ BEGIN
 			,c.Zip = b.AddrZip
 		FROM [10.80.0.126].RE_CIRE.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
 		INNER JOIN [10.80.0.126].RE_CIRE.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		INNER JOIN ContactListings c WITH (NOLOCK) ON a.Idlisting_Web = c.IdListing
+		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON a.Idlisting_Web = c.IdRecord
 		WHERE a.IdWebsite = @IdWebsite
-			AND C.Idcontact = @IdContact
+			AND C.Idlead = @Idlead
 			AND ISNULL(c.Address1, '') = ''
 	END
 	ELSE IF @IdAccountGroup = 526
@@ -53,9 +59,9 @@ BEGIN
 			,c.Zip = b.AddrZip
 		FROM [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
 		INNER JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		INNER JOIN ContactListings c WITH (NOLOCK) ON a.Idlisting_Web = c.IdListing
+		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON a.Idlisting_Web = c.IdRecord
 		WHERE a.IdWebsite = @IdWebsite
-			AND C.Idcontact = @IdContact
+			AND C.Idlead = @Idlead
 			AND ISNULL(c.Address1, '') = ''
 	END
 	ELSE IF @IdAccountGroup = 279
@@ -68,9 +74,9 @@ BEGIN
 			,c.Zip = b.AddrZip
 		FROM [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
 		INNER JOIN [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		INNER JOIN ContactListings c WITH (NOLOCK) ON a.Idlisting_Web = c.IdListing
+		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON a.Idlisting_Web = c.IdRecord
 		WHERE a.IdWebsite = @IdWebsite
-			AND C.Idcontact = @IdContact
+			AND C.Idlead = @Idlead
 			AND ISNULL(c.Address1, '') = ''
 	END
 	ELSE
@@ -83,16 +89,16 @@ BEGIN
 			,c.Zip = b.AddrZip
 		FROM [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
 		INNER JOIN [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		INNER JOIN ContactListings c WITH (NOLOCK) ON a.Idlisting_Web = c.IdListing
+		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON a.Idlisting_Web = c.IdRecord
 		WHERE a.IdWebsite = @IdWebsite
-			AND C.Idcontact = @IdContact
+			AND C.Idlead = @IdContact
 			AND ISNULL(c.Address1, '') = ''
 	END
 END
-
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_ContactListingAddressUpdate]
-	TO [crm]
+ON [dbo].usp_CRM_ContactListingAddressUpdate
+TO [crm]
+
 

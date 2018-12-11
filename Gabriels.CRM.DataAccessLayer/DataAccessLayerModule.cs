@@ -15,6 +15,7 @@ using Gabriels.CRM.DataAccessLayer.Saml;
 using Gabriels.CRM.DataAccessLayer.Views;
 using Gabriels.CRM.DataAccessLayer.PrintProviders.XpressDocs;
 using Gabriels.CRM.DataAccessLayer.PropertyMarketingPackage;
+using Gabriels.CRM.DataAccessLayer.PropertyWebsite;
 using Gabriels.CRM.DataAccessLayer.QuickSearch;
 using Gabriels.CRM.DataAccessLayer.Saml.Dotloop;
 using Gabriels.CRM.DataAccessLayer.Saml.XpressDocs;
@@ -33,6 +34,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Saml;
 using Gabriels.CRM.DataAccessLayerContracts.Views;
 using Gabriels.CRM.DataAccessLayerContracts.PrintProviders.XpressDocs;
 using Gabriels.CRM.DataAccessLayerContracts.PropertyMarketingPackage;
+using Gabriels.CRM.DataAccessLayerContracts.PropertyWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.QuickSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Saml.Dotloop;
 using Gabriels.CRM.DataAccessLayerContracts.Saml.XpressDocs;
@@ -67,6 +69,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<TemplatesDAL>().As<ITemplatesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CampaignDAL>().As<ICampaignDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MassEmailDAL>().As<IMassEmailDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<PropertyWebsiteDAL>().As<IPropertyWebsiteDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 		}
 	}
 }

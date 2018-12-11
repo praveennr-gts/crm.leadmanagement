@@ -30,7 +30,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name",
 			bool orderAscending = true, bool? includeCompanyDetails = null,
 			IEnumerable<ContactType> contactTypes = null, IEnumerable<ContactType> excludedContactTypes = null,
-			IEnumerable<IntValue> leadStatuses = null, IEnumerable<IntValue> leadTypes = null, string leadFlag = null);
+			IEnumerable<IntValue> leadStatuses = null, IEnumerable<IntValue> leadTypes = null, string leadFlag = null, int? idAppUserConsultant = null);
 
 		Task<IEnumerable<ContactType>> GetContactTypesAsync();
 

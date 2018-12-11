@@ -55,6 +55,7 @@ namespace LeadManagement.Includes.ajax
 								, leadStatuses: (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("leadStatuses", "[]"), typeof(List<IntValue>))
 								, leadTypes: (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("leadTypes", "[]"), typeof(List<IntValue>))
 								, leadFlag: ActionParameters.GetString("leadFlag")
+								, idAppUserConsultant: ActionParameters.GetIntOrNull("idAppUserConsultant")
 								);
 							;
 							// remove extra info from results page
