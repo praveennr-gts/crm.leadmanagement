@@ -1,13 +1,12 @@
-IF OBJECT_ID('usp_CRM_GetCampaignsByIdListing') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetCampaignsByIdListing
-GO
-
-
-/****** Object:  StoredProcedure [dbo].[usp_CRM_GetCampaignsByIdListing]    Script Date: 10/18/2018 04:18:33 ******/
+/****** Object:  StoredProcedure [dbo].[usp_CRM_GetCampaignsByIdListing]    Script Date: 11/23/2018 05:26:36 ******/
 SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_CRM_GetCampaignsByIdListing') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetCampaignsByIdListing
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetCampaignsByIdListing] @IdListing VARCHAR(100)
@@ -51,13 +50,13 @@ BEGIN
 		BEGIN
 			SELECT IdCampaign = a.IdCampaign
 				,IdListing = a.IdListing
-				,CampaignName = a.NAME
+				,CampaignName = a.Name
 				,StartDate = g.StartDate
 				,--Scheduled start date, no need for UTC adjustment
 				Sequence = g.Sequence
 				,IdDripMarketingWorkflow = g.IdDripMarketingWorkflow
 				,MaxSequence = i.MaxSequence
-				,DripMarketingWorkflowName = h.NAME
+				,DripMarketingWorkflowName = h.Name
 				,DripMarketingWorkflowDescription = h.[Description]
 				,DateCreated = a.DateCreated
 				,CreatedBy = a.CreatedBy
@@ -116,7 +115,7 @@ BEGIN
 							AND ProcessStatus = 10
 						)
 					)
-			ORDER BY a.NAME
+			ORDER BY a.Name
 		END
 
 		---------------------------------------------------------------------------------------------------------	
@@ -134,9 +133,7 @@ BEGIN
 		GROUP BY a.IdCampaign
 			,a.ValidationStatus
 
-		SELECT @EmailServiceUrl = VariableValue
-		FROM Configuration_EnvironmentVariable
-		WHERE IdEnvironmentVariable = 5
+		SELECT @EmailServiceUrl = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')
 
 		IF @IdCampaignType = 1000
 		BEGIN
@@ -156,11 +153,11 @@ BEGIN
 				@EmailServiceUrl + '/viewInBrowser?accesstoken=' + b.PublicAccessToken AS PublicAccessToken
 				,ET.IdEmailTemplate
 				,ET.IdEmailTemplateType
-				,ET.NAME AS EmailTemplateName
+				,ET.Name AS EmailTemplateName
 				,a.Active
 			FROM (
 				SELECT DISTINCT IdCampaign = a.IdCampaign
-					,CampaignName = a.NAME
+					,CampaignName = a.Name
 					,DateCreated = a.DateCreated
 					,CreatedBy = a.CreatedBy
 					,IdAppuser = ISNULL(a.IdAppuser, '')

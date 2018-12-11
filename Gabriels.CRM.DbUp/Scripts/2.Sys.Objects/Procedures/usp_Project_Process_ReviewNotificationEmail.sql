@@ -1,12 +1,12 @@
-IF OBJECT_ID('usp_Project_Process_ReviewNotificationEmail') IS NOT NULL
-	DROP PROCEDURE usp_Project_Process_ReviewNotificationEmail
-GO
-
-/****** Object:  StoredProcedure [dbo].[usp_Project_Process_ReviewNotificationEmail]    Script Date: 10/18/2018 05:20:43 ******/
+/****** Object:  StoredProcedure [dbo].[usp_Project_Process_ReviewNotificationEmail]    Script Date: 11/23/2018 05:31:45 ******/
 SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_Project_Process_ReviewNotificationEmail') IS NOT NULL
+	DROP PROCEDURE usp_Project_Process_ReviewNotificationEmail
 GO
 
 CREATE PROCEDURE [dbo].[usp_Project_Process_ReviewNotificationEmail] -- 148,3
@@ -17,7 +17,7 @@ BEGIN
 	SET NOCOUNT ON;
 
 	BEGIN TRY
-		BEGIN TRAN
+		BEGIN TRANSACTION
 
 		SET XACT_ABORT ON
 
@@ -57,7 +57,7 @@ BEGIN
 
 			SELECT @IdAssignee = InitialAssignee
 				,@Creator = CreatedBy
-				,@TaskType = PTb.NAME
+				,@TaskType = PTb.Name
 			FROM dbo.Project_Tasks PTa WITH (NOLOCK)
 			INNER JOIN Project_TaskTypes PTb WITH (NOLOCK) ON PTa.IdTaskType = PTb.IdProjectTaskType
 			WHERE IdTask = @IdTask
@@ -114,6 +114,8 @@ BEGIN
 			FROM Queue_Email
 			WHERE 1 = 2
 
+			SET @EmailServiceUrl = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')
+
 			WHILE @MinId <= @MaxId
 			BEGIN
 				SET @TempNewId = NEWID()
@@ -132,10 +134,6 @@ BEGIN
 					,UserType
 				FROM #Users
 				WHERE IdNo = @MinId
-
-				SELECT @EmailServiceUrl = VariableValue
-				FROM Configuration_EnvironmentVariable
-				WHERE IdEnvironmentVariable = 5
 
 				SET @TempNewId = @EmailServiceUrl + '/reviewTask?verificationcode=' + @TempNewId
 
@@ -189,11 +187,11 @@ BEGIN
 			FROM #QueueEmail
 		END
 
-		COMMIT TRAN
+		COMMIT TRANSACTION
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRAN
+		ROLLBACK TRANSACTION
 
 		DECLARE @ErrorMessage NVARCHAR(MAX);
 
