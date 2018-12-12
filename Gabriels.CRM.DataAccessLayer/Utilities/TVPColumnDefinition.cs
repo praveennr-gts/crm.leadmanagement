@@ -1,85 +1,132 @@
-﻿using System.Collections.Generic;
+﻿using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using System.Collections.Generic;
 
 namespace Gabriels.CRM.DataAccessLayer.Utilities
 {
 	static class TVPColumnDefinition
 	{
-		//TODO: use nameof when defining columns
 		private static readonly List<string> contactPhone = new List<string>
 		{
-			"IdContactPhone",
-			"IdPhoneType",
-			"Phone",
-			"Verified",
-			"Primary",
-			"Action"
+			nameof(ContactPhoneInfo.IdContactPhone),
+			nameof(ContactPhoneInfo.IdPhoneType),
+			nameof(ContactPhoneInfo.Phone),
+			nameof(ContactPhoneInfo.Verified),
+			nameof(ContactPhoneInfo.Primary),
+			nameof(ContactPhoneInfo.Action)
 		};
 
 		private static readonly List<string> contactEmail = new List<string>
 		{
-			"IdContactEmail",
-			"Email",
-			"Verified",
-			"Primary",
-			"Action"
+			nameof(ContactEmailInfo.IdContactEmail),
+			nameof(ContactEmailInfo.Email),
+			nameof(ContactEmailInfo.Verified),
+			nameof(ContactEmailInfo.Primary),
+			nameof(ContactEmailInfo.Action)
 		};
 
 		private static readonly List<string> contactAddress = new List<string>
 		{
-			"IdContactAddress",
-			"Address1",
-			"Address2",
-			"City",
-			"State",
-			"Zip",
-			"Country",
-			"Action"
+			nameof(ContactAddressInfo.IdContactAddress),
+			nameof(ContactAddressInfo.Address1),
+			nameof(ContactAddressInfo.Address2),
+			nameof(ContactAddressInfo.City),
+			nameof(ContactAddressInfo.State),
+			nameof(ContactAddressInfo.Zip),
+			nameof(ContactAddressInfo.Country),
+			nameof(ContactAddressInfo.Action)
 		};
 
-		private static readonly List<string> contactListing = new List<string> { "IdListing", "ListingAddress", "Action" };
+		private static readonly List<string> contactListing = new List<string>
+		{
+			nameof(ContactListingInfo.IdListing),
+			nameof(ContactListingInfo.ListingAddress),
+			nameof(ContactListingInfo.Action)
+		};
 
 		private static readonly List<string> contactFamilyMember = new List<string>
 		{
-			"IdContactFamilyMember",
-			"Name",
-			"IdContactRelationshipType",
-			"Birthday",
-			"Notes",
-			"Action"
+			nameof(ContactFamilyMemberInfo.IdContactFamilyMember),
+			nameof(ContactFamilyMemberInfo.Name),
+			nameof(ContactFamilyMemberInfo.IdContactRelationshipType),
+			nameof(ContactFamilyMemberInfo.Birthday),
+			nameof(ContactFamilyMemberInfo.Notes),
+			nameof(ContactFamilyMemberInfo.Action)
 		};
 
-		private static readonly List<string> contactType = new List<string> { "IdContactType", "Name", "Action" };
+		private static readonly List<string> contactType = new List<string>
+		{
+			nameof(ContactTypeInfo.IdContactType),
+			nameof(ContactTypeInfo.Name),
+			nameof(ContactTypeInfo.Action)
+		};
 
 		private static readonly List<string> contactLocation = new List<string>
 		{
-			"IdContactLocation",
-			"Name",
-			"Region",
-			"Action"
+			nameof(ContactLocationInfo.IdContactLocation),
+			nameof(ContactLocationInfo.Name),
+			nameof(ContactLocationInfo.Region),
+			nameof(ContactLocationInfo.Action)
 		};
 
 		private static readonly List<string> contactArea = new List<string>
 		{
-			"IdContactArea",
-			"Name",
-			"Region",
-			"Action" 
-		
+			nameof(ContactAreaInfo.IdContactArea),
+			nameof(ContactAreaInfo.Name),
+			nameof(ContactAreaInfo.Region),
+			nameof(ContactAreaInfo.Action)
 		};
-		private static readonly List<string> contactPropertyType = new List<string> { "IdPropertyType", "Action" };
-		private static readonly List<string> contactLifeStyle = new List<string> { "IdLifeStyle", "Action" };
-		private static readonly List<string> contactChannel = new List<string> { "IdChannel", "Action" };
-		private static readonly List<string> contactClientCustomerType = new List<string> { "IdClientCustomerType", "Action" };
+
+		private static readonly List<string> contactPropertyType = new List<string>
+		{
+			nameof(PropertyTypeInfo.IdPropertyType),
+			nameof(PropertyTypeInfo.Action)
+		};
+
+		private static readonly List<string> contactLifeStyle = new List<string>
+		{
+			nameof(LifeStyleInfo.IdLifeStyle),
+			nameof(LifeStyleInfo.Action)
+		};
+
+		private static readonly List<string> contactChannel = new List<string>
+		{
+			nameof(ChannelInfo.IdChannel),
+			nameof(ChannelInfo.Action)
+		};
+
+		private static readonly List<string> contactClientCustomerType = new List<string>
+		{
+			nameof(ClientCustomerTypeInfo.IdClientCustomerType),
+			nameof(ClientCustomerTypeInfo.Action)
+		};
 
 		private static readonly List<string> contactPropertyDescriptionType = new List<string>
 		{
-			"IdPropertyDescriptionType",
-			"Action"
+			nameof(PropertyDescriptionTypeInfo.IdPropertyDescriptionType),
+			nameof(PropertyDescriptionTypeInfo.Action)
 		};
 
-		private static readonly List<string> contactNoteType = new List<string> { "IdContactNote", "Note", "Action" };
-		private static readonly List<string> contactTagType = new List<string> { "IdTag", "Name", "IsPredefined", "Action" };
-		private static readonly List<string> valueType = new List<string> { "Value" };
+		private static readonly List<string> contactNoteType = new List<string> 
+		{
+			nameof(ContactNoteInfo.IdContactNote),
+			nameof(ContactNoteInfo.Note),
+			nameof(ContactNoteInfo.Action),
+		};
+
+		private static readonly List<string> contactTagType = new List<string> 
+		{
+			nameof(ContactTagInfo.IdTag),
+			nameof(ContactTagInfo.Name),
+			nameof(ContactTagInfo.IsPredefined),
+			nameof(ContactTagInfo.Action),
+		};
+
+		private static readonly List<string> valueType = new List<string> 
+		{ 
+			nameof(TypeValueInfo<string>.Value)
+		};
 
 		public static List<string> ContactPhone
 		{
