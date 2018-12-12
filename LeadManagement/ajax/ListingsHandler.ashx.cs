@@ -119,7 +119,8 @@ namespace LeadManagement.ajax
 							Message = "Success",
 							Data = new
 							{
-								listings
+								listings,
+								totalListingCount = listings.Count()
 							}
 						};
 					}
