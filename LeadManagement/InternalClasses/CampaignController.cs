@@ -719,7 +719,7 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         [RequiresAuthentication]
-        public static bool AddDripMarketingCampaign(int IdLead, 
+        public static bool AddDripMarketingCampaign(int IdContact, 
             int IdDripMarketingWorkflow,             
             string StartDate, 
             string IdListing, 
@@ -740,7 +740,7 @@ namespace Gabriels.CRM.LeadManagement
                 SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAppUser", IdAppUser),
-                                                new SqlParameter("@IdLead", IdLead),
+                                                new SqlParameter("@IdContact", IdContact),
                                                 new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),
                                                 new SqlParameter("@CreatedBy ", CreatedBy),
                                                 new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes)),
@@ -756,7 +756,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("AddDripMarketingCompaign Lead {0}-{1}", IdLead, IdDripMarketingWorkflow), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("AddDripMarketingCompaign Lead {0}-{1}", IdContact, IdDripMarketingWorkflow), ex));
             }
             return false;
         }
