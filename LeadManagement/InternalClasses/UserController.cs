@@ -393,8 +393,8 @@ namespace Gabriels.CRM.LeadManagement
         public static bool AppendAgentBlogLog(string idAgentPassed, string websiteUrl, string username, string password)
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            idAgentPassed = (currentUser.RecordType == RecordType.Agent) ?
-                currentUser.IdUser : idAgentPassed;
+            idAgentPassed = !string.IsNullOrEmpty(currentUser.IdAgent) ? currentUser.IdAgent : idAgentPassed;
+
             IDataParameter[] parameters =
             {
                 new SqlParameter("@IdAgent", idAgentPassed),

@@ -475,7 +475,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="Ids"></param>
         /// <param name="RecordAttributes"></param>
         /// <returns></returns>
-		public static List<Dictionary<string, string>> GetRecords(int IdWebsite, List<string> Ids, List<string> RecordAttributes = null, PipelineType PipelineType = PipelineType.ActiveListings)
+		public static List<Dictionary<string, string>> GetRecords(int IdWebsite, List<string> Ids, List<string> RecordAttributes = null, PipelineType PipelineType = PipelineType.ActiveListings, int navERecsOffset = 0, int navNumERecs = 100)
         {
 
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
@@ -483,7 +483,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             {
                 return recList;
             }
-            return GetRecords(IdWebsite, Ids.ToArray(), RecordAttributes);
+            return GetRecords(IdWebsite, Ids.ToArray(), RecordAttributes, PipelineType, navERecsOffset, navNumERecs);
         }
         /// <summary>
         /// 
@@ -493,7 +493,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="RecordAttributes"></param>
         /// <param name="PipelineType"></param>
         /// <returns></returns>
-		public static List<Dictionary<string, string>> GetRecords(int IdWebsite, string[] Ids, List<string> RecordAttributes = null, PipelineType PipelineType = PipelineType.ActiveListings)
+		public static List<Dictionary<string, string>> GetRecords(int IdWebsite, string[] Ids, List<string> RecordAttributes = null, PipelineType PipelineType = PipelineType.ActiveListings, int navERecsOffset = 0, int navNumERecs = 100)
         {
 			IdWebsite = Config.GetOverrideIdWebsite(IdWebsite);
             // TODO: lets think of property list that we are not bringing heavy data
@@ -507,8 +507,9 @@ namespace Gabriels.CRM.LeadCore.Utilities
             ENEQuery eneQuery = new ENEQuery
             {
                 NavDescriptors = new DimValIdList(),
-                NavNumERecs = 100,
-                NavRecordStructureExpr = String.Format("collection()/record[{0}]", String.Join(" or ", Ids.Select(S => String.Format("IdListing=\"{0}\"", S)).ToList())),
+				NavERecsOffset = navERecsOffset,
+				NavNumERecs = navNumERecs,
+				NavRecordStructureExpr = String.Format("collection()/record[{0}]", String.Join(" or ", Ids.Select(S => String.Format("IdListing=\"{0}\"", S)).ToList())),
                 NavERecSearches = new ERecSearchList(),
                 NavRangeFilters = new RangeFilterList()
             };
