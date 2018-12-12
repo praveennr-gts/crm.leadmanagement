@@ -83,11 +83,14 @@ namespace LeadManagement.Includes.ajax
                                 ? ActionParameters.GetInt("IdEmailTemplateType")
                                 : 20,
                             ActionParameters.GetIntOrNull("NoOfPages"),
-                            ActionParameters.GetString("IdListing"));
+                            ActionParameters.GetString("IdListing"),
+							ActionParameters.GetString("AdditionalData"));
+
+	                        result = idEmailTemlate > 0;
 
                             actionResult = new ProcessActionResult
                             {
-                                Status = idEmailTemlate > 0,
+								Status = result,
                                 Message = result ? "New template has been created" : "Error creating template",
                                 Data = new { IdEmailTemplate = idEmailTemlate }
                             };
@@ -129,7 +132,10 @@ namespace LeadManagement.Includes.ajax
                                 : null,
                             ActionParameters.Exists("Body")
                                 ? ActionParameters.GetString("Body")
-                                : null);
+                                : null,
+							ActionParameters.Exists("AdditionalData")
+								? ActionParameters.GetString("AdditionalData")
+								:null);
 
                         Template template = null;
                         if (result)
