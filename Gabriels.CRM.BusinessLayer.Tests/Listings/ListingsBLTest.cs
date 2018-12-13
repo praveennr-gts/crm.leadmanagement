@@ -162,14 +162,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		}
 
 		[Test]
-		public async Task Test_AddListingForCrossMarketingAsync()
+		public async Task Test_AddRemoveListingForCrossMarketingAsync()
 		{
 			//Arrange
 			var listingDAL = new Mock<IListingsDAL>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			listingDAL.Setup(dal => dal.AddListingForCrossMarketingAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValueInfo>>())).Returns(Task.FromResult(1));
+			listingDAL.Setup(dal => dal.AddRemoveListingForCrossMarketingAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<string>())).Returns(Task.FromResult(1));
 			appUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
@@ -179,7 +179,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object);
 
 			//Act
-			var result = await listingsBL.AddListingForCrossMarketingAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValue>>(), It.IsAny<string>());
+			var result = await listingsBL.AddRemoveListingForCrossMarketingAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValue>>(), It.IsAny<string>());
 
 			//Assert
 			Assert.IsTrue(result > 0);

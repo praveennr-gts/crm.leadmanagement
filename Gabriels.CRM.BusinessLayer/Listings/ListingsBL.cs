@@ -82,22 +82,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return Mapper.Map<IEnumerable<ListingExpenseCategory>>(result);
 		}
 
-		public async Task<int> AddListingForCrossMarketingAsync(string idListing, bool isSharedGlobally, IEnumerable<IntValue> idAppUsers, string notificationData)
+		public async Task<int> AddRemoveListingForCrossMarketingAsync(string idListing, bool isSharedGlobally, IEnumerable<IntValue> idAppUsers, string notificationData)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var idAppUsersInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idAppUsers);
 
-			var result = await _listingsDAL.AddListingForCrossMarketingAsync(user.CurrentContext.IdAppUserContext, idListing, isSharedGlobally, idAppUsersInfo);
-
-			if (result > 0)
-			{
-				var notificationResult = _listingsDAL.AddCrossMarketingEmailNotificationAsync(user.CurrentContext.IdAppUserContext, isSharedGlobally, idAppUsersInfo, notificationData);
-				if (notificationResult.Equals(0))
-				{
-					ExceptionLogger.LogException(new CRMException(string.Format("The cross marketing notification for idListing = {0} was not added.", idListing)));
-				}
-			}
+			var result = await _listingsDAL.AddRemoveListingForCrossMarketingAsync(user.CurrentContext.IdAppUserContext, idListing, isSharedGlobally, idAppUsersInfo, notificationData);
 
 			return result;
 		}

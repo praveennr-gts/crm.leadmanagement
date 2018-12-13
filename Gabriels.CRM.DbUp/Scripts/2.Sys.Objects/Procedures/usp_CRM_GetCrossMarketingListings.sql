@@ -22,7 +22,7 @@ BEGIN
 		AND b.IdAccount = c.IdAccount
 	WHERE a.IdAppUserContext = @IdAppUserContext
 
-	SELECT a.IdCrossMarketingListing
+	SELECT DISTINCT a.IdCrossMarketingListing
 		,IdWebsite
 		,IdListing
 	FROM CrossMarketing_Listings a WITH (NOLOCK)
