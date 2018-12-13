@@ -60,9 +60,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return await QueryAsync<ListingExpenseCategoryInfo>("usp_CRM_GetListingExpenseCategories", new { idWebsite = idWebsite });
 		}
 
-		public async Task<int> AddListingForCrossMarketingAsync(int idAppUserContext, string idListing, bool isSharedGlobally, IEnumerable<IntValueInfo> idAppUsers)
+		public async Task<int> AddRemoveListingForCrossMarketingAsync(int idAppUserContext, string idListing, bool isSharedGlobally, IEnumerable<IntValueInfo> idAppUsers, string notificationData)
 		{
-			return await ExecuteAsync("usp_CRM_AddListingForCrossMarketing", new { IdAppUserContext = idAppUserContext, IdListing = idListing, IsSharedGlobally = isSharedGlobally, IdAppUsers = idAppUsers.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
+			return await ExecuteAsync("usp_CRM_AddRemoveListingForCrossMarketing", new { IdAppUserContext = idAppUserContext, IdListing = idListing, IsSharedGlobally = isSharedGlobally, IdAppUsers = idAppUsers.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType), NotificationData = notificationData });
 		}
 
 		public async Task<IEnumerable<CrossMarketingListingShareOptionInfo>> GetListingForCrossMarketingAsync(int idAppUserContext, string idListing)
@@ -90,11 +90,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		public async Task<int> UpdateCrossMarketingEBlastDateAsync(int idAppUserContext, string idListing, DateTime? date)
 		{
 			return await ExecuteAsync("usp_CRM_UpdateCrossMarketingEBlastDate", new { IdAppUserContext = idAppUserContext, IdListing = idListing, Date = date });
-		}
-
-		public async Task<int> AddCrossMarketingEmailNotificationAsync(int idAppUserContext, bool sendGlobally, IEnumerable<IntValueInfo> idAppUsers, string notificationData)
-		{
-			return await ExecuteAsync("usp_CRM_AddCrossMarketingEmailNotification", new { IdAppUserContext = idAppUserContext, SendGlobally = sendGlobally, IdAppUsers = idAppUsers.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType), NotificationData = notificationData });
 		}
 	}
 }
