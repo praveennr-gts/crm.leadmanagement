@@ -96,10 +96,11 @@ WHERE NOT EXISTS (
 			AND IdRecord = a.IdListing
 		)
 GO
-
+IF OBJECT_ID('usp_CRM_CreateContact') IS NOT NULL
 DROP PROCEDURE usp_CRM_CreateContact
 GO
 
+IF OBJECT_ID('usp_CRM_UpdateContact') IS NOT NULL
 DROP PROCEDURE usp_CRM_UpdateContact
 GO
 
