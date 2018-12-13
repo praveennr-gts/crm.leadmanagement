@@ -1,11 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.ContextDataProvider;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.QuickSearch;
 using Gabriels.CRM.BusinessLayer.QuickSearch;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayer.Entities.QuickSearch;
 using Gabriels.CRM.DataAccessLayerContracts.QuickSearch;

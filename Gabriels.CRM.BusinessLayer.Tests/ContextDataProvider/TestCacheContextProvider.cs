@@ -1,5 +1,5 @@
 ﻿using System;
-using Gabriels.CRM.BusinessLayer.ContextDataProvider.CacheContext;
+using Gabriels.CRM.Common.ContextDataProvider.CacheContext;
 using NUnit.Framework;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.ContextDataProvider

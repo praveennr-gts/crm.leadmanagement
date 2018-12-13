@@ -8,6 +8,7 @@ using System.Web;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.ModuleContainer;
@@ -724,7 +725,7 @@ namespace Gabriels.CRM.LeadManagement
 			{
 
 				return _EneListing.ContainsKey("IdBroker") && (Convert.ToString(_EneListing["IdBroker"]).StartsWith(String.Format("{0}-b", Convert.ToString(this.IdWebsite))) ||
-					Convert.ToString(_EneListing["IdBroker"]).StartsWith(String.Format("{0}-b", Convert.ToString(Config.GetOverrideIdWebsite(this.IdWebsite)))));
+					Convert.ToString(_EneListing["IdBroker"]).StartsWith(String.Format("{0}-b", Convert.ToString(Container.Resolve<IWebsiteConfigurationProvider>().GetOverrideIdWebsite(this.IdWebsite)))));
 			}
 			set { }
 		}

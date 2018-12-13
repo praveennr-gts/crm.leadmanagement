@@ -58,6 +58,22 @@
       <HintPath>..\packages\Dapper.1.50.4\lib\net451\Dapper.dll</HintPath>
       <Private>True</Private>
     </Reference>
+    <Reference Include="Elasticsearch.Net, Version=6.0.0.0, Culture=neutral, PublicKeyToken=96c599bbe3e70f5d, processorArchitecture=MSIL">
+      <HintPath>..\packages\Elasticsearch.Net.6.1.0\lib\net45\Elasticsearch.Net.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Nest, Version=6.0.0.0, Culture=neutral, PublicKeyToken=96c599bbe3e70f5d, processorArchitecture=MSIL">
+      <HintPath>..\packages\NEST.6.1.0\lib\net45\Nest.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Nest.JsonNetSerializer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=96c599bbe3e70f5d, processorArchitecture=MSIL">
+      <HintPath>..\packages\NEST.JsonNetSerializer.6.1.0\lib\net45\Nest.JsonNetSerializer.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=11.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.11.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="Slapper, Version=1.0.0.7, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Slapper.AutoMapper.1.0.0.9\lib\Slapper.dll</HintPath>
       <Private>True</Private>
@@ -76,13 +92,28 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Base\BaseElasticSearchAccessLayer.cs" />
+    <Compile Include="Base\BaseEndecaDataAccessLayer.cs" />
+    <Compile Include="Base\BaseDataAccessLayer.cs" />
+    <Compile Include="Base\Configuration\ElasticSearch\ElasticSearchConfigurationProvider.cs" />
+    <Compile Include="Base\Contracts\IElasticSearchDataAccessLayer.cs" />
     <Compile Include="Campaign\CampaignDAL.cs" />
     <Compile Include="Authorization\AuthorizationDAL.cs" />
-    <Compile Include="Base\BaseDataAccessLayer.cs" />
-    <Compile Include="Base\IEndecaDataAccessLayer.cs" />
-    <Compile Include="Base\ISqlDataAccessLayer.cs" />
+    <Compile Include="Base\BaseSqlDataAccessLayer.cs" />
+    <Compile Include="Base\Contracts\IEndecaDataAccessLayer.cs" />
+    <Compile Include="Base\Contracts\ISqlDataAccessLayer.cs" />
     <Compile Include="Configuration\ConfigurationDAL.cs" />
+    <Compile Include="Base\Configuration\Sql\SqlConfigurationProvider.cs" />
+    <Compile Include="Contacts\ContactsAdminDAL.cs" />
     <Compile Include="Contacts\ContactsDAL.cs" />
+    <Compile Include="Contacts\Search\CompanyLeadFlagProvider.cs" />
+    <Compile Include="Contacts\Search\ContactSearchFilterProvider.cs" />
+    <Compile Include="Contacts\Search\ContactSortFieldProvider.cs" />
+    <Compile Include="Contacts\Search\FieldSuffixProvider.cs" />
+    <Compile Include="Contacts\Search\ICompanyLeadFlagProvider.cs" />
+    <Compile Include="Contacts\Search\IContactSearchFilterProvider.cs" />
+    <Compile Include="Contacts\Search\IContactSortFieldProvider.cs" />
+    <Compile Include="Contacts\Search\IFieldSuffixProvider.cs" />
     <Compile Include="DataAccessLayerModule.cs" />
     <Compile Include="DataMiddleware\ConnectionProviderDAL.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesDAL.cs" />

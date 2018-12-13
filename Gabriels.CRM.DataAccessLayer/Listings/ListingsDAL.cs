@@ -5,17 +5,18 @@ using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
-using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using LeadCore.Utilities.EndecaSort;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Utilities;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
 {
 	class ListingsDAL : BaseDataAccessLayer, IListingsDAL
 	{
-		public ListingsDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
-			: base(queryStatsMessageProvider)
+		public ListingsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
 

@@ -60,5 +60,8 @@ namespace Gabriels.CRM.LeadService
         /// </summary>
         public const String SEOUrl = "Referrer";
 
-        }
+		public const string PropertyLink = "PropertyLink";
+
+		public const string IdLeadType = "IdLeadType";
+    }
 }

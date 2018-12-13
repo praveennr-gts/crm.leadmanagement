@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Data.SqlClient;
+using System.Diagnostics;
+using System.IO;
 using System.ServiceModel;
 using System.ServiceModel.Activation;
 using System.Web;
@@ -7,6 +9,11 @@ using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadService.Entities;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Linq;
+using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.ModuleContainer;
+using System.Runtime.Serialization;
+using System.Runtime.Serialization.Json;
+using System.Text;
 
 namespace Gabriels.CRM.LeadService
 {
@@ -41,41 +48,70 @@ namespace Gabriels.CRM.LeadService
         /// Method used for posting leads.
         /// </summary>
         /// <returns>The string response message.</returns>
-        public ResponseMessage CRMPostLead(PostData leadPostData)
+        public ResponseMessage CRMPostZtcLead(ZtcLead ztcLead)
         {
-            //Debugger.Break();
+			try
+			{
+				if (ztcLead.IdWebsite > 0
+					&& !String.IsNullOrEmpty(ztcLead.Name)
+					&& !String.IsNullOrEmpty(ztcLead.Email)
+					&& !String.IsNullOrEmpty(ztcLead.IdRecord))
+				{
+					return LeadController.ProcessLead(ztcLead);
+				}
+				
+					DataContractJsonSerializer jsonSerializer = new DataContractJsonSerializer(typeof (ZtcLead));
+					string ztcPosted = "";
+					using (MemoryStream ms = new MemoryStream())
+					{
+						jsonSerializer.WriteObject(ms, ztcLead);
+						ztcPosted = Encoding.Default.GetString(ms.ToArray());
+					}
+					ExceptionLogger.LogException(new CRMException(String.Format("Invalid ZTCLeadData {0}", ztcPosted)));
+					return new ResponseMessage { Success = false, Message = "Invalid ZTCLeadData" };
+				
+				
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(ex));
+				return new ResponseMessage { Success = false, Message = ex.Message };
+			}
+		}
 
-            System.Collections.Specialized.NameValueCollection postData = new System.Collections.Specialized.NameValueCollection();
-            try
-            {
-                leadPostData.GetType().GetProperties()
-               .ToList()
-               .Where(pi => !String.IsNullOrEmpty(Convert.ToString(pi.GetValue(leadPostData))))
-               .ToList()
-               .ForEach(pi => postData.Add(pi.Name, Convert.ToString(pi.GetValue(leadPostData))));
-
-                return SetProcessLead(postData);
-            }catch(Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException("LeadService CRMPostLead parsing leadPostData ", ex));
-                return new ResponseMessage() { Success = false, IdLead = -1, Message = "ParsingError" };
-            }
-           
-           
-            
-        }
         /// <summary>
         /// Method used for submitting leads
         /// </summary>
         /// <returns></returns>
         public ResponseMessage CRMSubmitLead()
         {
-            //Debugger.Break();            
-            System.Collections.Specialized.NameValueCollection postData = HttpContext.Current.Request.QueryString;
-            return SetProcessLead(postData);
-
+			System.Collections.Specialized.NameValueCollection postData = HttpContext.Current.Request.QueryString;
+            
+			return SetProcessLead(postData);
         }
-        public ResponseMessage CRMSubmitErrorCode()
+
+	    public ResponseMessage CRMIndexLead()
+	    {
+		    try
+		    {
+				var idLead = Convert.ToInt32(HttpContext.Current.Request.QueryString["IdLead"]);
+
+			    if (idLead <= 0) throw new Exception("Invalid IdLead!");
+
+			    var indexTask = Container.Resolve<IContactsBL>().IndexByIdLeadAsync(idLead);
+
+			    indexTask.Wait();
+
+			    return new ResponseMessage { Success = true, IdLead = idLead, Message = "Success" };
+		    }
+		    catch (Exception ex)
+		    {
+				ExceptionLogger.LogException(new CRMException(ex));
+				return new ResponseMessage { Success = false, Message = ex.Message };
+		    }
+	    }
+
+	    public ResponseMessage CRMSubmitErrorCode()
         {
             string postInfo = "";
             string errorCode = "";

@@ -42,6 +42,18 @@
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="Elasticsearch.Net, Version=6.0.0.0, Culture=neutral, PublicKeyToken=96c599bbe3e70f5d, processorArchitecture=MSIL">
+      <HintPath>..\packages\Elasticsearch.Net.6.1.0\lib\net45\Elasticsearch.Net.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Nest, Version=6.0.0.0, Culture=neutral, PublicKeyToken=96c599bbe3e70f5d, processorArchitecture=MSIL">
+      <HintPath>..\packages\NEST.6.1.0\lib\net45\Nest.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=11.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.11.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="Slapper, Version=1.0.0.7, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Slapper.AutoMapper.1.0.0.9\lib\Slapper.dll</HintPath>
       <Private>True</Private>
@@ -71,12 +83,33 @@
     <Compile Include="Common\StringValueInfo.cs" />
     <Compile Include="Common\TypeValueInfo.cs" />
     <Compile Include="Common\IntValueInfo.cs" />
+    <Compile Include="Configuration\ElasticSearchConfigurationInfo.cs" />
+    <Compile Include="ContactsES\AddressESInfo.cs" />
+    <Compile Include="ContactsES\BasePreferenceESInfo.cs" />
+    <Compile Include="ContactsES\CommercialBuyerESInfo.cs" />
+    <Compile Include="ContactsES\ContactChangeLogInfo.cs" />
+    <Compile Include="ContactsES\ContactESInfo.cs" />
+    <Compile Include="ContactsES\DateContainerESInfo.cs" />
+    <Compile Include="ContactsES\DecimalIntervalESInfo.cs" />
+    <Compile Include="ContactsES\EmailESInfo.cs" />
+    <Compile Include="ContactsES\ExternalSyncESInfo.cs" />
+    <Compile Include="ContactsES\FamilyMemberESInfo.cs" />
+    <Compile Include="ContactsES\LandlordESInfo.cs" />
+    <Compile Include="ContactsES\LeadContainerESInfo.cs" />
+    <Compile Include="ContactsES\PhoneESInfo.cs" />
+    <Compile Include="ContactsES\PreferenceContainerESInfo.cs" />
+    <Compile Include="ContactsES\RenterESInfo.cs" />
+    <Compile Include="ContactsES\ResidentialBuyerESInfo.cs" />
+    <Compile Include="ContactsES\SellerESInfo.cs" />
     <Compile Include="Contacts\AgentMatchingRentersInfo.cs" />
     <Compile Include="Contacts\ContactActivityInfo.cs" />
     <Compile Include="Contacts\AgentMatchingResidentialBuyersInfo.cs" />
     <Compile Include="Contacts\ContactConsultantInfo.cs" />
     <Compile Include="Contacts\ContactGroupInfo.cs" />
     <Compile Include="Contacts\LandlordPreferenceInfo.cs" />
+    <Compile Include="Contacts\LeadTypeInfo.cs" />
+    <Compile Include="Contacts\LeadStatusInfo.cs" />
+    <Compile Include="Contacts\ContactPurchaseTypeInfo.cs" />
     <Compile Include="Contacts\RenterPreferenceInfo.cs" />
     <Compile Include="Contacts\SellerPreferenceInfo.cs" />
     <Compile Include="Contacts\LaunchStatusInfo.cs" />

@@ -25,6 +25,8 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
     <LangVersion>default</LangVersion>
+    <GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
+    <SGenUseProxyTypes>false</SGenUseProxyTypes>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -33,6 +35,8 @@
     <DefineConstants>TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
+    <SGenUseProxyTypes>false</SGenUseProxyTypes>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release.DE|AnyCPU'">
     <OutputPath>bin\Release.DE\</OutputPath>
@@ -42,6 +46,8 @@
     <PlatformTarget>AnyCPU</PlatformTarget>
     <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+    <GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
+    <SGenUseProxyTypes>false</SGenUseProxyTypes>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Autofac, Version=4.6.2.0, Culture=neutral, PublicKeyToken=17863af14b0044da, processorArchitecture=MSIL">
@@ -112,10 +118,43 @@
     <Compile Include="Base\BaseBL.cs" />
     <Compile Include="BusinessLayerModule.cs" />
     <Compile Include="Campaign\ICampaignBL.cs" />
-    <Compile Include="ContextDataProvider\ContextRemoverFactory.cs" />
-    <Compile Include="ContextDataProvider\IContextRemoverFactory.cs" />
-    <Compile Include="DataMiddleware\Endeca\ConnectionProviderBL.cs" />
-    <Compile Include="DataMiddleware\IConnectionProviderBL.cs" />
+    <Compile Include="Configuration\FeatureFlags.cs" />
+    <Compile Include="Contacts\Getters\ContactESInfoByContactInfoGetter.cs" />
+    <Compile Include="Contacts\Getters\ContactInfoByContactESInfoGetter.cs" />
+    <Compile Include="Contacts\Getters\IContactInfoByContactESInfoGetter.cs" />
+    <Compile Include="Contacts\Getters\IContactESInfoByContactInfoGetter.cs" />
+    <Compile Include="Contacts\Mappers\ContactESInfoToContactInfoMapperProfile.cs" />
+    <Compile Include="Contacts\Mappers\ContactInfoToContactESInfoMapperProfile.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\Abstract\ILeadTypeMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\Abstract\IMetadataMapperFactory.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\Abstract\BaseMetadataMapperBase.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\MetadataMapperFactory.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\LeadTypeMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\PropertyTypeMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\PropertyDescriptionTypeMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\LifestyleMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\LeadStatusMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\ContactTypeMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\ContactRelationshipTypeMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\ContactPurchaseTypeMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\ContactPhoneTypeMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\ClientCustomerTypeMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\ChannelMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\Abstract\ILeadStatusMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\Abstract\IContactRelationshipTypeMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\Abstract\IChannelMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\Abstract\IPropertyDescriptionTypeMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\Abstract\IClientCustomerTypeMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\Abstract\IPropertyTypeMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\Abstract\IMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\Abstract\IContactTypeMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\Abstract\ILifestyleMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\Abstract\IContactPhoneTypeMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\Abstract\IContactPurchaseTypeMetadataMapper.cs" />
+    <Compile Include="ConfigurationProviders\Endeca\EndecaConfigurationProvider.cs" />
+    <Compile Include="ConfigurationProviders\Endeca\IEndecaConfigurationProvider.cs" />
+    <Compile Include="Contacts\Processsors\ContactCollectionConsultantProcessor.cs" />
+    <Compile Include="Contacts\Processsors\IContactCollectionConsultantProcessor.cs" />
     <Compile Include="DXServiceProxy\DXServiceProviderBL.cs" />
     <Compile Include="DXServiceProxy\DXServiceProxyBL.cs" />
     <Compile Include="DXServiceProxy\IDXServiceProviderBL.cs" />
@@ -140,35 +179,13 @@
     <Compile Include="Configuration\IConfigurationBL.cs" />
     <Compile Include="Contacts\IContactsBL.cs" />
     <Compile Include="Contacts\ContactsBL.cs" />
-    <Compile Include="Contacts\ContactsMapperProfile.cs" />
+    <Compile Include="Contacts\Mappers\ContactsMapperProfile.cs" />
     <Compile Include="Exceptions\ConfigurationException.cs" />
     <Compile Include="CommonMapperProfile.cs" />
     <Compile Include="Listings\IListingsBL.cs" />
     <Compile Include="Listings\ListingsMapperProfile.cs" />
     <Compile Include="Listings\ListingsBL.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="ContextDataProvider\CacheContext\BaseCacheContext.cs" />
-    <Compile Include="ContextDataProvider\CacheContext\CacheContextGetter.cs" />
-    <Compile Include="ContextDataProvider\CacheContext\CacheContextRemover.cs" />
-    <Compile Include="ContextDataProvider\CacheContext\CacheContextSetter.cs" />
-    <Compile Include="ContextDataProvider\DynamicDataProviderFactory.cs" />
-    <Compile Include="ContextDataProvider\DynamicDataProvider.cs" />
-    <Compile Include="ContextDataProvider\HttpContext\HttpContextGetter.cs" />
-    <Compile Include="ContextDataProvider\HttpContext\HttpContextRemover.cs" />
-    <Compile Include="ContextDataProvider\HttpContext\HttpContextSetter.cs" />
-    <Compile Include="ContextDataProvider\IContextGetter.cs" />
-    <Compile Include="ContextDataProvider\IContextProvider.cs" />
-    <Compile Include="ContextDataProvider\IContextRemover.cs" />
-    <Compile Include="ContextDataProvider\IContextSetter.cs" />
-    <Compile Include="ContextDataProvider\IDynamicDataProvider.cs" />
-    <Compile Include="ContextDataProvider\IDynamicDataProviderFactory.cs" />
-    <Compile Include="ContextDataProvider\SessionContext\SessionContextGetter.cs" />
-    <Compile Include="ContextDataProvider\SessionContext\SessionContextRemover.cs" />
-    <Compile Include="ContextDataProvider\SessionContext\SessionContextSetter.cs" />
-    <Compile Include="ContextDataProvider\StaticContext\BaseStaticContext.cs" />
-    <Compile Include="ContextDataProvider\StaticContext\StaticContextGetter.cs" />
-    <Compile Include="ContextDataProvider\StaticContext\StaticContextRemover.cs" />
-    <Compile Include="ContextDataProvider\StaticContext\StaticContextSetter.cs" />
     <Compile Include="Http\HttpRequestor.cs" />
     <Compile Include="Http\IHttpRequestor.cs" />
     <Compile Include="PrintProviders\XpressDocs\IXpressDocsPrintProviderBL.cs" />
@@ -271,7 +288,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
-    <None Include="packages.config" />
+    <None Include="packages.config">
+      <SubType>Designer</SubType>
+    </None>
     <None Include="Service References\DXService\Application.ResponseGetters.Specialized.CustomRegions.ByIds.Request.xsd">
       <SubType>Designer</SubType>
     </None>
@@ -615,6 +634,9 @@
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.cs</LastGenOutput>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="DataMiddleware\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="$(SolutionDir)\.nuget\NuGet.targets" Condition="Exists('$(SolutionDir)\.nuget\NuGet.targets')" />

@@ -1,0 +1,151 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Elasticsearch.Net;
+using Gabriels.CRM.Common.Logging;
+using Nest;
+using Nest.JsonNetSerializer;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
+
+namespace Gabriels.CRM.DataAccessLayer.Base
+{
+	abstract partial class BaseDataAccessLayer
+	{
+		public async Task IndexAsync<T>(T document) where T : class
+		{
+			try
+			{
+				var elasticClient = GetElasticClient();
+
+				IIndexResponse response = await elasticClient.IndexAsync(document, descriptor => descriptor, CancellationToken.None);
+
+				if (!response.IsValid)
+				{
+					throw new CRMException(response.DebugInformation, response.OriginalException);
+				}
+			}
+			catch (Exception ex)
+			{
+				throw new CRMException(ex);
+			}
+		}
+
+		public async Task IndexManyAsync<T>(IEnumerable<T> documents) where T : class
+		{
+			try
+			{
+				var elasticClient = GetElasticClient();
+
+				IBulkResponse response = await elasticClient.IndexManyAsync(documents);
+
+				if (!response.IsValid)
+				{
+					throw new CRMException(response.DebugInformation, response.OriginalException);
+				}
+			}
+			catch (Exception ex)
+			{
+				throw new CRMException(ex);
+			}
+		}
+
+		public async Task UpdateAsync<T>(T document) where T : class
+		{
+			try
+			{
+				var elasticClient = GetElasticClient();
+
+				IUpdateResponse<T> response = await elasticClient.UpdateAsync<T>(document, descriptor => descriptor, CancellationToken.None);
+
+				if (!response.IsValid)
+				{
+					throw new CRMException(response.DebugInformation, response.OriginalException);
+				}
+			}
+			catch (Exception ex)
+			{
+				throw new CRMException(ex);
+			}
+		}
+
+		public async Task UpdatePartialAsync<T>(int id, object partialDocument) where T : class
+		{
+			try
+			{
+				var elasticClient = GetElasticClient();
+
+				IUpdateResponse<T> response = await elasticClient.UpdateAsync(new UpdateRequest<T, object>(ElasticSearchConfigurationProvider.Alias, TypeName.From<T>(), new Id(id))
+				{
+					Doc = partialDocument
+				});
+
+				if (!response.IsValid)
+				{
+					throw new CRMException(response.DebugInformation, response.OriginalException);
+				}
+			}
+			catch (Exception ex)
+			{
+				throw new CRMException(ex);
+			}
+		}
+
+		public async Task DeleteAsync<T>(T document) where T : class
+		{
+			try
+			{
+				var elasticClient = GetElasticClient();
+
+				IDeleteResponse response = await elasticClient.DeleteAsync<T>(document, descriptor => descriptor, CancellationToken.None);
+
+				if (!response.IsValid)
+				{
+					throw new CRMException(response.DebugInformation, response.OriginalException);
+				}
+			}
+			catch (Exception ex)
+			{
+				throw new CRMException(ex);
+			}
+		}
+
+		public async Task DeleteByQueryAsync<T>(Func<DeleteByQueryDescriptor<T>, IDeleteByQueryRequest> selector) where T : class
+		{
+			try
+			{
+				var elasticClient = GetElasticClient();
+
+				IDeleteByQueryResponse response = await elasticClient.DeleteByQueryAsync<T>(selector, CancellationToken.None);
+
+				if (!response.IsValid)
+				{
+					throw new CRMException(response.DebugInformation, response.OriginalException);
+				}
+			}
+			catch (Exception ex)
+			{
+				throw new CRMException(ex);
+			}
+		}
+
+		protected ElasticClient GetElasticClient()
+		{
+			var connectionSettings = new ConnectionSettings(new SingleNodeConnectionPool(new Uri(ElasticSearchConfigurationProvider.Uri)),
+															(builtin, settings) =>
+																new JsonNetSerializer(builtin, settings, () => new JsonSerializerSettings
+																												{
+																													NullValueHandling = NullValueHandling.Ignore,
+																													DateFormatString = "yyyy-MM-dd HH:mm:ss Z"
+																												}, 
+																												resolver => resolver.NamingStrategy = new SnakeCaseNamingStrategy()
+												))
+												.DefaultIndex(ElasticSearchConfigurationProvider.Alias)
+												.DisableDirectStreaming();
+
+			return new ElasticClient(connectionSettings);
+
+		}
+	}
+}

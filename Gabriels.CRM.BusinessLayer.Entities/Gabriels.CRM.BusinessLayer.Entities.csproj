@@ -61,6 +61,7 @@
     <Compile Include="Account\ApplicationUser.cs" />
     <Compile Include="Account\RentalsPipeline.cs" />
     <Compile Include="Account\SalesPipeline.cs" />
+    <Compile Include="Base\IKey.cs" />
     <Compile Include="Calendar\CalendarEvent.cs" />
     <Compile Include="Campaigns\Campaign.cs" />
     <Compile Include="Campaigns\DripMarketingCampaign.cs" />
@@ -70,10 +71,14 @@
     <Compile Include="Common\TypeValue.cs" />
     <Compile Include="Contacts\AgentMatchingRenters.cs" />
     <Compile Include="Contacts\AgentMatchingResidentialBuyers.cs" />
+    <Compile Include="Contacts\ContactChangeLog.cs" />
     <Compile Include="Contacts\ContactConsultant.cs" />
     <Compile Include="Contacts\ContactGroup.cs" />
+    <Compile Include="Contacts\ContactPurchaseType.cs" />
     <Compile Include="Contacts\LaunchStatus.cs" />
     <Compile Include="Contacts\LandlordPreference.cs" />
+    <Compile Include="Contacts\LeadStatus.cs" />
+    <Compile Include="Contacts\LeadType.cs" />
     <Compile Include="Contacts\RenterPreference.cs" />
     <Compile Include="Contacts\SellerPreference.cs" />
     <Compile Include="Contacts\UploadedProtectedFile.cs" />

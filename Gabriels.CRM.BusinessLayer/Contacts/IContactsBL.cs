@@ -7,6 +7,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.Common.Interceptors.Setup;
+using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -14,25 +15,62 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 	public interface IContactsBL
 	{
 		Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false);
+		
 		Task<Contact> GetContactByIdLeadAsync(int idLead);
+		
 		Task<ContactResult> CreateContactAsync(Contact contact);
+		
 		Task UpdateContactAsync(Contact contact);
+
+		Task<bool> DeleteContactAsync(int idContact);
+
 		Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact);
+		
 		Task AddContactNoteAsync(ContactNote contactNote);
+		
 		Task UpdateContactNoteAsync(ContactNote contactNote);
+		
 		Task DeleteContactNoteAsync(int idContactNote);
 
 		Task<Tuple<IEnumerable<ContactNote>, int>> GetContactNotesAsync(int idContact, int recordsFrom = 0,
 			int? recordsTo = null);
 
-		Task<IEnumerable<Contact>> GetContactsWithFilterAsync(string idAgent = null, string idContacts = null,
-			int? idContactGroup = null,
-			string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name",
-			bool orderAscending = true, bool? includeCompanyDetails = null,
-			IEnumerable<ContactType> contactTypes = null, IEnumerable<ContactType> excludedContactTypes = null,
-			IEnumerable<IntValue> leadStatuses = null, IEnumerable<IntValue> leadTypes = null, string leadFlag = null, int? idAppUserConsultant = null);
+		Task<IEnumerable<Contact>> GetContactsWithFilterAsync(
+																string idAgent = null, 
+																string idContacts = null, 
+																int? idContactGroup = null,
+																string tag = null, 
+																int recordsFrom = 0, 
+																int? recordsTo = null, 
+																string searchTerm = null, 
+																string orderBy = "name",
+																bool orderAscending = true, 
+																bool? includeCompanyDetails = null,
+																IEnumerable<ContactType> contactTypes = null, 
+																IEnumerable<ContactType> excludedContactTypes = null,
+																IEnumerable<IntValue> leadStatuses = null, 
+																IEnumerable<IntValue> leadTypes = null, 
+																string leadFlag = null,
+																int? idAppUserConsultant = null);
 
-		Task<IEnumerable<ContactType>> GetContactTypesAsync();
+		Task<IEnumerable<Contact>> SearchContactsAsync(
+														string idAgent = null, 
+														string idContacts = null, 
+														int? idContactGroup = null,
+														string tag = null, 
+														int recordsFrom = 0, 
+														int? recordsTo = null, 
+														string searchTerm = null, 
+														string orderBy = "name",
+														bool orderAscending = true, 
+														IEnumerable<ContactType> contactTypes = null, 
+														IEnumerable<ContactType> excludedContactTypes = null,
+														IEnumerable<IntValue> leadStatuses = null, 
+														IEnumerable<IntValue> leadTypes = null, 
+														string leadFlag = null, 
+														int? idAppUserConsultant = null);
+
+		Task<IEnumerable<ContactType>> GetContactTypesAsync(int? idWebsite = null);
 
 		Task<IEnumerable<ContactType>> GetContactTypesByIdContactAsync(int idContact);
 
@@ -92,5 +130,21 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<IEnumerable<Contact>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact);
 
 		Task<IEnumerable<ContactConsultant>> GetConsultantsAsync();
+
+		bool IsElasticSearchConfigurationEnabled();
+
+		Task<IEnumerable<int>> GetContactsIdsAsync(int pageNumber, int recordsPerPage);
+
+		Task IndexByIdContactAsync(int idContact);
+
+		Task IndexByIdLeadAsync(int idLead);
+
+		Task IndexMany(IEnumerable<ContactESInfo> contacts);
+
+		Task UpdateLastActiveDateAsync(int idContact, DateTime? dateTime = null);
+
+		Task<IEnumerable<ContactChangeLog>> GetUnprocessedContactChangeLogsAsync();
+
+		Task<bool> UpdateContactChangeLogStatusAsync(int idContactChangeLog, bool isProcessed);
 	}
 }

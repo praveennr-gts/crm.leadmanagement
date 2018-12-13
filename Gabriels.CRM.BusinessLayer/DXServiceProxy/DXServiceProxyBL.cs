@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
-using Gabriels.CRM.BusinessLayer.DataMiddleware;
+using Gabriels.CRM.BusinessLayer.ConfigurationProviders.Endeca;
 using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.Entities.DX;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
@@ -16,14 +16,14 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 	{
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IDXServiceProviderBL _dxServiceProvider;
-		private readonly IConnectionProviderBL _connectionProviderBL;
+		private readonly IEndecaConfigurationProvider _endecaConfigurationProvider;
 
 
-		public DXServiceProxyBL(IApplicationUserProvider applicationUserProvider, IDXServiceProviderBL dxServiceProvider, IConnectionProviderBL connectionProviderBL)
+		public DXServiceProxyBL(IApplicationUserProvider applicationUserProvider, IDXServiceProviderBL dxServiceProvider, IEndecaConfigurationProvider endecaConfigurationProvider)
 		{
 			_applicationUserProvider = applicationUserProvider;
 			_dxServiceProvider = dxServiceProvider;
-			_connectionProviderBL = connectionProviderBL;
+			_endecaConfigurationProvider = endecaConfigurationProvider;
 		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameWithCountAsync(String term, String channel, List<Int32> regionLevels, int maxResults = 50)
@@ -32,7 +32,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var idWebsite = currentUser.Website.IdWebsite;
 			var levels = regionLevels.Select(Convert.ToByte).ToArray();
 
-			var connectionInfo = await _connectionProviderBL.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
+			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
 			if (connectionInfo == null)
 				return new List<LocationSuggestResult>();
 
@@ -96,7 +96,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			if (regionIds == null || !regionIds.Any()) return new List<RenoRegion>();
 			
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var connectionInfo = await _connectionProviderBL.GetConnectionInfoAsync(currentUser.Website.IdWebsite, PipelineType.ActiveListings);
+			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(currentUser.Website.IdWebsite, PipelineType.ActiveListings);
 			
 			if (connectionInfo == null)
 				return new List<RenoRegion>();
@@ -110,6 +110,29 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
 
 			var response = await dxServiceClient.GetRegionsByRegionIdsAsync(request);
+
+			return response.Success ? response.Result.ToList() : new List<RenoRegion>();
+		}
+
+		public async Task<IEnumerable<RenoRegion>> GetRegionsBySeoPathsAsync(IEnumerable<string> regionSeoPaths)
+		{
+			if (regionSeoPaths == null || !regionSeoPaths.Any()) return new List<RenoRegion>();
+
+			var currentUser = _applicationUserProvider.GetApplicationUser();
+			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(currentUser.Website.IdWebsite, PipelineType.ActiveListings);
+
+			if (connectionInfo == null)
+				return new List<RenoRegion>();
+
+			var request = new RegionsBySeoPathsRequest
+			{
+				SeoPaths = regionSeoPaths.ToArray(),
+				OverrideContext = await GetOverrideContextAsync(connectionInfo.Port)
+			};
+
+			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
+
+			var response = await dxServiceClient.GetRegionsBySeoPathsAsync(request);
 
 			return response.Success ? response.Result.ToList() : new List<RenoRegion>();
 		}

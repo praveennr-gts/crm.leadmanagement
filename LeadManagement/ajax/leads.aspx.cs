@@ -515,12 +515,14 @@ namespace LeadManagement.Includes.ajax
 								ActionParameters.GetInt("leadtype"),
 								ActionParameters.GetString("LeadFlag"));
 
+							var contact = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
+							await ContactsBL.UpdateLastActiveDateAsync(contact.IdContact);
 
 							actionResult = new ProcessActionResult
 							{
 								Status = success,
 								Message = success ? "" : "Error Editing Lead",
-								Data = new { lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead")) }
+								Data = new { lead = contact }
 							};
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
@@ -557,11 +559,15 @@ namespace LeadManagement.Includes.ajax
 										ActionParameters.GetString("comments"),
 										string.IsNullOrEmpty(ActionParameters.GetString("ShouldNotifyAgentByEmail")) ? "Y" : ActionParameters.GetString("ShouldNotifyAgentByEmail"));
 
+									var contact = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
+
+									await ContactsBL.UpdateLastActiveDateAsync(contact.IdContact);
+
 									actionResult = new ProcessActionResult
 									{
 										Status = reassignStatus,
 										Message = "",
-										Data = new { lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead")) }
+										Data = new { lead = contact }
 									};
 									returnValue = LeadManagementHelper.Serialize(actionResult);
 								}
@@ -611,6 +617,11 @@ namespace LeadManagement.Includes.ajax
 								ActionParameters.GetString("Reason"),
 								ActionParameters.GetString("Competitor"),
 								ActionParameters.GetString("Comments"));
+
+								var contact = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
+
+								await ContactsBL.UpdateLastActiveDateAsync(contact.IdContact);
+
 								actionResult = new ProcessActionResult
 								{
 									Status = updateStatus,
@@ -812,16 +823,21 @@ namespace LeadManagement.Includes.ajax
 					#region ConvertPortfolioUserToLead
 					case PageAction.ConvertPortfolioUserToLead:
 						{
-							int idLead = -1;
+							var result = new Tuple<int, int>(-1, -1);
+
 							if (ActionParameters.Exists("IdUser"))
 							{
-								idLead = LeadController.ConvertPortfolioUserToLead(ActionParameters.GetInt("IdUser"));
+								result = LeadController.ConvertPortfolioUserToLead(ActionParameters.GetInt("IdUser"));
 							}
 
-							if (idLead > 0)
+							if (result.Item1 > 0)
 								Session["PortfolioUsers"] = null; //force refresh cache to reflect new converted users.
 
-							returnValue = LeadManagementHelper.Serialize((idLead > 0) ? new ProcessActionResult { Status = true, Message = "", Data = new { IdLead = idLead } } : new ProcessActionResult { Status = false, Message = "Error", Data = null });
+							if (result.Item2 > 0)
+							{
+								await ContactsBL.UpdateLastActiveDateAsync(result.Item2);
+							}
+							returnValue = LeadManagementHelper.Serialize(result.Item1 > 0 ? new ProcessActionResult { Status = true, Message = "", Data = new { IdLead = result.Item1 } } : new ProcessActionResult { Status = false, Message = "Error", Data = null });
 							break;
 						}
 					#endregion
@@ -906,6 +922,11 @@ namespace LeadManagement.Includes.ajax
 							HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot set lead routing");
 						}
 						bool status = LeadController.RequestLeadUpdate(ActionParameters.GetInt("idlead"), ActionParameters.GetString("comments"));
+
+						var contactRecord = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
+
+						await ContactsBL.UpdateLastActiveDateAsync(contactRecord.IdContact);
+
 						returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = status });
 						break;
 					#endregion

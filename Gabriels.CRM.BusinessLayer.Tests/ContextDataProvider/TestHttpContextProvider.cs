@@ -1,7 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Web;
-using Gabriels.CRM.BusinessLayer.ContextDataProvider.HttpContext;
+using Gabriels.CRM.Common.ContextDataProvider.HttpContext;
 using NUnit.Framework;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.ContextDataProvider

@@ -2,7 +2,7 @@
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Saml.Dotloop;
 using Gabriels.CRM.DataAccessLayerContracts.Saml.Dotloop;
-using Gabriels.CRM.BusinessLayer.ContextDataProvider;
+using Gabriels.CRM.Common.ContextDataProvider;
 
 namespace Gabriels.CRM.BusinessLayer.Saml.Dotloop
 {

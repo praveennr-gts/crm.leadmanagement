@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Campaign;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 
@@ -8,8 +9,8 @@ namespace Gabriels.CRM.DataAccessLayer.Campaign
 {
 	class CampaignDAL : BaseDataAccessLayer, ICampaignDAL
 	{
-		public CampaignDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
-			: base(queryStatsMessageProvider)
+		public CampaignDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
 

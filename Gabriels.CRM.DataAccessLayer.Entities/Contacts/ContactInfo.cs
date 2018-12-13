@@ -17,14 +17,14 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public int? IdContactGroup { get; set; }
 		public bool? IsContactGroupRestricted { get; set; }
 		public string ContactGroupName { get; set; }
+		public string ContactGroupKey { get; set; }
 		public int IdAccount { get; set; }
 
 		public ContactCompanyInfo Company { get; set; }
 		public int? IdCompany { get; set; }
 		public string CompanyName { get; set; }
 		public int? EmployeeCount { get; set; }
-
-
+		
 		public ContactPreferenceInfo Preference { get; set; }
 		public SellerPreferenceInfo SellerPreference { get; set; }
 		public RenterPreferenceInfo RenterPreference { get; set; }
@@ -44,6 +44,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public int? IdPurchaseType { get; set; }
 		public bool? Active { get; set; }
 		public bool? SubscribedToEmails { get; set; }
+		public string UnsubscribedFrom { get; set; }
 		public string ExtraInfo { get; set; }
 		public string Phone { get; set; }
 		public string Email { get; set; }
