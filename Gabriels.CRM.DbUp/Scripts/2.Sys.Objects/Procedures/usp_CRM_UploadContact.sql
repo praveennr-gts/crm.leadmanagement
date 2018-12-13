@@ -420,6 +420,13 @@ BEGIN
 						,0 ---Bedrooms
 						,0 ---Bathrooms
 			END
+
+				-------------------------------------------------------------------------------------------------------------------------
+				-- Sync in ContactChangeLogs
+				-------------------------------------------------------------------------------------------------------------------------
+				INSERT INTO ContactChangeLogs(IdContact, [Action], [Source])
+				SELECT @IdContact, 'insert', 'aws::upload::usp_CRM_UploadContact'
+				
 		END
 		ELSE
 			SET @ErrorMessage = 'Duplicated Contact : ' + @Name + ' / ' + @Email

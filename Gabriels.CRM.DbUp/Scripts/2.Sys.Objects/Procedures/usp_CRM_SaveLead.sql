@@ -1426,7 +1426,7 @@ BEGIN
 	-- Sync in ContactChangeLogs
 	-------------------------------------------------------------------------------------------------------------------------
 	INSERT INTO ContactChangeLogs(IdContact, [Action], [Source])
-	SELECT TOP 1 IdContact, 'insert/update', 'Mail Parser usp_CRM_SaveLead'
+	SELECT TOP 1 IdContact, 'insert/update', 'mailparser::usp_CRM_SaveLead'
 	FROM Lead WHERE IdLead = @IdLead
 
 	-------------------------------------------------------------------------------------------------------------------------
