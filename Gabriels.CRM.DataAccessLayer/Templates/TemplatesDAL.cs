@@ -8,6 +8,7 @@ using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Templates;
 using Gabriels.CRM.DataAccessLayer.Utilities;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Templates;
 
@@ -15,8 +16,8 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 {
 	class TemplatesDAL : BaseDataAccessLayer, ITemplatesDAL
 	{
-		public TemplatesDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
-			: base(queryStatsMessageProvider)
+		public TemplatesDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
 
@@ -61,7 +62,7 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 				var shareType = resultSets.Item1.FirstOrDefault();
 				if (Enum.IsDefined(typeof(ShareType), shareType))
 				{
-					result.Type = (ShareType) shareType;
+					result.Type = (ShareType)shareType;
 				}
 				else
 				{
@@ -78,6 +79,41 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(storedProcedure, parameters)));
 
 			return result;
-		}		
+		}
+
+		public async Task<IEnumerable<TemplateInfo>> GetTemplatesAsync(int idAppUserContext, bool? forEmail, IEnumerable<IntValueInfo> idTemplateTags)
+		{
+			return await QueryAsync<TemplateInfo>("usp_CRM_GetTemplates", new { IdAppUserContext = idAppUserContext, ForEmail = forEmail, IdTemplateTags = idTemplateTags.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
+		}
+
+		public async Task<int> AddTemplateAsync(int idAppUserContext, string name, string content, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags)
+		{
+			return await ExecuteAsync("usp_CRM_AddTemplate", new { IdAppUserContext = idAppUserContext, Name = name, Content = content, ForPrint = forPrint, ForEmail = forEmail, IdTemplateTags = idTemplateTags.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
+		}
+
+		public async Task<int> UpdateTemplateAsync(int idAppUserContext, int idTemplate, string name, string content, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags)
+		{
+			return await ExecuteAsync("usp_CRM_UpdateTemplate", new { IdAppUserContext = idAppUserContext, IdTemplate = idTemplate, Name = name, Content = content, ForPrint = forPrint, ForEmail = forEmail, IdTemplateTags = idTemplateTags.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
+		}
+
+		public async Task<int> DeleteTemplateAsync(int idAppUserContext, int idTemplate)
+		{
+			return await ExecuteAsync("usp_CRM_DeleteTemplate", new { IdAppUserContext = idAppUserContext, IdTemplate = idTemplate });
+		}
+
+		public async Task<IEnumerable<TemplateInfo>> GetCrossMarketingWebsiteTemplatesAync(int idAppUserContext)
+		{
+			return await QueryAsync<TemplateInfo>("usp_CRM_GetCrossMarketingWebsiteTemplates", new { IdAppUserContext = idAppUserContext });
+		}
+
+		public async Task<int> EnableCrossMarketingSettingForTemplatesAync(int idAppUserContext, IEnumerable<IntValueInfo> idTemplates)
+		{
+			return await ExecuteAsync("usp_CRM_EnableCrossMarketingSettingForTemplates", new { IdAppUserContext = idAppUserContext, IdTemplates = idTemplates.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
+		}
+
+		public async Task<IEnumerable<TemplatesTagsInfo>> GetTemplatesTagsAsync()
+		{
+			return await QueryAsync<TemplatesTagsInfo>("usp_CRM_GetTemplatesTags");
+		}
 	}
 }

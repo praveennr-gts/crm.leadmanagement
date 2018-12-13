@@ -61,7 +61,7 @@ namespace LeadManagement.InternalClasses
         public static Dictionary<string, object> GetContactContext(string IdContact, bool? IncludeCompanyDetails = null)
 		{
             var currentUser = AuthenticationManager.CurrentUser;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string AuthenticationToken = currentUser.Token;
@@ -109,7 +109,7 @@ namespace LeadManagement.InternalClasses
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            IdAgent = (currentUser.RecordType == RecordType.Agent) ? currentUser.IdUser : IdAgent;
+            IdAgent = currentUser.IdAgent;
             
             var leads = new List<Lead>();
             var totalResults = 0;
@@ -159,7 +159,7 @@ namespace LeadManagement.InternalClasses
             var currentUser = AuthenticationManager.CurrentUser;            
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;           
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
 
             var result = new List<KeyValuePair<string, int>>();
 
@@ -226,64 +226,5 @@ namespace LeadManagement.InternalClasses
 		}
 
         #endregion
-
-        #region DeleteContact
-
-		public static bool DeleteContact(int IdContact)
-		{
-			IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdContact", IdContact)
-			};
-
-			try
-			{
-				int rowsAffected;
-				DbHelperSQL.RunProcedure("usp_CRM_DeleteContact", parameters, out rowsAffected);
-				return rowsAffected > 0;
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(string.Format("DeleteContact IdContact {0}", IdContact), ex));
-			}
-
-			return false;
-		}
-
-        #endregion
-
-        
-        #region ConvertToLead
-        [RequiresAuthentication]
-        public static KeyValuePair<int, string> ConvertContactToLead( int IdContact)
-		{
-            var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
-
-            IDataParameter[] parameters =
-			{
-				new SqlParameter("@AuthenticationToken", AuthenticationToken),
-				new SqlParameter("@IdContact", IdContact)
-			};
-
-			try
-			{
-				var ds = DbHelperSQL.RunProcedure("usp_CRM_ConvertContactToLead", parameters, "Lead");
-				var idlead = Convert.ToInt32(ds.Tables[0].Rows[0]["IdLead"]);
-				return new KeyValuePair<int, string>(idlead,
-					idlead > -1 ? "" : Convert.ToString(ds.Tables[0].Rows[0]["ErrorMessage"]));
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(string.Format("ConvertContactToLead AuthenticationToken {0}", AuthenticationToken), ex));
-			}
-
-			return new KeyValuePair<int, string>(-1, "DB Error");
-		}
-
-        #endregion
-
-		
 	}
 }

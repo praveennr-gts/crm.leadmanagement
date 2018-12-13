@@ -4,6 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+
 IF OBJECT_ID('usp_CRM_GetMatchingResidentialBuyersByAgent') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetMatchingResidentialBuyersByAgent
 GO
@@ -55,7 +56,7 @@ BEGIN
 	INNER JOIN lead g ON a.idcontact = g.IdContact
 	LEFT JOIN ContactEmails h ON a.IdContact = h.IdContact
 		AND h.[Primary] = 1
-	LEFT JOIN ContactListings f ON a.idcontact = f.Idcontact
+	LEFT JOIN LeadRecordAssociation f ON g.IdLead = f.IdLead
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.IdAccount = @IdAccount
 		AND a.Active = 1
@@ -93,8 +94,10 @@ BEGIN
 			END
 		AND a.IdContact<>@IdContact
 END
+GO
 
-Go
 GRANT EXEC
-	ON [dbo].usp_CRM_GetMatchingResidentialBuyersByAgent
-	TO [crm]
+ON [dbo].usp_CRM_GetMatchingResidentialBuyersByAgent
+TO [crm]
+
+

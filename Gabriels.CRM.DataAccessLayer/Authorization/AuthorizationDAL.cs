@@ -3,14 +3,15 @@ using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.Authorization;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 
 namespace Gabriels.CRM.DataAccessLayer.Authorization
 {
 	class AuthorizationDAL : BaseDataAccessLayer, IAuthorizationDAL
 	{
-		public AuthorizationDAL(IQueryStatsMessageProvider queryStatsMessageProvider)
-			: base(queryStatsMessageProvider)
+		public AuthorizationDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
 

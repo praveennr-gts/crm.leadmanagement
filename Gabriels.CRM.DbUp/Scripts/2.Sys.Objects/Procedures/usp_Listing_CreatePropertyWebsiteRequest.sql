@@ -1,0 +1,142 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+IF OBJECT_ID('usp_Listing_CreatePropertyWebsiteRequest') IS NOT NULL
+	DROP PROCEDURE usp_Listing_CreatePropertyWebsiteRequest
+GO
+
+CREATE PROCEDURE [dbo].[usp_Listing_CreatePropertyWebsiteRequest] @IdListing VARCHAR(50)
+	,@IdAppUser INT
+	,@DomainName VARCHAR(500)
+	,@IdTemplate INT
+	,@ListingAddress  VARCHAR(500)
+AS
+BEGIN
+	DECLARE @IdPropertyWebsite INT
+		,@ExistingDomain VARCHAR(500) = NULL
+		,@Recreate BIT = 0
+
+	IF EXISTS (
+			SELECT 1
+			FROM PropertyWebsiteRequest WITH(NOLOCK)
+			WHERE IdListing = @IdListing
+				AND ProcessStatus <> 1
+			)
+	BEGIN
+		INSERT INTO dbo.Queue_Email (
+			FromAddress
+			,ToAddress
+			,[Subject]
+			,Body
+			,DateCreated
+			)
+		VALUES (
+			'Xcelerate CRM <crm@gabriels.net>'
+			,'praveen@gabriels.net,robertg@GABRIELS.NET,ragul@gabriels.net,vinoth@gabriels.net'
+			,'Property Website Request in Pending Status'
+			,'Hi Team,<br><br>Please check on the Pending Property Website request for the listing ' + @IdListing + ' .<br><br>Thank You,<br>CRM'
+			,GETDATE()
+			)
+	END
+	ELSE
+	BEGIN
+
+	 BEGIN TRY
+
+	 Begin Tran
+
+		IF NOT EXISTS (
+				SELECT  1
+				FROM dbo.Listing_PropertyWebsite WITH (NOLOCK)
+				WHERE IdListing = @IdListing
+				)
+		BEGIN
+
+			INSERT INTO dbo.Listing_PropertyWebsite (
+				IdListing
+				,ProcessStatus
+				,DateExpired
+				,IncludeBilling
+				,IdTemplate
+				)
+			VALUES (
+				@IdListing
+				,-- IdListing - varchar(50)
+				0
+				,CASE 
+					WHEN LEFT(@IdListing, CHARINDEX('-', @IdListing) - 1) IN (
+							274
+							,279
+							)
+						THEN DATEADD(MONTH, 12, getdate())
+					ELSE DATEADD(MONTH, 6, getdate())
+					END
+				,1
+				,@IdTemplate
+				)
+
+			SET @IdPropertyWebsite = SCOPE_IDENTITY()
+		END
+		ELSE
+			SELECT @IdPropertyWebsite = IdPropertyWebsite
+				,@ExistingDomain = DedicatedDomain
+				,@Recreate = 1
+			FROM Listing_PropertyWebsite WITH (NOLOCK)
+			WHERE IdListing = @IdListing
+				AND ProcessStatus = 1
+
+		INSERT INTO PropertyWebsiteRequest (
+			IdPropertyWebsite
+			,IdListing
+			,IdAppUser
+			,ProcessStatus
+			,CreateDomainName
+			,ResetDomainName
+			,Recreate
+			,DomainName
+			,IdTemplate
+			,ListingAddress
+			)
+		SELECT @IdPropertyWebsite
+			,@IdListing
+			,@IdAppUser
+			,0
+			,CASE 
+				WHEN ISNULL(@DomainName, '') <> ''
+					THEN 1
+				ELSE 0
+				END
+			,CASE 
+				WHEN ISNULL(@DomainName, '') = ''
+					AND ISNULL(@ExistingDomain, '') <> ''
+					THEN 1
+				ELSE 0
+				END
+			,@Recreate
+			,ISNULL(@DomainName, @ExistingDomain)
+			,@IdTemplate
+			,@ListingAddress
+
+	Commit Tran
+
+	END TRY
+    
+    BEGIN CATCH
+		Rollback Tran
+
+    END CATCH
+	END
+
+	EXEC [usp_Listing_GetPropertyWebsite] @IdListing
+END
+
+GO
+
+GRANT EXEC
+ON [dbo].usp_Listing_CreatePropertyWebsiteRequest
+TO [crm]
+

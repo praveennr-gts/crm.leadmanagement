@@ -1,10 +1,12 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
+
 IF OBJECT_ID('usp_CRM_GetAppUserContexts') IS NOT NULL
-    DROP PROCEDURE usp_CRM_GetAppUserContexts
+	DROP PROCEDURE usp_CRM_GetAppUserContexts
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetAppUserContexts] @IdAppUser INT
@@ -19,20 +21,24 @@ BEGIN
 		,c.IdAgent
 		,c.Name
 		,c.IsDefault
+		,c.Dashboard
 		,r.IdRole Roles_IdRole
 		,r.RoleName Roles_RoleName
 		,p.IdPermission Roles_Permissions_IdPermission
 		,p.[Key] Roles_Permissions_Key
 		,p.PermissionName Roles_Permissions_PermissionName
 		,p.Category Roles_Permissions_Category
-	FROM AppUser_Contexts c
-	INNER JOIN AppUser_Context_Roles cr ON c.IdAppUserContext = cr.IdAppUserContext
-	INNER JOIN Roles r ON cr.IdRole = r.IdRole
-	INNER JOIN RolePermissions rp ON r.IdRole = rp.IdRole
-	INNER JOIN Permissions p ON rp.IdPermission = p.IdPermission
+	FROM AppUser_Contexts c WITH(NOLOCK)
+	INNER JOIN AppUser_Context_Roles cr  WITH(NOLOCK) ON c.IdAppUserContext = cr.IdAppUserContext
+	INNER JOIN Roles r  WITH(NOLOCK) ON cr.IdRole = r.IdRole
+	INNER JOIN RolePermissions rp  WITH(NOLOCK) ON r.IdRole = rp.IdRole
+	INNER JOIN Permissions p  WITH(NOLOCK) ON rp.IdPermission = p.IdPermission
 	WHERE c.IdAppUser = @IdAppUser
 END
-
 GO
 
-GRANT EXEC ON [dbo].[usp_CRM_GetAppUserContexts] TO [crm]
+GRANT EXEC
+ON [dbo].usp_CRM_GetAppUserContexts
+TO [crm]
+
+

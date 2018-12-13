@@ -211,7 +211,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string AuthenticationToken = currentUser.Token;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
             List<ListingSearchCampaign> lstSearches = new List<ListingSearchCampaign>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -253,7 +253,7 @@ namespace Gabriels.CRM.LeadManagement
             
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;           
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
 
             List<MassEmailCampaign> lstMassCampaigns = new List<MassEmailCampaign>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -297,7 +297,7 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
             List<DripMarketingWorkflow> lstWorkflows = new List<DripMarketingWorkflow>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -363,7 +363,7 @@ namespace Gabriels.CRM.LeadManagement
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
 
             List<DripMarketingCampaign> lstCampaigns = new List<DripMarketingCampaign>();
             SqlParameter[] parameters = new SqlParameter[]
@@ -719,7 +719,7 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         [RequiresAuthentication]
-        public static bool AddDripMarketingCampaign(int IdLead, 
+        public static bool AddDripMarketingCampaign(int IdContact, 
             int IdDripMarketingWorkflow,             
             string StartDate, 
             string IdListing, 
@@ -731,7 +731,7 @@ namespace Gabriels.CRM.LeadManagement
 
                 int IdAccount = currentUser.IdAccount;
                 int IdAccountGroup = currentUser.IdAccountGroup;
-                string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+                string IdAgent = currentUser.IdAgent;
                 int IdAppUser = currentUser.IdAppUser;
                 string CreatedBy = currentUser.IdUser;
                 int rowsAffected = 0;
@@ -740,7 +740,7 @@ namespace Gabriels.CRM.LeadManagement
                 SqlParameter[] parameters = new SqlParameter[]
                                             {
                                                 new SqlParameter("@IdAppUser", IdAppUser),
-                                                new SqlParameter("@IdLead", IdLead),
+                                                new SqlParameter("@IdContact", IdContact),
                                                 new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),
                                                 new SqlParameter("@CreatedBy ", CreatedBy),
                                                 new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes)),
@@ -756,7 +756,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("AddDripMarketingCompaign Lead {0}-{1}", IdLead, IdDripMarketingWorkflow), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("AddDripMarketingCompaign Lead {0}-{1}", IdContact, IdDripMarketingWorkflow), ex));
             }
             return false;
         }
@@ -883,7 +883,7 @@ namespace Gabriels.CRM.LeadManagement
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
 
             SqlParameter[] parameters = new SqlParameter[]
                                             {

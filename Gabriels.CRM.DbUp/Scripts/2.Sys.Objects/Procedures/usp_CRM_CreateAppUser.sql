@@ -131,20 +131,22 @@ BEGIN
 
 	SELECT @IdAppUser AS IdAppUser
 
-	DECLARE @IdRole INT = NULL
+	DECLARE @IdRole INT = NULL, @RoleName VARCHAR(100) = NULL 
 
-	SELECT @IdRole = IdRole
-	FROM roles
-	WHERE Rolename = 'Default Agent'
-		AND IdWebsite = @IdWebsite
+	SELECT @IdRole = UserDefaultRole
+	FROM Configuration_Website_Settings
+	WHERE IdWebsite = @IdWebsite
 
 	IF @IdRole IS NULL
 	BEGIN
-		SELECT @IdRole = IdRole
-		FROM roles
-		WHERE Rolename = 'Default Agent'
-			AND IdWebsite = 0
+		SELECT @IdRole = UserDefaultRole
+		FROM Configuration_Website_Settings
+		WHERE IdWebsite = 0
 	END
+
+	SELECT @RoleName = RoleName
+	FROM Roles
+	WHERE IdRole = @IdRole
 
 	INSERT INTO AppUser_Contexts (
 		IdappUser
@@ -158,7 +160,7 @@ BEGIN
 		,@IdAccountGroup
 		,@IdAccount
 		,@IdRecord
-		,'Default Agent'
+		,@RoleName
 		,1
 
 	INSERT INTO AppUser_Context_Roles (

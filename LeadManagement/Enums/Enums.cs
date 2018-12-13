@@ -155,6 +155,7 @@
 		GetCustomerInfo,
 		UpdateCustomerInfo,
 		GetBrokerAgents,
+		GetAgentsWithUserAccounts,
 		ConvertContactToLead,
 		AddEventTemplateAssociation,
 		GetEventTemplateAssociations,
@@ -444,7 +445,9 @@
 		ContactListingAgent,
 		GetConsultants,
 		GetMassEmailClickThroughUrlStats,
-		GetMassEmailContactStats
+		GetMassEmailContactStats,
+		RequestChange,
+		GetPropertyWebsiteThemes
 	}
 
 	public enum ListingFilterType

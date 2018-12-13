@@ -1,0 +1,21 @@
+﻿using System.Collections.Generic;
+using System.ComponentModel;
+using System.Threading.Tasks;
+using Autofac.Extras.DynamicProxy;
+using Gabriels.CRM.Common.Interceptors.Setup;
+using Gabriels.CRM.DataAccessLayer.Entities.PropertyWebsite;
+
+namespace Gabriels.CRM.DataAccessLayerContracts.PropertyWebsite
+{
+	[Intercept(InterceptorService.Security)]
+	public interface IPropertyWebsiteDAL
+	{
+		Task<PropertyWebsiteDataInfo> GetPropertyWebsiteAsync(string idListing);
+
+		Task<IEnumerable<PropertyWebsiteThemeInfo>> GetPropertyWebsiteThemesAsync(int idWebsite);
+
+		Task<PropertyWebsiteDataInfo> CreatePropertyWebsiteRequestAsync(int idAppUser, string idListing, string listingAddress, string domainName, int idTemplate);
+
+		Task UpdatePropertyWebsiteSiteSettingsAsync(int idPropertyWebsite, int processStatus, string siteSettings);
+	}
+}

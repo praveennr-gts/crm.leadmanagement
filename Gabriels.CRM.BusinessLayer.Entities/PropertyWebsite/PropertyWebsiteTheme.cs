@@ -1,0 +1,8 @@
+﻿namespace Gabriels.CRM.BusinessLayer.Entities.PropertyWebsite
+{
+	public class PropertyWebsiteTheme
+	{
+		public int IdPropertyWebsiteTheme { get; set; }
+		public string ThemeName { get; set; }
+	}
+}

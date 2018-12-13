@@ -4,19 +4,16 @@ using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.BusinessLayer.Campaign;
 using Gabriels.CRM.BusinessLayer.Configuration;
+using Gabriels.CRM.BusinessLayer.ConfigurationProviders.Endeca;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Contacts.Getters;
+using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata;
+using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Saml;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BusinessLayer.Views;
 using Gabriels.CRM.BusinessLayer.Views.Validators;
-using Gabriels.CRM.BusinessLayer.ContextDataProvider;
-using Gabriels.CRM.BusinessLayer.ContextDataProvider.CacheContext;
-using Gabriels.CRM.BusinessLayer.ContextDataProvider.HttpContext;
-using Gabriels.CRM.BusinessLayer.ContextDataProvider.SessionContext;
-using Gabriels.CRM.BusinessLayer.ContextDataProvider.StaticContext;
-using Gabriels.CRM.BusinessLayer.DataMiddleware;
-using Gabriels.CRM.BusinessLayer.DataMiddleware.Endeca;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.EnviromentVariables;
 using Gabriels.CRM.BusinessLayer.Http;
@@ -24,6 +21,7 @@ using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.BusinessLayer.MassEmail;
 using Gabriels.CRM.BusinessLayer.PrintProviders.XpressDocs;
 using Gabriels.CRM.BusinessLayer.PropertyMarketingPackage;
+using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 using Gabriels.CRM.BusinessLayer.QuickSearch;
 using Gabriels.CRM.BusinessLayer.QuickSearch.Searcher;
 using Gabriels.CRM.BusinessLayer.Saml.Dotloop;
@@ -33,6 +31,7 @@ using Gabriels.CRM.BusinessLayer.Serialization;
 using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Module = Autofac.Module;
+using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
 
 namespace Gabriels.CRM.BusinessLayer
 {
@@ -57,11 +56,15 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<TemplatesBL>().As<ITemplatesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CampaignBL>().As<ICampaignBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MD5Hasher>().As<IMD5Hasher>();
+			builder.RegisterType<PropertyWebsiteBL>().As<IPropertyWebsiteBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ContactESInfoByContactInfoGetter>().As<IContactESInfoByContactInfoGetter>();
+			builder.RegisterType<ContactInfoByContactESInfoGetter>().As<IContactInfoByContactESInfoGetter>();
+			builder.RegisterType<ContactCollectionConsultantProcessor>().As<IContactCollectionConsultantProcessor>();
 
-            //Singletons
-            builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			//Singletons
+			builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MassEmailBL>().As<IMassEmailBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-
+			
 			//Singletons
 			builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ViewPermissionsDictionaryProvider>().As<IViewPermissionsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -75,21 +78,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<HttpRequestor>().As<IHttpRequestor>();
 			builder.RegisterType<XmlSerializerBL>().As<IXmlSerializerBL>();
 			builder.RegisterType<DotloopServiceProviderBL>().As<IDotloopServiceProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			//Contexts
-			builder.RegisterType<CacheContextGetter>();
-			builder.RegisterType<HttpContextGetter>();
-			builder.RegisterType<SessionContextGetter>();
-			builder.RegisterType<StaticContextGetter>();
-			builder.RegisterType<CacheContextSetter>();
-			builder.RegisterType<HttpContextSetter>();
-			builder.RegisterType<SessionContextSetter>();
-			builder.RegisterType<StaticContextSetter>();
-			builder.RegisterType<CacheContextRemover>();
-			builder.RegisterType<HttpContextRemover>();
-			builder.RegisterType<SessionContextRemover>();
-			builder.RegisterType<StaticContextRemover>();
-			builder.RegisterType<DynamicDataProviderFactory>().As<IDynamicDataProviderFactory>();
-			builder.RegisterType<ContextRemoverFactory>().As<IContextRemoverFactory>();
+			builder.RegisterType<DotloopServiceProviderBL>().As<IDotloopServiceProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			//Searchers
 			builder.RegisterType<LeadsDetailsSearcher>();
 			builder.RegisterType<LeadsAdditionalDocsSearcher>();
@@ -118,12 +107,27 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<PMPProjectDetailsSearcher>();
 			builder.RegisterType<WorkflowDetailsSearcher>();
 			builder.RegisterType<QuickSearcherFactory>().As<IQuickSearcherFactory>();
+			
+			//Metadata
+			builder.RegisterType<ChannelMetadataMapper>().SingleInstance();
+			builder.RegisterType<ClientCustomerTypeMetadataMapper>().SingleInstance();
+			builder.RegisterType<ContactPhoneTypeMetadataMapper>().SingleInstance().PropertiesAutowired(PropertyWiringOptions.AllowCircularDependencies);
+			builder.RegisterType<ContactPurchaseTypeMetadataMapper>().SingleInstance();
+			builder.RegisterType<ContactRelationshipTypeMetadataMapper>().SingleInstance().PropertiesAutowired(PropertyWiringOptions.AllowCircularDependencies);
+			builder.RegisterType<ContactTypeMetadataMapper>().SingleInstance().SingleInstance().PropertiesAutowired(PropertyWiringOptions.AllowCircularDependencies);
+			builder.RegisterType<LeadStatusMetadataMapper>().SingleInstance();
+			builder.RegisterType<LifestyleMetadataMapper>().SingleInstance();
+			builder.RegisterType<PropertyDescriptionTypeMetadataMapper>().SingleInstance();
+			builder.RegisterType<PropertyTypeMetadataMapper>().SingleInstance();
+			builder.RegisterType<LeadTypeMetadataMapper>().SingleInstance();
+			builder.RegisterType<MetadataMapperFactory>().As<IMetadataMapperFactory>();
 
 			// DX
 			builder.RegisterType<EnviromentVariablesBL>().As<IEnviromentVariablesBL>();
 			builder.RegisterType<DXServiceProxyBL>().As<IDXServiceProxyBL>();
 			builder.RegisterType<DXServiceProviderBL>().As<IDXServiceProviderBL>();
-			builder.RegisterType<ConnectionProviderBL>().As<IConnectionProviderBL>();
+
+			builder.RegisterType<EndecaConfigurationProvider>().As<IEndecaConfigurationProvider>().SingleInstance();
 		}
 	}
 }

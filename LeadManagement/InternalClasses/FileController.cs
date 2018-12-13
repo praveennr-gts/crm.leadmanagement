@@ -104,8 +104,8 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
           
             int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;          
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+			string IdAgent = currentUser.IdAgent;
 
             List<UploadedFile> media = new List<UploadedFile>();
 
@@ -148,8 +148,8 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
            
             int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;        
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            int IdAccountGroup = currentUser.IdAccountGroup;
+			string IdAgent = currentUser.IdAgent;
 
             List<String> tags = new List<String>();
             SqlParameter[] parameters = new SqlParameter[]

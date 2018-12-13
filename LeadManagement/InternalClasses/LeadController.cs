@@ -5,6 +5,7 @@ using System.Data.SqlClient;
 using System.Diagnostics;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.TimeZone;
@@ -113,7 +114,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string AuthenticationToken = currentUser.Token;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
 	        Website Website = currentUser.Website;
             ProcessActionResult result = new ProcessActionResult();
            List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
@@ -181,7 +182,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = IdAgentPassed ?? (currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null);
+            string IdAgent = IdAgentPassed ?? (currentUser.IdAgent);
             List<KeyValuePair<string, int>> leadcounts = new  List<KeyValuePair<string, int>> ();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -221,7 +222,7 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
             List<ActivitySummary> summary = new List<ActivitySummary>();
            List<KeyValuePair<string, int>> activityLeadCount = new List<KeyValuePair<string, int>>();
            SqlParameter[]  parameters = new SqlParameter[]
@@ -370,7 +371,7 @@ namespace Gabriels.CRM.LeadManagement
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
 
             List<ActivityType> result = new List<ActivityType>();
            SqlParameter[] parameters = new SqlParameter[]
@@ -406,7 +407,7 @@ namespace Gabriels.CRM.LeadManagement
             
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
 
            List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
            SqlParameter[] parameters = new SqlParameter[]
@@ -476,7 +477,7 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;            
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = IdAgentPassed ?? (currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null);
+            string IdAgent = IdAgentPassed ?? (currentUser.IdAgent);
             List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
            SqlParameter[] parameters = new SqlParameter[]
                                            {
@@ -795,7 +796,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 int RowsAffected = 0;
                 DbHelperSQL.RunProcedure("usp_CRM_ReassignLead", parameters, out RowsAffected);
-                return (RowsAffected > 0);
+                return RowsAffected > 0;
             }
             catch (Exception ex)
             {
@@ -809,7 +810,7 @@ namespace Gabriels.CRM.LeadManagement
         {
             var currentUser = AuthenticationManager.CurrentUser;
             
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
             int IdAppUser = currentUser.IdAppUser;
 
             string lineBreak = "(\\r\\n)+";
@@ -948,16 +949,16 @@ namespace Gabriels.CRM.LeadManagement
            return users;
        }
         [RequiresAuthentication]
-        public static int ConvertPortfolioUserToLead(int IdUser)
+        public static Tuple<int, int> ConvertPortfolioUserToLead(int IdUser)
        {
-
             var currentUser = AuthenticationManager.CurrentUser;
 
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;            
             int IdWebsite = currentUser.Website.IdWebsite;
 
-            int leadId = -1;
+            int idLead = -1;
+            int idContact = -1;
            //TODO: procedure for getting registered users
            SqlParameter[] parameters = new SqlParameter[]
                                         {
@@ -972,16 +973,17 @@ namespace Gabriels.CRM.LeadManagement
                if (lead != null)
                {
                    DataRow r = lead.Tables[0].Rows[0];
-                   leadId = Convert.ToInt32(r["IdLead"]);
+                   
+				   idLead = Convert.ToInt32(r["IdLead"]);
+				   idContact = Convert.ToInt32(r["IdContact"]);
                }
            }
            catch (Exception ex)
            {
                ExceptionLogger.LogException(new CRMException(String.Format("ConvertPortfolioUserToLead:{0}", IdUser), ex));
            }
-           return leadId;
 
-           
+           return new Tuple<int, int>(idLead, idContact);
        }
 
        public static bool UpdateLaunchStatus(int IdLead, int IdLaunchStatus, string DateCreated)
@@ -1274,7 +1276,7 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;           
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;           
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
 
           
             List<FollowUpLead> leads = new List<FollowUpLead>();

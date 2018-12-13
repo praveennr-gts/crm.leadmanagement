@@ -694,7 +694,7 @@ namespace Gabriels.CRM.LeadManagement
 			int IdAccountGroup = currentUser.IdAccountGroup;
 			Website Website = currentUser.Website;
 
-			string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+			string IdAgent = currentUser.IdAgent;
 
 			bool BrokerListingsOnly = false;
 			bool IncludeRecentSales = false;
@@ -742,7 +742,12 @@ namespace Gabriels.CRM.LeadManagement
 						return new KeyValuePair<long, List<Listing>>(0, listings);
 					}
 				}
-				
+
+				if (!String.IsNullOrEmpty(Parameters.GetString("idListings")))
+				{
+					ids.AddRange(Parameters.GetString("idListings").Split(',').Select(l => l.Trim()));
+				}
+
 				List<long> refinements = new List<long>();
 			   
 				if (!String.IsNullOrEmpty(Parameters.GetString("openhouse")))
@@ -984,13 +989,15 @@ namespace Gabriels.CRM.LeadManagement
 			List<OfficeInfo> Offices = UserController.GetOffices();
 
 			string IdOffice = null;
-			string IdAgent = null;
+			string IdAgent = currentUser.IdAgent;
 
 			if (ShowExclusive)
 			{
-				if (currentUser.RecordType == RecordType.Agent)
+				if (currentUser.RecordType == RecordType.Agent || 
+				currentUser.RecordType == RecordType.Consultant ||
+				currentUser.RecordType == RecordType.Manager ||
+				currentUser.RecordType == RecordType.TeamMember)
 				{
-					IdAgent = currentUser.IdUser;
 					IdOffice = IdAccount.ToString();
 				}
 				else
@@ -1070,7 +1077,7 @@ namespace Gabriels.CRM.LeadManagement
 			var currentUser = AuthenticationManager.CurrentUser;            
 			int IdAccount = currentUser.IdAccount;
 			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdAgent : null;
+			string IdAgent = currentUser.IdAgent;
 
 			List <Listing> pocketListings = new List<Listing>();
 			SqlParameter[] parameters = new SqlParameter[]
@@ -1228,7 +1235,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			int IdAccount = currentUser.IdAccount;
 			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+			string IdAgent = currentUser.IdAgent;
 
 			List<Showing> listingShowings = new List<Showing>();
 			SqlParameter[] parameters = new SqlParameter[]
@@ -1401,39 +1408,6 @@ namespace Gabriels.CRM.LeadManagement
 			
 		}
 		
-		public static PropertyWebsite GetPropertyWebsite(string IdListing)
-		{
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdListing", IdListing )
-											};
-
-			PropertyWebsite pw = new PropertyWebsite(-1);
-
-			try
-			{
-				DataSet propertyWebsiteData = DbHelperSQL.RunProcedure("usp_Listing_GetPropertyWebsite", parameters, "propertyWebsiteData");
-				if (propertyWebsiteData != null)
-				{
-					
-					if(propertyWebsiteData.Tables[0].Rows.Count > 0)
-					{
-						DataRow row = propertyWebsiteData.Tables[0].Rows[0];
-						pw = new PropertyWebsite(row);
-					}
-					else
-					{
-						pw = new PropertyWebsite(-10);
-					}                    
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("CRM GetPropertyWebsite IdListing[ {0} ] Error ", IdListing), ex));
-
-			}
-			return pw;
-		}
 		#endregion
 		public static bool DeleteListingExpense(int IdListingExpense)
 		{

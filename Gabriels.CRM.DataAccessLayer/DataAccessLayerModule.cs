@@ -3,9 +3,12 @@ using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Account;
 using Gabriels.CRM.DataAccessLayer.Authorization;
+using Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch;
+using Gabriels.CRM.DataAccessLayer.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayer.Campaign;
-using Gabriels.CRM.DataAccessLayer.ConfigConfiguration;
+using Gabriels.CRM.DataAccessLayer.Configuration;
 using Gabriels.CRM.DataAccessLayer.Contacts;
+using Gabriels.CRM.DataAccessLayer.Contacts.Search;
 using Gabriels.CRM.DataAccessLayer.DataMiddleware;
 using Gabriels.CRM.DataAccessLayer.EnviromentVariables;
 using Gabriels.CRM.DataAccessLayer.Instrumentation;
@@ -15,12 +18,15 @@ using Gabriels.CRM.DataAccessLayer.Saml;
 using Gabriels.CRM.DataAccessLayer.Views;
 using Gabriels.CRM.DataAccessLayer.PrintProviders.XpressDocs;
 using Gabriels.CRM.DataAccessLayer.PropertyMarketingPackage;
+using Gabriels.CRM.DataAccessLayer.PropertyWebsite;
 using Gabriels.CRM.DataAccessLayer.QuickSearch;
 using Gabriels.CRM.DataAccessLayer.Saml.Dotloop;
 using Gabriels.CRM.DataAccessLayer.Saml.XpressDocs;
 using Gabriels.CRM.DataAccessLayer.Templates;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Authorization;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Campaign;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
@@ -33,6 +39,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Saml;
 using Gabriels.CRM.DataAccessLayerContracts.Views;
 using Gabriels.CRM.DataAccessLayerContracts.PrintProviders.XpressDocs;
 using Gabriels.CRM.DataAccessLayerContracts.PropertyMarketingPackage;
+using Gabriels.CRM.DataAccessLayerContracts.PropertyWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.QuickSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Saml.Dotloop;
 using Gabriels.CRM.DataAccessLayerContracts.Saml.XpressDocs;
@@ -45,6 +52,8 @@ namespace Gabriels.CRM.DataAccessLayer
 	{
 		protected override void Load(ContainerBuilder builder)
 		{
+			builder.RegisterType<SqlConfigurationProvider>().As<ISqlConfigurationProvider>().SingleInstance();
+			
 			builder.RegisterType<AccountDAL>().As<IAccountDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AuthorizationDAL>().As<IAuthorizationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ServiceProviderDAL>().As<IServiceProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -54,9 +63,6 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<XpressDocsServiceProviderDAL>().As<IXpressDocsServiceProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<XpressDocsPrintProviderDAL>().As<IXpressDocsPrintProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<DotloopServiceProviderDAL>().As<IDotloopServiceProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-
-			builder.RegisterType<DapperStatsMessageProvider>().As<IQueryStatsMessageProvider>();
-
 			builder.RegisterType<ContactsDAL>().As<IContactsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ConfigurationDAL>().As<IConfigurationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<QuickSearchConfigurationDAL>().As<IQuickSearchConfigurationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -67,6 +73,15 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<TemplatesDAL>().As<ITemplatesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CampaignDAL>().As<ICampaignDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MassEmailDAL>().As<IMassEmailDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<PropertyWebsiteDAL>().As<IPropertyWebsiteDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+
+			builder.RegisterType<DapperStatsMessageProvider>().As<IQueryStatsMessageProvider>();
+			builder.RegisterType<ContactSortFieldProvider>().As<IContactSortFieldProvider>();
+			builder.RegisterType<ContactSearchFilterProvider>().As<IContactSearchFilterProvider>();
+			builder.RegisterType<FieldSuffixProvider>().As<IFieldSuffixProvider>();
+			builder.RegisterType<CompanyLeadFlagProvider>().As<ICompanyLeadFlagProvider>();
+
+			builder.RegisterType<ElasticSearchConfigurationProvider>().As<IElasticSearchConfigurationProvider>().SingleInstance();
 		}
 	}
 }

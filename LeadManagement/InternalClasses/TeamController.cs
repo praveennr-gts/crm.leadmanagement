@@ -56,7 +56,7 @@ namespace Gabriels.CRM.LeadManagement
             
             var IdAccount = currentUser.IdAccount;
             var IdAccountGroup = currentUser.IdAccountGroup;
-            var IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+			var IdAgent = currentUser.IdAgent;
             var agentTeams = new List<Team>();
 
             IDataParameter[] parameters = {

@@ -1,0 +1,28 @@
+﻿using System;
+using Gabriels.CRM.Common.ContextDataProvider.CacheContext;
+using Gabriels.CRM.Common.ContextDataProvider.HttpContext;
+using Gabriels.CRM.Common.ContextDataProvider.SessionContext;
+using Gabriels.CRM.Common.ContextDataProvider.StaticContext;
+
+namespace Gabriels.CRM.Common.ContextDataProvider
+{
+	public class DynamicDataProviderFactory : IDynamicDataProviderFactory
+	{
+		public dynamic CacheDataProvider { get; set; }
+		public dynamic HttpDataProvider { get; set; }
+		public dynamic SessionDataProvider { get; set; }
+		public dynamic StaticDataProvider { get; set; }
+
+		public DynamicDataProviderFactory(Func<CacheContextGetter> cacheContextGetterDelegate, Func<CacheContextSetter> cacheContextSetterDelegate,
+										  Func<HttpContextGetter> httpContextGetterDelegate, Func<HttpContextSetter> httpContextSetterDelegate,
+										  Func<SessionContextGetter> sessionContextGetterDelegate, Func<SessionContextSetter> sessionContextSetterDelegate,
+										  Func<StaticContextGetter> staticContextGetterDelegate, Func<StaticContextSetter> staticContextSetterDelegate)
+		{
+			CacheDataProvider = new DynamicDataProvider(cacheContextGetterDelegate(), cacheContextSetterDelegate());
+			HttpDataProvider = new DynamicDataProvider(httpContextGetterDelegate(), httpContextSetterDelegate());
+			SessionDataProvider = new DynamicDataProvider(sessionContextGetterDelegate(), sessionContextSetterDelegate());
+			StaticDataProvider = new DynamicDataProvider(staticContextGetterDelegate(), staticContextSetterDelegate());
+		}
+
+	}
+}

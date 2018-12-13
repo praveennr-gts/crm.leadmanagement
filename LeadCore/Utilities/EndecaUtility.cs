@@ -6,6 +6,7 @@
  using System.Linq;
  using Endeca.Navigation;
  using Gabriels.CRM.BusinessLayer.Entities.Enums;
+ using Gabriels.CRM.Common.Configuration;
  using Gabriels.CRM.Common.Logging;
  using Gabriels.CRM.Common.Utilities;
  using LeadCore.Utilities.EndecaSort;
@@ -149,7 +150,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 SqlDataReader dataReader = DbHelperSQL.ExecuteReader("usp_CRM_GetPipelineConnectionString");
                 while (dataReader.Read())
                 {
-                    int IdWebsite = Config.GetOverrideIdWebsite(Convert.ToInt32(dataReader["IdWebsite"]));
+                    int IdWebsite =  new WebsiteConfigurationProvider().GetOverrideIdWebsite(Convert.ToInt32(dataReader["IdWebsite"]));
                     List<ConnectionInfo> temp = new List<ConnectionInfo>();
 					temp.Add(new ConnectionInfo(PipelineType.ActiveListings, dataReader["ConnectionString"].ToString()));
 					temp.Add(new ConnectionInfo(PipelineType.ExpiredListings, dataReader["ConnectionString_ExpiredListings"].ToString()));
@@ -221,7 +222,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
                         eneQuery.NavDescriptors.AddDimValueId(0);
                         eneQuery.Selection = SetIncludedRecordAttributes(new List<string> { "SuggestFull", "Level", "DimValId", "IdRegion" });
-                        HttpENEConnection httpEneConnection = SetConnection(Config.GetOverrideIdWebsite(IdWebsite), PipelineType);
+						HttpENEConnection httpEneConnection = SetConnection(new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite), PipelineType);
                         ENEQueryResults eneQueryResults = httpEneConnection.Query(eneQuery);
                             if (eneQueryResults == null)
                             {
@@ -254,7 +255,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
         public static Dictionary<string, List<KeyValuePair<string, string>>> GetWebsiteFilters(int IdWebsite, int IdAccount, int IdAccountGroup)
         {
             //we should not pass refinements but define it here. as we are cashing them...
-			IdWebsite = Config.GetOverrideIdWebsite(IdWebsite);
+			IdWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite);
             IEnumerable<string> refinements = new List<string>
                                                   {
                                                       "PropertyType",
@@ -375,7 +376,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             List<string> RecordAttributes = null,
 			PipelineType PipelineType = PipelineType.ActiveListings)
         {
-			IdWebsite = Config.GetOverrideIdWebsite(IdWebsite);
+			IdWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite);
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
             if (String.IsNullOrEmpty(SearchId))
             {
@@ -475,7 +476,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="Ids"></param>
         /// <param name="RecordAttributes"></param>
         /// <returns></returns>
-		public static List<Dictionary<string, string>> GetRecords(int IdWebsite, List<string> Ids, List<string> RecordAttributes = null, PipelineType PipelineType = PipelineType.ActiveListings)
+		public static List<Dictionary<string, string>> GetRecords(int IdWebsite, List<string> Ids, List<string> RecordAttributes = null, PipelineType PipelineType = PipelineType.ActiveListings, int navERecsOffset = 0, int navNumERecs = 100)
         {
 
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
@@ -483,7 +484,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             {
                 return recList;
             }
-            return GetRecords(IdWebsite, Ids.ToArray(), RecordAttributes);
+            return GetRecords(IdWebsite, Ids.ToArray(), RecordAttributes, PipelineType, navERecsOffset, navNumERecs);
         }
         /// <summary>
         /// 
@@ -493,9 +494,9 @@ namespace Gabriels.CRM.LeadCore.Utilities
         /// <param name="RecordAttributes"></param>
         /// <param name="PipelineType"></param>
         /// <returns></returns>
-		public static List<Dictionary<string, string>> GetRecords(int IdWebsite, string[] Ids, List<string> RecordAttributes = null, PipelineType PipelineType = PipelineType.ActiveListings)
+		public static List<Dictionary<string, string>> GetRecords(int IdWebsite, string[] Ids, List<string> RecordAttributes = null, PipelineType PipelineType = PipelineType.ActiveListings, int navERecsOffset = 0, int navNumERecs = 100)
         {
-			IdWebsite = Config.GetOverrideIdWebsite(IdWebsite);
+			IdWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite);
             // TODO: lets think of property list that we are not bringing heavy data
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
             if (Ids == null || !Ids.Any())
@@ -507,8 +508,9 @@ namespace Gabriels.CRM.LeadCore.Utilities
             ENEQuery eneQuery = new ENEQuery
             {
                 NavDescriptors = new DimValIdList(),
-                NavNumERecs = 100,
-                NavRecordStructureExpr = String.Format("collection()/record[{0}]", String.Join(" or ", Ids.Select(S => String.Format("IdListing=\"{0}\"", S)).ToList())),
+				NavERecsOffset = navERecsOffset,
+				NavNumERecs = navNumERecs,
+				NavRecordStructureExpr = String.Format("collection()/record[{0}]", String.Join(" or ", Ids.Select(S => String.Format("IdListing=\"{0}\"", S)).ToList())),
                 NavERecSearches = new ERecSearchList(),
                 NavRangeFilters = new RangeFilterList()
             };
@@ -604,7 +606,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
             List<string> RecordAttributes = null)
         {
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
-			IdWebsite = Config.GetOverrideIdWebsite(IdWebsite);
+			IdWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite);
             string eqlMatchSelectedIdAccounts = String.IsNullOrEmpty(IdOffice) ? "" : String.Format(" and ({0})", String.Join(" or ", IdOffice.Split(',').Select(S => String.Format("IdAccount={0}", S)).ToList()));
 
             TotalRecords = 0;
@@ -683,7 +685,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
         #region Offline Listings
         public static IEnumerable< Dictionary< string, string>> GetOfflineListings(int IdWebsite, out Int64 TotalRecords, List<string> RecordAttributes = null)
         {
-			IdWebsite = Config.GetOverrideIdWebsite(IdWebsite);
+			IdWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite);
             List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
             TotalRecords = 0;
             ENEQuery eneQuery = new ENEQuery
@@ -894,13 +896,13 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			if (!String.IsNullOrEmpty(idAgent))
 			{
 				erecSearchList.Add(i,
-					new ERecSearch("IdAgents", string.Format("{0}-a-{1}", Config.GetOverrideIdWebsite(idWebsite), idAgent)));
+					new ERecSearch("IdAgents", string.Format("{0}-a-{1}", new WebsiteConfigurationProvider().GetOverrideIdWebsite(idWebsite), idAgent)));
 				i++;
 			}
 
 			if (showBrokerListingsOnly)
 			{
-				erecSearchList.Add(i, new ERecSearch("IdBroker", string.Format("{0}-b", Config.GetOverrideIdWebsite(idWebsite))));
+				erecSearchList.Add(i, new ERecSearch("IdBroker", string.Format("{0}-b", new WebsiteConfigurationProvider().GetOverrideIdWebsite(idWebsite))));
 			}
 
 			/*if (Ids!=null)
@@ -916,7 +918,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			eneQuery.NavERecSearches = erecSearchList;
 			//last step - custom filters
 			eneQuery.NavRecordStructureExpr = String.Format("collection()/record[{0} and IdClient={1} {2} {3} {4} {5}]",
-				eqlRecordType, Config.GetOverrideIdWebsite(idWebsite), eqlMatchSelectedIds, eqlMatchSelectedIdAccounts, eqlMatchKeyword, customNeighborhoodsEql);
+				eqlRecordType, new WebsiteConfigurationProvider().GetOverrideIdWebsite(idWebsite), eqlMatchSelectedIds, eqlMatchSelectedIdAccounts, eqlMatchKeyword, customNeighborhoodsEql);
 			eneQuery = CustomFilterHelper.SetCustomFiltersToENEQuery(customFilters, eneQuery);
 
 			if (sorts != null)
@@ -941,7 +943,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 				}
 
 				var watch1 = Stopwatch.StartNew();
-				var httpEneConnection = SetConnection(Config.GetOverrideIdWebsite(idWebsite), pipelineType);
+				var httpEneConnection = SetConnection(new WebsiteConfigurationProvider().GetOverrideIdWebsite(idWebsite), pipelineType);
 				var eneQueryResults = httpEneConnection.Query(eneQuery);
 				watch1.Stop();
 				var elapsedMs1 = watch1.ElapsedMilliseconds;

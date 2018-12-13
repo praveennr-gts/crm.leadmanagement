@@ -27,8 +27,8 @@ namespace Gabriels.CRM.LeadManagement
 	    #endregion
 
         #region helper methods
-        private static List<AgentInfo> GetDbAgents(string IdAgent, int IdAccountGroup, int IdAccount, bool SetToken = false,  int Mode = 10)
-        {
+        private static List<AgentInfo> GetDbAgents(string IdAgent, int IdAccountGroup, int IdAccount, bool SetToken = false,  int Mode = 10, bool includeAgentsWithoutUserAccounts = true)
+		{
             var agents = new List<AgentInfo>();
 
             IDataParameter[] parameters =
@@ -36,8 +36,9 @@ namespace Gabriels.CRM.LeadManagement
                 new SqlParameter("@IdAgent", IdAgent),
                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                 new SqlParameter("@IdAccount", IdAccount),
-                new SqlParameter("@Mode", Mode)
-            };
+                new SqlParameter("@Mode", Mode),
+				new SqlParameter("@IncludeAgentsWithoutUserAccounts", includeAgentsWithoutUserAccounts)
+			};
 
             try
             {
@@ -111,38 +112,7 @@ namespace Gabriels.CRM.LeadManagement
 
             return null;
         }
-            
-        [RequiresAuthentication]
-        public static List<KeyValuePair<int, string>> GetPropertyWebsiteThemes()
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdWebsite = currentUser.Website.IdWebsite;
-
-            var themes = new List<KeyValuePair<int, string>>();
-
-            IDataParameter[] parameters =
-            {
-                new SqlParameter("@IdWebsite", IdWebsite)
-            };
-            try
-            {
-                var dsThemes = DbHelperSQL.RunProcedure("usp_Listing_GetPropertyWebsiteTheme", parameters, "themes");
-                if (dsThemes != null && dsThemes.Tables.Count > 0 && dsThemes.Tables[0].Rows.Count > 0)
-                {
-                    themes.AddRange(from DataRow record in dsThemes.Tables[0].Rows
-                                    select new KeyValuePair<int, string>(Convert.ToInt32(record["IdPropertyWebsiteTheme"]),
-                                        Convert.ToString(record["ThemeName"].ToString())));
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(string.Format("LeadController GetPropertyWebsiteThemes Error IdWebsite {0}", IdWebsite), ex));
-            }
-
-            return themes;
-        }
-
+        
         [RequiresAuthentication]
         public static string GetTempAuthenticationToken(int idAppUserPassed)
         {
@@ -165,7 +135,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException($"CRM GetTempAuthenticationToken  {idAppUserPassed} Error ", ex));
+                ExceptionLogger.LogException(new CRMException(
+	                $"CRM GetTempAuthenticationToken  {idAppUserPassed} Error ", ex));
             }
 
             return null;
@@ -196,7 +167,8 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException($"CRM usp_Admin_GetUsers {IdAccount} Error", ex));
+                ExceptionLogger.LogException(new CRMException(
+	                $"CRM usp_Admin_GetUsers {IdAccount} Error", ex));
 
             }
             return users;
@@ -266,7 +238,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
             return GetDbAgents(IdAgent, IdAccountGroup, IdAccount);
         }
         [RequiresAuthentication]
@@ -277,13 +249,23 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccountGroup = currentUser.IdAccountGroup;
             return GetDbAgents(null, IdAccountGroup, IdAccount);
         }
-        [RequiresAuthentication]
+
+		[RequiresAuthentication]
+		public static List<AgentInfo> GetAgentsWithUserAccounts()
+		{
+			var currentUser = AuthenticationManager.CurrentUser;
+			int IdAccount = currentUser.IdAccount;
+			int IdAccountGroup = currentUser.IdAccountGroup;
+			return GetDbAgents(null, IdAccountGroup, IdAccount, false, 10, false);
+		}
+
+		[RequiresAuthentication]
         public static List<AgentInfo> GetRegisteredAgents()
         {
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
             return GetDbAgents(IdAgent, IdAccountGroup, IdAccount, (currentUser.RecordType != RecordType.Agent));
         }
         [RequiresAuthentication]
@@ -292,7 +274,7 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
             var agents = new List<Dictionary<string, object>>();
 
             IDataParameter[] parameters =
@@ -411,8 +393,8 @@ namespace Gabriels.CRM.LeadManagement
         public static bool AppendAgentBlogLog(string idAgentPassed, string websiteUrl, string username, string password)
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            idAgentPassed = (currentUser.RecordType == RecordType.Agent) ?
-                currentUser.IdUser : idAgentPassed;
+            idAgentPassed = !string.IsNullOrEmpty(currentUser.IdAgent) ? currentUser.IdAgent : idAgentPassed;
+
             IDataParameter[] parameters =
             {
                 new SqlParameter("@IdAgent", idAgentPassed),
@@ -515,7 +497,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAppUser = currentUser.IdAppUser;
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.RecordType == RecordType.Agent ? currentUser.IdUser : null;
+            string IdAgent = currentUser.IdAgent;
 
             var url = "";
 

@@ -63,7 +63,11 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 		    {"enablePropertyMarketingImageUpload", false},
 		    {"enablePrintOrderRadiusSupport", false},
 		    {"enableApprovalQueue", false},
-			{"enableYapmoIntegration", false}
-	    };
+			{"enableYapmoIntegration", false},
+			{"enableSalesPipelineWidget", true },
+			{"enableMarketPulseWidget", true },
+			{"enableSearchContactsByConsultant", false },
+			{"enableCrossMarketing", false }
+		};
     }
 }

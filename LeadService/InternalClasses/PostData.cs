@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.LeadCore.Utilities;
-using System.Runtime.Serialization;
+﻿using System.Runtime.Serialization;
 namespace Gabriels.CRM.LeadService
 {
     [System.Runtime.Serialization.DataContract]
@@ -36,6 +30,5 @@ namespace Gabriels.CRM.LeadService
         public string RecordType { get; set; }
         [DataMember]
         public string Referrer { get; set; }
-        
     }
 }

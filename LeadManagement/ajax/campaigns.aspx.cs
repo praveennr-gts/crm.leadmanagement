@@ -364,14 +364,14 @@ namespace LeadManagement.Includes.ajax
 								? ActionParameters.GetInt("type")
 								: (int)CampaignType.DripMarketing;
 							status = false;
-							var idleads = ActionParameters.GetString("idleads");
+							var idcontacts = ActionParameters.GetString("idcontacts");
 
-							if (!string.IsNullOrEmpty(idleads))
+							if (!string.IsNullOrEmpty(idcontacts))
 							{
-								var leads = idleads.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
-								foreach (var idlead in leads)
+								var contacts = idcontacts.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+								foreach (var idcontact in contacts)
 								{
-									status = CampaignController.AddDripMarketingCampaign(Convert.ToInt32(idlead),
+									status = CampaignController.AddDripMarketingCampaign(Convert.ToInt32(idcontact),
 										ActionParameters.GetInt("dripmarketingworkflow"),
 										ActionParameters.GetString("StartDate"),
 										ActionParameters.GetString("IdListing"),
