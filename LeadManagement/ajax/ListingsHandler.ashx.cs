@@ -15,7 +15,7 @@ namespace LeadManagement.ajax
 	public class ListingsHandler : AjaxHandler
 	{
 		private const string GetListingExpenseCategories = "GetListingExpenseCategories";
-		private const string AddListingForCrossMarketing = "AddListingForCrossMarketing";
+		private const string AddRemoveListingForCrossMarketing = "AddRemoveListingForCrossMarketing";
 		private const string CheckIfCrossMarketingIsAvailableForListing = "CheckIfCrossMarketingIsAvailableForListing";
 		private const string GetCrossMarketingListings = "GetCrossMarketingListings";
 		private const string UpdateCrossMarketingEBlastDate = "UpdateCrossMarketingEBlastDate";
@@ -44,7 +44,7 @@ namespace LeadManagement.ajax
 					}
 
 				#region Cross Marketing
-				case AddListingForCrossMarketing:
+				case AddRemoveListingForCrossMarketing:
 					{
 						var sharedIdAppUsers = (ArrayList)ActionParameters.GetObject("idAppUsers");
 						List<IntValue> idAppUsers;
@@ -70,7 +70,7 @@ namespace LeadManagement.ajax
 
 						var notificationData = LeadManagementHelper.Serialize(renderData);
 
-						var result = await ListingsBL.AddListingForCrossMarketingAsync(idListing, ActionParameters.GetBool("isSharedGlobally"), idAppUsers, notificationData);
+						var result = await ListingsBL.AddRemoveListingForCrossMarketingAsync(idListing, ActionParameters.GetBool("isSharedGlobally"), idAppUsers, notificationData);
 
 						return new ProcessActionResult
 						{
