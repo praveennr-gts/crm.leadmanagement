@@ -41,7 +41,7 @@ BEGIN
 		BEGIN
 			INSERT INTO @NewIdAppUsers
 			SELECT [Value] FROM @IdAppUsers
-			WHERE [Value] NOT IN (SELECT @IdAppUser FROM CrossMarketing_Listings_Users WHERE IdCrossMarketingListing = @ExistingIdListingCrossMarketing)
+			WHERE [Value] NOT IN (SELECT IdAppUser FROM CrossMarketing_Listings_Users WHERE IdCrossMarketingListing = @ExistingIdListingCrossMarketing)
 		END
 
 		DELETE
