@@ -16,4 +16,5 @@ CREATE TABLE PropertyWebsiteRequest (
 	,DomainName VARCHAR(500)
 	,IdTemplate INT
 	,ResponseLog VARCHAR(MAX)
+	,ListingAddress VARCHAR(500)
 	)
