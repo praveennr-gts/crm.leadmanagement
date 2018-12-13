@@ -989,7 +989,7 @@ namespace Gabriels.CRM.LeadManagement
 			List<OfficeInfo> Offices = UserController.GetOffices();
 
 			string IdOffice = null;
-			string IdAgent = null;
+			string IdAgent = currentUser.IdAgent;
 
 			if (ShowExclusive)
 			{
@@ -998,7 +998,6 @@ namespace Gabriels.CRM.LeadManagement
 				currentUser.RecordType == RecordType.Manager ||
 				currentUser.RecordType == RecordType.TeamMember)
 				{
-					IdAgent = currentUser.IdUser;
 					IdOffice = IdAccount.ToString();
 				}
 				else

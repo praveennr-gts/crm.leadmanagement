@@ -27,8 +27,8 @@ namespace Gabriels.CRM.LeadManagement
 	    #endregion
 
         #region helper methods
-        private static List<AgentInfo> GetDbAgents(string IdAgent, int IdAccountGroup, int IdAccount, bool SetToken = false,  int Mode = 10)
-        {
+        private static List<AgentInfo> GetDbAgents(string IdAgent, int IdAccountGroup, int IdAccount, bool SetToken = false,  int Mode = 10, bool includeAgentsWithoutUserAccounts = true)
+		{
             var agents = new List<AgentInfo>();
 
             IDataParameter[] parameters =
@@ -36,8 +36,9 @@ namespace Gabriels.CRM.LeadManagement
                 new SqlParameter("@IdAgent", IdAgent),
                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                 new SqlParameter("@IdAccount", IdAccount),
-                new SqlParameter("@Mode", Mode)
-            };
+                new SqlParameter("@Mode", Mode),
+				new SqlParameter("@IncludeAgentsWithoutUserAccounts", includeAgentsWithoutUserAccounts)
+			};
 
             try
             {
@@ -248,7 +249,17 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccountGroup = currentUser.IdAccountGroup;
             return GetDbAgents(null, IdAccountGroup, IdAccount);
         }
-        [RequiresAuthentication]
+
+		[RequiresAuthentication]
+		public static List<AgentInfo> GetAgentsWithUserAccounts()
+		{
+			var currentUser = AuthenticationManager.CurrentUser;
+			int IdAccount = currentUser.IdAccount;
+			int IdAccountGroup = currentUser.IdAccountGroup;
+			return GetDbAgents(null, IdAccountGroup, IdAccount, false, 10, false);
+		}
+
+		[RequiresAuthentication]
         public static List<AgentInfo> GetRegisteredAgents()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -382,8 +393,8 @@ namespace Gabriels.CRM.LeadManagement
         public static bool AppendAgentBlogLog(string idAgentPassed, string websiteUrl, string username, string password)
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            idAgentPassed = (currentUser.RecordType == RecordType.Agent) ?
-                currentUser.IdUser : idAgentPassed;
+            idAgentPassed = !string.IsNullOrEmpty(currentUser.IdAgent) ? currentUser.IdAgent : idAgentPassed;
+
             IDataParameter[] parameters =
             {
                 new SqlParameter("@IdAgent", idAgentPassed),

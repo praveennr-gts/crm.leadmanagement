@@ -25,7 +25,7 @@ BEGIN
 	SELECT a.*
 	FROM Templates a WITH (NOLOCK)
 	INNER JOIN Templates_TemplateTags b WITH (NOLOCK) ON a.IdTemplate = b.IdTemplate
-	WHERE a.IdWebsite = @IdWebsite
+	WHERE a.IdWebsite IN (0, @IdWebsite)
 		AND b.IdTemplateTag IN (
 			SELECT [Value]
 			FROM @IdTemplateTags

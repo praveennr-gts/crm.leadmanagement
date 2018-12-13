@@ -1912,9 +1912,9 @@ table[class~=invoiceTable3] th {
 					<tr>
 						<td class="eBody" style="margin-top: 0;margin-left: 0;margin-right: 0;margin-bottom: 0;padding-top: 16px;padding-bottom: 0;padding-left: 16px;padding-right: 16px;border-collapse: collapse;border-spacing: 0;-webkit-text-size-adjust: none;font-family: Arial, Helvetica, sans-serif;width: 512px;color: #54565c;background-color: #ffffff;">
 		   
-						{{#enabledCrossMarketingListing}}
+						{{#forCrossMarketingListing}}
 							<p> Cross marketing was enabled for this listing: <a href={{{listingUrl}}}>click here</a> </p>
-						{{/enabledCrossMarketingListing}}
+						{{/forCrossMarketingListing}}
 																					   
 						</td>
 						<!-- end .eBody -->

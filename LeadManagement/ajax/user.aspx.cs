@@ -174,6 +174,14 @@ namespace LeadManagement.Includes.ajax
 						returnValue = LeadManagementHelper.Serialize(actionResult);
 						break;
 					}
+
+					case PageAction.GetAgentsWithUserAccounts:
+					{
+						var agentsWithUserAccounts = UserController.GetAgentsWithUserAccounts().Select(agent => new { Key = agent.AgentId, Value = agent.AgentName, agent.IdAppUser }).ToList();
+						actionResult = new ProcessActionResult { Status = true, Data = new { agents = agentsWithUserAccounts.ToArray() } };
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
 					#endregion
 
 					#region Teams
