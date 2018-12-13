@@ -4,7 +4,6 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
@@ -23,7 +22,8 @@ namespace Gabriels.CRM.LeadManagement
 							double ListingPrice,
 							string MLSId,
 							double ContractPrice,
-							string ClosingDate,
+							DateTime? startDate,
+							DateTime? closingDate,
 							int IdDealSide,
 							int IdAgentBuy,
 							string IdAgentList,
@@ -43,23 +43,24 @@ namespace Gabriels.CRM.LeadManagement
 				int rowsAffected = 0;
 
 				SqlParameter[] parameters = new SqlParameter[]
-                                               {
-                                                   new SqlParameter("@IdLead", IdLead),
-                                                   new SqlParameter("@IdAccount", IdAccount),
-                                                   new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                   new SqlParameter("@AddressDisplay", DisplayAddress),
-                                                   new SqlParameter("@IdListing", IdListing),
-                                                   new SqlParameter("@IdDealStatus", IdDealStatus),
-                                                   new SqlParameter("@ListingPrice", ListingPrice),
-                                                   new SqlParameter("@MLSId", MLSId),
-                                                   new SqlParameter("@ContractPrice", ContractPrice),
-                                                   new SqlParameter("@ClosingDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(ClosingDate), currentUser.UTCOffsetMinutes)),
-                                                   new SqlParameter("@IdDealSide", IdDealSide),
-                                                   new SqlParameter("@IdAgentBuy ", IdAgentBuy),
-                                                   new SqlParameter("@IdAgentList", IdAgentList),
-                                                   new SqlParameter("@CreatedBy", IdUser),
-                                                   new SqlParameter("@IdDealType", IdDealType)
-                                               };
+												{
+													new SqlParameter("@IdLead", IdLead),
+													new SqlParameter("@IdAccount", IdAccount),
+													new SqlParameter("@IdAccountGroup", IdAccountGroup),
+													new SqlParameter("@AddressDisplay", DisplayAddress),
+													new SqlParameter("@IdListing", IdListing),
+													new SqlParameter("@IdDealStatus", IdDealStatus),
+													new SqlParameter("@ListingPrice", ListingPrice),
+													new SqlParameter("@MLSId", MLSId),
+													new SqlParameter("@ContractPrice", ContractPrice),
+													new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(startDate, currentUser.UTCOffsetMinutes)),
+													new SqlParameter("@ClosingDate", timezoneBL.ConvertToServerTimeZone(closingDate, currentUser.UTCOffsetMinutes)),
+													new SqlParameter("@IdDealSide", IdDealSide),
+													new SqlParameter("@IdAgentBuy ", IdAgentBuy),
+													new SqlParameter("@IdAgentList", IdAgentList),
+													new SqlParameter("@CreatedBy", IdUser),
+													new SqlParameter("@IdDealType", IdDealType)
+												};
 
 				rowsAffected = 0;
 				DbHelperSQL.RunProcedure("usp_CRM_CreateDeal", parameters, out rowsAffected);
@@ -82,7 +83,8 @@ namespace Gabriels.CRM.LeadManagement
 							int? IdDealStatus,
 							double? ListingPrice,
 							double? ContractPrice,
-							string ClosingDate,
+							DateTime? startDate,
+							DateTime? closingDate,
 							string DealSide,
 							string IdAgentBuy,
 							string IdAgentList,
@@ -111,27 +113,29 @@ namespace Gabriels.CRM.LeadManagement
 			}
 
 			List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
+			var currentUser = AuthenticationManager.CurrentUser;
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
 			SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdDeal", IdDeal),
-                                               //the following fields will not modify - for wrong address recreate the deal
-                                               //new SqlParameter("@AddressDisplay", DisplayAddress),
-                                               //new SqlParameter("@IdListing", IdListing),
-                                               new SqlParameter("@IdDealStatus", IdDealStatus),
-                                               new SqlParameter("@IdDealType", IdDealType),
-                                               new SqlParameter("@IdLead", IdLead),
-                                               new SqlParameter("@ListingPrice", ListingPrice),
-                                               //new SqlParameter("@MLSId", MLSId),
-                                               new SqlParameter("@ContractPrice", ContractPrice),
-                                               new SqlParameter("@ClosingDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(ClosingDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
-                                               new SqlParameter("@IdDealSide", idDealSide),
-                                               new SqlParameter("@IdAgentBuy ", IdAgentBuy),
-                                               new SqlParameter("@IdAgentList", IdAgentList),
-                                               new SqlParameter("@CommissionBuy", CommissionBuy),
-                                               new SqlParameter("@CommissionList", CommissionList),
-                                               new SqlParameter("@PaidDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(PaidDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes))
-                                           };
+											{
+												new SqlParameter("@IdDeal", IdDeal),
+												//the following fields will not modify - for wrong address recreate the deal
+												//new SqlParameter("@AddressDisplay", DisplayAddress),
+												//new SqlParameter("@IdListing", IdListing),
+												new SqlParameter("@IdDealStatus", IdDealStatus),
+												new SqlParameter("@IdDealType", IdDealType),
+												new SqlParameter("@IdLead", IdLead),
+												new SqlParameter("@ListingPrice", ListingPrice),
+												//new SqlParameter("@MLSId", MLSId),
+												new SqlParameter("@ContractPrice", ContractPrice),
+												new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(startDate, currentUser.UTCOffsetMinutes)),
+												new SqlParameter("@ClosingDate", timezoneBL.ConvertToServerTimeZone(closingDate, currentUser.UTCOffsetMinutes)),
+												new SqlParameter("@IdDealSide", idDealSide),
+												new SqlParameter("@IdAgentBuy ", IdAgentBuy),
+												new SqlParameter("@IdAgentList", IdAgentList),
+												new SqlParameter("@CommissionBuy", CommissionBuy),
+												new SqlParameter("@CommissionList", CommissionList),
+												new SqlParameter("@PaidDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(PaidDate), currentUser.UTCOffsetMinutes))
+											};
 			try
 			{
 				string strSqlProcedureLog = "usp_CRM_UpdateDeal" + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
@@ -156,9 +160,9 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			List<Deal> deals = new List<Deal>();
 			SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdLead", IdLead)
-                                            };
+											{
+												new SqlParameter("@IdLead", IdLead)
+											};
 			try
 			{
 				DataSet dealsSet = DbHelperSQL.RunProcedure("usp_CRM_GetDealsByIdLead", parameters, "deals");
@@ -245,10 +249,10 @@ namespace Gabriels.CRM.LeadManagement
 			Website Website = currentUser.Website;
 			Deal deal = null;
 			SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdDeal", IdDeal),
-                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
-                                            };
+											{
+												new SqlParameter("@IdDeal", IdDeal),
+												new SqlParameter("@AuthenticationToken", AuthenticationToken),
+											};
 			try
 			{
 				DataSet dealSet = DbHelperSQL.RunProcedure("usp_CRM_GetDealById", parameters, "deal");
@@ -271,9 +275,9 @@ namespace Gabriels.CRM.LeadManagement
 		public static bool DeleteDeal(int IdDeal)
 		{
 			SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdDeal", IdDeal)
-                                            };
+											{
+												new SqlParameter("@IdDeal", IdDeal)
+											};
 			try
 			{
 				int rowsAffected = 0;
@@ -299,10 +303,10 @@ namespace Gabriels.CRM.LeadManagement
 			int IdAccountGroup = currentUser.IdAccountGroup;
 			List<KeyValuePair<string, int>> dealStatus = new List<KeyValuePair<string, int>>();
 			SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter("@IdAccount", IdAccount)
-                                            };
+											{
+												new SqlParameter("@IdAccountGroup", IdAccountGroup),
+												new SqlParameter("@IdAccount", IdAccount)
+											};
 			try
 			{
 				DataSet dealSSet = DbHelperSQL.RunProcedure("usp_Configuration_DealStatus", parameters, "deals");
