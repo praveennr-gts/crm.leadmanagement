@@ -4,9 +4,12 @@ IF EXISTS (
 		WHERE TABLE_NAME = 'Contact'
 			AND COLUMN_NAME = 'ExternalSyncId'
 		)
-	ALTER TABLE Contact
-
-DROP COLUMN ExternalSyncId
+BEGIN
+	IF EXISTS (SELECT 1 FROM sys.objects where name = 'DF_Contact_ExternalSyncId')
+		ALTER TABLE Contact DROP CONSTRAINT DF_Contact_ExternalSyncId
+	
+	ALTER TABLE Contact DROP COLUMN ExternalSyncId
+END
 
 GO
 
