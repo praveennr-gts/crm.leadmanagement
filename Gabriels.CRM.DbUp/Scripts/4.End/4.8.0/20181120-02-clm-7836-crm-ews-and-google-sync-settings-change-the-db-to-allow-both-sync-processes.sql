@@ -1,0 +1,22 @@
+IF EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Contact'
+			AND COLUMN_NAME = 'ExternalSyncId'
+		)
+	ALTER TABLE Contact
+
+DROP COLUMN ExternalSyncId
+
+GO
+
+IF EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Calendar'
+			AND COLUMN_NAME = 'ExternalSyncId'
+		)
+	ALTER TABLE Calendar
+
+DROP COLUMN ExternalSyncId
+GO
