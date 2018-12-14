@@ -61,7 +61,7 @@ BEGIN
 		,IdRole
 		)
 	SELECT Idappusercontext
-		,0
+		,(SELECT TOP 1 IdRole FROM Roles WHERE RoleName = 'Master Admin' AND IdWebsite = 0)
 	FROM AppUser_Contexts
 	WHERE IdAppUser = @IdAppuser
 END
