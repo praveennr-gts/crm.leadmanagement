@@ -41,7 +41,6 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		private static readonly List<string> contactListing = new List<string>
 		{
 			nameof(ContactListingInfo.IdListing),
-			nameof(ContactListingInfo.ListingAddress),
 			nameof(ContactListingInfo.Action)
 		};
 
