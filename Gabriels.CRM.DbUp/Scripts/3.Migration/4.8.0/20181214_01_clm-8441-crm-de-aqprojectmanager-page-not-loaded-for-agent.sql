@@ -19,7 +19,7 @@ BEGIN
 			FROM Permissions
 			WHERE [Key] = 'aq-approval'
 			)
-
+	DELETE FROM RolePermissions WHERE IdRole = @IdRole AND IdPermission = @IdPermission
 	INSERT INTO RolePermissions (
 		IdRole
 		,IdPermission

@@ -169,7 +169,7 @@ SET @DesignerIdRole = (
 		SELECT IdRole
 		FROM Roles
 		WHERE IdWebsite = 526
-			AND RoleName LIKE '%Designer%'
+			AND RoleName LIKE '%DE Designer%'
 		)
 
 CREATE TABLE #TEMP (

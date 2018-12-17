@@ -1,23 +1,23 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.SqlClient;
-using System.Net;
-using Gabriels.CRM.LeadCore.Utilities;
-using Gabriels.CRM.LeadManagement;
-using System.Linq;
-using System.Web.UI;
-using Gabriels.CRM.BusinessLayer.Contacts;
+﻿using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
-using Template = Gabriels.CRM.LeadManagement.Template;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Net;
+using System.Web.UI;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
+using Template = Gabriels.CRM.LeadManagement.Template;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -91,8 +91,8 @@ namespace LeadManagement.Includes.ajax
 								(List<StringValue>)
 									LeadManagementHelper.Deserialize(ActionParameters.GetString("idagent", "[]"),
 										typeof(List<StringValue>)) ?? new List<StringValue>();
-							
-							if (!AuthorizationManager.IsUserAuthorized(PermissionKey.SendEblastOnBehalfOfMultipleAgents) 
+
+							if (!AuthorizationManager.IsUserAuthorized(PermissionKey.SendEblastOnBehalfOfMultipleAgents)
 								&& idagents.Count > 1)
 							{
 								throw new AuthorizationException();
@@ -110,8 +110,7 @@ namespace LeadManagement.Includes.ajax
 								}
 							}
 
-							bool sendForApproval = (AuthorizationManager.IsUserAuthorized(PermissionKey.AqApproval) &&
-													FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||
+							bool sendForApproval = (AuthorizationManager.IsUserAuthorized(PermissionKey.AqApproval) && FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||
 													Action == PageAction.AddApprovalTaskEmail;
 
 							bool updateApprovalRequest = (ActionParameters.GetInt("IdTask") > 0
@@ -119,6 +118,8 @@ namespace LeadManagement.Includes.ajax
 														Action == PageAction.UpdateApprovalTaskEmail;
 
 							if (updateApprovalRequest) sendForApproval = false;
+
+							if (ActionParameters.GetBoolorNull("isCrossMarketing") == true) sendForApproval = false;
 
 							if ((String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
 								String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
