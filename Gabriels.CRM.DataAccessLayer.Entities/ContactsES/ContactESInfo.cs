@@ -11,7 +11,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("id")]
 		public int Id { get; set; }
 		
-		[JsonProperty("iLead")]
+		[JsonProperty("idLead")]
 		public int IdLead { get; set; }
 
 		[JsonProperty("idParentContact", DefaultValueHandling = DefaultValueHandling.Ignore)]
