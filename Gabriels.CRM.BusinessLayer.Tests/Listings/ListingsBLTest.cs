@@ -239,6 +239,30 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		}
 
 		[Test]
+		public async Task Test_CheckIfCrossMarketingListingIsSharedAsync()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			listingDAL.Setup(dal => dal.CheckIfCrossMarketingListingIsSharedAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(true));
+			appUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context { IdAppUserContext = 1 }
+			  });
+
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object);
+
+			//Act
+			var result = await listingsBL.CheckIfCrossMarketingListingIsSharedAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.IsTrue(result);
+		}
+
+		[Test]
 		public async Task Test_GetCrossMarketingListingsAsync()
 		{
 			//Arrange

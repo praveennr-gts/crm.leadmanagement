@@ -115,6 +115,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return await _listingsDAL.CheckIfCrossMarketingIsAvailableForListingAsync(user.CurrentContext.IdAppUserContext, idListing);
 		}
 
+		public async Task<bool> CheckIfCrossMarketingListingIsSharedAsync(string idListing)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return await _listingsDAL.CheckIfCrossMarketingListingIsSharedAsync(user.CurrentContext.IdAppUserContext, idListing);
+		}
+
 		public async Task<IEnumerable<Dictionary<string, string>>> GetCrossMarketingListingsAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
