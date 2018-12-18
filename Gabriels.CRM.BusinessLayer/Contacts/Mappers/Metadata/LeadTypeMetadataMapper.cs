@@ -5,6 +5,7 @@ using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.ContextDataProvider;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata
 {
@@ -12,11 +13,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata
 	{
 		private readonly IConfigurationBL _configurationBL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
+		private readonly IDynamicDataProviderFactory _dynamicDataProviderFactory;
 
-		public LeadTypeMetadataMapper(IConfigurationBL configurationBL, IApplicationUserProvider applicationUserProvider)
+		private const string leadTypeMetadataKeyDictionaryCacheKeyFormat = "leadTypeMetadataKeyDictionary_idaccg_idacc_{0}_{1}";
+
+		public LeadTypeMetadataMapper(IConfigurationBL configurationBL, IApplicationUserProvider applicationUserProvider, IDynamicDataProviderFactory dynamicDataProviderFactory)
 		{
 			_configurationBL = configurationBL;
 			_applicationUserProvider = applicationUserProvider;
+			_dynamicDataProviderFactory = dynamicDataProviderFactory;
 		}
 
 		protected override async Task<IDictionary<int, LeadType>> GetIdDictionary()
@@ -27,7 +32,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata
 		protected override async Task<IDictionary<string, LeadType>> GetKeyDictionary()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return KeyDictionary ?? (KeyDictionary = (await _configurationBL.GetLeadTypesAsync(user.IdAccountGroup, user.IdAccount)).ToDictionary(item => item.Key, item => item));
+
+			var cacheKey = string.Format(leadTypeMetadataKeyDictionaryCacheKeyFormat, user.IdAccountGroup, user.IdAccount);
+
+			var dictionary = (IDictionary<string, LeadType>)_dynamicDataProviderFactory.CacheDataProvider[cacheKey];
+
+			if (dictionary != null) return dictionary;
+
+			dictionary = (await _configurationBL.GetLeadTypesAsync(user.IdAccountGroup, user.IdAccount)).ToDictionary(item => item.Key, item => item);
+
+			_dynamicDataProviderFactory.CacheDataProvider[cacheKey] = dictionary;
+
+			return dictionary;
 		}
 	}
 }
