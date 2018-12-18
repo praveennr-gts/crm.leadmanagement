@@ -22,6 +22,7 @@ BEGIN
 		INSERT INTO ContactChangeLogs(IdContact, [Action], [Source])
 		SELECT I.IdContact, 'update', 'Lead.DateLastActive update'
 		FROM inserted as I
+		WHERE I.IdContact > 0
 	END
 	
 END
