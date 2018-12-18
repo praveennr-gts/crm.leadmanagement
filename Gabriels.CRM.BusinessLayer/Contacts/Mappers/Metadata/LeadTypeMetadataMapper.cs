@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -39,7 +40,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata
 
 			if (dictionary != null) return dictionary;
 
-			dictionary = (await _configurationBL.GetLeadTypesAsync(user.IdAccountGroup, user.IdAccount)).ToDictionary(item => item.Key, item => item);
+			var leadTypes = await _configurationBL.GetLeadTypesAsync(user.IdAccountGroup, user.IdAccount);
+
+			dictionary = new ConcurrentDictionary<string, LeadType>();
+
+			foreach(var leadType in leadTypes){
+				if(!dictionary.ContainsKey(leadType.Key)){
+					dictionary.Add(leadType.Key, leadType);
+				}
+			}
 
 			_dynamicDataProviderFactory.CacheDataProvider[cacheKey] = dictionary;
 
