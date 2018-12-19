@@ -70,10 +70,12 @@ namespace Gabriels.CRM.LeadService
 			try
 			{
 				strSqlProcedureLog = "usp_CRM_SaveLead " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+				
+				// Commention out transaction - enable once configuring distributed transaction issue has been resolved
 
-				using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
-				{
-					DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_SaveLead", parameters.ToArray(), "Lead");
+				// using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+				// {
+				DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_SaveLead", parameters.ToArray(), "Lead");
 					if (ds != null && ds.Tables[0] != null)
 					{
 						int idLead = Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]);
@@ -87,7 +89,7 @@ namespace Gabriels.CRM.LeadService
 
 							indexTask.Wait();
 
-							transaction.Complete();
+							// transaction.Complete();
 						}
 						else
 						{
@@ -98,7 +100,7 @@ namespace Gabriels.CRM.LeadService
 							//SendErrorNotification(errorId, strSqlProcedureLog);
 						}
 					}
-				}
+				// }
 			}
 			catch (Exception ex)
 			{
