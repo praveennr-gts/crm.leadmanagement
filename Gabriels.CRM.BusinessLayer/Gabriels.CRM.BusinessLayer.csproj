@@ -154,7 +154,9 @@
     <Compile Include="ConfigurationProviders\Endeca\EndecaConfigurationProvider.cs" />
     <Compile Include="ConfigurationProviders\Endeca\IEndecaConfigurationProvider.cs" />
     <Compile Include="Contacts\Processsors\ContactCollectionConsultantProcessor.cs" />
+    <Compile Include="Contacts\Processsors\ContactCollectionParentContactProcessor.cs" />
     <Compile Include="Contacts\Processsors\IContactCollectionConsultantProcessor.cs" />
+    <Compile Include="Contacts\Processsors\IContactCollectionParentContactProcessor.cs" />
     <Compile Include="DXServiceProxy\DXServiceProviderBL.cs" />
     <Compile Include="DXServiceProxy\DXServiceProxyBL.cs" />
     <Compile Include="DXServiceProxy\IDXServiceProviderBL.cs" />

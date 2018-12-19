@@ -382,6 +382,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 			var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
 			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
+			var contactCollectionParentContactProcessor = new Mock<IContactCollectionParentContactProcessor>();
 
 			contactsDAL.Setup(
 				dal =>
@@ -399,7 +400,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, elasticSearchConfigurationProvider.Object,
 				contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object,
-				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object);
+				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object, contactCollectionParentContactProcessor.Object);
 
 			//Act
 			var result =

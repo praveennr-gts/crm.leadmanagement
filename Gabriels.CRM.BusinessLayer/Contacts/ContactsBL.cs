@@ -45,7 +45,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IContactInfoByContactESInfoGetter _contactInfoByContactESInfoGetter;
 		private readonly IMetadataMapperFactory _metadataMapperFactory;
 		private readonly IContactCollectionConsultantProcessor _contactCollectionConsultantProcessor;
-
+		private readonly IContactCollectionParentContactProcessor _contactCollectionParentContactProcessor;
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
 		{
@@ -71,6 +71,23 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_contactInfoByContactESInfoGetter = contactInfoByContactESInfoGetter;
 			_metadataMapperFactory = metadataMapperFactory;
 			_contactCollectionConsultantProcessor = contactCollectionConsultantProcessor;
+		}
+
+		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
+			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
+			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
+			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter,
+			IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter,
+			IMetadataMapperFactory metadataMapperFactory, IContactCollectionConsultantProcessor contactCollectionConsultantProcessor,
+			IContactCollectionParentContactProcessor contactCollectionParentContactProcessor)
+			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
+		{
+			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
+			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
+			_contactInfoByContactESInfoGetter = contactInfoByContactESInfoGetter;
+			_metadataMapperFactory = metadataMapperFactory;
+			_contactCollectionConsultantProcessor = contactCollectionConsultantProcessor;
+			_contactCollectionParentContactProcessor = contactCollectionParentContactProcessor;
 		}
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
@@ -347,8 +364,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				result.First().TotalResults = contacts.Item2;
 			}
-
-			await ProcessParentContactsAsync(result);
+			
+			await _contactCollectionParentContactProcessor.ProcessAsync(result);
 			await _contactCollectionConsultantProcessor.ProcessAsync(result);
 			
 			return result;
