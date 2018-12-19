@@ -1,5 +1,6 @@
 ﻿using System;
 using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadService
 {
@@ -12,8 +13,9 @@ namespace Gabriels.CRM.LeadService
             log4net.GlobalContext.Properties["CRM_LogPath"] = Server.MapPath("~");
             log4net.Config.XmlConfigurator.Configure();
             DbHelperSQL.ConnectionString = BaseConfiguration.CRMConnectionString;
-            
-        }
+
+			Container.Initialize();
+		}
 
        
         void Application_End(object sender, EventArgs e)
