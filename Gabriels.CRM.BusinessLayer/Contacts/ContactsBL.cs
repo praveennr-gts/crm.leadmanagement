@@ -370,46 +370,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			
 			return result;
 		}
-		private async Task ProcessParentContactsAsync(IEnumerable<Contact> contacts)
-		{
-			if (contacts.IsNullOrEmpty()) return;
-
-			var childContacts = contacts.Where(item => item.IdParentContact.HasValue && item.IdParentContact.Value > 0);
-
-			if (childContacts.Any())
-			{
-				var parentContactIdsToBeProcessed = childContacts
-					.Select(item => item.IdParentContact.Value)
-					.Distinct();
-
-				var parentcontacts =
-					await
-						_contactsDAL.SearchContactsByIdsAsync(parentContactIdsToBeProcessed, 0, parentContactIdsToBeProcessed.Count());
-
-				var contactInfoCollection =
-					await
-						Task.WhenAll(
-							parentcontacts.Item1.ToList()
-								.ConvertAll(async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item)));
-
-				var result = Mapper.Map<IEnumerable<Contact>>(contactInfoCollection);
-
-
-				if (result.Any())
-				{
-
-					foreach (var parentcontact in result)
-					{
-						childContacts
-							.Where(item => item.IdParentContact.Value == parentcontact.IdContact)
-							.ToList()
-							.ForEach(item => item.ParentContactName = parentcontact.Name);
-					}
-				}
-			}
-
-		}
-
+		
 		public async Task<IEnumerable<ContactType>> GetContactTypesAsync(int? idWebsite = null)
 		{
 			var result = await _contactsDAL.GetContactTypesAsync(idWebsite);
