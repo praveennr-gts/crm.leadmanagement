@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using Autofac;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
 
@@ -14,7 +16,7 @@ namespace Gabriels.CRM.LeadService
             log4net.Config.XmlConfigurator.Configure();
             DbHelperSQL.ConnectionString = BaseConfiguration.CRMConnectionString;
 
-			Container.Initialize();
+			Container.Initialize(new List<Module> { new LeadServiceModule() });
 		}
 
        
