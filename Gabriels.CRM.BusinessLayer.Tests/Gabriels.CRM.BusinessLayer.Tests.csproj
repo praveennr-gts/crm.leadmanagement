@@ -107,6 +107,7 @@
   </Choose>
   <ItemGroup>
     <Compile Include="Campaign\CampaignBLTest.cs" />
+    <Compile Include="Contacts\Processors\ContactCollectionParentContactProcessorTest.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteBLTest.cs" />
     <Compile Include="Contacts\MetadataMappers\PropertyTypeMetadataMapperTest.cs" />
     <Compile Include="Contacts\MetadataMappers\PropertyDescriptionTypeMetadataMapperTest.cs" />

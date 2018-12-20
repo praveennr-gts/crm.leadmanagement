@@ -57,26 +57,31 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 																	int? idAppUserConsultant);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsAsync(
-																bool enableAgentContactGroup,
-																int idAccountGroup,
-																int idAccount,
-																string idAgent,
-																IEnumerable<int> idContacts,
-																string contactGroupKey,
-																IEnumerable<string> tags,
-																int recordsFrom,
-																int? size,
-																string searchTerm,
-																string orderBy,
-																bool orderAscending,
-																IEnumerable<string> contactTypeKeys,
-																IEnumerable<string> excludedContactTypeKeys,
-																IEnumerable<string> leadStatusKeys,
-																IEnumerable<string> leadTypeKeys,
-																string leadFlag,
-																int? idAppUserConsultant,
-																bool allowAccessAgentContacts, 
-																bool allowAccessBrokerContacts);
+		bool enableAgentContactGroup,
+		int idAccountGroup,
+		int idAccount,
+		string idAgent,
+		IEnumerable<int> idContacts,
+		string contactGroupKey,
+		IEnumerable<string> tags,
+		int recordsFrom,
+		int? size,
+		string searchTerm,
+		string orderBy,
+		bool orderAscending,
+		IEnumerable<string> contactTypeKeys,
+		IEnumerable<string> excludedContactTypeKeys,
+		IEnumerable<string> leadStatusKeys,
+		IEnumerable<string> leadTypeKeys,
+		string leadFlag,
+		int? idAppUserConsultant,
+		bool allowAccessAgentContacts,
+		bool allowAccessBrokerContacts);
+
+		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByIdsAsync(
+														IEnumerable<int> idContacts,
+														int recordsFrom,
+														int? size);
 
 		Task<IEnumerable<ContactTypeInfo>> GetContactTypesAsync(int? idWebsite = null);
 		
