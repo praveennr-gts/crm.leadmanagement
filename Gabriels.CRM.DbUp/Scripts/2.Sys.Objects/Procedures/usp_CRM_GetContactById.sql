@@ -10,7 +10,7 @@ IF OBJECT_ID('usp_CRM_GetContactById') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactById
 GO
  
-CREATE PROCEDURE [dbo].[usp_CRM_GetContactById] --947330,'3B810F62-7229-4839-A4D9-308A6A5F8C40'
+CREATE PROCEDURE [dbo].[usp_CRM_GetContactById]
 	@IdContact INT
 	,@AuthenticationToken VARCHAR(500) = NULL
 	,@AllowAgentAccessBrokerContacts CHAR(1) = 'N'
