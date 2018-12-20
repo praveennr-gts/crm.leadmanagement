@@ -132,6 +132,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				contactInfo.IdAccountGroup = user.IdAccountGroup;
 				contactInfo.IdAccount = user.IdAccount;
 				contactInfo.IdAgent = idAgent;
+				contact.AgentName = $"{user.FirstName} {user.LastName}";
 
 				var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
 
@@ -157,7 +158,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			contact.PurchaseDate =
 				_timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.PurchaseDate), user.UTCOffsetMinutes)
 					.ToString();
-			contact.LastActive = _timeZoneBL.ConvertToServerTimeZone(DateTime.Now, user.UTCOffsetMinutes).ToString();
+			contact.LastActive = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(DateTime.Now.ToString()), user.UTCOffsetMinutes).ToString();
 
 			await ProcessCityRegionId(contact);
 
