@@ -55,8 +55,8 @@ sqllint:
   stage: test
   only:
     # run this only when changes to scripts folder, or when ran from the GitLab web UI
-    changes:
-      - Gabriels.CRM.DbUp\Scripts\**\*
+    # changes:
+      # - Gabriels.CRM.DbUp\Scripts\**\*
     refs:
       - web
   script:
