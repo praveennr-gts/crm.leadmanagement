@@ -132,7 +132,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				contactInfo.IdAccountGroup = user.IdAccountGroup;
 				contactInfo.IdAccount = user.IdAccount;
 				contactInfo.IdAgent = idAgent;
-				contact.AgentName = $"{user.FirstName} {user.LastName}";
+				contactInfo.AgentName = $"{user.FirstName} {user.LastName}";
 
 				var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
 
