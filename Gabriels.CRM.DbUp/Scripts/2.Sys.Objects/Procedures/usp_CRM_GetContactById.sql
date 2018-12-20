@@ -18,7 +18,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetContactById] --947330,'3B810F62-7229-4839-A4D
 	,@IsAdminMode BIT = 0
 AS
 BEGIN
-	--08/21/15: Adjust DateCreated with UTC offset for display
 	------------------------------------------------------------------
 	-- Temporary Variables
 	------------------------------------------------------------------
