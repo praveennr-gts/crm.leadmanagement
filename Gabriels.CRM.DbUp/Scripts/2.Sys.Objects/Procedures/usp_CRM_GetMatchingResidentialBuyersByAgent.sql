@@ -4,12 +4,12 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-
 IF OBJECT_ID('usp_CRM_GetMatchingResidentialBuyersByAgent') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetMatchingResidentialBuyersByAgent
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetMatchingResidentialBuyersByAgent] @IdContact INT,@IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetMatchingResidentialBuyersByAgent] @IdContact INT
+	,@IdAppUser INT
 AS
 BEGIN
 	DECLARE @IdListing NVARCHAR(25)
@@ -47,10 +47,10 @@ BEGIN
 	FROM SellerPreference
 	WHERE Idcontact = @IdContact
 
-
 	SELECT a.IdContact
-		,a.Name
+		,a.NAME
 		,h.Email
+		,dbo.[udf_CRM_GetContactBuyersRank](a.IdContact, NULL) AS 'Rank'
 	FROM contact a
 	INNER JOIN ContactPreference e ON a.idcontact = e.IdContact
 	INNER JOIN lead g ON a.idcontact = g.IdContact
@@ -63,7 +63,14 @@ BEGIN
 		AND a.IdAgent = @IdAgent
 		AND ISNULL(e.Bedrooms, 0) <= @Bedrooms
 		AND ISNULL(e.Bathrooms, 0) <= @Bathrooms
-		AND (e.MinPriceResidential IS NULL OR e.MaxPriceResidential IS NULL OR (e.MinPriceResidential <= @MaxPrice AND e.MaxPriceResidential >= @MinPrice))
+		AND (
+			e.MinPriceResidential IS NULL
+			OR e.MaxPriceResidential IS NULL
+			OR (
+				e.MinPriceResidential <= @MaxPrice
+				AND e.MaxPriceResidential >= @MinPrice
+				)
+			)
 		AND 1 = CASE 
 			WHEN ISNULL(@Country, '') = ''
 				THEN 1
@@ -92,12 +99,10 @@ BEGIN
 				THEN 1
 			ELSE 0
 			END
-		AND a.IdContact<>@IdContact
+		AND a.IdContact <> @IdContact
 END
 GO
 
 GRANT EXEC
-ON [dbo].usp_CRM_GetMatchingResidentialBuyersByAgent
-TO [crm]
-
-
+	ON [dbo].usp_CRM_GetMatchingResidentialBuyersByAgent
+	TO [crm]
