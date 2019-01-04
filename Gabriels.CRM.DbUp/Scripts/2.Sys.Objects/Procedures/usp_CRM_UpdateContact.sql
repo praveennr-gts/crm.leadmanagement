@@ -158,7 +158,11 @@ BEGIN
 		WHERE AuthenticationToken = @AuthenticationToken
 
 		SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
-		SET @IdAgentAccount = (SELECT distinct dbo.[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount) FROM Cache_agent WHERE IdAgent = @IdAgent)
+		SET @IdAgentAccount = (
+				SELECT DISTINCT dbo.[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
+				FROM Cache_agent
+				WHERE IdAgent = @IdAgent
+				)
 		SET @DisassociateRestrictedGroupAccess = dbo.udf_IsUserAuthorized(@IdAppUser, 'disassociate-restricted-contact-group')
 		SET @DisassociateRestrictedTag = dbo.udf_IsUserAuthorized(@IdAppUser, 'disassociate-restricted-tag')
 
