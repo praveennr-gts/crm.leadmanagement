@@ -41,6 +41,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByTeamAsync(int idTeam, int idAppUserContext, string searchTerm, int? maxNoOfAgents);
 
-		Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByAccountDataAsync(int idAccount, int idAppUserContext, string searchTerm, int? maxNoOfAgents);
+		Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByAccountDataAsync(int idAccount, int idAccountGroup, int idAppUserContext, string searchTerm, int? maxNoOfAgents);
 	}
 }

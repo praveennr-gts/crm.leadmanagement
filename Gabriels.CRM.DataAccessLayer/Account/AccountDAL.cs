@@ -127,11 +127,12 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return new Tuple<IEnumerable<AgentInfo>, int> (Slapper.AutoMapper.MapDynamic<AgentInfo>(resultSets.Item1), resultSets.Item2.FirstOrDefault());
 		}
 
-		public async Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByAccountDataAsync(int idAccount, int idAppUserContext, string searchTerm, int? maxNoOfAgents)
+		public async Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByAccountDataAsync(int idAccount, int idAccountGroup, int idAppUserContext, string searchTerm, int? maxNoOfAgents)
 		{
 			dynamic parameters = new
 			{
 				IdAccount = idAccount,
+				IdAccountGroup = idAccountGroup,
 				IdAppUserContext = idAppUserContext,
 				SearchTerm = searchTerm
 			};
