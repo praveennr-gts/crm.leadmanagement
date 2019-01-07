@@ -552,5 +552,107 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Assert
 			Assert.IsTrue(result.ToList().Count > 0);
 		}
+
+		[Test]
+		public async Task Test_GetRegionsByZipAsync_ShouldReturnEmptyListWhenSuccessIsFalse()
+		{
+			//Arrange
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
+			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var renoDXService = new Mock<IRenoDxService>();
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+			renoDXService.Setup(dxService => dxService.GetZipsByNamesAsync(It.IsAny<ZipsByNamesRequest>()))
+				.ReturnsAsync(new ZipsByNamesResponse
+				{
+					Success = false
+				});
+			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
+				.ReturnsAsync(renoDXService.Object);
+
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+
+			//Act
+			var result = await dxServiceProxyBL.GetRegionsByZipAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.AreEqual(result, new List<LocationSuggestResult>());
+		}
+
+		[Test]
+		public async Task Test_GetRegionsByZipAsync_ShouldReturnSuggestForRegion()
+		{
+			//Arrange
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
+			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var renoDXService = new Mock<IRenoDxService>();
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+			renoDXService.Setup(dxService => dxService.GetZipsByNamesAsync(It.IsAny<ZipsByNamesRequest>()))
+				.ReturnsAsync(new ZipsByNamesResponse
+				{
+					Success = true,
+					Result = new[] { new RenoRegion { Id = 200 } }
+				});
+			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
+				.ReturnsAsync(renoDXService.Object);
+			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
+				.ReturnsAsync(new ConnectionDetails());
+
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+
+			//Act
+			var result = await dxServiceProxyBL.GetRegionsByZipAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.AreEqual(result.ToList().Count, 1);
+			Assert.AreEqual(result.First().IdRegion, 200);
+		}
+
+		[Test]
+		public async Task Test_GetRegionsByZipAsync_ShouldFormatZipRegion()
+		{
+			//Arrange
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
+			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var renoDXService = new Mock<IRenoDxService>();
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
+			renoDXService.Setup(dxService => dxService.GetZipsByNamesAsync(It.IsAny<ZipsByNamesRequest>()))
+				.ReturnsAsync(new ZipsByNamesResponse
+				{
+					Success = true,
+					Result = new[]
+					{
+						new RenoRegion
+						{
+							SRLevel = (double) EndecaRegionLevels.Zip,
+							Name = "Zip",
+							City = "CityName",
+							StateAbbreviation = "StateAbbreviationName",
+							CountryAbbreviation = "CountryAbbreviationName"
+						}
+					}
+				});
+			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
+				.ReturnsAsync(renoDXService.Object);
+			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
+				.ReturnsAsync(new ConnectionDetails());
+
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+
+			//Act
+			var result = await dxServiceProxyBL.GetRegionsByZipAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.AreEqual(result.First().SuggestFull,
+				"Zip, CityName, StateAbbreviationName, CountryAbbreviationName");
+		}
 	}
 }

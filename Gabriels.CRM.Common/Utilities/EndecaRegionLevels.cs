@@ -8,6 +8,7 @@
 		State = 50,
 		County = 60,
 		City = 70,
-		Neighborhood = 80
+		Neighborhood = 80,
+		Zip = 90
 	}
 }
