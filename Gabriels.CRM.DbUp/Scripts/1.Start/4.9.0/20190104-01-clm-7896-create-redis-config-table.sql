@@ -23,9 +23,6 @@ GO
 SET ANSI_PADDING OFF
 GO
 
-ALTER TABLE [dbo].[Configuration_Redis] ADD  CONSTRAINT [DF_Configuration_Redis]  DEFAULT ((1)) FOR [Enabled]
-GO
-
 IF (DB_NAME()='CRM' OR DB_NAME()='CRM_TEMP')
 BEGIN
 	IF( NOT EXISTS(SELECT 1 FROM Configuration_Redis WHERE IdWebsite = 0))
