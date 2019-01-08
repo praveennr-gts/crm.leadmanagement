@@ -116,6 +116,7 @@
     <Compile Include="Contacts\UploadedProtectedFileInfo.cs" />
     <Compile Include="Contacts\ContactTagInfo.cs" />
     <Compile Include="DataMiddleware\ConnectionDetailsInfo.cs" />
+    <Compile Include="Files\UploadedFileInfo.cs" />
     <Compile Include="Listings\CrossMarketingListingInfo.cs" />
     <Compile Include="Listings\CrossMarketingListingShareOptionInfo.cs" />
     <Compile Include="Listings\CrossMarketingListingShareUserInfo.cs" />

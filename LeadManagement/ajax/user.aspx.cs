@@ -449,46 +449,6 @@ namespace LeadManagement.Includes.ajax
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
-					case PageAction.GetFileTag:
-						{
-							//TODO:once procedure completed remove the comments and comment out previous line;
-							List<string> tags = FileController.GetFileTag(ActionParameters.GetInt("IdFileType"));
-							actionResult = new ProcessActionResult { Status = true, Data = new { tags = tags } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
-					case PageAction.GetFiles:
-						{
-							//null - all tags
-							//"" - "default" no-tag tag for "unmarked" file
-							string tag = (ActionParameters.GetString("Tag") == null || ActionParameters.GetString("Tag") == "all") ? null : ActionParameters.GetString("Tag");
-
-							List<UploadedFile> result = FileController.GetFiles(ActionParameters.GetInt("IdFileType"), tag);
-
-							foreach (UploadedFile file in result)
-							{
-								file.AllowDelete = currentUser.RecordType != RecordType.Agent || file.IdAgent == currentUser.IdUser;
-							}
-							if (!String.IsNullOrEmpty(tag) && tag.ToLower() == "template_studio")
-							{
-								//add to result header logo
-								UploadedFile headerDark = new UploadedFile("Company Logo - Dark", currentUser.HeaderLogo.Replace("/bright/", "/dark/"));
-								headerDark.AllowDelete = false;
-								headerDark.Tag = "template_studio";
-								UploadedFile headerBright = new UploadedFile("Company Logo - Bright", currentUser.HeaderLogo);
-								headerBright.AllowDelete = false;
-								headerBright.Tag = "template_studio";
-								result.Add(headerDark);
-								result.Add(headerBright);
-							}
-
-							List<string> tags = FileController.GetFileTag(ActionParameters.GetInt("IdFileType"));
-							tags.RemoveAll(String.IsNullOrEmpty);
-
-							actionResult = new ProcessActionResult { Status = true, Data = new { files = result, tags = tags, root = currentUser.Website.WebsiteDisplayName + " Documents" } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
 					case PageAction.DeleteFile:
 						{
 							status = FileController.DeleteFile(ActionParameters.GetInt("IdFile"));
