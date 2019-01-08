@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_CRM_BatchUpdateContactTag') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_BatchUpdateContactTag]
-	--- 'praveen,ragul','229587,229930,230783,230850,230937','9B16B70D-0260-4914-9602-9DCCDBA56083' 
+	--- 'praveen,ragul','229587,229930,230783,230850,230937','9B16B70D-0260-4914-9602-9DCCDBA56083','' 
 	@Tags INTTVP readonly
 	,@IdContacts INTTVP readonly
 	,@AuthenticationToken VARCHAR(500)
