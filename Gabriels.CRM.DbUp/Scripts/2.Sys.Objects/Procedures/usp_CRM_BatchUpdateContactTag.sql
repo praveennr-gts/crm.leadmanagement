@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_CRM_BatchUpdateContactTag') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_BatchUpdateContactTag]
-	--- 'praveen,ragul','229587,229930,230783,230850,230937','9B16B70D-0260-4914-9602-9DCCDBA56083' 
+	--- 'praveen,ragul','229587,229930,230783,230850,230937','9B16B70D-0260-4914-9602-9DCCDBA56083' ,''
 	@Tags INTTVP readonly
 	,@IdContacts INTTVP readonly
 	,@AuthenticationToken VARCHAR(500)
@@ -78,7 +78,7 @@ BEGIN
 				FROM #tag
 				WHERE idno = @MinId
 
-				----UPDATE dbo.Contact SET TAG=CASE WHEN ISNULL(TAG,'')='' THEN @TagValue ELSE TAG+','+@TagValue END
+				----UPDATE dbo.Contact SET TAG=CASE WHEN ISNULL(TAG,'')='' THEN @TagValue ELSE TAG+','+@TagValue END AS
 				----WHERE IdAccountGroup=@IdAccountGroup AND IdAccount=@IdAccount AND IdAgent=ISNULL(@IdAgent,IdAgent)
 				----AND (',' + @IdContacts + ',') LIKE ('%,' + CONVERT(VARCHAR, IdContact) + ',%') 
 				----AND ISNULL(TAG,'') NOT LIKE '%'+@TagValue+'%' 
@@ -117,8 +117,15 @@ BEGIN
 			SET @MinIdCon = @MinIdCon + 1
 		END
 	END
+		
+		Insert into ContactChangeLogs(IdContact,Action,IsProcessed,Source)
+		SELECT contact,'update',0,'ContactTag.update' FROM #contact
+
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_BatchUpdateContactTag
 	TO [crm]
+
+GO
