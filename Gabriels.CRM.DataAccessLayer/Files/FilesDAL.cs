@@ -17,12 +17,12 @@ namespace Gabriels.CRM.DataAccessLayer.Files
 
 		public async Task<IEnumerable<UploadedFileInfo>> GetFilesAsync(int idAppUserContext, int idFileType, string tag)
 		{
-			return await QueryAsync<UploadedFileInfo>("usp_File_GetFiles_test", new { IdAppUserContext = idAppUserContext, IdFileType = idFileType, Tag = tag });
+			return await QueryAsync<UploadedFileInfo>("usp_File_GetFiles", new { IdAppUserContext = idAppUserContext, IdFileType = idFileType, Tag = tag });
 		}
 
 		public async Task<IEnumerable<string>> GetFileTagsAsync(int idAppUserContext, int idFileType)
 		{
-			return await QueryAsync<string>("usp_Configuration_FileTag_Test", new { IdAppUserContext = idAppUserContext, IdFileType = idFileType });
+			return await QueryAsync<string>("usp_Configuration_FileTag", new { IdAppUserContext = idAppUserContext, IdFileType = idFileType });
 		}
 	}
 }
