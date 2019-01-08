@@ -1063,6 +1063,22 @@ namespace LeadManagement.Includes.ajax
 						break;
 					}
 					#endregion
+					#region GetGTSConsultants
+					case PageAction.GetGTSConsultants:
+						{
+							var results = await ContactsBL.GetGTSConsultantsAsync();
+
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { results }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+					#endregion
 				}
 
 

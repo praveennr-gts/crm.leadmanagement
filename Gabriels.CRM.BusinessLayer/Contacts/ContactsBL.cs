@@ -320,6 +320,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var enableAgentContactGroup = _configurationBL.IsConfigurationFeatureEnabled("enableAgentContactGroup");
 
 			idAgent = !string.IsNullOrEmpty(user.IdAgent) ? user.IdAgent : idAgent;
+			
+			int? idAppUserAgent = null;
+			
+			if (!string.IsNullOrEmpty(user.IdAgent))
+				idAppUserAgent = user.IdAppUser;
+
 
 			if (string.Equals(idAgent, "-1")) idAgent = string.Empty;
 
@@ -351,7 +357,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var contactGroup = idContactGroup.HasValue
 				? (await _contactsDAL.GetContactGroupsByIdsAsync(new List<IntValueInfo> { new IntValueInfo { Value = idContactGroup.Value } })).FirstOrDefault()
 				: null;
-			var contacts = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, idAgent,
+			var contacts = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, idAgent, idAppUserAgent,
 							idContactsCollection, (contactGroup != null ? contactGroup.Key : null), tags, recordsFrom,
 							recordsTo - recordsFrom, searchTerm, orderBy, orderAscending,
 							contactTypeKeys, excludedContactTypeKeys, leadStatusKeys, leadTypeKeys, leadFlag, idAppUserConsultant,
@@ -841,6 +847,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _contactsDAL.GetConsultantsAsync(user.Website.IdWebsite);
+
+			return Mapper.Map<IEnumerable<ContactConsultant>>(result);
+		}
+
+		public async Task<IEnumerable<ContactConsultant>> GetGTSConsultantsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetGTSConsultantsAsync(user.CurrentContext.IdAppUserContext);
 
 			return Mapper.Map<IEnumerable<ContactConsultant>>(result);
 		}

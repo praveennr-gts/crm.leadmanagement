@@ -365,6 +365,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 																	int idAccountGroup,
 																	int idAccount,
 																	string idAgent,
+																	int? idAppUserAgent,
 																	IEnumerable<int> idContacts,
 																	string contactGroupKey,
 																	IEnumerable<string> tags,
@@ -393,7 +394,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 10)
 				   .Query(query =>
 				   _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
-				   _contactSearchFilterProvider.GetAgentFilter(idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactGroups, enableAgentContactGroup) &&
+				   _contactSearchFilterProvider.GetAgentFilter(idAppUserAgent, idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactGroups, enableAgentContactGroup) &&
 				   _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
 				   _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
 				   _contactSearchFilterProvider.GetContactGroupFilter(contactGroupKey) &&
@@ -822,6 +823,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await QueryAsync<ContactConsultantInfo>("usp_CRM_GetConsultants", new
 			{
 				IdWebsite = idWebsite
+			});
+
+		}
+
+		public async Task<IEnumerable<ContactConsultantInfo>> GetGTSConsultantsAsync(int idAppUserContext)
+		{
+			return await QueryAsync<ContactConsultantInfo>("usp_GTS_GetConsultants", new
+			{
+				IdAppUserContext = idAppUserContext
 			});
 
 		}
