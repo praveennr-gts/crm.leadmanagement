@@ -1,7 +1,9 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Files;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
@@ -31,9 +33,11 @@ namespace Gabriels.CRM.BusinessLayer.Files
 
 			foreach (var file in uploadedFiles)
 			{
+				file.AllowDelete = user.RecordType != RecordType.Agent || file.IdAgent == user.IdUser;
+
 				if (string.IsNullOrEmpty(file.Url))
 				{
-					file.Type = "folder";
+					file.Type = FileType.Folder;
 				}
 				else
 				{
@@ -46,18 +50,18 @@ namespace Gabriels.CRM.BusinessLayer.Files
 						case "png":
 						case "bmp":
 							{
-								file.Type = "image";
+								file.Type = FileType.Image;
 								break;
 							}
 						default:
 							{
-								file.Type = "document";
+								file.Type = FileType.Document;
 								break;
 							}
 					}
 				}
 
-				file.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(file.DateCreated, user.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? string.Empty;
+				file.DateCreated = (DateTime)_timeZoneBL.ConvertToLocalDateTime(file.DateCreated, user.UTCOffsetMinutes);
 			}
 
 			if (!string.IsNullOrEmpty(tag) && tag.ToLower() == "template_studio")
@@ -68,7 +72,7 @@ namespace Gabriels.CRM.BusinessLayer.Files
 					IdAgent = "",
 					FileName = "Company Logo - Bright",
 					Url = user.HeaderLogo,
-					Type = "image",
+					Type = FileType.Image,
 					AllowDelete = false,
 					Tag = "template_studio"
 				};
