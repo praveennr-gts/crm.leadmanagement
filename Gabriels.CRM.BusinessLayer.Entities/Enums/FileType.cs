@@ -4,8 +4,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Enums
 {
 	public enum FileType
 	{
-		Folder,
-		Image,
-		Document
+		Folder = 10 ,
+		Image = 20,
+		Document = 30
 	}
 }
