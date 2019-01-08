@@ -7,8 +7,8 @@
     <ProjectGuid>{D76E50A8-65AE-4E80-8869-357893D47399}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Gabriels.CRM.DataAccessLayerContracts</RootNamespace>
-    <AssemblyName>Gabriels.CRM.DataAccessLayerContracts</AssemblyName>
+    <RootNamespace>Gabriels.CRM.DataAccessLayer.Contracts</RootNamespace>
+    <AssemblyName>Gabriels.CRM.DataAccessLayer.Contracts</AssemblyName>
     <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />
