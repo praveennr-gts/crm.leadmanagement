@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Configuration_GetChannels') IS NOT NULL
 	DROP PROCEDURE usp_Configuration_GetChannels
 GO
 
-ALTER PROCEDURE [dbo].[usp_Configuration_GetChannels]
+CREATE PROCEDURE [dbo].[usp_Configuration_GetChannels]
 AS
 BEGIN
 	SELECT *
