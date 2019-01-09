@@ -447,7 +447,8 @@
 		GetMassEmailClickThroughUrlStats,
 		GetMassEmailContactStats,
 		RequestChange,
-		GetPropertyWebsiteThemes
+		GetPropertyWebsiteThemes,
+		GetETeamMembers
 	}
 
 	public enum ListingFilterType
