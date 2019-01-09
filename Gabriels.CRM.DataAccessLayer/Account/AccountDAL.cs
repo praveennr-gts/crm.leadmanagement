@@ -113,33 +113,14 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 
 		public async Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByTeamAsync(int idTeam, int idAppUserContext, string searchTerm, int? maxNoOfAgents)
 		{
-			dynamic parameters = new
-			{
-				IdTeam = idTeam,
-				IdAppUserContext = idAppUserContext,
-				SearchTerm = searchTerm
-			};
-			if (maxNoOfAgents != null)
-				parameters.Add("MaxNoOfAgents", maxNoOfAgents);
-
-			var resultSets = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetAgentsByTeam", (object)parameters);
+			var resultSets = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetAgentsByTeam", new { IdTeam = idTeam, IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, MaxNoOfAgents = maxNoOfAgents });
 
 			return new Tuple<IEnumerable<AgentInfo>, int> (Slapper.AutoMapper.MapDynamic<AgentInfo>(resultSets.Item1), resultSets.Item2.FirstOrDefault());
 		}
 
 		public async Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByAccountDataAsync(int idAccount, int idAccountGroup, int idAppUserContext, string searchTerm, int? maxNoOfAgents)
 		{
-			dynamic parameters = new
-			{
-				IdAccount = idAccount,
-				IdAccountGroup = idAccountGroup,
-				IdAppUserContext = idAppUserContext,
-				SearchTerm = searchTerm
-			};
-			if (maxNoOfAgents != null)
-				parameters.Add("MaxNoOfAgents", maxNoOfAgents);
-
-			var resultSets = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetAgentsByAccountData", (object)parameters);
+			var resultSets = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetAgentsByAccountData", new { IdAccount = idAccount, IdAccountGroup = idAccountGroup, IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, MaxNoOfAgents = maxNoOfAgents });
 
 			return new Tuple<IEnumerable<AgentInfo>, int>(Slapper.AutoMapper.MapDynamic<AgentInfo>(resultSets.Item1), resultSets.Item2.FirstOrDefault());
 		}
