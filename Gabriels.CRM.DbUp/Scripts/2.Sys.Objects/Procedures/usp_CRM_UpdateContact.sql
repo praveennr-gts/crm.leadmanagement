@@ -136,17 +136,17 @@ BEGIN
 			,@DisassociateRestrictedTag BIT = 0
 			,@CurrentContactGroupRestriction BIT
 			,@CurrentContactGroup INT
+			,@IdAgentAccount INT = NULL
+			,@OldIdAppUserConsultant INT
 
 		SELECT @Idlead = IdLead
 		FROM dbo.Lead WITH (NOLOCK)
 		WHERE IdContact = @IdContact
 
 		SELECT @ExistingExtraInfo = Extrainfo
+			,@OldIdAppUserConsultant = IdAppUserConsultant
 		FROM dbo.Contact WITH (NOLOCK)
 		WHERE IdContact = @IdContact
-
-
-
 
 		SELECT @IdAccount = IdAccount
 			,@IdAccountGroup = IdAccountGroup
@@ -160,6 +160,12 @@ BEGIN
 		WHERE AuthenticationToken = @AuthenticationToken
 
 		SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+
+		SELECT @IdAgentAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
+		FROM Cache_agent WITH (NOLOCK)
+		WHERE IdAgent = @IdAgent
+			AND IdWebsite = @IdWebsite
+
 		SET @DisassociateRestrictedGroupAccess = dbo.udf_IsUserAuthorized(@IdAppUser, 'disassociate-restricted-contact-group')
 		SET @DisassociateRestrictedTag = dbo.udf_IsUserAuthorized(@IdAppUser, 'disassociate-restricted-tag')
 
@@ -463,22 +469,17 @@ BEGIN
 		WHERE TagAction = 'add'
 
 		--------------------------------------
-		-- Update Contact
-		--------------------------------------
+		-- Update Contact			--------------------------------------
 		UPDATE dbo.Contact
-		SET IdContactGroup = ISNULL(@IdContactGroup, IdContactGroup)
+		SET IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
+			,IdContactGroup = ISNULL(@IdContactGroup, IdContactGroup)
 			,NAME = COALESCE(@Name, NAME, '')
 			,SubscribedToEmails = ISNULL(@SubscribedToEmails, SubscribedToEmails)
 			,ExtraInfo = ISNULL(@ExtraInfo, ExtraInfo)
 			,Active = ISNULL(@Active, Active)
-			,DateModified = @DateModified
+			,DateModified = GetDate()
 			,IdAgent = ISNULL(@IdAgent, IdAgent)
 			,Consultant = ISNULL(@Consultant, Consultant)
-
-
-
-
-
 			,Title = ISNULL(@Title, Title)
 			,Birthday = ISNULL(@Birthday, Birthday)
 			,Anniversary = ISNULL(@Anniversary, Anniversary)
@@ -488,7 +489,7 @@ BEGIN
 			,AdditionalInfo = ISNULL(@AdditionalInfo, AdditionalInfo)
 			,Website = ISNULL(@Website, Website)
 			,OfficeLocation = ISNULL(@OfficeLocation, OfficeLocation)
-		,IdAppUserConsultant = ISNULL(@IdAppUserConsultant, IdAppUserConsultant)
+			,IdAppUserConsultant = ISNULL(@IdAppUserConsultant, IdAppUserConsultant)
 		WHERE IdContact = @IdContact
 			AND (
 				IdAgent = ISNULL(@IdUser, IdAgent)
@@ -496,6 +497,7 @@ BEGIN
 					SELECT IdAgent
 					FROM #Cache_AgentTeamIdAgents
 					)
+				OR IdAppUserConsultant = @IdAppUser
 				)
 			AND (
 				IdAccount = @IdAccount
@@ -503,12 +505,10 @@ BEGIN
 				)
 			AND IdAccountGroup = @IdAccountGroup
 
-
-		Update Contact_ExternalSync
-		Set ExternalSyncId = ISNULL(@ExternalSyncId, ExternalSyncId)
-		Where Idcontact=@IdContact
-		AND SyncProviderType=1
-
+		UPDATE Contact_ExternalSync
+		SET ExternalSyncId = ISNULL(@ExternalSyncId, ExternalSyncId)
+		WHERE Idcontact = @IdContact
+			AND SyncProviderType = 1
 
 		WHILE @MinId <= @MaxID
 		BEGIN
@@ -878,6 +878,7 @@ BEGIN
 			DELETE
 			FROM ContactPreference
 			WHERE IdContact = @IdContact
+
 		---contact listing
 		DELETE
 		FROM LeadRecordAssociation
@@ -1575,6 +1576,12 @@ BEGIN
 					,@Comments = 'Automated Lead Reassignment - Marked as Cold by Agent'
 			END
 
+		IF @IdAccountGroup = 434
+			AND @IdAppUserConsultant <> @OldIdAppUserConsultant
+			AND ISNULL(@IdAppUserConsultant, '') <> ''
+			EXEC [usp_GTS_ConsultantAssignedNotification] @IdContact = @IdContact
+				,@IdAppUserConsultant = @IdAppUserConsultant
+
 		COMMIT TRANSACTION UpdateContact
 	END TRY
 
@@ -1594,7 +1601,6 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
-
 GO
 
 GRANT EXEC
