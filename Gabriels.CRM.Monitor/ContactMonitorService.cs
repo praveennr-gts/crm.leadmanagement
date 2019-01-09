@@ -24,6 +24,10 @@ namespace Gabriels.CRM.Monitor
 		private SqlTableDependency<ContactChangeLog> contactChangeLogDependency;
 		private ActionBlock<ContactChangeLog> contactIndexBlock;
 
+		private const string InsertAction = "insert";
+		private const string UpdateAction = "update";
+		private const string DeleteAction = "delete";
+
 		public ContactMonitorService()
 		{
 			InitializeComponent();
@@ -70,6 +74,8 @@ namespace Gabriels.CRM.Monitor
 			catch (Exception ex)
 			{
 				Logger.Error("Initialize error", ex);
+
+				throw;
 			}
 		}
 
@@ -101,13 +107,25 @@ namespace Gabriels.CRM.Monitor
 
 			try
 			{
-				if (string.Equals(item.Action, "insert", StringComparison.CurrentCultureIgnoreCase) || string.Equals(item.Action, "update", StringComparison.CurrentCultureIgnoreCase))
+				if (string.Equals(item.Action, InsertAction, StringComparison.CurrentCultureIgnoreCase) || string.Equals(item.Action, UpdateAction, StringComparison.CurrentCultureIgnoreCase))
 				{
 					var contactsBL = ModuleContainer.Container.Resolve<IContactsBL>();
 
 					await contactsBL.IndexByIdContactAsync(item.IdContact);
 
 					await contactsBL.UpdateContactChangeLogStatusAsync(item.IdContactChangeLog, true);
+				}
+				else if (string.Equals(item.Action, DeleteAction, StringComparison.CurrentCultureIgnoreCase))
+				{
+					var contactsBL = ModuleContainer.Container.Resolve<IContactsBL>();
+
+					await contactsBL.DeleteContactAsync(item.IdContact);
+
+					await contactsBL.UpdateContactChangeLogStatusAsync(item.IdContactChangeLog, true);
+				}
+				else
+				{
+					Logger.InfoFormat("ConsumeContactChangeLog: no handler defined for action '{0}'", item.Action);
 				}
 			}
 			catch (Exception ex)
@@ -152,10 +170,12 @@ namespace Gabriels.CRM.Monitor
 				//ConsumeContactChangeLog(e.Entity);
 			}
 		}
-		
+
 		private void ContactChangeLogDependency_OnError(object sender, TableDependency.SqlClient.Base.EventArgs.ErrorEventArgs e)
 		{
 			Logger.Error("Sql dependency error", e.Error);
+			
+			Environment.Exit(1);
 		}
 	}
 }

@@ -4,7 +4,6 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-
 IF OBJECT_ID('usp_Listing_CreatePropertyWebsiteRequest') IS NOT NULL
 	DROP PROCEDURE usp_Listing_CreatePropertyWebsiteRequest
 GO
@@ -13,7 +12,7 @@ CREATE PROCEDURE [dbo].[usp_Listing_CreatePropertyWebsiteRequest] @IdListing VAR
 	,@IdAppUser INT
 	,@DomainName VARCHAR(500)
 	,@IdTemplate INT
-	,@ListingAddress  VARCHAR(500)
+	,@ListingAddress VARCHAR(500)
 AS
 BEGIN
 	DECLARE @IdPropertyWebsite INT
@@ -22,7 +21,7 @@ BEGIN
 
 	IF EXISTS (
 			SELECT 1
-			FROM PropertyWebsiteRequest WITH(NOLOCK)
+			FROM PropertyWebsiteRequest WITH (NOLOCK)
 			WHERE IdListing = @IdListing
 				AND ProcessStatus <> 1
 			)
@@ -44,99 +43,100 @@ BEGIN
 	END
 	ELSE
 	BEGIN
+		BEGIN TRY
+			BEGIN TRAN
 
-	 BEGIN TRY
+			IF NOT EXISTS (
+					SELECT 1
+					FROM dbo.Listing_PropertyWebsite WITH (NOLOCK)
+					WHERE REPLACE(IdListing, '-offline', '') = @IdListing
+						OR IdListing = @IdListing
+					)
+			BEGIN
+				INSERT INTO dbo.Listing_PropertyWebsite (
+					IdListing
+					,ProcessStatus
+					,DateExpired
+					,IncludeBilling
+					,IdTemplate
+					)
+				VALUES (
+					@IdListing
+					,-- IdListing - varchar(50)
+					0
+					,CASE 
+						WHEN LEFT(@IdListing, CHARINDEX('-', @IdListing) - 1) IN (
+								274
+								,279
+								)
+							THEN DATEADD(MONTH, 12, getdate())
+						ELSE DATEADD(MONTH, 6, getdate())
+						END
+					,1
+					,@IdTemplate
+					)
 
-	 Begin Tran
+				SET @IdPropertyWebsite = SCOPE_IDENTITY()
+			END
+			ELSE
+				SELECT @IdPropertyWebsite = IdPropertyWebsite
+					,@ExistingDomain = DedicatedDomain
+					,@Recreate = 1
+				FROM Listing_PropertyWebsite WITH (NOLOCK)
+				WHERE (
+						REPLACE(IdListing, '-offline', '') = @IdListing
+						OR IdListing = @IdListing
+						)
+					AND ProcessStatus = 1
 
-		IF NOT EXISTS (
-				SELECT  1
-				FROM dbo.Listing_PropertyWebsite WITH (NOLOCK)
-				WHERE IdListing = @IdListing
-				)
-		BEGIN
-
-			INSERT INTO dbo.Listing_PropertyWebsite (
-				IdListing
+			INSERT INTO PropertyWebsiteRequest (
+				IdPropertyWebsite
+				,IdListing
+				,IdAppUser
 				,ProcessStatus
-				,DateExpired
-				,IncludeBilling
+				,CreateDomainName
+				,ResetDomainName
+				,Recreate
+				,DomainName
 				,IdTemplate
+				,ListingAddress
 				)
-			VALUES (
-				@IdListing
-				,-- IdListing - varchar(50)
-				0
+			SELECT @IdPropertyWebsite
+				,@IdListing
+				,@IdAppUser
+				,0
 				,CASE 
-					WHEN LEFT(@IdListing, CHARINDEX('-', @IdListing) - 1) IN (
-							274
-							,279
-							)
-						THEN DATEADD(MONTH, 12, getdate())
-					ELSE DATEADD(MONTH, 6, getdate())
+					WHEN ISNULL(@DomainName, '') <> ''
+						THEN 1
+					ELSE 0
 					END
-				,1
+				,CASE 
+					WHEN ISNULL(@DomainName, '') = ''
+						AND ISNULL(@ExistingDomain, '') <> ''
+						THEN 1
+					ELSE 0
+					END
+				,@Recreate
+				,CASE 
+					WHEN ISNULL(@DomainName, '') = ''
+						THEN @ExistingDomain
+					ELSE @DomainName
+					END
 				,@IdTemplate
-				)
+				,@ListingAddress
 
-			SET @IdPropertyWebsite = SCOPE_IDENTITY()
-		END
-		ELSE
-			SELECT @IdPropertyWebsite = IdPropertyWebsite
-				,@ExistingDomain = DedicatedDomain
-				,@Recreate = 1
-			FROM Listing_PropertyWebsite WITH (NOLOCK)
-			WHERE IdListing = @IdListing
-				AND ProcessStatus = 1
+			COMMIT TRAN
+		END TRY
 
-		INSERT INTO PropertyWebsiteRequest (
-			IdPropertyWebsite
-			,IdListing
-			,IdAppUser
-			,ProcessStatus
-			,CreateDomainName
-			,ResetDomainName
-			,Recreate
-			,DomainName
-			,IdTemplate
-			,ListingAddress
-			)
-		SELECT @IdPropertyWebsite
-			,@IdListing
-			,@IdAppUser
-			,0
-			,CASE 
-				WHEN ISNULL(@DomainName, '') <> ''
-					THEN 1
-				ELSE 0
-				END
-			,CASE 
-				WHEN ISNULL(@DomainName, '') = ''
-					AND ISNULL(@ExistingDomain, '') <> ''
-					THEN 1
-				ELSE 0
-				END
-			,@Recreate
-			,ISNULL(@DomainName, @ExistingDomain)
-			,@IdTemplate
-			,@ListingAddress
-
-	Commit Tran
-
-	END TRY
-    
-    BEGIN CATCH
-		Rollback Tran
-
-    END CATCH
+		BEGIN CATCH
+			ROLLBACK TRAN
+		END CATCH
 	END
 
 	EXEC [usp_Listing_GetPropertyWebsite] @IdListing
 END
-
 GO
 
 GRANT EXEC
-ON [dbo].usp_Listing_CreatePropertyWebsiteRequest
-TO [crm]
-
+	ON [dbo].usp_Listing_CreatePropertyWebsiteRequest
+	TO [crm]

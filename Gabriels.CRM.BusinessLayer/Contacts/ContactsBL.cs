@@ -203,8 +203,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
-			{
+			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+			//{
 				var isSuccessfull = await _contactsDAL.DeleteContactAsync(idContact) > 0;
 
 				if (isSuccessfull && _elasticSearchConfigurationProvider.Enabled)
@@ -212,10 +212,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					await _contactsDAL.DeleteByIdAsync(idContact);
 				}
 
-				transaction.Complete();
+				//transaction.Complete();
 
 				return isSuccessfull;
-			}
+			//}
 		}
 		public async Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact)
 		{

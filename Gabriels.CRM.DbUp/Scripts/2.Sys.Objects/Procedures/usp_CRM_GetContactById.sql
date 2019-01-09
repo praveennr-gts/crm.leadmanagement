@@ -1,17 +1,14 @@
-﻿
 SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
 GO
 
-
 IF OBJECT_ID('usp_CRM_GetContactById') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactById
 GO
- 
-CREATE PROCEDURE [dbo].[usp_CRM_GetContactById] --947330,'3B810F62-7229-4839-A4D9-308A6A5F8C40'
-	@IdContact INT
+
+CREATE PROCEDURE [dbo].[usp_CRM_GetContactById] @IdContact INT
 	,@AuthenticationToken VARCHAR(500) = NULL
 	,@AllowAgentAccessBrokerContacts CHAR(1) = 'N'
 	,@IncludeCustomerInfo BIT = 0
@@ -39,7 +36,7 @@ BEGIN
 	------------------------------------------------------------------
 	-- User Details
 	------------------------------------------------------------------
-	IF(@IsAdminMode = 0)
+	IF (@IsAdminMode = 0)
 	BEGIN
 		SELECT @IdAccount = IdAccount
 			,@IdAccountGroup = IdAccountGroup
@@ -52,21 +49,22 @@ BEGIN
 		WHERE AuthenticationToken = @AuthenticationToken
 	END
 	ELSE
-	BEGIN 
-		SELECT @IdAccountGroup = IdAccountGroup, @IdAccount = IdAccount FROM Contact WHERE IdContact = @IdContact
-		
-	--	SELECT TOP 1 @AuthenticationToken = AuthenticationToken
-	--	FROM AppUser 
-	--	WHERE IdAccountGroup = @IdAccountGroup AND dbo.[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount) = @IdAccount
-	--		AND RecordType = 3 AND Active='Y'
-			
-	--	IF(@AuthenticationToken IS NULL)
-	--	BEGIN 
-	--		SELECT TOP 1 @AuthenticationToken = AuthenticationToken
-	--		FROM AppUser 
-	--		WHERE IdAccountGroup = @IdAccountGroup
-	--			AND RecordType = 3 AND Active='Y'
-	--	END
+	BEGIN
+		SELECT @IdAccountGroup = IdAccountGroup
+			,@IdAccount = IdAccount
+		FROM Contact
+		WHERE IdContact = @IdContact
+			--	SELECT TOP 1 @AuthenticationToken = AuthenticationToken
+			--	FROM AppUser 
+			--	WHERE IdAccountGroup = @IdAccountGroup AND dbo.[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount) = @IdAccount
+			--		AND RecordType = 3 AND Active='Y'
+			--	IF(@AuthenticationToken IS NULL)
+			--	BEGIN 
+			--		SELECT TOP 1 @AuthenticationToken = AuthenticationToken
+			--		FROM AppUser 
+			--		WHERE IdAccountGroup = @IdAccountGroup
+			--			AND RecordType = 3 AND Active='Y'
+			--	END
 	END
 
 	SELECT @IdWebsite = IdWebsite
@@ -74,17 +72,23 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	IF((@IsAdminMode = 0) AND EXISTS (
-			SELECT 1
-			FROM dbo.TeamAgentAssociation a WITH (NOLOCK)
-			INNER JOIN dbo.Team b WITH (NOLOCK) ON a.IdTeam = b.IdTeam
-			WHERE a.IdAgent = @IdAgent
-				AND a.IsTeamLeader = 'Y'
-				AND b.IdAccountGroup = @IdAccountGroup
-			))
+	IF (
+			(@IsAdminMode = 0)
+			AND EXISTS (
+				SELECT 1
+				FROM dbo.TeamAgentAssociation a WITH (NOLOCK)
+				INNER JOIN dbo.Team b WITH (NOLOCK) ON a.IdTeam = b.IdTeam
+				WHERE a.IdAgent = @IdAgent
+					AND a.IsTeamLeader = 'Y'
+					AND b.IdAccountGroup = @IdAccountGroup
+				)
+			)
 		SET @IdAgent = NULL
 
-	IF(@IsAdminMode = 0 AND @AllowAgentAccessBrokerContacts = 'Y')
+	IF (
+			@IsAdminMode = 0
+			AND @AllowAgentAccessBrokerContacts = 'Y'
+			)
 	BEGIN
 		SET @IdAgent = NULL
 	END
@@ -100,13 +104,13 @@ BEGIN
 				AND a.IsTeamLeader = 'Y'
 				AND b.IdAccountGroup = @IdAccountGroup --Assume IdAgent is unique for same IdAccountGroup
 			)
-	
+
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Lead Routing Details
 	-------------------------------------------------------------------------------------------------------------------------
-	IF(@IsAdminMode = 0)
+	IF (@IsAdminMode = 0)
 	BEGIN
 		SELECT @RoutingMode = RoutingMode
 		FROM dbo.Configuration_LeadRouting WITH (NOLOCK)
@@ -153,7 +157,7 @@ BEGIN
 		SELECT IdContact = a.IdContact
 			,IdContactGroup = a.IdContactGroup
 			,ContactGroupName = b.NAME
-			,b.[Key] as 'ContactGroupKey'
+			,b.[Key] AS 'ContactGroupKey'
 			,IsContactGroupRestricted = b.IsRestricted
 			,IdParentContact = a.IdParentContact
 			,ParentContactName = ISNULL(c.NAME, '')
@@ -181,10 +185,19 @@ BEGIN
 					THEN 0
 				ELSE a.SubscribedToEmails
 				END
-			,(SELECT (CASE WHEN ISNULL(IdAgent, '') <> '' 
-							THEN CAST(IdAgent AS VARCHAR) 
-							ELSE 'from-company' END)  + ',' FROM Configuration_UnsubscribedEmails WHERE IdWebsite = @IdWebsite AND Email = cee.Email 
-			 FOR XML PATH ('')) AS UnsubscribedFrom
+			,(
+				SELECT (
+						CASE 
+							WHEN ISNULL(IdAgent, '') <> ''
+								THEN CAST(IdAgent AS VARCHAR)
+							ELSE 'from-company'
+							END
+						) + ','
+				FROM Configuration_UnsubscribedEmails
+				WHERE IdWebsite = @IdWebsite
+					AND Email = cee.Email
+				FOR XML PATH('')
+				) AS UnsubscribedFrom
 			,a.Title
 			,a.Birthday
 			,a.Anniversary
@@ -203,9 +216,21 @@ BEGIN
 			,a.OfficeLocation
 			,IdWebsite = d.IdWebsite
 			,LastActive = d.DateLastActive
-			,ContactListingsCount = CASE WHEN (@IsAdminMode = 0) THEN dbo.udf_CRM_GetContactListingsCount(d.IdLead) ELSE 0 END
-			,SavedListingsCount = CASE WHEN (@IsAdminMode = 0) THEN dbo.udf_CRM_SavedEntryCount(d.IdUser, d.IdWebsite, 'Listing', NULL) ELSE 0 END
-			,SavedSearchesCount = CASE WHEN (@IsAdminMode = 0) THEN dbo.udf_CRM_SavedEntryCount(d.IdUser, d.IdWebsite, 'Search', NULL) ELSE 0 END
+			,ContactListingsCount = CASE 
+				WHEN (@IsAdminMode = 0)
+					THEN dbo.udf_CRM_GetContactListingsCount(d.IdLead)
+				ELSE 0
+				END
+			,SavedListingsCount = CASE 
+				WHEN (@IsAdminMode = 0)
+					THEN dbo.udf_CRM_SavedEntryCount(d.IdUser, d.IdWebsite, 'Listing', NULL)
+				ELSE 0
+				END
+			,SavedSearchesCount = CASE 
+				WHEN (@IsAdminMode = 0)
+					THEN dbo.udf_CRM_SavedEntryCount(d.IdUser, d.IdWebsite, 'Search', NULL)
+				ELSE 0
+				END
 			,IdUser = d.IdUser
 			,IdLeadStatus = d.IdLeadStatus
 			,LeadStatusName = s.NAME
@@ -227,15 +252,18 @@ BEGIN
 		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON a.IdContact = d.IdContact
 			AND d.IdLeadStatus > 0
 		LEFT JOIN dbo.LeadStatus s WITH (NOLOCK) ON d.IdLeadStatus = s.IdLeadStatus
-		LEFT JOIN dbo.Process_LeadRouting p WITH (NOLOCK) ON @IsAdminMode = 0 AND d.IdLead = p.IdLead
-		LEFT JOIN dbo.RecommendedLeadTokens r WITH (NOLOCK) ON @IsAdminMode = 0 AND d.IdLead = r.IdLead
+		LEFT JOIN dbo.Process_LeadRouting p WITH (NOLOCK) ON @IsAdminMode = 0
+			AND d.IdLead = p.IdLead
+		LEFT JOIN dbo.RecommendedLeadTokens r WITH (NOLOCK) ON @IsAdminMode = 0
+			AND d.IdLead = r.IdLead
 		LEFT JOIN dbo.Lead e WITH (NOLOCK) ON c.IdContact = e.IdContact
 			AND e.IdLeadStatus > 0
 		LEFT JOIN ContactPurchaseType cpt WITH (NOLOCK) ON a.IdPurchaseType = cpt.IdPurchaseType
 		LEFT JOIN ContactEmails cee WITH (NOLOCK) ON a.IdContact = cee.Idcontact
 			AND cee.[Primary] = 1
 		INNER JOIN [vw_ContactDetails] ce1 ON a.IdContact = ce1.IdContact
-		LEFT JOIN ContactPhones cp WITH (NOLOCK) ON @IsAdminMode = 0 AND a.IdContact = cp.IdContact
+		LEFT JOIN ContactPhones cp WITH (NOLOCK) ON @IsAdminMode = 0
+			AND a.IdContact = cp.IdContact
 			AND cp.[Primary] = 1
 		LEFT JOIN (
 			SELECT Idcontact
@@ -249,7 +277,8 @@ BEGIN
 					PARTITION BY IdContactAddress ORDER BY IdContactAddress
 					) AS RowNo
 			FROM ContactAddresses WITH (NOLOCK)
-			) ca ON @IsAdminMode = 0 AND a.IdContact = ca.IdContact
+			) ca ON @IsAdminMode = 0
+			AND a.IdContact = ca.IdContact
 			AND RowNo = 1
 		LEFT JOIN dbo.Configuration_UnsubscribedEmails CU WITH (NOLOCK) ON cee.Email = CU.Email
 			AND CU.IdWebsite = @IdWebsite
@@ -257,30 +286,37 @@ BEGIN
 				ISNULL(@IdAgent, '') = CU.IdAgent
 				OR CU.IdAgent = ''
 				)
-		LEFT JOIN dbo.LeadType ltt WITH (NOLOCK) ON @IsAdminMode = 0 AND d.IdLeadType = ltt.IdLeadType
+		LEFT JOIN dbo.LeadType ltt WITH (NOLOCK) ON @IsAdminMode = 0
+			AND d.IdLeadType = ltt.IdLeadType
 		LEFT JOIN Cache_Agent cag WITH (NOLOCK) ON a.IdAgent = cag.IdAgent
 			AND cag.IdWebsite = @IdWebsite
 		WHERE a.IdContact = @IdContact
-			AND (@IsAdminMode = 1 OR ((
-				a.IdAccount = @IdAccount
-				OR @IdAccount = 0
-				)
-			AND a.IdAccountGroup = @IdAccountGroup
 			AND (
-				a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
-				OR d.IdLeadStatus >= 1000
-				OR e.IdLeadStatus >= 1000
+				@IsAdminMode = 1
 				OR (
-					LEN(@RoutingAgents) > 0
-					AND ',' + @RoutingAgents + ',' LIKE '%,' + @IdAgent + ',%'
+					(
+						a.IdAccount = @IdAccount
+						OR @IdAccount = 0
+						)
+					AND a.IdAccountGroup = @IdAccountGroup
+					AND (
+						a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
+						OR d.IdLeadStatus >= 1000
+						OR e.IdLeadStatus >= 1000
+						OR (
+							LEN(@RoutingAgents) > 0
+							AND ',' + @RoutingAgents + ',' LIKE '%,' + @IdAgent + ',%'
+							)
+						OR a.IdAgent IN (
+							SELECT IdAgent
+							FROM #Cache_AgentTeamIdAgents
+							)
+						OR b.IsShared = 'Y'
+						)
+					AND a.Active = 1
 					)
-				OR a.IdAgent IN (
-					SELECT IdAgent
-					FROM #Cache_AgentTeamIdAgents
-					)
-				OR b.IsShared = 'Y'
 				)
-			AND a.Active = 1))
+		ORDER BY a.Name
 	END
 
 	EXEC [usp_GetContactTypesByIdContact] @IdContact
@@ -301,48 +337,56 @@ BEGIN
 	FROM ContactCompanies cc WITH (NOLOCK)
 	INNER JOIN Contact a ON a.IdCompany = cc.IdCompany
 	WHERE a.IdContact = @IdContact
+	ORDER BY cc.NAME
 
 	SELECT IdContactLocation
 		,NAME
 		,Region
 	FROM ContactLocation WITH (NOLOCK)
 	WHERE Idcontact = @IdContact
+	ORDER BY NAME
 
 	SELECT IdContactArea
 		,NAME
 		,Region
 	FROM ContactArea WITH (NOLOCK)
 	WHERE Idcontact = @IdContact
+	ORDER BY NAME
 
 	SELECT a.IdPropertyType
 		,b.NAME
 	FROM ContactPropertyType a WITH (NOLOCK)
 	INNER JOIN Configuration_PropertyType b WITH (NOLOCK) ON a.IdPropertyType = b.IdPropertyType
 	WHERE Idcontact = @IdContact
+	ORDER BY b.NAME
 
 	SELECT a.IdLifeStyle
 		,b.NAME
 	FROM ContactLifeStyle a WITH (NOLOCK)
 	INNER JOIN Configuration_LifeStyle b WITH (NOLOCK) ON a.IdLifeStyle = b.IdLifeStyle
 	WHERE Idcontact = @IdContact
+	ORDER BY b.NAME
 
 	SELECT a.IdChannel
 		,b.NAME
 	FROM ContactChannel a WITH (NOLOCK)
 	INNER JOIN Configuration_Channel b WITH (NOLOCK) ON a.IdChannel = b.IdChannel
 	WHERE Idcontact = @IdContact
+	ORDER BY b.NAME
 
 	SELECT a.IdClientCustomerType
 		,b.NAME
 	FROM ContactClientCustomerType a WITH (NOLOCK)
 	INNER JOIN Configuration_ClientCustomerType b WITH (NOLOCK) ON a.IdClientCustomerType = b.IdClientCustomerType
 	WHERE Idcontact = @IdContact
+	ORDER BY b.NAME
 
 	SELECT a.IdPropertyDescriptionType
 		,b.NAME
 	FROM ContactPropertyDescriptionType a WITH (NOLOCK)
 	INNER JOIN Configuration_PropertyDescriptionType b WITH (NOLOCK) ON a.IdPropertyDescriptionType = b.IdPropertyDescriptionType
 	WHERE Idcontact = @IdContact
+	ORDER BY b.NAME
 
 	SELECT Bedrooms
 		,Bathrooms
@@ -375,6 +419,7 @@ BEGIN
 	FROM ContactPreference c WITH (NOLOCK)
 	LEFT JOIN dbo.LeadStatus s WITH (NOLOCK) ON c.IdLevelOfInterest = s.IdLeadStatus
 	WHERE Idcontact = @IdContact
+	ORDER BY LevelOfInterest
 
 	SELECT IdListing
 		,Address1
@@ -389,6 +434,7 @@ BEGIN
 		,MaxPrice
 	FROM SellerPreference WITH (NOLOCK)
 	WHERE IdContact = @IdContact
+	ORDER BY Address1
 
 	SELECT IdListing
 		,Address1
@@ -404,6 +450,7 @@ BEGIN
 		,Budget
 	FROM RenterPreference WITH (NOLOCK)
 	WHERE IdContact = @IdContact
+	ORDER BY Address1
 
 	SELECT IdListing
 		,Address1
@@ -416,37 +463,46 @@ BEGIN
 		,Bathrooms
 		,MinPrice
 		,MaxPrice
-	FROM LandlordPreference  WITH(NOLOCK) 
-	Where IdContact=@IdContact
+	FROM LandlordPreference WITH (NOLOCK)
+	WHERE IdContact = @IdContact
+	ORDER BY Address1
 
-	IF(@IsAdminMode = 0)
+	IF (@IsAdminMode = 0)
 		EXEC usp_CRM_GetContactListings @IdLead
 
-	IF(@IsAdminMode = 0)
+	IF (@IsAdminMode = 0)
 		EXEC [usp_CRM_GetContactByParentContactId] @IdContact
 
-	IF(@IsAdminMode = 0)
-		EXEC usp_CRM_GetSavedListings @IdLead, @IdWebsite
+	IF (@IsAdminMode = 0)
+		EXEC usp_CRM_GetSavedListings @IdLead
+			,@IdWebsite
 
-	IF(@IsAdminMode = 0)
-		EXEC usp_CRM_GetSavedSearches @IdLead, @IdWebsite
-	
-	IF(@IsAdminMode = 0)
-		EXEC usp_CRM_GetContactCalendarEvents @IdContact, @AuthenticationToken
+	IF (@IsAdminMode = 0)
+		EXEC usp_CRM_GetSavedSearches @IdLead
+			,@IdWebsite
 
-	IF(@IsAdminMode = 0)
-		EXEC usp_CRM_GetCampaignByIdLead @IdLead, 10, @AuthenticationToken
+	IF (@IsAdminMode = 0)
+		EXEC usp_CRM_GetContactCalendarEvents @IdContact
+			,@AuthenticationToken
 
-	IF(@IsAdminMode = 0)
-		EXEC usp_CRM_GetCampaignByIdLead @IdLead, 50, @AuthenticationToken
-	IF(@IsAdminMode = 0)
+	IF (@IsAdminMode = 0)
+		EXEC usp_CRM_GetCampaignByIdLead @IdLead
+			,10
+			,@AuthenticationToken
+
+	IF (@IsAdminMode = 0)
+		EXEC usp_CRM_GetCampaignByIdLead @IdLead
+			,50
+			,@AuthenticationToken
+
+	IF (@IsAdminMode = 0)
 		EXEC usp_CRM_GetLeadActivities @IdLead
 
 	SELECT b.IdTag AS IdTag
 		,b.NAME AS NAME
 		,b.IsPredefined AS IsPredefined
 		,ISNULL(b.IsRestricted, 0) AS IsRestricted
-		,b.[Key] as 'Key'
+		,b.[Key] AS 'Key'
 	FROM ContactTag a WITH (NOLOCK)
 	INNER JOIN Configuration_Tags b WITH (NOLOCK) ON a.IdTag = b.IdTag
 		AND b.IdAccountGroup = @IdAccountGroup
@@ -454,19 +510,24 @@ BEGIN
 			b.IdAccount = @IdAccount
 			OR b.IdAccount = 0
 			)
-	WHERE a.IdContact = @IdContact AND a.Active = 1
+	WHERE a.IdContact = @IdContact
+		AND a.Active = 1
+	ORDER BY b.Name
 
-
-	IF (@IsAdminMode = 0 AND @IncludeCustomerInfo = 1)
+	IF (
+			@IsAdminMode = 0
+			AND @IncludeCustomerInfo = 1
+			)
 	BEGIN
 		EXEC usp_GTS_GetCustomerLaunchStatus @IdLead
 
-		EXEC [usp_File_GetProtectedFiles] @AuthenticationToken, 2, @Idlead
+		EXEC [usp_File_GetProtectedFiles] @AuthenticationToken
+			,2
+			,@Idlead
 	END
 END
-
 GO
 
 GRANT EXEC
-ON [dbo].usp_CRM_GetContactById
-TO [crm]
+	ON [dbo].usp_CRM_GetContactById
+	TO [crm]
