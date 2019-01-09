@@ -322,8 +322,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			idAgent = !string.IsNullOrEmpty(user.IdAgent) ? user.IdAgent : idAgent;
 			
 			int? idAppUserAgent = null;
-			
-			if (!string.IsNullOrEmpty(user.IdAgent))
+
+			var enableAgentConsultant = _configurationBL.IsConfigurationFeatureEnabled("enableAgentConsultant");
+
+			if (!string.IsNullOrEmpty(user.IdAgent) && enableAgentConsultant)
 				idAppUserAgent = user.IdAppUser;
 
 
