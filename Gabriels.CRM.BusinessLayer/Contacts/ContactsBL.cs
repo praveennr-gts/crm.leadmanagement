@@ -203,8 +203,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
-			{
+			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+			//{
 				var isSuccessfull = await _contactsDAL.DeleteContactAsync(idContact) > 0;
 
 				if (isSuccessfull && _elasticSearchConfigurationProvider.Enabled)
@@ -212,10 +212,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					await _contactsDAL.DeleteByIdAsync(idContact);
 				}
 
-				transaction.Complete();
+				//transaction.Complete();
 
 				return isSuccessfull;
-			}
+			//}
 		}
 		public async Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact)
 		{
@@ -834,6 +834,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var result = await _contactsDAL.GetMatchingRentersByAgentAsync(idAppUser, idContact);
 
 			return Mapper.Map<IEnumerable<Contact>>(result);
+		}
+
+		public async Task<IEnumerable<ETeamMember>> GetETeamMembersAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetETeamMembersAsync(user.IdAppUser);
+
+			return Mapper.Map<IEnumerable<ETeamMember>>(result);
 		}
 
 		public async Task<IEnumerable<ContactConsultant>> GetConsultantsAsync()
