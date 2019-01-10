@@ -153,6 +153,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ContactGroupInfo>> GetContactGroupsByIdsAsync(IEnumerable<IntValueInfo> ids);
 
+		Task<IEnumerable<ETeamMemberInfo>> GetETeamMembersAsync(int idAppUser);
+
 		Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idWebsite);
 
 		Task IndexAsync(ContactESInfo contactInfo);
