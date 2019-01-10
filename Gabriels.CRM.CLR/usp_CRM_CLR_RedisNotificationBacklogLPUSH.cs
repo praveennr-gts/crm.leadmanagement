@@ -5,9 +5,9 @@ using System.Text;
 
 public partial class StoredProcedures
 {
-    [Microsoft.SqlServer.Server.SqlProcedure]
-    public static void usp_CRM_CLR_RedisNotificationBacklogLPUSH(int idClient, int idNotificationEmail, string fileServiceUrl)
-    {
+	[Microsoft.SqlServer.Server.SqlProcedure]
+	public static void usp_CRM_CLR_RedisNotificationBacklogLPUSH(int idClient, int idNotificationEmail, string fileServiceUrl)
+	{
 		WebRequest request = WebRequest.Create(fileServiceUrl + "/RedisNotificationBacklogLPUSH");
 		request.Method = "POST";
 		string postData = string.Format("idClient={0}&idNotificationEmail={1}", idClient, idNotificationEmail);
@@ -17,7 +17,7 @@ public partial class StoredProcedures
 		Stream dataStream = request.GetRequestStream();
 		dataStream.Write(byteArray, 0, byteArray.Length);
 		dataStream.Close();
-		
+
 		WebResponse response = request.GetResponse();
 		dataStream = response.GetResponseStream();
 		StreamReader reader = new StreamReader(dataStream);
@@ -29,3 +29,6 @@ public partial class StoredProcedures
 		SqlContext.Pipe.Send(responseFromServer);
 	}
 }
+
+
+
