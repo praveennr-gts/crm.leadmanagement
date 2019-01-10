@@ -650,9 +650,16 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
-		public Task FlagContactsAsync(IEnumerable<StringValueInfo> flags, IEnumerable<IntValueInfo> idContacts, int idAppUserContext)
+		public async Task FlagContactsAsync(IEnumerable<StringValueInfo> flags, IEnumerable<IntValueInfo> idContacts, int idAppUserContext)
 		{
-			throw new NotImplementedException();
+			await ExecuteAsync("usp_CRM_BatchUpdateContactFlag",
+				new
+				{
+					Flags = (flags ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
+					IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+					IdAppUserContext = idAppUserContext
+				});
+
 		}
 
 		public async Task RemoveTagFromAllContactsAsync(int idTag, int idAppUser)
