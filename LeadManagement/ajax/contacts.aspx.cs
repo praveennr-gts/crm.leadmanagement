@@ -930,6 +930,20 @@ namespace LeadManagement.Includes.ajax
 
 							break;
 						}
+					case PageAction.GetMatchingResidentialBuyersResultsByIdListing:
+						{
+							var results = await ContactsBL.GetMatchingResidentialBuyersResultsByIdListingAsync(ActionParameters.GetString("idListing"));
+
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { results }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
 					case PageAction.GetOwnMatchingResidentialBuyersResults:
 						{
 							var results = await ContactsBL.GetOwnMatchingResidentialBuyersResultsAsync(ActionParameters.GetInt("idContact"));

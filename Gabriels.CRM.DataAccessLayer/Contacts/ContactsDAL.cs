@@ -20,6 +20,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -785,6 +786,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
+		public async Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing, int idAppUserContext)
+		{
+			return await QueryAsync<ContactInfo>("usp_CRM_GetMatchingResidentialBuyersResultsByIdListing", new
+			{
+				IdListing = idListing,
+				IdAppUserContext = idAppUserContext
+			});
+		}
+		
 		public async Task<IEnumerable<ContactTagInfo>> GetTagsByKeysAsync(IEnumerable<StringValueInfo> keys)
 		{
 			return await QueryAsync<ContactTagInfo>("usp_CRM_GetTagsByKeys", new
