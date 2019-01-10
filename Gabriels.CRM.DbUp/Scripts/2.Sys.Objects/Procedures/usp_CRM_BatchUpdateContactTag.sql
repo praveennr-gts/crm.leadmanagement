@@ -119,7 +119,7 @@ BEGIN
 	END
 		
 		Insert into ContactChangeLogs(IdContact,Action,IsProcessed,Source)
-		SELECT contact,'update',0,'ContactTag.update' FROM #contact
+		SELECT contact,'update',0,'usp_CRM_BatchUpdateContactTag' FROM #contact
 
 END
 GO
