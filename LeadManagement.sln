@@ -66,8 +66,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Database", "Database", "{A4
 EndProject
 Project("{00D1A9C2-B5F0-4AF3-8072-F6C62B433612}") = "Gabriels.CRM.CLR", "Gabriels.CRM.CLR\Gabriels.CRM.CLR.sqlproj", "{9DBC8CCB-7DF7-47BC-AD33-7E428AB0B9F6}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.CLR.RedisProxy", "Gabriels.CRM.CLR.RedisProxy\Gabriels.CRM.CLR.RedisProxy.csproj", "{43D1EEC4-B4F0-4A62-883F-06855F2F0127}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -186,12 +184,6 @@ Global
 		{9DBC8CCB-7DF7-47BC-AD33-7E428AB0B9F6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9DBC8CCB-7DF7-47BC-AD33-7E428AB0B9F6}.Release|Any CPU.Build.0 = Release|Any CPU
 		{9DBC8CCB-7DF7-47BC-AD33-7E428AB0B9F6}.Release|Any CPU.Deploy.0 = Release|Any CPU
-		{43D1EEC4-B4F0-4A62-883F-06855F2F0127}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{43D1EEC4-B4F0-4A62-883F-06855F2F0127}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{43D1EEC4-B4F0-4A62-883F-06855F2F0127}.Release.DE|Any CPU.ActiveCfg = Release|Any CPU
-		{43D1EEC4-B4F0-4A62-883F-06855F2F0127}.Release.DE|Any CPU.Build.0 = Release|Any CPU
-		{43D1EEC4-B4F0-4A62-883F-06855F2F0127}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{43D1EEC4-B4F0-4A62-883F-06855F2F0127}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -213,7 +205,6 @@ Global
 		{82115C30-A91A-478B-AD80-D0612ACD21D9} = {AACE1C19-A8B8-4AC3-BF3F-FE344F4B7D84}
 		{4A02AF94-E24B-46D9-B3FC-09D6258C4BCF} = {6EBE977C-B96F-4D84-A732-5B398D07B6AC}
 		{9DBC8CCB-7DF7-47BC-AD33-7E428AB0B9F6} = {A4395A49-E21B-42B3-A2AA-239C7FF02851}
-		{43D1EEC4-B4F0-4A62-883F-06855F2F0127} = {A4395A49-E21B-42B3-A2AA-239C7FF02851}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {DF573ABF-E5DF-478D-BC1F-B3546D26C936}
