@@ -1060,7 +1060,22 @@ namespace LeadManagement.Includes.ajax
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
+					#region GetETeamMembers 
+					case PageAction.GetETeamMembers:
+						{
+							var results = await ContactsBL.GetETeamMembersAsync();
 
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { results }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+					#endregion
 					#region GetConsultants
 					case PageAction.GetConsultants:
 					{

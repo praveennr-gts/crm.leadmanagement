@@ -448,6 +448,7 @@
 		GetMassEmailContactStats,
 		RequestChange,
 		GetPropertyWebsiteThemes,
+		GetETeamMembers,
 		GetMatchingResidentialBuyersResultsByIdListing
 	}
 
