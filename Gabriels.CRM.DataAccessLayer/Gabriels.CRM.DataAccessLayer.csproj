@@ -151,9 +151,9 @@
       <Project>{a198bb27-d113-4813-937f-91d04e3ccb37}</Project>
       <Name>Gabriels.CRM.DataAccessLayer.Entities</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayer.Contracts.csproj">
-      <Project>{d76e50a8-65ae-4e80-8869-357893d47399}</Project>
-      <Name>Gabriels.CRM.DataAccessLayer.Contracts</Name>
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj">
+      <Project>{D76E50A8-65AE-4E80-8869-357893D47399}</Project>
+      <Name>Gabriels.CRM.DataAccessLayerContracts</Name>
     </ProjectReference>
     <ProjectReference Include="..\LeadCore\LeadCore.csproj">
       <Project>{9a1b8d88-8745-4068-bd1d-bc2c486a6ed2}</Project>
