@@ -837,8 +837,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		}
 
 		public async Task<IEnumerable<ETeamMember>> GetETeamMembersAsync()
-		public async Task<IEnumerable<Contact>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing)
-		{
+		{ 
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _contactsDAL.GetETeamMembersAsync(user.IdAppUser);
@@ -846,7 +845,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<ETeamMember>>(result);
 		}
 
-			
+		public async Task<IEnumerable<Contact>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
 			var result = await _contactsDAL.GetMatchingResidentialBuyersResultsByIdListingAsync(idListing, user.CurrentContext.IdAppUserContext);
 
 			return Mapper.Map<IEnumerable<Contact>>(result);
