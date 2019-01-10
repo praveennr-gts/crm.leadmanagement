@@ -118,8 +118,8 @@ BEGIN
 		END
 	END
 		
-		Insert into ContactChangeLogs(IdContact,Action,IsProcessed,Source)
-		SELECT contact,'update',0,'usp_CRM_BatchUpdateContactTag' FROM #contact
+		INSERT INTO ContactChangeLogs ( IdContact ,Action ,IsProcessed ,Source ) 
+		SELECT contact ,'update' ,0 ,'usp_CRM_BatchUpdateContactTag' FROM #contact
 
 END
 GO
