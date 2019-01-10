@@ -20,6 +20,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -649,9 +650,16 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
-		public Task FlagContactsAsync(IEnumerable<StringValueInfo> flags, IEnumerable<IntValueInfo> idContacts, int idAppUserContext)
+		public async Task FlagContactsAsync(IEnumerable<StringValueInfo> flags, IEnumerable<IntValueInfo> idContacts, int idAppUserContext)
 		{
-			throw new NotImplementedException();
+			await ExecuteAsync("usp_CRM_BatchUpdateContactFlag",
+				new
+				{
+					Flags = (flags ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
+					IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+					IdAppUserContext = idAppUserContext
+				});
+
 		}
 
 		public async Task RemoveTagFromAllContactsAsync(int idTag, int idAppUser)
@@ -785,6 +793,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
+		public async Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing, int idAppUserContext)
+		{
+			return await QueryAsync<ContactInfo>("usp_CRM_GetMatchingResidentialBuyersResultsByIdListing", new
+			{
+				IdListing = idListing,
+				IdAppUserContext = idAppUserContext
+			});
+		}
+		
 		public async Task<IEnumerable<ContactTagInfo>> GetTagsByKeysAsync(IEnumerable<StringValueInfo> keys)
 		{
 			return await QueryAsync<ContactTagInfo>("usp_CRM_GetTagsByKeys", new
