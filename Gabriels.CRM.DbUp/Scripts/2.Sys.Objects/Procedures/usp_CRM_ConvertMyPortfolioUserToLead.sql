@@ -194,6 +194,9 @@ BEGIN
 									'Automated My Portfolio User Conversion.',
 									0
 								)
+								
+								DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
+								EXEC usp_CRM_RedisNotificationBacklogLPUSH @IdNotificationEmail
 							END
 
 
@@ -420,7 +423,6 @@ BEGIN
 
 END
 GO
-
 
 GRANT EXEC 
 		ON [dbo].usp_CRM_ConvertMyPortfolioUserToLead 
