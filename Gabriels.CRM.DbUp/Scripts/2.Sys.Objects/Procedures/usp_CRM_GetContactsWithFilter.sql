@@ -336,7 +336,7 @@ BEGIN
 							,@IdAppUserConsultant INT = NULL							
 						'
 
-	PRINT @sql
+	
 
 	EXECUTE SP_EXECUTESQL @SQL
 		,@PARAMDEFINITION
