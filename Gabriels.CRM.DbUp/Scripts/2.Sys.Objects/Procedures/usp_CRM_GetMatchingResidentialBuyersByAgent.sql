@@ -50,7 +50,6 @@ BEGIN
 	SELECT a.IdContact
 		,a.NAME
 		,h.Email
-		,dbo.[udf_CRM_GetContactBuyersRank](a.IdContact, NULL) AS 'Rank'
 	FROM contact a
 	INNER JOIN ContactPreference e ON a.idcontact = e.IdContact
 	INNER JOIN lead g ON a.idcontact = g.IdContact
