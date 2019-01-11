@@ -13,6 +13,7 @@ AS
 BEGIN
 	SELECT *
 	FROM Configuration_LifeStyle
+	ORDER BY Name
 END
 GO
 

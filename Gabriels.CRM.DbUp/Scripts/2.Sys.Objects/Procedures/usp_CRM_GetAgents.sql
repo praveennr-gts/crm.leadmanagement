@@ -268,6 +268,7 @@ BEGIN
 			WHERE a.IdAccountGroup = @IdAccountGroup
 				AND dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount) = @IdAccount
 				AND a.RecordType = 3
+			ORDER BY FirstName
 
 		IF @Mode = 30
 			SELECT IdAgent = 'AODAssistant-' + CONVERT(VARCHAR, a.IdAppUser)
@@ -296,6 +297,7 @@ BEGIN
 			WHERE a.IdAccountGroup = @IdAccountGroup
 				AND dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount) = @IdAccount
 				AND a.Active = 'Y'
+			ORDER BY FirstName
 	END
 	ELSE
 	BEGIN
@@ -407,7 +409,7 @@ BEGIN
 						)
 					OR b.RecordType IS NULL
 					)
-			AND (
+				AND (
 					(@IncludeAgentsWithoutUserAccounts = 1)
 					OR (
 						@IncludeAgentsWithoutUserAccounts = 0
@@ -445,9 +447,9 @@ BEGIN
 					OR @IdAccount = 0
 					)
 				AND a.RecordType = 3
+			ORDER BY FirstName
 	END
 END
-
 GO
 
 GRANT EXEC

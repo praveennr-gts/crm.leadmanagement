@@ -203,8 +203,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
-			{
+			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+			//{
 				var isSuccessfull = await _contactsDAL.DeleteContactAsync(idContact) > 0;
 
 				if (isSuccessfull && _elasticSearchConfigurationProvider.Enabled)
@@ -212,10 +212,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					await _contactsDAL.DeleteByIdAsync(idContact);
 				}
 
-				transaction.Complete();
+				//transaction.Complete();
 
 				return isSuccessfull;
-			}
+			//}
 		}
 		public async Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact)
 		{
@@ -353,7 +353,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				: null;
 			var contacts = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, idAgent,
 							idContactsCollection, (contactGroup != null ? contactGroup.Key : null), tags, recordsFrom,
-							recordsTo - recordsFrom, searchTerm, orderBy, orderAscending,
+							recordsTo - recordsFrom, searchTerm?.ToLower(), orderBy, orderAscending,
 							contactTypeKeys, excludedContactTypeKeys, leadStatusKeys, leadTypeKeys, leadFlag, idAppUserConsultant,
 							_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts());
 
@@ -836,6 +836,24 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<Contact>>(result);
 		}
 
+		public async Task<IEnumerable<ETeamMember>> GetETeamMembersAsync()
+		{ 
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetETeamMembersAsync(user.IdAppUser);
+
+			return Mapper.Map<IEnumerable<ETeamMember>>(result);
+		}
+
+		public async Task<IEnumerable<Contact>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetMatchingResidentialBuyersResultsByIdListingAsync(idListing, user.CurrentContext.IdAppUserContext);
+
+			return Mapper.Map<IEnumerable<Contact>>(result);
+		}
+		
 		public async Task<IEnumerable<ContactConsultant>> GetConsultantsAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -1043,7 +1061,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 				var user = _applicationUserProvider.GetApplicationUser();
 
-				await _contactsDAL.UpdateLastActiveDateAsync(idContact, (DateTime)_timeZoneBL.ConvertToServerTimeZone(dateTime, user.UTCOffsetMinutes));
+				await _contactsDAL.UpdateLastActiveDateAsync(idContact, (DateTime)_timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(DateTime.Now.ToString()), user.UTCOffsetMinutes));
 			}
 		}
 

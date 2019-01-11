@@ -137,6 +137,29 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			return response.Success ? response.Result.ToList() : new List<RenoRegion>();
 		}
 
+		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByZipAsync(string zip)
+		{
+			var currentUser = _applicationUserProvider.GetApplicationUser();
+
+			var zipsByNameRequest = new ZipsByNamesRequest
+			{
+				ZipNames = new[] { zip },
+				OverrideContext = new OverrideContext
+				{
+					IdAccountGroup = Convert.ToUInt16(currentUser.IdAccountGroup),
+					IdLanguage = 1,
+					IdWebsite = Convert.ToUInt16(currentUser.Website.IdWebsite),
+				}				
+			};
+
+			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
+			var zipsByNameResponse = await dxServiceClient.GetZipsByNamesAsync(zipsByNameRequest);
+
+			return zipsByNameResponse.Success == false
+					? new List<LocationSuggestResult>()
+					: GetLocationsSuggestResultFromRenoRegion(zipsByNameResponse.Result);
+		}
+
 		private static IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegion(IEnumerable<RenoRegionWithCount> regionsWithCount)
 		{
 			return GetLocationsSuggestResultFromRenoRegion(regionsWithCount.Select(r => r.Region)).ToList();			
@@ -156,7 +179,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		{
 			var locationName = region.Name;
 
-			if (region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Neighborhood)))
+			if (region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Neighborhood)) || region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Zip)))
 				locationName = locationName + ", " + region.City;
 
 			if (region.SRLevel > Convert.ToDouble(EndecaRegionLevels.State))

@@ -317,7 +317,7 @@ BEGIN
 					AND a.Active = 1
 					)
 				)
-		ORDER BY a.NAME
+		ORDER BY a.Name
 	END
 
 	EXEC [usp_GetContactTypesByIdContact] @IdContact
@@ -513,7 +513,7 @@ BEGIN
 			)
 	WHERE a.IdContact = @IdContact
 		AND a.Active = 1
-	ORDER BY b.NAME
+	ORDER BY b.Name
 
 	IF (
 			@IsAdminMode = 0
@@ -527,8 +527,6 @@ BEGIN
 			,@Idlead
 	END
 END
-
-
 GO
 
 GRANT EXEC

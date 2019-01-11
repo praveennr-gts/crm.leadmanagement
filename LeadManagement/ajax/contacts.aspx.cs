@@ -930,6 +930,20 @@ namespace LeadManagement.Includes.ajax
 
 							break;
 						}
+					case PageAction.GetMatchingResidentialBuyersResultsByIdListing:
+						{
+							var results = await ContactsBL.GetMatchingResidentialBuyersResultsByIdListingAsync(ActionParameters.GetString("idListing"));
+
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { results }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
 					case PageAction.GetOwnMatchingResidentialBuyersResults:
 						{
 							var results = await ContactsBL.GetOwnMatchingResidentialBuyersResultsAsync(ActionParameters.GetInt("idContact"));
@@ -1046,7 +1060,22 @@ namespace LeadManagement.Includes.ajax
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
+					#region GetETeamMembers 
+					case PageAction.GetETeamMembers:
+						{
+							var results = await ContactsBL.GetETeamMembersAsync();
 
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { results }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+					#endregion
 					#region GetConsultants
 					case PageAction.GetConsultants:
 					{
