@@ -10,7 +10,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Files
 	{
 		public int IdFile { get; set; }
 		public int IdFileType { get; set; }
-		public string IdParentFile { get; set; }
+		public int IdParentFile { get; set; }
 		public string IdAgent { get; set; }
 		public string FileName { get; set; }
 		public string Url { get; set; }

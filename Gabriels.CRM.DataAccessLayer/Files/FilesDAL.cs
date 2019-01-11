@@ -17,7 +17,9 @@ namespace Gabriels.CRM.DataAccessLayer.Files
 
 		public async Task<IEnumerable<UploadedFileInfo>> GetFilesAsync(int idAppUserContext, int idFileType, string tag)
 		{
-			return await QueryAsync<UploadedFileInfo>("usp_File_GetFiles", new { IdAppUserContext = idAppUserContext, IdFileType = idFileType, Tag = tag });
+			var uploadedFiles = await QueryAsync<dynamic>("usp_File_GetFiles", new { IdAppUserContext = idAppUserContext, IdFileType = idFileType, Tag = tag });
+
+			return Slapper.AutoMapper.MapDynamic<UploadedFileInfo>(uploadedFiles);
 		}
 
 		public async Task<IEnumerable<string>> GetFileTagsAsync(int idAppUserContext, int idFileType)
