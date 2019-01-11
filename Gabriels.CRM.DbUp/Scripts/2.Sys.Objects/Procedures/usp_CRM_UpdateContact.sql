@@ -160,10 +160,11 @@ BEGIN
 		WHERE AuthenticationToken = @AuthenticationToken
 
 		SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
-		SELECT @IdAgentAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
-				FROM Cache_agent WITH(NOLOCK)
-				WHERE IdAgent = @IdAgent AND IdWebsite=@IdWebsite
-				
+		SET @IdAgentAccount = (
+				SELECT DISTINCT dbo.[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
+				FROM Cache_agent
+				WHERE IdAgent = @IdAgent
+				)
 		SET @DisassociateRestrictedGroupAccess = dbo.udf_IsUserAuthorized(@IdAppUser, 'disassociate-restricted-contact-group')
 		SET @DisassociateRestrictedTag = dbo.udf_IsUserAuthorized(@IdAppUser, 'disassociate-restricted-tag')
 
@@ -467,7 +468,8 @@ BEGIN
 		WHERE TagAction = 'add'
 
 		--------------------------------------
-		-- Update Contact			--------------------------------------
+		-- Update Contact
+		--------------------------------------
 		UPDATE dbo.Contact
 		SET IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
 			,IdContactGroup = ISNULL(@IdContactGroup, IdContactGroup)
@@ -1595,7 +1597,6 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
-
 GO
 
 GRANT EXEC
