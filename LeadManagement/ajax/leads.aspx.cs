@@ -5,6 +5,7 @@ using System.Net;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
@@ -14,6 +15,7 @@ using LeadManagement.InternalClasses;
 using LeadManagement.Utilities;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using ContactType = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType;
+using Gabriels.CRM.Common.Utilities;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -21,6 +23,8 @@ namespace LeadManagement.Includes.ajax
 	{
 		public IConfigurationBL ConfigurationBL { get; set; }
 		public IContactsBL ContactsBL { get; set; }
+
+		public IDXServiceProxyBL DXServiceProxyBL { get; set; }
 
 		protected override void OnLoad(EventArgs E)
 		{
@@ -1084,13 +1088,22 @@ namespace LeadManagement.Includes.ajax
 
                     case PageAction.GetAgentsRanked:
 					{
-						var location = ActionParameters.GetString("locationName");
-						var agentsRankedList = LeadController.GetAgentsRanked(location);
+						var idRegion = ActionParameters.GetDecimal("idRegion");
+						var region = (await DXServiceProxyBL.GetRegionsByRegionIdsAsync(new List<decimal> { idRegion })).FirstOrDefault();
+
+						var agentsRankedList = new List<KeyValuePair<string, string>>();
+						if (region != null)
+							agentsRankedList = LeadController.GetAgentsRanked(
+								zip: region.SRLevel.Equals((double)EndecaRegionLevels.Zip) ? region.Name : null,
+								neighborhood: region.SRLevel.Equals((double)EndecaRegionLevels.Neighborhood) ? region.Name : null,
+								city: region.City,
+								stateAbbr: region.StateAbbreviation,
+								countryAbbr: region.CountryAbbreviation);
 						
 						actionResult = new ProcessActionResult
 						{
-							Status = true,
-							Message = "",
+							Status = region != null,
+							Message = region != null ? "Success" : "Couldn't get region",
 							Data = agentsRankedList
 						};
 

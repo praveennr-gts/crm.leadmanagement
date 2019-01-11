@@ -4,7 +4,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 {
 	public class AgentInfo : IEntity
 	{
-		public string IdAppUser { get; set; }
+		public int IdAppUser { get; set; }
 		public string IdAgent { get; set; }
 		public string AgentName { get; set; }
 		public string AgentPhonePrimary { get; set; }

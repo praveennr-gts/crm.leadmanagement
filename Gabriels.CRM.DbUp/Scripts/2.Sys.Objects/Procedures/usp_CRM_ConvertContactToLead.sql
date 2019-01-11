@@ -82,6 +82,12 @@ BEGIN
 						UPDATE Lead
 						SET IdLeadStatus = 10
 						WHERE IdLead = @IdLead AND IdContact = @IdContact AND IdLeadStatus = 10010 --Confirm that this used to be a BHHS Contact
+
+					-------------------------------------------------------------------------------------------------------------------------
+					-- Sync in ContactChangeLogs
+					-------------------------------------------------------------------------------------------------------------------------
+					INSERT INTO ContactChangeLogs(IdContact, [Action], [Source])
+					SELECT @IdContact, 'update', 'usp_CRM_ConvertContactToLead'
 				END
 			ELSE
 				BEGIN

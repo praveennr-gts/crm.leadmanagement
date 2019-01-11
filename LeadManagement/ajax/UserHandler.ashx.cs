@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.LeadManagement;
@@ -10,6 +11,8 @@ namespace LeadManagement.ajax
 		private const string CanLoginAs = "CanLoginAs";
 		private const string GetSalesPipelineInfo = "GetSalesPipelineInfo";
 		private const string GetRentalsPipelineInfo = "GetRentalsPipelineInfo";
+		private const string GetAgentsByTeam = "GetAgentsByTeam";
+		private const string GetAgentsByAccountData = "GetAgentsByAccountData";
 
 
 		public IAccountBL AccountBL { get; set; }
@@ -54,6 +57,34 @@ namespace LeadManagement.ajax
 						Data = new
 						{
 							result = result
+						}
+					};
+				}
+				case GetAgentsByTeam:
+				{
+					var result = await AccountBL.GetAgentsByTeamAsync(ActionParameters.GetInt("idTeam"), ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents"));
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser }).ToArray(),
+							totalNoOfAgents = result.Item2
+						}
+					};
+				}
+				case GetAgentsByAccountData:
+				{
+					var result = await AccountBL.GetAgentsByAccountDataAsync(ActionParameters.GetInt("idAccount"), ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents"));
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser }).ToArray(),
+							totalNoOfAgents = result.Item2
 						}
 					};
 				}

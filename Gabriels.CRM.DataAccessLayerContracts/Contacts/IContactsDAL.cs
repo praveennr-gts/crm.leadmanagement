@@ -146,6 +146,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ContactInfo>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact);
 
+		Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing, int idAppUserContext);
+
 		Task<IEnumerable<ContactTagInfo>> GetTagsByKeysAsync(IEnumerable<StringValueInfo> keys);
 
 		Task<IEnumerable<ContactTagInfo>> GetTagsByIdsAsync(IEnumerable<IntValueInfo> ids);
@@ -153,6 +155,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<IEnumerable<ContactGroupInfo>> GetContactGroupsByKeysAsync(IEnumerable<StringValueInfo> keys);
 
 		Task<IEnumerable<ContactGroupInfo>> GetContactGroupsByIdsAsync(IEnumerable<IntValueInfo> ids);
+
+		Task<IEnumerable<ETeamMemberInfo>> GetETeamMembersAsync(int idAppUser);
 
 		Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idWebsite);
 

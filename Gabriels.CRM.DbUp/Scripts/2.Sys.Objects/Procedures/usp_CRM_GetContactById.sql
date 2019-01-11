@@ -8,8 +8,7 @@ IF OBJECT_ID('usp_CRM_GetContactById') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactById
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetContactById] --947330,'3B810F62-7229-4839-A4D9-308A6A5F8C40'
-	@IdContact INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetContactById] @IdContact INT
 	,@AuthenticationToken VARCHAR(500) = NULL
 	,@AllowAgentAccessBrokerContacts CHAR(1) = 'N'
 	,@IncludeCustomerInfo BIT = 0
@@ -320,7 +319,7 @@ BEGIN
 					AND a.Active = 1
 					)
 				)
-		ORDER BY a.NAME
+		ORDER BY a.Name
 	END
 
 	EXEC [usp_GetContactTypesByIdContact] @IdContact
@@ -516,7 +515,7 @@ BEGIN
 			)
 	WHERE a.IdContact = @IdContact
 		AND a.Active = 1
-	ORDER BY b.NAME
+	ORDER BY b.Name
 
 	IF (
 			@IsAdminMode = 0
