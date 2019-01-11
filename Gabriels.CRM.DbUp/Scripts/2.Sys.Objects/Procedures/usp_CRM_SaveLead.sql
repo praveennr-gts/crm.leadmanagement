@@ -857,6 +857,15 @@ BEGIN
 
 			SET @IdLead = SCOPE_IDENTITY()
 
+			INSERT INTO Contact_ExternalSync (
+				Idcontact
+				,ExternalSyncId
+				,SyncProviderType
+				)
+			SELECT @IdContact
+				,''
+				,1
+
 			--------------------------------------------
 			-- Lead Routing
 			--------------------------------------------
@@ -1425,9 +1434,16 @@ BEGIN
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Sync in ContactChangeLogs
 	-------------------------------------------------------------------------------------------------------------------------
-	INSERT INTO ContactChangeLogs(IdContact, [Action], [Source])
-	SELECT TOP 1 IdContact, 'insert/update', 'mailparser::usp_CRM_SaveLead'
-	FROM Lead WHERE IdLead = @IdLead
+	INSERT INTO ContactChangeLogs (
+		IdContact
+		,[Action]
+		,[Source]
+		)
+	SELECT TOP 1 IdContact
+		,'insert/update'
+		,'mailparser::usp_CRM_SaveLead'
+	FROM Lead
+	WHERE IdLead = @IdLead
 
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Get IdLead
@@ -1485,6 +1501,7 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
+
 GO
 
 GRANT EXEC

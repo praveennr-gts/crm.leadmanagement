@@ -39,7 +39,7 @@ BEGIN
 	SET NOCOUNT ON;
 
 	BEGIN TRY
-		BEGIN TRAN
+		BEGIN TRANSACTION
 
 		DECLARE @IdContact INT
 			,@MinId INT = 0
@@ -53,13 +53,17 @@ BEGIN
 			,@ErrorMessage VARCHAR(4000)
 
 		SELECT @IdAppUser = IdAppUser
-		FROM AppUser WITH(NOLOCK)
+			,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+		FROM AppUser WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
-			AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+			AND (
+				dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+				OR @IdAccount = 0
+				)
 			AND IdRecord = @IdAgent
 
 		SELECT @IdWebsite = IdWebsite
-		FROM Cache_ParentAccounts WITH(NOLOCK)
+		FROM Cache_ParentAccounts WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 
@@ -132,6 +136,15 @@ BEGIN
 
 			SET @IdContact = SCOPE_IDENTITY()
 
+			INSERT INTO Contact_ExternalSync (
+				Idcontact
+				,ExternalSyncId
+				,SyncProviderType
+				)
+			SELECT @IdContact
+				,''
+				,1
+
 			IF ISNULL(@Notes, '') <> ''
 				INSERT INTO Contact_Note (
 					IdContact
@@ -167,7 +180,7 @@ BEGIN
 				WHERE IdNo = @MinId
 
 				SELECT @IdTag = IdTag
-				FROM Configuration_Tags WITH(NOLOCK)
+				FROM Configuration_Tags WITH (NOLOCK)
 				WHERE IdAccountGroup = @IdAccountGroup
 					AND (
 						IdAccount = @IdAccount
@@ -180,8 +193,11 @@ BEGIN
 						OR IsCompany = 1
 						OR IsPredefined = 1
 						)
-				ORDER BY CASE WHEN IdAppUser=@IdAppUser THEN 2
-					 ELSE 1 END
+				ORDER BY CASE 
+						WHEN IdAppUser = @IdAppUser
+							THEN 2
+						ELSE 1
+						END
 
 				IF ISNULL(@IdTag, '') <> ''
 					INSERT INTO ContactTag (
@@ -363,7 +379,7 @@ BEGIN
 						)
 					SELECT @IdContact
 						,IdContactType
-					FROM Contact_ContactTypes WITH(NOLOCK)
+					FROM Contact_ContactTypes WITH (NOLOCK)
 					WHERE NAME = 'Residential Buyer'
 
 				IF EXISTS (
@@ -421,12 +437,17 @@ BEGIN
 						,0 ---Bathrooms
 			END
 
-				-------------------------------------------------------------------------------------------------------------------------
-				-- Sync in ContactChangeLogs
-				-------------------------------------------------------------------------------------------------------------------------
-				INSERT INTO ContactChangeLogs(IdContact, [Action], [Source])
-				SELECT @IdContact, 'insert', 'aws::upload::usp_CRM_UploadContact'
-				
+			-------------------------------------------------------------------------------------------------------------------------
+			-- Sync in ContactChangeLogs
+			-------------------------------------------------------------------------------------------------------------------------
+			INSERT INTO ContactChangeLogs (
+				IdContact
+				,[Action]
+				,[Source]
+				)
+			SELECT @IdContact
+				,'insert'
+				,'aws::upload::usp_CRM_UploadContact'
 		END
 		ELSE
 			SET @ErrorMessage = 'Duplicated Contact : ' + @Name + ' / ' + @Email
@@ -435,11 +456,11 @@ BEGIN
 			,ISNULL(@IdLead, - 1) AS IdLead
 			,@ErrorMessage AS ErrorMessage
 
-		COMMIT TRAN
+		COMMIT TRANSACTION
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRAN
+		ROLLBACK TRANSACTION
 
 		SELECT @ErrorMessage = ERROR_MESSAGE();
 
