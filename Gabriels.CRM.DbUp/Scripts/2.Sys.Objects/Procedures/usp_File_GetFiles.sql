@@ -9,16 +9,23 @@ IF OBJECT_ID('usp_File_GetFiles') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_File_GetFiles] @IdFileType INT
-	,@IdAccount INT
-	,@IdAccountGroup INT
-	,@IdAgent VARCHAR(50) = NULL
+	,@IdAppUserContext INT
 	,@Tag VARCHAR(50) = NULL
 AS
 BEGIN
-	DECLARE @IdWebsite INT
+	DECLARE @IdAccountGroup INT
+		,@IdAccount INT
+		,@IdAgent VARCHAR(50)
+		,@IdWebsite INT
+
+	SELECT @IdAccountGroup = IdAccountGroup
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+		,@IdAgent = IdAgent
+	FROM dbo.AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
-	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	FROM dbo.Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
@@ -35,40 +42,39 @@ BEGIN
 			AND ISNULL(@Tag, '') <> 'company'
 			AND ISNULL(@IdAgent, '') <> ''
 		BEGIN
-			SELECT IdFile
-				,IdFileType
-				,IdParentFile
-				,IdAgent
-				,IdAccount
-				,IdAccountGroup
-				,FileName
-				,Url
-				,DateCreated = DateCreated
-				,Tag
-			FROM dbo.File_Public WITH (NOLOCK)
-			WHERE IdAccount = @IdAccount
-				AND IdAccountGroup = @IdAccountGroup
-				AND IdAgent = ISNULL(@IdAgent, IdAgent)
-				AND IdFileType = @IdFileType
-				AND Active = 'Y'
-				AND Tag = ISNULL(@Tag, Tag)
-				AND Tag <> 'company'
+			SELECT FP.IdFile
+				,FP.IdFileType
+				,FP.IdParentFile
+				,FP.IdAgent
+				,FP.IdAccount
+				,FP.IdAccountGroup
+				,FP.FileName
+				,FP.Url
+				,DateCreated = FP.DateCreated
+				,FP.Tag
+				,Permissions_IdPermission = P.IdPermission
+				,Permissions_Key = P.[Key]
+				,Permissions_PermissionName = P.PermissionName						
+				,Permissions_Category = P.Category
+			FROM dbo.File_Public FP
+			LEFT JOIN File_Public_Permissions FPP ON FP.IdFile = FPP.IdFile
+			LEFT JOIN Permissions P ON P.IdPermission = FPP.IdPermission  
+			WHERE FP.IdAccount = @IdAccount
+				AND FP.IdAccountGroup = @IdAccountGroup
+				AND FP.IdAgent = ISNULL(@IdAgent, IdAgent)
+				AND FP.IdFileType = @IdFileType
+				AND FP.Active = 'Y'
+				AND FP.Tag = ISNULL(@Tag, Tag)
+				AND FP.Tag <> 'company'
 				AND 1 = CASE 
 					WHEN ISNULL(@Tag, '') = 'Charts'
-						AND IdAgent = ISNULL(@IdAgent, IdAgent)
+						AND FP.IdAgent = ISNULL(@IdAgent, FP.IdAgent)
 						THEN 1
 					WHEN ISNULL(@Tag, '') <> 'Charts'
 						THEN 1
 					END
 			ORDER BY DateCreated DESC
 
-			/*
-				ORDER BY ---In the File_Public table the folder will not have URL, Files will have URL
-				CASE WHEN Url <> ''---this case sort the files in Alphabetical order
-				THEN FileName ELSE '' END asc,
-				CASE WHEN Url = ''---this case sort the folder in Alphabetical order
-				THEN FileName ELSE '' END asc	
-				*/
 			RETURN
 		END
 	END
@@ -78,7 +84,7 @@ BEGIN
 		DECLARE @GGSIR_IdPrimaryAccount INT
 
 		SELECT @GGSIR_IdPrimaryAccount = IdAccountPrimary
-		FROM dbo.Configuration_WebsitePrimaryAccount WITH (NOLOCK)
+		FROM dbo.Configuration_WebsitePrimaryAccount
 		WHERE IdWebsite = 561 --GGSIR
 
 		IF (
@@ -87,31 +93,37 @@ BEGIN
 				OR @IdWebsite = 395
 				)
 		BEGIN
-			SELECT IdFile
-				,IdFileType
+			SELECT FP.IdFile
+				,FP.IdFileType
 				,CASE 
-					WHEN IdAccount = @GGSIR_IdPrimaryAccount
-						AND IdParentFile = 20
+					WHEN FP.IdAccount = @GGSIR_IdPrimaryAccount
+						AND FP.IdParentFile = 20
 						THEN 10 -- GGSIR Documents showing as Company Documents
-					ELSE IdParentFile
+					ELSE FP.IdParentFile
 					END AS IdParentFile
-				,IdAgent
+				,FP.IdAgent
 				,@IdAccount
-				,IdAccountGroup
-				,FileName
-				,Url
-				,DateCreated = DateCreated
-				,Tag
-			FROM dbo.File_Public WITH (NOLOCK)
+				,FP.IdAccountGroup
+				,FP.FileName
+				,FP.Url
+				,DateCreated = FP.DateCreated
+				,FP.Tag
+				,Permissions_IdPermission = P.IdPermission
+				,Permissions_Key = P.[Key]
+				,Permissions_PermissionName = P.PermissionName						
+				,Permissions_Category = P.Category
+			FROM dbo.File_Public FP
+			LEFT JOIN File_Public_Permissions FPP ON FP.IdFile = FPP.IdFile
+			LEFT JOIN Permissions P ON P.IdPermission = FPP.IdPermission  
 			WHERE (
-					IdAccount = @IdAccount
-					OR IdAccount = @GGSIR_IdPrimaryAccount
+					FP.IdAccount = @IdAccount
+					OR FP.IdAccount = @GGSIR_IdPrimaryAccount
 					)
-				AND IdAccountGroup = @IdAccountGroup
-				AND IdAgent = ISNULL(@IdAgent, '')
-				AND IdFileType = @IdFileType
-				AND Active = 'Y'
-				AND Tag = ISNULL(@Tag, Tag)
+				AND FP.IdAccountGroup = @IdAccountGroup
+				AND FP.IdAgent = ISNULL(@IdAgent, '')
+				AND FP.IdFileType = @IdFileType
+				AND FP.Active = 'Y'
+				AND FP.Tag = ISNULL(@Tag, FP.Tag)
 			ORDER BY ---In the File_Public table the folder will not have URL, Files will have URL
 				CASE 
 					WHEN Url <> '' ---this case sort the files in Alphabetical order
@@ -127,27 +139,33 @@ BEGIN
 
 		IF (@IdWebsite = 561)
 		BEGIN
-			SELECT IdFile
-				,IdFileType
-				,IdParentFile
-				,IdAgent
+			SELECT FP.IdFile
+				,FP.IdFileType
+				,FP.IdParentFile
+				,FP.IdAgent
 				,@IdAccount
-				,IdAccountGroup
-				,FileName
-				,Url
-				,DateCreated = DateCreated
-				,Tag
-			FROM dbo.File_Public WITH (NOLOCK)
-			WHERE IdAccount = @GGSIR_IdPrimaryAccount
-				AND IdAccountGroup = @IdAccountGroup
+				,FP.IdAccountGroup
+				,FP.FileName
+				,FP.Url
+				,DateCreated = FP.DateCreated
+				,FP.Tag
+				,Permissions_IdPermission = P.IdPermission
+				,Permissions_Key = P.[Key]
+				,Permissions_PermissionName = P.PermissionName						
+				,Permissions_Category = P.Category
+			FROM dbo.File_Public FP
+			LEFT JOIN File_Public_Permissions FPP ON FP.IdFile = FPP.IdFile
+			LEFT JOIN Permissions P ON P.IdPermission = FPP.IdPermission  
+			WHERE FP.IdAccount = @GGSIR_IdPrimaryAccount
+				AND FP.IdAccountGroup = @IdAccountGroup
 				AND (
-					ISNULL(IdAgent, '') = ''
-					OR IdAgent = @IdAgent
+					ISNULL(FP.IdAgent, '') = ''
+					OR FP.IdAgent = @IdAgent
 					)
-				AND IdFileType = @IdFileType
-				AND IdParentFile <> 10 --limit to company folder only as FE disables vitual layer folder
-				AND Active = 'Y'
-				AND Tag = ISNULL(@Tag, Tag)
+				AND FP.IdFileType = @IdFileType
+				AND FP.IdParentFile <> 10 --limit to company folder only as FE disables vitual layer folder
+				AND FP.Active = 'Y'
+				AND FP.Tag = ISNULL(@Tag, Tag)
 			ORDER BY ---In the File_Public table the folder will not have URL, Files will have URL
 				CASE 
 					WHEN Url <> '' ---this case sort the files in Alphabetical order
@@ -163,34 +181,40 @@ BEGIN
 	END
 
 	-- All Default Fallback
-	SELECT IdFile
-		,IdFileType
-		,IdParentFile
-		,IdAgent
-		,IdAccount
-		,IdAccountGroup
-		,FileName
-		,Url
-		,DateCreated = DateCreated
-		,Tag
-	FROM dbo.File_Public WITH (NOLOCK)
+	SELECT FP.IdFile
+		,FP.IdFileType
+		,FP.IdParentFile
+		,FP.IdAgent
+		,FP.IdAccount
+		,FP.IdAccountGroup
+		,FP.FileName
+		,FP.Url
+		,DateCreated = FP.DateCreated
+		,FP.Tag
+		,Permissions_IdPermission = P.IdPermission
+				,Permissions_Key = P.[Key]
+				,Permissions_PermissionName = P.PermissionName						
+				,Permissions_Category = P.Category
+			FROM dbo.File_Public FP
+			LEFT JOIN File_Public_Permissions FPP ON FP.IdFile = FPP.IdFile
+			LEFT JOIN Permissions P ON P.IdPermission = FPP.IdPermission  
 	WHERE (
-			IdAccount = @IdAccount
-			OR IdAccount = 0
+			FP.IdAccount = @IdAccount
+			OR FP.IdAccount = 0
 			OR @IdAccount = 0
 			)
-		AND IdAccountGroup = @IdAccountGroup
+		AND FP.IdAccountGroup = @IdAccountGroup
 		AND (
 			(
-				IdAgent = ''
-				AND IdParentFile <> 15
+				FP.IdAgent = ''
+				AND FP.IdParentFile <> 15
 				) -- https://workflow.gabriels.net/browse/CLM-2316 Manager Folder Access - Requested by BHHSNJ // Deprecated
-			OR IdAgent = ISNULL(@IdAgent, '')
-			OR Tag = 'agent_headshot'
+			OR FP.IdAgent = ISNULL(@IdAgent, '')
+			OR FP.Tag = 'agent_headshot'
 			) --https://workflow.gabriels.net/browse/CLM-2316 to restrict manager folder access to agents
-		AND IdFileType = @IdFileType
-		AND Active = 'Y'
-		AND Tag = ISNULL(@Tag, Tag)
+		AND FP.IdFileType = @IdFileType
+		AND FP.Active = 'Y'
+		AND FP.Tag = ISNULL(@Tag, FP.Tag)
 	ORDER BY DateCreated DESC
 		/*
 		ORDER BY ---In the File_Public table the folder will not have URL, Files will have URL
