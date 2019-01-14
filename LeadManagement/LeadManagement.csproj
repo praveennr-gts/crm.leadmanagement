@@ -308,6 +308,9 @@
     <Compile Include="ajax\CampaignHandler.ashx.cs">
       <DependentUpon>CampaignHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\FilesHandler.ashx.cs">
+      <DependentUpon>FilesHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\ListingsHandler.ashx.cs">
       <DependentUpon>ListingsHandler.ashx</DependentUpon>
     </Compile>
@@ -481,7 +484,6 @@
     <Compile Include="InternalClasses\TeamController.cs" />
     <Compile Include="InternalClasses\Theme.cs" />
     <Compile Include="InternalClasses\UploadedProtectedFile.cs" />
-    <Compile Include="InternalClasses\UploadedFile.cs" />
     <Compile Include="InternalClasses\ShowingsInstructions.cs" />
     <Compile Include="InternalClasses\Template.cs" />
     <Compile Include="InternalClasses\TemplateController.cs" />
@@ -579,6 +581,7 @@
     <Content Include="ajax\UserHandler.ashx" />
     <Content Include="ajax\CampaignHandler.ashx" />
     <Content Include="ajax\ListingsHandler.ashx" />
+    <Content Include="ajax\FilesHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />

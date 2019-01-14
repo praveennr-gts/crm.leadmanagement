@@ -45,6 +45,8 @@ using Gabriels.CRM.DataAccessLayerContracts.Saml.Dotloop;
 using Gabriels.CRM.DataAccessLayerContracts.Saml.XpressDocs;
 using Gabriels.CRM.DataAccessLayerContracts.Templates;
 using Module = Autofac.Module;
+using Gabriels.CRM.DataAccessLayerContracts.Files;
+using Gabriels.CRM.DataAccessLayer.Files;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -74,6 +76,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<CampaignDAL>().As<ICampaignDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MassEmailDAL>().As<IMassEmailDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<PropertyWebsiteDAL>().As<IPropertyWebsiteDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<FilesDAL>().As<IFilesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<DapperStatsMessageProvider>().As<IQueryStatsMessageProvider>();
 			builder.RegisterType<ContactSortFieldProvider>().As<IContactSortFieldProvider>();
