@@ -35,7 +35,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<EmailESInfo, ContactEmailInfo>()
 				.ForMember(dst => dst.Email,
-					map => map.ResolveUsing(src => src.EmailAddress))
+					map => map.ResolveUsing(src => src.Email))
 				.ForMember(dst => dst.Primary,
 					map => map.ResolveUsing(src => src.IsPrimary))
 				.ForMember(dst => dst.Verified,

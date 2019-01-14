@@ -83,9 +83,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("contactGroup")]
 		public string ContactGroup { get; set; }
 
-		[JsonProperty("preference")]
-		public PreferenceContainerESInfo Preference { get; set; }
-
 		[JsonProperty("types")]
 		public IEnumerable<string> Types { get; set; }
 
@@ -107,5 +104,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[Nested]
 		[JsonProperty("addresses")]
 		public IEnumerable<AddressESInfo> Addresses { get; set; }
+
+		[JsonProperty("preference")]
+		public PreferenceContainerESInfo Preference { get; set; }
 	}
 }
