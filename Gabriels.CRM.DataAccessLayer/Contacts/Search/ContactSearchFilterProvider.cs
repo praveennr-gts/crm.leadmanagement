@@ -98,7 +98,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 								&& new QueryContainerDescriptor<ContactESInfo>().Nested(
 									nested =>
 										nested.Path(path => path.Emails)
-											.Query(query => query.Term(term => term.Field(field => field.Emails.First().EmailAddress).Value(searchTerm)))))
+											.Query(query => query.Term(term => term.Field(field => field.Emails.First().Email).Value(searchTerm)))))
 						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
 							nested =>
 								nested.Path(path => path.Phones)

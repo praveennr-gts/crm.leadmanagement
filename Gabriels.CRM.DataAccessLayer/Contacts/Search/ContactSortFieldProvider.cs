@@ -36,7 +36,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 			{
 				sortField = new SortField
 				{
-					Field =  new Field((Expression<Func<ContactESInfo, object>>)(item => item.Emails.First().EmailAddress.Suffix(_fieldSuffixProvider.Keyword))),
+					Field =  new Field((Expression<Func<ContactESInfo, object>>)(item => item.Emails.First().Email.Suffix(_fieldSuffixProvider.Keyword))),
 					Nested = new NestedSort
 					{
 						Path = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Emails)),
