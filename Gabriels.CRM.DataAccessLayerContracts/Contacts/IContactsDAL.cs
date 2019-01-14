@@ -61,6 +61,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		int idAccountGroup,
 		int idAccount,
 		string idAgent,
+		int? idAppUserAgent, 
 		IEnumerable<int> idContacts,
 		string contactGroupKey,
 		IEnumerable<string> tags,
@@ -158,6 +159,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<IEnumerable<ETeamMemberInfo>> GetETeamMembersAsync(int idAppUser);
 
 		Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idWebsite);
+
+		Task<IEnumerable<ContactConsultantInfo>> GetGTSConsultantsAsync(int idAppUserContext);
 
 		Task IndexAsync(ContactESInfo contactInfo);
 

@@ -137,12 +137,14 @@ BEGIN
 			,@CurrentContactGroupRestriction BIT
 			,@CurrentContactGroup INT
 			,@IdAgentAccount INT = NULL
+			,@OldIdAppUserConsultant INT
 
 		SELECT @Idlead = IdLead
 		FROM dbo.Lead WITH (NOLOCK)
 		WHERE IdContact = @IdContact
 
 		SELECT @ExistingExtraInfo = Extrainfo
+			,@OldIdAppUserConsultant = IdAppUserConsultant
 		FROM dbo.Contact WITH (NOLOCK)
 		WHERE IdContact = @IdContact
 
@@ -496,6 +498,7 @@ BEGIN
 					SELECT IdAgent
 					FROM #Cache_AgentTeamIdAgents
 					)
+				OR IdAppUserConsultant = @IdAppUser
 				)
 			AND (
 				IdAccount = @IdAccount
@@ -1568,6 +1571,12 @@ BEGIN
 					,@IdAgent = ''
 					,@Comments = 'Automated Lead Reassignment - Marked as Cold by Agent'
 			END
+
+		IF @IdAccountGroup = 434
+			AND @IdAppUserConsultant <> @OldIdAppUserConsultant
+			AND ISNULL(@IdAppUserConsultant, '') <> ''
+			EXEC [usp_GTS_ConsultantAssignedNotification] @IdContact = @IdContact
+				,@IdAppUserConsultant = @IdAppUserConsultant
 
 		COMMIT TRANSACTION UpdateContact
 	END TRY

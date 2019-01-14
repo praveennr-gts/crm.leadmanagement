@@ -449,7 +449,8 @@
 		RequestChange,
 		GetPropertyWebsiteThemes,
 		GetETeamMembers,
-		GetMatchingResidentialBuyersResultsByIdListing
+		GetMatchingResidentialBuyersResultsByIdListing,
+		GetGTSConsultants
 	}
 
 	public enum ListingFilterType

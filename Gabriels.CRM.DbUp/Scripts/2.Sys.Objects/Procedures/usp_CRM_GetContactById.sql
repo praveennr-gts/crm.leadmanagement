@@ -28,6 +28,7 @@ BEGIN
 		,@RoutingAgents VARCHAR(4000)
 		,@Idlead INT = NULL
 		,@RoutingMode INT
+		,@IdAppUser INT
 
 	SELECT @Idlead = IdLead
 	FROM Lead WITH (NOLOCK)
@@ -45,6 +46,7 @@ BEGIN
 					THEN IdRecord
 				ELSE NULL
 				END
+			,@IdAppUser = IdAppUser
 		FROM dbo.AppUser WITH (NOLOCK)
 		WHERE AuthenticationToken = @AuthenticationToken
 	END
@@ -313,6 +315,7 @@ BEGIN
 							FROM #Cache_AgentTeamIdAgents
 							)
 						OR b.IsShared = 'Y'
+						OR a.IdAppUserConsultant = @IdAppUser
 						)
 					AND a.Active = 1
 					)
