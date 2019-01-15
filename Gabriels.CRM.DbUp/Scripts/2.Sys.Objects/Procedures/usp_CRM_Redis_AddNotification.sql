@@ -3,11 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_RedisNotificationBacklogLPUSH') IS NOT NULL
-    DROP PROCEDURE usp_CRM_RedisNotificationBacklogLPUSH
+IF OBJECT_ID('usp_CRM_Redis_AddNotification') IS NOT NULL
+    DROP PROCEDURE usp_CRM_Redis_AddNotification
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_RedisNotificationBacklogLPUSH]
+CREATE PROCEDURE [dbo].[usp_CRM_Redis_AddNotification]
 @IdNotificationEmail INT
 AS
 BEGIN
@@ -32,4 +32,4 @@ END
 
 GO
 
-GRANT EXEC ON [dbo].[usp_CRM_RedisNotificationBacklogLPUSH] TO [crm]
+GRANT EXEC ON [dbo].[usp_CRM_Redis_AddNotification] TO [crm]

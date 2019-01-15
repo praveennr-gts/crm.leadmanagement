@@ -196,7 +196,7 @@ BEGIN
 								)
 								
 								DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
-								EXEC usp_CRM_RedisNotificationBacklogLPUSH @IdNotificationEmail
+								EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
 							END
 
 
