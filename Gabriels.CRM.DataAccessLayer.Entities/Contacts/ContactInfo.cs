@@ -4,13 +4,15 @@ using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
+using Slapper;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 {
 	public class ContactInfo
 	{
-		public string Action { get; set; }
+		[AutoMapper.Id]
 		public int IdContact { get; set; }
+		public string Action { get; set; }
 		public int IdLead { get; set; }
 		public int? IdParentContact { get; set; }
 		public string ParentContactName { get; set; }

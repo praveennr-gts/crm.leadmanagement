@@ -754,10 +754,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<IEnumerable<ContactInfo>> GetOwnMatchingResidentialBuyersResultsAsync(int idContact)
 		{
-			return await QueryAsync<ContactInfo>("usp_CRM_GetOwnMatchingResidentialBuyersResults", new
+			var contacts = await QueryAsync<dynamic>("usp_CRM_GetOwnMatchingResidentialBuyersResults", new
 			{
 				IdContact = idContact
 			});
+
+			return Slapper.AutoMapper.MapDynamic<ContactInfo>(contacts);
 		}
 
 		public async Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersByAgentAsync(int idAppUser, int idContact)
@@ -796,11 +798,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing, int idAppUserContext)
 		{
-			return await QueryAsync<ContactInfo>("usp_CRM_GetMatchingResidentialBuyersResultsByIdListing", new
+			var contacts = await QueryAsync<dynamic>("usp_CRM_GetMatchingResidentialBuyersResultsByIdListing", new
 			{
 				IdListing = idListing,
 				IdAppUserContext = idAppUserContext
 			});
+
+			return Slapper.AutoMapper.MapDynamic<ContactInfo>(contacts);
 		}
 		
 		public async Task<IEnumerable<ContactTagInfo>> GetTagsByKeysAsync(IEnumerable<StringValueInfo> keys)
