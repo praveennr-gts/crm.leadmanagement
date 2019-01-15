@@ -1,7 +1,11 @@
-﻿namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
+﻿using Slapper;
+
+namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 {
 	public class ContactPreferenceInfo
 	{
+		[AutoMapper.Id]
+		public int IdContact { get; set; }
 		public int? Bedrooms { get; set; }
 		public int? Bathrooms { get; set; }
 		public decimal? MinPriceResidential { get; set; }
