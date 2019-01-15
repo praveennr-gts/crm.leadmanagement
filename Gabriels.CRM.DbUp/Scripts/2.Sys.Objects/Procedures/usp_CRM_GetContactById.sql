@@ -248,7 +248,6 @@ BEGIN
 			,Referral = d.Referral
 			,LeadTypeName = ltt.NAME
 			,a.IdAppUserConsultant
-			,dbo.[udf_CRM_GetContactBuyersRank](a.IdContact, NULL) AS 'Rank'
 		FROM dbo.Contact a WITH (NOLOCK)
 		INNER JOIN dbo.ContactGroup b WITH (NOLOCK) ON a.IdContactGroup = b.IdContactGroup
 		LEFT JOIN dbo.Contact c WITH (NOLOCK) ON a.IdParentContact = c.IdContact
@@ -420,6 +419,7 @@ BEGIN
 		,s.NAME AS LevelOfInterest
 		,ResidentialBudget
 		,CommercialBudget
+		,dbo.[udf_CRM_GetContactBuyersRank](c.IdContact, NULL) AS 'Rank'
 	FROM ContactPreference c WITH (NOLOCK)
 	LEFT JOIN dbo.LeadStatus s WITH (NOLOCK) ON c.IdLevelOfInterest = s.IdLeadStatus
 	WHERE Idcontact = @IdContact
