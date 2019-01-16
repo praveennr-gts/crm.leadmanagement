@@ -1075,10 +1075,6 @@ BEGIN
 		FROM dbo.Lead
 		WHERE IdLead = @IdLead
 
-		---IF @IdAccountGroup=493
-		EXEC [AutoImportContactProfiles] @IdContact = @IdContact
-			,@IdListing = @IdRecord
-
 		--------------------------------------------
 		-- Send Notification
 		--------------------------------------------
@@ -1311,6 +1307,9 @@ BEGIN
 			,@IdLogMPSEmail
 			)
 
+		EXEC [AutoImportContactProfiles] @IdContact = @IdContact
+			,@IdListing = @IdRecord
+
 		IF (
 				@Channel = 'Sales'
 				OR ISNULL(@Channel, '') = ''
@@ -1425,9 +1424,16 @@ BEGIN
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Sync in ContactChangeLogs
 	-------------------------------------------------------------------------------------------------------------------------
-	INSERT INTO ContactChangeLogs(IdContact, [Action], [Source])
-	SELECT TOP 1 IdContact, 'insert/update', 'mailparser::usp_CRM_SaveLead'
-	FROM Lead WHERE IdLead = @IdLead
+	INSERT INTO ContactChangeLogs (
+		IdContact
+		,[Action]
+		,[Source]
+		)
+	SELECT TOP 1 IdContact
+		,'insert'
+		,'mailparser::usp_CRM_SaveLead'
+	FROM Lead
+	WHERE IdLead = @IdLead
 
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Get IdLead
@@ -1485,6 +1491,7 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
+
 GO
 
 GRANT EXEC
