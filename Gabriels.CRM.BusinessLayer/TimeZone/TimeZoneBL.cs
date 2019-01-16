@@ -52,7 +52,7 @@ namespace Gabriels.CRM.BusinessLayer.TimeZone
 			dateTime = dateTime.Value.AddMinutes(utcOffsetMinutes * -1);
 
 			// return server time zone (EST) datetime by converting it from UTC datetime
-			return TimeZoneInfo.ConvertTime(dateTime.Value, TimeZoneInfo.Utc, ServerTimeZone);
+			return TimeZoneInfo.ConvertTime(dateTime.Value, ((DateTime)dateTime).Kind.Equals(DateTimeKind.Local) ? TimeZoneInfo.Local : TimeZoneInfo.Utc, ServerTimeZone);
 		}
 
 		// converts from datetime to string with a specific format; if datetime has no value, return null
