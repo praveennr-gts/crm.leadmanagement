@@ -22,7 +22,7 @@ BEGIN
 	SELECT IdAgent
 		,COUNT(*) AS count
 	INTO #AgentListingCountTotal
-	FROM crm_listings.dbo.DP_DouglasElliman_Listings
+	FROM [$ListingsDatabase$].dbo.DP_DouglasElliman_Listings
 	WHERE Idagent = ISNULL(@IdAgent, Idagent)
 		AND addrneighborhood = ISNULL(@Neighborhood, addrneighborhood)
 		AND addrcity = ISNULL(@city, addrcity)
@@ -36,7 +36,7 @@ BEGIN
 		,ListingStatus
 		,COUNT(*) AS count
 	INTO #AgentListingCount
-	FROM crm_listings.dbo.DP_DouglasElliman_Listings
+	FROM [$ListingsDatabase$].dbo.DP_DouglasElliman_Listings
 	WHERE Idagent = ISNULL(@IdAgent, Idagent)
 		AND addrneighborhood = ISNULL(@Neighborhood, addrneighborhood)
 		AND addrcity = ISNULL(@city, addrcity)
@@ -51,7 +51,7 @@ BEGIN
 		,AgentNameFirst + ' ' + AgentNameLast AS AgentName
 		,c.count AS 'SoldListings'
 	INTO #AgentListings
-	FROM crm.dbo.Cache_Agent a WITH (NOLOCK)
+	FROM dbo.Cache_Agent a WITH (NOLOCK)
 	LEFT JOIN #AgentListingCount c ON a.Idagent = c.Idagent
 		AND c.ListingStatus = 'Sold'
 	WHERE IdWebsite = 526
