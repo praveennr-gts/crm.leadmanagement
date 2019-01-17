@@ -22,7 +22,7 @@ BEGIN
 	SELECT IdAgent
 		,COUNT(*) AS count
 	INTO #AgentListingCountTotal
-	FROM [$ListingsDatabase$].dbo.DP_DouglasElliman_Listings
+	FROM  [$ListingsDatabase$].dbo.DP_DouglasElliman_Listings
 	WHERE Idagent = ISNULL(@IdAgent, Idagent)
 		AND addrneighborhood = ISNULL(@Neighborhood, addrneighborhood)
 		AND addrcity = ISNULL(@city, addrcity)
@@ -36,7 +36,7 @@ BEGIN
 		,ListingStatus
 		,COUNT(*) AS count
 	INTO #AgentListingCount
-	FROM [$ListingsDatabase$].dbo.DP_DouglasElliman_Listings
+	FROM  [$ListingsDatabase$].dbo.DP_DouglasElliman_Listings
 	WHERE Idagent = ISNULL(@IdAgent, Idagent)
 		AND addrneighborhood = ISNULL(@Neighborhood, addrneighborhood)
 		AND addrcity = ISNULL(@city, addrcity)
@@ -61,7 +61,7 @@ BEGIN
 		,AgentName
 		,ISNULL(SoldListings, 0) + (ISNULL(h.count, 0) * 0.75) AS 'ranking score'
 	FROM #AgentListings a
-	LEFT JOIN #AgentListingCountTotal h ON a.IdAgent = h.IdAgent
+	INNER JOIN #AgentListingCountTotal h ON a.IdAgent = h.IdAgent
 	INNER JOIN AppUser ap ON a.IdAgent = ap.IdRecord
 		AND Active = 'Y'
 		AND ap.IdAccountGroup = 526
