@@ -21,19 +21,25 @@ BEGIN
 	DECLARE @ScheduledDateTime DATETIME;
 	SELECT @ScheduledDateTime = ScheduledDateTime FROM Queue_DripEmail WHERE IdDripEmail = @IdDripEmail
 
+	DECLARE @ProcessStatus INT;
+	SELECT @ProcessStatus = ProcessStatus FROM Queue_DripEmail WHERE IdDripEmail = @IdDripEmail
+
 	DECLARE @FileServiceUrl VARCHAR(50) = dbo.udf_CRM_GetEnvironmentVariable('FileServiceUrl');
 	--SET @FileServiceUrl = 'http://10.20.4.124:9411';
 
 	BEGIN TRY
-		IF(@ScheduledDateTime IS NULL OR @ScheduledDateTime < GETDATE())
+		IF(@ProcessStatus = 0 OR @ProcessStatus = 10)
 		BEGIN
-			EXEC usp_CRM_CLR_RedisDripEmailBacklogLPUSH @IdClient, @IdDripEmail, @FileServiceUrl
+			IF(@ScheduledDateTime IS NULL OR @ScheduledDateTime < GETDATE())
+			BEGIN
+				EXEC usp_CRM_CLR_RedisDripEmailBacklogLPUSH @IdClient, @IdDripEmail, @FileServiceUrl
+			END
+			ELSE
+			BEGIN
+				EXEC usp_CRM_CLR_RedisDripEmailScheduledZADD @IdClient, @IdDripEmail, @ScheduledDateTime, @FileServiceUrl
+			END		
 		END
-		ELSE
-		BEGIN
-			EXEC usp_CRM_CLR_RedisDripEmailScheduledZADD @IdClient, @IdDripEmail, @ScheduledDateTime, @FileServiceUrl
-		END		
-		
+
 		SELECT 'SUCCESS'
 	END TRY
 	BEGIN CATCH

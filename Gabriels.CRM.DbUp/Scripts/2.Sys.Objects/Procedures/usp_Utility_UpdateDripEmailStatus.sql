@@ -35,6 +35,10 @@ BEGIN
 
 		-- get number of rows updated (if any)
 		SET @campaignUpdateRowCount = @@ROWCOUNT
+		
+		DECLARE @IdDripEmail INT = SCOPE_IDENTITY();
+
+		EXEC usp_CRM_Redis_AddDripEmail @IdDripEmail
 	
 	COMMIT TRANSACTION
 	
