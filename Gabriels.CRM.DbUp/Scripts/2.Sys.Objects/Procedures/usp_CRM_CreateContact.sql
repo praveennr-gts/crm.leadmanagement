@@ -739,6 +739,15 @@ BEGIN
 						,@IdAccountGroup
 						,@IdWebsite
 
+					INSERT INTO Contact_ExternalSync (
+							Idcontact
+							,ExternalSyncId
+							,SyncProviderType
+							)
+						SELECT @IdContact
+							,''
+							,1
+
 					--------------------------------------------------- 
 					-- Create Lead 
 					---------------------------------------------------   
@@ -786,14 +795,7 @@ BEGIN
 						-- LeadFlag - varchar(max) 
 						SET @IdLead = Scope_identity()
 
-						INSERT INTO Contact_ExternalSync (
-							Idcontact
-							,ExternalSyncId
-							,SyncProviderType
-							)
-						SELECT @IdContact
-							,''
-							,1
+						
 
 						INSERT INTO LeadRecordAssociation (
 							IdLead
