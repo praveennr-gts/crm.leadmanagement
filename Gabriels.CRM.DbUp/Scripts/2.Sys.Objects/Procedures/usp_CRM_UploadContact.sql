@@ -136,6 +136,15 @@ BEGIN
 
 			SET @IdContact = SCOPE_IDENTITY()
 
+			INSERT INTO Contact_ExternalSync (
+				Idcontact
+				,ExternalSyncId
+				,SyncProviderType
+				)
+			SELECT @IdContact
+				,''
+				,1
+
 			IF ISNULL(@Notes, '') <> ''
 				INSERT INTO Contact_Note (
 					IdContact

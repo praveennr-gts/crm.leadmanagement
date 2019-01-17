@@ -857,6 +857,15 @@ BEGIN
 
 			SET @IdLead = SCOPE_IDENTITY()
 
+			INSERT INTO Contact_ExternalSync (
+				Idcontact
+				,ExternalSyncId
+				,SyncProviderType
+				)
+			SELECT @IdContact
+				,''
+				,1
+
 			--------------------------------------------
 			-- Lead Routing
 			--------------------------------------------

@@ -1,5 +1,3 @@
-
-
 SET ANSI_NULLS ON
 GO
 
@@ -32,7 +30,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdContactGroup INT
 	,@PurchaseDate DATE = NULL
 	,@SubscribedToEmails BIT = 1
 	,@DateModified DATETIME = NULL
-	,@ExternalSyncId VARCHAR(200) = NULL
 	,@ContactPhones CONTACTPHONETVP readonly
 	,@AutoConvertToLead BIT = 0
 	,@AdditionalInfo VARCHAR(max) = NULL
@@ -294,7 +291,6 @@ BEGIN
 						,anniversary
 						,idpurchasetype
 						,purchasedate
-						,externalsyncid
 						,additionalinfo
 						,website
 						,officelocation
@@ -321,7 +317,7 @@ BEGIN
 						,-- DateCreated - datetime 
 						1
 						,-- Active - char(1) 
-						@DateModified
+						Getdate()
 						,Isnull(@Consultant, '')
 						,@SubscribedToEmails
 						,@Title
@@ -329,7 +325,6 @@ BEGIN
 						,@Anniversary
 						,@IdPurchaseType
 						,@PurchaseDate
-						,@ExternalSyncId
 						,@AdditionalInfo
 						,@Website
 						,@OfficeLocation
@@ -641,14 +636,14 @@ BEGIN
 							)
 						SELECT @IdContact
 							,@SellerIdListing
-							,ISNULL(@SellerAddress1,'')
+							,ISNULL(@SellerAddress1, '')
 							,@SellerAddress2
-							,ISNULL(@SellerCountry,'')
+							,ISNULL(@SellerCountry, '')
 							,@SellerState
-							,ISNULL(@SellerCity,'')
-							,ISNULL(@SellerZip,'')
-							,ISNULL(@SellerBedrooms,0)
-							,ISNULL(@SellerBathrooms,0)
+							,ISNULL(@SellerCity, '')
+							,ISNULL(@SellerZip, '')
+							,ISNULL(@SellerBedrooms, 0)
+							,ISNULL(@SellerBathrooms, 0)
 							,@SellerMinPrice
 							,@SellerMaxPrice
 
@@ -681,14 +676,14 @@ BEGIN
 							)
 						SELECT @IdContact
 							,@RenterIdListing
-							,ISNULL(@RenterAddress1,'')
+							,ISNULL(@RenterAddress1, '')
 							,@RenterAddress2
 							,@RenterCountry
 							,@RenterState
 							,@RenterCity
-							,ISNULL(@RenterZip,'')
-							,ISNULL(@RenterBedrooms,0)
-							,ISNULL(@RenterBathrooms,0)
+							,ISNULL(@RenterZip, '')
+							,ISNULL(@RenterBedrooms, 0)
+							,ISNULL(@RenterBathrooms, 0)
 							,@RenterMinPrice
 							,@RenterMaxPrice
 							,@RenterBudget
@@ -721,14 +716,14 @@ BEGIN
 							)
 						SELECT @IdContact
 							,@LandlordIdListing
-							,ISNULL(@LandlordAddress1,'')
+							,ISNULL(@LandlordAddress1, '')
 							,@LandlordAddress2
-							,ISNULL(@LandlordCountry,'')
+							,ISNULL(@LandlordCountry, '')
 							,@LandlordState
-							,ISNULL(@LandlordCity,'')
-							,ISNULL(@LandlordZip,'')
-							,ISNULL(@LandlordBedrooms,0)
-							,ISNULL(@LandlordBathrooms,0)
+							,ISNULL(@LandlordCity, '')
+							,ISNULL(@LandlordZip, '')
+							,ISNULL(@LandlordBedrooms, 0)
+							,ISNULL(@LandlordBathrooms, 0)
 							,@LandlordMinPrice
 							,@LandlordMaxPrice
 
@@ -743,6 +738,15 @@ BEGIN
 					EXEC usp_CRM_ContactListingAddressUpdate @IdContact
 						,@IdAccountGroup
 						,@IdWebsite
+
+					INSERT INTO Contact_ExternalSync (
+							Idcontact
+							,ExternalSyncId
+							,SyncProviderType
+							)
+						SELECT @IdContact
+							,''
+							,1
 
 					--------------------------------------------------- 
 					-- Create Lead 
@@ -790,6 +794,8 @@ BEGIN
 
 						-- LeadFlag - varchar(max) 
 						SET @IdLead = Scope_identity()
+
+						
 
 						INSERT INTO LeadRecordAssociation (
 							IdLead

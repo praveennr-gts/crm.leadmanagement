@@ -1,0 +1,88 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_Utility_ResetExchangeSync') IS NOT NULL
+	DROP PROCEDURE usp_Utility_ResetExchangeSync
+GO
+
+CREATE PROCEDURE [dbo].[usp_Utility_ResetExchangeSync] @AuthenticationToken VARCHAR(MAX)
+	,@SyncType INT
+	,@RemoveFolder CHAR(1) = 'N'
+AS
+BEGIN
+	DECLARE @IdAppUser INT
+		,@IdAgent VARCHAR(50)
+		,@IdAccountGroup INT
+		,@IdAccount INT
+
+	SELECT @IdAppUser = IdAppUser
+		,@IdAgent = CASE 
+			WHEN RecordType = 3
+				THEN ''
+			ELSE IdRecord
+			END
+		,@IdAccountGroup = IdAccountGroup
+		,@IdAccount = IdAccount
+	FROM dbo.AppUser
+	WHERE AuthenticationToken = @AuthenticationToken
+
+	IF @SyncType = 10
+	BEGIN
+		UPDATE dbo.AppUser_ExchangeSync
+		SET ExchangeSyncCalendarLastModifiedToken = NULL
+			,ExchangeSyncCalendarLastSyncTimeStamp = NULL
+			,ExchangeSyncIdCalendar = CASE 
+				WHEN @RemoveFolder = 'Y'
+					THEN ''
+				ELSE ExchangeSyncIdCalendar
+				END
+		WHERE IdAppUser = @IdAppUser
+
+		UPDATE Calendar_ExternalSync
+		SET ExternalSyncId = NULL
+		WHERE IdCalendar IN (
+				SELECT IdCalendarEvent
+				FROM CalendarEvent WITH (NOLOCK)
+				WHERE IdAppUser = @IdAppUser
+				)
+			AND SyncProviderType = 1
+	END
+	ELSE IF @SyncType = 20
+	BEGIN
+		UPDATE dbo.AppUser_ExchangeSync
+		SET ExchangeSyncContactFolderLastModifiedToken = NULL
+			,ExchangeSyncContactFolderLastSyncTimeStamp = NULL
+			,ExchangeSyncIdContactFolder = CASE 
+				WHEN @RemoveFolder = 'Y'
+					THEN ''
+				ELSE ExchangeSyncIdContactFolder
+				END
+		WHERE IdAppUser = @IdAppUser
+
+		UPDATE Contact_ExternalSync
+		SET ExternalSyncId = NULL
+		WHERE Idcontact IN (
+				SELECT IdContact
+				FROM Contact WITH (NOLOCK)
+				WHERE IdAccountGroup = @IdAccountGroup
+					AND IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+					AND IdAgent = @IdAgent
+				)
+			AND SyncProviderType = 1
+	END
+	ELSE IF @SyncType = 30
+	BEGIN
+		UPDATE dbo.AppUser_ExchangeSync
+		SET ExchangeSyncSentMailFolderLastModifiedToken = NULL
+			,ExchangeSyncSentMailFolderLastSyncTimeStamp = NULL
+		WHERE IdAppUser = @IdAppUser
+	END
+END
+GO
+
+GRANT EXEC
+	ON [dbo].usp_Utility_ResetExchangeSync
+	TO [crm]
