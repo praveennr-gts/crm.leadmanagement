@@ -31,6 +31,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<bool> CheckIfCrossMarketingIsAvailableForListingAsync(string idListing);
 
+		Task<bool> CheckIfCrossMarketingListingIsSharedAsync(string idListing);
+		
 		Task<IEnumerable<Dictionary<string, string>>> GetCrossMarketingListingsAsync();
 
 		Task<int> UpdateCrossMarketingEBlastDateAsync(string idListing, DateTime? date);

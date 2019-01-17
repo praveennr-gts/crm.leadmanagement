@@ -117,6 +117,7 @@
     <Compile Include="DataAccessLayerModule.cs" />
     <Compile Include="DataMiddleware\ConnectionProviderDAL.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesDAL.cs" />
+    <Compile Include="Files\FilesDAL.cs" />
     <Compile Include="MassEmail\MassEmailDAL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteDAL.cs" />
     <Compile Include="Templates\TemplatesDAL.cs" />

@@ -4,21 +4,23 @@ using System.Data;
 using System.Linq;
 using Gabriels.CRM.LeadManagement;
 using System.Web.UI;
-using Castle.Components.DictionaryAdapter;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
-using Gabriels.CRM.BusinessLayer.Entities.MassEmail;
 using Gabriels.CRM.BusinessLayer.MassEmail;
+using System.Text.RegularExpressions;
 
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.Includes.ajax
 {
-    public class Stats : BaseAjaxPage
+	public class Stats : BaseAjaxPage
     {
         public IContactsBL ContactsBL { get; set; }
 		public IDXServiceProxyBL DXServiceProxyBL { get; set; }
 		public IMassEmailBL MassEmailBL { get; set; }
+
+		private static readonly Regex USZipRegex = new Regex(@"^[0-9]{5}$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+		private static readonly Regex CANRegex = new Regex(@"^[ABCEGHJKLMNPRSTVXY]\d[ABCEGHJKLMNPRSTVWXYZ] ?\d[ABCEGHJKLMNPRSTVWXYZ]\d$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
 		protected void Page_Load(object Sender, EventArgs E)
         {
@@ -237,9 +239,13 @@ namespace LeadManagement.Includes.ajax
 							regionLevels.AddRange(new List<int> { (int)RegionLevel.Country, (int)RegionLevel.State, (int)RegionLevel.City, (int)RegionLevel.Neighborhood });
 						}
 
-						var results = suggestWithCount
-										? await DXServiceProxyBL.GetRegionsByNameWithCountAsync(ActionParameters.GetString("keyword"), "sales", regionLevels)
-										: await DXServiceProxyBL.GetRegionsByNameAsync(ActionParameters.GetString("keyword"), regionLevels);
+						var keyword = ActionParameters.GetString("keyword");
+						var results = regionLevels.Contains((int)RegionLevel.Zip) && (USZipRegex.IsMatch(keyword) || CANRegex.IsMatch(keyword))
+										? await DXServiceProxyBL.GetRegionsByZipAsync(keyword)
+										: suggestWithCount
+													? await DXServiceProxyBL.GetRegionsByNameWithCountAsync(keyword, "sales", regionLevels)
+													: await DXServiceProxyBL.GetRegionsByNameAsync(keyword, regionLevels);
+
 						var suggest =
 							results.Select(
 								result =>

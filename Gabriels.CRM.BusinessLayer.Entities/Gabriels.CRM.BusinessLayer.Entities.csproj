@@ -75,6 +75,7 @@
     <Compile Include="Contacts\ContactConsultant.cs" />
     <Compile Include="Contacts\ContactGroup.cs" />
     <Compile Include="Contacts\ContactPurchaseType.cs" />
+    <Compile Include="Contacts\ETeamMember.cs" />
     <Compile Include="Contacts\LaunchStatus.cs" />
     <Compile Include="Contacts\LandlordPreference.cs" />
     <Compile Include="Contacts\LeadStatus.cs" />
@@ -85,8 +86,10 @@
     <Compile Include="Contacts\ContactTag.cs" />
     <Compile Include="DataMiddleware\ConnectionDetails.cs" />
     <Compile Include="DX\LocationSuggestResult.cs" />
+    <Compile Include="Enums\FileType.cs" />
     <Compile Include="Enums\PipelineType.cs" />
     <Compile Include="Enums\ShareType.cs" />
+    <Compile Include="Files\UploadedFile.cs" />
     <Compile Include="Listings\CrossMarketingListing.cs" />
     <Compile Include="Listings\CrossMarketingListingShareOption.cs" />
     <Compile Include="Listings\CrossMarketingListingShareUser.cs" />

@@ -1,5 +1,6 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
@@ -7,135 +8,67 @@ IF OBJECT_ID('usp_Report_AgentBenchmarking_Ranking') IS NOT NULL
 	DROP PROCEDURE usp_Report_AgentBenchmarking_Ranking
 GO
 
-CREATE PROCEDURE [dbo].[usp_Report_AgentBenchmarking_Ranking]--- 10,537,NULL,'Oceanfront,Miami Beach,asfdfdf,dfdff',50
-	@IdAccountGroup INT,
-	@IdAccount INT,
-	@IdAgent VARCHAR(50) = NULL,
-	@Location VARCHAR(200) = NULL,
-	@NumberOfResults INT = 50
+CREATE PROCEDURE [dbo].[usp_Report_AgentBenchmarking_Ranking] @IdAccountGroup INT
+	,@IdAccount INT
+	,@IdAgent VARCHAR(50) = NULL
+	,@Zip VARCHAR(20) = NULL
+	,@Neighborhood VARCHAR(50) = NULL
+	,@City VARCHAR(50) = NULL
+	,@StateAbbr VARCHAR(20) = NULL
+	,@CountryAbbr VARCHAR(20) = NULL
+	,@NumberOfResults INT = 50
 AS
 BEGIN
-
-	DECLARE	@Neighorhood VARCHAR(50) = NULL,
-			@City VARCHAR(50) = NULL,
-			@IdCount INT
-
-	CREATE TABLE #CityNeighborhood (
-		IdNo INT IDENTITY (1, 1),
-		Name VARCHAR(50)
-	)
-
-	INSERT INTO #CityNeighborhood (Name)
-		SELECT
-			[Value]
-		FROM dbo.Split(@Location, ',')
-
-	SELECT
-		@IdCount = MAX(IdNo)
-	FROM #CityNeighborhood
-
-	IF @IdCount = 3
-	BEGIN
-		SELECT
-			@City = Name
-		FROM #CityNeighborhood
-		WHERE IdNo = 1
-	END
-	ELSE IF @IdCount = 4
-	BEGIN
-		SELECT
-			@Neighorhood = Name
-		FROM #CityNeighborhood
-		WHERE IdNo = 1
-
-		SELECT
-			@City = Name
-		FROM #CityNeighborhood
-		WHERE IdNo = 2
-	END
-
-
-
-
-	DECLARE	@TotalSold INT,
-			@TotalRent INT
-
-	SELECT
-		@TotalSold = COUNT(*)
-	FROM CRM_Listings.dbo.DP_DouglasElliman_Listings WITH (NOLOCK)
-	WHERE ListingStatus = 'Sold'
-		AND addrneighborhood = ISNULL(@Neighorhood, addrneighborhood)
-		AND addrcity = ISNULL(@city, addrcity)
-
-	SELECT
-		@TotalRent = COUNT(*)
-	FROM CRM_Listings.dbo.DP_DouglasElliman_Listings WITH (NOLOCK)
-	WHERE ListingStatus = 'Rent'
-		AND addrneighborhood = ISNULL(@Neighorhood, addrneighborhood)
-		AND addrcity = ISNULL(@city, addrcity)
-
-	SELECT
-		IdAgent,
-		COUNT(*) AS count
+	SELECT IdAgent
+		,COUNT(*) AS count
 	INTO #AgentListingCountTotal
-	FROM crm_listings.dbo.DP_DouglasElliman_Listings
+	FROM [$ListingsDatabase$].dbo.DP_DouglasElliman_Listings
 	WHERE Idagent = ISNULL(@IdAgent, Idagent)
-		AND addrneighborhood = ISNULL(@Neighorhood, addrneighborhood)
+		AND addrneighborhood = ISNULL(@Neighborhood, addrneighborhood)
 		AND addrcity = ISNULL(@city, addrcity)
+		AND Zip = ISNULL(@Zip, Zip)
+		AND StateAbbr = ISNULL(@StateAbbr, StateAbbr)
+		AND CountryAbbr = ISNULL(@CountryAbbr, CountryAbbr)
 		AND ListingStatus = 'Available'
 	GROUP BY IdAgent
 
-
-	SELECT
-		IdAgent,
-		ListingStatus,
-		COUNT(*) AS count
+	SELECT IdAgent
+		,ListingStatus
+		,COUNT(*) AS count
 	INTO #AgentListingCount
-	FROM crm_listings.dbo.DP_DouglasElliman_Listings
+	FROM [$ListingsDatabase$].dbo.DP_DouglasElliman_Listings
 	WHERE Idagent = ISNULL(@IdAgent, Idagent)
-		AND addrneighborhood = ISNULL(@Neighorhood, addrneighborhood)
+		AND addrneighborhood = ISNULL(@Neighborhood, addrneighborhood)
 		AND addrcity = ISNULL(@city, addrcity)
-	GROUP BY	IdAgent,
-				ListingStatus
+		AND Zip = ISNULL(@Zip, Zip)
+		AND StateAbbr = ISNULL(@StateAbbr, StateAbbr)
+		AND CountryAbbr = ISNULL(@CountryAbbr, CountryAbbr)
+		AND ListingStatus = 'Sold'
+	GROUP BY IdAgent
+		,ListingStatus
 
-
-
-	SELECT
-		a.IdAgent,
-		AgentNameFirst + ' ' + AgentNameLast AS AgentName,
-		b.count AS 'ActiveListings',
-		c.count AS 'SoldListings',
-		d.count AS 'RentListings' 
+	SELECT a.IdAgent
+		,AgentNameFirst + ' ' + AgentNameLast AS AgentName
+		,c.count AS 'SoldListings'
 	INTO #AgentListings
-	FROM crm.dbo.Cache_Agent a WITH (NOLOCK)
-		LEFT JOIN #AgentListingCount b
-			ON a.Idagent = b.Idagent
-			AND b.ListingStatus = 'Available'
-		LEFT JOIN #AgentListingCount c
-			ON a.Idagent = c.Idagent
-			AND c.ListingStatus = 'Sold'
-		LEFT JOIN #AgentListingCount d
-			ON a.Idagent = d.Idagent
-			AND d.ListingStatus = 'Rent'
+	FROM dbo.Cache_Agent a WITH (NOLOCK)
+	LEFT JOIN #AgentListingCount c ON a.Idagent = c.Idagent
+		AND c.ListingStatus = 'Sold'
 	WHERE IdWebsite = 526
 		AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
 
-
-
-	SELECT TOP (@NumberOfResults)
-		a.IdAgent,
-		AgentName,
-		SoldListings + (h.count * 0.75) AS 'ranking score'
+	SELECT TOP (@NumberOfResults) a.IdAgent
+		,AgentName
+		,ISNULL(SoldListings, 0) + (ISNULL(h.count, 0) * 0.75) AS 'ranking score'
 	FROM #AgentListings a
-		LEFT JOIN #AgentListingCountTotal h
-			ON a.IdAgent = h.IdAgent
-		INNER JOIN AppUser ap
-			ON a.IdAgent=ap.IdRecord AND Active='Y' AND ap.IdAccountGroup=526
-	ORDER BY SoldListings + (h.count * 0.75) DESC
-
-
+	LEFT JOIN #AgentListingCountTotal h ON a.IdAgent = h.IdAgent
+	INNER JOIN AppUser ap ON a.IdAgent = ap.IdRecord
+		AND Active = 'Y'
+		AND ap.IdAccountGroup = 526
+	ORDER BY ISNULL(SoldListings, 0) + (ISNULL(h.count, 0) * 0.75) DESC
 END
-
 GO
 
-GRANT EXEC ON [dbo].usp_Report_AgentBenchmarking_Ranking TO [crm]
+GRANT EXEC
+	ON [dbo].usp_Report_AgentBenchmarking_Ranking
+	TO [crm]

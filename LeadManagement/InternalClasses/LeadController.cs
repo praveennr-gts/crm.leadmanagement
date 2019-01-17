@@ -1683,7 +1683,7 @@ namespace Gabriels.CRM.LeadManagement
 		#region GetAgentsRanked
 
 		[RequiresAuthentication]
-		public static List<KeyValuePair<string, string>> GetAgentsRanked(string locationName)
+		public static List<KeyValuePair<string, string>> GetAgentsRanked(string zip = null, string neighborhood = null, string city = null, string stateAbbr = null, string countryAbbr = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			var agentsRanked = new List<KeyValuePair<string, string>>();
@@ -1692,7 +1692,11 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				new SqlParameter("@IdAccountGroup", currentUser.CurrentContext.IdAccountGroup),
 				new SqlParameter("@IdAccount", currentUser.CurrentContext.IdAccount),
-				new SqlParameter("@Location", locationName)
+				new SqlParameter("@Zip", zip),
+				new SqlParameter("@Neighborhood", neighborhood),
+				new SqlParameter("@City", city),
+				new SqlParameter("@StateAbbr", stateAbbr),
+				new SqlParameter("@CountryAbbr", countryAbbr),
 			};
 
 			try
@@ -1705,7 +1709,7 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("Get Agents Ranked: {0}", locationName), ex));
+				ExceptionLogger.LogException(new CRMException(String.Format("Get Agents Ranked: {0}{1}{2}, {3}, {4}", !string.IsNullOrEmpty(zip) ? zip + ", " : string.Empty, !string.IsNullOrEmpty(neighborhood) ? neighborhood + ", " : string.Empty, city, stateAbbr, countryAbbr, ex)));
 			}
 
 			return agentsRanked;

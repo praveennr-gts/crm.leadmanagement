@@ -77,6 +77,11 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckIfCrossMarketingIsAvailableForListing", new { IdAppUserContext = idAppUserContext, IdListing = idListing });
 		}
 
+		public async Task<bool> CheckIfCrossMarketingListingIsSharedAsync(int idAppUserContext, string idListing)
+		{
+			return await QueryFirstOrDefaultAsync<bool>("usp_CRM_CheckIfCrossMarketingListingIsShared", new { IdAppUserContext = idAppUserContext, IdListing = idListing });
+		}
+
 		public async Task<IEnumerable<CrossMarketingListingInfo>> GetCrossMarketingListingsAsync(int idAppUserContext)
 		{
 			return await QueryAsync<CrossMarketingListingInfo>("usp_CRM_GetCrossMarketingListings", new { IdAppUserContext = idAppUserContext });

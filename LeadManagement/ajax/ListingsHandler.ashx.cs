@@ -17,6 +17,7 @@ namespace LeadManagement.ajax
 		private const string GetListingExpenseCategories = "GetListingExpenseCategories";
 		private const string AddRemoveListingForCrossMarketing = "AddRemoveListingForCrossMarketing";
 		private const string CheckIfCrossMarketingIsAvailableForListing = "CheckIfCrossMarketingIsAvailableForListing";
+		private const string CheckIfCrossMarketingListingIsShared = "CheckIfCrossMarketingListingIsShared";
 		private const string GetCrossMarketingListings = "GetCrossMarketingListings";
 		private const string UpdateCrossMarketingEBlastDate = "UpdateCrossMarketingEBlastDate";
 		private const string GetListingForCrossMarketing = "GetListingForCrossMarketing";
@@ -97,6 +98,19 @@ namespace LeadManagement.ajax
 				case CheckIfCrossMarketingIsAvailableForListing:
 					{
 						var result = await ListingsBL.CheckIfCrossMarketingIsAvailableForListingAsync(ActionParameters.GetString("idListing"));
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								result
+							}
+						};
+					}
+				case CheckIfCrossMarketingListingIsShared:
+					{
+						var result = await ListingsBL.CheckIfCrossMarketingListingIsSharedAsync(ActionParameters.GetString("idListing"));
 
 						return new ProcessActionResult
 						{

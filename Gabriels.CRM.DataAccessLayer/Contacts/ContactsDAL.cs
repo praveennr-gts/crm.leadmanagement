@@ -20,6 +20,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -365,6 +366,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 																	int idAccountGroup,
 																	int idAccount,
 																	string idAgent,
+																	int? idAppUserAgent,
 																	IEnumerable<int> idContacts,
 																	string contactGroupKey,
 																	IEnumerable<string> tags,
@@ -393,7 +395,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 10)
 				   .Query(query =>
 				   _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
-				   _contactSearchFilterProvider.GetAgentFilter(idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactGroups, enableAgentContactGroup) &&
+				   _contactSearchFilterProvider.GetAgentFilter(idAppUserAgent, idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactGroups, enableAgentContactGroup) &&
 				   _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
 				   _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
 				   _contactSearchFilterProvider.GetContactGroupFilter(contactGroupKey) &&
@@ -405,6 +407,35 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				   _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
 				   _contactSearchFilterProvider.GetConsultantFilter(idAppUserConsultant)
 				   ).Sort(sort => sort.Field(field => sortField));
+
+				var elasticClient = GetElasticClient();
+
+				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
+
+				if (!result.IsValid)
+				{
+					throw new CRMException(result.DebugInformation, result.OriginalException);
+				}
+
+				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int)result.Total);
+			}
+			catch (Exception ex)
+			{
+				throw new CRMException(ex);
+			}
+		}
+
+		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByIdsAsync(
+																	IEnumerable<int> idContacts,
+																	int recordsFrom,
+																	int? size)
+		{
+			try
+			{
+
+				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 10)
+				   .Query(query =>
+				   _contactSearchFilterProvider.GetIdContactsFilter(idContacts));
 
 				var elasticClient = GetElasticClient();
 
@@ -620,9 +651,16 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
-		public Task FlagContactsAsync(IEnumerable<StringValueInfo> flags, IEnumerable<IntValueInfo> idContacts, int idAppUserContext)
+		public async Task FlagContactsAsync(IEnumerable<StringValueInfo> flags, IEnumerable<IntValueInfo> idContacts, int idAppUserContext)
 		{
-			throw new NotImplementedException();
+			await ExecuteAsync("usp_CRM_BatchUpdateContactFlag",
+				new
+				{
+					Flags = (flags ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
+					IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+					IdAppUserContext = idAppUserContext
+				});
+
 		}
 
 		public async Task RemoveTagFromAllContactsAsync(int idTag, int idAppUser)
@@ -716,10 +754,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<IEnumerable<ContactInfo>> GetOwnMatchingResidentialBuyersResultsAsync(int idContact)
 		{
-			return await QueryAsync<ContactInfo>("usp_CRM_GetOwnMatchingResidentialBuyersResults", new
+			var contacts = await QueryAsync<dynamic>("usp_CRM_GetOwnMatchingResidentialBuyersResults", new
 			{
 				IdContact = idContact
 			});
+
+			return Slapper.AutoMapper.MapDynamic<ContactInfo>(contacts);
 		}
 
 		public async Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersByAgentAsync(int idAppUser, int idContact)
@@ -756,6 +796,17 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
+		public async Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing, int idAppUserContext)
+		{
+			var contacts = await QueryAsync<dynamic>("usp_CRM_GetMatchingResidentialBuyersResultsByIdListing", new
+			{
+				IdListing = idListing,
+				IdAppUserContext = idAppUserContext
+			});
+
+			return Slapper.AutoMapper.MapDynamic<ContactInfo>(contacts);
+		}
+		
 		public async Task<IEnumerable<ContactTagInfo>> GetTagsByKeysAsync(IEnumerable<StringValueInfo> keys)
 		{
 			return await QueryAsync<ContactTagInfo>("usp_CRM_GetTagsByKeys", new
@@ -788,11 +839,29 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
+		public async Task<IEnumerable<ETeamMemberInfo>> GetETeamMembersAsync(int idAppUser)
+		{
+			return await QueryAsync<ETeamMemberInfo>("usp_CRM_GetETeamMembers ", new
+			{
+				IdAppUser = idAppUser
+			});
+
+		}
+
 		public async Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idWebsite)
 		{
 			return await QueryAsync<ContactConsultantInfo>("usp_CRM_GetConsultants", new
 			{
 				IdWebsite = idWebsite
+			});
+
+		}
+
+		public async Task<IEnumerable<ContactConsultantInfo>> GetGTSConsultantsAsync(int idAppUserContext)
+		{
+			return await QueryAsync<ContactConsultantInfo>("usp_GTS_GetConsultants", new
+			{
+				IdAppUserContext = idAppUserContext
 			});
 
 		}

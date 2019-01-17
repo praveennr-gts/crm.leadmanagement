@@ -1084,10 +1084,6 @@ BEGIN
 		FROM dbo.Lead
 		WHERE IdLead = @IdLead
 
-		---IF @IdAccountGroup=493
-		EXEC [AutoImportContactProfiles] @IdContact = @IdContact
-			,@IdListing = @IdRecord
-
 		--------------------------------------------
 		-- Send Notification
 		--------------------------------------------
@@ -1320,6 +1316,9 @@ BEGIN
 			,@IdLogMPSEmail
 			)
 
+		EXEC [AutoImportContactProfiles] @IdContact = @IdContact
+			,@IdListing = @IdRecord
+
 		IF (
 				@Channel = 'Sales'
 				OR ISNULL(@Channel, '') = ''
@@ -1440,7 +1439,7 @@ BEGIN
 		,[Source]
 		)
 	SELECT TOP 1 IdContact
-		,'insert/update'
+		,'insert'
 		,'mailparser::usp_CRM_SaveLead'
 	FROM Lead
 	WHERE IdLead = @IdLead

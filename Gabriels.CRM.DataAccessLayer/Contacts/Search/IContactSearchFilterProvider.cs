@@ -8,7 +8,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 	{
 		QueryContainer GetAccountFilter(int idAccountGroup, int idAccount);
 
-		QueryContainer GetAgentFilter(string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactGroupInfo> sharedContactGroupInfoCollection, bool enableAgentContactGroup);
+		QueryContainer GetAgentFilter(int? idAppUserAgent, string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactGroupInfo> sharedContactGroupInfoCollection, bool enableAgentContactGroup);
 
 		QueryContainer GetIdContactsFilter(IEnumerable<int> idContacts);
 		

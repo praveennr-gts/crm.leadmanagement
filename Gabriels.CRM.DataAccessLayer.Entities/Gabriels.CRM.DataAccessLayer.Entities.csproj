@@ -106,6 +106,7 @@
     <Compile Include="Contacts\AgentMatchingResidentialBuyersInfo.cs" />
     <Compile Include="Contacts\ContactConsultantInfo.cs" />
     <Compile Include="Contacts\ContactGroupInfo.cs" />
+    <Compile Include="Contacts\ETeamMemberInfo.cs" />
     <Compile Include="Contacts\LandlordPreferenceInfo.cs" />
     <Compile Include="Contacts\LeadTypeInfo.cs" />
     <Compile Include="Contacts\LeadStatusInfo.cs" />
@@ -116,6 +117,7 @@
     <Compile Include="Contacts\UploadedProtectedFileInfo.cs" />
     <Compile Include="Contacts\ContactTagInfo.cs" />
     <Compile Include="DataMiddleware\ConnectionDetailsInfo.cs" />
+    <Compile Include="Files\UploadedFileInfo.cs" />
     <Compile Include="Listings\CrossMarketingListingInfo.cs" />
     <Compile Include="Listings\CrossMarketingListingShareOptionInfo.cs" />
     <Compile Include="Listings\CrossMarketingListingShareUserInfo.cs" />

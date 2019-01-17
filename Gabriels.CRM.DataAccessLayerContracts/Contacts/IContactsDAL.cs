@@ -57,26 +57,32 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 																	int? idAppUserConsultant);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsAsync(
-																bool enableAgentContactGroup,
-																int idAccountGroup,
-																int idAccount,
-																string idAgent,
-																IEnumerable<int> idContacts,
-																string contactGroupKey,
-																IEnumerable<string> tags,
-																int recordsFrom,
-																int? size,
-																string searchTerm,
-																string orderBy,
-																bool orderAscending,
-																IEnumerable<string> contactTypeKeys,
-																IEnumerable<string> excludedContactTypeKeys,
-																IEnumerable<string> leadStatusKeys,
-																IEnumerable<string> leadTypeKeys,
-																string leadFlag,
-																int? idAppUserConsultant,
-																bool allowAccessAgentContacts, 
-																bool allowAccessBrokerContacts);
+		bool enableAgentContactGroup,
+		int idAccountGroup,
+		int idAccount,
+		string idAgent,
+		int? idAppUserAgent, 
+		IEnumerable<int> idContacts,
+		string contactGroupKey,
+		IEnumerable<string> tags,
+		int recordsFrom,
+		int? size,
+		string searchTerm,
+		string orderBy,
+		bool orderAscending,
+		IEnumerable<string> contactTypeKeys,
+		IEnumerable<string> excludedContactTypeKeys,
+		IEnumerable<string> leadStatusKeys,
+		IEnumerable<string> leadTypeKeys,
+		string leadFlag,
+		int? idAppUserConsultant,
+		bool allowAccessAgentContacts,
+		bool allowAccessBrokerContacts);
+
+		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByIdsAsync(
+														IEnumerable<int> idContacts,
+														int recordsFrom,
+														int? size);
 
 		Task<IEnumerable<ContactTypeInfo>> GetContactTypesAsync(int? idWebsite = null);
 		
@@ -140,6 +146,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ContactInfo>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact);
 
+		Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing, int idAppUserContext);
+
 		Task<IEnumerable<ContactTagInfo>> GetTagsByKeysAsync(IEnumerable<StringValueInfo> keys);
 
 		Task<IEnumerable<ContactTagInfo>> GetTagsByIdsAsync(IEnumerable<IntValueInfo> ids);
@@ -148,7 +156,11 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ContactGroupInfo>> GetContactGroupsByIdsAsync(IEnumerable<IntValueInfo> ids);
 
+		Task<IEnumerable<ETeamMemberInfo>> GetETeamMembersAsync(int idAppUser);
+
 		Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idWebsite);
+
+		Task<IEnumerable<ContactConsultantInfo>> GetGTSConsultantsAsync(int idAppUserContext);
 
 		Task IndexAsync(ContactESInfo contactInfo);
 

@@ -5,7 +5,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 	public class EmailESInfo
 	{
 		[JsonProperty("email")]
-		public string EmailAddress { get; set; }
+		public string Email { get; set; }
 
 		[JsonProperty("isVerified")]
 		public bool IsVerified { get; set; }

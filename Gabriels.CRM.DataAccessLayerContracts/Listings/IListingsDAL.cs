@@ -33,6 +33,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 
 		Task<bool> CheckIfCrossMarketingIsAvailableForListingAsync(int idAppUserContext, string idListing);
 
+		Task<bool> CheckIfCrossMarketingListingIsSharedAsync(int idAppUserContext, string idListing);
+
 		Task<IEnumerable<CrossMarketingListingInfo>> GetCrossMarketingListingsAsync(int idAppUserContext);
 
 		Task<IEnumerable<Dictionary<string, string>>> GetListingsByIdsAsync(int idWebsite, IEnumerable<string> ids);

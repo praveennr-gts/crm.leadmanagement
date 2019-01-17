@@ -1,7 +1,9 @@
 ﻿using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.ContextDataProvider;
 using Moq;
 using NUnit.Framework;
 using System.Collections.Generic;
@@ -21,11 +23,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 			//Arrange
 			var configurationBL = new Mock<IConfigurationBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
 
 			configurationBL.Setup(bl => bl.GetLeadTypesAsync(It.IsAny<int?>(), It.IsAny<int?>()))
 				.Returns(Task.FromResult(_collection));
 
-			var mapper = new LeadTypeMetadataMapper(configurationBL.Object, applicationUserProvider.Object);
+			var mapper = new LeadTypeMetadataMapper(configurationBL.Object, applicationUserProvider.Object, dynamicDataProviderFactory.Object);
 
 			//Act
 			var result = await mapper.GetMetadataKeyByIdAsync(It.IsAny<int>());
@@ -40,11 +43,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 			//Arrange
 			var configurationBL = new Mock<IConfigurationBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
 
 			configurationBL.Setup(bl => bl.GetLeadTypesAsync(It.IsAny<int?>(), It.IsAny<int?>()))
 				.Returns(Task.FromResult(_collection));
 
-			var mapper = new LeadTypeMetadataMapper(configurationBL.Object, applicationUserProvider.Object);
+			var mapper = new LeadTypeMetadataMapper(configurationBL.Object, applicationUserProvider.Object, dynamicDataProviderFactory.Object);
 
 			//Act
 			var result = await mapper.GetMetadataKeysByIdsAsync(new List<int> { It.IsAny<int>() });
@@ -59,11 +63,22 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 			//Arrange
 			var configurationBL = new Mock<IConfigurationBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
+			var contextGetter = new Mock<IContextGetter>();
+			var contextSetter = new Mock<IContextSetter>();
+			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
 
 			configurationBL.Setup(bl => bl.GetLeadTypesAsync(It.IsAny<int?>(), It.IsAny<int?>()))
 				.Returns(Task.FromResult(_collection));
+			
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser());
 
-			var mapper = new LeadTypeMetadataMapper(configurationBL.Object, applicationUserProvider.Object);
+			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
+			
+			contextGetter.Setup(getter => getter.GetData(It.IsAny<string>())).Returns(null);
+
+			var mapper = new LeadTypeMetadataMapper(configurationBL.Object, applicationUserProvider.Object, dynamicDataProviderFactory.Object);
 
 			//Act
 			var result = await mapper.GetRecordByMetadataKeyAsync(testKey);
@@ -78,11 +93,22 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 			//Arrange
 			var configurationBL = new Mock<IConfigurationBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
+			var contextGetter = new Mock<IContextGetter>();
+			var contextSetter = new Mock<IContextSetter>();
+			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
 
 			configurationBL.Setup(bl => bl.GetLeadTypesAsync(It.IsAny<int?>(), It.IsAny<int?>()))
 				.Returns(Task.FromResult(_collection));
+			
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+							.Returns(new ApplicationUser());
 
-			var mapper = new LeadTypeMetadataMapper(configurationBL.Object, applicationUserProvider.Object);
+			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
+
+			contextGetter.Setup(getter => getter.GetData(It.IsAny<string>())).Returns(null);
+
+			var mapper = new LeadTypeMetadataMapper(configurationBL.Object, applicationUserProvider.Object, dynamicDataProviderFactory.Object);
 
 			//Act
 			var result = await mapper.GetRecordsByMetadataKeysAsync(new List<string> { testKey });

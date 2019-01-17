@@ -3,18 +3,18 @@ using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using log4net;
 using System;
 using System.Configuration;
+using System.Linq;
 using System.ServiceProcess;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
-using System.Timers;
 using TableDependency.SqlClient;
 
 namespace Gabriels.CRM.Monitor
 {
 	public partial class ContactMonitorService : ServiceBase
 	{
-		private ILog Logger = LogManager.GetLogger("MonitorExceptionLogger");
+		private static ILog Logger = LogManager.GetLogger("MonitorExceptionLogger");
 
 		private string CRMConnectionString = ConfigurationManager.ConnectionStrings["CRMConnectionString"].ConnectionString;
 		private int ActionBlockBoundedCapacity = int.Parse(ConfigurationManager.AppSettings["ActionBlockBoundedCapacity"]);
@@ -24,6 +24,10 @@ namespace Gabriels.CRM.Monitor
 		private SqlTableDependency<ContactChangeLog> contactChangeLogDependency;
 		private ActionBlock<ContactChangeLog> contactIndexBlock;
 
+		private const string InsertAction = "insert";
+		private const string UpdateAction = "update";
+		private const string DeleteAction = "delete";
+
 		public ContactMonitorService()
 		{
 			InitializeComponent();
@@ -31,6 +35,8 @@ namespace Gabriels.CRM.Monitor
 
 		protected override void OnStart(string[] args)
 		{
+			Logger.Info("Starting service.");
+
 			Initialize();
 
 			ProcessPendingContacts();
@@ -38,11 +44,14 @@ namespace Gabriels.CRM.Monitor
 
 		protected override void OnStop()
 		{
+			Logger.Info("Stopping service.");
+
 			CleanUp();
 		}
 
-		public  void Initialize()
+		public void Initialize()
 		{
+			Logger.Info("Initializing service.");
 			try
 			{
 				contactIndexBlock = new ActionBlock<ContactChangeLog>(
@@ -65,11 +74,15 @@ namespace Gabriels.CRM.Monitor
 			catch (Exception ex)
 			{
 				Logger.Error("Initialize error", ex);
+
+				throw;
 			}
 		}
 
 		private void CleanUp()
 		{
+			Logger.Info("CleanUp service.");
+
 			try
 			{
 				cancellationTokenSource.Cancel();
@@ -90,23 +103,51 @@ namespace Gabriels.CRM.Monitor
 		{
 			if (item.IsProcessed) return;
 
-			if (string.Equals(item.Action, "insert", StringComparison.CurrentCultureIgnoreCase) || string.Equals(item.Action, "update", StringComparison.CurrentCultureIgnoreCase))
+			Logger.InfoFormat("ConsumeContactChangeLog: {0} {1}", item.IdContact, item.Action.ToString());
+
+			try
 			{
-				var contactsBL = ModuleContainer.Container.Resolve<IContactsBL>();
+				if (string.Equals(item.Action, InsertAction, StringComparison.CurrentCultureIgnoreCase) || string.Equals(item.Action, UpdateAction, StringComparison.CurrentCultureIgnoreCase))
+				{
+					var contactsBL = ModuleContainer.Container.Resolve<IContactsBL>();
 
-				await contactsBL.IndexByIdContactAsync(item.IdContact);
+					await contactsBL.IndexByIdContactAsync(item.IdContact);
 
-				await contactsBL.UpdateContactChangeLogStatusAsync(item.IdContactChangeLog, true);
+					await contactsBL.UpdateContactChangeLogStatusAsync(item.IdContactChangeLog, true);
+				}
+				else if (string.Equals(item.Action, DeleteAction, StringComparison.CurrentCultureIgnoreCase))
+				{
+					var contactsBL = ModuleContainer.Container.Resolve<IContactsBL>();
+
+					await contactsBL.DeleteContactAsync(item.IdContact);
+
+					await contactsBL.UpdateContactChangeLogStatusAsync(item.IdContactChangeLog, true);
+				}
+				else
+				{
+					Logger.InfoFormat("ConsumeContactChangeLog: no handler defined for action '{0}'", item.Action);
+				}
+			}
+			catch (Exception ex)
+			{
+				Logger.Error("ConsumeContactChangeLog error", ex);
 			}
 		}
 
 		public async Task ProcessPendingContacts()
 		{
+			Logger.Info("ProcessPendingContacts started.");
+
 			try
 			{
 				var logs = await ModuleContainer.Container.Resolve<IContactsBL>().GetUnprocessedContactChangeLogsAsync();
+				Logger.InfoFormat("ProcessPendingContacts: {0}", logs != null ? logs.Count() : 0);
+
 				foreach (var log in logs)
 				{
+					Logger.InfoFormat("ProcessPendingContacts: {0} {1}", log.IdContact, log.Action.ToString());
+
+					//await ConsumeContactChangeLog(log);
 					await contactIndexBlock.SendAsync(log);
 				}
 
@@ -120,18 +161,21 @@ namespace Gabriels.CRM.Monitor
 
 		private void ContactChangeLogDependency_OnChanged(object sender, TableDependency.SqlClient.Base.EventArgs.RecordChangedEventArgs<ContactChangeLog> e)
 		{
+			Logger.InfoFormat("ContactChangeLogDependency_OnChanged: {0} {1} {2}", e.Entity.IdContact, e.Entity.Action.ToString(), e.ChangeType);
+
 			if (e.ChangeType == TableDependency.SqlClient.Base.Enums.ChangeType.Insert || e.ChangeType == TableDependency.SqlClient.Base.Enums.ChangeType.Update)
 			{
-				var changedEntity = e.Entity;
-
 				contactIndexBlock.SendAsync(e.Entity);
+
+				//ConsumeContactChangeLog(e.Entity);
 			}
 		}
-
 
 		private void ContactChangeLogDependency_OnError(object sender, TableDependency.SqlClient.Base.EventArgs.ErrorEventArgs e)
 		{
 			Logger.Error("Sql dependency error", e.Error);
+			
+			Environment.Exit(1);
 		}
 	}
 }

@@ -29,7 +29,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 			return result;
 		}
 		
-		public QueryContainer GetAgentFilter(string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactGroupInfo> sharedContactGroupInfoCollection, bool enableAgentContactGroup)
+		public QueryContainer GetAgentFilter(int? idAppUserAgent, string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactGroupInfo> sharedContactGroupInfoCollection, bool enableAgentContactGroup)
 		{
 			QueryContainer result = null;
 
@@ -57,6 +57,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 				else
 				{
 					result = sharedFilter || agentFilter;
+					
+					if (idAppUserAgent.HasValue)
+					{
+						var consultantFilter = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAppUserConsultant).Value(idAppUserAgent.Value));
+						result = result || consultantFilter;
+
+					}
+
 				}
 			}
 
@@ -90,7 +98,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 								&& new QueryContainerDescriptor<ContactESInfo>().Nested(
 									nested =>
 										nested.Path(path => path.Emails)
-											.Query(query => query.Term(term => term.Field(field => field.Emails.First().EmailAddress).Value(searchTerm)))))
+											.Query(query => query.Term(term => term.Field(field => field.Emails.First().Email).Value(searchTerm)))))
 						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
 							nested =>
 								nested.Path(path => path.Phones)
@@ -179,11 +187,19 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 
 		public QueryContainer GetConsultantFilter(int? idAppUserConsultant)
 		{
+			
 			if (idAppUserConsultant.HasValue)
 			{
-				return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAppUserConsultant).Value(idAppUserConsultant.Value));
+
+				return
+					new QueryContainerDescriptor<ContactESInfo>().Term(
+						term => term.Field(field => field.IdAppUserConsultant).Value(idAppUserConsultant.Value));
+
 			}
+
 			return null;
+
+
 		}
 	}
 }
