@@ -218,6 +218,10 @@ BEGIN
 
 					SET @IdTag = SCOPE_IDENTITY()
 
+					UPDATE Configuration_Tags
+					SET [Key] = LOWER(dbo.[fn_GenerateSlug](NAME) + '-' + convert(VARCHAR, IdTag))
+					WHERE IdTag = @IdTag
+
 					INSERT INTO ContactTag (
 						IdContact
 						,IdTag
