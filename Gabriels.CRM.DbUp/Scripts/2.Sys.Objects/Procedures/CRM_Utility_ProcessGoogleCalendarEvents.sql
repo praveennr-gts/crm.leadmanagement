@@ -102,16 +102,18 @@ BEGIN
 					OR b.IdCalendar = c.IdCalendarEvent
 				WHERE c.IdNo = @MinId
 					AND a.IdEventStatus <> - 10
+					AND b.SyncProviderType = 2
 			ELSE IF @TempAction = 'AddUpdate'
 			BEGIN
 				IF EXISTS (
 						SELECT 1
 						FROM dbo.CalendarEvent a
 						INNER JOIN Calendar_ExternalSync b ON a.IdCalendarEvent = b.IdCalendar
-						INNER JOIN #SyncCalendarEventData c ON b.ExternalSyncId = c.ExternalSyncId
-							OR b.IdCalendar = c.IdCalendarEvent
+						INNER JOIN #SyncCalendarEventData c ON b.IdCalendar = c.IdCalendarEvent
 						WHERE c.IdNo = @MinId
+							AND b.SyncProviderType = 2
 						)
+				BEGIN
 					UPDATE a
 					SET a.Title = @TempTitle
 						,a.Description = @TempDescription
@@ -130,9 +132,18 @@ BEGIN
 						,a.DateModified = ISNULL(c.DateModified, Getdate())
 					FROM dbo.CalendarEvent a
 					INNER JOIN Calendar_ExternalSync b ON a.IdCalendarEvent = b.IdCalendar
-					INNER JOIN #SyncCalendarEventData c ON b.ExternalSyncId = c.ExternalSyncId
-						OR b.IdCalendar = c.IdCalendarEvent
+					INNER JOIN #SyncCalendarEventData c ON b.IdCalendar = c.IdCalendarEvent
 					WHERE c.IdNo = @MinId
+						AND b.SyncProviderType = 2
+
+					UPDATE b
+					SET b.ExternalSyncId = ISNULL(@TempExternalSyncId, b.ExternalSyncId)
+					FROM dbo.CalendarEvent a
+					INNER JOIN Calendar_ExternalSync b ON a.IdCalendarEvent = b.IdCalendar
+					INNER JOIN #SyncCalendarEventData c ON b.IdCalendar = c.IdCalendarEvent
+					WHERE c.IdNo = @MinId
+						AND b.SyncProviderType = 2
+				END
 				ELSE
 				BEGIN
 					INSERT INTO CalendarEvent (
