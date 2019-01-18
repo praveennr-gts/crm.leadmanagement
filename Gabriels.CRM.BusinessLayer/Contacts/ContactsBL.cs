@@ -359,7 +359,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var contactGroup = idContactGroup.HasValue
 				? (await _contactsDAL.GetContactGroupsByIdsAsync(new List<IntValueInfo> { new IntValueInfo { Value = idContactGroup.Value } })).FirstOrDefault()
 				: null;
-			var contacts = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, idAgent, idAppUserAgent,
+			var contacts = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, idAgent?.ToLower(), idAppUserAgent,
 							idContactsCollection, (contactGroup != null ? contactGroup.Key : null), tags, recordsFrom,
 							recordsTo - recordsFrom, searchTerm?.ToLower(), orderBy, orderAscending,
 							contactTypeKeys, excludedContactTypeKeys, leadStatusKeys, leadTypeKeys, leadFlag, idAppUserConsultant,
