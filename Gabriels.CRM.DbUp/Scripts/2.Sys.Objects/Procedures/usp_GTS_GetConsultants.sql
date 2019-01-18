@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_GTS_GetConsultants') IS NOT NULL
 	DROP PROCEDURE usp_GTS_GetConsultants
 GO
 
-CREATE PROCEDURE usp_GTS_GetConsultants @IdAppUserContext INT
+CREATE PROCEDURE [dbo].[usp_GTS_GetConsultants] @IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdAgent VARCHAR(30) = NULL
@@ -29,7 +29,7 @@ BEGIN
 	WHERE b.IdAppUserContext = @IdAppUserContext
 
 	SELECT IdAppUser
-		,FirstName + ' ' + LastName AS 'AgentName'
+		,FirstName + ' ' + LastName AS 'Name'
 	FROM AppUser a WITH (NOLOCK)
 	INNER JOIN TeamAgentAssociation b WITH (NOLOCK) ON a.IdRecord = b.IdAgent
 	INNER JOIN Team c WITH (NOLOCK) ON b.IdTeam = c.IdTeam
