@@ -389,25 +389,24 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 				var sharedContactGroups = (await GetContactGroupsByAccountDataAsync(idAccountGroup, idAccount)).Where(item => item.IsShared);
 
-				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending);
-				var sortField = fieldSort;
+				var queryContainer = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
+									   _contactSearchFilterProvider.GetAgentFilter(idAppUserAgent, idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactGroups, enableAgentContactGroup) &&
+									   _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
+									   _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
+									   _contactSearchFilterProvider.GetContactGroupFilter(contactGroupKey) &&
+									   _contactSearchFilterProvider.GetTagsFilter(tags) &&
+									   _contactSearchFilterProvider.GetContactsTypesFilter(contactTypeKeys) &&
+									   _contactSearchFilterProvider.GetContactsTypesFilter(excludedContactTypeKeys, true) &&
+									   _contactSearchFilterProvider.GetLeadStatusesFilter(leadStatusKeys) &&
+									   _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
+									   _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
+									   _contactSearchFilterProvider.GetConsultantFilter(idAppUserConsultant);
 
+				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending, queryContainer);
+				
 				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 10)
-				   .Query(query =>
-				   _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
-				   _contactSearchFilterProvider.GetAgentFilter(idAppUserAgent, idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactGroups, enableAgentContactGroup) &&
-				   _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
-				   _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
-				   _contactSearchFilterProvider.GetContactGroupFilter(contactGroupKey) &&
-				   _contactSearchFilterProvider.GetTagsFilter(tags) &&
-				   _contactSearchFilterProvider.GetContactsTypesFilter(contactTypeKeys) &&
-				   _contactSearchFilterProvider.GetContactsTypesFilter(excludedContactTypeKeys, true) &&
-				   _contactSearchFilterProvider.GetLeadStatusesFilter(leadStatusKeys) &&
-				   _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
-				   _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
-				   _contactSearchFilterProvider.GetConsultantFilter(idAppUserConsultant)
-				   ).Sort(sort => sort.Field(field => sortField));
-
+										   .Query(query => queryContainer).Sort(sort => sort.Field(field => fieldSort));
+				   
 				var elasticClient = GetElasticClient();
 
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
