@@ -5,7 +5,7 @@ IF NOT EXISTS (
 			AND IdAccount = 537
 			AND ReportName = 'E-Team Broker Stats Report'
 		)
-	INSERT INTO Report_Configuration
+	INSERT INTO Report_Configuration(ReportName, IdAccountGroup, IdAccount, StoredProcedureName, StoredProcedureParams, AllowAgentAccess, ReportGroupName, Active)
 	SELECT 'E-Team Broker Stats Report'
 		,526
 		,537
@@ -14,4 +14,5 @@ IF NOT EXISTS (
 		,'N'
 		,''
 		,'Y'
+
 GO
