@@ -160,6 +160,16 @@ BEGIN
 		FROM @ContactEmails
 		WHERE [primary] = 1
 
+		IF NOT EXISTS (
+				SELECT 1
+				FROM dbo.Configuration_WebsitePrimaryAccount WITH (NOLOCK)
+				WHERE IdWebsite = @IdWebsite
+				)
+			SELECT @IdAccount = IdAccount
+			FROM Cache_Agent WITH (NOLOCK)
+			WHERE IdAgent = @IdAgent
+				AND IdWebsite = @IdWebsite
+
 		--------------------------------------------------- 
 		-- Check Contact Exists 
 		--------------------------------------------------- 
@@ -740,13 +750,13 @@ BEGIN
 						,@IdWebsite
 
 					INSERT INTO Contact_ExternalSync (
-							Idcontact
-							,ExternalSyncId
-							,SyncProviderType
-							)
-						SELECT @IdContact
-							,''
-							,1
+						Idcontact
+						,ExternalSyncId
+						,SyncProviderType
+						)
+					SELECT @IdContact
+						,''
+						,1
 
 					--------------------------------------------------- 
 					-- Create Lead 
@@ -794,8 +804,6 @@ BEGIN
 
 						-- LeadFlag - varchar(max) 
 						SET @IdLead = Scope_identity()
-
-						
 
 						INSERT INTO LeadRecordAssociation (
 							IdLead
