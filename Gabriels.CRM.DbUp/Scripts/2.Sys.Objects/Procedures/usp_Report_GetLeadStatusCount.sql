@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Report_GetLeadStatusCount') IS NOT NULL
 	DROP PROCEDURE usp_Report_GetLeadStatusCount
 GO
 
-CREATE PROCEDURE [dbo].[usp_Report_GetLeadStatusCount] -- 483,NULL,484
+CREATE PROCEDURE [dbo].[usp_Report_GetLeadStatusCount] 
 	@IdAccountGroup INT
 	,-- IdAgent is uniquely identified under each IdAccountGroup
 	@IdAgent NVARCHAR(50) = NULL
@@ -184,6 +184,7 @@ BEGIN
 		CREATE TABLE #TEMP (
 			IdLeadStatus INT
 			,NAME VARCHAR(200)
+			,[KEY] VARCHAR(200)
 			)
 
 		INSERT INTO #TEMP
@@ -199,7 +200,7 @@ BEGIN
 		SELECT IdLeadStatus
 			,COUNT(*) AS CNT
 		FROM Lead a WITH (NOLOCK)
-		INNER JOIN dbo.Contact ct ON a.idContact = ct.IdContact
+		INNER JOIN dbo.Contact ct WITH (NOLOCK) ON a.idContact = ct.IdContact
 		WHERE IdAgent = ISNULL(@IdAgent, IdAgent)
 			AND (
 				IdAccount = ISNULL(@IdAccount, IdAccount)
@@ -251,6 +252,7 @@ BEGIN
 		ORDER BY IdLeadStatus
 			,NAME
 END
+
 GO
 
 GRANT EXEC
