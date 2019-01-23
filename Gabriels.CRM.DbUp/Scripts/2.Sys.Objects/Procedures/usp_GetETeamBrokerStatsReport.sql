@@ -11,11 +11,21 @@ GO
 CREATE PROCEDURE [dbo].[usp_GetETeamBrokerStatsReport] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdUser INT
-	,@StartDate DATETIME
-	,@EndDate DATETIME
+	,@StartDate DATETIME = NULL
+	,@EndDate DATETIME = NULL
 AS
 BEGIN
 	SET NOCOUNT ON
+
+	IF (
+			@StartDate IS NULL
+			OR @EndDate IS NULL
+			)
+	BEGIN
+		SELECT '<span style=''display: block;text-align:center''>Date interval must be added in order to see results</span>' Message
+
+		RETURN
+	END
 
 	DECLARE @BaseAgents TABLE (
 		IdAgent VARCHAR(50)
@@ -108,17 +118,14 @@ BEGIN
 		,BA.OfficeName [Office/Region]
 		,SUM(D.Commission) [Total Commissions]
 		,NULLIF(CAST(AVG(L.Referral) AS DECIMAL(4, 2)), 0.00) [Avg Referral Fee]
-		,NULLIF(CASE 
-				WHEN COUNT(L.IdLead) = 0
-					THEN 0.00
-				ELSE CAST(CAST(COUNT(D.IdDeal) AS FLOAT) / CAST(COUNT(L.IdLead) AS FLOAT) AS DECIMAL(4, 2)) * 100
-				END, 0.00) [Conversion Rate]
+		,NULLIF(CAST(CAST(COUNT(D.IdDeal) AS FLOAT) / CAST(COUNT(L.IdLead) AS FLOAT) AS DECIMAL(4, 2)) * 100, 0.00) [Conversion Rate]
 		,NULLIF(COUNT(L.IdLead), 0) [Number of Referrals Received]
 	FROM @BaseAgents BA
 	LEFT JOIN @Leads L ON BA.IdAgent = L.IdAgent
 	LEFT JOIN @Deals D ON L.IdLead = D.IdLead
 	GROUP BY BA.AgentName
 		,BA.OfficeName
+	HAVING COUNT(L.IdLead) > 0
 	ORDER BY COUNT(L.IdLead) DESC
 
 	SET NOCOUNT OFF
