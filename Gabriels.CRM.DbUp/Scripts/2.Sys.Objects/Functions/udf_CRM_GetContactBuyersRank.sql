@@ -293,6 +293,13 @@ BEGIN
 	IF @Rank = 0
 		SET @Rank = 1
 
+	IF @NumberofSalesInquiries <= 0
+		AND @NumberofSavedListings <= 0
+		AND @NumberofSavedSearches <= 0
+		AND @Numberofemailalertsinteractions <= 0
+		AND @NumberofShowings <= 0
+		SET @Rank = NULL
+
 	--Select @NumberofSalesInquiries 'Number of Sales Inquiries',
 	--@NumberofSavedListings 'Number of Saved Listings',
 	---@NumberofSavedSearches 'Number of Saved Searches',
