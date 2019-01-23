@@ -12,6 +12,9 @@ CREATE PROCEDURE [dbo].[usp_CRM_CanLoginAs] @CurrentIdAppUser INT
 	,@IdAppUser INT
 AS
 BEGIN
+	DECLARE @CurrentUserIdRecord INT
+		,@NewUserIdRecord INT
+
 	SELECT p.idpermission
 		,p.PermissionName
 	INTO #NewUser
@@ -32,6 +35,14 @@ BEGIN
 	INNER JOIN Permissions p WITH (NOLOCK) ON rp.IdPermission = p.IdPermission
 	WHERE c.IdAppUser = @CurrentIdAppUser
 
+	SELECT @CurrentUserIdRecord = RecordType
+	FROM Appuser WITH (NOLOCK)
+	WHERE IdAppUser = @CurrentIdAppUser
+
+	SELECT @NewUserIdRecord = RecordType
+	FROM Appuser WITH (NOLOCK)
+	WHERE IdAppUser = @IdAppUser
+
 	IF NOT EXISTS (
 			SELECT a.idpermission
 				,b.PermissionName
@@ -39,13 +50,20 @@ BEGIN
 			LEFT JOIN #CurrentUser b ON a.IdPermission = b.IdPermission
 			WHERE b.PermissionName IS NULL
 			)
+		OR (
+			@CurrentUserIdRecord IN (
+				3
+				,4
+				)
+			AND @NewUserIdRecord < 3
+			)
 		SELECT 1 AS Result
 	ELSE
 		SELECT 0 AS Result
 END
 
-Go
+GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_CanLoginAs
 	TO [crm]
-
