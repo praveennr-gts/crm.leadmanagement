@@ -87,15 +87,6 @@ BEGIN
 
 			SET @IdContact = SCOPE_IDENTITY()
 
-			INSERT INTO Contact_ExternalSync (
-				Idcontact
-				,ExternalSyncId
-				,SyncProviderType
-				)
-			SELECT @IdContact
-				,ISNULL(@ExternalSyncId, '')
-				,1
-
 			IF ISNULL(@Email, '') <> ''
 			BEGIN
 				INSERT INTO ContactEmails (
@@ -168,7 +159,34 @@ BEGIN
 					)
 				SELECT @IdContact
 					,@IdContactType
+
+			INSERT INTO ContactChangeLogs (
+				IdContact
+				,Action
+				,IsProcessed
+				,Source
+				,DateCreated
+				)
+			SELECT @IdContact
+				,'insert'
+				,0
+				,'EWS Contact'
+				,getdate()
 		END
+
+		IF NOT EXISTS (
+				SELECT 1
+				FROM Contact_ExternalSync WITH (NOLOCK)
+				WHERE IdContact = @IdContact
+				)
+			INSERT INTO Contact_ExternalSync (
+				Idcontact
+				,ExternalSyncId
+				,SyncProviderType
+				)
+			SELECT @IdContact
+				,ISNULL(@ExternalSyncId, '')
+				,1
 
 		SELECT ISNULL(@IdContact, - 1) AS IdContact
 
