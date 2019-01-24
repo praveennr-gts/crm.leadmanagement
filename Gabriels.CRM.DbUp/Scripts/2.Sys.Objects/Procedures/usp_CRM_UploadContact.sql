@@ -38,6 +38,61 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
+	INSERT INTO taggggs (
+		IdContactGroup
+		,IdAgent
+		,IdAccount
+		,IdAccountGroup
+		,NAME
+		,Email
+		,ExtraInfo
+		,Tag
+		,IdParentContact
+		,Consultant
+		,Title
+		,AutoConvertToLead
+		,Phone
+		,IdContactType
+		,Company
+		,Address1
+		,Address2
+		,City
+		,STATE
+		,Zip
+		,Country
+		,Notes
+		,SubscribedToEmails
+		,CommercialBudget
+		,ResidentialBudget
+		,RenterBudget
+		)
+	SELECT @IdContactGroup
+		,@IdAgent
+		,@IdAccount
+		,@IdAccountGroup
+		,@Name
+		,@Email
+		,@ExtraInfo
+		,@Tag
+		,@IdParentContact
+		,@Consultant
+		,@Title
+		,@AutoConvertToLead
+		,@Phone
+		,@IdContactType
+		,@Company
+		,@Address1
+		,@Address2
+		,@City
+		,@State
+		,@Zip
+		,@Country
+		,@Notes
+		,@SubscribedToEmails
+		,@CommercialBudget
+		,@ResidentialBudget
+		,@RenterBudget
+
 	BEGIN TRY
 		BEGIN TRANSACTION
 
@@ -51,6 +106,9 @@ BEGIN
 			,@IdAppUser INT
 			,@IdTag INT
 			,@ErrorMessage VARCHAR(4000)
+			,@CountOfTag INT
+			,@MinTag INT
+			,@MaxTag INT
 
 		SELECT @IdAppUser = IdAppUser
 			,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -218,12 +276,18 @@ BEGIN
 						,IdAccountGroup
 						,IdAccount
 						,IdAppUser
+						,IsCompany
 						)
 					SELECT @TagValue
 						,0
 						,@IdAccountGroup
 						,@IdAccount
 						,@IdAppUser
+						,CASE 
+							WHEN @IdAppUser > 0
+								THEN 0
+							ELSE 1
+							END
 
 					SET @IdTag = SCOPE_IDENTITY()
 
