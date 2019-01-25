@@ -57,7 +57,7 @@ BEGIN
 				) a
 			GROUP BY DateUnit
 			) b ON a.RefDate = b.ReportDate
-		ORDER BY YEAR(a.RefDate) ASC
+		ORDER BY YEAR(a.RefDate),MONTH(a.RefDate),DAY(a.RefDate) ASC
 	END
 
 	IF @TimeUnit = 1
@@ -102,7 +102,7 @@ BEGIN
 				) a
 			GROUP BY DateUnit
 			) b ON a.RefDate = b.ReportDate
-		ORDER BY YEAR(a.RefDate) ASC
+		ORDER BY YEAR(a.RefDate),MONTH(a.RefDate),DAY(a.RefDate) ASC
 	END
 
 	IF @TimeUnit = 2
@@ -147,7 +147,7 @@ BEGIN
 				) a
 			GROUP BY DateUnit
 			) b ON a.RefDate = b.ReportDate
-		ORDER BY YEAR(a.RefDate) ASC
+		ORDER BY YEAR(a.RefDate),MONTH(a.RefDate),DAY(a.RefDate) ASC
 	END
 END
 GO
