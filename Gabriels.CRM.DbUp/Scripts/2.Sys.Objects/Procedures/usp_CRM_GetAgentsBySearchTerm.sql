@@ -110,7 +110,7 @@ BEGIN
 		AND b.Active = 'Y'
 	LEFT JOIN dbo.AppUser_ProfileInfo API WITH (NOLOCK) ON b.IdAppUser = API.IdAppUser
 	LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON a.IdAgent = AD.IdAgent
-	LEFT JOIN dbo.AgentDataConfig adc WITH (NOLOCK) ON a.IdWebsite = adc.IdWebsite
+	LEFT JOIN dbo.Configuration_AgentData adc WITH (NOLOCK) ON a.IdWebsite = adc.IdWebsite
 	WHERE a.IdWebsite = @IdWebsite
 		AND (
 			b.RecordType NOT IN (
