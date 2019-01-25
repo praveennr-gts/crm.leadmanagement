@@ -96,7 +96,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				var user = _applicationUserProvider.GetApplicationUser();
 
-				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.Token, includeCustomerInfo);
+				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.IdAppUser, includeCustomerInfo);
 
 				return Mapper.Map<Contact>(contactInfo);
 			});
@@ -108,7 +108,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				var user = _applicationUserProvider.GetApplicationUser();
 
-				var contactInfo = await _contactsDAL.GetContactByIdLeadAsync(idLead, user.Token);
+				var contactInfo = await _contactsDAL.GetContactByIdLeadAsync(idLead, user.IdAppUser);
 
 				return Mapper.Map<Contact>(contactInfo);
 			});
@@ -141,7 +141,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
 			//{
-			var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent, user.Token);
+			var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent);
 
 			if (_elasticSearchConfigurationProvider.Enabled)
 			{
@@ -184,11 +184,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
 			//{
-			await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.Token);
+			await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser);
 
 			if (_elasticSearchConfigurationProvider.Enabled)
 			{
-				contactInfo = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.Token);
+				contactInfo = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.IdAppUser);
 
 				var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
 

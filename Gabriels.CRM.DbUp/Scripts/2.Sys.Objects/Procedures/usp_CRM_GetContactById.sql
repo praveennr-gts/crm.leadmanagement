@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_CRM_GetContactById') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetContactById] @IdContact INT
-	,@AuthenticationToken VARCHAR(500) = NULL
+	,@IdAppUser INT = NULL
 	,@AllowAgentAccessBrokerContacts CHAR(1) = 'N'
 	,@IncludeCustomerInfo BIT = 0
 	,@IsAdminMode BIT = 0
@@ -28,8 +28,8 @@ BEGIN
 		,@RoutingAgents VARCHAR(4000)
 		,@Idlead INT = NULL
 		,@RoutingMode INT
-		,@IdAppUser INT
-
+		,@AuthenticationToken VARCHAR(500) = NULL
+		
 	SELECT @Idlead = IdLead
 	FROM Lead WITH (NOLOCK)
 	WHERE IdContact = @IdContact
@@ -46,9 +46,9 @@ BEGIN
 					THEN IdRecord
 				ELSE NULL
 				END
-			,@IdAppUser = IdAppUser
+			,@AuthenticationToken = AuthenticationToken
 		FROM dbo.AppUser WITH (NOLOCK)
-		WHERE AuthenticationToken = @AuthenticationToken
+		WHERE IdAppUser = @IdAppUser
 	END
 	ELSE
 	BEGIN

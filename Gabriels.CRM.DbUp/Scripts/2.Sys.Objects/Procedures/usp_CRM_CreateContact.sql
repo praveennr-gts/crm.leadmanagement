@@ -46,7 +46,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdContactGroup INT
 	,@Comments NVARCHAR(max) = NULL
 	,@IdLeadStatus INT = 10
 	,@IdLeadType INT = 10
-	,@AuthenticationToken VARCHAR(500) = NULL
 	,@LeadFlag VARCHAR(max) = NULL
 	,@ConvertToLead BIT = 0
 	,@ContactLocations CONTACTLOCATIONTVP readonly

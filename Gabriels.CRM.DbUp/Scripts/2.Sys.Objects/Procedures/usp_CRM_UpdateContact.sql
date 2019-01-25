@@ -17,7 +17,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@Active BIT = 1
 	,@ExternalSyncId VARCHAR(500) = NULL
 	,@IdAgent VARCHAR(500) = NULL
-	,@AuthenticationToken VARCHAR(500) = NULL
+	,@IdAppUser INT = NULL
 	,@ContactType VARCHAR(100) = NULL
 	,@Consultant VARCHAR(200) = NULL
 	,@ResidentialBudget DECIMAL(14, 2) = NULL
@@ -131,7 +131,6 @@ BEGIN
 			,@ExistingBirthDate DATE
 			,@NewBirthDate DATE
 			,@EventName VARCHAR(1000)
-			,@IdAppUser INT = NULL
 			,@DisassociateRestrictedGroupAccess BIT = 0
 			,@DisassociateRestrictedTag BIT = 0
 			,@CurrentContactGroupRestriction BIT
@@ -155,9 +154,8 @@ BEGIN
 					THEN IdRecord
 				ELSE NULL
 				END
-			,@IdAppUser = IdAppUser
 		FROM dbo.AppUser WITH (NOLOCK)
-		WHERE AuthenticationToken = @AuthenticationToken
+		WHERE IdAppUser = @IdAppUser
 
 		SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
