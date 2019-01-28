@@ -8,8 +8,8 @@ IF OBJECT_ID('trg_CRM_Queue_Email_SendEmailToRedis') IS NOT NULL
 	DROP TRIGGER trg_CRM_Queue_Email_SendEmailToRedis
 GO
 
-CREATE TRIGGER dbo.trg_CRM_Emails_SendEmailToRedis ON dbo.Queue_Email
-AFTER INSERT
+CREATE TRIGGER dbo.trg_CRM_Queue_Email_SendEmailToRedis ON dbo.Queue_Email
+AFTER INSERT, UPDATE
 AS
 BEGIN
 	-- SET NOCOUNT ON added to prevent extra result sets from
