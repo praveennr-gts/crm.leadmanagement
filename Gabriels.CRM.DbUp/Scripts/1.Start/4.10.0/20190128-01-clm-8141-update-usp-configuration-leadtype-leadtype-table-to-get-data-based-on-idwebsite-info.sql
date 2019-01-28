@@ -2,29 +2,30 @@ IF NOT EXISTS (
 		SELECT 1
 		FROM INFORMATION_SCHEMA.TABLES
 		WHERE TABLE_TYPE = 'BASE TABLE'
-			AND TABLE_NAME = 'WebsiteLeadTypes'
+			AND TABLE_NAME = 'Configuration_WebsiteLeadTypes'
 		)
 BEGIN
-	CREATE TABLE WebsiteLeadTypes (
+	CREATE TABLE Configuration_WebsiteLeadTypes (
 		IdWebsite INT
 		,IdLeadType INT
 		,Name VARCHAR(500)
 		,Enabled BIT
 		)
 
-	INSERT INTO WebsiteLeadTypes (
-		IdWebsite
-		,IdLeadType
-		,Name
-		,Enabled
-		)
-	WITH CTE(Name, NumOfName) AS (
+	;WITH CTE(Name, NumOfName) AS (
 			SELECT Name
 				,COUNT(*)
 			FROM Leadtype
 			GROUP BY Name
 			HAVING COUNT(*) > 1
 			)
+			
+	INSERT INTO Configuration_WebsiteLeadTypes (
+		IdWebsite
+		,IdLeadType
+		,Name
+		,Enabled
+		)		
 	SELECT 0
 		,IdLeadType
 		,Name
@@ -48,7 +49,7 @@ BEGIN
 			)
 	GROUP BY Name
 
-	INSERT INTO WebsiteLeadTypes (
+	INSERT INTO Configuration_WebsiteLeadTypes (
 		IdWebsite
 		,IdLeadType
 		,Name

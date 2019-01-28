@@ -13,13 +13,13 @@ AS
 BEGIN
 	IF NOT EXISTS (
 			SELECT 1
-			FROM dbo.WebsiteLeadTypes
+			FROM Configuration_WebsiteLeadTypes 
 			WHERE IdWebsite = @IdWebsite
 			)
 	BEGIN
 		SELECT IdLeadType
 			,NAME
-		FROM dbo.WebsiteLeadTypes
+		FROM Configuration_WebsiteLeadTypes 
 		WHERE IdWebsite = 0
 		ORDER BY Name ASC
 	END
@@ -27,7 +27,7 @@ BEGIN
 	BEGIN
 		SELECT IdLeadType
 			,NAME
-		FROM dbo.WebsiteLeadTypes
+		FROM Configuration_WebsiteLeadTypes 
 		WHERE IdWebsite = @IdWebsite
 		ORDER BY Name ASC
 	END
