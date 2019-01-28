@@ -218,12 +218,18 @@ BEGIN
 						,IdAccountGroup
 						,IdAccount
 						,IdAppUser
+						,IsCompany
 						)
 					SELECT @TagValue
 						,0
 						,@IdAccountGroup
 						,@IdAccount
 						,@IdAppUser
+						,CASE 
+							WHEN @IdAppUser > 0
+								THEN 0
+							ELSE 1
+							END
 
 					SET @IdTag = SCOPE_IDENTITY()
 
