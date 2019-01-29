@@ -108,6 +108,22 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => src.Price != null ? src.Price.Min : null))
 				.ForMember(dst => dst.MaxPrice,
 					map => map.ResolveUsing(src => src.Price != null ? src.Price.Max : null));
+
+			CreateMap<ContactESInfo, ContactAssignmentInfo>()
+				.ForMember(dst => dst.IdContact,
+					map => map.ResolveUsing(src => src.Id))
+				.ForMember(dst => dst.DateCreated,
+					map => map.ResolveUsing(src => src.Date.DateCreated))
+				.ForMember(dts => dts.Name,
+					map => map.ResolveUsing(src => src.Name))
+				.ForMember(dts => dts.AgentName,
+					map => map.ResolveUsing(src => src.AgentName))
+				.ForMember(dts => dts.DateAssigned,
+					map => map.ResolveUsing(src => src.Date.DateAssigned))
+				.ForMember(dts => dts.Source,
+					map => map.ResolveUsing(src => src.Lead != null  && src.Lead.Type != null ? src.Lead.Type : string.Empty))
+				.ForMember(dts => dts.LastActive,
+					map => map.ResolveUsing(src => src.Date.LastActive));
 		}
 	}
 }

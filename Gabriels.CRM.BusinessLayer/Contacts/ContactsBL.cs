@@ -379,7 +379,50 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			
 			return result;
 		}
-		
+
+		public async Task<IEnumerable<ContactAssignment>> SearchContactsByAgentAndDateAssignedAsync(
+														string idAgent,
+														DateTime startAssignedDate,
+														DateTime endAssignedDate,
+														int recordsFrom = 0,
+														int? recordsTo = null,
+														string orderBy = "dateassigned",
+														bool orderAscending = false)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var startAssignedServerDate = (DateTime)_timeZoneBL.ConvertToServerTimeZone(startAssignedDate, user.UTCOffsetMinutes);
+			var endAssignedServerDate = (DateTime)_timeZoneBL.ConvertToServerTimeZone(endAssignedDate, user.UTCOffsetMinutes);
+
+			var contactESInfo = await _contactsDAL.SearchContactsByAgentAndDateAssignedAsync(user.IdAccountGroup, user.IdAccount, idAgent?.ToLower(), startAssignedServerDate, endAssignedServerDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending);
+
+			var contactAssignmentInfo = Mapper.Map<IEnumerable<ContactAssignmentInfo>>(contactESInfo.Item1);
+
+			if (contactAssignmentInfo.Any())
+			{
+				var inquiryData = await _contactsDAL.GetInquiryDataByIdContactsAsync(contactAssignmentInfo.Select(item => new IntValueInfo { Value = item.IdContact }));
+
+				foreach (var inquiry in inquiryData)
+				{
+					var contact = contactAssignmentInfo.First(c => c.IdContact.Equals(inquiry.IdContact));
+					if (contact != null)
+					{
+						contact.InquiryInfo = inquiry.InquiryInfo;
+						contact.InquirySource = inquiry.InquirySource;
+					}
+				}
+			}
+
+			var result = Mapper.Map<IEnumerable<ContactAssignment>>(contactAssignmentInfo);
+
+			if (result.Any())
+			{
+				result.First().TotalResults = contactESInfo.Item2;
+			}
+
+			return result;
+		}
+
 		public async Task<IEnumerable<ContactType>> GetContactTypesAsync(int? idWebsite = null)
 		{
 			var result = await _contactsDAL.GetContactTypesAsync(idWebsite);

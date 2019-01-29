@@ -194,6 +194,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactConsultantInfo, ContactConsultant>();
 			CreateMap<ContactPurchaseType, ContactPurchaseTypeInfo>();
 			CreateMap<LeadStatus, LeadStatusInfo>();
+			CreateMap<ContactAssignment, ContactAssignmentInfo>();
 		}
 	}
 }

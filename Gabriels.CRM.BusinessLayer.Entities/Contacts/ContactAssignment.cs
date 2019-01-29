@@ -1,0 +1,18 @@
+﻿using System;
+
+namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
+{
+	public class ContactAssignment
+	{
+		public int IdContact { get; set; }
+		public DateTime DateCreated { get; set; }
+		public string Name { get; set; }
+		public string AgentName { get; set; }
+		public DateTime DateAssigned { get; set; }
+		public string Source { get; set; }
+		public string InquirySource { get; set; }
+		public string InquiryInfo { get; set; }
+		public DateTime LastActive { get; set; }
+		public int TotalResults { get; set; }
+	}
+}
