@@ -17,6 +17,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => src.IsSubscribedToEmails))
 				.ForMember(dst => dst.DateCreated,
 					map => map.ResolveUsing(src => src.Date.DateCreated))
+				.ForMember(dst => dst.DateAssigned,
+					map => map.ResolveUsing(src => src.Date.DateAssigned))
 				.ForMember(dst => dst.LastActive,
 					map => map.ResolveUsing(src => src.Date.LastActive))
 				.ForMember(dst => dst.Birthday,
