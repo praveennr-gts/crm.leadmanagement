@@ -26,8 +26,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.Transactions;
-using Castle.Core.Internal;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -380,7 +378,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return result;
 		}
 
-		public async Task<IEnumerable<ContactAssignment>> SearchContactsByAgentAndDateAssignedAsync(
+		public async Task<Tuple<IEnumerable<ContactAssignment>, int>> SearchContactsByAgentAndDateAssignedAsync(
 														string idAgent,
 														DateTime startAssignedDate,
 														DateTime endAssignedDate,
@@ -400,27 +398,21 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			if (contactAssignmentInfo.Any())
 			{
-				var inquiryData = await _contactsDAL.GetInquiryDataByIdContactsAsync(contactAssignmentInfo.Select(item => new IntValueInfo { Value = item.IdContact }));
+				var inquiryData = (await _contactsDAL.GetInquiryDataByIdContactsAsync(contactAssignmentInfo.Select(item => new IntValueInfo { Value = item.IdContact }))).ToDictionary(item => item.IdContact, item => item);
 
-				foreach (var inquiry in inquiryData)
+				if (inquiryData.Any())
 				{
-					var contact = contactAssignmentInfo.First(c => c.IdContact.Equals(inquiry.IdContact));
-					if (contact != null)
+					foreach (ContactAssignmentInfo contact in contactAssignmentInfo.Where(c => inquiryData.ContainsKey(c.IdContact)))
 					{
-						contact.InquiryInfo = inquiry.InquiryInfo;
-						contact.InquirySource = inquiry.InquirySource;
+						contact.InquiryInfo = inquiryData[contact.IdContact].InquiryInfo;
+						contact.InquirySource = inquiryData[contact.IdContact].InquirySource;
 					}
 				}
 			}
 
-			var result = Mapper.Map<IEnumerable<ContactAssignment>>(contactAssignmentInfo);
+			var contacts = Mapper.Map<IEnumerable<ContactAssignment>>(contactAssignmentInfo);
 
-			if (result.Any())
-			{
-				result.First().TotalResults = contactESInfo.Item2;
-			}
-
-			return result;
+			return new Tuple<IEnumerable<ContactAssignment>, int>(contacts, contactESInfo.Item2);
 		}
 
 		public async Task<IEnumerable<ContactType>> GetContactTypesAsync(int? idWebsite = null)

@@ -9,7 +9,7 @@ namespace LeadManagement.ajax
 {
 	public class ContactsHandler : AjaxHandler
 	{
-		private const string GetContactsForWidget = "GetContactsForWidget";
+		private const string GetContactsAssignmentInfo = "GetContactsAssignmentInfo";
 
 		public IContactsBL ContactsBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -20,7 +20,7 @@ namespace LeadManagement.ajax
 
 			switch (action)
 			{
-				case GetContactsForWidget:
+				case GetContactsAssignmentInfo:
 					{
 						var idAgent = ActionParameters.GetString("idAgent");
 						var startAssignedDate = ActionParameters.GetDateTimeOrNull("startDate");
@@ -38,7 +38,7 @@ namespace LeadManagement.ajax
 						var orderBy = ActionParameters.GetString("orderBy");
 						var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
 
-						var contacts = await ContactsBL.SearchContactsByAgentAndDateAssignedAsync(
+						var result = await ContactsBL.SearchContactsByAgentAndDateAssignedAsync(
 														idAgent,
 														(DateTime)startAssignedDate,
 														(DateTime)endAssignedDate,
@@ -51,8 +51,8 @@ namespace LeadManagement.ajax
 							Status = true,
 							Data = new
 							{
-								contacts,
-								totalResults = contacts.Any() ? contacts.First().TotalResults : 0
+								contacts = result.Item1,
+								totalResults = result.Item2
 							}
 						};
 					}

@@ -5,6 +5,7 @@ using Castle.Core.Internal;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Nest;
+using Gabriels.CRM.Common.Constants;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 {
@@ -219,9 +220,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 						.Query(q => q
 							.DateRange(dr => dr
 								.Field(field => field.Date.DateAssigned)
-								.GreaterThanOrEquals(startAssignedServerDate.ToString("yyyy-MM-dd HH:mm:ss"))
-								.LessThanOrEquals(endAssignedServerDate.ToString("yyyy-MM-dd HH:mm:ss"))
-								.Format("yyyy-MM-dd HH:mm:ss")
+								.GreaterThanOrEquals(startAssignedServerDate.ToString(DateTimeFormats.ESDateFormatString))
+								.LessThanOrEquals(endAssignedServerDate.ToString(DateTimeFormats.ESDateFormatString))
+								.Format(DateTimeFormats.ESDateFormatString)
 								.TimeZone("EST")
 							)
 						)

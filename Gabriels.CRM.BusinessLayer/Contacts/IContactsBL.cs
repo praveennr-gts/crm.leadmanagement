@@ -70,7 +70,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 														string leadFlag = null, 
 														int? idAppUserConsultant = null);
 
-		Task<IEnumerable<ContactAssignment>> SearchContactsByAgentAndDateAssignedAsync(
+		Task<Tuple<IEnumerable<ContactAssignment>, int>> SearchContactsByAgentAndDateAssignedAsync(
 													   string idAgent,
 													   DateTime startAssignedDate,
 													   DateTime endAssignedDate,
