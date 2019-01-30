@@ -203,6 +203,15 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
+		public async Task<IEnumerable<Agent>> GetAgentsBySearchTermAsync(string searchTerm, int count)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _accountDAL.GetAgentsBySearchTermAsync(user.CurrentContext.IdAppUserContext, searchTerm, count);
+
+			return Mapper.Map<IEnumerable<Agent>>(result);
+		}
+
 		private string GetFeatureConfiguration(int idAppUser, string accountFeatureConfigurationJson, string userFeatureConfigurationJson)
 		{
 			var mergedUserFeatureConfigurationJSON = "{}";
