@@ -26,7 +26,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.DateCreated,
 					map => map.ResolveUsing(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)))
 				.ForMember(dst => dst.DateAssigned,
-					map => map.ResolveUsing(src => src.DateAssigned.ToString(CultureInfo.InvariantCulture)))
+					map => map.ResolveUsing(src => src.DateAssigned.HasValue ? src.DateAssigned.ToString() : null))
 				.ForMember(dst => dst.Birthday,
 					map => map.ResolveUsing(src => src.Birthday.HasValue ? src.Birthday.ToString() : null))
 				.ForMember(dst => dst.Anniversary,
