@@ -13,6 +13,8 @@ namespace LeadManagement.ajax
 		private const string GetRentalsPipelineInfo = "GetRentalsPipelineInfo";
 		private const string GetAgentsByTeam = "GetAgentsByTeam";
 		private const string GetAgentsByAccountData = "GetAgentsByAccountData";
+		private const string GetDEClearingCenterAgents = "GetDEClearingCenterAgents";
+		private const string GetDECityRealtyAgents = "GetDECityRealtyAgents";
 
 
 		public IAccountBL AccountBL { get; set; }
@@ -88,6 +90,34 @@ namespace LeadManagement.ajax
 						}
 					};
 				}
+				case GetDEClearingCenterAgents:
+					{
+						var result = await AccountBL.GetDECityRealtyAgentsAsync(ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents"));
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser }).ToArray(),
+								totalNoOfAgents = result.Item2
+							}
+						};
+					}
+				case GetDECityRealtyAgents:
+					{
+						var result = await AccountBL.GetDECityRealtyAgentsAsync(ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents"));
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser }).ToArray(),
+								totalNoOfAgents = result.Item2
+							}
+						};
+					}
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}
