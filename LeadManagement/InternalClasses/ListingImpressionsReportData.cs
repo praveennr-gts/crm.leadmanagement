@@ -298,7 +298,7 @@ namespace Gabriels.CRM.LeadManagement
         #region Fields and Properties
 
         public Website Website { get; set; }
-        public int IdLead { get; set;}
+        public int IdContact { get; set;}
         public string Name { get; set; }
         public string Email { get; set; }
         public string Phone { get; set; }
@@ -315,7 +315,7 @@ namespace Gabriels.CRM.LeadManagement
             Website = new Website(Convert.ToInt32(LeadRecord["IdWebsite"]),
                                   Convert.ToString(LeadRecord["WebsiteUrl"]),
                                   Convert.ToString(LeadRecord["WebsiteName"]));
-            IdLead = Convert.ToInt32(LeadRecord["IdLead"]);
+            IdContact = Convert.ToInt32(LeadRecord["IdContact"]);
             Name = Convert.ToString(LeadRecord["Name"]);
             Phone = Convert.ToString(LeadRecord["Phone"]);
             Email = Convert.ToString(LeadRecord["Email"]);
