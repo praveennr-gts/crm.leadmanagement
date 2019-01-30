@@ -119,7 +119,7 @@ BEGIN
 			,@PrimaryAccount = IdAccountPrimary
 		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 		WHERE (IdWebsite = @IdWebsite
-			OR @IdWebsite = 10)
+			OR (@IdWebsite = 10 AND IdAccountGroup=10))
 			AND IdAccount = @IdAccount
 	END
 
