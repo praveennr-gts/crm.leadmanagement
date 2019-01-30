@@ -127,7 +127,11 @@ BEGIN
 				END
 		FROM [10.80.0.161].RE_SIR.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
 		LEFT JOIN [10.80.0.161].RE_SIR.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [10.80.0.161].RE_SIR.dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		LEFT JOIN [10.80.0.161].RE_SIR.dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON CASE 
+				WHEN isnull(b.AddrCountry, '') <> ''
+					THEN Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
+				ELSE ''
+				END = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
 
@@ -241,7 +245,11 @@ BEGIN
 				END
 		FROM [10.80.0.126].RE_CIRE.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
 		LEFT JOIN [10.80.0.126].RE_CIRE.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [10.80.0.126].RE_CIRE.dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		LEFT JOIN [10.80.0.126].RE_CIRE.dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON CASE 
+				WHEN isnull(b.AddrCountry, '') <> ''
+					THEN Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
+				ELSE ''
+				END = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
 
@@ -355,7 +363,11 @@ BEGIN
 				END
 		FROM [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
 		LEFT JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		LEFT JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON CASE 
+				WHEN isnull(b.AddrCountry, '') <> ''
+					THEN Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
+				ELSE ''
+				END = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
 
@@ -469,7 +481,11 @@ BEGIN
 				END
 		FROM [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
 		LEFT JOIN [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		LEFT JOIN [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON CASE 
+				WHEN isnull(b.AddrCountry, '') <> ''
+					THEN Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
+				ELSE ''
+				END = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
 
@@ -582,7 +598,11 @@ BEGIN
 				END
 		FROM [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
 		LEFT JOIN [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [10.80.0.126].RE_Independent_Brokers.dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		LEFT JOIN [10.80.0.126].RE_Independent_Brokers.dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON CASE 
+				WHEN isnull(b.AddrCountry, '') <> ''
+					THEN Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
+				ELSE ''
+				END = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
 
