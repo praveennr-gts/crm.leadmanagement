@@ -118,7 +118,8 @@ BEGIN
 		SELECT TOP 1 @IdAccountGroup = IdAccountGroup
 			,@PrimaryAccount = IdAccountPrimary
 		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
-		WHERE IdWebsite = @IdWebsite
+		WHERE (IdWebsite = @IdWebsite
+			OR @IdWebsite = 10)
 			AND IdAccount = @IdAccount
 	END
 
@@ -1500,7 +1501,6 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
-
 GO
 
 GRANT EXEC
