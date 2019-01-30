@@ -4,11 +4,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Configuration_DealTypes') IS NOT NULL
-	DROP PROCEDURE usp_Configuration_DealTypes
+IF OBJECT_ID('usp_Configuration_GetDealTypes') IS NOT NULL
+	DROP PROCEDURE usp_Configuration_GetDealTypes
 GO
 
-CREATE PROCEDURE usp_Configuration_DealTypes @IdWebsite INT = NULL
+CREATE PROCEDURE usp_Configuration_GetDealTypes @IdWebsite INT = NULL
 AS
 BEGIN
 	IF EXISTS (
@@ -27,5 +27,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_Configuration_DealTypes
+	ON [dbo].usp_Configuration_GetDealTypes
 	TO [crm]
