@@ -138,16 +138,5 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 
 			return new Tuple<IEnumerable<AgentInfo>, int>(Slapper.AutoMapper.MapDynamic<AgentInfo>(resultSets.Item1), resultSets.Item2.FirstOrDefault());
 		}
-
-		public async Task<Tuple<IEnumerable<AgentInfo>>> GetAgentsByIdsAsync(int idAppUserContext, IEnumerable<StringValueInfo> idAgents)
-		{
-			var resultSets = await QueryAsync<AgentInfo>("usp_CRM_GetAgentsByIds", new
-			{
-				IdAppUserContext = idAppUserContext,
-				IdAgents = (idAgents ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
-			});
-
-			return new Tuple<IEnumerable<AgentInfo>, int>(Slapper.AutoMapper.MapDynamic<AgentInfo>(resultSets.Item1), resultSets.Item2.FirstOrDefault());
-		}
 	}
 }
