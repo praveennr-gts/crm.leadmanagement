@@ -15,7 +15,7 @@ namespace LeadManagement.ajax
 		private const string GetAgentsByAccountData = "GetAgentsByAccountData";
 		private const string GetDEClearingCenterAgents = "GetDEClearingCenterAgents";
 		private const string GetDECityRealtyAgents = "GetDECityRealtyAgents";
-
+		private const string GetApplicationUsersByIds = "GetApplicationUsersByIds";
 
 		public IAccountBL AccountBL { get; set; }
 
@@ -115,6 +115,21 @@ namespace LeadManagement.ajax
 							{
 								agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser }).ToArray(),
 								totalNoOfAgents = result.Item2
+							}
+						};
+					}
+				case GetApplicationUsersByIds:
+					{
+						var ids = (int[])LeadManagementHelper.Deserialize(ActionParameters.GetString("ids", "[]"), typeof(int[]));
+
+						var result = await AccountBL.GetApplicationUsersByIdsAsync(ids);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								users = result
 							}
 						};
 					}
