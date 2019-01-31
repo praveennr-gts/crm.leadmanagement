@@ -94,6 +94,8 @@
     <Compile Include="Contacts\UploadedProtectedFile.cs" />
     <Compile Include="Contacts\ContactTag.cs" />
     <Compile Include="DataMiddleware\ConnectionDetails.cs" />
+    <Compile Include="Deals\DealStatus.cs" />
+    <Compile Include="Deals\DealType.cs" />
     <Compile Include="DX\LocationSuggestResult.cs" />
     <Compile Include="Enums\FileType.cs" />
     <Compile Include="Enums\PipelineType.cs" />
