@@ -24,7 +24,7 @@ BEGIN
 	WHERE b.IdAppUserContext = @IdAppUserContext
 
 	SELECT TOP (@Count) IdAgent = LOWER(a.IdAgent)
-		,AgentName = a.AgentNameFirst + ' ' + a.AgentNameLast
+		,AgentName = ISNULL(a.AgentNameFirst,'') + ISNULL(' ' + a.AgentNameLast,'')
 	FROM dbo.Cache_Agent a WITH (NOLOCK)
 	LEFT JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAgent = b.IdRecord
 		AND a.IdAccount = b.IdAccount
@@ -41,7 +41,7 @@ BEGIN
 			)
 		AND (
 			ISNULL(@SearchTerm, '') = ''
-			OR a.AgentNameFirst + ' ' + a.AgentNameLast LIKE '%' + @SearchTerm + '%'
+			OR ISNULL(a.AgentNameFirst,'') + ISNULL(' ' + a.AgentNameLast,'') LIKE '%' + @SearchTerm + '%'
 			)
 	ORDER BY a.AgentNameFirst
 END
