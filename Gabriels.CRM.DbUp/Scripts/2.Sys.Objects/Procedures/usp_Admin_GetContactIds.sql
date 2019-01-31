@@ -12,18 +12,25 @@ CREATE PROCEDURE [dbo].[usp_Admin_GetContactIds] @PageNumber INT = 1
 	,@RecordsPerPage INT = 100
 AS
 BEGIN
-	SELECT IdContact
-	FROM (
-		SELECT ROW_NUMBER() OVER (
-				ORDER BY IdContact
-				) AS RowNumber
-			,*
-		FROM Contact
-		WHERE Active = 1
-		) AS RowConstrainedResult
-	WHERE RowNumber > (@PageNumber - 1) * @RecordsPerPage
-		AND RowNumber <= @PageNumber * @RecordsPerPage
-	ORDER BY RowNumber
+	DECLARE @LeadAssignDetails TABLE (
+		IdLead INT
+		,logdate DATETIME
+		)
+
+	INSERT INTO @LeadAssignDetails (
+		IdLead
+		,logdate
+		)
+	SELECT IdLead
+		,max(DateCreated) AS 'logdate'
+	FROM LeadActivity WITH (NOLOCK)
+	WHERE ActivityType = 1
+	GROUP BY IdLead
+
+	SELECT DISTINCT a.IdContact
+	FROM Lead a
+	INNER JOIN @LeadAssignDetails b ON a.IdLead = b.IdLead
+	WHERE a.IdContact IS NOT NULL
 END
 GO
 
