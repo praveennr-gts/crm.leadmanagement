@@ -15,6 +15,7 @@ namespace LeadManagement.ajax
 		private const string GetClientCustomerTypesAction = "GetClientCustomerTypes";
 		private const string GetPropertyDescriptionTypesAction ="GetPropertyDescriptionTypes";
 		private const string GeLeadStatusesAction ="GetLeadStatuses";
+		private const string GetContactSecondaryOwnerConfigurationAction = "ContactSecondaryOwnerConfiguration";
 
 		public IConfigurationBL ConfigurationBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -91,6 +92,17 @@ namespace LeadManagement.ajax
 						}
 					};
 				}
+				case GetContactSecondaryOwnerConfigurationAction:
+					{
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								contactSecondaryOwnerConfiguration = await ConfigurationBL.GetContactSecondaryOwnerConfigurationInfoAsync()
+							}
+						};
+					}
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}
