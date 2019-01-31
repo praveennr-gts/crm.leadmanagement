@@ -6,7 +6,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Deals;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 
-namespace Gabriels.CRM.DataAccessLayer.Templates
+namespace Gabriels.CRM.DataAccessLayer.Deals
 {
 	class DealsDAL : BaseDataAccessLayer, IDealsDAL
 	{

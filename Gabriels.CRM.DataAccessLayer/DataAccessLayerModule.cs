@@ -48,6 +48,7 @@ using Module = Autofac.Module;
 using Gabriels.CRM.DataAccessLayerContracts.Files;
 using Gabriels.CRM.DataAccessLayer.Files;
 using Gabriels.CRM.DataAccessLayerContracts.Deals;
+using Gabriels.CRM.DataAccessLayer.Deals;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
