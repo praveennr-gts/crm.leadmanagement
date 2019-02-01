@@ -38,9 +38,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("extraInfo")]
 		public string ExtraInfo { get; set; }
 
-		//[JsonProperty("isActive", DefaultValueHandling = DefaultValueHandling.Include)]
-		//public bool IsActive { get; set; }
-
 		[JsonProperty("isSubscribedToEmails")]
 		public bool IsSubscribedToEmails { get; set; }
 
@@ -107,5 +104,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 
 		[JsonProperty("preference")]
 		public PreferenceContainerESInfo Preference { get; set; }
+
+		[Nested]
+		[JsonProperty("secondaryOwners")]
+		public IEnumerable<SecondaryOwnerESInfo> SecondaryOwners { get; set; }
 	}
 }

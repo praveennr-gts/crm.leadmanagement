@@ -20,7 +20,6 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
-using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -98,6 +97,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					Referral = contactInfo.Referral,
 					Comments = contactInfo.Comments,
 					IdAppUserConsultant = contactInfo.IdAppUserConsultant,
+					SecondaryOwners = (contactInfo.SecondaryOwners ?? new List<SecondaryOwnerInfo>()).AsTableValuedParameter(TVPType.SecondaryOwner, TVPColumnDefinition.SecondaryOwner),
 
 					Bedrooms = contactInfo.Preference != null ? contactInfo.Preference.Bedrooms : null,
 					Bathrooms = contactInfo.Preference != null ? contactInfo.Preference.Bathrooms : null,
@@ -212,6 +212,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					Referral = contactInfo.Referral,
 					Comments = contactInfo.Comments,
 					IdAppUserConsultant = contactInfo.IdAppUserConsultant,
+					SecondaryOwners = (contactInfo.SecondaryOwners ?? new List<SecondaryOwnerInfo>()).AsTableValuedParameter(TVPType.SecondaryOwner, TVPColumnDefinition.SecondaryOwner),
 
 					Bedrooms = contactInfo.Preference != null ? contactInfo.Preference.Bedrooms : null,
 					Bathrooms = contactInfo.Preference != null ? contactInfo.Preference.Bathrooms : null,
@@ -544,7 +545,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							if (!isAdminMode) result.ListingSearchCampaigns = (await resultSets.ReadAsync<ListingSearchCampaignInfo>()).ToList();
 							if (!isAdminMode) result.DripMarketingCampaigns = (await resultSets.ReadAsync<DripMarketingCampaignInfo>()).ToList();
 							if (!isAdminMode) result.Activities = (await resultSets.ReadAsync<ContactActivityInfo>()).ToList();
+
 							result.ContactTags = (await resultSets.ReadAsync<ContactTagInfo>()).ToList();
+
+							result.SecondaryOwners = (await resultSets.ReadAsync<SecondaryOwnerInfo>()).ToList();
 
 							if (includeCustomerInfo)
 							{

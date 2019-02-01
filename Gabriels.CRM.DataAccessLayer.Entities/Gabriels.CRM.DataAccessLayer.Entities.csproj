@@ -94,6 +94,7 @@
     <Compile Include="Common\IntValueInfo.cs" />
     <Compile Include="Configuration\ContactSecondaryOwnerConfigurationInfo.cs" />
     <Compile Include="Configuration\ElasticSearchConfigurationInfo.cs" />
+    <Compile Include="ContactsES\SecondaryOwnerESInfo.cs" />
     <Compile Include="ContactsES\AddressESInfo.cs" />
     <Compile Include="ContactsES\BasePreferenceESInfo.cs" />
     <Compile Include="ContactsES\CommercialBuyerESInfo.cs" />
@@ -122,6 +123,7 @@
     <Compile Include="Contacts\LeadStatusInfo.cs" />
     <Compile Include="Contacts\ContactPurchaseTypeInfo.cs" />
     <Compile Include="Contacts\RenterPreferenceInfo.cs" />
+    <Compile Include="Contacts\SecondaryOwnerInfo.cs" />
     <Compile Include="Contacts\SellerPreferenceInfo.cs" />
     <Compile Include="Contacts\LaunchStatusInfo.cs" />
     <Compile Include="Contacts\UploadedProtectedFileInfo.cs" />

@@ -108,6 +108,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => src.Price != null ? src.Price.Min : null))
 				.ForMember(dst => dst.MaxPrice,
 					map => map.ResolveUsing(src => src.Price != null ? src.Price.Max : null));
+			
+			CreateMap<SecondaryOwnerESInfo, SecondaryOwnerInfo>();
 		}
 	}
 }
