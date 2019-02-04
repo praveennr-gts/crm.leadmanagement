@@ -390,18 +390,24 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 				var sharedContactGroups = (await GetContactGroupsByAccountDataAsync(idAccountGroup, idAccount)).Where(item => item.IsShared);
 
-				var queryContainer = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
-									   _contactSearchFilterProvider.GetAgentFilter(idAppUserAgent, idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactGroups, enableAgentContactGroup) &&
-									   _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
-									   _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
-									   _contactSearchFilterProvider.GetContactGroupFilter(contactGroupKey) &&
-									   _contactSearchFilterProvider.GetTagsFilter(tags) &&
-									   _contactSearchFilterProvider.GetContactsTypesFilter(contactTypeKeys) &&
-									   _contactSearchFilterProvider.GetContactsTypesFilter(excludedContactTypeKeys, true) &&
-									   _contactSearchFilterProvider.GetLeadStatusesFilter(leadStatusKeys) &&
-									   _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
-									   _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
-									   _contactSearchFilterProvider.GetConsultantFilter(idAppUserConsultant);
+				var miscFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
+								   _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
+								   _contactSearchFilterProvider.GetContactGroupFilter(contactGroupKey) &&
+								   _contactSearchFilterProvider.GetTagsFilter(tags) &&
+								   _contactSearchFilterProvider.GetContactsTypesFilter(contactTypeKeys) &&
+								   _contactSearchFilterProvider.GetContactsTypesFilter(excludedContactTypeKeys, true) &&
+								   _contactSearchFilterProvider.GetLeadStatusesFilter(leadStatusKeys) &&
+								   _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
+								   _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
+								   _contactSearchFilterProvider.GetConsultantFilter(idAppUserConsultant);
+
+				var accountFilter = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
+									_contactSearchFilterProvider.GetAgentFilter(idAppUserAgent, idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactGroups, enableAgentContactGroup);
+
+				var secondaryOwnerFilter = _contactSearchFilterProvider.GetSecondaryOwnerFilter(idAccountGroup, idAccount, idAgent);
+
+
+				var queryContainer = miscFilter && (accountFilter || secondaryOwnerFilter);
 
 				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending, queryContainer);
 				

@@ -203,16 +203,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
 			//{
-				var isSuccessfull = await _contactsDAL.DeleteContactAsync(idContact) > 0;
+			var isSuccessfull = await _contactsDAL.DeleteContactAsync(idContact) > 0;
 
-				if (isSuccessfull && _elasticSearchConfigurationProvider.Enabled)
-				{
-					await _contactsDAL.DeleteByIdAsync(idContact);
-				}
+			if (isSuccessfull && _elasticSearchConfigurationProvider.Enabled)
+			{
+				await _contactsDAL.DeleteByIdAsync(idContact);
+			}
 
-				//transaction.Complete();
+			//transaction.Complete();
 
-				return isSuccessfull;
+			return isSuccessfull;
 			//}
 		}
 		public async Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact)
@@ -317,8 +317,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var enableAgentContactGroup = _configurationBL.IsConfigurationFeatureEnabled("enableAgentContactGroup");
 
-			idAgent = !string.IsNullOrEmpty(user.IdAgent) ? user.IdAgent : idAgent;
-			
+			if (!string.IsNullOrEmpty(user.IdAgent))
+			{
+				idAgent = user.IdAgent;
+			}
+			else if (string.Equals(idAgent, "-1"))
+			{
+				idAgent = string.Empty;
+			}
+
 			int? idAppUserAgent = null;
 
 			var enableAgentConsultant = _configurationBL.IsConfigurationFeatureEnabled("enableAgentConsultant");
@@ -326,8 +333,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			if (!string.IsNullOrEmpty(user.IdAgent) && enableAgentConsultant)
 				idAppUserAgent = user.IdAppUser;
 
-
-			if (string.Equals(idAgent, "-1")) idAgent = string.Empty;
 
 
 			var idContactsCollection = !string.IsNullOrEmpty(idContacts)
@@ -357,6 +362,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var contactGroup = idContactGroup.HasValue
 				? (await _contactsDAL.GetContactGroupsByIdsAsync(new List<IntValueInfo> { new IntValueInfo { Value = idContactGroup.Value } })).FirstOrDefault()
 				: null;
+
 			var contacts = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, idAgent?.ToLower(), idAppUserAgent,
 							idContactsCollection, (contactGroup != null ? contactGroup.Key : null), tags, recordsFrom,
 							recordsTo - recordsFrom, searchTerm?.ToLower(), orderBy, orderAscending,
@@ -371,13 +377,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				result.First().TotalResults = contacts.Item2;
 			}
-			
+
 			await _contactCollectionParentContactProcessor.ProcessAsync(result);
+
 			await _contactCollectionConsultantProcessor.ProcessAsync(result);
-			
+
 			return result;
 		}
-		
+
 		public async Task<IEnumerable<ContactType>> GetContactTypesAsync(int? idWebsite = null)
 		{
 			var result = await _contactsDAL.GetContactTypesAsync(idWebsite);
@@ -702,7 +709,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var enableAgentContactGroup = _configurationBL.IsConfigurationFeatureEnabled("enableAgentContactGroup");
-			
+
 			var result =
 				await _contactsDAL.GetContactTagsAsync(user.IdAppUser, includePredefined, includeCompany, includeCreatedByInfo, enableAgentContactGroup);
 
@@ -843,7 +850,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		}
 
 		public async Task<IEnumerable<ETeamMember>> GetETeamMembersAsync()
-		{ 
+		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _contactsDAL.GetETeamMembersAsync(user.IdAppUser);
@@ -859,7 +866,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return Mapper.Map<IEnumerable<Contact>>(result);
 		}
-		
+
 		public async Task<IEnumerable<ContactConsultant>> GetConsultantsAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
