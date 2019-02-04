@@ -56,9 +56,37 @@ namespace Gabriels.CRM.LeadManagement
 
             return agents;
         }
-        #endregion
 
-        [RequiresAuthentication]
+		public static AgentInfo GetAgentsDetailsById(int IdAccountGroup, int IdAccount, string IdAgent)
+		{
+			var agents = new List<AgentInfo>();
+
+			IDataParameter[] parameters =
+			{
+				new SqlParameter("@IdAccountGroup", IdAccountGroup),
+				new SqlParameter("@IdAccount", IdAccount),
+				new SqlParameter("@IdAgent", IdAgent)
+			};
+
+			try
+			{
+				var agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgentDetailsById", parameters, "agents");
+				if (agentslist != null)
+				{
+					agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new AgentInfo(record));
+				}
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(
+					new CRMException(string.Format("CRM UserController.GetAgentsDetailsById {0} Error", IdAgent), ex));
+			}
+
+			return agents.Count > 0 ? agents[0] : null;
+		}
+		#endregion
+
+		[RequiresAuthentication]
         public static AppUserInfo UpdateAppUser(int IdAppUserPassed, bool Active, string Password, bool SendNotification)
         {
             var currentUser = AuthenticationManager.CurrentUser;
