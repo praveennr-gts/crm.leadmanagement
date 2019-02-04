@@ -184,11 +184,9 @@ namespace LeadManagement.Includes.ajax
 					}
 
 					case PageAction.GetAgentsDetailsById:
-						var idAccountGroup = ActionParameters.GetInt("idAccountGroup");
-						var idAccount = ActionParameters.GetInt("idAccount");
 						var user = ApplicationUserProvider.GetApplicationUser();
 						var idAgent = ActionParameters.GetString("idAgent");
-						var agentInfo = UserController.GetAgentsDetailsById(user.IdAccountGroup, user.IdAccount, idAgent);
+						var agentInfo = UserController.GetAgentsDetailsById(user.Website.IdWebsite, idAgent);
 
 						actionResult = new ProcessActionResult { Status = true, Data = agentInfo };
 						returnValue = LeadManagementHelper.Serialize(actionResult);

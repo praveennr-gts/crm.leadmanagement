@@ -57,14 +57,13 @@ namespace Gabriels.CRM.LeadManagement
             return agents;
         }
 
-		public static AgentInfo GetAgentsDetailsById(int IdAccountGroup, int IdAccount, string IdAgent)
+		public static AgentInfo GetAgentsDetailsById(int IdWebsite, string IdAgent)
 		{
 			var agents = new List<AgentInfo>();
 
 			IDataParameter[] parameters =
 			{
-				new SqlParameter("@IdAccountGroup", IdAccountGroup),
-				new SqlParameter("@IdAccount", IdAccount),
+				new SqlParameter("@IdWebsite", IdWebsite),
 				new SqlParameter("@IdAgent", IdAgent)
 			};
 
