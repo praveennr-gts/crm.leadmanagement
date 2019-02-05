@@ -450,7 +450,9 @@
 		GetPropertyWebsiteThemes,
 		GetETeamMembers,
 		GetMatchingResidentialBuyersResultsByIdListing,
-		GetGTSConsultants
+		GetGTSConsultants,
+		CreateComingSoonPropertyWebsiteRequest,
+		GetComingSoonPropertyWebsite
 	}
 
 	public enum ListingFilterType

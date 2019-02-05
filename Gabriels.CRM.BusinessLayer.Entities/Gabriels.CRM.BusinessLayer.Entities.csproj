@@ -75,6 +75,7 @@
     <Compile Include="Campaigns\Campaign.cs" />
     <Compile Include="Campaigns\DripMarketingCampaign.cs" />
     <Compile Include="Campaigns\ListingSearchCampaign.cs" />
+    <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsite.cs" />
     <Compile Include="Common\IntValue.cs" />
     <Compile Include="Common\StringValue.cs" />
     <Compile Include="Common\TypeValue.cs" />

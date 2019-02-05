@@ -129,6 +129,9 @@
     <Compile Include="Base\BaseBL.cs" />
     <Compile Include="BusinessLayerModule.cs" />
     <Compile Include="Campaign\ICampaignBL.cs" />
+    <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteBL.cs" />
+    <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteMapperProfile.cs" />
+    <Compile Include="ComingSoonPropertyWebsite\IComingSoonPropertyWebsiteBL.cs" />
     <Compile Include="Configuration\FeatureFlags.cs" />
     <Compile Include="Contacts\Getters\ContactESInfoByContactInfoGetter.cs" />
     <Compile Include="Contacts\Getters\ContactInfoByContactESInfoGetter.cs" />

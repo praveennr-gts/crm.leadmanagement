@@ -6,6 +6,7 @@ using Gabriels.CRM.DataAccessLayer.Authorization;
 using Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayer.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayer.Campaign;
+using Gabriels.CRM.DataAccessLayer.ComingSoonPropertyWebsite;
 using Gabriels.CRM.DataAccessLayer.Configuration;
 using Gabriels.CRM.DataAccessLayer.Contacts;
 using Gabriels.CRM.DataAccessLayer.Contacts.Search;
@@ -47,6 +48,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Templates;
 using Module = Autofac.Module;
 using Gabriels.CRM.DataAccessLayerContracts.Files;
 using Gabriels.CRM.DataAccessLayer.Files;
+using Gabriels.CRM.DataAccessLayerContracts.ComingSoonPropertyWebsite;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -75,6 +77,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<TemplatesDAL>().As<ITemplatesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CampaignDAL>().As<ICampaignDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MassEmailDAL>().As<IMassEmailDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ComingSoonPropertyWebsiteDAL>().As<IComingSoonPropertyWebsiteDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<PropertyWebsiteDAL>().As<IPropertyWebsiteDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<FilesDAL>().As<IFilesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 

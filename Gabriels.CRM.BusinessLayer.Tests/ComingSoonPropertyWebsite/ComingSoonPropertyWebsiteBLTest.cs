@@ -1,0 +1,93 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
+using Gabriels.CRM.BusinessLayer.Configuration;
+using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.DXServiceProxy;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
+using Gabriels.CRM.BusinessLayer.PropertyWebsite;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.ComingSoonPropertyWebsite;
+using Gabriels.CRM.DataAccessLayer.Entities.PropertyWebsite;
+using Gabriels.CRM.DataAccessLayerContracts.ComingSoonPropertyWebsite;
+using Gabriels.CRM.DataAccessLayerContracts.PropertyWebsite;
+using Moq;
+using NUnit.Framework;
+
+namespace Gabriels.CRM.BusinessLayer.Tests.ComingSoonPropertyWebsite
+{
+	[TestFixture]
+	public class ComingSoonPropertyWebsiteBLTest
+	{
+		[Test]
+		public async Task Test_GetComingSoonPropertyWebsiteAsync()
+		{
+			//Arrange
+			var comingSoonPropertyWebsiteDAL = new Mock<IComingSoonPropertyWebsiteDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			comingSoonPropertyWebsiteDAL.Setup(dal => dal.GetComingSoonPropertyWebsiteAsync(It.IsAny<int>(), It.IsAny<int>()))
+				.Returns(Task.FromResult(new ComingSoonPropertyWebsiteDataInfo()));
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { Website = new Website() });
+
+			var comingSoonPropertyWebsiteBL = new ComingSoonPropertyWebsiteBL(comingSoonPropertyWebsiteDAL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await comingSoonPropertyWebsiteBL.GetComingSoonPropertyWebsiteAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+		[Test]
+		public async Task Test_CreateComingSoonPropertyWebsiteRequestAsync()
+		{
+			//Arrange
+			var comingSoonPropertyWebsiteDAL = new Mock<IComingSoonPropertyWebsiteDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			// int , int , string , string , string , string , string , string , string , bool , DateTime , string 
+			comingSoonPropertyWebsiteDAL.Setup(dal => dal.CreateComingSoonPropertyWebsiteRequestAsync(
+							It.IsAny<int>(), 
+							It.IsAny<int>(), 
+							It.IsAny<string>(), 
+							It.IsAny<string>(), 
+							It.IsAny<string>(), 
+							It.IsAny<string>(), 
+							It.IsAny<string>(), 
+							It.IsAny<string>(), 
+							It.IsAny<string>(), 
+							It.IsAny<bool>(), 
+							It.IsAny<DateTime>(), 
+							It.IsAny<string>()))
+				.Returns(Task.FromResult(new ComingSoonPropertyWebsiteDataInfo()));
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { Website = new Website() });
+
+			var comingSoonPropertyWebsiteBL = new ComingSoonPropertyWebsiteBL(comingSoonPropertyWebsiteDAL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await comingSoonPropertyWebsiteBL.CreateComingSoonPropertyWebsiteRequestAsync(It.IsAny<int>(),
+							It.IsAny<string>(),
+							It.IsAny<string>(),
+							It.IsAny<string>(),
+							It.IsAny<string>(),
+							It.IsAny<string>(),
+							It.IsAny<string>(),
+							It.IsAny<string>(),
+							It.IsAny<bool>(),
+							It.IsAny<DateTime>(),
+							It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+	}
+}
+

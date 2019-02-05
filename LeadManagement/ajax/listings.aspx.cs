@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
@@ -24,6 +25,7 @@ namespace LeadManagement.Includes.ajax
 		public IContactsBL ContactsBL { get; set; }
 		public IListingsBL ListingsBL { get; set; }
 		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
+		public IComingSoonPropertyWebsiteBL ComingSoonPropertyWebsiteBL { get; set; }
 
 		protected void Page_Load(object Sender, EventArgs E)
 		{
@@ -857,7 +859,93 @@ namespace LeadManagement.Includes.ajax
 					#endregion
 
 					#region Property Website Logic
-					
+					case PageAction.GetComingSoonPropertyWebsite:
+						{
+							int idPocketListing = ActionParameters.GetInt("idPocketListing");
+							if (idPocketListing == 0)
+							{
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+								break;
+							}
+							var comingSoonPropertyWebsite = await ComingSoonPropertyWebsiteBL.GetComingSoonPropertyWebsiteAsync(idPocketListing);
+							
+							result = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { comingSoonPropertyWebsite }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(result);
+							break;
+						}
+					case PageAction.CreateComingSoonPropertyWebsiteRequest:
+						{
+							int idPocketListing = ActionParameters.GetInt("idPocketListing");
+							int idComingSoonPropertyWebsite = ActionParameters.GetInt("idComingSoonPropertyWebsite");
+								string listingAddress = ActionParameters.GetString("listingAddress");
+								string backgroundImageUrl = ActionParameters.GetString("backgroundImageUrl");
+								string propertyNameHeadline = ActionParameters.GetString("propertyNameHeadline");
+								string propertySubHeadline = ActionParameters.GetString("propertySubHeadline");
+								string propertyDescriptionMinimal = ActionParameters.GetString("propertyDescriptionMinimal");
+								string agentEmail = ActionParameters.GetString("AgentEmail");
+								string autoresponderMessage = ActionParameters.GetString("autoresponderMessage");
+								bool includeInquiryEmailField = ActionParameters.GetBool("includeInquiryEmailField");
+								DateTime dateTimeToCountdown = ActionParameters.GetDateTimeOrNull("dateTimeToCountdown").GetValueOrDefault();
+								string domainName = ActionParameters.GetString("domainName");
+
+							try
+							{
+								// TODO: add logic to validate for idComingSoonPropertyWebsite - recreate
+								// add logic for countdown 
+								if (idPocketListing == 0)
+								{
+									returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+									{
+										Status = false,
+										Message = "Bad Parameters"
+									});
+									break;
+								}
+
+								var comingSoonPropertyWebsite = await ComingSoonPropertyWebsiteBL.CreateComingSoonPropertyWebsiteRequestAsync(
+									idPocketListing,
+									listingAddress,
+									backgroundImageUrl,
+									propertyNameHeadline,
+									propertySubHeadline,
+									propertyDescriptionMinimal,
+									agentEmail,
+									autoresponderMessage,
+									includeInquiryEmailField,
+									dateTimeToCountdown,
+									domainName
+									);
+
+
+								result = new ProcessActionResult
+								{
+									Status = true,
+									Data = new {comingSoonPropertyWebsite}
+								};
+
+								returnValue = LeadManagementHelper.Serialize(result);
+							}
+							catch (Exception ex)
+							{
+								//errror
+								ExceptionLogger.LogException(new CRMException(String.Format("CreateComingSoonPropertyWebsiteRequest {0}", idPocketListing), ex));
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+							}
+							break;
+						}
 					case PageAction.CreatePropertyWebsite:
 						{
 							string idListing = ActionParameters.GetString("idlisting");

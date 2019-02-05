@@ -116,6 +116,7 @@
   </Choose>
   <ItemGroup>
     <Compile Include="Campaign\CampaignBLTest.cs" />
+    <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteBLTest.cs" />
     <Compile Include="Contacts\Processors\ContactCollectionParentContactProcessorTest.cs" />
     <Compile Include="Files\FilesBLTest.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteBLTest.cs" />
