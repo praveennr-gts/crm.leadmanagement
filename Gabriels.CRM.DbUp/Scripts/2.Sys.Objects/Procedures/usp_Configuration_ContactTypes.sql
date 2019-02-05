@@ -20,7 +20,7 @@ BEGIN
 	ELSE
 		SELECT [website].IdContactType
 			,[website].IdWebsite
-			,[website].NAME
+			,[website].Name
 			,[website].Enabled
 			,[base].LeadType
 			,[base].[Key] AS 'Key'
