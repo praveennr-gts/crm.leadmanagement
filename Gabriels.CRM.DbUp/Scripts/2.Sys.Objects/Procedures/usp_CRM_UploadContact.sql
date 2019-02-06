@@ -13,7 +13,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdContactGroup INT
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@Name NVARCHAR(100)
-	,@Email NVARCHAR(150)
+	,@ContactEmails ContactEmailTVP readonly
 	,@ExtraInfo VARCHAR(MAX) = '[]'
 	,@Tag VARCHAR(MAX) = ''
 	,@IdParentContact INT = NULL
@@ -34,6 +34,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdContactGroup INT
 	,@CommercialBudget DECIMAL(14, 2) = NULL
 	,@ResidentialBudget DECIMAL(14, 2) = NULL
 	,@RenterBudget DECIMAL(14, 2) = NULL
+	,@AgentEmail NVARCHAR(150) = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -51,6 +52,37 @@ BEGIN
 			,@IdAppUser INT
 			,@IdTag INT
 			,@ErrorMessage VARCHAR(4000)
+			,@Contact_IdAgent VARCHAR(50) = NULL
+
+		SELECT @IdWebsite = IdWebsite
+		FROM Cache_ParentAccounts WITH (NOLOCK)
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+
+		IF ISNULL(@AgentEmail, '') <> ''
+		BEGIN
+			SELECT @Contact_IdAgent = CA.IdAgent
+			FROM Cache_Agent CA WITH (NOLOCK)
+			INNER JOIN AppUser A WITH (NOLOCK) ON CA.AgentEmail = A.Email
+				AND CA.IdAccountGroup = A.IdAccountGroup
+				AND (
+					CA.IdAgent = A.IdRecord
+					OR CA.GTSAgentId = A.GTSAgentId
+					)
+			WHERE CA.AgentEmail = @AgentEmail
+				AND CA.IdWebsite = @IdWebsite
+				AND A.Active = 'Y'
+
+			IF @Contact_IdAgent IS NULL
+				SELECT @Contact_IdAgent = IdAgent
+				FROM Cache_Agent WITH (NOLOCK)
+				WHERE AgentEmail = @AgentEmail
+					AND IdWebsite = @IdWebsite
+					AND (
+						dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+						OR @IdAccount = 0
+						)
+		END
 
 		SELECT @IdAppUser = IdAppUser
 			,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -60,28 +92,23 @@ BEGIN
 				dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
 				OR @IdAccount = 0
 				)
-			AND IdRecord = @IdAgent
+			AND IdRecord = ISNULL(@Contact_IdAgent, @IdAgent)
 
-		SELECT @IdWebsite = IdWebsite
-		FROM Cache_ParentAccounts WITH (NOLOCK)
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
-
-		CREATE TABLE #Email (
-			IdEmail INT Identity(1, 1)
-			,Email VARCHAR(100)
-			)
-
-		INSERT INTO #Email (Email)
-		SELECT Email = a.Value
-		FROM dbo.Split(@Email, '^') a
-		WHERE ISNULL(a.Value, '') <> ''
+		IF NOT EXISTS (
+				SELECT 1
+				FROM dbo.Configuration_WebsitePrimaryAccount WITH (NOLOCK)
+				WHERE IdWebsite = @IdWebsite
+				)
+			SELECT @IdAccount = IdAccount
+			FROM Cache_Agent WITH (NOLOCK)
+			WHERE IdAgent = ISNULL(@Contact_IdAgent, @IdAgent)
+				AND IdWebsite = @IdWebsite
 
 		DECLARE @EmailCheck VARCHAR(150)
 
 		SELECT @EmailCheck = Email
-		FROM #Email
-		WHERE IdEmail = 1
+		FROM @ContactEmails
+		WHERE [Primary] = 1
 
 		SELECT @IdContact = a.IdContact
 		FROM dbo.Contact a WITH (NOLOCK)
@@ -91,7 +118,7 @@ BEGIN
 			AND ISNULL(NAME, '') = ISNULL(@Name, '')
 			AND IdAccount = @IdAccount
 			AND IdAccountGroup = @IdAccountGroup
-			AND ISNULL(IdAgent, '') = ISNULL(@IdAgent, '')
+			AND ISNULL(IdAgent, '') = COALESCE(@Contact_IdAgent, @IdAgent, '')
 			AND Active = 1
 
 		IF @IdContact IS NULL
@@ -116,7 +143,7 @@ BEGIN
 			VALUES (
 				@IdContactGroup
 				,@IdParentContact
-				,ISNULL(@IdAgent, '')
+				,COALESCE(@Contact_IdAgent, @IdAgent, '')
 				,@IdAccount
 				,@IdAccountGroup
 				,ISNULL(@Name, '')
@@ -218,12 +245,18 @@ BEGIN
 						,IdAccountGroup
 						,IdAccount
 						,IdAppUser
+						,IsCompany
 						)
 					SELECT @TagValue
 						,0
 						,@IdAccountGroup
 						,@IdAccount
 						,@IdAppUser
+						,CASE 
+							WHEN @IdAppUser > 0
+								THEN 0
+							ELSE 1
+							END
 
 					SET @IdTag = SCOPE_IDENTITY()
 
@@ -284,13 +317,9 @@ BEGIN
 				)
 			SELECT @IdContact
 				,Email
-				,0
-				,CASE 
-					WHEN IdEmail = 1
-						THEN 1
-					ELSE 0
-					END
-			FROM #Email
+				,Verified
+				,[Primary]
+			FROM @ContactEmails
 
 			IF ISNULL(@Company, '') <> ''
 			BEGIN
@@ -454,7 +483,7 @@ BEGIN
 				,'aws::upload::usp_CRM_UploadContact'
 		END
 		ELSE
-			SET @ErrorMessage = 'Duplicated Contact : ' + @Name + ' / ' + @Email
+			SET @ErrorMessage = 'Duplicated Contact : ' + @Name + ' / ' + @EmailCheck
 
 		SELECT @IdContact AS IdContact
 			,ISNULL(@IdLead, - 1) AS IdLead
