@@ -1,15 +1,9 @@
-﻿
-
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.ComingSoonPropertyWebsite;
-using Gabriels.CRM.BusinessLayer.Entities.PropertyWebsite;
-using Gabriels.CRM.BusinessLayer.Listings;
-using Gabriels.CRM.BusinessLayer.TimeZone;
+
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.ComingSoonPropertyWebsite;
 
@@ -38,6 +32,24 @@ namespace Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite
 			var user = _applicationUserProvider.GetApplicationUser();
 			var result = await _comingSoonPropertyWebsiteDAL.CreateComingSoonPropertyWebsiteRequestAsync(user.IdAppUser, idPocketListing, listingAddress, backgroundImageUrl, propertyNameHeadline, propertySubHeadline, propertyDescriptionMinimal, agentEmail, autoResponderMessage, includeInquiryEmailField, dateTimeToCountdown, domainName);
 			return Mapper.Map<ComingSoonPropertyWebsiteData>(result);
+		}
+
+		public async Task<IEnumerable<Listing>> GetMatchedActiveListingsAsync(int idPocketListing)
+		{
+			var result = await _comingSoonPropertyWebsiteDAL.GetMatchedActiveListingsAsync(idPocketListing);
+			return Mapper.Map<IEnumerable<Listing>>(result);
+		}
+
+		public async Task MatchActiveListingAsync(int idPocketListing, string idListing)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			await _comingSoonPropertyWebsiteDAL.MatchActiveListingAsync(user.IdAppUser, idPocketListing, idListing);
+		}
+
+		public async Task DeactivateAsync( int idPocketListing)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			await _comingSoonPropertyWebsiteDAL.DeactivateAsync(user.IdAppUser, idPocketListing);
 		}
 
 	}

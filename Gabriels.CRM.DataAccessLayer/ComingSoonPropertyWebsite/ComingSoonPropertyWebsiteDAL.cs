@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.ComingSoonPropertyWebsite;
@@ -37,6 +38,21 @@ namespace Gabriels.CRM.DataAccessLayer.ComingSoonPropertyWebsite
 				DateTimeToCountdown = dateTimeToCountdown,
 				DomainName = domainName
 			});
+		}
+
+		public async Task<IEnumerable<ListingInfo>> GetMatchedActiveListingsAsync(int idPocketListing)
+		{
+			return await QueryAsync<ListingInfo>("usp_Listing_ComingSoon_GetMatchedActiveListings", new { IdPocketListing = idPocketListing });
+		}
+
+		public async Task MatchActiveListingAsync(int idAppUser, int idPocketListing, string idListing)
+		{
+			await ExecuteAsync("usp_Listing_ComingSoon_MatchActiveListing", new { IdAppUser = idAppUser, IdPocketListing = idPocketListing, IdListing = idListing });
+		}
+
+		public async Task DeactivateAsync(int idAppUser, int idPocketListing)
+		{
+			await ExecuteAsync("usp_Listing_ComingSoon_DeactivatePocketListing", new { IdAppUser = idAppUser, IdPocketListing = idPocketListing });
 		}
 
 	}

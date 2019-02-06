@@ -858,7 +858,118 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
-					#region Property Website Logic
+					#region ComingSoon Logic
+					case PageAction.MatchActiveListing:
+						{
+							int idPocketListing = ActionParameters.GetInt("idPocketListing");
+							string idListing = ActionParameters.GetString("idListing");
+							if (idPocketListing == 0 || String.IsNullOrEmpty(idListing))
+							{
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+								break;
+							}
+							try
+							{
+								await ComingSoonPropertyWebsiteBL.MatchActiveListingAsync(idPocketListing, idListing);
+
+								result = new ProcessActionResult
+								{
+									Status = true
+								};
+
+								returnValue = LeadManagementHelper.Serialize(result);
+							}
+							catch (Exception ex)
+							{
+								//errror
+								ExceptionLogger.LogException(new CRMException(String.Format("MatchActiveListing {0} with {1}", idPocketListing, idListing), ex));
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+							}
+							
+							break;
+						}
+					case PageAction.Deactivate:
+						{
+
+							int idPocketListing = ActionParameters.GetInt("idPocketListing");
+							if (idPocketListing == 0)
+							{
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+								break;
+							}
+							try
+							{
+								await ComingSoonPropertyWebsiteBL.DeactivateAsync(idPocketListing);
+
+								result = new ProcessActionResult
+								{
+									Status = true
+								};
+
+								returnValue = LeadManagementHelper.Serialize(result);
+							}
+							catch (Exception ex)
+							{
+								//errror
+								ExceptionLogger.LogException(new CRMException(String.Format("Deactivate {0}", idPocketListing), ex));
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+							}
+							
+							break;
+						}
+					case PageAction.GetMatchedActiveListings:
+						{
+							int idPocketListing = ActionParameters.GetInt("idPocketListing");
+							if (idPocketListing == 0)
+							{
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+								break;
+							}
+							try
+							{
+								var listings = await ComingSoonPropertyWebsiteBL.GetMatchedActiveListingsAsync(idPocketListing);
+
+								result = new ProcessActionResult
+								{
+									Status = true,
+									Data = new { listings }
+								};
+
+								returnValue = LeadManagementHelper.Serialize(result);
+							}
+							catch (Exception ex)
+							{
+								//errror
+								ExceptionLogger.LogException(new CRMException(String.Format("GetMatchedActiveListings {0}", idPocketListing), ex));
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+							}
+							
+							break;
+						}
 					case PageAction.GetComingSoonPropertyWebsite:
 						{
 							int idPocketListing = ActionParameters.GetInt("idPocketListing");
@@ -871,37 +982,57 @@ namespace LeadManagement.Includes.ajax
 								});
 								break;
 							}
-							var comingSoonPropertyWebsite = await ComingSoonPropertyWebsiteBL.GetComingSoonPropertyWebsiteAsync(idPocketListing);
-							
-							result = new ProcessActionResult
+							try
 							{
-								Status = true,
-								Data = new { comingSoonPropertyWebsite }
-							};
+								var comingSoonPropertyWebsite =
+									await ComingSoonPropertyWebsiteBL.GetComingSoonPropertyWebsiteAsync(idPocketListing);
 
-							returnValue = LeadManagementHelper.Serialize(result);
+								result = new ProcessActionResult
+								{
+									Status = true,
+									Data = new {comingSoonPropertyWebsite}
+								};
+
+								returnValue = LeadManagementHelper.Serialize(result);
+							}
+							catch (Exception ex)
+							{
+								//errror
+								ExceptionLogger.LogException(new CRMException(String.Format("GetComingSoonPropertyWebsite {0}", idPocketListing), ex));
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+							}
+
 							break;
 						}
 					case PageAction.CreateComingSoonPropertyWebsiteRequest:
 						{
 							int idPocketListing = ActionParameters.GetInt("idPocketListing");
 							int idComingSoonPropertyWebsite = ActionParameters.GetInt("idComingSoonPropertyWebsite");
-								string listingAddress = ActionParameters.GetString("listingAddress");
-								string backgroundImageUrl = ActionParameters.GetString("backgroundImageUrl");
-								string propertyNameHeadline = ActionParameters.GetString("propertyNameHeadline");
-								string propertySubHeadline = ActionParameters.GetString("propertySubHeadline");
-								string propertyDescriptionMinimal = ActionParameters.GetString("propertyDescriptionMinimal");
-								string agentEmail = ActionParameters.GetString("AgentEmail");
-								string autoresponderMessage = ActionParameters.GetString("autoresponderMessage");
-								bool includeInquiryEmailField = ActionParameters.GetBool("includeInquiryEmailField");
-								DateTime dateTimeToCountdown = ActionParameters.GetDateTimeOrNull("dateTimeToCountdown").GetValueOrDefault();
-								string domainName = ActionParameters.GetString("domainName");
+							string listingAddress = ActionParameters.GetString("listingAddress");
+							string backgroundImageUrl = ActionParameters.GetString("backgroundImageUrl");
+							string propertyNameHeadline = ActionParameters.GetString("propertyNameHeadline");
+							string propertySubHeadline = ActionParameters.GetString("propertySubHeadline");
+							string propertyDescriptionMinimal = ActionParameters.GetString("propertyDescriptionMinimal");
+							string agentEmail = ActionParameters.GetString("AgentEmail");
+							string autoresponderMessage = ActionParameters.GetString("autoresponderMessage");
+							bool includeInquiryEmailField = ActionParameters.GetBool("includeInquiryEmailField");
+							DateTime? dateTimeToCountdown = ActionParameters.GetDateTimeOrNull("dateTimeToCountdown");
+							string domainName = ActionParameters.GetString("domainName");
 
 							try
 							{
 								// TODO: add logic to validate for idComingSoonPropertyWebsite - recreate
 								// add logic for countdown 
-								if (idPocketListing == 0)
+								if (idPocketListing == 0 
+								|| String.IsNullOrEmpty(backgroundImageUrl)
+								|| String.IsNullOrEmpty(propertyNameHeadline)
+								|| String.IsNullOrEmpty(propertySubHeadline)
+								|| String.IsNullOrEmpty(propertyDescriptionMinimal)
+								|| !dateTimeToCountdown.HasValue)
 								{
 									returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
 									{
@@ -921,7 +1052,7 @@ namespace LeadManagement.Includes.ajax
 									agentEmail,
 									autoresponderMessage,
 									includeInquiryEmailField,
-									dateTimeToCountdown,
+									dateTimeToCountdown.GetValueOrDefault(),
 									domainName
 									);
 
@@ -929,7 +1060,7 @@ namespace LeadManagement.Includes.ajax
 								result = new ProcessActionResult
 								{
 									Status = true,
-									Data = new {comingSoonPropertyWebsite}
+									Data = new { comingSoonPropertyWebsite }
 								};
 
 								returnValue = LeadManagementHelper.Serialize(result);
@@ -946,6 +1077,10 @@ namespace LeadManagement.Includes.ajax
 							}
 							break;
 						}
+					#endregion
+
+					#region Property Website Logic
+
 					case PageAction.CreatePropertyWebsite:
 						{
 							string idListing = ActionParameters.GetString("idlisting");

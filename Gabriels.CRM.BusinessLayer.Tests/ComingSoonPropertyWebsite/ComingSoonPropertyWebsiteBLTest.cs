@@ -25,6 +25,42 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ComingSoonPropertyWebsite
 	public class ComingSoonPropertyWebsiteBLTest
 	{
 		[Test]
+		public void Test_MatchActiveListingAsync()
+		{
+			//Arrange
+			var comingSoonPropertyWebsiteDAL = new Mock<IComingSoonPropertyWebsiteDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { Website = new Website() });
+
+			var comingSoonPropertyWebsiteBL = new ComingSoonPropertyWebsiteBL(comingSoonPropertyWebsiteDAL.Object, applicationUserProvider.Object);
+
+			//Act
+			AsyncTestDelegate testDelegate = async () => await comingSoonPropertyWebsiteBL.MatchActiveListingAsync(It.IsAny<int>(), It.IsAny<string>());
+
+			//Assert
+			Assert.DoesNotThrowAsync(testDelegate);
+		}
+		[Test]
+		public void Test_DeactivateAsync()
+		{
+			//Arrange
+			var comingSoonPropertyWebsiteDAL = new Mock<IComingSoonPropertyWebsiteDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { Website = new Website() });
+
+			var comingSoonPropertyWebsiteBL = new ComingSoonPropertyWebsiteBL(comingSoonPropertyWebsiteDAL.Object, applicationUserProvider.Object);
+			
+			//Act
+			AsyncTestDelegate testDelegate = async () => await comingSoonPropertyWebsiteBL.DeactivateAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.DoesNotThrowAsync(testDelegate);
+		}
+		[Test]
 		public async Task Test_GetComingSoonPropertyWebsiteAsync()
 		{
 			//Arrange
@@ -41,6 +77,27 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ComingSoonPropertyWebsite
 
 			//Act
 			var result = await comingSoonPropertyWebsiteBL.GetComingSoonPropertyWebsiteAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+		[Test]
+		public async Task Test_GetMatchedActiveListingsAsync()
+		{
+			//Arrange
+			var comingSoonPropertyWebsiteDAL = new Mock<IComingSoonPropertyWebsiteDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			comingSoonPropertyWebsiteDAL.Setup(dal => dal.GetMatchedActiveListingsAsync(It.IsAny<int>()))
+				.Returns(Task.FromResult<IEnumerable<ListingInfo>>(new List<ListingInfo>()));
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { Website = new Website() });
+
+			var comingSoonPropertyWebsiteBL = new ComingSoonPropertyWebsiteBL(comingSoonPropertyWebsiteDAL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await comingSoonPropertyWebsiteBL.GetMatchedActiveListingsAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);

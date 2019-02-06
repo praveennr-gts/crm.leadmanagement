@@ -16,10 +16,10 @@ namespace Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite
 	{
 		public ComingSoonPropertyWebsiteMapperProfile()
 		{
-			CreateMap<ComingSoonPropertyWebsiteDataInfo, ComingSoonPropertyWebsiteData>();
+			CreateMap<ListingInfo, Listing>();
 			CreateMap<ComingSoonPropertyWebsiteDataInfo, ComingSoonPropertyWebsiteData>()
 				.ForMember(dst => dst.DateCreated,
-					map => map.ResolveUsing(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)));
+					map => map.ResolveUsing(src => src.DateCreated.HasValue ? src.DateCreated.ToString(): null));
 		}
 	}
 }

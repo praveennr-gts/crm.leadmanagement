@@ -452,7 +452,10 @@
 		GetMatchingResidentialBuyersResultsByIdListing,
 		GetGTSConsultants,
 		CreateComingSoonPropertyWebsiteRequest,
-		GetComingSoonPropertyWebsite
+		GetComingSoonPropertyWebsite,
+		GetMatchedActiveListings,
+		Deactivate,
+		MatchActiveListing
 	}
 
 	public enum ListingFilterType

@@ -90,6 +90,7 @@
     <Compile Include="Campaigns\DripMarketingCampaignInfo.cs" />
     <Compile Include="Campaigns\ListingSearchCampaignInfo.cs" />
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteInfo.cs" />
+    <Compile Include="ComingSoonPropertyWebsite\ListingInfo.cs" />
     <Compile Include="Common\StringValueInfo.cs" />
     <Compile Include="Common\TypeValueInfo.cs" />
     <Compile Include="Common\IntValueInfo.cs" />
