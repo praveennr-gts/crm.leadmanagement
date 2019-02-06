@@ -248,6 +248,7 @@ BEGIN
 			,Referral = d.Referral
 			,LeadTypeName = ltt.NAME
 			,a.IdAppUserConsultant
+			,d.DateAssigned
 		FROM dbo.Contact a WITH (NOLOCK)
 		INNER JOIN dbo.ContactGroup b WITH (NOLOCK) ON a.IdContactGroup = b.IdContactGroup
 		LEFT JOIN dbo.Contact c WITH (NOLOCK) ON a.IdParentContact = c.IdContact
@@ -319,7 +320,7 @@ BEGIN
 					AND a.Active = 1
 					)
 				)
-		ORDER BY a.Name
+		ORDER BY a.NAME
 	END
 
 	EXEC [usp_GetContactTypesByIdContact] @IdContact
@@ -516,7 +517,7 @@ BEGIN
 			)
 	WHERE a.IdContact = @IdContact
 		AND a.Active = 1
-	ORDER BY b.Name
+	ORDER BY b.NAME
 
 	IF (
 			@IsAdminMode = 0

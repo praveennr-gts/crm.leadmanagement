@@ -401,6 +401,13 @@ BEGIN
 
 				SET @IdLead = SCOPE_IDENTITY()
 
+				EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
+					,@IdLeadContact = @IdContact
+					,@ActivityType = 1
+					,@IdAgent = @IdAgent
+					,@IdRecord = ''
+					,@Comments = 'Lead Assigned'
+
 				IF NOT EXISTS (
 						SELECT 1
 						FROM ContactTypes WITH (NOLOCK)
