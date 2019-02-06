@@ -20,7 +20,6 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
-using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -444,6 +443,58 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				{
 					throw new CRMException(result.DebugInformation, result.OriginalException);
 				}
+
+				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int)result.Total);
+			}
+			catch (Exception ex)
+			{
+				throw new CRMException(ex);
+			}
+		}
+
+		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByAgentAndDateAssignedAsync(
+														int idAccountGroup,
+														int idAccount,
+														string idAgent,
+														DateTime startAssignedServerDate,
+														DateTime endAssignedServerDate,
+														int recordsFrom,
+														int? size,
+														string orderBy,
+														bool orderAscending)
+		{
+			try
+			{
+				var queryContainer = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
+									   _contactSearchFilterProvider.GetAgentFilter(idAgent) &&
+									   _contactSearchFilterProvider.GetDateAssignedFilter(startAssignedServerDate, endAssignedServerDate);
+
+				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending, queryContainer);
+
+				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 15)
+										.Source(s => s
+											.Includes(i => i
+												.Fields(
+													f => f.Id,
+													f => f.Date.DateCreated,
+													f => f.Name,
+													f => f.AgentName,
+													f => f.Date.DateAssigned,
+													f => f.Lead.Type,
+													f => f.Date.LastActive
+												)
+											)
+										)
+										.Query(query => queryContainer).Sort(sort => sort.Field(field => fieldSort));
+
+				var elasticClient = GetElasticClient();
+
+				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
+
+				if (!result.IsValid)
+				{
+					throw new CRMException(result.DebugInformation, result.OriginalException);
+				}				
 
 				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int)result.Total);
 			}
@@ -908,6 +959,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public Task<int> UpdateContactChangeLogStatusAsync(int idContactChangeLog, bool isProcessed)
 		{
 			return ExecuteAsync("usp_CRM_UpdateContactChangeLogStatus", new { IdContactChangeLog = idContactChangeLog, IsProcessed = isProcessed });
+		}
+
+		public async Task<IEnumerable<ContactInquiryDataInfo>> GetInquiryDataByIdContactsAsync(IEnumerable<IntValueInfo> idContacts)
+		{
+			return await QueryAsync<ContactInquiryDataInfo>("usp_CRM_GetInquiryDataByIdContacts", new
+			{
+				IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+			});
 		}
 	}
 }

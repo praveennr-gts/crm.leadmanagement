@@ -6,7 +6,6 @@ using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
-using Nest;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 {
@@ -83,6 +82,17 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 														IEnumerable<int> idContacts,
 														int recordsFrom,
 														int? size);
+
+		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByAgentAndDateAssignedAsync(
+														int idAccountGroup,
+														int idAccount,
+														string idAgent,
+														DateTime startAssignedDate,
+														DateTime endAssignedDate,
+														int recordsFrom,
+														int? size,
+														string orderBy,
+														bool orderAscending);
 
 		Task<IEnumerable<ContactTypeInfo>> GetContactTypesAsync(int? idWebsite = null);
 		
@@ -179,5 +189,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<IEnumerable<ContactChangeLogInfo>> GetUnprocessedContactChangeLogsAsync();
 		
 		Task<int> UpdateContactChangeLogStatusAsync(int idContactChangeLog, bool isProcessed);
+
+		Task<IEnumerable<ContactInquiryDataInfo>> GetInquiryDataByIdContactsAsync(IEnumerable<IntValueInfo> idContacts);
 	}	
 }

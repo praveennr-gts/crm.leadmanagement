@@ -22,5 +22,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 
 		[JsonProperty("purchaseDate", DefaultValueHandling = DefaultValueHandling.Ignore)]
 		public DateTime? PurchaseDate { get; set; }
+
+		[JsonProperty("dateAssigned", DefaultValueHandling = DefaultValueHandling.Ignore)]
+		public DateTime? DateAssigned { get; set; }
 	}
 }

@@ -26,8 +26,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.Transactions;
-using Castle.Core.Internal;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -379,7 +377,44 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			
 			return result;
 		}
-		
+
+		public async Task<Tuple<IEnumerable<ContactAssignment>, int>> SearchContactsByAgentAndDateAssignedAsync(
+														string idAgent,
+														DateTime startAssignedDate,
+														DateTime endAssignedDate,
+														int recordsFrom = 0,
+														int? recordsTo = null,
+														string orderBy = "dateassigned",
+														bool orderAscending = false)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var startAssignedServerDate = (DateTime)_timeZoneBL.ConvertToServerTimeZone(startAssignedDate, user.UTCOffsetMinutes);
+			var endAssignedServerDate = (DateTime)_timeZoneBL.ConvertToServerTimeZone(endAssignedDate, user.UTCOffsetMinutes);
+
+			var contactESInfo = await _contactsDAL.SearchContactsByAgentAndDateAssignedAsync(user.IdAccountGroup, user.IdAccount, idAgent?.ToLower(), startAssignedServerDate, endAssignedServerDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending);
+
+			var contactAssignmentInfo = Mapper.Map<IEnumerable<ContactAssignmentInfo>>(contactESInfo.Item1);
+
+			if (contactAssignmentInfo.Any())
+			{
+				var inquiryData = (await _contactsDAL.GetInquiryDataByIdContactsAsync(contactAssignmentInfo.Select(item => new IntValueInfo { Value = item.IdContact }))).ToDictionary(item => item.IdContact, item => item);
+
+				if (inquiryData.Any())
+				{
+					foreach (ContactAssignmentInfo contact in contactAssignmentInfo.Where(c => inquiryData.ContainsKey(c.IdContact)))
+					{
+						contact.InquiryInfo = inquiryData[contact.IdContact].InquiryInfo;
+						contact.InquirySource = inquiryData[contact.IdContact].InquirySource;
+					}
+				}
+			}
+
+			var contacts = Mapper.Map<IEnumerable<ContactAssignment>>(contactAssignmentInfo);
+
+			return new Tuple<IEnumerable<ContactAssignment>, int>(contacts, contactESInfo.Item2);
+		}
+
 		public async Task<IEnumerable<ContactType>> GetContactTypesAsync(int? idWebsite = null)
 		{
 			var result = await _contactsDAL.GetContactTypesAsync(idWebsite);
