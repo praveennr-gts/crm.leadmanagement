@@ -35,7 +35,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 		{
 			return !string.IsNullOrEmpty(idAgent)
 									? new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent))
-									: !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
+									: null ;
 		}
 
 
