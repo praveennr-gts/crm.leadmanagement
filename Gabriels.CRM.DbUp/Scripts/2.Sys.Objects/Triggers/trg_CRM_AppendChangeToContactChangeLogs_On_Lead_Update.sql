@@ -24,6 +24,16 @@ BEGIN
 		FROM inserted as I
 		WHERE I.IdContact > 0
 	END
+
+	
+	IF UPDATE (DateAssigned)
+	BEGIN
+		INSERT INTO ContactChangeLogs(IdContact, [Action], [Source])
+		SELECT I.IdContact, 'update', 'Lead.DateAssigned update'
+		FROM inserted as I
+		WHERE I.IdContact > 0
+	END
+
 	
 END
 
