@@ -20,9 +20,11 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 			return await QueryAsync<DealTypeInfo>("usp_Configuration_GetDealTypes", new { IdWebsite = idWebsite });
 		}
 
-		public async Task<IEnumerable<DealStatusInfo>> GetDealStatusesAsync(int idWebsite)
+		public async Task<IEnumerable<DealStatusInfo>> GetDealStatusesTypesAsync(int idWebsite)
 		{
-			return await QueryAsync<DealStatusInfo>("usp_Configuration_GetDealStatuses", new { IdWebsite = idWebsite });
+			var result = await QueryAsync<dynamic>("usp_Configuration_GetDealStatusesTypes", new { IdWebsite = idWebsite });
+
+			return Slapper.AutoMapper.MapDynamic<DealStatusInfo>(result);
 		}
 	}
 }

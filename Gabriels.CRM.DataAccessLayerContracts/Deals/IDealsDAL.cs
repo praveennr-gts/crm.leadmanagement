@@ -11,6 +11,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Deals
 	{
 		Task<IEnumerable<DealTypeInfo>> GetDealTypesAsync(int idWebsite);
 
-		Task<IEnumerable<DealStatusInfo>> GetDealStatusesAsync(int idWebsite);
+		Task<IEnumerable<DealStatusInfo>> GetDealStatusesTypesAsync(int idWebsite);
 	}
 }

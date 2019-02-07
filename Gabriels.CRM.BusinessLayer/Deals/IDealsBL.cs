@@ -11,6 +11,6 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 	{
 		Task<IEnumerable<DealType>> GetDealTypesAsync();
 
-		Task<IEnumerable<DealStatus>> GetDealStatusesAsync();
+		Task<IEnumerable<DealStatus>> GetDealStatusesTypesAsync();
 	}
 }

@@ -43,7 +43,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Deals
 			var dealsDAL = new Mock<IDealsDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			dealsDAL.Setup(dal => dal.GetDealStatusesAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Empty<DealStatusInfo>()));
+			dealsDAL.Setup(dal => dal.GetDealStatusesTypesAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Empty<DealStatusInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
@@ -53,7 +53,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Deals
 			var dealsBL = new DealsBL(dealsDAL.Object, applicationUserProvider.Object);
 
 			//Act
-			var result = await dealsBL.GetDealStatusesAsync();
+			var result = await dealsBL.GetDealStatusesTypesAsync();
 
 			//Assert
 			Assert.IsNotNull(result);

@@ -25,11 +25,11 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 			return Mapper.Map<IEnumerable<DealType>>(await _dealsDAL.GetDealTypesAsync(user.Website.IdWebsite));
 		}		
 
-		public async Task<IEnumerable<DealStatus>> GetDealStatusesAsync()
+		public async Task<IEnumerable<DealStatus>> GetDealStatusesTypesAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return Mapper.Map<IEnumerable<DealStatus>>(await _dealsDAL.GetDealStatusesAsync(user.Website.IdWebsite));
+			return Mapper.Map<IEnumerable<DealStatus>>(await _dealsDAL.GetDealStatusesTypesAsync(user.Website.IdWebsite));
 		}
 	}
 }
