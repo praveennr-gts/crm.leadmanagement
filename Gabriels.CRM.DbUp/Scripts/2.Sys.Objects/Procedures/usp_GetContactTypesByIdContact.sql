@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -22,6 +23,7 @@ BEGIN
 	SELECT DISTINCT ISNULL(cwc.Name, cct.Name) AS 'Name'
 		,cct.IdContactType
 		,cct.LeadType
+		,cct.[Key]
 	FROM ContactTypes ct
 	INNER JOIN Contact_ContactTypes cct ON ct.IdContactType = cct.IdContactType
 	INNER JOIN Configuration_Website_ContactTypes cwc ON cct.IdContactType = cwc.IdContactType
