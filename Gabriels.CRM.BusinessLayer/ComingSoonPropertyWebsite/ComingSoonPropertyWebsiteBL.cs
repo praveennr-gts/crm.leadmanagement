@@ -22,8 +22,7 @@ namespace Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite
 
 		public async Task<ComingSoonPropertyWebsiteData> GetComingSoonPropertyWebsiteAsync(int idPocketListing)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _comingSoonPropertyWebsiteDAL.GetComingSoonPropertyWebsiteAsync(user.IdAppUser, idPocketListing);
+			var result = await _comingSoonPropertyWebsiteDAL.GetComingSoonPropertyWebsiteAsync(idPocketListing);
 			return Mapper.Map<ComingSoonPropertyWebsiteData>(result);
 		}
 

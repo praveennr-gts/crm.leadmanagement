@@ -67,7 +67,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ComingSoonPropertyWebsite
 			var comingSoonPropertyWebsiteDAL = new Mock<IComingSoonPropertyWebsiteDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			comingSoonPropertyWebsiteDAL.Setup(dal => dal.GetComingSoonPropertyWebsiteAsync(It.IsAny<int>(), It.IsAny<int>()))
+			comingSoonPropertyWebsiteDAL.Setup(dal => dal.GetComingSoonPropertyWebsiteAsync(It.IsAny<int>()))
 				.Returns(Task.FromResult(new ComingSoonPropertyWebsiteDataInfo()));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
