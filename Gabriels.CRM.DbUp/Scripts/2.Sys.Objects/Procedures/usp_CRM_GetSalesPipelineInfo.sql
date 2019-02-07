@@ -271,7 +271,7 @@ BEGIN
 		SELECT @TotalAmountOfSellersHomePrices = SUM(ISNULL(f.price, ISNULL(c.MaxPrice, 0)))
 		FROM dbo.Contact a WITH (NOLOCK)
 		INNER JOIN dbo.ContactTypes b WITH (NOLOCK) ON a.IdContact = b.IdContact
-		INNER JOIN dbo.SellerPreference c WITH (NOLOCK) ON a.Idcontact = b.IdContact
+		INNER JOIN dbo.SellerPreference c WITH (NOLOCK) ON a.Idcontact = c.IdContact
 		INNER JOIN dbo.#BuyerType d WITH (NOLOCK) ON b.IdContactType = d.IdContactType
 		LEFT JOIN [ext].[vw_SIR_Endeca_ListingsByIdWebsite] e WITH (NOLOCK) ON c.IdListing = e.IdListing_Web
 		LEFT JOIN [ext].[vw_SIR_Endeca_Listings] f WITH (NOLOCK) ON f.IdListing = e.IdListing
@@ -295,7 +295,7 @@ BEGIN
 		SELECT @TotalAmountOfSellersHomePrices = SUM(ISNULL(f.price, ISNULL(c.MaxPrice, 0)))
 		FROM dbo.Contact a WITH (NOLOCK)
 		INNER JOIN dbo.ContactTypes b WITH (NOLOCK) ON a.IdContact = b.IdContact
-		INNER JOIN dbo.SellerPreference c WITH (NOLOCK) ON a.Idcontact = b.IdContact
+		INNER JOIN dbo.SellerPreference c WITH (NOLOCK) ON a.Idcontact = c.IdContact
 		INNER JOIN dbo.#BuyerType d WITH (NOLOCK) ON b.IdContactType = d.IdContactType
 		LEFT JOIN [ext].[vw_CIRE_Endeca_ListingsByIdWebsite] e WITH (NOLOCK) ON c.IdListing = e.IdListing_Web
 		LEFT JOIN [ext].[vw_CIRE_Endeca_Listings] f WITH (NOLOCK) ON f.IdListing = e.IdListing
@@ -319,7 +319,7 @@ BEGIN
 		SELECT @TotalAmountOfSellersHomePrices = SUM(ISNULL(f.price, ISNULL(c.MaxPrice, 0)))
 		FROM dbo.Contact a WITH (NOLOCK)
 		INNER JOIN dbo.ContactTypes b WITH (NOLOCK) ON a.IdContact = b.IdContact
-		INNER JOIN dbo.SellerPreference c WITH (NOLOCK) ON a.Idcontact = b.IdContact
+		INNER JOIN dbo.SellerPreference c WITH (NOLOCK) ON a.Idcontact = c.IdContact
 		INNER JOIN dbo.#BuyerType d WITH (NOLOCK) ON b.IdContactType = d.IdContactType
 		LEFT JOIN [ext].[vw_DE_Endeca_ListingsByIdWebsite] e WITH (NOLOCK) ON c.IdListing = e.IdListing_Web
 		LEFT JOIN [ext].[vw_DE_Endeca_Listings] f WITH (NOLOCK) ON f.IdListing = e.IdListing
@@ -343,7 +343,7 @@ BEGIN
 		SELECT @TotalAmountOfSellersHomePrices = SUM(ISNULL(f.price, ISNULL(c.MaxPrice, 0)))
 		FROM dbo.Contact a WITH (NOLOCK)
 		INNER JOIN dbo.ContactTypes b WITH (NOLOCK) ON a.IdContact = b.IdContact
-		INNER JOIN dbo.SellerPreference c WITH (NOLOCK) ON a.Idcontact = b.IdContact
+		INNER JOIN dbo.SellerPreference c WITH (NOLOCK) ON a.Idcontact = c.IdContact
 		INNER JOIN dbo.#BuyerType d WITH (NOLOCK) ON b.IdContactType = d.IdContactType
 		LEFT JOIN [ext].[vw_TTR_Endeca_ListingsByIdWebsite] e WITH (NOLOCK) ON c.IdListing = e.IdListing_Web
 		LEFT JOIN [ext].[vw_TTR_Endeca_Listings] f WITH (NOLOCK) ON f.IdListing = e.IdListing
@@ -367,7 +367,7 @@ BEGIN
 		SELECT @TotalAmountOfSellersHomePrices = SUM(ISNULL(f.price, ISNULL(c.MaxPrice, 0)))
 		FROM dbo.Contact a WITH (NOLOCK)
 		INNER JOIN dbo.ContactTypes b WITH (NOLOCK) ON a.IdContact = b.IdContact
-		INNER JOIN dbo.SellerPreference c WITH (NOLOCK) ON a.Idcontact = b.IdContact
+		INNER JOIN dbo.SellerPreference c WITH (NOLOCK) ON a.Idcontact = c.IdContact
 		INNER JOIN dbo.#BuyerType d WITH (NOLOCK) ON b.IdContactType = d.IdContactType
 		LEFT JOIN [ext].[vw_IB_Endeca_ListingsByIdWebsite] e WITH (NOLOCK) ON c.IdListing = e.IdListing_Web
 		LEFT JOIN [ext].[vw_IB_Endeca_Listings] f WITH (NOLOCK) ON f.IdListing = e.IdListing
