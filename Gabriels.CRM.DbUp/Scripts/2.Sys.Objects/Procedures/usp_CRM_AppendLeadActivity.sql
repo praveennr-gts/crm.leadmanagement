@@ -47,6 +47,7 @@ BEGIN
 		,@AgentName VARCHAR(MAX)
 		,@Email VARCHAR(MAX)
 		,@clientname VARCHAR(MAX)
+		,@ClientPlatformCount INT = 1
 
 	------------------------------------------------------------------------------------------------------
 	-- Get IdLead
@@ -93,6 +94,13 @@ BEGIN
 			FROM dbo.Cache_ParentAccounts
 			WHERE IdAccountGroup = @IdAccountGroup
 				AND IdAccount = @IdAccount
+
+		IF @CurrentStatus = (
+				SELECT IdLeadStatus
+				FROM LeadStatus WITH (NOLOCK)
+				WHERE NAME = 'Customer - Both'
+				)
+			SET @ClientPlatformCount = 2
 
 		--------------------------------------
 		-- GTS CRM - Presentation Rules
@@ -434,6 +442,16 @@ BEGIN
 
 		SET @IdLeadActivity = SCOPE_IDENTITY()
 
+		UPDATE Lead
+		SET IdLeadStatus = (
+				SELECT IdLeadStatus
+				FROM Configuration_ActivityTypeStatusUpdateMapping WITH (NOLOCK)
+				WHERE IdWebsite = @IdWebsite
+					AND IdActivityType = @ActivityType
+					AND ISNULL(ClientPlatFormUsageCount, @ClientPlatformCount) = @ClientPlatformCount
+				)
+		WHERE IdLead = @IdLead
+
 		--------------------------------------
 		-- Automated Lead Status Updates
 		--------------------------------------
@@ -533,8 +551,8 @@ BEGIN
 			WHERE IdLead = @IdLead
 
 		IF @ActivityType = 1
-		UPDATE dbo.Lead
-			SET DateAssigned=GETDATE()
+			UPDATE dbo.Lead
+			SET DateAssigned = GETDATE()
 			WHERE IdLead = @IdLead
 
 		--------------------------------------
