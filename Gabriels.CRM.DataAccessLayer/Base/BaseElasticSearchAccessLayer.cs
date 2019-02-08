@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Elasticsearch.Net;
+using Gabriels.CRM.Common.Constants;
 using Gabriels.CRM.Common.Logging;
 using Nest;
 using Nest.JsonNetSerializer;
@@ -137,7 +138,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 																new JsonNetSerializer(builtin, settings, () => new JsonSerializerSettings
 																												{
 																													NullValueHandling = NullValueHandling.Ignore,
-																													DateFormatString = "yyyy-MM-dd HH:mm:ss Z"
+																													DateFormatString = DateTimeFormats.ESDateFormatString
 																												}, 
 																												resolver => resolver.NamingStrategy = new SnakeCaseNamingStrategy()
 												))

@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_CRM_GetContactById') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetContactById] @IdContact INT
-	,@AuthenticationToken VARCHAR(500) = NULL
+	,@IdAppUser INT = NULL
 	,@AllowAgentAccessBrokerContacts CHAR(1) = 'N'
 	,@IncludeCustomerInfo BIT = 0
 	,@IsAdminMode BIT = 0
@@ -28,8 +28,8 @@ BEGIN
 		,@RoutingAgents VARCHAR(4000)
 		,@Idlead INT = NULL
 		,@RoutingMode INT
-		,@IdAppUser INT
-
+		,@AuthenticationToken VARCHAR(500) = NULL
+		
 	SELECT @Idlead = IdLead
 	FROM Lead WITH (NOLOCK)
 	WHERE IdContact = @IdContact
@@ -46,9 +46,9 @@ BEGIN
 					THEN IdRecord
 				ELSE NULL
 				END
-			,@IdAppUser = IdAppUser
+			,@AuthenticationToken = AuthenticationToken
 		FROM dbo.AppUser WITH (NOLOCK)
-		WHERE AuthenticationToken = @AuthenticationToken
+		WHERE IdAppUser = @IdAppUser
 	END
 	ELSE
 	BEGIN
@@ -248,6 +248,7 @@ BEGIN
 			,Referral = d.Referral
 			,LeadTypeName = ltt.NAME
 			,a.IdAppUserConsultant
+			,d.DateAssigned
 		FROM dbo.Contact a WITH (NOLOCK)
 		INNER JOIN dbo.ContactGroup b WITH (NOLOCK) ON a.IdContactGroup = b.IdContactGroup
 		LEFT JOIN dbo.Contact c WITH (NOLOCK) ON a.IdParentContact = c.IdContact
@@ -319,7 +320,7 @@ BEGIN
 					AND a.Active = 1
 					)
 				)
-		ORDER BY a.Name
+		ORDER BY a.NAME
 	END
 
 	EXEC [usp_GetContactTypesByIdContact] @IdContact
@@ -516,7 +517,7 @@ BEGIN
 			)
 	WHERE a.IdContact = @IdContact
 		AND a.Active = 1
-	ORDER BY b.Name
+	ORDER BY b.NAME
 
 	IF (
 			@IsAdminMode = 0
