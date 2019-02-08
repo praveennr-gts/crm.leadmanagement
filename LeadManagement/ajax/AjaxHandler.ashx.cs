@@ -15,7 +15,7 @@ namespace LeadManagement.ajax
 		{
 			get
 			{
-				return ActionParameters?.GetBool("shouldMockData") ?? false;
+				return ActionParameters?.GetBoolorNull("shouldMockData") ?? false;
 			}
 		}
 
