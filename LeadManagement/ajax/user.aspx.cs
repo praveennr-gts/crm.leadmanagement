@@ -183,10 +183,10 @@ namespace LeadManagement.Includes.ajax
 						break;
 					}
 
-					case PageAction.GetAgentsDetailsById:
+					case PageAction.GetAgentsDetailsByIds:
 						var user = ApplicationUserProvider.GetApplicationUser();
-						var idAgent = ActionParameters.GetString("idAgent");
-						var agentInfo = UserController.GetAgentsDetailsById(user.Website.IdWebsite, idAgent);
+						var ids = (List<string>)LeadManagementHelper.Deserialize(ActionParameters.GetString("idAgents", "[]"), typeof(List<string>)) ?? new List<string>();
+						var agentInfo = UserController.GetAgentsDetailsByIds(user.Website.IdWebsite, ids);
 
 						actionResult = new ProcessActionResult { Status = true, Data = agentInfo };
 						returnValue = LeadManagementHelper.Serialize(actionResult);

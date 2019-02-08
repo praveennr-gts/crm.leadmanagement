@@ -13,7 +13,7 @@ using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.ModuleContainer;
-
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -57,19 +57,25 @@ namespace Gabriels.CRM.LeadManagement
             return agents;
         }
 
-		public static AgentInfo GetAgentsDetailsById(int IdWebsite, string IdAgent)
+		public static AgentInfo GetAgentsDetailsByIds(int IdWebsite, List<string> IdAgents)
 		{
 			var agents = new List<AgentInfo>();
 
-			IDataParameter[] parameters =
+			List<IDataParameter> parameters = new List<IDataParameter>
 			{
-				new SqlParameter("@IdWebsite", IdWebsite),
-				new SqlParameter("@IdAgent", IdAgent)
+				new SqlParameter("@IdWebsite", IdWebsite)
 			};
+
+			if (IdAgents != null && IdAgents.Count > 0)
+			{
+				DataTable dtIdAgents = LeadManagementHelper.ConvertToDataTable<StringValue>(IdAgents.ConvertAll(item => new StringValue { Value = item }));
+				SqlParameter agentsParameter = new SqlParameter("@IdAgents", dtIdAgents) { SqlDbType = SqlDbType.Structured };
+				parameters.Add(agentsParameter);
+			}
 
 			try
 			{
-				var agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgentDetailsById", parameters, "agents");
+				var agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgentsDetailsByIds", parameters.ToArray(), "agents");
 				if (agentslist != null)
 				{
 					agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new AgentInfo(record));
@@ -78,7 +84,7 @@ namespace Gabriels.CRM.LeadManagement
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(
-					new CRMException(string.Format("CRM UserController.GetAgentsDetailsById {0} Error", IdAgent), ex));
+					new CRMException("CRM UserController.GetAgentsDetailsByIds Error", ex));
 			}
 
 			return agents.Count > 0 ? agents[0] : null;
