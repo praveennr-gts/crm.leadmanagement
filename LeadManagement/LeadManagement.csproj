@@ -84,6 +84,9 @@
       <HintPath>..\packages\EcmaScript.Net.1.0.1.0\lib\net20\EcmaScript.NET.dll</HintPath>
       <Private>True</Private>
     </Reference>
+    <Reference Include="FizzWare.NBuilder, Version=1.0.0.0, Culture=neutral, PublicKeyToken=5651b03e12e42c12, processorArchitecture=MSIL">
+      <HintPath>..\packages\NBuilder.6.0.0\lib\net40\FizzWare.NBuilder.dll</HintPath>
+    </Reference>
     <Reference Include="Gabriels.PerformanceTools, Version=3.1.8.2329, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Gabriels.PerformanceTools.Release.3.1.8.3.1.8.2329\lib\net45\Gabriels.PerformanceTools.dll</HintPath>
       <Private>True</Private>

@@ -1,7 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using FizzWare.NBuilder;
 using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.ajax
@@ -92,7 +95,8 @@ namespace LeadManagement.ajax
 				}
 				case GetDEClearingCenterAgents:
 					{
-						var result = await AccountBL.GetDECityRealtyAgentsAsync(ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents"));
+						var result = ShouldMockData ? new Tuple<IEnumerable<Agent>, int>(Builder<Agent>.CreateListOfSize(10).Build(), 10)
+													: await AccountBL.GetDECityRealtyAgentsAsync(ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents"));
 
 						return new ProcessActionResult
 						{
@@ -106,7 +110,8 @@ namespace LeadManagement.ajax
 					}
 				case GetDECityRealtyAgents:
 					{
-						var result = await AccountBL.GetDECityRealtyAgentsAsync(ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents"));
+						var result = ShouldMockData ? new Tuple<IEnumerable<Agent>, int>(Builder<Agent>.CreateListOfSize(10).Build(), 10)
+													: await AccountBL.GetDECityRealtyAgentsAsync(ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents"));
 
 						return new ProcessActionResult
 						{

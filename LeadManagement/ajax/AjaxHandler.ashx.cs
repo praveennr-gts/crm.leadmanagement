@@ -1,15 +1,23 @@
-﻿using System;
-using System.Threading.Tasks;
-using System.Web;
+﻿using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Base;
-using Gabriels.CRM.Common.Logging;
+using System;
+using System.Threading.Tasks;
+using System.Web;
 
 namespace LeadManagement.ajax
 {
 	public abstract class AjaxHandler : BaseHttpTaskAsyncHandler
 	{
 		protected ActionParams ActionParameters { get; private set; }
+
+		protected bool ShouldMockData
+		{
+			get
+			{
+				return ActionParameters?.GetBool("shouldMockData") ?? false;
+			}
+		}
 
 		/// <summary>
 		/// When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.
