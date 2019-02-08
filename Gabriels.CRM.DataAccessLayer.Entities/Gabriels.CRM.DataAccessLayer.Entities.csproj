@@ -128,6 +128,8 @@
     <Compile Include="Contacts\ContactTagInfo.cs" />
     <Compile Include="Contacts\ContactAssignmentInfo.cs" />
     <Compile Include="DataMiddleware\ConnectionDetailsInfo.cs" />
+    <Compile Include="Deals\DealStatusInfo.cs" />
+    <Compile Include="Deals\DealTypeInfo.cs" />
     <Compile Include="Files\UploadedFileInfo.cs" />
     <Compile Include="Listings\CrossMarketingListingInfo.cs" />
     <Compile Include="Listings\CrossMarketingListingShareOptionInfo.cs" />

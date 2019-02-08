@@ -168,6 +168,9 @@
     <Compile Include="Contacts\Processsors\ContactCollectionParentContactProcessor.cs" />
     <Compile Include="Contacts\Processsors\IContactCollectionConsultantProcessor.cs" />
     <Compile Include="Contacts\Processsors\IContactCollectionParentContactProcessor.cs" />
+    <Compile Include="Deals\IDealsBL.cs" />
+    <Compile Include="Deals\DealsBL.cs" />
+    <Compile Include="Deals\DealsMapperProfile.cs" />
     <Compile Include="DXServiceProxy\DXServiceProviderBL.cs" />
     <Compile Include="DXServiceProxy\DXServiceProxyBL.cs" />
     <Compile Include="DXServiceProxy\IDXServiceProviderBL.cs" />
