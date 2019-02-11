@@ -3,7 +3,7 @@ BEGIN
 	CREATE TABLE dbo.Configuration_ContactSecondaryOwners (
 		IdWebsite INT
 		,AssignmentType VARCHAR(200)
-		,IdRole INT CONSTRAINT PK_Configuration_ContactSecondaryOwners PRIMARY KEY (
+		,IdRole INT CONSTRAINT FK_Configuration_ContactSecondaryOwners_IdRole FOREIGN KEY REFERENCES Roles(IdRole) CONSTRAINT PK_Configuration_ContactSecondaryOwners PRIMARY KEY (
 			IdWebsite
 			,AssignmentType
 			)
@@ -14,7 +14,7 @@ GO
 IF OBJECT_ID('ContactSecondaryOwners') IS NULL
 BEGIN
 	CREATE TABLE dbo.ContactSecondaryOwners (
-		IdContact INT
+		IdContact INT CONSTRAINT FK_ContactSecondaryOwners_IdContact FOREIGN KEY REFERENCES Contact(IdContact)
 		,IdAppUser INT
 		,IdAccountGroup INT
 		,IdAccount INT
