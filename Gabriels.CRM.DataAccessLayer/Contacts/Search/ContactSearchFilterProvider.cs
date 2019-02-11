@@ -1,7 +1,9 @@
-﻿using Castle.Core.Internal;
+﻿using System;
+using Castle.Core.Internal;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Nest;
+using Gabriels.CRM.Common.Constants;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -28,6 +30,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 
 			return result;
 		}
+
+		public QueryContainer GetAgentFilter(string idAgent)
+		{
+			return !string.IsNullOrEmpty(idAgent)
+									? new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent))
+									: null ;
+		}
+
 
 		public QueryContainer GetAgentFilter(int? idAppUserAgent, string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactGroupInfo> sharedContactGroupInfoCollection, bool enableAgentContactGroup)
 		{
@@ -231,6 +241,25 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 			}
 
 			return null;
+
+
+		}
+
+		public QueryContainer GetDateAssignedFilter(DateTime startAssignedServerDate, DateTime endAssignedServerDate)
+		{
+			return new QueryContainerDescriptor<ContactESInfo>()
+				.Nested(n => n
+					.Path(p => p.Date)
+						.Query(q => q
+							.DateRange(dr => dr
+								.Field(field => field.Date.DateAssigned)
+								.GreaterThanOrEquals(startAssignedServerDate.ToString(DateTimeFormats.ESDateFormatString))
+								.LessThanOrEquals(endAssignedServerDate.ToString(DateTimeFormats.ESDateFormatString))
+								.Format(DateTimeFormats.ESDateFormatString)
+								.TimeZone("EST")
+							)
+						)
+					);
 		}
 	}
 }

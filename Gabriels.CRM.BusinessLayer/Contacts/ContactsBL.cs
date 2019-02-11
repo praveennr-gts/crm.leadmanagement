@@ -94,7 +94,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				var user = _applicationUserProvider.GetApplicationUser();
 
-				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.Token, includeCustomerInfo);
+				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.IdAppUser, includeCustomerInfo);
 
 				return Mapper.Map<Contact>(contactInfo);
 			});
@@ -106,7 +106,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				var user = _applicationUserProvider.GetApplicationUser();
 
-				var contactInfo = await _contactsDAL.GetContactByIdLeadAsync(idLead, user.Token);
+				var contactInfo = await _contactsDAL.GetContactByIdLeadAsync(idLead, user.IdAppUser);
 
 				return Mapper.Map<Contact>(contactInfo);
 			});
@@ -139,7 +139,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
 			//{
-			var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent, user.Token);
+			var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent);
 
 			if (_elasticSearchConfigurationProvider.Enabled)
 			{
@@ -148,7 +148,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				contactInfo.IdAccountGroup = user.IdAccountGroup;
 				contactInfo.IdAccount = user.IdAccount;
 				contactInfo.IdAgent = idAgent;
-				contactInfo.AgentName = $"{user.FirstName} {user.LastName}";
+				contactInfo.AgentName = !string.IsNullOrEmpty(user.IdAgent) ? $"{user.FirstName} {user.LastName}" : null;
 
 				var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
 
@@ -182,11 +182,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
 			//{
-			await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.Token);
+			await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser);
 
 			if (_elasticSearchConfigurationProvider.Enabled)
 			{
-				contactInfo = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.Token);
+				contactInfo = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.IdAppUser);
 
 				var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
 
@@ -383,6 +383,43 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			await _contactCollectionConsultantProcessor.ProcessAsync(result);
 
 			return result;
+		}
+
+		public async Task<Tuple<IEnumerable<ContactAssignment>, int>> SearchContactsByAgentAndDateAssignedAsync(
+														string idAgent,
+														DateTime startAssignedDate,
+														DateTime endAssignedDate,
+														int recordsFrom = 0,
+														int? recordsTo = null,
+														string orderBy = "dateassigned",
+														bool orderAscending = false)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var startAssignedServerDate = (DateTime)_timeZoneBL.ConvertToServerTimeZone(startAssignedDate, user.UTCOffsetMinutes);
+			var endAssignedServerDate = (DateTime)_timeZoneBL.ConvertToServerTimeZone(endAssignedDate, user.UTCOffsetMinutes);
+
+			var contactESInfo = await _contactsDAL.SearchContactsByAgentAndDateAssignedAsync(user.IdAccountGroup, user.IdAccount, idAgent?.ToLower(), startAssignedServerDate, endAssignedServerDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending);
+
+			var contactAssignmentInfo = Mapper.Map<IEnumerable<ContactAssignmentInfo>>(contactESInfo.Item1);
+
+			if (contactAssignmentInfo.Any())
+			{
+				var inquiryData = (await _contactsDAL.GetInquiryDataByIdContactsAsync(contactAssignmentInfo.Select(item => new IntValueInfo { Value = item.IdContact }))).ToDictionary(item => item.IdContact, item => item);
+
+				if (inquiryData.Any())
+				{
+					foreach (ContactAssignmentInfo contact in contactAssignmentInfo.Where(c => inquiryData.ContainsKey(c.IdContact)))
+					{
+						contact.InquiryInfo = inquiryData[contact.IdContact].InquiryInfo;
+						contact.InquirySource = inquiryData[contact.IdContact].InquirySource;
+					}
+				}
+			}
+
+			var contacts = Mapper.Map<IEnumerable<ContactAssignment>>(contactAssignmentInfo);
+
+			return new Tuple<IEnumerable<ContactAssignment>, int>(contacts, contactESInfo.Item2);
 		}
 
 		public async Task<IEnumerable<ContactType>> GetContactTypesAsync(int? idWebsite = null)

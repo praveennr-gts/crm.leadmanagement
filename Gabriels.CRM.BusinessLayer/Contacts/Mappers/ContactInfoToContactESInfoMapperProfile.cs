@@ -43,6 +43,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => new DateContainerESInfo
 					{
 						DateCreated = src.DateCreated,
+						DateAssigned = src.DateAssigned,
 						LastActive = src.LastActive,
 						Birthday = src.Birthday,
 						Anniversary = src.Anniversary,

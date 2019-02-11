@@ -8,7 +8,8 @@ BEGIN
 	CREATE TABLE Configuration_WebsiteLeadTypes (
 		IdWebsite INT
 		,IdLeadType INT
-		,Name VARCHAR(500)
+		,Name VARCHAR(50)
+		,[Key] VARCHAR(50)
 		,Enabled BIT
 		)
 
@@ -513,4 +514,8 @@ BEGIN
 			IdLeadType >= 4210
 			AND IdLeadType <= 4315
 			)
+	
+	UPDATE C
+	SET [Key] = L.[Key]
+	FROM Configuration_WebsiteLeadTypes C INNER JOIN LeadType L ON C.Name = L.Name
 END

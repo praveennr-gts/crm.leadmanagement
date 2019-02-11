@@ -6,21 +6,20 @@ using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
-using Nest;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 {
 	[Intercept(InterceptorService.Security)]
 	public partial interface IContactsDAL
 	{
-		Task<ContactInfo> GetContactByIdContactAsync(int idContact, string authenticationToken = null, bool includeCustomerInfo = false, bool isAdminMode = false);
+		Task<ContactInfo> GetContactByIdContactAsync(int idContact, int idAppUser = 0, bool includeCustomerInfo = false, bool isAdminMode = false);
 		
-		Task<ContactInfo> GetContactByIdLeadAsync(int idLead, string authenticationToken = null, bool isAdminMode = false);
+		Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUser = 0, bool isAdminMode = false);
 
 		Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser, int idAccountGroup,
-			int idAccount, string idAgent, string authenticationToken);
+			int idAccount, string idAgent);
 
-		Task UpdateContactAsync(ContactInfo contactInfo, int idWebsite, string authenticationToken);
+		Task UpdateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser);
 
 		Task<int> DeleteContactAsync(int idContact);
 		
@@ -83,6 +82,17 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 														IEnumerable<int> idContacts,
 														int recordsFrom,
 														int? size);
+
+		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByAgentAndDateAssignedAsync(
+														int idAccountGroup,
+														int idAccount,
+														string idAgent,
+														DateTime startAssignedDate,
+														DateTime endAssignedDate,
+														int recordsFrom,
+														int? size,
+														string orderBy,
+														bool orderAscending);
 
 		Task<IEnumerable<ContactTypeInfo>> GetContactTypesAsync(int? idWebsite = null);
 		
@@ -179,5 +189,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<IEnumerable<ContactChangeLogInfo>> GetUnprocessedContactChangeLogsAsync();
 		
 		Task<int> UpdateContactChangeLogStatusAsync(int idContactChangeLog, bool isProcessed);
+
+		Task<IEnumerable<ContactInquiryDataInfo>> GetInquiryDataByIdContactsAsync(IEnumerable<IntValueInfo> idContacts);
 	}	
 }

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
 using System.Transactions;
@@ -29,6 +30,9 @@ namespace Gabriels.DbUp
 
 		public int Run(string[] args)
 		{
+			var connection = new SqlConnection(_connectionString);
+			Console.WriteLine($"Server: {connection.DataSource}");
+			Console.WriteLine($"Database: {connection.Database}");
 
 			var testModeEnabled = args != null && args.Length > 0 && string.Equals(args[0], "test");
 			Console.WriteLine("Test mode: " + testModeEnabled);

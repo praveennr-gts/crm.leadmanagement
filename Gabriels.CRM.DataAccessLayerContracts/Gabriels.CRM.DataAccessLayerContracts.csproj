@@ -89,6 +89,7 @@
     <Compile Include="Contacts\IContactsAdminDAL.cs" />
     <Compile Include="Contacts\IContactsDAL.cs" />
     <Compile Include="DataMiddleware\IConnectionProviderDAL.cs" />
+    <Compile Include="Deals\IDealsDAL.cs" />
     <Compile Include="EnviromentVariables\IEnviromentVariablesDAL.cs" />
     <Compile Include="Files\IFilesDAL.cs" />
     <Compile Include="MassEmail\IMassEmailDAL.cs" />

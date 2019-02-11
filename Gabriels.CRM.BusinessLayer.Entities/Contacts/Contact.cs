@@ -31,6 +31,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public string Title { get; set; }
 		public string Type { get; set; }
 		public string DateCreated { get; set; }
+		public string DateAssigned { get; set; }
 		public string Birthday { get; set; }
 		public string Anniversary { get; set; }
 		public string PurchaseDate { get; set; }

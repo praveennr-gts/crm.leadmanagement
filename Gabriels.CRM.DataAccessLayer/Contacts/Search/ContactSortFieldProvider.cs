@@ -64,6 +64,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.AgentName))
 				};
 			}
+			else if (string.Equals(orderBy, "DateAssigned", StringComparison.CurrentCultureIgnoreCase))
+			{
+				sortField = new SortField
+				{
+					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Date.DateAssigned)),
+					NestedPath = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Date))
+				};
+			}
 			else
 			{
 				sortField = new SortField
