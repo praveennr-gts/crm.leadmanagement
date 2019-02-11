@@ -26,7 +26,9 @@ BEGIN
 		,A.FirstName + ISNULL(' ' + A.LastName, '') AS 'AgentName'
 		,a.IdAppUser
 	FROM dbo.Appuser A WITH (NOLOCK)
-	INNER JOIN dbo.AppUser_RecordType AR WITH (NOLOCK) ON A.RecordType = AR.IdRecordType
+	INNER JOIN dbo.AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
+	INNER JOIN dbo.AppUser_Context_Roles AR WITH (NOLOCK) ON AC.IdAppUserContext = AR.IdAppUserContext
+	INNER JOIN dbo.Roles R WITH (NOLOCK) ON AR.IdRole = R.IdRole
 	INNER JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = A.IdRecord
 		AND A.IdAccountGroup = CA.IdAccountGroup
 		AND A.IdAccount = CA.IdAccount
@@ -34,7 +36,7 @@ BEGIN
 	WHERE A.IdAccountGroup = @IdAccountGroup
 		AND A.IdAccount = @IdAccount
 		AND A.Active = 'Y'
-		AND AR.Name IN (
+		AND R.RoleName IN (
 			'City Realty Consultant'
 			,'City Realty Manager'
 			)
@@ -45,7 +47,9 @@ BEGIN
 
 	SELECT Count(*) AS 'TotalNoOfAgent'
 	FROM dbo.Appuser A WITH (NOLOCK)
-	INNER JOIN dbo.AppUser_RecordType AR WITH (NOLOCK) ON A.RecordType = AR.IdRecordType
+	INNER JOIN dbo.AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
+	INNER JOIN dbo.AppUser_Context_Roles AR WITH (NOLOCK) ON AC.IdAppUserContext = AR.IdAppUserContext
+	INNER JOIN dbo.Roles R WITH (NOLOCK) ON AR.IdRole = R.IdRole
 	INNER JOIN Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = a.IdRecord
 		AND A.IdAccountGroup = CA.IdAccountGroup
 		AND A.IdAccount = CA.IdAccount
@@ -53,7 +57,7 @@ BEGIN
 	WHERE A.IdAccountGroup = @IdAccountGroup
 		AND A.IdAccount = @IdAccount
 		AND A.Active = 'Y'
-		AND AR.Name IN (
+		AND R.RoleName IN (
 			'City Realty Consultant'
 			,'City Realty Manager'
 			)
