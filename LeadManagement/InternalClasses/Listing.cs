@@ -719,17 +719,6 @@ namespace Gabriels.CRM.LeadManagement
 			set { }
 		}
 
-		public bool IsBrokerListing
-		{
-			get
-			{
-
-				return _EneListing.ContainsKey("IdBroker") && (Convert.ToString(_EneListing["IdBroker"]).StartsWith(String.Format("{0}-b", Convert.ToString(this.IdWebsite))) ||
-					Convert.ToString(_EneListing["IdBroker"]).StartsWith(String.Format("{0}-b", Convert.ToString(Container.Resolve<IWebsiteConfigurationProvider>().GetOverrideIdWebsite(this.IdWebsite)))));
-			}
-			set { }
-		}
-
 		public string SeoURL
 		{
 			get
