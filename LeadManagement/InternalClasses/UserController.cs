@@ -57,7 +57,7 @@ namespace Gabriels.CRM.LeadManagement
             return agents;
         }
 
-		public static AgentInfo GetAgentsDetailsByIds(int IdWebsite, List<string> IdAgents)
+		public static List<AgentInfo> GetAgentsDetailsByIds(int IdWebsite, List<string> IdAgents)
 		{
 			var agents = new List<AgentInfo>();
 
@@ -87,7 +87,7 @@ namespace Gabriels.CRM.LeadManagement
 					new CRMException("CRM UserController.GetAgentsDetailsByIds Error", ex));
 			}
 
-			return agents.Count > 0 ? agents[0] : null;
+			return agents;
 		}
 		#endregion
 
