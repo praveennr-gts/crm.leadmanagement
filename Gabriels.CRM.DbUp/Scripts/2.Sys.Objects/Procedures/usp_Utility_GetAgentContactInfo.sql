@@ -58,11 +58,12 @@ BEGIN
 		,TwitterUrl = ISNULL(c.TwitterUrl, b.TwitterUrl)
 		,InstagramUrl = ISNULL(c.InstagramUrl, b.InstagramUrl)
 		,LinkedInUrl = ISNULL(c.LinkedInUrl, b.LinkedInUrl)
+		,a.IdAgent
 	FROM dbo.Cache_Agent a WITH (NOLOCK)
 	LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAgent = b.IdRecord
-	LEFT JOIN Cache_Agent_ContactInfo c  WITH (NOLOCK) ON a.IdAgent = c.IdAgent
+	LEFT JOIN Cache_Agent_ContactInfo c WITH (NOLOCK) ON a.IdAgent = c.IdAgent
 		AND a.IdWebsite = c.IdWebsite
 	LEFT JOIN dbo.AppUser_ProfileInfo API WITH (NOLOCK) ON b.IdAppUser = API.IdAppUser
 	LEFT JOIN dbo.Configuration_AgentData adc WITH (NOLOCK) ON a.IdWebsite = adc.IdWebsite
