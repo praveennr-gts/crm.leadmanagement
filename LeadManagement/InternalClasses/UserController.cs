@@ -57,9 +57,9 @@ namespace Gabriels.CRM.LeadManagement
             return agents;
         }
 
-		public static List<AgentInfo> GetAgentsDetailsByIds(int IdWebsite, List<string> IdAgents)
+		public static List<ListingAgent> GetAgentsDetailsByIds(int IdWebsite, List<string> IdAgents)
 		{
-			var agents = new List<AgentInfo>();
+			var agents = new List<ListingAgent>();
 
 			List<IDataParameter> parameters = new List<IDataParameter>
 			{
@@ -78,7 +78,7 @@ namespace Gabriels.CRM.LeadManagement
 				var agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgentsDetailsByIds", parameters.ToArray(), "agents");
 				if (agentslist != null)
 				{
-					agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new AgentInfo(record));
+					agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new ListingAgent(record));
 				}
 			}
 			catch (Exception ex)
