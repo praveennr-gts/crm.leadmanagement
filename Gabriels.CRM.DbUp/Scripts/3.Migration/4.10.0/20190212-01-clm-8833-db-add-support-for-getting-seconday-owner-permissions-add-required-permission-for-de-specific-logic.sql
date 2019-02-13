@@ -173,7 +173,7 @@ IF NOT EXISTS (
 		)
 	SELECT 526
 		,'clearing-center'
-		,R.IdRole
+		,IdRole
 	FROM Roles
 	WHERE IdWebsite = 526
 		AND RoleName = 'DE Clearing Center Consultant'
