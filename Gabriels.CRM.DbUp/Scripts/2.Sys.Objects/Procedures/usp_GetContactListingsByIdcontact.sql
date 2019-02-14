@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -20,7 +21,7 @@ BEGIN
 	SELECT IdRecord AS 'IdListing'
 		,'' AS 'ListingAddress'
 	FROM LeadRecordAssociation WITH (NOLOCK)
-	WHERE IdLead = @Idlead
+	WHERE IdLead = @Idlead  AND IdRecord NOT LIKE 'FormSubmission-l-%' AND IdRecord NOT LIKE 'contactform-l-%'
 	ORDER BY IdRecord
 END
 GO

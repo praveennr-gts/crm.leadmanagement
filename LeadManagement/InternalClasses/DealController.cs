@@ -293,36 +293,5 @@ namespace Gabriels.CRM.LeadManagement
 			return false;
 		}
 		#endregion
-		//TODO: - customize deal status
-		[RequiresAuthentication]
-		public static List<KeyValuePair<string, int>> GetAllDealStatus()
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			List<KeyValuePair<string, int>> dealStatus = new List<KeyValuePair<string, int>>();
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdAccountGroup", IdAccountGroup),
-												new SqlParameter("@IdAccount", IdAccount)
-											};
-			try
-			{
-				DataSet dealSSet = DbHelperSQL.RunProcedure("usp_Configuration_DealStatus", parameters, "deals");
-				if (dealSSet != null)
-				{
-					dealStatus.AddRange(from DataRow record in dealSSet.Tables[0].Rows select new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt32(record["IdDealStatus"])));
-				}
-
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(String.Format("CRM GetAllDealStatus for {0}-{1} Error ", IdAccount, IdAccountGroup), ex));
-
-			}
-			return dealStatus;
-		}
 	}
 }

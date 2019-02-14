@@ -125,6 +125,11 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return new Tuple<IEnumerable<AgentInfo>, int>(Slapper.AutoMapper.MapDynamic<AgentInfo>(resultSets.Item1), resultSets.Item2.FirstOrDefault());
 		}
 
+		public async Task<IEnumerable<AgentInfo>> GetAgentsBySearchTermAsync(int idAppUserContext, string searchTerm, int count)
+		{
+			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsBySearchTerm", new { IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, Count = count });
+		}
+		
 		public async Task<Tuple<IEnumerable<AgentInfo>, int>> GetDEClearingCenterAgentsAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents)
 		{
 			var resultSets = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetDEClearingCenterAgents", new { IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, MaxNoOfAgents = maxNoOfAgents });

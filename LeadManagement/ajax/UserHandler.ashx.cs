@@ -16,6 +16,8 @@ namespace LeadManagement.ajax
 		private const string GetRentalsPipelineInfo = "GetRentalsPipelineInfo";
 		private const string GetAgentsByTeam = "GetAgentsByTeam";
 		private const string GetAgentsByAccountData = "GetAgentsByAccountData";
+		private const string GetAgentsBySearchTerm = "GetAgentsBySearchTerm";
+
 		private const string GetDEClearingCenterAgents = "GetDEClearingCenterAgents";
 		private const string GetDECityRealtyAgents = "GetDECityRealtyAgents";
 		private const string GetApplicationUsersByIds = "GetApplicationUsersByIds";
@@ -90,6 +92,19 @@ namespace LeadManagement.ajax
 						{
 							agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser }).ToArray(),
 							totalNoOfAgents = result.Item2
+						}
+					};
+				}
+				case GetAgentsBySearchTerm:
+				{
+					var agents = await AccountBL.GetAgentsBySearchTermAsync(ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("count") ?? 20);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							agents = agents.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName }).ToArray(),
 						}
 					};
 				}
