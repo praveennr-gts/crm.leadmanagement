@@ -1,6 +1,9 @@
 ﻿using Castle.DynamicProxy;
 using Gabriels.CRM.Common.ContextDataProvider;
+using Gabriels.CRM.Common.Interceptors.Attributes;
+using Gabriels.CRM.Common.Reflection;
 using System;
+using System.Linq;
 using System.Text;
 
 namespace Gabriels.CRM.Common.Interceptors
@@ -10,13 +13,25 @@ namespace Gabriels.CRM.Common.Interceptors
 	{
 		private readonly IDynamicDataProviderFactory _dynamicDataProviderFactory;
 
-		public CachingInterceptor(IDynamicDataProviderFactory dynamicDataProviderFactory)
+		private readonly IReflector _reflector;
+
+		public CachingInterceptor(IDynamicDataProviderFactory dynamicDataProviderFactory, IReflector reflector)
 		{
 			_dynamicDataProviderFactory = dynamicDataProviderFactory;
+
+			_reflector = reflector;
 		}
 
 		public void Intercept(IInvocation invocation)
 		{
+			var attributes = _reflector.GetAttributes<BypassCacheAttribute>(invocation.MethodInvocationTarget);
+
+			if (attributes != null && attributes.Any())
+			{
+				invocation.Proceed();
+				return;
+			}
+
 			var key = GetCacheKey(invocation);
 			var value = _dynamicDataProviderFactory.CacheDataProvider[key];
 
@@ -25,7 +40,7 @@ namespace Gabriels.CRM.Common.Interceptors
 				invocation.ReturnValue = value;
 				return;
 			}
-			
+
 			invocation.Proceed();
 
 			_dynamicDataProviderFactory.CacheDataProvider[key] = invocation.ReturnValue;
