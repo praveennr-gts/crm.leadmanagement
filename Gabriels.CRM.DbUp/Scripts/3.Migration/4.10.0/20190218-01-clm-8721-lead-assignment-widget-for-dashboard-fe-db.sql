@@ -1,15 +1,7 @@
-IF NOT EXISTS (
-		SELECT *
-		FROM Configuration_Feature
-		WHERE IdAccountGroup = 526
-			AND Configuration LIKE '%enableLeadAssignmentWidget%'
-		)
-BEGIN
-	UPDATE A
-	SET Configuration = dbo.fn_UpdateConfiguration(Configuration, 'enableLeadAssignmentWidget', 'true')
-	FROM Configuration_Feature A
-	WHERE IdAccountGroup = 526
-END
+UPDATE A
+SET Configuration = dbo.fn_UpdateConfiguration(Configuration, 'enableLeadAssignmentWidget', 'true')
+FROM Configuration_Feature A
+WHERE IdAccountGroup = 526
 
 DECLARE @IdPermission INT
 	,@ETeamIdRole INT
