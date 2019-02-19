@@ -17,6 +17,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => src.IsSubscribedToEmails))
 				.ForMember(dst => dst.DateCreated,
 					map => map.ResolveUsing(src => src.Date.DateCreated))
+				.ForMember(dst => dst.DateAssigned,
+					map => map.ResolveUsing(src => src.Date.DateAssigned))
 				.ForMember(dst => dst.LastActive,
 					map => map.ResolveUsing(src => src.Date.LastActive))
 				.ForMember(dst => dst.Birthday,
@@ -35,7 +37,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<EmailESInfo, ContactEmailInfo>()
 				.ForMember(dst => dst.Email,
-					map => map.ResolveUsing(src => src.EmailAddress))
+					map => map.ResolveUsing(src => src.Email))
 				.ForMember(dst => dst.Primary,
 					map => map.ResolveUsing(src => src.IsPrimary))
 				.ForMember(dst => dst.Verified,
@@ -108,6 +110,22 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => src.Price != null ? src.Price.Min : null))
 				.ForMember(dst => dst.MaxPrice,
 					map => map.ResolveUsing(src => src.Price != null ? src.Price.Max : null));
+
+			CreateMap<ContactESInfo, ContactAssignmentInfo>()
+				.ForMember(dst => dst.IdContact,
+					map => map.ResolveUsing(src => src.Id))
+				.ForMember(dst => dst.DateCreated,
+					map => map.ResolveUsing(src => src.Date.DateCreated))
+				.ForMember(dts => dts.Name,
+					map => map.ResolveUsing(src => src.Name))
+				.ForMember(dts => dts.AgentName,
+					map => map.ResolveUsing(src => src.AgentName))
+				.ForMember(dts => dts.DateAssigned,
+					map => map.ResolveUsing(src => src.Date.DateAssigned))
+				.ForMember(dts => dts.Source,
+					map => map.ResolveUsing(src => src.Lead != null  && src.Lead.Type != null ? src.Lead.Type : string.Empty))
+				.ForMember(dts => dts.LastActive,
+					map => map.ResolveUsing(src => src.Date.LastActive));
 		}
 	}
 }

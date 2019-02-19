@@ -118,7 +118,8 @@ BEGIN
 		SELECT TOP 1 @IdAccountGroup = IdAccountGroup
 			,@PrimaryAccount = IdAccountPrimary
 		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
-		WHERE IdWebsite = @IdWebsite
+		WHERE (IdWebsite = @IdWebsite
+			OR (@IdWebsite = 10 AND IdAccountGroup=10))
 			AND IdAccount = @IdAccount
 	END
 
@@ -857,6 +858,15 @@ BEGIN
 
 			SET @IdLead = SCOPE_IDENTITY()
 
+			INSERT INTO Contact_ExternalSync (
+				Idcontact
+				,ExternalSyncId
+				,SyncProviderType
+				)
+			SELECT @IdContact
+				,''
+				,1
+
 			--------------------------------------------
 			-- Lead Routing
 			--------------------------------------------
@@ -1074,10 +1084,6 @@ BEGIN
 		SELECT @IdContact = IdContact
 		FROM dbo.Lead
 		WHERE IdLead = @IdLead
-
-		---IF @IdAccountGroup=493
-		EXEC [AutoImportContactProfiles] @IdContact = @IdContact
-			,@IdListing = @IdRecord
 
 		--------------------------------------------
 		-- Send Notification
@@ -1314,6 +1320,9 @@ BEGIN
 			,@IdLogMPSEmail
 			)
 
+		EXEC [AutoImportContactProfiles] @IdContact = @IdContact
+			,@IdListing = @IdRecord
+
 		IF (
 				@Channel = 'Sales'
 				OR ISNULL(@Channel, '') = ''
@@ -1428,9 +1437,16 @@ BEGIN
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Sync in ContactChangeLogs
 	-------------------------------------------------------------------------------------------------------------------------
-	INSERT INTO ContactChangeLogs(IdContact, [Action], [Source])
-	SELECT TOP 1 IdContact, 'insert/update', 'mailparser::usp_CRM_SaveLead'
-	FROM Lead WHERE IdLead = @IdLead
+	INSERT INTO ContactChangeLogs (
+		IdContact
+		,[Action]
+		,[Source]
+		)
+	SELECT TOP 1 IdContact
+		,'insert'
+		,'mailparser::usp_CRM_SaveLead'
+	FROM Lead
+	WHERE IdLead = @IdLead
 
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Get IdLead

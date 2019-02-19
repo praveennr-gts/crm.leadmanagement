@@ -13,7 +13,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdContactGroup INT
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@Name NVARCHAR(100)
-	,@Email NVARCHAR(150)
+	,@ContactEmails ContactEmailTVP readonly
 	,@ExtraInfo VARCHAR(MAX) = '[]'
 	,@Tag VARCHAR(MAX) = ''
 	,@IdParentContact INT = NULL
@@ -34,12 +34,13 @@ CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdContactGroup INT
 	,@CommercialBudget DECIMAL(14, 2) = NULL
 	,@ResidentialBudget DECIMAL(14, 2) = NULL
 	,@RenterBudget DECIMAL(14, 2) = NULL
+	,@AgentEmail NVARCHAR(150) = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
 
 	BEGIN TRY
-		BEGIN TRAN
+		BEGIN TRANSACTION
 
 		DECLARE @IdContact INT
 			,@MinId INT = 0
@@ -51,33 +52,63 @@ BEGIN
 			,@IdAppUser INT
 			,@IdTag INT
 			,@ErrorMessage VARCHAR(4000)
-
-		SELECT @IdAppUser = IdAppUser
-		FROM AppUser WITH(NOLOCK)
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-			AND IdRecord = @IdAgent
+			,@Contact_IdAgent VARCHAR(50) = NULL
 
 		SELECT @IdWebsite = IdWebsite
-		FROM Cache_ParentAccounts WITH(NOLOCK)
+		FROM Cache_ParentAccounts WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 
-		CREATE TABLE #Email (
-			IdEmail INT Identity(1, 1)
-			,Email VARCHAR(100)
-			)
+		IF ISNULL(@AgentEmail, '') <> ''
+		BEGIN
+			SELECT @Contact_IdAgent = CA.IdAgent
+			FROM Cache_Agent CA WITH (NOLOCK)
+			INNER JOIN AppUser A WITH (NOLOCK) ON CA.AgentEmail = A.Email
+				AND CA.IdAccountGroup = A.IdAccountGroup
+				AND (
+					CA.IdAgent = A.IdRecord
+					OR CA.GTSAgentId = A.GTSAgentId
+					)
+			WHERE CA.AgentEmail = @AgentEmail
+				AND CA.IdWebsite = @IdWebsite
+				AND A.Active = 'Y'
 
-		INSERT INTO #Email (Email)
-		SELECT Email = a.Value
-		FROM dbo.Split(@Email, '^') a
-		WHERE ISNULL(a.Value, '') <> ''
+			IF @Contact_IdAgent IS NULL
+				SELECT @Contact_IdAgent = IdAgent
+				FROM Cache_Agent WITH (NOLOCK)
+				WHERE AgentEmail = @AgentEmail
+					AND IdWebsite = @IdWebsite
+					AND (
+						dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+						OR @IdAccount = 0
+						)
+		END
+
+		SELECT @IdAppUser = IdAppUser
+			,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+		FROM AppUser WITH (NOLOCK)
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND (
+				dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+				OR @IdAccount = 0
+				)
+			AND IdRecord = ISNULL(@Contact_IdAgent, @IdAgent)
+
+		IF NOT EXISTS (
+				SELECT 1
+				FROM dbo.Configuration_WebsitePrimaryAccount WITH (NOLOCK)
+				WHERE IdWebsite = @IdWebsite
+				)
+			SELECT @IdAccount = IdAccount
+			FROM Cache_Agent WITH (NOLOCK)
+			WHERE IdAgent = ISNULL(@Contact_IdAgent, @IdAgent)
+				AND IdWebsite = @IdWebsite
 
 		DECLARE @EmailCheck VARCHAR(150)
 
 		SELECT @EmailCheck = Email
-		FROM #Email
-		WHERE IdEmail = 1
+		FROM @ContactEmails
+		WHERE [Primary] = 1
 
 		SELECT @IdContact = a.IdContact
 		FROM dbo.Contact a WITH (NOLOCK)
@@ -87,7 +118,7 @@ BEGIN
 			AND ISNULL(NAME, '') = ISNULL(@Name, '')
 			AND IdAccount = @IdAccount
 			AND IdAccountGroup = @IdAccountGroup
-			AND ISNULL(IdAgent, '') = ISNULL(@IdAgent, '')
+			AND ISNULL(IdAgent, '') = COALESCE(@Contact_IdAgent, @IdAgent, '')
 			AND Active = 1
 
 		IF @IdContact IS NULL
@@ -112,7 +143,7 @@ BEGIN
 			VALUES (
 				@IdContactGroup
 				,@IdParentContact
-				,ISNULL(@IdAgent, '')
+				,COALESCE(@Contact_IdAgent, @IdAgent, '')
 				,@IdAccount
 				,@IdAccountGroup
 				,ISNULL(@Name, '')
@@ -131,6 +162,15 @@ BEGIN
 				)
 
 			SET @IdContact = SCOPE_IDENTITY()
+
+			INSERT INTO Contact_ExternalSync (
+				Idcontact
+				,ExternalSyncId
+				,SyncProviderType
+				)
+			SELECT @IdContact
+				,''
+				,1
 
 			IF ISNULL(@Notes, '') <> ''
 				INSERT INTO Contact_Note (
@@ -167,7 +207,7 @@ BEGIN
 				WHERE IdNo = @MinId
 
 				SELECT @IdTag = IdTag
-				FROM Configuration_Tags WITH(NOLOCK)
+				FROM Configuration_Tags WITH (NOLOCK)
 				WHERE IdAccountGroup = @IdAccountGroup
 					AND (
 						IdAccount = @IdAccount
@@ -180,8 +220,11 @@ BEGIN
 						OR IsCompany = 1
 						OR IsPredefined = 1
 						)
-				ORDER BY CASE WHEN IdAppUser=@IdAppUser THEN 2
-					 ELSE 1 END
+				ORDER BY CASE 
+						WHEN IdAppUser = @IdAppUser
+							THEN 2
+						ELSE 1
+						END
 
 				IF ISNULL(@IdTag, '') <> ''
 					INSERT INTO ContactTag (
@@ -202,14 +245,24 @@ BEGIN
 						,IdAccountGroup
 						,IdAccount
 						,IdAppUser
+						,IsCompany
 						)
 					SELECT @TagValue
 						,0
 						,@IdAccountGroup
 						,@IdAccount
 						,@IdAppUser
+						,CASE 
+							WHEN @IdAppUser > 0
+								THEN 0
+							ELSE 1
+							END
 
 					SET @IdTag = SCOPE_IDENTITY()
+
+					UPDATE Configuration_Tags
+					SET [Key] = LOWER(dbo.[fn_GenerateSlug](NAME) + '-' + convert(VARCHAR, IdTag))
+					WHERE IdTag = @IdTag
 
 					INSERT INTO ContactTag (
 						IdContact
@@ -264,13 +317,9 @@ BEGIN
 				)
 			SELECT @IdContact
 				,Email
-				,0
-				,CASE 
-					WHEN IdEmail = 1
-						THEN 1
-					ELSE 0
-					END
-			FROM #Email
+				,Verified
+				,[Primary]
+			FROM @ContactEmails
 
 			IF ISNULL(@Company, '') <> ''
 			BEGIN
@@ -352,6 +401,13 @@ BEGIN
 
 				SET @IdLead = SCOPE_IDENTITY()
 
+				EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
+					,@IdLeadContact = @IdContact
+					,@ActivityType = 1
+					,@IdAgent = @IdAgent
+					,@IdRecord = ''
+					,@Comments = 'Lead Assigned'
+
 				IF NOT EXISTS (
 						SELECT 1
 						FROM ContactTypes WITH (NOLOCK)
@@ -363,7 +419,7 @@ BEGIN
 						)
 					SELECT @IdContact
 						,IdContactType
-					FROM Contact_ContactTypes WITH(NOLOCK)
+					FROM Contact_ContactTypes WITH (NOLOCK)
 					WHERE NAME = 'Residential Buyer'
 
 				IF EXISTS (
@@ -421,25 +477,30 @@ BEGIN
 						,0 ---Bathrooms
 			END
 
-				-------------------------------------------------------------------------------------------------------------------------
-				-- Sync in ContactChangeLogs
-				-------------------------------------------------------------------------------------------------------------------------
-				INSERT INTO ContactChangeLogs(IdContact, [Action], [Source])
-				SELECT @IdContact, 'insert', 'aws::upload::usp_CRM_UploadContact'
-				
+			-------------------------------------------------------------------------------------------------------------------------
+			-- Sync in ContactChangeLogs
+			-------------------------------------------------------------------------------------------------------------------------
+			INSERT INTO ContactChangeLogs (
+				IdContact
+				,[Action]
+				,[Source]
+				)
+			SELECT @IdContact
+				,'insert'
+				,'aws::upload::usp_CRM_UploadContact'
 		END
 		ELSE
-			SET @ErrorMessage = 'Duplicated Contact : ' + @Name + ' / ' + @Email
+			SET @ErrorMessage = 'Duplicated Contact : ' + @Name + ' / ' + @EmailCheck
 
 		SELECT @IdContact AS IdContact
 			,ISNULL(@IdLead, - 1) AS IdLead
 			,@ErrorMessage AS ErrorMessage
 
-		COMMIT TRAN
+		COMMIT TRANSACTION
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRAN
+		ROLLBACK TRANSACTION
 
 		SELECT @ErrorMessage = ERROR_MESSAGE();
 

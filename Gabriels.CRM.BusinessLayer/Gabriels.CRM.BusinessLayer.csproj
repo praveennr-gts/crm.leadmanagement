@@ -49,6 +49,17 @@
     <GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
     <SGenUseProxyTypes>false</SGenUseProxyTypes>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'ContinuousIntegration|AnyCPU'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\ContinuousIntegration\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DebugType>full</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
+    <LangVersion>default</LangVersion>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="Autofac, Version=4.6.2.0, Culture=neutral, PublicKeyToken=17863af14b0044da, processorArchitecture=MSIL">
       <HintPath>..\packages\Autofac.4.6.2\lib\net45\Autofac.dll</HintPath>
@@ -65,6 +76,9 @@
     <Reference Include="Castle.Core, Version=4.0.0.0, Culture=neutral, PublicKeyToken=407dd0808d44fbdc, processorArchitecture=MSIL">
       <HintPath>..\packages\Castle.Core.4.2.1\lib\net45\Castle.Core.dll</HintPath>
       <Private>True</Private>
+    </Reference>
+    <Reference Include="HtmlAgilityPack, Version=1.8.14.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a, processorArchitecture=MSIL">
+      <HintPath>..\packages\HtmlAgilityPack.1.8.14\lib\Net45\HtmlAgilityPack.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.IdentityModel.Logging, Version=5.2.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.IdentityModel.Logging.5.2.1\lib\net451\Microsoft.IdentityModel.Logging.dll</HintPath>
@@ -157,12 +171,20 @@
     <Compile Include="Contacts\Processsors\ContactCollectionParentContactProcessor.cs" />
     <Compile Include="Contacts\Processsors\IContactCollectionConsultantProcessor.cs" />
     <Compile Include="Contacts\Processsors\IContactCollectionParentContactProcessor.cs" />
+    <Compile Include="Deals\IDealsBL.cs" />
+    <Compile Include="Deals\DealsBL.cs" />
+    <Compile Include="Deals\DealsMapperProfile.cs" />
     <Compile Include="DXServiceProxy\DXServiceProviderBL.cs" />
     <Compile Include="DXServiceProxy\DXServiceProxyBL.cs" />
     <Compile Include="DXServiceProxy\IDXServiceProviderBL.cs" />
     <Compile Include="DXServiceProxy\IDXServiceProxyBL.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesBL.cs" />
     <Compile Include="EnviromentVariables\IEnviromentVariablesBL.cs" />
+    <Compile Include="Files\FilesBL.cs" />
+    <Compile Include="Files\FilesMapperProfile.cs" />
+    <Compile Include="Files\IFilesBL.cs" />
+    <Compile Include="Help\ConfluenceHelpBL.cs" />
+    <Compile Include="Help\IConfluenceHelpBL.cs" />
     <Compile Include="PropertyWebsite\IPropertyWebsiteBL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteBL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteMapperProfile.cs" />

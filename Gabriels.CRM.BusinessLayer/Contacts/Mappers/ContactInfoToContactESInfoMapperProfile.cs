@@ -43,6 +43,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => new DateContainerESInfo
 					{
 						DateCreated = src.DateCreated,
+						DateAssigned = src.DateAssigned,
 						LastActive = src.LastActive,
 						Birthday = src.Birthday,
 						Anniversary = src.Anniversary,
@@ -59,7 +60,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(x => x.Preference, opt => opt.Ignore());
 
 			CreateMap<ContactEmailInfo, EmailESInfo>()
-				.ForMember(dst => dst.EmailAddress,
+				.ForMember(dst => dst.Email,
 					map => map.ResolveUsing(src => src.Email))
 				.ForMember(dst => dst.IsPrimary,
 					map => map.ResolveUsing(src => src.Primary))

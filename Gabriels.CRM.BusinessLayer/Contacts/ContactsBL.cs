@@ -26,8 +26,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.Transactions;
-using Castle.Core.Internal;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -96,7 +94,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				var user = _applicationUserProvider.GetApplicationUser();
 
-				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.Token, includeCustomerInfo);
+				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.IdAppUser, includeCustomerInfo);
 
 				return Mapper.Map<Contact>(contactInfo);
 			});
@@ -108,7 +106,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				var user = _applicationUserProvider.GetApplicationUser();
 
-				var contactInfo = await _contactsDAL.GetContactByIdLeadAsync(idLead, user.Token);
+				var contactInfo = await _contactsDAL.GetContactByIdLeadAsync(idLead, user.IdAppUser);
 
 				return Mapper.Map<Contact>(contactInfo);
 			});
@@ -141,7 +139,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
 			//{
-			var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent, user.Token);
+			var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent);
 
 			if (_elasticSearchConfigurationProvider.Enabled)
 			{
@@ -150,7 +148,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				contactInfo.IdAccountGroup = user.IdAccountGroup;
 				contactInfo.IdAccount = user.IdAccount;
 				contactInfo.IdAgent = idAgent;
-				contactInfo.AgentName = $"{user.FirstName} {user.LastName}";
+				contactInfo.AgentName = !string.IsNullOrEmpty(user.IdAgent) ? $"{user.FirstName} {user.LastName}" : null;
 
 				var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
 
@@ -184,11 +182,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
 			//{
-			await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.Token);
+			await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser);
 
 			if (_elasticSearchConfigurationProvider.Enabled)
 			{
-				contactInfo = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.Token);
+				contactInfo = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.IdAppUser);
 
 				var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
 
@@ -203,8 +201,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
-			{
+			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+			//{
 				var isSuccessfull = await _contactsDAL.DeleteContactAsync(idContact) > 0;
 
 				if (isSuccessfull && _elasticSearchConfigurationProvider.Enabled)
@@ -212,10 +210,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					await _contactsDAL.DeleteByIdAsync(idContact);
 				}
 
-				transaction.Complete();
+				//transaction.Complete();
 
 				return isSuccessfull;
-			}
+			//}
 		}
 		public async Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact)
 		{
@@ -320,6 +318,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var enableAgentContactGroup = _configurationBL.IsConfigurationFeatureEnabled("enableAgentContactGroup");
 
 			idAgent = !string.IsNullOrEmpty(user.IdAgent) ? user.IdAgent : idAgent;
+			
+			int? idAppUserAgent = null;
+
+			var enableAgentConsultant = _configurationBL.IsConfigurationFeatureEnabled("enableAgentConsultant");
+
+			if (!string.IsNullOrEmpty(user.IdAgent) && enableAgentConsultant)
+				idAppUserAgent = user.IdAppUser;
+
 
 			if (string.Equals(idAgent, "-1")) idAgent = string.Empty;
 
@@ -351,9 +357,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var contactGroup = idContactGroup.HasValue
 				? (await _contactsDAL.GetContactGroupsByIdsAsync(new List<IntValueInfo> { new IntValueInfo { Value = idContactGroup.Value } })).FirstOrDefault()
 				: null;
-			var contacts = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, idAgent,
+			var contacts = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, idAgent?.ToLower(), idAppUserAgent,
 							idContactsCollection, (contactGroup != null ? contactGroup.Key : null), tags, recordsFrom,
-							recordsTo - recordsFrom, searchTerm, orderBy, orderAscending,
+							recordsTo - recordsFrom, searchTerm?.ToLower(), orderBy, orderAscending,
 							contactTypeKeys, excludedContactTypeKeys, leadStatusKeys, leadTypeKeys, leadFlag, idAppUserConsultant,
 							_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts());
 
@@ -371,7 +377,44 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			
 			return result;
 		}
-		
+
+		public async Task<Tuple<IEnumerable<ContactAssignment>, int>> SearchContactsByAgentAndDateAssignedAsync(
+														string idAgent,
+														DateTime startAssignedDate,
+														DateTime endAssignedDate,
+														int recordsFrom = 0,
+														int? recordsTo = null,
+														string orderBy = "dateassigned",
+														bool orderAscending = false)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var startAssignedServerDate = (DateTime)_timeZoneBL.ConvertToServerTimeZone(startAssignedDate, user.UTCOffsetMinutes);
+			var endAssignedServerDate = (DateTime)_timeZoneBL.ConvertToServerTimeZone(endAssignedDate, user.UTCOffsetMinutes);
+
+			var contactESInfo = await _contactsDAL.SearchContactsByAgentAndDateAssignedAsync(user.IdAccountGroup, user.IdAccount, idAgent?.ToLower(), startAssignedServerDate, endAssignedServerDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending);
+
+			var contactAssignmentInfo = Mapper.Map<IEnumerable<ContactAssignmentInfo>>(contactESInfo.Item1);
+
+			if (contactAssignmentInfo.Any())
+			{
+				var inquiryData = (await _contactsDAL.GetInquiryDataByIdContactsAsync(contactAssignmentInfo.Select(item => new IntValueInfo { Value = item.IdContact }))).ToDictionary(item => item.IdContact, item => item);
+
+				if (inquiryData.Any())
+				{
+					foreach (ContactAssignmentInfo contact in contactAssignmentInfo.Where(c => inquiryData.ContainsKey(c.IdContact)))
+					{
+						contact.InquiryInfo = inquiryData[contact.IdContact].InquiryInfo;
+						contact.InquirySource = inquiryData[contact.IdContact].InquirySource;
+					}
+				}
+			}
+
+			var contacts = Mapper.Map<IEnumerable<ContactAssignment>>(contactAssignmentInfo);
+
+			return new Tuple<IEnumerable<ContactAssignment>, int>(contacts, contactESInfo.Item2);
+		}
+
 		public async Task<IEnumerable<ContactType>> GetContactTypesAsync(int? idWebsite = null)
 		{
 			var result = await _contactsDAL.GetContactTypesAsync(idWebsite);
@@ -836,11 +879,38 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<Contact>>(result);
 		}
 
+		public async Task<IEnumerable<ETeamMember>> GetETeamMembersAsync()
+		{ 
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetETeamMembersAsync(user.IdAppUser);
+
+			return Mapper.Map<IEnumerable<ETeamMember>>(result);
+		}
+
+		public async Task<IEnumerable<Contact>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetMatchingResidentialBuyersResultsByIdListingAsync(idListing, user.CurrentContext.IdAppUserContext);
+
+			return Mapper.Map<IEnumerable<Contact>>(result);
+		}
+		
 		public async Task<IEnumerable<ContactConsultant>> GetConsultantsAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _contactsDAL.GetConsultantsAsync(user.Website.IdWebsite);
+
+			return Mapper.Map<IEnumerable<ContactConsultant>>(result);
+		}
+
+		public async Task<IEnumerable<ContactConsultant>> GetGTSConsultantsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetGTSConsultantsAsync(user.CurrentContext.IdAppUserContext);
 
 			return Mapper.Map<IEnumerable<ContactConsultant>>(result);
 		}
@@ -1043,7 +1113,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 				var user = _applicationUserProvider.GetApplicationUser();
 
-				await _contactsDAL.UpdateLastActiveDateAsync(idContact, (DateTime)_timeZoneBL.ConvertToServerTimeZone(dateTime, user.UTCOffsetMinutes));
+				await _contactsDAL.UpdateLastActiveDateAsync(idContact, (DateTime)_timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(DateTime.Now.ToString()), user.UTCOffsetMinutes));
 			}
 		}
 

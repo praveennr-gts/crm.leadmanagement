@@ -44,8 +44,8 @@ BEGIN
 				,COUNT(*) AS [ReportCount]
 			FROM (
 				SELECT CONVERT(VARCHAR, DateCreated, 101) AS DateUnit
-				FROM dbo.Lead a WITH(NOLOCK)
-				INNER JOIN dbo.Contact ct WITH(NOLOCK) ON a.idContact = ct.IdContact
+				FROM dbo.Lead a WITH (NOLOCK)
+				INNER JOIN dbo.Contact ct WITH (NOLOCK) ON a.idContact = ct.IdContact
 				WHERE IdAgent = ISNULL(@IdAgent, IdAgent)
 					AND (
 						IdAccount = @IdAccount
@@ -57,7 +57,7 @@ BEGIN
 				) a
 			GROUP BY DateUnit
 			) b ON a.RefDate = b.ReportDate
-		ORDER BY a.RefDate ASC
+		ORDER BY YEAR(a.RefDate),MONTH(a.RefDate),DAY(a.RefDate) ASC
 	END
 
 	IF @TimeUnit = 1
@@ -89,8 +89,8 @@ BEGIN
 				,COUNT(*) AS [ReportCount]
 			FROM (
 				SELECT CONVERT(VARCHAR, DATEADD(WEEK, DATEDIFF(DAY, '20000107', DateCreated) / 7, '20000107'), 101) AS DateUnit
-				FROM dbo.Lead a WITH(NOLOCK)
-				INNER JOIN dbo.Contact ct WITH(NOLOCK) ON a.idContact = ct.IdContact
+				FROM dbo.Lead a WITH (NOLOCK)
+				INNER JOIN dbo.Contact ct WITH (NOLOCK) ON a.idContact = ct.IdContact
 				WHERE IdAgent = ISNULL(@IdAgent, IdAgent)
 					AND (
 						IdAccount = @IdAccount
@@ -102,7 +102,7 @@ BEGIN
 				) a
 			GROUP BY DateUnit
 			) b ON a.RefDate = b.ReportDate
-		ORDER BY a.RefDate ASC
+		ORDER BY YEAR(a.RefDate),MONTH(a.RefDate),DAY(a.RefDate) ASC
 	END
 
 	IF @TimeUnit = 2
@@ -134,8 +134,8 @@ BEGIN
 				,COUNT(*) AS [ReportCount]
 			FROM (
 				SELECT CONVERT(VARCHAR, DATEADD(dd, - (DAY(DateCreated) - 1), DateCreated), 101) AS DateUnit
-				FROM dbo.Lead a WITH(NOLOCK)
-				INNER JOIN dbo.Contact ct WITH(NOLOCK) ON a.idContact = ct.IdContact
+				FROM dbo.Lead a WITH (NOLOCK)
+				INNER JOIN dbo.Contact ct WITH (NOLOCK) ON a.idContact = ct.IdContact
 				WHERE IdAgent = ISNULL(@IdAgent, IdAgent)
 					AND (
 						IdAccount = @IdAccount
@@ -147,7 +147,7 @@ BEGIN
 				) a
 			GROUP BY DateUnit
 			) b ON a.RefDate = b.ReportDate
-		ORDER BY a.RefDate ASC
+		ORDER BY YEAR(a.RefDate),MONTH(a.RefDate),DAY(a.RefDate) ASC
 	END
 END
 GO
@@ -155,3 +155,5 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Report_GetLastestLeadCount
 	TO [crm]
+
+GO

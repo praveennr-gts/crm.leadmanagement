@@ -1,0 +1,28 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_CRM_UpdateContactExternalSyncId') IS NOT NULL
+	DROP PROCEDURE usp_CRM_UpdateContactExternalSyncId
+GO
+
+CREATE PROCEDURE [dbo].[usp_CRM_UpdateContactExternalSyncId] @IdContact INT
+	,@ExternalSyncId VARCHAR(500) = NULL
+	,@AuthenticationToken VARCHAR(500) = NULL
+AS
+BEGIN
+	--------------------------------------
+	-- Update Contact
+	--------------------------------------
+	UPDATE dbo.Contact_ExternalSync
+	SET ExternalSyncId = ISNULL(@ExternalSyncId, ExternalSyncId)
+	WHERE IdContact = @IdContact
+		AND SyncProviderType = 1
+END
+GO
+
+GRANT EXEC
+	ON [dbo].usp_CRM_UpdateContactExternalSyncId
+	TO [crm]

@@ -4,7 +4,6 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-
 IF OBJECT_ID('usp_CRM_ContactListingAddressUpdate') IS NOT NULL
 	DROP PROCEDURE usp_CRM_ContactListingAddressUpdate
 GO
@@ -14,10 +13,11 @@ CREATE PROCEDURE [dbo].[usp_CRM_ContactListingAddressUpdate] @IdContact INT
 	,@IdWebsite INT
 AS
 BEGIN
+	DECLARE @Idlead INT
 
-	Declare @Idlead INT
-
-	Select @Idlead=Idlead FROM LEAD WITH(NOLOCK) WHERE IdContact=@IdContact
+	SELECT @Idlead = Idlead
+	FROM LEAD WITH (NOLOCK)
+	WHERE IdContact = @IdContact
 
 	IF @IdAccountGroup = 10
 	BEGIN
@@ -91,14 +91,12 @@ BEGIN
 		INNER JOIN [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON a.Idlisting_Web = c.IdRecord
 		WHERE a.IdWebsite = @IdWebsite
-			AND C.Idlead = @IdContact
+			AND C.Idlead = @Idlead
 			AND ISNULL(c.Address1, '') = ''
 	END
 END
 GO
 
 GRANT EXEC
-ON [dbo].usp_CRM_ContactListingAddressUpdate
-TO [crm]
-
-
+	ON [dbo].usp_CRM_ContactListingAddressUpdate
+	TO [crm]

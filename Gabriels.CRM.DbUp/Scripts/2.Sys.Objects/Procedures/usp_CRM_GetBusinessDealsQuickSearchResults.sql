@@ -8,8 +8,7 @@ IF OBJECT_ID('usp_CRM_GetBusinessDealsQuickSearchResults') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetBusinessDealsQuickSearchResults
 GO
 
-CREATE PROCEDURE usp_CRM_GetBusinessDealsQuickSearchResults ---3,'irina',50
-	@IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetBusinessDealsQuickSearchResults] @IdAppUser INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
 AS
@@ -17,6 +16,7 @@ BEGIN
 	DECLARE @IdAccountGroup INT
 		,@IdAccount INT
 		,@IdAgent VARCHAR(30)
+		,@IdWebsite INT
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -25,14 +25,39 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-	FROM AppUser
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
+
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	SELECT *
+	INTO #Configuration_DealStatuses
+	FROM Configuration_DealStatuses WITH (NOLOCK)
+	WHERE 1 = 0
+
+	IF EXISTS (
+			SELECT 1
+			FROM Configuration_DealStatuses WITH (NOLOCK)
+			WHERE IdWebsite = @IdWebsite
+			)
+		INSERT INTO #Configuration_DealStatuses
+		SELECT *
+		FROM Configuration_DealStatuses WITH (NOLOCK)
+		WHERE IdWebsite = @IdWebsite
+	ELSE
+		INSERT INTO #Configuration_DealStatuses
+		SELECT *
+		FROM Configuration_DealStatuses WITH (NOLOCK)
+		WHERE IdWebsite = 0
 
 	SELECT TOP (@ResultCount) d.AddressDisplay AS Title
 		,ISNULL(ds.NAME, '') AS Subtitle
 		,d.IdDeal AS Id
-	FROM deal d
-	INNER JOIN DealStatus ds ON d.IdDealStatus = ds.IdDealStatus
+	FROM deal d WITH (NOLOCK)
+	INNER JOIN #Configuration_DealStatuses ds ON d.IdDealStatus = ds.IdDealStatus
 	WHERE d.IdAccountGroup = @IdAccountGroup
 		AND (
 			d.IdAccount = @IdAccount

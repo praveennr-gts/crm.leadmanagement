@@ -70,6 +70,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 														string leadFlag = null, 
 														int? idAppUserConsultant = null);
 
+		Task<Tuple<IEnumerable<ContactAssignment>, int>> SearchContactsByAgentAndDateAssignedAsync(
+													   string idAgent,
+													   DateTime startAssignedDate,
+													   DateTime endAssignedDate,
+													   int recordsFrom = 0,
+													   int? recordsTo = null,
+													   string orderBy = "dateassigned",
+													   bool orderAscending = false);
+
 		Task<IEnumerable<ContactType>> GetContactTypesAsync(int? idWebsite = null);
 
 		Task<IEnumerable<ContactType>> GetContactTypesByIdContactAsync(int idContact);
@@ -129,7 +138,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<IEnumerable<Contact>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact);
 
+		Task<IEnumerable<ETeamMember>> GetETeamMembersAsync(); 
+		Task<IEnumerable<Contact>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing);
+
 		Task<IEnumerable<ContactConsultant>> GetConsultantsAsync();
+
+		Task<IEnumerable<ContactConsultant>> GetGTSConsultantsAsync();
 
 		bool IsElasticSearchConfigurationEnabled();
 

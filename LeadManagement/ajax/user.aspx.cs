@@ -182,6 +182,15 @@ namespace LeadManagement.Includes.ajax
 						returnValue = LeadManagementHelper.Serialize(actionResult);
 						break;
 					}
+
+					case PageAction.GetAgentsDetailsByIds:
+						var user = ApplicationUserProvider.GetApplicationUser();
+						var ids = (List<string>)LeadManagementHelper.Deserialize(ActionParameters.GetString("idAgents", "[]"), typeof(List<string>)) ?? new List<string>();
+						var agentsInfo = UserController.GetAgentsDetailsByIds(user.Website.IdWebsite, ids);
+
+						actionResult = new ProcessActionResult { Status = true, Data = agentsInfo };
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
 					#endregion
 
 					#region Teams
@@ -446,46 +455,6 @@ namespace LeadManagement.Includes.ajax
 						{
 							List<UploadedProtectedFile> result = FileController.GetProtectedFiles(ActionParameters.GetString("idsource"), ActionParameters.GetInt("IdFileType"));
 							actionResult = new ProcessActionResult { Status = true, Data = new { files = result } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
-					case PageAction.GetFileTag:
-						{
-							//TODO:once procedure completed remove the comments and comment out previous line;
-							List<string> tags = FileController.GetFileTag(ActionParameters.GetInt("IdFileType"));
-							actionResult = new ProcessActionResult { Status = true, Data = new { tags = tags } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
-					case PageAction.GetFiles:
-						{
-							//null - all tags
-							//"" - "default" no-tag tag for "unmarked" file
-							string tag = (ActionParameters.GetString("Tag") == null || ActionParameters.GetString("Tag") == "all") ? null : ActionParameters.GetString("Tag");
-
-							List<UploadedFile> result = FileController.GetFiles(ActionParameters.GetInt("IdFileType"), tag);
-
-							foreach (UploadedFile file in result)
-							{
-								file.AllowDelete = currentUser.RecordType != RecordType.Agent || file.IdAgent == currentUser.IdUser;
-							}
-							if (!String.IsNullOrEmpty(tag) && tag.ToLower() == "template_studio")
-							{
-								//add to result header logo
-								UploadedFile headerDark = new UploadedFile("Company Logo - Dark", currentUser.HeaderLogo.Replace("/bright/", "/dark/"));
-								headerDark.AllowDelete = false;
-								headerDark.Tag = "template_studio";
-								UploadedFile headerBright = new UploadedFile("Company Logo - Bright", currentUser.HeaderLogo);
-								headerBright.AllowDelete = false;
-								headerBright.Tag = "template_studio";
-								result.Add(headerDark);
-								result.Add(headerBright);
-							}
-
-							List<string> tags = FileController.GetFileTag(ActionParameters.GetInt("IdFileType"));
-							tags.RemoveAll(String.IsNullOrEmpty);
-
-							actionResult = new ProcessActionResult { Status = true, Data = new { files = result, tags = tags, root = currentUser.Website.WebsiteDisplayName + " Documents" } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
