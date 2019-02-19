@@ -303,7 +303,7 @@ BEGIN
 						----------------------------------------------------------------------------------------------------------------------------------------------
 						---Sending Email
 						----------------------------------------------------------------------------------------------------------------------------------------------
-						INSERT INTO CRM_GTS.dbo.Queue_DripEmail (
+						INSERT INTO Queue_DripEmail (
 							IdContacts
 							,IdStatusGroups
 							,IdContactGroups
@@ -347,6 +347,10 @@ BEGIN
 							,''
 							,getdate()
 							)
+
+							DECLARE @IdDripEmail INT = SCOPE_IDENTITY();
+
+							EXEC usp_CRM_Redis_AddDripEmail @IdDripEmail
 					END
 				END
 			END
