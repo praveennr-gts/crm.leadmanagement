@@ -5,12 +5,9 @@ IF NOT EXISTS (
 			AND Configuration LIKE '%enableLeadAssignmentWidget%'
 		)
 BEGIN
-	UPDATE Configuration_Feature
-	SET Configuration = REPLACE(Configuration, '}', '')
-	WHERE IdAccountGroup = 526
-
-	UPDATE Configuration_Feature
-	SET Configuration = Configuration + ',"enableLeadAssignmentWidget":true}'
+	UPDATE A
+	SET Configuration = dbo.fn_UpdateConfiguration(Configuration, 'enableLeadAssignmentWidget', 'true')
+	FROM Configuration_Feature A
 	WHERE IdAccountGroup = 526
 END
 
