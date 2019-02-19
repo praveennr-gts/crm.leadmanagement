@@ -12,7 +12,7 @@ CREATE PROCEDURE usp_Listing_ComingSoon_GetMatchedActiveListings @IdPocketListin
 AS
 BEGIN
 	SELECT Idlisting
-		,Address
+		,a.Address
 	FROM [$ListingsDatabase$].dbo.DP_DouglasElliman_Listings a
 	INNER JOIN Listing_PocketListing b ON a.Address = b.Address
 		AND a.AddrCity = b.City
