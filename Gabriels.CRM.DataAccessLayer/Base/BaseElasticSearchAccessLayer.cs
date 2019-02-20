@@ -52,13 +52,15 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			}
 		}
 
-		public async Task UpdateAsync<T>(T document) where T : class
+		public async Task UpdateAsync<T>(T document, string script, Dictionary<string, object> scriptParams) where T : class
 		{
 			try
 			{
 				var elasticClient = GetElasticClient();
 
-				IUpdateResponse<T> response = await elasticClient.UpdateAsync<T>(document, descriptor => descriptor, CancellationToken.None);
+				IUpdateResponse<T> response = await elasticClient.UpdateAsync<T>(new DocumentPath<T>(document),
+					descriptor => descriptor.Script(s => s.Source(script).Params(scriptParams)),
+					CancellationToken.None);
 
 				if (!response.IsValid)
 				{

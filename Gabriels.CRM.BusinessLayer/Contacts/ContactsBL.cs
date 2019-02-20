@@ -190,7 +190,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 				var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(dbContactInfo);
 
-				await _contactsDAL.IndexAsync(contactESInfo);
+				await _contactsDAL.UpdatePartialAsync(contactESInfo.Id, contactESInfo);
 			}
 
 			//	transaction.Complete();
