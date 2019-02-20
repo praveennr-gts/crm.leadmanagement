@@ -489,7 +489,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 
-			contactESInfoByContactInfoGetter.Setup(getter => getter.GetRecordAsync(It.IsAny<ContactInfo>())).Returns(Task.FromResult(new ContactESInfo()));
+			contactESInfoByContactInfoGetter.Setup(getter => getter.GetRecordAsync(It.IsAny<ContactInfo>(), It.IsAny<ContactInfo>())).Returns(Task.FromResult(new ContactESInfo()));
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
@@ -561,7 +561,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 
-			contactESInfoByContactInfoGetter.Setup(getter => getter.GetRecordAsync(It.IsAny<ContactInfo>())).Returns(Task.FromResult(new ContactESInfo()));
+			contactESInfoByContactInfoGetter.Setup(getter => getter.GetRecordAsync(It.IsAny<ContactInfo>(), It.IsAny<ContactInfo>())).Returns(Task.FromResult(new ContactESInfo()));
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
