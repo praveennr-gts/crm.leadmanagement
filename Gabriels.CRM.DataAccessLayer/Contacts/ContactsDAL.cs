@@ -465,7 +465,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			try
 			{
 				var queryContainer = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
-									   _contactSearchFilterProvider.GetAgentFilter(idAgent) &&
+									   _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent) &&
 									   _contactSearchFilterProvider.GetDateAssignedFilter(startAssignedServerDate, endAssignedServerDate);
 
 				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending, queryContainer);
