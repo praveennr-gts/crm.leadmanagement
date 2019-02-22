@@ -17,7 +17,7 @@ namespace LeadManagement.ajax
 		private const string GetClientCustomerTypesAction = "GetClientCustomerTypes";
 		private const string GetPropertyDescriptionTypesAction ="GetPropertyDescriptionTypes";
 		private const string GeLeadStatusesAction ="GetLeadStatuses";
-		private const string GetContactSecondaryOwnerConfigurationAction = "ContactSecondaryOwnerConfiguration";
+		private const string GetContactSecondaryOwnerConfigurationAction = "GetContactSecondaryOwnerConfiguration";
 
 		public IConfigurationBL ConfigurationBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
