@@ -4,6 +4,8 @@ using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
 using System.Linq;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using FizzWare.NBuilder;
 
 namespace LeadManagement.ajax
 {
@@ -94,12 +96,14 @@ namespace LeadManagement.ajax
 				}
 				case GetContactSecondaryOwnerConfigurationAction:
 					{
+						var result = ShouldMockData ? Builder<ContactSecondaryOwnerConfiguration>.CreateListOfSize(2).Build()
+													: await ConfigurationBL.GetContactSecondaryOwnerConfigurationInfoAsync();
 						return new ProcessActionResult
 						{
 							Status = true,
 							Data = new
 							{
-								contactSecondaryOwnerConfiguration = await ConfigurationBL.GetContactSecondaryOwnerConfigurationInfoAsync()
+								contactSecondaryOwnerConfiguration = result
 							}
 						};
 					}
