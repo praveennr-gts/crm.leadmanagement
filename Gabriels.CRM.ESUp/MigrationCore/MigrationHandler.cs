@@ -1,7 +1,7 @@
+using Gabriels.CRM.ESUp.Migration._4._7._0;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Gabriels.CRM.ESUp.Migration._4._7._0;
 
 namespace Gabriels.CRM.ESUp.MigrationCore
 {
@@ -37,7 +37,11 @@ namespace Gabriels.CRM.ESUp.MigrationCore
 
 		public IEnumerable<IMigrationCode> GetMigrationCodes()
 		{
-			return new List<IMigrationCode> { new _20181018_01_migrate_all_contacts_to_es() };
+			return new List<IMigrationCode>
+			{
+				//new _20181018_01_migrate_all_contacts_to_es()
+				new _20190225_01_migrate_dateassigned()
+			};
 		}
 
 		public void MarkMigrationCode(IMigrationCode migrationCode)

@@ -21,7 +21,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		public string IdAgent { get; set; }
 
 		[JsonProperty("idAccount", DefaultValueHandling = DefaultValueHandling.Include)]
-		public int IdAccount { get; set; }
+		public int? IdAccount { get; set; }
 
 		[JsonProperty("idAccountGroup")]
 		public int IdAccountGroup { get; set; }
@@ -38,7 +38,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("extraInfo")]
 		public string ExtraInfo { get; set; }
 
-		[JsonProperty("isSubscribedToEmails", DefaultValueHandling = DefaultValueHandling.Include)]
+		[JsonProperty("isSubscribedToEmails")]
 		public bool IsSubscribedToEmails { get; set; }
 
 		[JsonProperty("unsubscribedFrom")]

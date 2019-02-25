@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Base.Contracts
 {
-	internal interface IElasticSearchDataAccessLayer
+	public interface IElasticSearchDataAccessLayer
 	{
 		Task IndexAsync<T>(T document) where T : class;
 
