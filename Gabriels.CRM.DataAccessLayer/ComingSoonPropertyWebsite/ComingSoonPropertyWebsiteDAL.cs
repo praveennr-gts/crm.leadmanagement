@@ -24,7 +24,7 @@ namespace Gabriels.CRM.DataAccessLayer.ComingSoonPropertyWebsite
 
 		public async Task<ComingSoonPropertyWebsiteDataInfo> CreateComingSoonPropertyWebsiteRequestAsync(int idAppUser, int idPocketListing, string listingAddress, string backgroundImageUrl, string propertyNameHeadline, string propertySubHeadline, string propertyDescriptionMinimal, string agentEmail, string autoResponderMessage, bool includeInquiryEmailField, DateTime dateTimeToCountdown, string domainName)
 		{
-			return await QueryFirstOrDefaultAsync<ComingSoonPropertyWebsiteDataInfo>("usp_Listing_CreatePropertyWebsiteRequest", new { 
+			return await QueryFirstOrDefaultAsync<ComingSoonPropertyWebsiteDataInfo>("usp_Listing_CreatePropertyWebsite_ComingSoon_Request", new { 
 				IdAppUser = idAppUser, 
 				IdPocketListing = idPocketListing, 
 				ListingAddress = listingAddress,
