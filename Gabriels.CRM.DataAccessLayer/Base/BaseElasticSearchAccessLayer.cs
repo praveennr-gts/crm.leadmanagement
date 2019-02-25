@@ -52,13 +52,15 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			}
 		}
 
-		public async Task UpdateAsync<T>(T document) where T : class
+		public async Task UpdateAsync<T>(T document, string script, Dictionary<string, object> scriptParams) where T : class
 		{
 			try
 			{
 				var elasticClient = GetElasticClient();
 
-				IUpdateResponse<T> response = await elasticClient.UpdateAsync<T>(document, descriptor => descriptor, CancellationToken.None);
+				IUpdateResponse<T> response = await elasticClient.UpdateAsync<T>(new DocumentPath<T>(document),
+					descriptor => descriptor.Script(s => s.Source(script).Params(scriptParams)),
+					CancellationToken.None);
 
 				if (!response.IsValid)
 				{
@@ -79,7 +81,8 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				IUpdateResponse<T> response = await elasticClient.UpdateAsync(new UpdateRequest<T, object>(ElasticSearchConfigurationProvider.Alias, TypeName.From<T>(), new Id(id))
 				{
-					Doc = partialDocument
+					Doc = partialDocument, 
+					DocAsUpsert = true
 				});
 
 				if (!response.IsValid)
@@ -138,6 +141,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 																new JsonNetSerializer(builtin, settings, () => new JsonSerializerSettings
 																												{
 																													NullValueHandling = NullValueHandling.Ignore,
+																													DefaultValueHandling = DefaultValueHandling.Ignore,
 																													DateFormatString = DateTimeFormats.ESDateFormatString
 																												}, 
 																												resolver => resolver.NamingStrategy = new SnakeCaseNamingStrategy()

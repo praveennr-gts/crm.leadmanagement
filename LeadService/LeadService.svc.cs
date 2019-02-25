@@ -90,27 +90,6 @@ namespace Gabriels.CRM.LeadService
 			return SetProcessLead(postData);
         }
 
-	    public ResponseMessage CRMIndexLead()
-	    {
-		    try
-		    {
-				var idLead = Convert.ToInt32(HttpContext.Current.Request.QueryString["IdLead"]);
-
-			    if (idLead <= 0) throw new Exception("Invalid IdLead!");
-
-			    var indexTask = Container.Resolve<IContactsBL>().IndexByIdLeadAsync(idLead);
-
-			    indexTask.Wait();
-
-			    return new ResponseMessage { Success = true, IdLead = idLead, Message = "Success" };
-		    }
-		    catch (Exception ex)
-		    {
-				ExceptionLogger.LogException(new CRMException(ex));
-				return new ResponseMessage { Success = false, Message = ex.Message };
-		    }
-	    }
-
 	    public ResponseMessage CRMSubmitErrorCode()
         {
             string postInfo = "";

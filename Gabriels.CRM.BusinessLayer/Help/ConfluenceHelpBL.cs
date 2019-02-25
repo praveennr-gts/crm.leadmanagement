@@ -1,0 +1,37 @@
+﻿using System;
+using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.DataAccessLayerContracts.Help;
+using HtmlAgilityPack;
+
+namespace Gabriels.CRM.BusinessLayer.Help
+{
+	public class ConfluenceHelpBL : BaseBL, IConfluenceHelpBL
+	{
+		private readonly IConfluenceHelpDAL _confluenceHelpDAL;
+
+		private readonly ITooltipHtmlNodesProvider _tooltipHtmlNodesProvider;
+
+		public ConfluenceHelpBL(IConfluenceHelpDAL confluenceHelpDAL, ITooltipHtmlNodesProvider tooltipHtmlNodesProvider)
+		{
+			_confluenceHelpDAL = confluenceHelpDAL;
+			_tooltipHtmlNodesProvider = tooltipHtmlNodesProvider;
+		}
+
+		public async Task<string> GetTooltipAsync(string pageTitle, string tooltip) {
+			var pageContent = await _confluenceHelpDAL.GetHelpPageAsync(pageTitle);
+
+			var nodes = _tooltipHtmlNodesProvider.GetNodesFromPageContent(pageContent);
+			
+			foreach (var node in nodes)
+			{
+				if(string.Equals(tooltip, node.Item1, StringComparison.InvariantCultureIgnoreCase))
+				{
+					return node.Item2;
+				}	
+			}
+
+			return null;
+		}
+	}
+}
