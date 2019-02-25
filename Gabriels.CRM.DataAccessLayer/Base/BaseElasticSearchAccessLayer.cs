@@ -81,7 +81,8 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				IUpdateResponse<T> response = await elasticClient.UpdateAsync(new UpdateRequest<T, object>(ElasticSearchConfigurationProvider.Alias, TypeName.From<T>(), new Id(id))
 				{
-					Doc = partialDocument
+					Doc = partialDocument, 
+					DocAsUpsert = true
 				});
 
 				if (!response.IsValid)
@@ -140,6 +141,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 																new JsonNetSerializer(builtin, settings, () => new JsonSerializerSettings
 																												{
 																													NullValueHandling = NullValueHandling.Ignore,
+																													DefaultValueHandling = DefaultValueHandling.Ignore,
 																													DateFormatString = DateTimeFormats.ESDateFormatString
 																												}, 
 																												resolver => resolver.NamingStrategy = new SnakeCaseNamingStrategy()
