@@ -1,3 +1,9 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 IF OBJECT_ID('usp_Listing_GetPocketListingById') IS NOT NULL
 	DROP PROCEDURE usp_Listing_GetPocketListingById
 GO
@@ -40,6 +46,12 @@ BEGIN
 				ELSE 'N'
 				END
 			,ZipCode
+			,Address
+			,City
+			,State
+			,Country
+			,Channel
+			,Title			
 		FROM dbo.Listing_PocketListing
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = @IdAccount
@@ -49,8 +61,9 @@ BEGIN
 		ORDER BY IdPocketListing DESC
 	END
 END
+
 GO
 
 GRANT EXEC
-	ON [dbo].usp_Listing_GetPocketListingById
+	ON [dbo].usp_Listing_CreatePocketListing
 	TO [crm]

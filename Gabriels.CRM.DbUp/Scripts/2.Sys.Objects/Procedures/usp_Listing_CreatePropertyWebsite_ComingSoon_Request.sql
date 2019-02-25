@@ -25,6 +25,35 @@ BEGIN
 	DECLARE @ExistingIdComingSoonPropertyWebsite INT = NULL
 		,@ExistingDomainName VARCHAR(200)
 		,@NewIdComingSoonPropertyWebsite INT = NULL
+		,@IdAccount INT
+		,@IdAccountGroup INT
+		,@EmailTemplateType INT
+		,@Template VARCHAR(MAX)
+		
+	Select @IdAccountGroup=IdAccountGroup,
+	@IdAccount=IdAccount
+	From AppUser
+	Where IdAppUser=@IdAppUser
+	
+	Select @EmailTemplateType=IdEmailTemplateType
+	From EmailTemplateType
+	Where Name='Coming Soon Property Website Template'
+	
+	IF @IdAccountGroup NOT IN(10,170)
+	Select @Template=Body 
+	FROM EmailTemplate
+	WHERE IdEmailTemplateType=@EmailTemplateType
+	AND IdAccountGroup=@IdAccountGroup
+	AND Active='Y'
+	
+	ELSE
+	Select @Template=Body 
+	FROM EmailTemplate
+	WHERE IdEmailTemplateType=@EmailTemplateType
+	AND IdAccountGroup=@IdAccountGroup
+	AND IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount)
+	AND Active='Y'
+	
 
 	SELECT @ExistingIdComingSoonPropertyWebsite = IdComingSoonPropertyWebsite
 		,@ExistingDomainName = ISNULL(DedicatedDomain, '')
@@ -82,6 +111,7 @@ BEGIN
 			,Recreate
 			,DomainName
 			,IdTemplate
+			,Template
 			)
 		SELECT ISNULL(@ExistingIdComingSoonPropertyWebsite, @NewIdComingSoonPropertyWebsite)
 			,@IdPocketListing
@@ -114,6 +144,7 @@ BEGIN
 				END
 			,ISNULL(@DomainName, @ExistingDomainName)
 			,1
+			,@Template
 	END
 END
 GO

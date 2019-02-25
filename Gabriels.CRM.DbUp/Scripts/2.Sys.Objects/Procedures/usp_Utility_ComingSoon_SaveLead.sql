@@ -9,8 +9,8 @@ IF OBJECT_ID('usp_Utility_ComingSoon_SaveLead') IS NOT NULL
 GO
 
 CREATE PROCEDURE usp_Utility_ComingSoon_SaveLead @IdPocketListing INT
-	,@Name NVARCHAR(100)
-	,@Email VARCHAR(20)
+	,@Name NVARCHAR(100) = NULL
+	,@Email VARCHAR(20) = NULL
 	,@Phone NVARCHAR(100) = NULL
 	,@Message NVARCHAR(MAX) = NULL
 AS
@@ -42,6 +42,8 @@ BEGIN
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdPocketListing = @IdPocketListing
 	INNER JOIN Listing_PropertyWebsite_ComingSoon c ON a.IdPocketListing = c.IdPocketListing
+
+	SELECT @Name = Left(@Email, charindex('@', @Email) - 1)
 
 	IF ISNULL(@Email, '') <> ''
 	BEGIN
@@ -188,6 +190,11 @@ BEGIN
 		,IdLead = @IdLead
 		,Comments = 'Pocket Listing lead aggregation.'
 		,ProcessStatus = 0
+
+	EXEC usp_CRM_CreateComingSoonAutoResponderEvent @IdPocketListing = @IdPocketListing
+		,@IdLead = @IdLead
+		,@IdContact = @IdContact
+		,@Name = @Name
 
 	EXEC dbo.usp_Utility_AppendRecordLookup @IdRecord = @IdRecord
 		,@Title = @Title

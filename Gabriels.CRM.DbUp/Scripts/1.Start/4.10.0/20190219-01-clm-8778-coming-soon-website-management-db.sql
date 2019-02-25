@@ -25,6 +25,7 @@ IF NOT EXISTS (
 		,DomainName VARCHAR(200)
 		,IdTemplate INT
 		,ResponseLog VARCHAR(MAX)
+		,Template VARCHAR(MAX)
 		)
 GO
 
