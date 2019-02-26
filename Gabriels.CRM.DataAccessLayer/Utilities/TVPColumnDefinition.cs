@@ -127,6 +127,12 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(TypeValueInfo<string>.Value)
 		};
 
+		private static readonly List<string> activityTypeQuestionAnswerType = new List<string>
+		{
+			nameof(ActivityTypeQuestionAnswersInfo.IdActivityTypeQuestion),
+			nameof(ActivityTypeQuestionAnswersInfo.Answer)
+		};
+
 		public static List<string> ContactPhone
 		{
 			get { return contactPhone; }
@@ -210,6 +216,11 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		public static List<string> StringType
 		{
 			get { return valueType; }
+		}
+
+		public static List<string> ActivityTypeQuestionAnswerType
+		{
+			get { return activityTypeQuestionAnswerType; }
 		}
 	}
 }

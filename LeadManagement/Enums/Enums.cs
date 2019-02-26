@@ -451,7 +451,8 @@
 		GetETeamMembers,
 		GetMatchingResidentialBuyersResultsByIdListing,
 		GetGTSConsultants,
-		GetAgentsDetailsByIds
+		GetAgentsDetailsByIds,
+		GetActivityQuestionsByType
 	}
 
 	public enum ListingFilterType

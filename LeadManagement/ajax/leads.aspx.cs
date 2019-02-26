@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.Text.RegularExpressions;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
@@ -423,9 +424,7 @@ namespace LeadManagement.Includes.ajax
 					#endregion
 
 					#region Add Activity, notes
-
 					case PageAction.AddLeadActivity:
-
 						try
 						{
 
@@ -437,16 +436,24 @@ namespace LeadManagement.Includes.ajax
 							}
 							else
 							{
-								bool addLeadActStatus = LeadController.AddLeadActivity(
+								var activityTypeQuestionAnswers = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ActivityTypeQuestionAnswers>)LeadManagementHelper.Deserialize(ActionParameters.GetString("ActivityTypeQuestionAnswers", "[]"), typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ActivityTypeQuestionAnswers>));
+								string lineBreak = "(\\r\\n)+";
+								Regex reg = new Regex(lineBreak);
+								string comments = string.IsNullOrEmpty(ActionParameters.GetString("comments"))
+									? ""
+									: ActionParameters.GetString("comments");
+								comments = reg.Replace(comments, "--");
+
+								bool addLeadActStatus = await ContactsBL.AddLeadActivityAsync(
+									ActionParameters.Exists("idcontact")
+										? ActionParameters.GetInt("IdContact")
+										: -1,
 									ActionParameters.GetInt("idlead"),
 									ActionParameters.GetInt("activitytype"),
-									string.IsNullOrEmpty(ActionParameters.GetString("comments"))
-									? ""
-									: ActionParameters.GetString("comments"),
-									ActionParameters.Exists("idcontact")
-									? ActionParameters.GetInt("IdContact")
-									: -1,
-									ActionParameters.GetString("idrecord"));
+									comments,
+									ActionParameters.GetString("idrecord"),
+									ActionParameters.GetString("idagent"),
+									activityTypeQuestionAnswers);
 
 								actionResult = new ProcessActionResult()
 								{

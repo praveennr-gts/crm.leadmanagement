@@ -164,5 +164,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<IEnumerable<ContactChangeLog>> GetUnprocessedContactChangeLogsAsync();
 
 		Task<bool> UpdateContactChangeLogStatusAsync(int idContactChangeLog, bool isProcessed);
+
+		Task<IEnumerable<ActivityQuestion>> GetActivityQuestionsByTypeAsync(int activityType);
+
+		Task<bool> AddLeadActivityAsync(int idContact, int idLead, int activityType, string comments,
+			string idRecord, string idAgent, IEnumerable<ActivityTypeQuestionAnswers> activityTypeQuestionAnswers);
 	}
 }

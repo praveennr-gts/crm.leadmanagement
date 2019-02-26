@@ -967,5 +967,27 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 			});
 		}
+
+		public async Task<IEnumerable<ActivityQuestionInfo>> GetActivityQuestionsByTypeAsync(int activityType)
+		{
+			return await QueryAsync<ActivityQuestionInfo>("usp_CRM_GetActivityQuestionsByType");
+		}
+
+		public async Task<int> AddLeadActivityAsync(int idAppUser, int idContact, int idLead, int activityType, string idAgent, string comments, string idRecord, IEnumerable<ActivityTypeQuestionAnswersInfo> activityTypeQuestionAnswers)
+		{
+			return await ExecuteAsync("usp_CRM_AppendLeadActivity", new
+			{
+				IdContact = idContact,
+				IdAppUser = idAppUser,
+				IdLead = idLead,
+				ActivityType = activityType,
+				IdAgent = idAgent,
+				Comments = comments,
+				IdRecord = idRecord,
+				ActivityTypeQuestionAnswerTVP = (activityTypeQuestionAnswers ?? new List<ActivityTypeQuestionAnswersInfo>()).AsTableValuedParameter(TVPType.ActivityTypeQuestionAnswer, TVPColumnDefinition.ActivityTypeQuestionAnswerType),
+
+			});
+		}
+
 	}
 }

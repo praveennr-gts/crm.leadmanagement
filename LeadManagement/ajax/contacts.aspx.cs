@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.UI;
+using FizzWare.NBuilder;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
@@ -108,7 +109,24 @@ namespace LeadManagement.Includes.ajax
 						}
 
 					#endregion
+					#region
+					case PageAction.GetActivityQuestionsByType:
+					{
+							bool ShouldMockData = ActionParameters?.GetBoolorNull("shouldMockData") ?? false;
+							var activityQuestions = ShouldMockData 
+							? new List<ActivityQuestion>(Builder<ActivityQuestion>.CreateListOfSize(10).Build())
+							: await ContactsBL.GetActivityQuestionsByTypeAsync(ActionParameters.GetInt("ActivityType"));
 
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Message = "",
+								Data = new { activityQuestions }
+							};
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+							break;
+						}
+					#endregion
 					#region GetQuickSearchResults
 
 					case PageAction.GetQuickSearchResults:
