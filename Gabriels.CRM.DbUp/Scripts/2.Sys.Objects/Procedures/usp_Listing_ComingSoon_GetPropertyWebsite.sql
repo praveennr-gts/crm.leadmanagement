@@ -25,6 +25,7 @@ BEGIN
 		,b.PropertyDescriptionMinimal
 		,b.AgentEmail
 		,b.AutoresponderMessage
+		,b.DateTimeToCountdown
 	FROM Listing_PropertyWebsite_ComingSoon a
 	INNER JOIN (
 		SELECT TOP 1 *
