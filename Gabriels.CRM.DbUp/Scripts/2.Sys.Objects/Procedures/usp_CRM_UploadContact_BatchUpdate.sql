@@ -436,13 +436,6 @@ BEGIN
 					FOR XML PATH('')
 					), 1, 1, '') AS Tags
 
-		SELECT IdContactPhone
-			,Phone
-			,IdPhoneType AS 'PhoneType'
-			,Verified AS 'IsVerified'
-			,[Primary] AS 'IsPrimary'
-		FROM ContactPhones
-		WHERE idcontact = @IdContact
 	END
 END
 GO
