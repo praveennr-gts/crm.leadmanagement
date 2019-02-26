@@ -7,6 +7,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ComingSoonPropertyWebsite
 	{
 		public int IdRequest { get; set; }
 		public DateTime? DateCreated { get; set; }
+		public DateTime? DateTimeToCountdown { get; set; }
 		public int ProcessStatus { get; set; }
 		public int IdPropertyWebsite { get; set; }
 		public int IdComingSoonPropertyWebsite { get; set; }
