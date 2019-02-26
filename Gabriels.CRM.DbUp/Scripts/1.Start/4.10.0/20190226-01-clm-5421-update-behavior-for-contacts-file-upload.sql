@@ -42,9 +42,9 @@ GO
 IF NOT EXISTS (
 		SELECT *
 		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE TABLE_NAME = 'Archvie_ContactTag_Upload'
+		WHERE TABLE_NAME = 'Archive_ContactTag_Upload'
 		)
-	CREATE TABLE [dbo].[Archvie_ContactTag_Upload] (
+	CREATE TABLE [dbo].[Archive_ContactTag_Upload] (
 		[DateAdded] DATETIME DEFAULT(Getdate())
 		,[IdNo] [int] NOT NULL
 		,[IdContact] [int] NULL
@@ -57,9 +57,9 @@ GO
 IF NOT EXISTS (
 		SELECT *
 		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE TABLE_NAME = 'Archvie_ContactPhones_Upload'
+		WHERE TABLE_NAME = 'Archive_ContactPhones_Upload'
 		)
-	CREATE TABLE [dbo].[Archvie_ContactPhones_Upload] (
+	CREATE TABLE [dbo].[Archive_ContactPhones_Upload] (
 		[DateAdded] DATETIME DEFAULT(Getdate())
 		,[IdContactPhone] [int] NOT NULL
 		,[IdContact] [int] NOT NULL
@@ -73,9 +73,9 @@ GO
 IF NOT EXISTS (
 		SELECT *
 		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE TABLE_NAME = 'Archvie_ContactEmails_Upload'
+		WHERE TABLE_NAME = 'Archive_ContactEmails_Upload'
 		)
-	CREATE TABLE [dbo].[Archvie_ContactEmails_Upload] (
+	CREATE TABLE [dbo].[Archive_ContactEmails_Upload] (
 		[DateAdded] DATETIME DEFAULT(Getdate())
 		,[IdContactEmail] [int] NOT NULL
 		,[IdContact] [int] NOT NULL
@@ -88,9 +88,9 @@ GO
 IF NOT EXISTS (
 		SELECT *
 		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE TABLE_NAME = 'Archvie_ContactAddresses_Upload'
+		WHERE TABLE_NAME = 'Archive_ContactAddresses_Upload'
 		)
-	CREATE TABLE [dbo].[Archvie_ContactAddresses_Upload] (
+	CREATE TABLE [dbo].[Archive_ContactAddresses_Upload] (
 		[DateAdded] DATETIME DEFAULT(Getdate())
 		,[IdContactAddress] [int] NOT NULL
 		,[IdContact] [int] NOT NULL

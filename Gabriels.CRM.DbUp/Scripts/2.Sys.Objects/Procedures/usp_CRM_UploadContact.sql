@@ -521,7 +521,7 @@ BEGIN
 			FROM Contact_Note
 			WHERE IdContact = @IdContact
 
-			INSERT INTO [Archvie_ContactTag_Upload] (
+			INSERT INTO [Archive_ContactTag_Upload] (
 				IdNo
 				,IdContact
 				,Tag
@@ -536,7 +536,7 @@ BEGIN
 			FROM ContactTag
 			WHERE IdContact = @IdContact
 
-			INSERT INTO [Archvie_ContactPhones_Upload] (
+			INSERT INTO [Archive_ContactPhones_Upload] (
 				IdContactPhone
 				,IdContact
 				,IdPhoneType
@@ -553,7 +553,7 @@ BEGIN
 			FROM ContactPhones
 			WHERE IdContact = @IdContact
 
-			INSERT INTO Archvie_ContactEmails_Upload (
+			INSERT INTO Archive_ContactEmails_Upload (
 				IdContactEmail
 				,IdContact
 				,Email
@@ -568,7 +568,7 @@ BEGIN
 			FROM ContactEmails
 			WHERE IdContact = @IdContact
 
-			INSERT INTO Archvie_ContactAddresses_Upload (
+			INSERT INTO Archive_ContactAddresses_Upload (
 				IdContactAddress
 				,IdContact
 				,Address1

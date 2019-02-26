@@ -92,7 +92,7 @@ BEGIN
 			,SubscribedToEmails = ISNULL(@SubscribedToEmails, SubscribedToEmails)
 		WHERE IdContact = @IdContact
 
-		INSERT INTO [Archvie_ContactTag_Upload] (
+		INSERT INTO [Archive_ContactTag_Upload] (
 			IdNo
 			,IdContact
 			,Tag
@@ -190,7 +190,7 @@ BEGIN
 			SET @TagId = NULL
 		END
 
-		INSERT INTO Archvie_ContactEmails_Upload (
+		INSERT INTO Archive_ContactEmails_Upload (
 			IdContactEmail
 			,IdContact
 			,Email
@@ -251,7 +251,7 @@ BEGIN
 					)
 		END
 
-		INSERT INTO [Archvie_ContactPhones_Upload] (
+		INSERT INTO [Archive_ContactPhones_Upload] (
 			IdContactPhone
 			,IdContact
 			,IdPhoneType
