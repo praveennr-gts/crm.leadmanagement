@@ -1,3 +1,7 @@
+USE [CRM_Dev]
+GO
+
+/****** Object:  StoredProcedure [dbo].[usp_Utility_GetAgentContactInfo]    Script Date: 2/26/2019 1:59:51 AM ******/
 SET ANSI_NULLS ON
 GO
 
@@ -14,6 +18,7 @@ AS
 BEGIN
 	SELECT a.IdWebsite
 		,AgentPhoto = ISNULL(API.ProfileImageUrl, a.AgentPhoto)
+		,AgentName = ISNULL(a.AgentNameFirst, '') + ' ' + ISNULL(a.AgentNameLast, '')
 		,AgentEmail = CASE 
 			WHEN ISNULL(b.ContactEmail, '') = ''
 				THEN a.AgentEmail
