@@ -1,16 +1,50 @@
+UPDATE Roles
+SET RoleName = 'Clearing Center Manager'
+WHERE RoleName = 'E-team member'
+	AND IdWebsite = 526
+GO
+
 IF NOT EXISTS (
 		SELECT TOP 1 1
 		FROM dbo.[Roles]
-		WHERE RoleName = 'DE Clearing Center Consultant'
+		WHERE RoleName = 'Clearing Center Consultant'
 			AND IdWebsite = 526
 		)
 	INSERT INTO dbo.Roles (
 		RoleName
 		,IdWebsite
 		)
-	SELECT 'DE Clearing Center Consultant'
+	SELECT 'Clearing Center Consultant'
 		,526
 GO
+
+DECLARE @IdRole INT
+
+SELECT @IdRole = IdRole
+FROM Roles
+WHERE IdWebsite = 526
+	AND RoleName = 'Clearing Center Consultant'
+
+SELECT @IdRole IdRole
+	,RP.IdPermission
+INTO #Permissions
+FROM Roles R
+INNER JOIN RolePermissions RP ON R.IdRole = RP.IdRole
+INNER JOIN Permissions P ON RP.IdPermission = P.IdPermission
+WHERE R.IdWebsite = 526
+	AND R.RoleName = 'Clearing Center Manager'
+	AND P.[Key] NOT IN ('assign-contact-with-clearing-center-consultant')
+
+INSERT INTO RolePermissions (
+	IdRole
+	,IdPermission
+	)
+SELECT R.IdRole
+	,R.IdPermission
+FROM #Permissions R
+LEFT JOIN RolePermissions RP ON R.IdRole = RP.IdRole
+	AND R.IdPermission = RP.IdPermission
+WHERE RP.IdRole IS NULL
 
 IF NOT EXISTS (
 		SELECT TOP 1 1
@@ -24,7 +58,52 @@ IF NOT EXISTS (
 		)
 	SELECT 'Assign Contact With Agent'
 		,'assign-contact-with-agent'
-		,'Contact'
+		,'Contacts'
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM dbo.[Permissions]
+		WHERE [Key] = 'access-broker-agents'
+		)
+	INSERT INTO dbo.[Permissions] (
+		PermissionName
+		,[Key]
+		,Category
+		)
+	SELECT 'Access Broker Agents'
+		,'access-broker-agents'
+		,'Contacts'
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM dbo.[Permissions]
+		WHERE [Key] = 'has-clearing-center-consultant-behaviour'
+		)
+	INSERT INTO dbo.[Permissions] (
+		PermissionName
+		,[Key]
+		,Category
+		)
+	SELECT 'Has Clearing Center Consultant Behaviour'
+		,'has-clearing-center-consultant-behaviour'
+		,'Contacts'
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM dbo.[Permissions]
+		WHERE [Key] = 'has-city-realty-consultant-behaviour'
+		)
+	INSERT INTO dbo.[Permissions] (
+		PermissionName
+		,[Key]
+		,Category
+		)
+	SELECT 'Has City Realty Consultant Behaviour'
+		,'has-city-realty-consultant-behaviour'
+		,'Contacts'
 GO
 
 IF NOT EXISTS (
@@ -39,7 +118,7 @@ IF NOT EXISTS (
 		)
 	SELECT 'Assign Contact With City Realty Consultant'
 		,'assign-contact-with-city-realty-consultant'
-		,'Contact'
+		,'Contacts'
 GO
 
 INSERT INTO dbo.[RolePermissions] (
@@ -49,16 +128,18 @@ INSERT INTO dbo.[RolePermissions] (
 SELECT R.IdRole
 	,P.IdPermission
 FROM dbo.Roles R
-INNER JOIN dbo.[Permissions] P ON P.Category IN (
-		'Leads'
-		,'Contact'
+INNER JOIN dbo.[Permissions] P ON P.[Key] IN (
+		'assign-contact-with-city-realty-consultant'
+		,'assign-contact-with-agent'
+		,'access-broker-agents'
+		,'has-city-realty-consultant-behaviour'
+		,'has-clearing-center-consultant-behaviour'
 		)
 LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
 	AND P.IdPermission = RP.IdPermission
 WHERE RP.IdRole IS NULL
-	AND R.RoleName = 'DE Clearing Center Consultant'
+	AND R.RoleName = 'Clearing Center Consultant'
 	AND R.IdWebsite = 526
-	AND P.[Key] NOT IN ('assign-contact-with-clearing-center-consultant')
 GO
 
 IF NOT EXISTS (
@@ -73,7 +154,7 @@ IF NOT EXISTS (
 		)
 	SELECT 'Assign Contact With Clearing Center Consultant'
 		,'assign-contact-with-clearing-center-consultant'
-		,'Contact'
+		,'Contacts'
 GO
 
 INSERT INTO dbo.[RolePermissions] (
@@ -83,37 +164,22 @@ INSERT INTO dbo.[RolePermissions] (
 SELECT R.IdRole
 	,P.IdPermission
 FROM dbo.Roles R
-INNER JOIN dbo.[Permissions] P ON P.Category IN (
-		'Leads'
-		,'Contact'
+INNER JOIN dbo.[Permissions] P ON P.[Key] IN (
+		'assign-contact-with-clearing-center-consultant'
+		,'assign-contact-with-city-realty-consultant'
+		,'assign-contact-with-agent'
+		,'access-broker-agents'
+		,'has-city-realty-consultant-behaviour'
+		,'has-clearing-center-consultant-behaviour'
 		)
 LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
 	AND P.IdPermission = RP.IdPermission
 WHERE RP.IdRole IS NULL
 	AND R.RoleName IN (
-		'E-team member'
+		'Clearing Center Manager'
 		,'Master Admin'
 		)
 	AND R.IdWebsite = 526
-	AND P.[Key] IN (
-		'assign-contact-with-clearing-center-consultant'
-		,'assign-contact-with-city-realty-consultant'
-		,'assign-contact-with-agent'
-		)
-GO
-
-IF NOT EXISTS (
-		SELECT TOP 1 1
-		FROM dbo.[Roles]
-		WHERE RoleName = 'DE City Realty Consultant'
-			AND IdWebsite = 526
-		)
-	INSERT INTO dbo.Roles (
-		RoleName
-		,IdWebsite
-		)
-	SELECT 'DE City Realty Consultant'
-		,526
 GO
 
 INSERT INTO dbo.[RolePermissions] (
@@ -123,19 +189,16 @@ INSERT INTO dbo.[RolePermissions] (
 SELECT R.IdRole
 	,P.IdPermission
 FROM dbo.Roles R
-INNER JOIN dbo.[Permissions] P ON P.Category IN (
-		'Leads'
-		,'Contact'
+INNER JOIN dbo.[Permissions] P ON P.[Key] IN (
+		'assign-contact-with-agent'
+		,'access-broker-agents'
+		,'has-city-realty-consultant-behaviour'
 		)
 LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
 	AND P.IdPermission = RP.IdPermission
 WHERE RP.IdRole IS NULL
-	AND R.RoleName IN ('DE City Realty Consultant')
+	AND R.RoleName IN ('City Realty Consultant')
 	AND R.IdWebsite = 526
-	AND P.[Key] NOT IN (
-		'assign-contact-with-clearing-center-consultant'
-		,'assign-contact-with-city-realty-consultant'
-		)
 GO
 
 INSERT INTO dbo.[RolePermissions] (
@@ -145,19 +208,17 @@ INSERT INTO dbo.[RolePermissions] (
 SELECT R.IdRole
 	,P.IdPermission
 FROM dbo.Roles R
-INNER JOIN dbo.[Permissions] P ON P.Category IN (
-		'Leads'
-		,'Contact'
+INNER JOIN dbo.[Permissions] P ON P.[Key] IN (
+		'assign-contact-with-agent'
+		,'assign-contact-with-city-realty-consultant'
+		,'access-broker-agents'
+		,'has-city-realty-consultant-behaviour'
 		)
 LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
 	AND P.IdPermission = RP.IdPermission
 WHERE RP.IdRole IS NULL
 	AND R.RoleName IN ('City Realty Manager')
 	AND R.IdWebsite = 526
-	AND P.[Key] IN (
-		'assign-contact-with-agent'
-		,'assign-contact-with-city-realty-consultant'
-		)
 GO
 
 IF NOT EXISTS (
@@ -176,7 +237,7 @@ IF NOT EXISTS (
 		,IdRole
 	FROM Roles
 	WHERE IdWebsite = 526
-		AND RoleName = 'DE Clearing Center Consultant'
+		AND RoleName = 'Clearing Center Consultant'
 GO
 
 IF NOT EXISTS (
@@ -195,89 +256,430 @@ IF NOT EXISTS (
 		,R.IdRole
 	FROM Roles R
 	WHERE IdWebsite = 526
-		AND RoleName = 'DE City Realty Consultant'
+		AND RoleName = 'City Realty Consultant'
 GO
 
-UPDATE AC
-SET AC.Name = R.RoleName
-FROM AppUser_Contexts AC
-INNER JOIN AppUser A ON A.IdAppUser = AC.IdAppUser
-INNER JOIN Roles R ON R.RoleName = 'DE City Realty Consultant'
-WHERE A.IdAccountGroup = 526
-	AND R.IdWebsite = 526
-	AND A.Email = 'alex.brown@elliman.com'
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM Auxiliary_Agent
+		WHERE IdAgent = '537-AUXCityRealtyConsultant'
+			AND IdAccountGroup = 526
+		)
+	INSERT INTO Auxiliary_Agent (
+		AdminGroup
+		,IdAccount
+		,IdAccountGroup
+		,IdWebsite
+		,IdAgent
+		,AgentNameFirst
+		,AgentNameLast
+		,AgentEmail
+		,Active
+		)
+	SELECT 'Brokers'
+		,537
+		,526
+		,526
+		,'537-AUXCityRealtyConsultant'
+		,'City Realty Consultant'
+		,'Test'
+		,'cityrealtyconsultant@mail.com'
+		,'Y'
 GO
 
-UPDATE AR
-SET AR.IdRole = R.IdRole
-FROM AppUser_Contexts AC
-INNER JOIN AppUser_Context_Roles AR ON AR.IdAppUserContext = AC.IdAppUserContext
-INNER JOIN AppUser A ON A.IdAppUser = AC.IdAppUser
-INNER JOIN Roles R ON R.RoleName = 'DE City Realty Consultant'
-WHERE A.IdAccountGroup = 526
-	AND R.IdWebsite = 526
-	AND A.Email = 'alex.brown@elliman.com'
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM Cache_Agent
+		WHERE IdAgent = '537-AUXCityRealtyConsultant'
+			AND IdAccountGroup = 526
+		)
+	INSERT INTO Cache_Agent (
+		AdminGroup
+		,IdAccount
+		,IdAccountGroup
+		,IdWebsite
+		,IdAgent
+		,AgentNameFirst
+		,AgentNameLast
+		,AgentEmail
+		)
+	SELECT 'Brokers'
+		,537
+		,526
+		,526
+		,'537-AUXCityRealtyConsultant'
+		,'City Realty Consultant'
+		,'Test'
+		,'cityrealtyconsultant@mail.com'
 GO
 
-UPDATE AC
-SET AC.Name = R.RoleName
-FROM AppUser_Contexts AC
-INNER JOIN AppUser A ON A.IdAppUser = AC.IdAppUser
-INNER JOIN Roles R ON R.RoleName = 'E-team member'
-WHERE A.IdAccountGroup = 526
-	AND R.IdWebsite = 526
-	AND A.Email = 'kevin.thomas@elliman.com'
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM Auxiliary_Agent
+		WHERE IdAgent = '537-AUXClearingCenterConsultant'
+			AND IdAccountGroup = 526
+		)
+	INSERT INTO Auxiliary_Agent (
+		AdminGroup
+		,IdAccount
+		,IdAccountGroup
+		,IdWebsite
+		,IdAgent
+		,AgentNameFirst
+		,AgentNameLast
+		,AgentEmail
+		,Active
+		)
+	SELECT 'Brokers'
+		,537
+		,526
+		,526
+		,'537-AUXClearingCenterConsultant'
+		,'Clearing Center Consultant'
+		,'Test'
+		,'clearingcenterconsultant@mail.com'
+		,'Y'
 GO
 
-UPDATE AR
-SET AR.IdRole = R.IdRole
-FROM AppUser_Contexts AC
-INNER JOIN AppUser_Context_Roles AR ON AR.IdAppUserContext = AC.IdAppUserContext
-INNER JOIN AppUser A ON A.IdAppUser = AC.IdAppUser
-INNER JOIN Roles R ON R.RoleName = 'E-team member'
-WHERE A.IdAccountGroup = 526
-	AND R.IdWebsite = 526
-	AND A.Email = 'kevin.thomas@elliman.com'
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM Cache_Agent
+		WHERE IdAgent = '537-AUXClearingCenterConsultant'
+			AND IdAccountGroup = 526
+		)
+	INSERT INTO Cache_Agent (
+		AdminGroup
+		,IdAccount
+		,IdAccountGroup
+		,IdWebsite
+		,IdAgent
+		,AgentNameFirst
+		,AgentNameLast
+		,AgentEmail
+		)
+	SELECT 'Brokers'
+		,537
+		,526
+		,526
+		,'537-AUXClearingCenterConsultant'
+		,'Clearing Center Consultant'
+		,'Test'
+		,'clearingcenterconsultant@mail.com'
 GO
 
-UPDATE AC
-SET AC.Name = R.RoleName
-FROM AppUser_Contexts AC
-INNER JOIN AppUser A ON A.IdAppUser = AC.IdAppUser
-INNER JOIN Roles R ON R.RoleName = 'City Realty Manager'
-WHERE A.IdAccountGroup = 526
-	AND R.IdWebsite = 526
-	AND A.Email = 'cindy.algarin@elliman.com'
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM AppUser
+		WHERE Email = 'cityrealtyconsultant@mail.com'
+		)
+	INSERT INTO Appuser (
+		Email
+		,FirstName
+		,LastName
+		,Password
+		,IdAccountGroup
+		,IdAccount
+		,IdRecord
+		,RecordType
+		,DateCreated
+		,AuthenticationToken
+		,Active
+		,DateUpdated
+		)
+	SELECT 'cityrealtyconsultant@mail.com'
+		,'City Realty'
+		,'Consultant'
+		,LOWER(CONVERT(VARCHAR(500), HASHBYTES('MD5', 'realtyconsultant'), 2))
+		,526
+		,537
+		,'537-AUXCityRealtyConsultant'
+		,5
+		,GETDATE()
+		,authenticationtoken = 'a2419E207-277E-49A3-BD46-FE0D43B4B816'
+		,'Y'
+		,GETDATE()
 GO
 
-UPDATE AR
-SET AR.IdRole = R.IdRole
-FROM AppUser_Contexts AC
-INNER JOIN AppUser_Context_Roles AR ON AR.IdAppUserContext = AC.IdAppUserContext
-INNER JOIN AppUser A ON A.IdAppUser = AC.IdAppUser
-INNER JOIN Roles R ON R.RoleName = 'City Realty Manager'
-WHERE A.IdAccountGroup = 526
-	AND R.IdWebsite = 526
-	AND A.Email = 'cindy.algarin@elliman.com'
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM AppUser
+		WHERE Email = 'clearingcenterconsultant@mail.com'
+		)
+	INSERT INTO Appuser (
+		Email
+		,FirstName
+		,LastName
+		,Password
+		,IdAccountGroup
+		,IdAccount
+		,IdRecord
+		,RecordType
+		,DateCreated
+		,AuthenticationToken
+		,Active
+		,DateUpdated
+		)
+	SELECT 'clearingcenterconsultant@mail.com'
+		,'Clearing Center'
+		,'Consultant'
+		,LOWER(CONVERT(VARCHAR(500), HASHBYTES('MD5', 'centerconsultant'), 2))
+		,526
+		,537
+		,'537-AUXClearingCenterConsultant'
+		,5
+		,GETDATE()
+		,authenticationtoken = 'CB3C3B10-5582-4DBC-945C-A7783FB83E3C'
+		,'Y'
+		,GETDATE()
 GO
 
-UPDATE AC
-SET AC.Name = R.RoleName
-FROM AppUser_Contexts AC
-INNER JOIN AppUser A ON A.IdAppUser = AC.IdAppUser
-INNER JOIN Roles R ON R.RoleName = 'DE Clearing Center Consultant'
-WHERE A.IdAccountGroup = 526
-	AND R.IdWebsite = 526
-	AND A.Email = 'jeffrey.hummel@elliman.com'
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM AppUser
+		WHERE Email = 'decityrealty-manager'
+		)
+	INSERT INTO Appuser (
+		Email
+		,FirstName
+		,LastName
+		,Password
+		,IdAccountGroup
+		,IdAccount
+		,IdRecord
+		,RecordType
+		,DateCreated
+		,AuthenticationToken
+		,Active
+		,DateUpdated
+		)
+	SELECT 'decityrealty-manager'
+		,'City Realty'
+		,'Manager'
+		,LOWER(CONVERT(VARCHAR(500), HASHBYTES('MD5', 'realtymanager'), 2))
+		,526
+		,537
+		,''
+		,5
+		,GETDATE()
+		,authenticationtoken = 'D613892D-4B2F-4956-93C3-EB67C62B60B4'
+		,'Y'
+		,GETDATE()
 GO
 
-UPDATE AR
-SET AR.IdRole = R.IdRole
-FROM AppUser_Contexts AC
-INNER JOIN AppUser_Context_Roles AR ON AR.IdAppUserContext = AC.IdAppUserContext
-INNER JOIN AppUser A ON A.IdAppUser = AC.IdAppUser
-INNER JOIN Roles R ON R.RoleName = 'DE Clearing Center Consultant'
-WHERE A.IdAccountGroup = 526
-	AND R.IdWebsite = 526
-	AND A.Email = 'jeffrey.hummel@elliman.com'
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM AppUser
+		WHERE Email = 'declearingcenter-manager'
+		)
+	INSERT INTO Appuser (
+		Email
+		,FirstName
+		,LastName
+		,Password
+		,IdAccountGroup
+		,IdAccount
+		,IdRecord
+		,RecordType
+		,DateCreated
+		,AuthenticationToken
+		,Active
+		,DateUpdated
+		)
+	SELECT 'declearingcenter-manager'
+		,'Clearing Center'
+		,'Manager'
+		,LOWER(CONVERT(VARCHAR(500), HASHBYTES('MD5', 'centermanager'), 2))
+		,526
+		,537
+		,''
+		,5
+		,GETDATE()
+		,authenticationtoken = '6291447F-3EA4-42A8-8D83-9E152D049D85'
+		,'Y'
+		,GETDATE()
+GO
+
+DECLARE @IdAppuser INT
+	,@IdRole INT
+	,@IdAppuserContext INT
+
+SELECT @IdAppuser = IdAppUser
+FROM Appuser
+WHERE Email = 'cityrealtyconsultant@mail.com'
+
+SELECT @IdRole = IdRole
+FROM Roles
+WHERE IdWebsite = 526
+	AND RoleName = 'City Realty Consultant'
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM AppUser_Contexts
+		WHERE IdAppUser = @IdAppuser
+		)
+	INSERT INTO AppUser_Contexts (
+		IdAppUser
+		,IdAccountGroup
+		,IdAccount
+		,IdAgent
+		,[Name]
+		,IsDefault
+		)
+	SELECT @IdAppuser
+		,526
+		,537
+		,'537-AUXCityRealtyConsultant'
+		,'City Realty Consultant'
+		,1
+
+SELECT @IdAppuserContext = IdAppuserContext
+FROM AppUser_Contexts
+WHERE IdAppUser = @IdAppuser
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM AppUser_Context_Roles
+		WHERE IdAppuserContext = @IdAppuserContext
+			AND IdRole = @IdRole
+		)
+	INSERT INTO AppUser_Context_Roles (
+		IdAppUserContext
+		,IdRole
+		)
+	SELECT @IdAppuserContext
+		,@IdRole
+
+SELECT @IdAppuser = IdAppUser
+FROM Appuser
+WHERE Email = 'clearingcenterconsultant@mail.com'
+
+SELECT @IdRole = IdRole
+FROM Roles
+WHERE IdWebsite = 526
+	AND RoleName = 'Clearing Center Consultant'
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM AppUser_Contexts
+		WHERE IdAppUser = @IdAppuser
+		)
+	INSERT INTO AppUser_Contexts (
+		IdAppUser
+		,IdAccountGroup
+		,IdAccount
+		,IdAgent
+		,[Name]
+		,IsDefault
+		)
+	SELECT @IdAppuser
+		,526
+		,537
+		,'537-AUXClearingCenterConsultant'
+		,'Clearing Center Consultant'
+		,1
+
+SELECT @IdAppuserContext = IdAppuserContext
+FROM AppUser_Contexts
+WHERE IdAppUser = @IdAppuser
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM AppUser_Context_Roles
+		WHERE IdAppuserContext = @IdAppuserContext
+			AND IdRole = @IdRole
+		)
+	INSERT INTO AppUser_Context_Roles (
+		IdAppUserContext
+		,IdRole
+		)
+	SELECT @IdAppuserContext
+		,@IdRole
+
+SELECT @IdAppuser = IdAppUser
+FROM Appuser
+WHERE Email = 'decityrealty-manager'
+
+SELECT @IdRole = IdRole
+FROM Roles
+WHERE IdWebsite = 526
+	AND RoleName = 'City Realty Manager'
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM AppUser_Contexts
+		WHERE IdAppUser = @IdAppuser
+		)
+	INSERT INTO AppUser_Contexts (
+		IdAppUser
+		,IdAccountGroup
+		,IdAccount
+		,[Name]
+		,IsDefault
+		)
+	SELECT @IdAppuser
+		,526
+		,537
+		,'City Realty Manager'
+		,1
+
+SELECT @IdAppuserContext = IdAppuserContext
+FROM AppUser_Contexts
+WHERE IdAppUser = @IdAppuser
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM AppUser_Context_Roles
+		WHERE IdAppuserContext = @IdAppuserContext
+			AND IdRole = @IdRole
+		)
+	INSERT INTO AppUser_Context_Roles (
+		IdAppUserContext
+		,IdRole
+		)
+	SELECT @IdAppuserContext
+		,@IdRole
+
+SELECT @IdAppuser = IdAppUser
+FROM Appuser
+WHERE Email = 'declearingcenter-manager'
+
+SELECT @IdRole = IdRole
+FROM Roles
+WHERE IdWebsite = 526
+	AND RoleName = 'Clearing Center Manager'
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM AppUser_Contexts
+		WHERE IdAppUser = @IdAppuser
+		)
+	INSERT INTO AppUser_Contexts (
+		IdAppUser
+		,IdAccountGroup
+		,IdAccount
+		,[Name]
+		,IsDefault
+		)
+	SELECT @IdAppuser
+		,526
+		,537
+		,'Clearing Center Manager'
+		,1
+
+SELECT @IdAppuserContext = IdAppuserContext
+FROM AppUser_Contexts
+WHERE IdAppUser = @IdAppuser
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM AppUser_Context_Roles
+		WHERE IdAppuserContext = @IdAppuserContext
+			AND IdRole = @IdRole
+		)
+	INSERT INTO AppUser_Context_Roles (
+		IdAppUserContext
+		,IdRole
+		)
+	SELECT @IdAppuserContext
+		,@IdRole
 GO
