@@ -1195,7 +1195,10 @@ BEGIN
 					,IdListingAgent = NULL
 					,Comments = 'Automated lead aggregation.'
 					,ProcessStatus = 0
-
+				
+				DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
+				EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
+				
 				IF @ContactMobile <> ''
 				BEGIN
 					DECLARE @ActionUrl AS VARCHAR(2000)
