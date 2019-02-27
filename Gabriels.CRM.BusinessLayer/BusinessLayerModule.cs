@@ -34,6 +34,7 @@ using Module = Autofac.Module;
 using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
 using Gabriels.CRM.BusinessLayer.Files;
 using Gabriels.CRM.BusinessLayer.Deals;
+using Gabriels.CRM.BusinessLayer.Help;
 
 namespace Gabriels.CRM.BusinessLayer
 {
@@ -132,6 +133,9 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<DXServiceProviderBL>().As<IDXServiceProviderBL>();
 
 			builder.RegisterType<EndecaConfigurationProvider>().As<IEndecaConfigurationProvider>().SingleInstance();
+
+			builder.RegisterType<ConfluenceHelpBL>().As<IConfluenceHelpBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<TooltipHtmlNodesProvider>().As<ITooltipHtmlNodesProvider>().SingleInstance();
 		}
 	}
 }

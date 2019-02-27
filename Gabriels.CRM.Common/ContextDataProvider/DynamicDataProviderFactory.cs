@@ -1,13 +1,14 @@
-﻿using System;
-using Gabriels.CRM.Common.ContextDataProvider.CacheContext;
+﻿using Gabriels.CRM.Common.ContextDataProvider.CacheContext;
 using Gabriels.CRM.Common.ContextDataProvider.HttpContext;
 using Gabriels.CRM.Common.ContextDataProvider.SessionContext;
 using Gabriels.CRM.Common.ContextDataProvider.StaticContext;
+using System;
 
 namespace Gabriels.CRM.Common.ContextDataProvider
 {
 	public class DynamicDataProviderFactory : IDynamicDataProviderFactory
 	{
+		private object _locker = new object();
 		public dynamic CacheDataProvider { get; set; }
 		public dynamic HttpDataProvider { get; set; }
 		public dynamic SessionDataProvider { get; set; }
@@ -24,5 +25,22 @@ namespace Gabriels.CRM.Common.ContextDataProvider
 			StaticDataProvider = new DynamicDataProvider(staticContextGetterDelegate(), staticContextSetterDelegate());
 		}
 
+		public T GetOrAdd<T>(dynamic storage, string key, Func<T> valueProvider, object locker = null)
+		{
+			var value = (T)storage[key];
+
+			if (value != null) return value;
+
+			lock (locker ?? _locker)
+			{
+				if (value != null) return value;
+
+				value = valueProvider();
+
+				storage[key] = value;
+			}
+
+			return value;
+		}
 	}
 }

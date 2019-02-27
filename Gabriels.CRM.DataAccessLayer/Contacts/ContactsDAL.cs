@@ -465,7 +465,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			try
 			{
 				var queryContainer = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
-									   _contactSearchFilterProvider.GetAgentFilter(idAgent) &&
+									   _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent) &&
 									   _contactSearchFilterProvider.GetDateAssignedFilter(startAssignedServerDate, endAssignedServerDate);
 
 				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending, queryContainer);
@@ -925,9 +925,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			await base.IndexManyAsync(contacts);
 		}
 
-		public async Task UpdateAsync(ContactESInfo contactInfo)
+		public async Task UpdateAsync(ContactESInfo contactInfo, string script, Dictionary<string, object> scriptParams)
 		{
-			await base.UpdateAsync(contactInfo);
+			await base.UpdateAsync(contactInfo, script, scriptParams);
 		}
 
 		public async Task UpdatePartialAsync(int id, object partialDocument)

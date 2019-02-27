@@ -939,9 +939,13 @@ namespace Gabriels.CRM.LeadCore.Utilities
 				totalRecords = eneQueryResults.Navigation.TotalNumERecs;
 
 				var watch2 = Stopwatch.StartNew();
-				recList.AddRange(from ERec rec in records
-								 select
-									 rec.Properties.Keys.Cast<string>().ToDictionary(key => key, Key => rec.Properties[Key].ToString()));
+
+				foreach(ERec rec in records){
+					var dictionary = rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString());
+
+					recList.Add(dictionary);
+				}
+
 				watch2.Stop();
 				var elapsedMs2 = watch2.ElapsedMilliseconds;
 				ExceptionLogger.LogException(
@@ -957,6 +961,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 				return recList;
 			}
 		}
+
 		#endregion
 
 

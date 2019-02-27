@@ -77,6 +77,9 @@
       <HintPath>..\packages\Castle.Core.4.2.1\lib\net45\Castle.Core.dll</HintPath>
       <Private>True</Private>
     </Reference>
+    <Reference Include="HtmlAgilityPack, Version=1.8.14.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a, processorArchitecture=MSIL">
+      <HintPath>..\packages\HtmlAgilityPack.1.8.14\lib\Net45\HtmlAgilityPack.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.IdentityModel.Logging, Version=5.2.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.IdentityModel.Logging.5.2.1\lib\net451\Microsoft.IdentityModel.Logging.dll</HintPath>
       <Private>True</Private>
@@ -180,6 +183,10 @@
     <Compile Include="Files\FilesBL.cs" />
     <Compile Include="Files\FilesMapperProfile.cs" />
     <Compile Include="Files\IFilesBL.cs" />
+    <Compile Include="Help\ConfluenceHelpBL.cs" />
+    <Compile Include="Help\IConfluenceHelpBL.cs" />
+    <Compile Include="Help\ITooltipHtmlNodesProvider.cs" />
+    <Compile Include="Help\TooltipHtmlNodesProvider.cs" />
     <Compile Include="PropertyWebsite\IPropertyWebsiteBL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteBL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteMapperProfile.cs" />

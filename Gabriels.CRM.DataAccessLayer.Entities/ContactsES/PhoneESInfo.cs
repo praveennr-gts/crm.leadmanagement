@@ -13,10 +13,10 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("type")]
 		public string Type { get; set; }
 
-		[JsonProperty("isVerified")]
+		[JsonProperty("isVerified", DefaultValueHandling = DefaultValueHandling.Include)]
 		public bool IsVerified { get; set; }
 
-		[JsonProperty("isPrimary", NullValueHandling = NullValueHandling.Ignore)]
+		[JsonProperty("isPrimary", DefaultValueHandling = DefaultValueHandling.Include)]
 		public bool IsPrimary { get; set; }
 	}
 }

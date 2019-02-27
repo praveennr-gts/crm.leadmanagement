@@ -31,11 +31,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 			return result;
 		}
 
-		public QueryContainer GetAgentFilter(string idAgent)
+		public QueryContainer GetRequiredAgentFilter(string idAgent)
 		{
 			return !string.IsNullOrEmpty(idAgent)
 									? new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent))
-									: null ;
+									: new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
 		}
 
 
