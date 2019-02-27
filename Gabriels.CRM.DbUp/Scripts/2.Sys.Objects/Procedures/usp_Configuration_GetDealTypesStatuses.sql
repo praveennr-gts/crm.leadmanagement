@@ -23,7 +23,7 @@ BEGIN
 
 		FROM  Configuration_DealTypes T INNER JOIN Configuration_DealTypesStatuses TS ON T.IdDealType = TS.IdDealType
 		INNER JOIN Configuration_DealStatuses S ON S.IdDealStatus = TS.IdDealStatus
-		WHERE S.IdWebsite = @IdWebsite
+		WHERE S.IdWebsite = @IdWebsite AND T.IdWebsite = @IdWebsite AND TS.IdWebsite = @IdWebsite
 	ELSE
 		SELECT T.*,
 				S.IdDealStatus Statuses_IdDealStatus,
@@ -32,7 +32,7 @@ BEGIN
 
 		FROM  Configuration_DealTypes T INNER JOIN Configuration_DealTypesStatuses TS ON T.IdDealType = TS.IdDealType
 		INNER JOIN Configuration_DealStatuses S ON S.IdDealStatus = TS.IdDealStatus
-		WHERE S.IdWebsite = 0
+		WHERE S.IdWebsite = 0 AND T.IdWebsite = 0 AND TS.IdWebsite = 0
 END
 GO
 
