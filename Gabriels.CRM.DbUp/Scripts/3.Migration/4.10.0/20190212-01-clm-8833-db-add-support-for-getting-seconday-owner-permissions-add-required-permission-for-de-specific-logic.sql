@@ -132,7 +132,6 @@ INNER JOIN dbo.[Permissions] P ON P.[Key] IN (
 		'assign-contact-with-city-realty-consultant'
 		,'assign-contact-with-agent'
 		,'access-broker-agents'
-		,'has-city-realty-consultant-behaviour'
 		,'has-clearing-center-consultant-behaviour'
 		)
 LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
@@ -169,7 +168,6 @@ INNER JOIN dbo.[Permissions] P ON P.[Key] IN (
 		,'assign-contact-with-city-realty-consultant'
 		,'assign-contact-with-agent'
 		,'access-broker-agents'
-		,'has-city-realty-consultant-behaviour'
 		,'has-clearing-center-consultant-behaviour'
 		)
 LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
@@ -177,7 +175,6 @@ LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
 WHERE RP.IdRole IS NULL
 	AND R.RoleName IN (
 		'Clearing Center Manager'
-		,'Master Admin'
 		)
 	AND R.IdWebsite = 526
 GO
@@ -219,6 +216,28 @@ LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
 WHERE RP.IdRole IS NULL
 	AND R.RoleName IN ('City Realty Manager')
 	AND R.IdWebsite = 526
+GO
+
+INSERT INTO dbo.[RolePermissions] (
+	IdRole
+	,IdPermission
+	)
+SELECT R.IdRole
+	,P.IdPermission
+FROM dbo.Roles R
+INNER JOIN dbo.[Permissions] P ON P.[Key] IN (
+		'assign-contact-with-clearing-center-consultant'
+		,'assign-contact-with-city-realty-consultant'
+		,'assign-contact-with-agent'
+		)
+LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
+	AND P.IdPermission = RP.IdPermission
+WHERE RP.IdRole IS NULL
+	AND R.RoleName IN (
+		'Master Admin'
+		)
+	AND R.IdWebsite = 526
+
 GO
 
 IF NOT EXISTS (
@@ -510,7 +529,7 @@ WHERE Email = 'cityrealtyconsultant@mail.com'
 SELECT @IdRole = IdRole
 FROM Roles
 WHERE IdWebsite = 526
-	AND RoleName = 'City Realty Consultant'
+	AND RoleName = 'Default Agent'
 
 IF NOT EXISTS (
 		SELECT TOP 1 1
@@ -529,7 +548,7 @@ IF NOT EXISTS (
 		,526
 		,537
 		,'537-AUXCityRealtyConsultant'
-		,'City Realty Consultant'
+		,'Default Agent'
 		,1
 
 SELECT @IdAppuserContext = IdAppuserContext
@@ -556,7 +575,7 @@ WHERE Email = 'clearingcenterconsultant@mail.com'
 SELECT @IdRole = IdRole
 FROM Roles
 WHERE IdWebsite = 526
-	AND RoleName = 'Clearing Center Consultant'
+	AND RoleName = 'Default Agent'
 
 IF NOT EXISTS (
 		SELECT TOP 1 1
@@ -575,7 +594,7 @@ IF NOT EXISTS (
 		,526
 		,537
 		,'537-AUXClearingCenterConsultant'
-		,'Clearing Center Consultant'
+		,'Default Agent'
 		,1
 
 SELECT @IdAppuserContext = IdAppuserContext
@@ -602,7 +621,7 @@ WHERE Email = 'decityrealty-manager'
 SELECT @IdRole = IdRole
 FROM Roles
 WHERE IdWebsite = 526
-	AND RoleName = 'City Realty Manager'
+	AND RoleName = 'Default Agent'
 
 IF NOT EXISTS (
 		SELECT TOP 1 1
@@ -619,7 +638,7 @@ IF NOT EXISTS (
 	SELECT @IdAppuser
 		,526
 		,537
-		,'City Realty Manager'
+		,'Default Agent'
 		,1
 
 SELECT @IdAppuserContext = IdAppuserContext
@@ -646,7 +665,7 @@ WHERE Email = 'declearingcenter-manager'
 SELECT @IdRole = IdRole
 FROM Roles
 WHERE IdWebsite = 526
-	AND RoleName = 'Clearing Center Manager'
+	AND RoleName = 'Default Agent'
 
 IF NOT EXISTS (
 		SELECT TOP 1 1
@@ -663,7 +682,7 @@ IF NOT EXISTS (
 	SELECT @IdAppuser
 		,526
 		,537
-		,'Clearing Center Manager'
+		,'Default Agent'
 		,1
 
 SELECT @IdAppuserContext = IdAppuserContext
