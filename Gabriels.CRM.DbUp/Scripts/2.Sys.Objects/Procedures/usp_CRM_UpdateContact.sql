@@ -18,7 +18,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@ExternalSyncId VARCHAR(500) = NULL
 	,@IdAgent VARCHAR(500) = NULL
 	,@IdAppUser INT = NULL
-	,@ContactType VARCHAR(100) = NULL
 	,@Consultant VARCHAR(200) = NULL
 	,@ResidentialBudget DECIMAL(14, 2) = NULL
 	,@CommercialBudget DECIMAL(14, 2) = NULL
