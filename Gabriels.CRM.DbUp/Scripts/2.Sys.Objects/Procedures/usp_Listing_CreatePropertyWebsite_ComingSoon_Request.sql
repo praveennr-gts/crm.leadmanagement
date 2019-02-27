@@ -20,6 +20,7 @@ CREATE PROCEDURE usp_Listing_CreatePropertyWebsite_ComingSoon_Request @IdPocketL
 	,@IncludeInquiryEmailField BIT
 	,@DateTimeToCountdown DATETIME
 	,@DomainName VARCHAR(200)
+	,@Timezone INT
 AS
 BEGIN
 	DECLARE @ExistingIdComingSoonPropertyWebsite INT = NULL
@@ -112,6 +113,7 @@ BEGIN
 			,DomainName
 			,IdTemplate
 			,Template
+			,Timezone
 			)
 		SELECT ISNULL(@ExistingIdComingSoonPropertyWebsite, @NewIdComingSoonPropertyWebsite)
 			,@IdPocketListing
@@ -145,6 +147,7 @@ BEGIN
 			,ISNULL(@DomainName, @ExistingDomainName)
 			,1
 			,@Template
+			,@Timezone
 	END
 END
 GO

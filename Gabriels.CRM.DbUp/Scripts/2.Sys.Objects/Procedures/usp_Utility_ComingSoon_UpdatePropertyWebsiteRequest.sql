@@ -12,11 +12,13 @@ CREATE PROCEDURE usp_Utility_ComingSoon_UpdatePropertyWebsiteRequest @IdRequest 
 	,@ResponseLog VARCHAR(MAX)
 	,@ProcessStatus INT
 	,@WebsiteUrl VARCHAR(500)
+	,@Timezone INT= NULL
 AS
 BEGIN
 	UPDATE PropertyWebsiteRequest_ComingSoon
 	SET ProcessStatus = @ProcessStatus
 		,ResponseLog = @ResponseLog
+		,Timezone = @Timezone
 	WHERE IdRequest = @IdRequest
 
 	UPDATE Listing_PropertyWebsite_ComingSoon

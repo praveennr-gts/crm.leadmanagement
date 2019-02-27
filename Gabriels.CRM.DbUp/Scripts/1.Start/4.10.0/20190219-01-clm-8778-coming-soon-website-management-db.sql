@@ -26,6 +26,7 @@ IF NOT EXISTS (
 		,IdTemplate INT
 		,ResponseLog VARCHAR(MAX)
 		,Template VARCHAR(MAX)
+		,Timezone INT
 		)
 GO
 

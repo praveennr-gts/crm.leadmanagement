@@ -26,6 +26,7 @@ BEGIN
 		,b.AgentEmail
 		,b.AutoresponderMessage
 		,b.DateTimeToCountdown
+		,b.Timezone
 	FROM Listing_PropertyWebsite_ComingSoon a
 	INNER JOIN (
 		SELECT TOP 1 *
