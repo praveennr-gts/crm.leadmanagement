@@ -22,7 +22,7 @@ namespace Gabriels.CRM.DataAccessLayer.ComingSoonPropertyWebsite
 			return await QueryFirstOrDefaultAsync<ComingSoonPropertyWebsiteDataInfo>("usp_Listing_ComingSoon_GetPropertyWebsite", new { IdPocketListing = idPocketListing });
 		}
 
-		public async Task<ComingSoonPropertyWebsiteDataInfo> CreateComingSoonPropertyWebsiteRequestAsync(int idAppUser, int idPocketListing, string listingAddress, string backgroundImageUrl, string propertyNameHeadline, string propertySubHeadline, string propertyDescriptionMinimal, string agentEmail, string autoResponderMessage, bool includeInquiryEmailField, DateTime dateTimeToCountdown, string domainName)
+		public async Task<ComingSoonPropertyWebsiteDataInfo> CreateComingSoonPropertyWebsiteRequestAsync(int idAppUser, int idPocketListing, string listingAddress, string backgroundImageUrl, string propertyNameHeadline, string propertySubHeadline, string propertyDescriptionMinimal, string agentEmail, string autoResponderMessage, bool includeInquiryEmailField, DateTime dateTimeToCountdown, int timezone, string domainName)
 		{
 			return await QueryFirstOrDefaultAsync<ComingSoonPropertyWebsiteDataInfo>("usp_Listing_CreatePropertyWebsite_ComingSoon_Request", new { 
 				IdAppUser = idAppUser, 
@@ -36,6 +36,7 @@ namespace Gabriels.CRM.DataAccessLayer.ComingSoonPropertyWebsite
 				AutoResponderMessage = autoResponderMessage,
 				IncludeInquiryEmailField = includeInquiryEmailField,
 				DateTimeToCountdown = dateTimeToCountdown,
+				Timezone = timezone, 
 				DomainName = domainName
 			});
 		}

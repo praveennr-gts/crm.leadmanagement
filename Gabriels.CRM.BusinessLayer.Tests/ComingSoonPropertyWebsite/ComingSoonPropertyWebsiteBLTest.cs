@@ -120,7 +120,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ComingSoonPropertyWebsite
 							It.IsAny<string>(), 
 							It.IsAny<string>(), 
 							It.IsAny<bool>(), 
-							It.IsAny<DateTime>(), 
+							It.IsAny<DateTime>(),
+							It.IsAny<int>(),
 							It.IsAny<string>()))
 				.Returns(Task.FromResult(new ComingSoonPropertyWebsiteDataInfo()));
 
@@ -140,6 +141,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ComingSoonPropertyWebsite
 							It.IsAny<string>(),
 							It.IsAny<bool>(),
 							It.IsAny<DateTime>(),
+							It.IsAny<int>(),
 							It.IsAny<string>());
 
 			//Assert

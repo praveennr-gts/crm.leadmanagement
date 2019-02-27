@@ -1020,7 +1020,8 @@ namespace LeadManagement.Includes.ajax
 							string agentEmail = ActionParameters.GetString("AgentEmail");
 							string autoresponderMessage = ActionParameters.GetString("autoresponderMessage");
 							bool includeInquiryEmailField = ActionParameters.GetBool("includeInquiryEmailField");
-							DateTime? dateTimeToCountdown = ActionParameters.GetDateTimeOrNull("dateTimeToCountdown");
+							int dateTimeToCountdownUnixTimeSeconds = ActionParameters.GetInt("dateTimeToCountdown");
+							int timezone = ActionParameters.GetInt("Timezone");
 							string domainName = ActionParameters.GetString("domainName");
 
 							try
@@ -1032,7 +1033,7 @@ namespace LeadManagement.Includes.ajax
 								|| String.IsNullOrEmpty(propertyNameHeadline)
 								|| String.IsNullOrEmpty(propertySubHeadline)
 								|| String.IsNullOrEmpty(propertyDescriptionMinimal)
-								|| !dateTimeToCountdown.HasValue)
+								|| dateTimeToCountdownUnixTimeSeconds == 0)
 								{
 									returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
 									{
@@ -1041,6 +1042,10 @@ namespace LeadManagement.Includes.ajax
 									});
 									break;
 								}
+
+								
+								DateTime dateTimeToCountDown = new System.DateTime(1970, 1, 1, 0, 0, 0, 0);
+								dateTimeToCountDown = dateTimeToCountDown.AddSeconds(dateTimeToCountdownUnixTimeSeconds);
 
 								var comingSoonPropertyWebsite = await ComingSoonPropertyWebsiteBL.CreateComingSoonPropertyWebsiteRequestAsync(
 									idPocketListing,
@@ -1052,7 +1057,8 @@ namespace LeadManagement.Includes.ajax
 									agentEmail,
 									autoresponderMessage,
 									includeInquiryEmailField,
-									dateTimeToCountdown.GetValueOrDefault(),
+									dateTimeToCountDown,
+									timezone,
 									domainName
 									);
 
@@ -1072,7 +1078,7 @@ namespace LeadManagement.Includes.ajax
 								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
 								{
 									Status = false,
-									Message = "Bad Parameters"
+									Message = "Error processing request"
 								});
 							}
 							break;

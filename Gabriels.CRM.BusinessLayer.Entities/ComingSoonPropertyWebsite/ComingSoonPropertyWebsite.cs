@@ -5,7 +5,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.ComingSoonPropertyWebsite
 	{
 		public int IdRequest { get; set; }
 		public string DateCreated { get; set; }
-		public string DateTimeToCountdown { get; set; }
+		public int DateTimeToCountdown { get; set; }
+		public int Timezone { get; set; }
 		public int ProcessStatus { get; set; } // 0,1,2,-1, -10 (inactivated)
 		public int IdPropertyWebsite { get; set; }
 		public int IdComingSoonPropertyWebsite { get; set; }
