@@ -5,7 +5,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 IF OBJECT_ID('usp_CRM_UpdateContact') IS NOT NULL
-	DROP PROCEDURE [dbo].usp_CRM_UpdateContact
+	DROP PROCEDURE usp_CRM_UpdateContact
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT

@@ -5,7 +5,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 IF OBJECT_ID('usp_CRM_CreateContact') IS NOT NULL
-	DROP PROCEDURE [dbo].usp_CRM_CreateContact
+	DROP PROCEDURE usp_CRM_CreateContact
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdContactGroup INT
