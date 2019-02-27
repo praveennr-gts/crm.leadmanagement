@@ -136,6 +136,20 @@ BEGIN
 			,@IsDuplicate BIT = 0
 			,@NewIdCompany INT
 
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM AppUser_Contexts AC WITH (NOLOCK)
+				INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+				INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
+				INNER JOIN [Permissions] P WITH (NOLOCK) ON RP.IdPermission = P.IdPermission
+				WHERE AC.IdAppUser = @IdAppuser
+					AND (
+						P.[Key] = 'has-city-realty-consultant-behaviour'
+						OR P.[Key] = 'has-clearing-center-consultant-behaviour'
+						)
+				)
+			SET @IdAgent = ''
+
 		CREATE TABLE #tag (
 			idno INT IDENTITY(1, 1)
 			,tagname NVARCHAR(100)

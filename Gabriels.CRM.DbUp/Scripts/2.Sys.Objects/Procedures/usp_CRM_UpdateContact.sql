@@ -139,6 +139,20 @@ BEGIN
 			,@OldIdAppUserConsultant INT
 			,@OldIdAgent VARCHAR(30)
 
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM AppUser_Contexts AC WITH (NOLOCK)
+				INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+				INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
+				INNER JOIN [Permissions] P WITH (NOLOCK) ON RP.IdPermission = P.IdPermission
+				WHERE AC.IdAppUser = @IdAppuser
+					AND (
+						P.[Key] = 'has-city-realty-consultant-behaviour'
+						OR P.[Key] = 'has-clearing-center-consultant-behaviour'
+						)
+				)
+			SET @IdAgent = ''
+
 		SELECT @Idlead = IdLead
 		FROM dbo.Lead WITH (NOLOCK)
 		WHERE IdContact = @IdContact
