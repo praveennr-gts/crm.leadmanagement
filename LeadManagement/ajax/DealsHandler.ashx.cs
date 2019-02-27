@@ -7,8 +7,7 @@ namespace LeadManagement.ajax
 {
 	public class DealsHandler : AjaxHandler
 	{
-		private const string GetDealTypes = "GetDealTypes";		
-		private const string GetDealStatusesTypes = "GetDealStatusesTypes";
+		private const string GetDealTypesStatusesAction = "GetDealTypesStatuses";
 
 		public IDealsBL DealsBL { get; set; }
 
@@ -16,9 +15,9 @@ namespace LeadManagement.ajax
 		{
 			switch (action)
 			{
-				case GetDealTypes:
+				case GetDealTypesStatusesAction:
 					{
-						var dealTypes = await DealsBL.GetDealTypesAsync();
+						var dealTypes = await DealsBL.GetDealTypesStatusesAsync();
 
 						return new ProcessActionResult
 						{
@@ -26,19 +25,6 @@ namespace LeadManagement.ajax
 							Data = new
 							{
 								dealTypes
-							}
-						};
-					}
-				case GetDealStatusesTypes:
-					{
-						var dealStatuses = await DealsBL.GetDealStatusesTypesAsync();
-
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new
-							{
-								dealStatuses
 							}
 						};
 					}
