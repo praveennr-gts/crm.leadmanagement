@@ -104,5 +104,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 
 		[JsonProperty("preference")]
 		public PreferenceContainerESInfo Preference { get; set; }
+
+		[Nested]
+		[JsonProperty("secondaryOwners")]
+		public IEnumerable<SecondaryOwnerESInfo> SecondaryOwners { get; set; }
 	}
 }

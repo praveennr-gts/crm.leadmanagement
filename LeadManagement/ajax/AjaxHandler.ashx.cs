@@ -1,9 +1,9 @@
-﻿using System;
-using System.Threading.Tasks;
-using System.Web;
+﻿using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Base;
-using Gabriels.CRM.Common.Logging;
+using System;
+using System.Threading.Tasks;
+using System.Web;
 
 namespace LeadManagement.ajax
 {

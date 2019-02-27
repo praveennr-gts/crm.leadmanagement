@@ -29,7 +29,7 @@ BEGIN
 		,@Idlead INT = NULL
 		,@RoutingMode INT
 		,@AuthenticationToken VARCHAR(500) = NULL
-		
+
 	SELECT @Idlead = IdLead
 	FROM Lead WITH (NOLOCK)
 	WHERE IdContact = @IdContact
@@ -518,6 +518,15 @@ BEGIN
 	WHERE a.IdContact = @IdContact
 		AND a.Active = 1
 	ORDER BY b.NAME
+
+	SELECT IdAppUser
+		,IdAccountGroup
+		,IdAccount
+		,IdAgent
+		,AssignmentType
+	FROM ContactSecondaryOwners WITH (NOLOCK)
+	WHERE IdContact = @IdContact
+	ORDER BY AssignmentType
 
 	IF (
 			@IsAdminMode = 0

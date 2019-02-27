@@ -56,6 +56,10 @@ BEGIN
 	DELETE
 	FROM ContactFamilyMembers
 	WHERE IdContact = @IdContact
+
+	DELETE
+	FROM dbo.ContactSecondaryOwners
+	WHERE IdContact = @IdContact
 END
 GO
 
