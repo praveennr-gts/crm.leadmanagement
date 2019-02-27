@@ -43,24 +43,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ComingSoonPropertyWebsite
 			Assert.DoesNotThrowAsync(testDelegate);
 		}
 		[Test]
-		public void Test_DeactivateAsync()
-		{
-			//Arrange
-			var comingSoonPropertyWebsiteDAL = new Mock<IComingSoonPropertyWebsiteDAL>();
-			var applicationUserProvider = new Mock<IApplicationUserProvider>();
-			
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website() });
-
-			var comingSoonPropertyWebsiteBL = new ComingSoonPropertyWebsiteBL(comingSoonPropertyWebsiteDAL.Object, applicationUserProvider.Object);
-			
-			//Act
-			AsyncTestDelegate testDelegate = async () => await comingSoonPropertyWebsiteBL.DeactivateAsync(It.IsAny<int>());
-
-			//Assert
-			Assert.DoesNotThrowAsync(testDelegate);
-		}
-		[Test]
 		public async Task Test_GetComingSoonPropertyWebsiteAsync()
 		{
 			//Arrange
