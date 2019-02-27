@@ -1,8 +1,10 @@
-﻿using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Help;
+﻿using Gabriels.CRM.BusinessLayer.Help;
 using Gabriels.CRM.DataAccessLayerContracts.Help;
 using Moq;
 using NUnit.Framework;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Help
 {
@@ -10,17 +12,22 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Help
 	public class ConfluenceHelpBLTest
 	{
 		[Test]
-		public async Task Test_GetDealTypesAsync()
+		public async Task Test_GetTooltipAsync()
 		{
 			//Arrange
 			var confluenceHelpDAL = new Mock<IConfluenceHelpDAL>();
+			var tooltipHtmlNodesProvider = new Mock<ITooltipHtmlNodesProvider>();
 
 			confluenceHelpDAL.Setup(dal => dal.GetHelpPageAsync(It.IsAny<string>())).Returns(Task.FromResult(string.Empty));
+			tooltipHtmlNodesProvider.Setup(provider => provider.GetNodesFromPageContent(It.IsAny<string>())).Returns(new List<Tuple<string, string>>
+			{
+				new Tuple<string, string>(string.Empty, string.Empty)
+			});
 
-			var confluenceHelpBL = new ConfluenceHelpBL(confluenceHelpDAL.Object);
+			var confluenceHelpBL = new ConfluenceHelpBL(confluenceHelpDAL.Object, tooltipHtmlNodesProvider.Object);
 
 			//Act
-			var result = await confluenceHelpBL.GetTooltipAsync(It.IsAny<string>(), It.IsAny<string>());
+			var result = await confluenceHelpBL.GetTooltipAsync(It.IsAny<string>(), string.Empty);
 
 			//Assert
 			Assert.IsNotNull(result);

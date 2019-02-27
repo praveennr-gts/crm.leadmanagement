@@ -186,11 +186,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			if (_elasticSearchConfigurationProvider.Enabled)
 			{
-				contactInfo = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.IdAppUser);
+				var dbContactInfo = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.IdAppUser);
 
-				var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
+				var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(dbContactInfo, contactInfo);
 
-				await _contactsDAL.IndexAsync(contactESInfo);
+				await _contactsDAL.UpdatePartialAsync(contactESInfo.Id, contactESInfo);
 			}
 
 			//	transaction.Complete();
@@ -1083,6 +1083,36 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
 
 					await _contactsDAL.IndexAsync(contactESInfo);
+				}
+			}
+		}
+
+		public async Task UpdatePartialByIdContactAsync(int idContact)
+		{
+			if (_elasticSearchConfigurationProvider.Enabled)
+			{
+				var dbContactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, isAdminMode: true);
+
+				if (dbContactInfo != null)
+				{
+					var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(dbContactInfo);
+
+					await _contactsDAL.UpdatePartialAsync(contactESInfo.Id, contactESInfo);
+				}
+			}
+		}
+
+		public async Task UpdatePartialByIdLeadAsync(int idLead)
+		{
+			if (_elasticSearchConfigurationProvider.Enabled)
+			{
+				var dbContactInfo = await _contactsDAL.GetContactByIdLeadAsync(idLead, isAdminMode: true);
+
+				if (dbContactInfo != null)
+				{
+					var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(dbContactInfo);
+
+					await _contactsDAL.UpdatePartialAsync(contactESInfo.Id, contactESInfo);
 				}
 			}
 		}

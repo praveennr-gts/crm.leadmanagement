@@ -554,7 +554,7 @@ BEGIN
 			SET DateLastActive = @ActivityDate
 			WHERE IdLead = @IdLead
 
-		IF @ActivityType = 1
+		IF @ActivityType IN (1, 1000)
 			UPDATE dbo.Lead
 			SET DateAssigned = GETDATE()
 			WHERE IdLead = @IdLead

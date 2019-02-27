@@ -135,6 +135,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<EndecaConfigurationProvider>().As<IEndecaConfigurationProvider>().SingleInstance();
 
 			builder.RegisterType<ConfluenceHelpBL>().As<IConfluenceHelpBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<TooltipHtmlNodesProvider>().As<ITooltipHtmlNodesProvider>().SingleInstance();
 		}
 	}
 }

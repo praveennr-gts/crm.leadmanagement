@@ -153,6 +153,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task IndexByIdLeadAsync(int idLead);
 
+		Task UpdatePartialByIdContactAsync(int idContact);
+
+		Task UpdatePartialByIdLeadAsync(int idLead);
+
 		Task IndexMany(IEnumerable<ContactESInfo> contacts);
 
 		Task UpdateLastActiveDateAsync(int idContact, DateTime? dateTime = null);

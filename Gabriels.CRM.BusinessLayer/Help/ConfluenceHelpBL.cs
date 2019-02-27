@@ -10,22 +10,24 @@ namespace Gabriels.CRM.BusinessLayer.Help
 	{
 		private readonly IConfluenceHelpDAL _confluenceHelpDAL;
 
-		public ConfluenceHelpBL(IConfluenceHelpDAL confluenceHelpDAL)
+		private readonly ITooltipHtmlNodesProvider _tooltipHtmlNodesProvider;
+
+		public ConfluenceHelpBL(IConfluenceHelpDAL confluenceHelpDAL, ITooltipHtmlNodesProvider tooltipHtmlNodesProvider)
 		{
 			_confluenceHelpDAL = confluenceHelpDAL;
+			_tooltipHtmlNodesProvider = tooltipHtmlNodesProvider;
 		}
 
 		public async Task<string> GetTooltipAsync(string pageTitle, string tooltip) {
 			var pageContent = await _confluenceHelpDAL.GetHelpPageAsync(pageTitle);
 
-			var doc = new HtmlDocument();
-			doc.LoadHtml(pageContent);
+			var nodes = _tooltipHtmlNodesProvider.GetNodesFromPageContent(pageContent);
 			
-			foreach (var node in doc.DocumentNode.ChildNodes.FindFirst("table").ChildNodes.FindFirst("tbody").ChildNodes)
+			foreach (var node in nodes)
 			{
-				if(string.Equals(tooltip, node.FirstChild.InnerText, StringComparison.InvariantCultureIgnoreCase))
+				if(string.Equals(tooltip, node.Item1, StringComparison.InvariantCultureIgnoreCase))
 				{
-					return node.LastChild.InnerHtml;
+					return node.Item2;
 				}	
 			}
 

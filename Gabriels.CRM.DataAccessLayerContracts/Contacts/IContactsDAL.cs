@@ -175,8 +175,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task IndexAsync(ContactESInfo contactInfo);
 
 		Task IndexManyAsync(IEnumerable<ContactESInfo> contacts);
-		
-		Task UpdateAsync(ContactESInfo contactInfo);
+
+		Task UpdateAsync(ContactESInfo contactInfo, string script, Dictionary<string, object> scriptParams);
 
 		Task UpdatePartialAsync(int id, object partialDocument);
 
