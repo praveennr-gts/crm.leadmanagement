@@ -37,7 +37,8 @@ namespace Gabriels.CRM.LeadManagement
                 new SqlParameter("@IdAccountGroup", IdAccountGroup),
                 new SqlParameter("@IdAccount", IdAccount),
                 new SqlParameter("@Mode", Mode),
-				new SqlParameter("@IncludeAgentsWithoutUserAccounts", includeAgentsWithoutUserAccounts)
+				new SqlParameter("@IncludeAgentsWithoutUserAccounts", includeAgentsWithoutUserAccounts),
+				new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser),
 			};
 
             try

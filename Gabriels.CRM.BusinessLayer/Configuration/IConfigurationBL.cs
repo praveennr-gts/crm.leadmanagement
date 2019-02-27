@@ -30,12 +30,22 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		bool AllowBrokerAccessAgentContacts(Entities.Configuration.Configuration configuration = null);
 
 		Task<IEnumerable<PropertyType>> GetPropertyTypesAsync();
+		
 		Task<IEnumerable<LifeStyle>> GetLifeStylesAsync();
+		
 		Task<IEnumerable<Channel>> GetChannelsAsync();
+		
 		Task<IEnumerable<ClientCustomerType>> GetClientCustomerTypesAsync(int? idWebsite = null);
+		
 		Task<IEnumerable<PropertyDescriptionType>> GetPropertyDescriptionTypesAsync();
+		
 		Task<IEnumerable<ContactPurchaseType>> GetPurchaseTypesAsync();
+		
 		Task<IEnumerable<LeadStatus>> GetLeadStatusesAsync(int? idAccountGroup = null, int? idAccount = null);
+		
 		Task<IEnumerable<LeadType>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null);
+
+		Task<IEnumerable<ContactSecondaryOwnerConfiguration>> GetContactSecondaryOwnerConfigurationInfoAsync();
+
 	}
 }

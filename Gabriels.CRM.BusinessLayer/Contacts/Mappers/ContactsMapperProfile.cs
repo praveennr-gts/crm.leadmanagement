@@ -82,6 +82,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<LeadStatusInfo, LeadStatus>();
 			CreateMap<LeadTypeInfo, LeadType>();
 			CreateMap<ContactChangeLogInfo, ContactChangeLog>();
+			CreateMap<SecondaryOwnerInfo, SecondaryOwner>();
+
 
 			CreateMap<Contact, ContactInfo>()
 				.ForMember(dst => dst.IdContactGroup, map => map.NullSubstitute(0))
@@ -197,6 +199,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactPurchaseType, ContactPurchaseTypeInfo>();
 			CreateMap<LeadStatus, LeadStatusInfo>();
 			CreateMap<ContactAssignment, ContactAssignmentInfo>();
+			CreateMap<SecondaryOwner, SecondaryOwnerInfo>();
 		}
 	}
 }
