@@ -1,6 +1,6 @@
 ﻿namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 {
-	public class ActivityTypeQuestionAnswers
+	public class ActivityTypeQuestionAnswer
 	{
 		public int IdActivityTypeQuestion { get; set; }
 		public int Answer { get; set; }

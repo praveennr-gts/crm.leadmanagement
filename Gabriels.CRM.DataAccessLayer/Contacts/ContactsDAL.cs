@@ -970,7 +970,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<IEnumerable<ActivityQuestionInfo>> GetActivityQuestionsByTypeAsync(int activityType)
 		{
-			return await QueryAsync<ActivityQuestionInfo>("usp_CRM_GetActivityQuestionsByType");
+			return await QueryAsync<ActivityQuestionInfo>("usp_CRM_GetActivityQuestionsByType", new
+			{
+				ActivityType = activityType
+			});
 		}
 
 		public async Task<int> AddLeadActivityAsync(int idAppUser, int idContact, int idLead, int activityType, string idAgent, string comments, string idRecord, IEnumerable<ActivityTypeQuestionAnswersInfo> activityTypeQuestionAnswers)

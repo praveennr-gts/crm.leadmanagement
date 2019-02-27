@@ -423,58 +423,6 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
-					#region Add Activity, notes
-					case PageAction.AddLeadActivity:
-						try
-						{
-
-							var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-							if (lead == null || ActionParameters.GetInt("activitytype") == 0)
-							{
-								//set error 500
-								HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters");
-							}
-							else
-							{
-								var activityTypeQuestionAnswers = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ActivityTypeQuestionAnswers>)LeadManagementHelper.Deserialize(ActionParameters.GetString("ActivityTypeQuestionAnswers", "[]"), typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ActivityTypeQuestionAnswers>));
-								string lineBreak = "(\\r\\n)+";
-								Regex reg = new Regex(lineBreak);
-								string comments = string.IsNullOrEmpty(ActionParameters.GetString("comments"))
-									? ""
-									: ActionParameters.GetString("comments");
-								comments = reg.Replace(comments, "--");
-
-								bool addLeadActStatus = await ContactsBL.AddLeadActivityAsync(
-									ActionParameters.Exists("idcontact")
-										? ActionParameters.GetInt("IdContact")
-										: -1,
-									ActionParameters.GetInt("idlead"),
-									ActionParameters.GetInt("activitytype"),
-									comments,
-									ActionParameters.GetString("idrecord"),
-									ActionParameters.GetString("idagent"),
-									activityTypeQuestionAnswers);
-
-								actionResult = new ProcessActionResult()
-								{
-									Status = addLeadActStatus,
-									Message = !addLeadActStatus ? "Error Adding Lead Activity" : "",
-									Data = new { lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead")) }
-								};
-
-								returnValue = LeadManagementHelper.Serialize(actionResult);
-
-							}
-
-
-						}
-						catch (Exception ex)
-						{
-							ExceptionLogger.LogException(new CRMException(String.Format("lead add note {0}", LeadManagementHelper.Serialize(ActionParameters)), ex));
-						}
-						break;
-					#endregion
-
 					#region Detail
 					case PageAction.Detail:
 						{

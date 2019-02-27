@@ -168,6 +168,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<IEnumerable<ActivityQuestion>> GetActivityQuestionsByTypeAsync(int activityType);
 
 		Task<bool> AddLeadActivityAsync(int idContact, int idLead, int activityType, string comments,
-			string idRecord, string idAgent, IEnumerable<ActivityTypeQuestionAnswers> activityTypeQuestionAnswers);
+			string idRecord, string idAgent, IEnumerable<ActivityTypeQuestionAnswer> activityTypeQuestionAnswers);
 	}
 }

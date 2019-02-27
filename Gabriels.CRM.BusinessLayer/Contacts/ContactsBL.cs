@@ -1167,7 +1167,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<ActivityQuestion>>(result);
 		}
 
-		public async Task<bool> AddLeadActivityAsync(int idContact, int idLead, int activityType, string comments, string idRecord, string idAgent, IEnumerable<ActivityTypeQuestionAnswers> activityTypeQuestionAnswers)
+		public async Task<bool> AddLeadActivityAsync(int idContact, int idLead, int activityType, string comments, string idRecord, string idAgent, IEnumerable<ActivityTypeQuestionAnswer> activityTypeQuestionAnswers)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			idAgent = user.IdAgent ?? idAgent; 
