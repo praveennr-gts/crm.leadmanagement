@@ -84,12 +84,14 @@ BEGIN
 				,DateCreated
 				,DateExpired
 				,IncludeBilling
+				,ProcessStatus
 				)
 			SELECT @IdPocketListing
 				,@DomainName
 				,Getdate()
 				,Dateadd(yy, 1, getdate())
 				,1
+				,0
 
 		SET @NewIdComingSoonPropertyWebsite = SCOPE_IDENTITY()
 
@@ -114,6 +116,7 @@ BEGIN
 			,IdTemplate
 			,Template
 			,Timezone
+			,ProcessStatus
 			)
 		SELECT ISNULL(@ExistingIdComingSoonPropertyWebsite, @NewIdComingSoonPropertyWebsite)
 			,@IdPocketListing
@@ -148,6 +151,7 @@ BEGIN
 			,1
 			,@Template
 			,@Timezone
+			,0
 	END
 END
 GO
