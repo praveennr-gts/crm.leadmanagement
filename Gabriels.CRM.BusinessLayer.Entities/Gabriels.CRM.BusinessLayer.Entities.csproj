@@ -78,6 +78,7 @@
     <Compile Include="Common\IntValue.cs" />
     <Compile Include="Common\StringValue.cs" />
     <Compile Include="Common\TypeValue.cs" />
+    <Compile Include="Configuration\ContactSecondaryOwnerConfiguration.cs" />
     <Compile Include="Contacts\ActivityQuestion.cs" />
     <Compile Include="Contacts\ActivityTypeQuestionAnswers.cs" />
     <Compile Include="Contacts\AgentMatchingRenters.cs" />
@@ -93,6 +94,7 @@
     <Compile Include="Contacts\LeadStatus.cs" />
     <Compile Include="Contacts\LeadType.cs" />
     <Compile Include="Contacts\RenterPreference.cs" />
+    <Compile Include="Contacts\SecondaryOwner.cs" />
     <Compile Include="Contacts\SellerPreference.cs" />
     <Compile Include="Contacts\UploadedProtectedFile.cs" />
     <Compile Include="Contacts\ContactTag.cs" />

@@ -9,8 +9,6 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 	[Intercept(InterceptorService.Security)]
 	public interface IDealsBL
 	{
-		Task<IEnumerable<DealType>> GetDealTypesAsync();
-
-		Task<IEnumerable<DealStatus>> GetDealStatusesTypesAsync();
+		Task<IEnumerable<DealType>> GetDealTypesStatusesAsync();
 	}
 }

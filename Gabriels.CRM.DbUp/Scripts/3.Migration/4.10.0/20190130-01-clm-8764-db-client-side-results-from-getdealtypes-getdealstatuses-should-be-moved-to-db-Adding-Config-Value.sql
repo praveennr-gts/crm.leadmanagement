@@ -2,6 +2,7 @@ Truncate TABLE Configuration_DealTypes
 
 GO
 
+
 INSERT INTO Configuration_DealTypes (
 	IdDealType
 	,IdWebsite
@@ -9,14 +10,28 @@ INSERT INTO Configuration_DealTypes (
 	)
 SELECT 10
 	,0
-	,'Sales - Listing Opportunity'
-UNION
-SELECT 15
-	,0
-	,'Sales - Buyer Side'
+	,'Sales'
 UNION
 SELECT 20
 	,0
+	,'Rentals'
+
+
+INSERT INTO Configuration_DealTypes (
+	IdDealType
+	,IdWebsite
+	,NAME
+	)
+SELECT 10
+	,526
+	,'Sales - Listing Opportunity'
+UNION
+SELECT 15
+	,526
+	,'Sales - Buyer Side'
+UNION
+SELECT 20
+	,526
 	,'Rentals'
 
 GO
@@ -37,33 +52,50 @@ UNION
 SELECT 20
 	,0
 	,'Closed'
-UNION
+	UNION
 SELECT 30
 	,0
 	,'Dead'
+
+INSERT INTO Configuration_DealStatuses (
+	IdDealStatus
+	,IdWebsite
+	,NAME
+	)
+SELECT 10
+	,526
+	,'Under Contract'
+UNION
+SELECT 20
+	,526
+	,'Closed'
+UNION
+SELECT 30
+	,526
+	,'Dead'
 UNION
 SELECT 40
-	,0
+	,526
 	,'Exclusive signed'
 UNION
 SELECT 50
-	,0
+	,526
 	,'Offer accepted'
 UNION
 SELECT 60
-	,0
+	,526
 	,'Fully executed contract'
 UNION
 SELECT 70
-	,0
+	,526
 	,'Deal fell through'
 UNION
 SELECT 80
-	,0
+	,526
 	,'Offer submitted'
 UNION
 SELECT 90
-	,0
+	,526
 	,'Rented'
 UNION
 SELECT 20
@@ -77,41 +109,98 @@ TRUNCATE TABLE Configuration_DealTypesStatuses
 GO
 
 INSERT INTO Configuration_DealTypesStatuses
-SELECT 10
+SELECT 
+	0
+	,10
+	,10
+UNION
+SELECT  
+	0
+	,10
 	,20
 UNION
-SELECT 15
+SELECT  
+	0
+	,10
+	,30
+UNION
+SELECT  
+	0
+	,20
+	,10
+UNION
+SELECT  
+	0
+	,20
 	,20
 UNION
-SELECT 10
+SELECT  
+	0
+	,20
+	,30
+
+INSERT INTO Configuration_DealTypesStatuses
+SELECT 
+	526
+	,10
+	,20
+UNION
+SELECT  
+	526
+	,15
+	,20
+UNION
+SELECT  
+	526
+	,10
 	,40
 UNION
-SELECT 20
+SELECT  
+	526
+	,20
 	,40
 UNION
-SELECT 10
+SELECT  
+	526
+	,10
 	,50
 UNION
-SELECT 15
+SELECT  
+	526
+	,15
 	,50
 UNION
-SELECT 10
+SELECT  
+	526
+	,10
 	,60
 UNION
-SELECT 15
+SELECT  
+	526
+	,15
 	,60
 UNION
-SELECT 10
+SELECT  
+	526
+	,10
 	,70
 UNION
-SELECT 15
+SELECT  
+	526
+	,15
 	,70
 UNION
-SELECT 20
+SELECT  
+	526
+	,20
 	,70
 UNION
-SELECT 15
+SELECT  
+	526
+	,15
 	,80
 UNION
-SELECT 20
+SELECT  
+	526
+	,20
 	,90

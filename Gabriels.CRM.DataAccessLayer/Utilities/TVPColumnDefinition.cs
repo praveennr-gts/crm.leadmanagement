@@ -122,6 +122,15 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(ContactTagInfo.Action),
 		};
 
+		private static readonly List<string> secondaryOwner = new List<string>
+		{
+			nameof(SecondaryOwnerInfo.IdAppUser),
+			nameof(SecondaryOwnerInfo.IdAccountGroup),
+			nameof(SecondaryOwnerInfo.IdAccount),
+			nameof(SecondaryOwnerInfo.IdAgent),
+			nameof(SecondaryOwnerInfo.AssignmentType)
+		};
+
 		private static readonly List<string> valueType = new List<string> 
 		{ 
 			nameof(TypeValueInfo<string>.Value)
@@ -206,6 +215,11 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		public static List<string> ContactTagType
 		{
 			get { return contactTagType; }
+		}
+
+		public static List<string> SecondaryOwner
+		{
+			get { return secondaryOwner; }
 		}
 
 		public static List<string> IntType
