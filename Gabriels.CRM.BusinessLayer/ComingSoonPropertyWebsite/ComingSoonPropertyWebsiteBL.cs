@@ -44,5 +44,12 @@ namespace Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite
 			var user = _applicationUserProvider.GetApplicationUser();
 			await _comingSoonPropertyWebsiteDAL.MatchActiveListingAsync(user.IdAppUser, idPocketListing, idListing);
 		}
+
+		public async Task DeactivateAsync( int idPocketListing)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			await _comingSoonPropertyWebsiteDAL.DeactivateAsync(user.IdAppUser, idPocketListing);
+		}
+
 	}
 }

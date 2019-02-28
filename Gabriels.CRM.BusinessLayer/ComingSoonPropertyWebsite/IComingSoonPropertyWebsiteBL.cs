@@ -17,5 +17,8 @@ namespace Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite
 		Task<IEnumerable<Listing>> GetMatchedActiveListingsAsync(int idPocketListing);
 
 		Task MatchActiveListingAsync(int idPocketListing, string idListing);
+
+		Task DeactivateAsync(int idPocketListing);
+
 	}
 }

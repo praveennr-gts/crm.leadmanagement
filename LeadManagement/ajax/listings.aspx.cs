@@ -896,6 +896,43 @@ namespace LeadManagement.Includes.ajax
 							
 							break;
 						}
+					case PageAction.Deactivate:
+						{
+
+							int idPocketListing = ActionParameters.GetInt("idPocketListing");
+							if (idPocketListing == 0)
+							{
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+								break;
+							}
+							try
+							{
+								await ComingSoonPropertyWebsiteBL.DeactivateAsync(idPocketListing);
+
+								result = new ProcessActionResult
+								{
+									Status = true
+								};
+
+								returnValue = LeadManagementHelper.Serialize(result);
+							}
+							catch (Exception ex)
+							{
+								//errror
+								ExceptionLogger.LogException(new CRMException(String.Format("Deactivate {0}", idPocketListing), ex));
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+							}
+							
+							break;
+						}
 					case PageAction.GetMatchedActiveListings:
 						{
 							int idPocketListing = ActionParameters.GetInt("idPocketListing");
