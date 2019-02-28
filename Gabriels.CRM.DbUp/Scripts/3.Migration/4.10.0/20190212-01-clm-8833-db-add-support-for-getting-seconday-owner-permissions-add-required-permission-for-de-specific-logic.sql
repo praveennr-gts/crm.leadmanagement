@@ -277,7 +277,7 @@ IF NOT EXISTS (
 	WHERE IdWebsite = 526
 		AND RoleName = 'City Realty Consultant'
 GO
-
+/*
 IF NOT EXISTS (
 		SELECT TOP 1 1
 		FROM Auxiliary_Agent
@@ -702,3 +702,4 @@ IF NOT EXISTS (
 	SELECT @IdAppuserContext
 		,@IdRole
 GO
+*/
