@@ -24,19 +24,19 @@ BEGIN
 	DECLARE @ProcessStatus INT;
 	SELECT @ProcessStatus = ProcessStatus FROM Queue_DripEmail WHERE IdDripEmail = @IdDripEmail
 
-	DECLARE @FileServiceUrl VARCHAR(50) = dbo.udf_CRM_GetEnvironmentVariable('FileServiceUrl');
-	--SET @FileServiceUrl = 'http://10.20.4.124:9411';
+	DECLARE @EmailServiceUrl VARCHAR(50) = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl');
+	--SET @FileServiceUrl = 'http://10.20.4.124:9401';
 
 	BEGIN TRY
 		IF(@ProcessStatus = 0 OR @ProcessStatus = 10)
 		BEGIN
 			IF(@ScheduledDateTime IS NULL OR @ScheduledDateTime < GETDATE())
 			BEGIN
-				EXEC usp_CRM_CLR_RedisDripEmailBacklogLPUSH @IdClient, @IdDripEmail, @FileServiceUrl
+				EXEC usp_CRM_CLR_RedisDripEmailBacklogLPUSH @IdClient, @IdDripEmail, @EmailServiceUrl
 			END
 			ELSE
 			BEGIN
-				EXEC usp_CRM_CLR_RedisDripEmailScheduledZADD @IdClient, @IdDripEmail, @ScheduledDateTime, @FileServiceUrl
+				EXEC usp_CRM_CLR_RedisDripEmailScheduledZADD @IdClient, @IdDripEmail, @ScheduledDateTime, @EmailServiceUrl
 			END		
 		END
 
