@@ -446,15 +446,24 @@ BEGIN
 
 		SET @IdLeadActivity = SCOPE_IDENTITY()
 
-		UPDATE Lead
-		SET IdLeadStatus = (
-				SELECT IdLeadStatus
+		IF EXISTS (
+				SELECT TOP 1 1
 				FROM Configuration_ActivityTypeStatusUpdateMapping WITH (NOLOCK)
 				WHERE IdWebsite = @IdWebsite
 					AND IdActivityType = @ActivityType
 					AND ISNULL(ClientPlatFormUsageCount, @ClientPlatformCount) = @ClientPlatformCount
 				)
-		WHERE IdLead = @IdLead
+		BEGIN
+			UPDATE Lead
+			SET IdLeadStatus = (
+					SELECT IdLeadStatus
+					FROM Configuration_ActivityTypeStatusUpdateMapping WITH (NOLOCK)
+					WHERE IdWebsite = @IdWebsite
+						AND IdActivityType = @ActivityType
+						AND ISNULL(ClientPlatFormUsageCount, @ClientPlatformCount) = @ClientPlatformCount
+					)
+			WHERE IdLead = @IdLead
+		END
 
 		--------------------------------------
 		-- Automated Lead Status Updates
@@ -554,7 +563,10 @@ BEGIN
 			SET DateLastActive = @ActivityDate
 			WHERE IdLead = @IdLead
 
-		IF @ActivityType IN (1, 1000)
+		IF @ActivityType IN (
+				1
+				,1000
+				)
 			UPDATE dbo.Lead
 			SET DateAssigned = GETDATE()
 			WHERE IdLead = @IdLead
