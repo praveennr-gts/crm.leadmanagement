@@ -80,8 +80,10 @@
     <Compile Include="Common\IntValue.cs" />
     <Compile Include="Common\StringValue.cs" />
     <Compile Include="Common\TypeValue.cs" />
+    <Compile Include="Configuration\ContactSecondaryOwnerConfiguration.cs" />
     <Compile Include="Contacts\AgentMatchingRenters.cs" />
     <Compile Include="Contacts\AgentMatchingResidentialBuyers.cs" />
+    <Compile Include="Contacts\ContactAssignment.cs" />
     <Compile Include="Contacts\ContactChangeLog.cs" />
     <Compile Include="Contacts\ContactConsultant.cs" />
     <Compile Include="Contacts\ContactGroup.cs" />
@@ -92,10 +94,13 @@
     <Compile Include="Contacts\LeadStatus.cs" />
     <Compile Include="Contacts\LeadType.cs" />
     <Compile Include="Contacts\RenterPreference.cs" />
+    <Compile Include="Contacts\SecondaryOwner.cs" />
     <Compile Include="Contacts\SellerPreference.cs" />
     <Compile Include="Contacts\UploadedProtectedFile.cs" />
     <Compile Include="Contacts\ContactTag.cs" />
     <Compile Include="DataMiddleware\ConnectionDetails.cs" />
+    <Compile Include="Deals\DealStatus.cs" />
+    <Compile Include="Deals\DealType.cs" />
     <Compile Include="DX\LocationSuggestResult.cs" />
     <Compile Include="Enums\FileType.cs" />
     <Compile Include="Enums\PipelineType.cs" />

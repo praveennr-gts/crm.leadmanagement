@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Base.Contracts
 {
-	internal interface ISqlDataAccessLayer
+	public interface ISqlDataAccessLayer
 	{
 		T QueryFirstOrDefault<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure);
 		Task<T> QueryFirstOrDefaultAsync<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure);

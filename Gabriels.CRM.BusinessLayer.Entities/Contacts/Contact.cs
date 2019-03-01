@@ -31,6 +31,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public string Title { get; set; }
 		public string Type { get; set; }
 		public string DateCreated { get; set; }
+		public string DateAssigned { get; set; }
 		public string Birthday { get; set; }
 		public string Anniversary { get; set; }
 		public string PurchaseDate { get; set; }
@@ -44,7 +45,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public string AdditionalInfo { get; set; }
 		public string OfficeLocation { get; set; }
 		public string Website { get; set; }
-
 		public List<ContactPhone> Phones { get; set; }
 		public List<ContactEmail> Emails { get; set; }
 		public List<ContactAddress> Addresses { get; set; }
@@ -62,7 +62,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public List<LaunchStatus> LaunchStatuses { get; set; }
 		public List<UploadedProtectedFile> UploadedProtectedFiles { get; set; }
 		public List<ContactTag> ContactTags { get; set; }
-
 		public int IdUser { get; set; }
 		public int IdWebsite { get; set; }
 		public string LastActive { get; set; }
@@ -80,9 +79,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public int? IdLeadStatus { get; set; }
 		public int? IdLeadType { get; set; }
 		public decimal? Referral { get; set; }
-
 		public int TotalResults { get; set; }
-
 		public List<ContactInquiry> ContactInquiries { get; set; }
 		public Contact[] ChildContacts { get; set; }
 		public List<Listing> SavedListings { get; set; }
@@ -91,7 +88,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public List<CalendarEvent> CalendarEvents { get; set; }
 		public List<DripMarketingCampaign> DripMarketingCampaigns { get; set; }
 		public List<ListingSearchCampaign> ListingSearchCampaigns { get; set; }
-
 		public int? IdAppUserConsultant { get; set; }
+		public IEnumerable<SecondaryOwner> SecondaryOwners { get; set; }
 	}
 }

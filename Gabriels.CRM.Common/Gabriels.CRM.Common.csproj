@@ -101,6 +101,7 @@
     <Compile Include="CommonModule.cs" />
     <Compile Include="Configuration\IWebsiteConfigurationProvider.cs" />
     <Compile Include="Configuration\WebsiteConfigurationProvider.cs" />
+    <Compile Include="Constants\DateTimeFormats.cs" />
     <Compile Include="ContextDataProvider\CacheContext\BaseCacheContext.cs" />
     <Compile Include="ContextDataProvider\CacheContext\CacheContextGetter.cs" />
     <Compile Include="ContextDataProvider\CacheContext\CacheContextRemover.cs" />
@@ -125,6 +126,7 @@
     <Compile Include="ContextDataProvider\StaticContext\StaticContextGetter.cs" />
     <Compile Include="ContextDataProvider\StaticContext\StaticContextRemover.cs" />
     <Compile Include="ContextDataProvider\StaticContext\StaticContextSetter.cs" />
+    <Compile Include="Interceptors\Attributes\BypassCacheAttribute.cs" />
     <Compile Include="Interceptors\CachingInterceptor.cs" />
     <Compile Include="Interceptors\Setup\InterceptorService.cs" />
     <Compile Include="Interceptors\LoggingInterceptor.cs" />
@@ -153,9 +155,7 @@
     <Compile Include="Utilities\SignedXmlValidator.cs" />
     <Compile Include="Utilities\StringFormatters.cs" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Constants\" />
-  </ItemGroup>
+  <ItemGroup />
   <ItemGroup>
     <None Include="app.config" />
     <None Include="packages.config" />

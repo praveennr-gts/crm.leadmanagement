@@ -25,6 +25,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactInfo, Contact>()
 				.ForMember(dst => dst.DateCreated,
 					map => map.ResolveUsing(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)))
+				.ForMember(dst => dst.DateAssigned,
+					map => map.ResolveUsing(src => src.DateAssigned.HasValue ? src.DateAssigned.ToString() : null))
 				.ForMember(dst => dst.Birthday,
 					map => map.ResolveUsing(src => src.Birthday.HasValue ? src.Birthday.ToString() : null))
 				.ForMember(dst => dst.Anniversary,
@@ -80,6 +82,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<LeadStatusInfo, LeadStatus>();
 			CreateMap<LeadTypeInfo, LeadType>();
 			CreateMap<ContactChangeLogInfo, ContactChangeLog>();
+			CreateMap<SecondaryOwnerInfo, SecondaryOwner>();
+
 
 			CreateMap<Contact, ContactInfo>()
 				.ForMember(dst => dst.IdContactGroup, map => map.NullSubstitute(0))
@@ -194,6 +198,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactConsultantInfo, ContactConsultant>();
 			CreateMap<ContactPurchaseType, ContactPurchaseTypeInfo>();
 			CreateMap<LeadStatus, LeadStatusInfo>();
+			CreateMap<ContactAssignment, ContactAssignmentInfo>();
+			CreateMap<SecondaryOwner, SecondaryOwnerInfo>();
 		}
 	}
 }

@@ -372,18 +372,6 @@ namespace LeadManagement.Includes.ajax
 						}
 					#endregion
 
-					#region GetDealStatus
-
-					case PageAction.GetDealStatus:
-                        {
-                            List<KeyValuePair<string, int>> dealStatus = DealController.GetAllDealStatus();
-                            actionResult = new ProcessActionResult { Status = true, Data = new { dealStatus = dealStatus } };
-                            returnValue = LeadManagementHelper.Serialize(actionResult);
-                            break;
-                        }
-
-                    #endregion
-
                     #region GetPredefinedTagValues
 
                     case PageAction.GetPredefinedTagValues:
@@ -417,8 +405,6 @@ namespace LeadManagement.Includes.ajax
                         }
 
                         #endregion
-
-
                 }
                 if (!Response.IsClientConnected) return;
                 returnValue = returnValue.Trim();

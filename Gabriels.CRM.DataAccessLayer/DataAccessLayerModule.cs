@@ -48,6 +48,10 @@ using Gabriels.CRM.DataAccessLayerContracts.Templates;
 using Module = Autofac.Module;
 using Gabriels.CRM.DataAccessLayerContracts.Files;
 using Gabriels.CRM.DataAccessLayer.Files;
+using Gabriels.CRM.DataAccessLayerContracts.Deals;
+using Gabriels.CRM.DataAccessLayer.Deals;
+using Gabriels.CRM.DataAccessLayerContracts.Help;
+using Gabriels.CRM.DataAccessLayer.Help;
 using Gabriels.CRM.DataAccessLayerContracts.ComingSoonPropertyWebsite;
 
 namespace Gabriels.CRM.DataAccessLayer
@@ -80,6 +84,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<ComingSoonPropertyWebsiteDAL>().As<IComingSoonPropertyWebsiteDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<PropertyWebsiteDAL>().As<IPropertyWebsiteDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<FilesDAL>().As<IFilesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<DealsDAL>().As<IDealsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<DapperStatsMessageProvider>().As<IQueryStatsMessageProvider>();
 			builder.RegisterType<ContactSortFieldProvider>().As<IContactSortFieldProvider>();
@@ -88,6 +93,9 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<CompanyLeadFlagProvider>().As<ICompanyLeadFlagProvider>();
 
 			builder.RegisterType<ElasticSearchConfigurationProvider>().As<IElasticSearchConfigurationProvider>().SingleInstance();
+
+			builder.RegisterType<ConfluenceHelpDAL>().As<IConfluenceHelpDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+
 		}
 	}
 }

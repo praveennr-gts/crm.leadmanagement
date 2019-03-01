@@ -60,5 +60,13 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		{
 			return QueryFirstOrDefault<ElasticSearchConfigurationInfo>("usp_Configuration_GetElasticSearchSettingsByIdWebsite", new { IdWebsite = idWebsite });
 		}
+
+		public async Task<IEnumerable<ContactSecondaryOwnerConfigurationInfo>> GetContactSecondaryOwnerConfigurationInfoByIdWebsiteAsync(int idWebsite)
+		{
+
+			var result = await QueryAsync<dynamic>("usp_Configuration_GetContactSecondaryOwners", new { IdWebsite = idWebsite });
+			
+			return Slapper.AutoMapper.MapDynamic<ContactSecondaryOwnerConfigurationInfo>(result);
+		}
 	}
 }

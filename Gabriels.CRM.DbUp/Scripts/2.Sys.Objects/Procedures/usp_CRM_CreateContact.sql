@@ -46,7 +46,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdContactGroup INT
 	,@Comments NVARCHAR(max) = NULL
 	,@IdLeadStatus INT = 10
 	,@IdLeadType INT = 10
-	,@AuthenticationToken VARCHAR(500) = NULL
 	,@LeadFlag VARCHAR(max) = NULL
 	,@ConvertToLead BIT = 0
 	,@ContactLocations CONTACTLOCATIONTVP readonly
@@ -117,6 +116,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdContactGroup INT
 	,@LandlordMinPrice DECIMAL(18, 0) = NULL
 	,@LandlordMaxPrice DECIMAL(18, 0) = NULL
 	,@IdAppUserConsultant INT = NULL
+	,@SecondaryOwners SecondaryOwnerTVP readonly
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -135,6 +135,20 @@ BEGIN
 			,@EventName VARCHAR(1000)
 			,@IsDuplicate BIT = 0
 			,@NewIdCompany INT
+
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM AppUser_Contexts AC WITH (NOLOCK)
+				INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+				INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
+				INNER JOIN [Permissions] P WITH (NOLOCK) ON RP.IdPermission = P.IdPermission
+				WHERE AC.IdAppUser = @IdAppuser
+					AND (
+						P.[Key] = 'has-city-realty-consultant-behaviour'
+						OR P.[Key] = 'has-clearing-center-consultant-behaviour'
+						)
+				)
+			SET @IdAgent = ''
 
 		CREATE TABLE #tag (
 			idno INT IDENTITY(1, 1)
@@ -343,6 +357,22 @@ BEGIN
 						)
 
 					SET @IdContact = Scope_identity()
+
+					INSERT INTO ContactSecondaryOwners (
+						IdContact
+						,IdAppUser
+						,IdAccountGroup
+						,IdAccount
+						,IdAgent
+						,AssignmentType
+						)
+					SELECT @IdContact
+						,IdAppUser
+						,IdAccountGroup
+						,IdAccount
+						,IdAgent
+						,AssignmentType
+					FROM @SecondaryOwners
 
 					WHILE @MinId <= @MaxID
 					BEGIN
@@ -823,6 +853,14 @@ BEGIN
 							,@IdAgent = @IdAgent
 							,@IdRecord = ''
 							,@Comments = 'AUTO CONTACT CONVERT'
+
+						IF ISNULL(@IdAgent, '') <> ''
+							EXEC Usp_crm_appendleadactivity @IdLead = @IdLead
+								,@IdLeadContact = @IdContact
+								,@ActivityType = 1
+								,@IdAgent = @IdAgent
+								,@IdRecord = ''
+								,@Comments = 'Lead Assigned'
 					END
 				END
 
@@ -1104,7 +1142,6 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
-
 GO
 
 GRANT EXEC

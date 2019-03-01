@@ -1,13 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Base;
+﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Configuration
 {
@@ -79,7 +79,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			{
 				configuration = _applicationUserProvider.GetApplicationUser().Configuration;
 			}
-			
+
 			return ExistsKeyInConfiguration(key, configuration) && Convert.ToBoolean(configuration.Current[key]);
 		}
 
@@ -168,5 +168,15 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 			return Mapper.Map<IEnumerable<LeadType>>(result);
 		}
+
+		public async Task<IEnumerable<ContactSecondaryOwnerConfiguration>> GetContactSecondaryOwnerConfigurationInfoAsync()
+		{
+			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
+
+			var result = await _configurationDAL.GetContactSecondaryOwnerConfigurationInfoByIdWebsiteAsync(idWebsite);
+
+			return Mapper.Map<IEnumerable<ContactSecondaryOwnerConfiguration>>(result);
+		}
+
 	}
 }

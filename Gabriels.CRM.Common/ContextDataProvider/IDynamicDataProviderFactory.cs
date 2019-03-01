@@ -1,4 +1,6 @@
-﻿namespace Gabriels.CRM.Common.ContextDataProvider
+﻿using System;
+
+namespace Gabriels.CRM.Common.ContextDataProvider
 {
 	public interface IDynamicDataProviderFactory
 	{
@@ -6,5 +8,7 @@
 		dynamic HttpDataProvider { get; set; }
 		dynamic SessionDataProvider { get; set; }
 		dynamic StaticDataProvider { get; set; }
+
+		T GetOrAdd<T>(dynamic storage, string key, Func<T> valueProviderr, object locker = null);
 	}
 }

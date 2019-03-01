@@ -67,7 +67,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 			{"enableSalesPipelineWidget", true },
 			{"enableMarketPulseWidget", true },
 			{"enableSearchContactsByConsultant", false },
-			{"enableCrossMarketing", false }
+			{"enableCrossMarketing", false },
+			{"enableLeadAssignmentWidget", false }
 		};
     }
 }

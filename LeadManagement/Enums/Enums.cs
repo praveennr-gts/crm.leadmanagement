@@ -453,9 +453,10 @@
 		GetGTSConsultants,
 		CreateComingSoonPropertyWebsiteRequest,
 		GetComingSoonPropertyWebsite,
-		GetMatchedActiveListings,
+		GetAgentsDetailsByIds,
 		Deactivate,
-		MatchActiveListing
+		MatchActiveListing,
+		GetMatchedActiveListings
 	}
 
 	public enum ListingFilterType

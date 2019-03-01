@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_CRM_GetContactById') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetContactById] @IdContact INT
-	,@AuthenticationToken VARCHAR(500) = NULL
+	,@IdAppUser INT = NULL
 	,@AllowAgentAccessBrokerContacts CHAR(1) = 'N'
 	,@IncludeCustomerInfo BIT = 0
 	,@IsAdminMode BIT = 0
@@ -28,7 +28,7 @@ BEGIN
 		,@RoutingAgents VARCHAR(4000)
 		,@Idlead INT = NULL
 		,@RoutingMode INT
-		,@IdAppUser INT
+		,@AuthenticationToken VARCHAR(500) = NULL
 
 	SELECT @Idlead = IdLead
 	FROM Lead WITH (NOLOCK)
@@ -46,9 +46,9 @@ BEGIN
 					THEN IdRecord
 				ELSE NULL
 				END
-			,@IdAppUser = IdAppUser
+			,@AuthenticationToken = AuthenticationToken
 		FROM dbo.AppUser WITH (NOLOCK)
-		WHERE AuthenticationToken = @AuthenticationToken
+		WHERE IdAppUser = @IdAppUser
 	END
 	ELSE
 	BEGIN
@@ -248,18 +248,19 @@ BEGIN
 			,Referral = d.Referral
 			,LeadTypeName = ltt.NAME
 			,a.IdAppUserConsultant
+			,d.DateAssigned
 		FROM dbo.Contact a WITH (NOLOCK)
 		INNER JOIN dbo.ContactGroup b WITH (NOLOCK) ON a.IdContactGroup = b.IdContactGroup
 		LEFT JOIN dbo.Contact c WITH (NOLOCK) ON a.IdParentContact = c.IdContact
 		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON a.IdContact = d.IdContact
-			AND d.IdLeadStatus > 0
+			--AND d.IdLeadStatus > 0
 		LEFT JOIN dbo.LeadStatus s WITH (NOLOCK) ON d.IdLeadStatus = s.IdLeadStatus
 		LEFT JOIN dbo.Process_LeadRouting p WITH (NOLOCK) ON @IsAdminMode = 0
 			AND d.IdLead = p.IdLead
 		LEFT JOIN dbo.RecommendedLeadTokens r WITH (NOLOCK) ON @IsAdminMode = 0
 			AND d.IdLead = r.IdLead
 		LEFT JOIN dbo.Lead e WITH (NOLOCK) ON c.IdContact = e.IdContact
-			AND e.IdLeadStatus > 0
+			--AND e.IdLeadStatus > 0
 		LEFT JOIN ContactPurchaseType cpt WITH (NOLOCK) ON a.IdPurchaseType = cpt.IdPurchaseType
 		LEFT JOIN ContactEmails cee WITH (NOLOCK) ON a.IdContact = cee.Idcontact
 			AND cee.[Primary] = 1
@@ -319,7 +320,7 @@ BEGIN
 					AND a.Active = 1
 					)
 				)
-		ORDER BY a.Name
+		ORDER BY a.NAME
 	END
 
 	EXEC [usp_GetContactTypesByIdContact] @IdContact
@@ -516,7 +517,16 @@ BEGIN
 			)
 	WHERE a.IdContact = @IdContact
 		AND a.Active = 1
-	ORDER BY b.Name
+	ORDER BY b.NAME
+
+	SELECT IdAppUser
+		,IdAccountGroup
+		,IdAccount
+		,IdAgent
+		,AssignmentType
+	FROM ContactSecondaryOwners WITH (NOLOCK)
+	WHERE IdContact = @IdContact
+	ORDER BY AssignmentType
 
 	IF (
 			@IsAdminMode = 0

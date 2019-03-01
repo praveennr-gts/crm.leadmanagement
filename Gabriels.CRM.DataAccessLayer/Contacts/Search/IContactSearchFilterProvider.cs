@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Nest;
@@ -8,7 +9,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 	{
 		QueryContainer GetAccountFilter(int idAccountGroup, int idAccount);
 
+		QueryContainer GetRequiredAgentFilter(string idAgent);
+
 		QueryContainer GetAgentFilter(int? idAppUserAgent, string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactGroupInfo> sharedContactGroupInfoCollection, bool enableAgentContactGroup);
+
+		QueryContainer GetSecondaryOwnerFilter(int idAccountGroup, int idAccount, string idAgent);
 
 		QueryContainer GetIdContactsFilter(IEnumerable<int> idContacts);
 		
@@ -27,5 +32,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 		QueryContainer GetLeadFlagFilter(string leadFlag);
 
 		QueryContainer GetConsultantFilter(int? idAppUserConsultant);
+
+		QueryContainer GetDateAssignedFilter(DateTime startAssignedDate, DateTime endAssignedDate);
 	}
 }

@@ -17,8 +17,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@Active BIT = 1
 	,@ExternalSyncId VARCHAR(500) = NULL
 	,@IdAgent VARCHAR(500) = NULL
-	,@AuthenticationToken VARCHAR(500) = NULL
-	,@ContactType VARCHAR(100) = NULL
+	,@IdAppUser INT = NULL
 	,@Consultant VARCHAR(200) = NULL
 	,@ResidentialBudget DECIMAL(14, 2) = NULL
 	,@CommercialBudget DECIMAL(14, 2) = NULL
@@ -113,6 +112,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@LandlordMinPrice DECIMAL(18, 0) = NULL
 	,@LandlordMaxPrice DECIMAL(18, 0) = NULL
 	,@IdAppUserConsultant INT = NULL
+	,@SecondaryOwners SecondaryOwnerTVP readonly
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -131,13 +131,27 @@ BEGIN
 			,@ExistingBirthDate DATE
 			,@NewBirthDate DATE
 			,@EventName VARCHAR(1000)
-			,@IdAppUser INT = NULL
 			,@DisassociateRestrictedGroupAccess BIT = 0
 			,@DisassociateRestrictedTag BIT = 0
 			,@CurrentContactGroupRestriction BIT
 			,@CurrentContactGroup INT
 			,@IdAgentAccount INT = NULL
 			,@OldIdAppUserConsultant INT
+			,@OldIdAgent VARCHAR(30)
+
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM AppUser_Contexts AC WITH (NOLOCK)
+				INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+				INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
+				INNER JOIN [Permissions] P WITH (NOLOCK) ON RP.IdPermission = P.IdPermission
+				WHERE AC.IdAppUser = @IdAppuser
+					AND (
+						P.[Key] = 'has-city-realty-consultant-behaviour'
+						OR P.[Key] = 'has-clearing-center-consultant-behaviour'
+						)
+				)
+			SET @IdAgent = ''
 
 		SELECT @Idlead = IdLead
 		FROM dbo.Lead WITH (NOLOCK)
@@ -145,6 +159,7 @@ BEGIN
 
 		SELECT @ExistingExtraInfo = Extrainfo
 			,@OldIdAppUserConsultant = IdAppUserConsultant
+			,@OldIdAgent = IdAgent
 		FROM dbo.Contact WITH (NOLOCK)
 		WHERE IdContact = @IdContact
 
@@ -155,9 +170,8 @@ BEGIN
 					THEN IdRecord
 				ELSE NULL
 				END
-			,@IdAppUser = IdAppUser
 		FROM dbo.AppUser WITH (NOLOCK)
-		WHERE AuthenticationToken = @AuthenticationToken
+		WHERE IdAppUser = @IdAppUser
 
 		SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
@@ -509,6 +523,26 @@ BEGIN
 		SET ExternalSyncId = ISNULL(@ExternalSyncId, ExternalSyncId)
 		WHERE Idcontact = @IdContact
 			AND SyncProviderType = 1
+
+		DELETE
+		FROM dbo.ContactSecondaryOwners
+		WHERE IdContact = @IdContact
+
+		INSERT INTO ContactSecondaryOwners (
+			IdContact
+			,IdAppUser
+			,IdAccountGroup
+			,IdAccount
+			,IdAgent
+			,AssignmentType
+			)
+		SELECT @IdContact
+			,IdAppUser
+			,IdAccountGroup
+			,IdAccount
+			,IdAgent
+			,AssignmentType
+		FROM @SecondaryOwners
 
 		WHILE @MinId <= @MaxID
 		BEGIN
@@ -863,6 +897,14 @@ BEGIN
 				@LeadFlag
 				,@Referral
 				)
+
+			IF @IdAgent <> @OldIdAgent
+				EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
+					,@IdLeadContact = @IdContact
+					,@ActivityType = 1
+					,@IdAgent = @IdAgent
+					,@IdRecord = ''
+					,@Comments = 'Lead Assigned'
 		END
 
 		IF NOT EXISTS (
