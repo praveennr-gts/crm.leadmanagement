@@ -85,7 +85,7 @@ namespace Gabriels.CRM.LeadService
 							result.Success = true;
 							result.Message = "Success";
 
-							var indexTask = Container.Resolve<IContactsBL>().IndexByIdLeadAsync(idLead);
+							var indexTask = Container.Resolve<IContactsBL>().UpdatePartialByIdLeadAsync(idLead);
 
 							indexTask.Wait();
 

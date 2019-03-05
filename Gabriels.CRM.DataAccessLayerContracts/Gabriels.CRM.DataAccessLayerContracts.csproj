@@ -92,6 +92,7 @@
     <Compile Include="Deals\IDealsDAL.cs" />
     <Compile Include="EnviromentVariables\IEnviromentVariablesDAL.cs" />
     <Compile Include="Files\IFilesDAL.cs" />
+    <Compile Include="Help\IConfluenceHelpDAL.cs" />
     <Compile Include="MassEmail\IMassEmailDAL.cs" />
     <Compile Include="PropertyWebsite\IPropertyWebsiteDAL.cs" />
     <Compile Include="Templates\ITemplatesDAL.cs" />
@@ -123,6 +124,7 @@
       <SubType>Designer</SubType>
     </None>
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="$(SolutionDir)\.nuget\NuGet.targets" Condition="Exists('$(SolutionDir)\.nuget\NuGet.targets')" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">

@@ -96,6 +96,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					Referral = contactInfo.Referral,
 					Comments = contactInfo.Comments,
 					IdAppUserConsultant = contactInfo.IdAppUserConsultant,
+					SecondaryOwners = (contactInfo.SecondaryOwners ?? new List<SecondaryOwnerInfo>()).AsTableValuedParameter(TVPType.SecondaryOwner, TVPColumnDefinition.SecondaryOwner),
 
 					Bedrooms = contactInfo.Preference != null ? contactInfo.Preference.Bedrooms : null,
 					Bathrooms = contactInfo.Preference != null ? contactInfo.Preference.Bathrooms : null,
@@ -210,6 +211,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					Referral = contactInfo.Referral,
 					Comments = contactInfo.Comments,
 					IdAppUserConsultant = contactInfo.IdAppUserConsultant,
+					SecondaryOwners = (contactInfo.SecondaryOwners ?? new List<SecondaryOwnerInfo>()).AsTableValuedParameter(TVPType.SecondaryOwner, TVPColumnDefinition.SecondaryOwner),
 
 					Bedrooms = contactInfo.Preference != null ? contactInfo.Preference.Bedrooms : null,
 					Bathrooms = contactInfo.Preference != null ? contactInfo.Preference.Bathrooms : null,
@@ -387,18 +389,24 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 				var sharedContactGroups = (await GetContactGroupsByAccountDataAsync(idAccountGroup, idAccount)).Where(item => item.IsShared);
 
-				var queryContainer = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
-									   _contactSearchFilterProvider.GetAgentFilter(idAppUserAgent, idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactGroups, enableAgentContactGroup) &&
-									   _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
-									   _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
-									   _contactSearchFilterProvider.GetContactGroupFilter(contactGroupKey) &&
-									   _contactSearchFilterProvider.GetTagsFilter(tags) &&
-									   _contactSearchFilterProvider.GetContactsTypesFilter(contactTypeKeys) &&
-									   _contactSearchFilterProvider.GetContactsTypesFilter(excludedContactTypeKeys, true) &&
-									   _contactSearchFilterProvider.GetLeadStatusesFilter(leadStatusKeys) &&
-									   _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
-									   _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
-									   _contactSearchFilterProvider.GetConsultantFilter(idAppUserConsultant);
+				var miscFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
+								   _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
+								   _contactSearchFilterProvider.GetContactGroupFilter(contactGroupKey) &&
+								   _contactSearchFilterProvider.GetTagsFilter(tags) &&
+								   _contactSearchFilterProvider.GetContactsTypesFilter(contactTypeKeys) &&
+								   _contactSearchFilterProvider.GetContactsTypesFilter(excludedContactTypeKeys, true) &&
+								   _contactSearchFilterProvider.GetLeadStatusesFilter(leadStatusKeys) &&
+								   _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
+								   _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
+								   _contactSearchFilterProvider.GetConsultantFilter(idAppUserConsultant);
+
+				var accountFilter = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
+									_contactSearchFilterProvider.GetAgentFilter(idAppUserAgent, idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactGroups, enableAgentContactGroup);
+
+				var secondaryOwnerFilter = _contactSearchFilterProvider.GetSecondaryOwnerFilter(idAccountGroup, idAccount, idAgent);
+
+
+				var queryContainer = miscFilter && (accountFilter || secondaryOwnerFilter);
 
 				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending, queryContainer);
 				
@@ -465,7 +473,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			try
 			{
 				var queryContainer = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
-									   _contactSearchFilterProvider.GetAgentFilter(idAgent) &&
+									   _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent) &&
 									   _contactSearchFilterProvider.GetDateAssignedFilter(startAssignedServerDate, endAssignedServerDate);
 
 				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending, queryContainer);
@@ -594,7 +602,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							if (!isAdminMode) result.ListingSearchCampaigns = (await resultSets.ReadAsync<ListingSearchCampaignInfo>()).ToList();
 							if (!isAdminMode) result.DripMarketingCampaigns = (await resultSets.ReadAsync<DripMarketingCampaignInfo>()).ToList();
 							if (!isAdminMode) result.Activities = (await resultSets.ReadAsync<ContactActivityInfo>()).ToList();
+
 							result.ContactTags = (await resultSets.ReadAsync<ContactTagInfo>()).ToList();
+
+							result.SecondaryOwners = (await resultSets.ReadAsync<SecondaryOwnerInfo>()).ToList();
 
 							if (includeCustomerInfo)
 							{
@@ -925,9 +936,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			await base.IndexManyAsync(contacts);
 		}
 
-		public async Task UpdateAsync(ContactESInfo contactInfo)
+		public async Task UpdateAsync(ContactESInfo contactInfo, string script, Dictionary<string, object> scriptParams)
 		{
-			await base.UpdateAsync(contactInfo);
+			await base.UpdateAsync(contactInfo, script, scriptParams);
 		}
 
 		public async Task UpdatePartialAsync(int id, object partialDocument)

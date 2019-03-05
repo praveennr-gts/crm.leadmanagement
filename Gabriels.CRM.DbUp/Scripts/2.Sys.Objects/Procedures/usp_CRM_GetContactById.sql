@@ -29,7 +29,7 @@ BEGIN
 		,@Idlead INT = NULL
 		,@RoutingMode INT
 		,@AuthenticationToken VARCHAR(500) = NULL
-		
+
 	SELECT @Idlead = IdLead
 	FROM Lead WITH (NOLOCK)
 	WHERE IdContact = @IdContact
@@ -253,14 +253,14 @@ BEGIN
 		INNER JOIN dbo.ContactGroup b WITH (NOLOCK) ON a.IdContactGroup = b.IdContactGroup
 		LEFT JOIN dbo.Contact c WITH (NOLOCK) ON a.IdParentContact = c.IdContact
 		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON a.IdContact = d.IdContact
-			AND d.IdLeadStatus > 0
+			--AND d.IdLeadStatus > 0
 		LEFT JOIN dbo.LeadStatus s WITH (NOLOCK) ON d.IdLeadStatus = s.IdLeadStatus
 		LEFT JOIN dbo.Process_LeadRouting p WITH (NOLOCK) ON @IsAdminMode = 0
 			AND d.IdLead = p.IdLead
 		LEFT JOIN dbo.RecommendedLeadTokens r WITH (NOLOCK) ON @IsAdminMode = 0
 			AND d.IdLead = r.IdLead
 		LEFT JOIN dbo.Lead e WITH (NOLOCK) ON c.IdContact = e.IdContact
-			AND e.IdLeadStatus > 0
+			--AND e.IdLeadStatus > 0
 		LEFT JOIN ContactPurchaseType cpt WITH (NOLOCK) ON a.IdPurchaseType = cpt.IdPurchaseType
 		LEFT JOIN ContactEmails cee WITH (NOLOCK) ON a.IdContact = cee.Idcontact
 			AND cee.[Primary] = 1
@@ -518,6 +518,15 @@ BEGIN
 	WHERE a.IdContact = @IdContact
 		AND a.Active = 1
 	ORDER BY b.NAME
+
+	SELECT IdAppUser
+		,IdAccountGroup
+		,IdAccount
+		,IdAgent
+		,AssignmentType
+	FROM ContactSecondaryOwners WITH (NOLOCK)
+	WHERE IdContact = @IdContact
+	ORDER BY AssignmentType
 
 	IF (
 			@IsAdminMode = 0

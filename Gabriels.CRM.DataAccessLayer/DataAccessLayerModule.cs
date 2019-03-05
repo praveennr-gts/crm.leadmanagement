@@ -49,6 +49,8 @@ using Gabriels.CRM.DataAccessLayerContracts.Files;
 using Gabriels.CRM.DataAccessLayer.Files;
 using Gabriels.CRM.DataAccessLayerContracts.Deals;
 using Gabriels.CRM.DataAccessLayer.Deals;
+using Gabriels.CRM.DataAccessLayerContracts.Help;
+using Gabriels.CRM.DataAccessLayer.Help;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -88,6 +90,9 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<CompanyLeadFlagProvider>().As<ICompanyLeadFlagProvider>();
 
 			builder.RegisterType<ElasticSearchConfigurationProvider>().As<IElasticSearchConfigurationProvider>().SingleInstance();
+
+			builder.RegisterType<ConfluenceHelpDAL>().As<IConfluenceHelpDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+
 		}
 	}
 }

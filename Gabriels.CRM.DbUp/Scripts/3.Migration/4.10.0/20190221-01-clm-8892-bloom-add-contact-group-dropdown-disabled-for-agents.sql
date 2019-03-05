@@ -21,7 +21,7 @@ SELECT R.IdRole
 	,P.IdPermission
 FROM dbo.Roles R
 INNER JOIN dbo.[Permissions] P ON P.[Key] = 'assign-contact-group'
-	AND R.RoleName = 'Master Admin'
+	AND R.RoleName <> 'TTR - Agent'
 LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
 	AND P.IdPermission = RP.IdPermission
 WHERE RP.IdRole IS NULL

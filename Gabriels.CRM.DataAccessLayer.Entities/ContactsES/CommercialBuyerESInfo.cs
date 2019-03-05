@@ -23,7 +23,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("percentageOfOffice")]
 		public DecimalIntervalESInfo PercentageOfOffice { get; set; }
 
-		[JsonProperty("hasLoadingDock")]
+		[JsonProperty("hasLoadingDock", DefaultValueHandling = DefaultValueHandling.Include)]
 		public bool? HasLoadingDock { get; set; }
 
 		[JsonProperty("customerTypes")]

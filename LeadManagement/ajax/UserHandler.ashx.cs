@@ -1,7 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using FizzWare.NBuilder;
 using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.ajax
@@ -13,7 +16,11 @@ namespace LeadManagement.ajax
 		private const string GetRentalsPipelineInfo = "GetRentalsPipelineInfo";
 		private const string GetAgentsByTeam = "GetAgentsByTeam";
 		private const string GetAgentsByAccountData = "GetAgentsByAccountData";
+		private const string GetAgentsBySearchTerm = "GetAgentsBySearchTerm";
 
+		private const string GetDEClearingCenterAgents = "GetDEClearingCenterAgents";
+		private const string GetDECityRealtyAgents = "GetDECityRealtyAgents";
+		private const string GetApplicationUsersByIds = "GetApplicationUsersByIds";
 
 		public IAccountBL AccountBL { get; set; }
 
@@ -88,6 +95,64 @@ namespace LeadManagement.ajax
 						}
 					};
 				}
+				case GetAgentsBySearchTerm:
+				{
+					var agents = await AccountBL.GetAgentsBySearchTermAsync(ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("count") ?? 20);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							agents = agents.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName }).ToArray(),
+						}
+					};
+				}
+				case GetDEClearingCenterAgents:
+					{
+						var result = ShouldMockData ? new Tuple<IEnumerable<Agent>, int>(Builder<Agent>.CreateListOfSize(10).Build(), 10)
+													: await AccountBL.GetDEClearingCenterAgentsAsync(ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 20);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser, agent.IdAccountGroup, agent.IdAccount }).ToArray(),
+								totalNoOfAgents = result.Item2
+							}
+						};
+					}
+				case GetDECityRealtyAgents:
+					{
+						var result = ShouldMockData ? new Tuple<IEnumerable<Agent>, int>(Builder<Agent>.CreateListOfSize(10).Build(), 10)
+													: await AccountBL.GetDECityRealtyAgentsAsync(ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 20);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser, agent.IdAccountGroup, agent.IdAccount }).ToArray(),
+								totalNoOfAgents = result.Item2
+							}
+						};
+					}
+				case GetApplicationUsersByIds:
+					{
+						var ids = (int[])LeadManagementHelper.Deserialize(ActionParameters.GetString("ids", "[]"), typeof(int[]));
+
+						var result = await AccountBL.GetApplicationUsersByIdsAsync(ids);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								users = result
+							}
+						};
+					}
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}

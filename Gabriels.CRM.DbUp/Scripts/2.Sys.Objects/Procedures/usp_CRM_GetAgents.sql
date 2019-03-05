@@ -13,12 +13,26 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetAgents] @IdAgent VARCHAR(500) = NULL
 	,@IdAccountGroup INT = 0
 	,@Mode INT = 10 -- @Mode = 10 for Agent, @Mode = 20 for Staff
 	,@IncludeAgentsWithoutUserAccounts BIT = 1
+	,@IdAppuser INT = NULL
 AS
 BEGIN
-	--05/12/15: CLM-1103 - Return largest IdTeam value for each Agent only
 	DECLARE @IdWebsite INT
 		,@WebsiteUrl VARCHAR(500)
+		,@IsPrimaryAccount BIT = 0
+		,@AccessBrokerAgents BIT = 0
 
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM AppUser_Contexts AC WITH (NOLOCK)
+			INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+			INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
+			INNER JOIN [Permissions] P WITH (NOLOCK) ON RP.IdPermission = P.IdPermission
+			WHERE AC.IdAppUser = @IdAppuser
+				AND P.[Key] = 'access-broker-agents'
+			)
+		SET @AccessBrokerAgents = 1
+
+	--05/12/15: CLM-1103 - Return largest IdTeam value for each Agent only	
 	IF @IdAccount = 0
 		AND @IdAccountGroup = 0
 	BEGIN
@@ -83,6 +97,9 @@ BEGIN
 			FROM dbo.Configuration_WebsitePrimaryAccount WITH (NOLOCK)
 			WHERE IdWebsite = @IdWebsite
 			)
+		SET @IsPrimaryAccount = 1
+
+	IF @IsPrimaryAccount = 1
 	BEGIN
 		IF @Mode = 10
 			SELECT AdminGroup = a.AdminGroup
@@ -224,6 +241,7 @@ BEGIN
 						SELECT IdAgent
 						FROM #Cache_AgentTeamIdAgents
 						)
+					OR @AccessBrokerAgents = 1
 					)
 				AND (
 					b.RecordType NOT IN (
@@ -385,6 +403,7 @@ BEGIN
 			WHERE (
 					a.IdAccount = @IdAccount
 					OR @IdAccount = 0
+					OR @IsPrimaryAccount = 0
 					)
 				AND a.IdAccountGroup = @IdAccountGroup
 				AND (
@@ -399,6 +418,7 @@ BEGIN
 						SELECT IdAgent
 						FROM #Cache_AgentTeamIdAgents
 						)
+					OR @AccessBrokerAgents = 1
 					)
 				AND a.IdWebsite = @IdWebsite
 				AND (

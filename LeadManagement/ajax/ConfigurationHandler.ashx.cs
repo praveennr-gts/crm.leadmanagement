@@ -4,6 +4,8 @@ using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
 using System.Linq;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using FizzWare.NBuilder;
 
 namespace LeadManagement.ajax
 {
@@ -15,6 +17,7 @@ namespace LeadManagement.ajax
 		private const string GetClientCustomerTypesAction = "GetClientCustomerTypes";
 		private const string GetPropertyDescriptionTypesAction ="GetPropertyDescriptionTypes";
 		private const string GeLeadStatusesAction ="GetLeadStatuses";
+		private const string GetContactSecondaryOwnerConfigurationAction = "GetContactSecondaryOwnerConfiguration";
 
 		public IConfigurationBL ConfigurationBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -91,6 +94,19 @@ namespace LeadManagement.ajax
 						}
 					};
 				}
+				case GetContactSecondaryOwnerConfigurationAction:
+					{
+						var result = ShouldMockData ? Builder<ContactSecondaryOwnerConfiguration>.CreateListOfSize(2).Build()
+													: await ConfigurationBL.GetContactSecondaryOwnerConfigurationInfoAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								contactSecondaryOwnerConfiguration = result
+							}
+						};
+					}
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}

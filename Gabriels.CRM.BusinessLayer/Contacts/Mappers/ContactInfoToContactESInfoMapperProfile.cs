@@ -154,6 +154,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 						Min = src.MinPrice,
 						Max = src.MaxPrice
 					} : null));
+
+			CreateMap<SecondaryOwnerInfo, SecondaryOwnerESInfo>()
+				.ForMember(dst => dst.IdAgent,
+					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : null));
 		}
 	}
 }

@@ -26,19 +26,19 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("levelOfInterest")]
 		public string LevelOfInterest { get; set; }
 
-		[JsonProperty("isPrimaryResidence")]
+		[JsonProperty("isPrimaryResidence", DefaultValueHandling = DefaultValueHandling.Include)]
 		public bool? IsPrimaryResidence { get; set; }
 
-		[JsonProperty("isIncomeProperty")]
+		[JsonProperty("isIncomeProperty", DefaultValueHandling = DefaultValueHandling.Include)]
 		public bool? IsIncomeProperty { get; set; }
 
-		[JsonProperty("isDoormanRequired")]
+		[JsonProperty("isDoormanRequired", DefaultValueHandling = DefaultValueHandling.Include)]
 		public bool? IsDoormanRequired { get; set; }
 
-		[JsonProperty("petsAllowed")]
+		[JsonProperty("petsAllowed", DefaultValueHandling = DefaultValueHandling.Include)]
 		public bool? PetsAllowed { get; set; }
 
-		[JsonProperty("isCurrentlyRenting")]
+		[JsonProperty("isCurrentlyRenting", DefaultValueHandling = DefaultValueHandling.Include)]
 		public bool? IsCurrentlyRenting { get; set; }
 
 		[JsonProperty("lifeStyles")]

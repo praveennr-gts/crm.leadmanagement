@@ -109,7 +109,9 @@
     <Compile Include="MigrationCore\IMigrationHandler.cs" />
     <Compile Include="MigrationCore\IMigrationCode.cs" />
     <Compile Include="MigrationCore\MigrationHandler.cs" />
+    <Compile Include="Migration\4.10.0\_20190225_01_migrate_dateassigned.cs" />
     <Compile Include="Migration\4.7.0\_20181018_01_migrate_all_contacts_to_es.cs" />
+    <Compile Include="Migration\Base\BaseMigrationCode.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
