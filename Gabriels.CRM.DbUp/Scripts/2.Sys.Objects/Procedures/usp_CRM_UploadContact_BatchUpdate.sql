@@ -302,7 +302,7 @@ BEGIN
 					,0
 			ELSE
 				UPDATE RenterPreference
-				SET Budget = ISNULL(@ResidentialBudget, Budget)
+				SET Budget = ISNULL(@RenterBudget, Budget)
 				WHERE IdContact = @IdContact
 		END
 
