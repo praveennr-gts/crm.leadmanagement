@@ -48,6 +48,7 @@ IF NOT EXISTS (
 		,IncludeBilling BIT
 		,ProcessStatus INT
 		,ResponseLog VARCHAR(MAX)
+		,RedirectUrl VARCHAR(500)
 		)
 GO
 

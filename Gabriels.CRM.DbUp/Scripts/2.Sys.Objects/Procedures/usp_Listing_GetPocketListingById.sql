@@ -23,9 +23,9 @@ BEGIN
 	----------------------------------------------------------------
 	-- Get Account Details
 	----------------------------------------------------------------
-	SELECT @IdAppUser = IdAppUser, 
-		@IdAccountGroup = IdAccountGroup
-		,@IdAccount =  dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+	SELECT @IdAppUser = IdAppUser
+		,@IdAccountGroup = IdAccountGroup
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAgent = IdAgent
 	FROM dbo.AppUser_Contexts
 	WHERE IdAppUserContext = @IdAppUserContext
@@ -35,35 +35,37 @@ BEGIN
 	----------------------------------------------------------------
 	IF @IdAccount IS NOT NULL
 	BEGIN
-		SELECT IdPocketListing
-			,IdAccountGroup
-			,IdAccount
-			,IdAgent
-			,ListingInfo
+		SELECT a.IdPocketListing
+			,a.IdAccountGroup
+			,a.IdAccount
+			,a.IdAgent
+			,a.ListingInfo
 			,AllowUpdate = CASE 
-				WHEN IdAgent = ISNULL(@IdAgent, IdAgent) OR dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-account-level-pocket-listing') = 1
+				WHEN a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
+					OR dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-account-level-pocket-listing') = 1
 					THEN 'Y'
 				ELSE 'N'
 				END
-			,ZipCode
-			,Address
-			,City
-			,State
-			,Country
-			,Channel
-			,Title			
-		FROM dbo.Listing_PocketListing
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdAccount = @IdAccount
-			AND IdAgent = ISNULL(@IdAgent, IdAgent)
-			AND Active = 'Y'
-			AND IdPocketListing = @IdListing
-		ORDER BY IdPocketListing DESC
+			,a.ZipCode
+			,a.Address
+			,a.City
+			,a.STATE
+			,a.Country
+			,a.Channel
+			,a.Title
+			,b.IdListing AS 'IdActiveListing'
+		FROM dbo.Listing_PocketListing a
+		LEFT JOIN Listing_PocketListingMatch b ON a.IdPocketListing = b.IdPocketListing
+		WHERE a.IdAccountGroup = @IdAccountGroup
+			AND a.IdAccount = @IdAccount
+			AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
+			AND a.Active = 'Y'
+			AND a.IdPocketListing = @IdListing
+		ORDER BY a.IdPocketListing DESC
 	END
 END
-
 GO
 
 GRANT EXEC
-	ON [dbo].usp_Listing_CreatePocketListing
+	ON [dbo].usp_Listing_GetPocketListingById
 	TO [crm]

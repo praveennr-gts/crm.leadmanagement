@@ -11,7 +11,7 @@ GO
 CREATE PROCEDURE usp_Configuration_PropertyWebsite_ComingSoon @IdWebsite INT
 AS
 BEGIN
-	SELECT '' AS GenerateComingSoonPropertyWebsiteAPI
+	SELECT 'http://172.20.2.55:9001/generateComingSoonPropertyWebsiteUrl' AS GenerateComingSoonPropertyWebsiteAPI
 	----Need to get Url from Jeyam
 END
 GO

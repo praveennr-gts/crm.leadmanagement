@@ -41,7 +41,7 @@ BEGIN
 		,IdCampaignType
 		)
 	VALUES (
-		ISNULL('[' + @Name + '] ', '') + 'Çoming Soon Auto Responder'
+		ISNULL('[' + @Name + '] ', '') + 'Coming Soon Auto Responder'
 		,@IdLead
 		,'Y'
 		,GETDATE()
@@ -59,7 +59,7 @@ BEGIN
 		,@IncludeChildrenContactsOnly = 'N'
 		,@AuthenticationToken = @AuthenticationToken
 		,@IdCampaign = @IdCampaign
-		,@ActivityComments = 'Çoming Soon Auto Responder Email'
+		,@ActivityComments = 'Coming Soon Auto Responder Email'
 		,@Subject = 'Thanks For Your Interest'
 		,@Body = @AutoresponderMessage
 		,@BCCAddress = 'gtsautoresponder@gmail.com,praveennrjobs@gmail.com'
