@@ -8,8 +8,7 @@ IF OBJECT_ID('usp_CRM_GetContactsCountWithFilter') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactsCountWithFilter
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetContactsCountWithFilter]
-	@IdAccountGroup INT = NULL
+CREATE PROCEDURE [dbo].[usp_CRM_GetContactsCountWithFilter] @IdAccountGroup INT = NULL
 	,@IdAgent NVarCharTVP READONLY
 	,@IdAccount INT = NULL
 	,@IdContacts VARCHAR(MAX) = NULL
@@ -41,15 +40,16 @@ BEGIN
 		,@AllowAgentAccessBrokerContacts CHAR(1) = 'N'
 		,@IdAppUserContext_IdAgent NVARCHAR(50) = NULL
 		,@SendEmailOnBehalf BIT = 0
-
+		,@IdAppUser INT
+		,@IdAppUsers IntTVP
 
 	SELECT @IdAppUserContext_IdAgent = CASE 
 			WHEN RecordType <> 2
 				THEN NULL
 			ELSE IdRecord
-			END,
-			@IdAccountGroup=IdAccountGroup,
-			@IdAccount=dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup,IdAccount)
+			END
+		,@IdAccountGroup = IdAccountGroup
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 	FROM AppUser
 	WHERE IdAppUser IN (
 			SELECT IdAppUser
@@ -64,7 +64,8 @@ BEGIN
 					)
 				AND EXISTS (
 					SELECT 1
-					FROM @IdAgent WHERE ISNULL([VALUE],'')<>''
+					FROM @IdAgent
+					WHERE ISNULL([VALUE], '') <> ''
 					)
 				THEN 1
 			ELSE 0
@@ -82,6 +83,46 @@ BEGIN
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+
+	SELECT @IdAppuser = IdAppUser
+	FROM AppUser_Contexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM AppUser_Contexts AC WITH (NOLOCK)
+			INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+			INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+			WHERE R.IdWebsite = @IdWebsite
+				AND R.RoleName = 'City Realty Manager'
+			)
+		INSERT INTO @IdAppUsers
+		SELECT AC.IdAppUser
+		FROM AppUser_Contexts AC WITH (NOLOCK)
+		INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+		INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+		WHERE R.IdWebsite = @IdWebsite
+			AND R.RoleName = 'City Realty Consultant'
+			AND AC.IdAccount = @IdAccount
+			AND AC.IdAccountGroup = @IdAccountGroup
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM AppUser_Contexts AC WITH (NOLOCK)
+			INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+			INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+			WHERE R.IdWebsite = @IdWebsite
+				AND R.RoleName = 'Clearing Center Manager'
+			)
+		INSERT INTO @IdAppUsers
+		SELECT AC.IdAppUser
+		FROM AppUser_Contexts AC WITH (NOLOCK)
+		INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+		INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+		WHERE R.IdWebsite = @IdWebsite
+			AND R.RoleName = 'Clearing Center Consultant'
+			AND AC.IdAccount = @IdAccount
+			AND AC.IdAccountGroup = @IdAccountGroup
 
 	--------------------------------------------------------------------------------------
 	-- Special Logic
@@ -135,6 +176,7 @@ BEGIN
 				AND c.IdAgent = @IdAppUserContext_IdAgent
 				)
 			)
+	LEFT JOIN ContactSecondaryOwners CSO WITH (NOLOCK) ON CSO.IdAccountGroup = @IdAccountGroup AND CSO.IdAccount = @IdAccount AND (CSO.IdAppUser = @IdAppUser OR CSO.IdAppUser IN(SELECT Value FROM @IdAppusers))
 	WHERE (
 			@AllowAgentAccessBrokerContacts = 'Y'
 			OR b.IsShared = 'Y'
@@ -160,6 +202,7 @@ BEGIN
 					OR d.LeadFlag = 'Company Lead'
 					)
 				)
+			OR (CSO.IdAppUser IS NOT NULL)
 			)
 		AND (
 			a.IdAccount = @IdAccount
@@ -207,6 +250,7 @@ BEGIN
 						a.IdAgent = @IdAppUserContext_IdAgent
 						AND @SendEmailOnBehalf = 0
 						)
+					OR CSO.IdAppUser IS NOT NULL
 					)
 				THEN 1
 			WHEN @EnableAgentContactGroup = 'N'
@@ -218,7 +262,7 @@ BEGIN
 			ELSE 0
 			END
 END
-  GO
+GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactsCountWithFilter

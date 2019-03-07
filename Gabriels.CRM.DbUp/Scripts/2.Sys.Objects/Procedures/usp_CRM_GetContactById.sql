@@ -151,6 +151,44 @@ BEGIN
 		END
 	END
 
+	DECLARE @IdAppUsers IntTVP
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM AppUser_Contexts AC WITH (NOLOCK)
+			INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+			INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+			WHERE R.IdWebsite = @IdWebsite
+				AND R.RoleName = 'City Realty Manager'
+			)
+		INSERT INTO @IdAppUsers
+		SELECT AC.IdAppUser
+		FROM AppUser_Contexts AC WITH (NOLOCK)
+		INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+		INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+		WHERE R.IdWebsite = @IdWebsite
+			AND R.RoleName = 'City Realty Consultant'
+			AND AC.IdAccount = @IdAccount
+			AND AC.IdAccountGroup = @IdAccountGroup
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM AppUser_Contexts AC WITH (NOLOCK)
+			INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+			INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+			WHERE R.IdWebsite = @IdWebsite
+				AND R.RoleName = 'Clearing Center Manager'
+			)
+		INSERT INTO @IdAppUsers
+		SELECT AC.IdAppUser
+		FROM AppUser_Contexts AC WITH (NOLOCK)
+		INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+		INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+		WHERE R.IdWebsite = @IdWebsite
+			AND R.RoleName = 'Clearing Center Consultant'
+			AND AC.IdAccount = @IdAccount
+			AND AC.IdAccountGroup = @IdAccountGroup
+
 	------------------------------------------------------------------
 	-- User Details
 	------------------------------------------------------------------
@@ -253,14 +291,14 @@ BEGIN
 		INNER JOIN dbo.ContactGroup b WITH (NOLOCK) ON a.IdContactGroup = b.IdContactGroup
 		LEFT JOIN dbo.Contact c WITH (NOLOCK) ON a.IdParentContact = c.IdContact
 		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON a.IdContact = d.IdContact
-			--AND d.IdLeadStatus > 0
+		--AND d.IdLeadStatus > 0
 		LEFT JOIN dbo.LeadStatus s WITH (NOLOCK) ON d.IdLeadStatus = s.IdLeadStatus
 		LEFT JOIN dbo.Process_LeadRouting p WITH (NOLOCK) ON @IsAdminMode = 0
 			AND d.IdLead = p.IdLead
 		LEFT JOIN dbo.RecommendedLeadTokens r WITH (NOLOCK) ON @IsAdminMode = 0
 			AND d.IdLead = r.IdLead
 		LEFT JOIN dbo.Lead e WITH (NOLOCK) ON c.IdContact = e.IdContact
-			--AND e.IdLeadStatus > 0
+		--AND e.IdLeadStatus > 0
 		LEFT JOIN ContactPurchaseType cpt WITH (NOLOCK) ON a.IdPurchaseType = cpt.IdPurchaseType
 		LEFT JOIN ContactEmails cee WITH (NOLOCK) ON a.IdContact = cee.Idcontact
 			AND cee.[Primary] = 1
@@ -293,6 +331,14 @@ BEGIN
 			AND d.IdLeadType = ltt.IdLeadType
 		LEFT JOIN Cache_Agent cag WITH (NOLOCK) ON a.IdAgent = cag.IdAgent
 			AND cag.IdWebsite = @IdWebsite
+		LEFT JOIN ContactSecondaryOwners CSO WITH (NOLOCK) ON a.IdContact = CSO.IdContact
+			AND (
+				CSO.IdAppUser = @IdAppUser
+				OR CSO.IdAppUser IN (
+					SELECT Value
+					FROM @IdAppusers
+					)
+				)
 		WHERE a.IdContact = @IdContact
 			AND (
 				@IsAdminMode = 1
@@ -316,6 +362,7 @@ BEGIN
 							)
 						OR b.IsShared = 'Y'
 						OR a.IdAppUserConsultant = @IdAppUser
+						OR CSO.IdAppUser IS NOT NULL
 						)
 					AND a.Active = 1
 					)
