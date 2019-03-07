@@ -5,17 +5,16 @@ using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
 using Gabriels.CRM.BusinessLayer.Contacts;
-using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
+using Newtonsoft.Json;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -744,15 +743,18 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.AddPocketListing:
 						{
+							var listingInfo = ActionParameters.GetString("listinginfo");
+							var listingInfoDictionary = JsonConvert.DeserializeObject<Dictionary<string, string>>(listingInfo);
+
 							var idListing = await ListingsBL.CreatePocketListingAsync(
-								ActionParameters.GetString("listinginfo"), 
-								ActionParameters.GetString("zipCode"), 
-								ActionParameters.GetString("address"),
-								ActionParameters.GetString("addrDisplay"),
-								ActionParameters.GetString("city"),
-								ActionParameters.GetString("state"),
-								ActionParameters.GetString("country"),
-								ActionParameters.GetString("channel")
+								listingInfo,
+								listingInfoDictionary.ContainsKey("AddrZip") ? listingInfoDictionary["AddrZip"] : string.Empty,
+								listingInfoDictionary.ContainsKey("Address") ? listingInfoDictionary["Address"] : string.Empty,
+								listingInfoDictionary.ContainsKey("AddrDisplay") ? listingInfoDictionary["AddrDisplay"] : string.Empty,
+								listingInfoDictionary.ContainsKey("AddrCity") ? listingInfoDictionary["AddrCity"] : string.Empty,
+								listingInfoDictionary.ContainsKey("AddrState") ? listingInfoDictionary["AddrState"] : string.Empty,
+								listingInfoDictionary.ContainsKey("AddrCountry") ? listingInfoDictionary["AddrCountry"] : string.Empty,
+								listingInfoDictionary.ContainsKey("Channel") ? listingInfoDictionary["Channel"].Split('|').Last().Trim() : string.Empty
 							);
 
 							result = new ProcessActionResult
