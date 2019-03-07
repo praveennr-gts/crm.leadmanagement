@@ -169,29 +169,6 @@ BEGIN
 			FROM dbo.Contact WITH (NOLOCK)
 			WHERE IdContact = @IdContact
 		END
-		ELSE
-		BEGIN
-			IF @Birthday IS NULL
-			BEGIN
-				SELECT @Birthday = Birthday
-				FROM dbo.Contact WITH (NOLOCK)
-				WHERE IdContact = @IdContact
-			END
-
-			IF @Anniversary IS NULL
-			BEGIN
-				SELECT @Anniversary = Anniversary
-				FROM dbo.Contact WITH (NOLOCK)
-				WHERE IdContact = @IdContact
-			END
-
-			IF @PurchaseDate IS NULL
-			BEGIN
-				SELECT @PurchaseDate = PurchaseDate
-				FROM dbo.Contact WITH (NOLOCK)
-				WHERE IdContact = @IdContact
-			END
-		END
 
 		SELECT @IdAccount = IdAccount
 			,@IdAccountGroup = IdAccountGroup
