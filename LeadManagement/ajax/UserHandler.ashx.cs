@@ -111,7 +111,7 @@ namespace LeadManagement.ajax
 				case GetDEClearingCenterAgents:
 					{
 						var result = ShouldMockData ? new Tuple<IEnumerable<Agent>, int>(Builder<Agent>.CreateListOfSize(10).Build(), 10)
-													: await AccountBL.GetDECityRealtyAgentsAsync(ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 20);
+													: await AccountBL.GetDEClearingCenterAgentsAsync(ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 20);
 
 						return new ProcessActionResult
 						{

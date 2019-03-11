@@ -79,7 +79,7 @@ GO
 IF NOT EXISTS (
 		SELECT TOP 1 1
 		FROM dbo.[Permissions]
-		WHERE [Key] = 'has-clearing-center-consultant-behaviour'
+		WHERE [Key] = 'has-clearing-center-consultant-behavior'
 		)
 	INSERT INTO dbo.[Permissions] (
 		PermissionName
@@ -87,14 +87,14 @@ IF NOT EXISTS (
 		,Category
 		)
 	SELECT 'Has Clearing Center Consultant Behaviour'
-		,'has-clearing-center-consultant-behaviour'
+		,'has-clearing-center-consultant-behavior'
 		,'Contacts'
 GO
 
 IF NOT EXISTS (
 		SELECT TOP 1 1
 		FROM dbo.[Permissions]
-		WHERE [Key] = 'has-city-realty-consultant-behaviour'
+		WHERE [Key] = 'has-city-realty-consultant-behavior'
 		)
 	INSERT INTO dbo.[Permissions] (
 		PermissionName
@@ -102,7 +102,7 @@ IF NOT EXISTS (
 		,Category
 		)
 	SELECT 'Has City Realty Consultant Behaviour'
-		,'has-city-realty-consultant-behaviour'
+		,'has-city-realty-consultant-behavior'
 		,'Contacts'
 GO
 
@@ -132,7 +132,7 @@ INNER JOIN dbo.[Permissions] P ON P.[Key] IN (
 		'assign-contact-with-city-realty-consultant'
 		,'assign-contact-with-agent'
 		,'access-broker-agents'
-		,'has-clearing-center-consultant-behaviour'
+		,'has-clearing-center-consultant-behavior'
 		)
 LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
 	AND P.IdPermission = RP.IdPermission
@@ -168,7 +168,7 @@ INNER JOIN dbo.[Permissions] P ON P.[Key] IN (
 		,'assign-contact-with-city-realty-consultant'
 		,'assign-contact-with-agent'
 		,'access-broker-agents'
-		,'has-clearing-center-consultant-behaviour'
+		,'has-clearing-center-consultant-behavior'
 		)
 LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
 	AND P.IdPermission = RP.IdPermission
@@ -189,7 +189,7 @@ FROM dbo.Roles R
 INNER JOIN dbo.[Permissions] P ON P.[Key] IN (
 		'assign-contact-with-agent'
 		,'access-broker-agents'
-		,'has-city-realty-consultant-behaviour'
+		,'has-city-realty-consultant-behavior'
 		)
 LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
 	AND P.IdPermission = RP.IdPermission
@@ -209,7 +209,7 @@ INNER JOIN dbo.[Permissions] P ON P.[Key] IN (
 		'assign-contact-with-agent'
 		,'assign-contact-with-city-realty-consultant'
 		,'access-broker-agents'
-		,'has-city-realty-consultant-behaviour'
+		,'has-city-realty-consultant-behavior'
 		)
 LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
 	AND P.IdPermission = RP.IdPermission
@@ -277,7 +277,7 @@ IF NOT EXISTS (
 	WHERE IdWebsite = 526
 		AND RoleName = 'City Realty Consultant'
 GO
-
+/*
 IF NOT EXISTS (
 		SELECT TOP 1 1
 		FROM Auxiliary_Agent
@@ -702,3 +702,4 @@ IF NOT EXISTS (
 	SELECT @IdAppuserContext
 		,@IdRole
 GO
+*/

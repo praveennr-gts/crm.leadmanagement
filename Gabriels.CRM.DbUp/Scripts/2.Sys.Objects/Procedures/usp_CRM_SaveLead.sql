@@ -79,6 +79,7 @@ BEGIN
 		,@AgentWebsiteInquiry CHAR(1) = 'N'
 		,@QueueNotification INT = 1
 		,@IdContactType INT
+		,@PrimaryAccountSetup CHAR(1) = 'Y'
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -93,8 +94,14 @@ BEGIN
 			,398
 			)
 		SET @IdWebsite = 561
+		
+	 IF NOT EXISTS(SELECT 1 FROM Configuration_WebsitePrimaryAccount WHERE IdWebsite = @IdWebsite)
+	 BEGIN
+		SET @PrimaryAccountSetup = 'N'
+	 END	
+	
 
-	IF @IdAccount = 0
+	IF (@IdAccount = 0 OR @PrimaryAccountSetup = 'N')
 		SELECT @IdAccount = IdAccount
 		FROM Cache_Agent WITH (NOLOCK)
 		WHERE IdAgent = @ContactIdAgent
@@ -1195,10 +1202,10 @@ BEGIN
 					,IdListingAgent = NULL
 					,Comments = 'Automated lead aggregation.'
 					,ProcessStatus = 0
-				
+
 				DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
 				EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
-				
+
 				IF @ContactMobile <> ''
 				BEGIN
 					DECLARE @ActionUrl AS VARCHAR(2000)
