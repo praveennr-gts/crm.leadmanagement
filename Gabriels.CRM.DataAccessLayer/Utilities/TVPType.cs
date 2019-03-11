@@ -20,6 +20,7 @@
 		public const string Int = "dbo.IntTVP";
 		public const string String = "dbo.NVarCharTVP";
 		public const string SecondaryOwner = "dbo.SecondaryOwnerTVP";
+		public const string ActivityTypeQuestionAnswer = "dbo.ActivityTypeQuestionAnswerTVP";
 
 	}
 }

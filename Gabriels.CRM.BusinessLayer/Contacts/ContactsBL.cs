@@ -1165,5 +1165,25 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			return (await _contactsDAL.UpdateContactChangeLogStatusAsync(idContactChangeLog, isProcessed)) > 0;
 		}
+
+		public async Task<IEnumerable<ActivityQuestion>> GetActivityQuestionsByTypeAsync(int activityType)
+		{
+			
+			var result = await _contactsDAL.GetActivityQuestionsByTypeAsync(activityType);
+
+			return Mapper.Map<IEnumerable<ActivityQuestion>>(result);
+		}
+
+		public async Task<bool> AddLeadActivityAsync(int idContact, int idLead, int activityType, string comments, string idRecord, string idAgent, IEnumerable<ActivityTypeQuestionAnswer> activityTypeQuestionAnswers)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			idAgent = user.IdAgent ?? idAgent; 
+			var activityTypeQuestionAnswersInfo = Mapper.Map<IEnumerable<ActivityTypeQuestionAnswersInfo>>(activityTypeQuestionAnswers);
+			bool status =
+				(await
+					_contactsDAL.AddLeadActivityAsync(user.IdAppUser, idContact, idLead, activityType, idAgent, comments, idRecord,
+						activityTypeQuestionAnswersInfo) > 0);
+			return status;
+		}
 	}
 }

@@ -805,44 +805,7 @@ namespace Gabriels.CRM.LeadManagement
             return false;
             
         }
-        [RequiresAuthentication]
-        public static bool AddLeadActivity(int IdLead, int ActivityType,string Comments, int IdContact, string IdRecord = null)
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            
-            string IdAgent = currentUser.IdAgent;
-            int IdAppUser = currentUser.IdAppUser;
-
-            string lineBreak = "(\\r\\n)+";
-          Regex reg = new Regex(lineBreak);
-          Comments = reg.Replace(Comments, "--");
-          List<SqlParameter> parameters = new List<SqlParameter>
-                                        {
-                                            new SqlParameter("@IdAppUser", IdAppUser),
-                                            new SqlParameter("@IdLead", IdLead),
-                                            new SqlParameter("@ActivityType ", ActivityType),
-                                            new SqlParameter("@IdAgent", IdAgent ),
-                                            new SqlParameter("@Comments", Comments),
-                                            new SqlParameter("@IdRecord", IdRecord)
-                                        };
-           if(IdContact>-1)
-           {
-               parameters.Add(new SqlParameter("@IdContact", IdContact));
-           }
-           try
-            {
-                int RowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_AppendLeadActivity", parameters.ToArray(), out RowsAffected);
-                return (RowsAffected > 0);
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("AddLeadActivity Lead {0}{1}", IdLead, IdAgent), ex));
-            }
-            return false;
-
-        }
-       public static List<SavedEntry> GetSavedEntries(EntryType Type, int IdUser, Website Website)
+     public static List<SavedEntry> GetSavedEntries(EntryType Type, int IdUser, Website Website)
         {
             List<SavedEntry> entries = new List<SavedEntry>();
             SqlParameter[] parameters = new SqlParameter[]
