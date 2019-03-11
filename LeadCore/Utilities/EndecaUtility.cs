@@ -47,7 +47,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		{
 			OpenHousesPlus2Days = 1,
 			NewListingsLast7Days = 2,
-			PriceChangesLast60Days = 3
+			PriceChangesLast60Days = 3,
+			OpenHousesWeekend = 4
 		}
 
 		public static List<KeyValuePair<string, string>> GetCustomFilters(int IdAccount, int IdAccountGroup)
@@ -91,16 +92,10 @@ namespace Gabriels.CRM.LeadCore.Utilities
 				{
 					case CustomFilters.OpenHousesPlus2Days:
 						{
-							DateTime st = new DateTime(1970, 1, 1);
-							TimeSpan t = (DateTime.Now.ToUniversalTime() - st);
-							Int64 now = (Int64)(t.TotalMilliseconds + 0.5);
-
-							t = (DateTime.Now.AddDays(2).ToUniversalTime() - st);
-
-							Int64 in2Days = (Int64)(t.TotalMilliseconds + 0.5);
+							var now = DateTime.Now.ToUniversalTime();
 							EneQuery.NavRangeFilters.Add(ind,
 															 new RangeFilter(
-																 String.Format("OpenHouse1Date|BTWN {0} {1}", now, in2Days)));
+																 String.Format("OpenHouse1Date|BTWN {0} {1}", GetUnixTimestampMilliseconds(now), GetUnixTimestampMilliseconds(now.AddDays(2)))));
 							ind++;
 							break;
 						}
@@ -116,9 +111,27 @@ namespace Gabriels.CRM.LeadCore.Utilities
 							EneQuery.NavERecSearches.Add(searchInd, new ERecSearch("PriceChangeFlag", "Y"));
 							break;
 						}
+					case CustomFilters.OpenHousesWeekend:
+						{
+							var today = DateTime.Today;
+							var daysUntilSaturday = ((int)DayOfWeek.Saturday - (int)today.DayOfWeek + 7) % 7;
+							var nextSaturday = today.AddDays(daysUntilSaturday);
+
+							EneQuery.NavRangeFilters.Add(ind,
+															 new RangeFilter(
+																string.Format("OpenHouse1Date|BTWN {0} {1}", GetUnixTimestampMilliseconds(nextSaturday), GetUnixTimestampMilliseconds(nextSaturday.AddDays(2)))));
+							ind++;
+							break;
+						}
 				}
 			}
 			return EneQuery;
+		}
+
+		private static long GetUnixTimestampMilliseconds(DateTime utcDate)
+		{
+			var timeSpan = utcDate - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+			return (long)(timeSpan.TotalMilliseconds + 0.5);
 		}
 	}
 
