@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-using System.Text.RegularExpressions;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
@@ -10,12 +9,9 @@ using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
-using LeadManagement.Utilities;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
-using ContactType = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType;
 using Gabriels.CRM.Common.Utilities;
 
 namespace LeadManagement.Includes.ajax
@@ -316,12 +312,11 @@ namespace LeadManagement.Includes.ajax
 								});
 								// get lead status
 
-
-								var leadStatuses = UserController.GetLeadStatus().Select(LeadStatus => new
-							{
-								Name = LeadStatus.Key,
-								IdStatusGroup = LeadStatus.Value
-							});
+								var leadStatuses = (await ConfigurationBL.GetLeadStatusesAsync(currentUser.IdAccountGroup, currentUser.IdAccount)).Select(item => new
+								{
+									Name = item.Key,
+									IdStatusGroup = item.IdLeadStatus
+								});
 
 
 								// get templates

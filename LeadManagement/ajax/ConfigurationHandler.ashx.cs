@@ -1,12 +1,12 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using FizzWare.NBuilder;
 using Gabriels.CRM.BusinessLayer.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
+using System;
+using System.Threading.Tasks;
 using System.Linq;
-using Gabriels.CRM.BusinessLayer.Entities.Configuration;
-using FizzWare.NBuilder;
-using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 
 namespace LeadManagement.ajax
 {
@@ -16,12 +16,12 @@ namespace LeadManagement.ajax
 		private const string GetLifeStylesAction = "GetLifeStyles";
 		private const string GetChannelsAction = "GetChannels";
 		private const string GetClientCustomerTypesAction = "GetClientCustomerTypes";
-		private const string GetPropertyDescriptionTypesAction ="GetPropertyDescriptionTypes";
-		private const string GeLeadStatusesAction ="GetLeadStatuses";
+		private const string GetPropertyDescriptionTypesAction = "GetPropertyDescriptionTypes";
+		private const string GeLeadStatusesAction = "GetLeadStatuses";
 		private const string GetContactSecondaryOwnerConfigurationAction = "GetContactSecondaryOwnerConfiguration";
 		private const string GetFollowUpLeadConfigurationAction = "GetFollowUpLeadConfiguration";
 		private const string GetLeadStatusesAction = "GetLeadStatuses";
-		
+
 		public IConfigurationBL ConfigurationBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -32,71 +32,74 @@ namespace LeadManagement.ajax
 			switch (action)
 			{
 				case GetPropertyTypesAction:
-				{
-					return new ProcessActionResult
 					{
-						Status = true,
-						Data = new
+						return new ProcessActionResult
 						{
-							propertyTypes = await ConfigurationBL.GetPropertyTypesAsync()
-						}
-					};
-				}
+							Status = true,
+							Data = new
+							{
+								propertyTypes = await ConfigurationBL.GetPropertyTypesAsync()
+							}
+						};
+					}
 				case GetLifeStylesAction:
-				{
-					return new ProcessActionResult
 					{
-						Status = true,
-						Data = new
+						return new ProcessActionResult
 						{
-							lifeStyles = await ConfigurationBL.GetLifeStylesAsync()
-						}
-					};
-				}
+							Status = true,
+							Data = new
+							{
+								lifeStyles = await ConfigurationBL.GetLifeStylesAsync()
+							}
+						};
+					}
 				case GetChannelsAction:
-				{
-					return new ProcessActionResult
 					{
-						Status = true,
-						Data = new
+						return new ProcessActionResult
 						{
-							channels = await ConfigurationBL.GetChannelsAsync()
-						}
-					};
-				}
+							Status = true,
+							Data = new
+							{
+								channels = await ConfigurationBL.GetChannelsAsync()
+							}
+						};
+					}
 				case GetClientCustomerTypesAction:
-				{
-					return new ProcessActionResult
 					{
-						Status = true,
-						Data = new
+						return new ProcessActionResult
 						{
-							clientCustomerTypes = await ConfigurationBL.GetClientCustomerTypesAsync(user.Website.IdWebsite)
-						}
-					};
-				}
+							Status = true,
+							Data = new
+							{
+								clientCustomerTypes = await ConfigurationBL.GetClientCustomerTypesAsync(user.Website.IdWebsite)
+							}
+						};
+					}
 				case GetPropertyDescriptionTypesAction:
-				{
-					return new ProcessActionResult
 					{
-						Status = true,
-						Data = new
+						return new ProcessActionResult
 						{
-							propertyDescriptionTypes = await ConfigurationBL.GetPropertyDescriptionTypesAsync()
-						}
-					};
-				}
+							Status = true,
+							Data = new
+							{
+								propertyDescriptionTypes = await ConfigurationBL.GetPropertyDescriptionTypesAsync()
+							}
+						};
+					}
 				case GeLeadStatusesAction:
-				{
-					return new ProcessActionResult
 					{
-						Status = true,
-						Data = new
+						var result = ShouldMockData ? Builder<LeadStatus>.CreateListOfSize(2).Build()
+															: await ConfigurationBL.GetLeadStatusesAsync(user.IdAccountGroup, user.IdAccount);
+
+						return new ProcessActionResult
 						{
-							leadStatuses = UserController.GetLeadStatus().Select(kvp => new {IdLeadStatus = kvp.Value, Name = kvp.Key})
-						}
-					};
-				}
+							Status = true,
+							Data = new
+							{
+								leadStatuses = result
+							}
+						};
+					}
 				case GetContactSecondaryOwnerConfigurationAction:
 					{
 						var result = ShouldMockData ? Builder<ContactSecondaryOwnerConfiguration>.CreateListOfSize(2).Build()
@@ -120,19 +123,6 @@ namespace LeadManagement.ajax
 							Data = new
 							{
 								followUpLeadConfiguration = result
-							}
-						};
-					}
-				case GetLeadStatusesAction:
-					{
-						var result = ShouldMockData ? Builder<LeadStatus>.CreateListOfSize(2).Build()
-													: await ConfigurationBL.GetLeadStatusesAsync();
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new
-							{
-								leadStatuses = result
 							}
 						};
 					}
