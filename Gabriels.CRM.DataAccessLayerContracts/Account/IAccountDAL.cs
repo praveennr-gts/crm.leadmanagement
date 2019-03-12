@@ -32,7 +32,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 			string idNotificationPreference, string linkedInUrl, string realtorProfileUrl, string authenticationToken,
 			string googleSyncEnabled, string googleSyncAccessToken, string googleSyncExpirationDate, string googleSyncRefreshToken,
 			string leadRoutingEnabled, string instagramUrl, string contactEmail, string contactMobile, string contactWebsite,
-			string profileImageUrl, decimal? salesGoal, decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal);
+			string profileImageUrl, decimal? salesGoal, decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal,
+			bool followUpSMS, bool followUpEmail, bool followUpCalendar);
 		Task<SalesPipelineInfo> GetSalesPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate);
 
 		Task<RentalsPipelineInfo> GetRentalsPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate);
