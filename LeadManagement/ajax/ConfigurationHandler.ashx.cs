@@ -6,6 +6,7 @@ using Gabriels.CRM.LeadManagement;
 using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using FizzWare.NBuilder;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 
 namespace LeadManagement.ajax
 {
@@ -19,7 +20,8 @@ namespace LeadManagement.ajax
 		private const string GeLeadStatusesAction ="GetLeadStatuses";
 		private const string GetContactSecondaryOwnerConfigurationAction = "GetContactSecondaryOwnerConfiguration";
 		private const string GetFollowUpLeadConfigurationAction = "GetFollowUpLeadConfiguration";
-
+		private const string GetLeadStatusesAction = "GetLeadStatuses";
+		
 		public IConfigurationBL ConfigurationBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -118,6 +120,19 @@ namespace LeadManagement.ajax
 							Data = new
 							{
 								followUpLeadConfiguration = result
+							}
+						};
+					}
+				case GetLeadStatusesAction:
+					{
+						var result = ShouldMockData ? Builder<LeadStatus>.CreateListOfSize(2).Build()
+													: await ConfigurationBL.GetLeadStatusesAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								leadStatuses = result
 							}
 						};
 					}
