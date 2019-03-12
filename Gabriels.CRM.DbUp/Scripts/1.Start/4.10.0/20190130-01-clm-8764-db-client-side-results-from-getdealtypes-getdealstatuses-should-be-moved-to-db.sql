@@ -35,7 +35,8 @@ IF NOT EXISTS (
 		)
 BEGIN
 CREATE TABLE Configuration_DealTypesStatuses (
-	IdDealType INT
+	IdWebsite INT
+	,IdDealType INT
 	,IdDealStatus INT
 	)
 END

@@ -1,0 +1,417 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_Utility_ProcessNotificationEmailByIdNotificationEmail') IS NOT NULL
+	DROP PROCEDURE usp_Utility_ProcessNotificationEmailByIdNotificationEmail
+GO
+
+CREATE PROCEDURE usp_Utility_ProcessNotificationEmailByIdNotificationEmail @IdNotificationEmail INT
+AS
+BEGIN
+	DECLARE @IdNotificationType INT
+
+	SELECT @IdNotificationType = IdNotificationType
+	FROM Queue_EmailNotification
+	WHERE IdNotificationEmail = @IdNotificationEmail
+
+	--08/27/15: Adjust dates with UTC offset for display
+	IF @IdNotificationType = 10
+		-- ProcessStatus BitWise = 1
+	BEGIN
+		SELECT DISTINCT IdNotificationEmail = a.IdNotificationEmail
+			,IdAgent = c.IdAgent
+			,IdAccount = d.IdAccount
+			,IdAccountGroup = d.IdAccountGroup
+			,AgentEmail = c.AgentEmail
+			,AgentName = LTRIM(RTRIM(ISNULL(c.AgentNameFirst, '') + ' ' + ISNULL(c.AgentNameLast, '')))
+			,AgentPhonePrimary = c.AgentPhonePrimary
+			,AgentPhoneOffice = c.AgentPhoneOffice
+			,ShowingAgent_AgentName = d.NAME
+			,ShowingAgent_AgentEmail = ce.Email
+			,ShowingAgent_AgentPhonePrimary = cp.Phone
+			,ShowingAgent_ExtraInfo = d.ExtraInfo
+			,StartDate = CONVERT(VARCHAR, b.StartDate, 100)
+			,EndDate = CONVERT(VARCHAR, b.EndDate, 100)
+			,IdListing = b.IdListing
+			,Listing_Url = CASE 
+				WHEN ISNULL(f.WebsiteUrl, '') = ''
+					THEN ''
+				ELSE 'http://' + f.WebsiteUrl + '/id/' + b.IdListing
+				END
+			,Listing_PropertyThumbnail = e.PropertyThumbnail
+			,Listing_Title = e.Title
+			,IdShowingStatusOption = b.IdShowingStatusOption
+			,Note = b.Note
+			,TemplateHeaderLogo = cf.TemplateHeaderLogo
+			,@IdNotificationType AS 'IdNotificationType'
+		FROM dbo.Queue_EmailNotification a
+		INNER JOIN dbo.Listing_ShowingEvent b ON a.IdShowingEvent = b.IdShowingEvent
+		INNER JOIN dbo.Cache_Agent c ON a.IdListingAgent = c.IdAgent
+		INNER JOIN dbo.Contact d ON b.IdContactShowingAgent = d.IdContact
+		LEFT JOIN ContactEmails ce ON d.IdContact = ce.IdContact
+			AND ce.[Primary] = 1
+		LEFT JOIN ContactPhones cp ON d.IdContact = cp.IdContact
+			AND cp.[Primary] = 1
+		INNER JOIN dbo.RecordLookup e ON b.IdListing = e.IdRecord
+		LEFT JOIN dbo.Cache_ParentAccounts f ON d.IdAccountGroup = f.IdAccountGroup
+			AND d.IdAccount = f.IdAccount
+		LEFT JOIN dbo.Configuration_Feature cf ON (
+				d.IdAccount = cf.IdAccount
+				OR cf.IdAccount = 0
+				)
+			AND d.IdAccountGroup = cf.IdAccountGroup
+		WHERE a.ProcessStatus = 0
+			AND a.IdNotificationType = 10
+			AND b.Active = 'Y'
+			AND a.IdNotificationEmail = @IdNotificationEmail
+	END
+
+	IF @IdNotificationType = 11
+		-- ProcessStatus BitWise = 2
+	BEGIN
+		SELECT DISTINCT IdNotificationEmail = a.IdNotificationEmail
+			,IdAgent = c.IdAgent
+			,IdAccount = d.IdAccount
+			,IdAccountGroup = d.IdAccountGroup
+			,AgentEmail = c.AgentEmail
+			,AgentName = LTRIM(RTRIM(ISNULL(c.AgentNameFirst, '') + ' ' + ISNULL(c.AgentNameLast, '')))
+			,AgentPhonePrimary = c.AgentPhonePrimary
+			,AgentPhoneOffice = c.AgentPhoneOffice
+			,AgentPhoto = c.AgentPhoto
+			,ShowingAgent_AgentName = d.NAME
+			,ShowingAgent_AgentEmail = ce.Email
+			,ShowingAgent_AgentPhonePrimary = cp.Phone
+			,ShowingAgent_ExtraInfo = d.ExtraInfo
+			,StartDate = CONVERT(VARCHAR, b.StartDate, 100)
+			,EndDate = CONVERT(VARCHAR, b.EndDate, 100)
+			,IdListing = b.IdListing
+			,Listing_Url = CASE 
+				WHEN ISNULL(f.WebsiteUrl, '') = ''
+					THEN ''
+				ELSE 'http://' + f.WebsiteUrl + '/id/' + b.IdListing
+				END
+			,Listing_PropertyThumbnail = e.PropertyThumbnail
+			,Listing_Title = e.Title
+			,IdShowingStatusOption = b.IdShowingStatusOption
+			,Note = b.Note
+			,TemplateHeaderLogo = cf.TemplateHeaderLogo
+			,@IdNotificationType AS 'IdNotificationType'
+		FROM dbo.Queue_EmailNotification a
+		INNER JOIN dbo.Listing_ShowingEvent b ON a.IdShowingEvent = b.IdShowingEvent
+		INNER JOIN dbo.Cache_Agent c ON a.IdListingAgent = c.IdAgent
+		INNER JOIN dbo.Contact d ON b.IdContactShowingAgent = d.IdContact
+		LEFT JOIN ContactEmails ce ON d.IdContact = ce.IdContact
+			AND ce.[Primary] = 1
+		LEFT JOIN ContactPhones cp ON d.IdContact = cp.IdContact
+			AND cp.[Primary] = 1
+		INNER JOIN dbo.RecordLookup e ON b.IdListing = e.IdRecord
+		LEFT JOIN dbo.Cache_ParentAccounts f ON d.IdAccountGroup = f.IdAccountGroup
+			AND d.IdAccount = f.IdAccount
+		LEFT JOIN dbo.Configuration_Feature cf ON (
+				d.IdAccount = cf.IdAccount
+				OR cf.IdAccount = 0
+				)
+			AND d.IdAccountGroup = cf.IdAccountGroup
+		WHERE a.ProcessStatus & 1 = 1
+			AND a.ProcessStatus & 2 = 0 -- Showing Notification Has Been Sent
+			AND a.IdNotificationType = 10
+			AND DATEADD(HOUR, 2, b.EndDate) < GETDATE()
+			AND b.IdShowingStatusOption < 6 -- DO NOT SEND NOTIFICATION FOR FOLLOW UP EVENTS
+			AND b.Active = 'Y'
+			AND a.IdNotificationEmail = @IdNotificationEmail
+			-- Update ProcessStatus to 5 + 2 = 7 (111) or 1 + 2 = 3 (11) When Showing Feedback is Sent
+	END
+
+	IF @IdNotificationType = 12
+		-- ProcessStatus BitWise = 4
+	BEGIN
+		SELECT DISTINCT IdNotificationEmail = a.IdNotificationEmail
+			,IdAgent = c.IdAgent
+			,IdAccount = d.IdAccount
+			,IdAccountGroup = d.IdAccountGroup
+			,AgentEmail = c.AgentEmail
+			,AgentName = LTRIM(RTRIM(ISNULL(c.AgentNameFirst, '') + ' ' + ISNULL(c.AgentNameLast, '')))
+			,AgentPhonePrimary = c.AgentPhonePrimary
+			,AgentPhoneOffice = c.AgentPhoneOffice
+			,AgentPhoto = c.AgentPhoto
+			,ShowingAgent_AgentName = d.NAME
+			,ShowingAgent_AgentEmail = ce.Email
+			,ShowingAgent_AgentPhonePrimary = cp.Phone
+			,ShowingAgent_ExtraInfo = d.ExtraInfo
+			,StartDate = CONVERT(VARCHAR, b.StartDate, 100)
+			,EndDate = CONVERT(VARCHAR, b.EndDate, 100)
+			,IdListing = b.IdListing
+			,Listing_Url = CASE 
+				WHEN ISNULL(f.WebsiteUrl, '') = ''
+					THEN ''
+				ELSE 'http://' + f.WebsiteUrl + '/id/' + b.IdListing
+				END
+			,Listing_PropertyThumbnail = e.PropertyThumbnail
+			,Listing_Title = e.Title
+			,IdShowingStatusOption = b.IdShowingStatusOption
+			,Note = b.Note
+			,TemplateHeaderLogo = cf.TemplateHeaderLogo
+			,@IdNotificationType AS 'IdNotificationType'
+		FROM dbo.Queue_EmailNotification a
+		INNER JOIN dbo.Listing_ShowingEvent b ON a.IdShowingEvent = b.IdShowingEvent
+		INNER JOIN dbo.Cache_Agent c ON a.IdListingAgent = c.IdAgent
+		INNER JOIN dbo.Contact d ON b.IdContactShowingAgent = d.IdContact
+		LEFT JOIN ContactEmails ce ON d.IdContact = ce.IdContact
+			AND ce.[Primary] = 1
+		LEFT JOIN ContactPhones cp ON d.IdContact = cp.IdContact
+			AND cp.[Primary] = 1
+		INNER JOIN dbo.RecordLookup e ON b.IdListing = e.IdRecord
+		LEFT JOIN dbo.Cache_ParentAccounts f ON d.IdAccountGroup = f.IdAccountGroup
+			AND d.IdAccount = f.IdAccount
+		LEFT JOIN dbo.Configuration_Feature cf ON (
+				d.IdAccount = cf.IdAccount
+				OR cf.IdAccount = 0
+				)
+			AND d.IdAccountGroup = cf.IdAccountGroup
+		WHERE a.ProcessStatus & 1 = 1
+			AND a.ProcessStatus & 4 = 0
+			AND a.IdNotificationType = 10
+			AND c.IdWebsite = 483
+			AND b.IdShowingStatusOption < 6
+			AND b.Active = 'Y'
+			AND b.EndDate < GETDATE()
+			AND a.IdNotificationEmail = @IdNotificationEmail
+			--Updating the ProcessStatus to 1 + 4 = 5 after the notification has been sent
+	END
+
+	IF @IdNotificationType IN (
+			20
+			,21
+			,22
+			,25
+			,26
+			)
+	BEGIN
+		SELECT *
+		INTO #Configuration_Feature
+		FROM Configuration_Feature
+
+		SELECT DISTINCT IdNotificationEmail = a.IdNotificationEmail
+			,IdAccount = c.IdAccount
+			,IdAccountGroup = c.IdAccountGroup
+			,IdLead = a.IdLead
+			,IdContact = b.IdContact
+			,IdUser = b.IdUser
+			,LeadStatus = f.NAME
+			,LeadType = e.NAME
+			,ContactName = c.NAME
+			,ContactEmail = ce.Email
+			,ContactPhone = cp.Phone
+			,ContactTag = STUFF((
+					SELECT ',' + Con.NAME
+					FROM ContactTag CT
+					INNER JOIN Configuration_Tags con ON CT.IdTag = con.IdTag
+					WHERE CT.IdContact = c.IdContact
+						AND ISNULL(CT.Active, 1) = 1
+					FOR XML PATH('')
+					), 1, 1, '')
+			,ContactDateCreated = CONVERT(VARCHAR, c.DateCreated, 101)
+			,IdAgent = ISNULL(d.IdAgent, '')
+			,AgentEmail = ISNULL(CASE 
+					WHEN c.IdAccountGroup = 514
+						AND b.IdLeadType = 25
+						AND @IdNotificationType = 20
+						THEN bo.NotificationEmail + ','
+					ELSE ''
+					END, '') + COALESCE(dbo.udf_Customization_GetAgentNotificationEmail(c.IdContact, @IdNotificationType), NULLIF(d.AgentEmail, ''), CASE 
+					WHEN c.IdAccountGroup = 514
+						AND ISNULL(b.LeadFlag, '') <> 'Company Lead'
+						THEN ''
+					ELSE g.NotificationEmail
+					END)
+			,AgentName = CASE 
+				WHEN c.IdAgent = ''
+					THEN 'Administrator'
+				ELSE LTRIM(RTRIM(ISNULL(d.AgentNameFirst, '') + ' ' + ISNULL(d.AgentNameLast, '')))
+				END
+			,AgentPhoneMobile = CASE 
+				WHEN ISNULL(j.ContactMobile, '') <> ''
+					THEN j.ContactMobile
+				ELSE d.AgentPhoneMobile
+				END
+			,WebsiteUrl = ISNULL(h.WebsiteURL, '#')
+			,Comments = a.Comments
+			,IdWebsite = h.IdWebsite
+			,TemplateHeaderLogo = g.TemplateHeaderLogo
+			,ActionUrl = CASE 
+				WHEN u.WebsiteUrl IS NULL
+					THEN '#'
+				ELSE 'http://' + u.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, b.IdContact)
+				END
+			,IdNotificationPreference = ISNULL(j.IdNotificationPreference, 1)
+			,TemplateHeaderLogoDark = REPLACE(g.TemplateHeaderLogo, '/bright/', '/dark/')
+			,@IdNotificationType AS 'IdNotificationType'
+		FROM dbo.Queue_EmailNotification a WITH (NOLOCK)
+		INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
+		INNER JOIN dbo.Contact c WITH (NOLOCK) ON b.IdContact = c.IdContact
+		LEFT JOIN ContactEmails ce ON c.IdContact = ce.IdContact
+			AND ce.[Primary] = 1
+		LEFT JOIN ContactPhones cp ON c.IdContact = cp.IdContact
+			AND cp.[Primary] = 1
+		INNER JOIN dbo.LeadType e WITH (NOLOCK) ON b.IdLeadType = e.IdLeadType
+		INNER JOIN dbo.LeadStatus f WITH (NOLOCK) ON b.IdLeadStatus = f.IdLeadStatus
+		INNER JOIN dbo.#Configuration_Feature g WITH (NOLOCK) ON (
+				c.IdAccount = g.IdAccount
+				OR g.IdAccount = 0
+				)
+			AND c.IdAccountGroup = g.IdAccountGroup
+		INNER JOIN dbo.Cache_ParentAccounts h WITH (NOLOCK) ON c.IdAccountGroup = h.IdAccountGroup
+			AND c.IdAccount = h.IdAccount
+		LEFT JOIN dbo.Cache_Agent d WITH (NOLOCK) ON d.IdAgent = c.IdAgent
+			AND d.IdAccountGroup = c.IdAccountGroup
+			AND d.IdWebsite = h.IdWebsite
+		LEFT JOIN dbo.Configuration_AccountGroupCRMUrlAssociation u WITH (NOLOCK) ON (
+				u.IdAccount = c.IdAccount
+				OR u.IdAccount = 0
+				)
+			AND u.IdAccountGroup = c.IdAccountGroup
+		LEFT JOIN dbo.AppUser j WITH (NOLOCK) ON d.IdAgent = j.IdRecord
+			AND d.IdAccountGroup = j.IdAccountGroup
+			AND j.RecordType = 2 -- Assume notification on agent level
+		LEFT JOIN dbo.BHHS_Office_NotificationEmail bo WITH (NOLOCK) ON c.IdAccountGroup = bo.IdAccountGroup
+			AND c.IdAccount = bo.IdAccount
+		WHERE a.ProcessStatus = 0
+			AND a.IdNotificationType = @IdNotificationType
+			AND c.Active = 1
+			AND a.IdNotificationEmail = @IdNotificationEmail
+	END
+
+	IF @IdNotificationType IN (40)
+	BEGIN
+		SELECT DISTINCT IdNotificationEmail = a.IdNotificationEmail
+			,IdAccount = c.IdAccount
+			,IdAccountGroup = c.IdAccountGroup
+			,IdLead = a.IdLead
+			,IdContact = b.IdContact
+			,IdUser = b.IdUser
+			,LeadStatus = f.NAME
+			,LeadType = e.NAME
+			,LeadDateLastActive = b.DateLastActive
+			,ContactName = c.NAME
+			,ContactEmail = ce.Email
+			,ContactPhone = cp.Phone
+			,ContactTag = STUFF((
+					SELECT ',' + Con.NAME
+					FROM ContactTag CT
+					INNER JOIN Configuration_Tags con ON CT.IdTag = con.IdTag
+					WHERE CT.IdContact = c.IdContact
+						AND ISNULL(CT.Active, 1) = 1
+					FOR XML PATH('')
+					), 1, 1, '')
+			,ContactDateCreated = CONVERT(VARCHAR, c.DateCreated, 101)
+			,IdAgent = ISNULL(d.IdAgent, '')
+			,AgentEmail = COALESCE(dbo.udf_Customization_GetAgentNotificationEmail(c.IdContact, @IdNotificationType), NULLIF(d.AgentEmail, ''), g.NotificationEmail)
+			,AgentName = CASE 
+				WHEN c.IdAgent = ''
+					THEN 'Administrator'
+				ELSE LTRIM(RTRIM(ISNULL(d.AgentNameFirst, '') + ' ' + ISNULL(d.AgentNameLast, '')))
+				END
+			,AgentPhoneMobile = CASE 
+				WHEN ISNULL(j.ContactMobile, '') <> ''
+					THEN j.ContactMobile
+				ELSE d.AgentPhoneMobile
+				END
+			,WebsiteUrl = ISNULL(h.WebsiteURL, '#')
+			,Comments = a.Comments
+			,IdWebsite = h.IdWebsite
+			,TemplateHeaderLogo = g.TemplateHeaderLogo
+			,ActionUrl = CASE 
+				WHEN u.WebsiteUrl IS NULL
+					THEN '#'
+				ELSE 'http://' + u.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, b.IdContact)
+				END
+			,IdNotificationPreference = ISNULL(j.IdNotificationPreference, 1)
+			,@IdNotificationType AS 'IdNotificationType'
+		FROM dbo.Queue_EmailNotification a
+		INNER JOIN dbo.Lead b ON a.IdLead = b.IdLead
+		INNER JOIN dbo.Contact c ON b.IdContact = c.IdContact
+		LEFT JOIN ContactEmails ce ON c.IdContact = ce.IdContact
+			AND ce.[Primary] = 1
+		LEFT JOIN ContactPhones cp ON c.IdContact = cp.IdContact
+			AND cp.[Primary] = 1
+		INNER JOIN dbo.LeadType e ON b.IdLeadType = e.IdLeadType
+		INNER JOIN dbo.LeadStatus f ON b.IdLeadStatus = f.IdLeadStatus
+		INNER JOIN dbo.Configuration_Feature g ON (
+				c.IdAccount = g.IdAccount
+				OR g.IdAccount = 0
+				)
+			AND c.IdAccountGroup = g.IdAccountGroup
+		INNER JOIN dbo.Cache_ParentAccounts h ON c.IdAccountGroup = h.IdAccountGroup
+			AND c.IdAccount = h.IdAccount
+		LEFT JOIN dbo.Cache_Agent d ON d.IdAgent = c.IdAgent
+			AND d.IdAccountGroup = c.IdAccountGroup
+			AND d.IdWebsite = h.IdWebsite
+		LEFT JOIN dbo.Configuration_AccountGroupCRMUrlAssociation u ON (
+				u.IdAccount = c.IdAccount
+				OR u.IdAccount = 0
+				)
+			AND u.IdAccountGroup = c.IdAccountGroup
+		LEFT JOIN dbo.AppUser j ON d.IdAgent = j.IdRecord
+			AND d.IdAccountGroup = j.IdAccountGroup
+			AND j.RecordType = 2 -- Assume notification on agent level
+		WHERE a.ProcessStatus = 0
+			AND a.IdNotificationType = @IdNotificationType
+			AND c.Active = 1
+			AND a.IdNotificationEmail = @IdNotificationEmail
+	END
+
+	IF @IdNotificationType = 100
+	BEGIN
+		EXEC dbo.usp_Utility_AE_ProjectManager_ProcessNotificationEmail
+
+		SELECT 100 AS IdNotificationType
+	END
+
+	IF @IdNotificationType IN (
+			1
+			,2
+			,3
+			,4
+			,5
+			,6
+			,7
+			,8
+			)
+	BEGIN
+		SELECT b.FirstName
+			,b.LastName
+			,b.Email AS AgentEmail
+			,c.TemplateHeaderLogo
+			,d.WebsiteUrl AS HostName
+			,a.IdNotificationType
+			,b.IdAccountGroup
+			,dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) AS IdAccount
+			,a.NotificationData
+			,a.Comments
+			,a.IdNotificationEmail
+			,@IdNotificationType AS 'IdNotificationType'
+		FROM Queue_EmailNotification a
+		INNER JOIN AppUser b ON a.IdAppUser = b.IdAppUser
+		INNER JOIN Configuration_Feature c ON b.IdAccountGroup = c.IdAccountGroup
+			AND (
+				dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) = c.IdAccount
+				OR c.IdAccount = 0
+				)
+		INNER JOIN Configuration_AccountGroupCRMUrlAssociation d ON b.IdAccountGroup = d.IdAccountGroup
+			AND (
+				dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) = d.IdAccount
+				OR d.IdAccount = 0
+				)
+		WHERE a.IdNotificationType = @IdNotificationType
+			AND a.ProcessStatus = 0
+			AND a.IdNotificationEmail = @IdNotificationEmail
+	END
+END
+GO
+
+GRANT EXEC
+	ON [dbo].usp_Utility_ProcessNotificationEmailByIdNotificationEmail
+	TO [crm]

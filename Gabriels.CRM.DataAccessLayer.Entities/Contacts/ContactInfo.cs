@@ -21,12 +21,10 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public string ContactGroupName { get; set; }
 		public string ContactGroupKey { get; set; }
 		public int IdAccount { get; set; }
-
 		public ContactCompanyInfo Company { get; set; }
 		public int? IdCompany { get; set; }
 		public string CompanyName { get; set; }
 		public int? EmployeeCount { get; set; }
-		
 		public ContactPreferenceInfo Preference { get; set; }
 		public SellerPreferenceInfo SellerPreference { get; set; }
 		public RenterPreferenceInfo RenterPreference { get; set; }
@@ -71,7 +69,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public List<ContactNoteInfo> Notes { get; set; }
 		public List<LaunchStatusInfo> LaunchStatuses { get; set; }
 		public List<UploadedProtectedFileInfo> UploadedProtectedFiles { get; set; }
-
 		public int IdUser { get; set; }
 		public int IdWebsite { get; set; }
 		public DateTime? LastActive { get; set; }
@@ -89,9 +86,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public int? IdLeadStatus { get; set; }
 		public int? IdLeadType { get; set; }
 		public decimal? Referral { get; set; }
-
 		public int TotalResults { get; set; }
-
 		public List<ContactInquiryInfo> ContactInquiries { get; set; }
 		public ContactInfo[] ChildContacts { get; set; }
 		public List<ListingInfo> SavedListings { get; set; }
@@ -101,9 +96,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public List<DripMarketingCampaignInfo> DripMarketingCampaigns { get; set; }
 		public List<ListingSearchCampaignInfo> ListingSearchCampaigns { get; set; }
 		public List<ContactTagInfo> ContactTags { get; set; }
-
 		public string ContactTypeIds { get; set; }
-
 		public int? IdAppUserConsultant { get; set; }
+		public IEnumerable<SecondaryOwnerInfo> SecondaryOwners { get; set; }
 	}
 }

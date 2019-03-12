@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.UI;
+using FizzWare.NBuilder;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
@@ -108,7 +109,7 @@ namespace LeadManagement.Includes.ajax
 						}
 
 					#endregion
-
+					
 					#region GetQuickSearchResults
 
 					case PageAction.GetQuickSearchResults:

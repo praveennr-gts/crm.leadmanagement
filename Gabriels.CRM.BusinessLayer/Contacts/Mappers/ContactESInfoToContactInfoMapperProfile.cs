@@ -126,6 +126,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => src.Lead != null  && src.Lead.Type != null ? src.Lead.Type : string.Empty))
 				.ForMember(dts => dts.LastActive,
 					map => map.ResolveUsing(src => src.Date.LastActive));
+			
+			CreateMap<SecondaryOwnerESInfo, SecondaryOwnerInfo>();
 		}
 	}
 }

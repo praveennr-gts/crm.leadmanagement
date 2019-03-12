@@ -180,6 +180,12 @@ BEGIN
 			,LastUpdated
 		FROM [dbo].[Cache_Accounts_LocationInfo_Processing] WITH (NOLOCK)
 
+		UPDATE Cache_Accounts_LocationInfo
+		SET AccountAddressCity = ' ' + AccountAddressCity
+		FROM Cache_Accounts_LocationInfo
+		WHERE IdAccountGroup = 279
+		AND ISNULL(AccountAddress2, '') <> ''
+
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Accounts LocationInfo Refresh Completed')
 
@@ -546,6 +552,11 @@ BEGIN
 		WHERE a.IdAccountGroup = b.IdAccountGroup
 			AND a.IdAccount = b.IdAccount
 
+
+	  -- DE IdWebsite Update
+
+	  UPDATE Cache_ParentAccounts_Process SET IdWebsite = 526 WHERE IdAccountGroup = 526
+
 		--update Cache_ParentAccounts set idwebsite=398,idaccountprimary=3001 where IdAccount=4381 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Virtual Account Setup Completed')
@@ -782,6 +793,10 @@ BEGIN
 				,704
 				)
 
+		UPDATE Cache_ParentAccounts
+		SET PrimaryContactEmail = 'info@saunders.com'
+		WHERE IdWebsite = 524
+
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Delta Process Completed')
 
@@ -971,9 +986,10 @@ BEGIN
 	FROM CRM_Listings.dbo.Refresh_Log
 	WHERE DATEDIFF(dd, LogDateTime, GETDATE()) > 30
 END
-
 GO
 
 GRANT EXEC
 	ON [dbo].usp_Cache_RefreshAccount
 	TO [crm]
+
+GO

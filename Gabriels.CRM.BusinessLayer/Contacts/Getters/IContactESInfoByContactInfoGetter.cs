@@ -6,6 +6,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 {
 	public interface IContactESInfoByContactInfoGetter
 	{
-		Task<ContactESInfo> GetRecordAsync(ContactInfo contactInfo);
+		Task<ContactESInfo> GetRecordAsync(ContactInfo dbContactInfo, ContactInfo contactInfo = null);
 	}
 }

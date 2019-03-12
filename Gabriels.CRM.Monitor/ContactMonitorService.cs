@@ -107,11 +107,19 @@ namespace Gabriels.CRM.Monitor
 
 			try
 			{
-				if (string.Equals(item.Action, InsertAction, StringComparison.CurrentCultureIgnoreCase) || string.Equals(item.Action, UpdateAction, StringComparison.CurrentCultureIgnoreCase))
+				if (string.Equals(item.Action, InsertAction, StringComparison.CurrentCultureIgnoreCase))
 				{
 					var contactsBL = ModuleContainer.Container.Resolve<IContactsBL>();
 
 					await contactsBL.IndexByIdContactAsync(item.IdContact);
+
+					await contactsBL.UpdateContactChangeLogStatusAsync(item.IdContactChangeLog, true);
+				}
+				else if (string.Equals(item.Action, UpdateAction, StringComparison.CurrentCultureIgnoreCase))
+				{
+					var contactsBL = ModuleContainer.Container.Resolve<IContactsBL>();
+
+					await contactsBL.UpdatePartialByIdContactAsync(item.IdContact);
 
 					await contactsBL.UpdateContactChangeLogStatusAsync(item.IdContactChangeLog, true);
 				}

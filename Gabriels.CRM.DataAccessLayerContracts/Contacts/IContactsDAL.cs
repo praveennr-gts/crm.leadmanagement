@@ -175,8 +175,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task IndexAsync(ContactESInfo contactInfo);
 
 		Task IndexManyAsync(IEnumerable<ContactESInfo> contacts);
-		
-		Task UpdateAsync(ContactESInfo contactInfo);
+
+		Task UpdateAsync(ContactESInfo contactInfo, string script, Dictionary<string, object> scriptParams);
 
 		Task UpdatePartialAsync(int id, object partialDocument);
 
@@ -191,5 +191,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<int> UpdateContactChangeLogStatusAsync(int idContactChangeLog, bool isProcessed);
 
 		Task<IEnumerable<ContactInquiryDataInfo>> GetInquiryDataByIdContactsAsync(IEnumerable<IntValueInfo> idContacts);
+
+		Task<IEnumerable<ActivityQuestionInfo>> GetActivityQuestionsByTypeAsync(int activityType);
+
+		Task<int> AddLeadActivityAsync(int idAppUser, int idContact, int idLead, int activityType, string idAgent,
+			string comments, string idRecord, IEnumerable<ActivityTypeQuestionAnswersInfo> activityTypeQuestionAnswers);
 	}	
 }

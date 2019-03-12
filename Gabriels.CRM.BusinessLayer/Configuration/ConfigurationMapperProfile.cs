@@ -13,12 +13,14 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			CreateMap<ChannelInfo, Channel>();
 			CreateMap<ClientCustomerTypeInfo, ClientCustomerType>();
 			CreateMap<PropertyDescriptionTypeInfo, PropertyDescriptionType>();
+			CreateMap<ContactSecondaryOwnerConfigurationInfo, ContactSecondaryOwnerConfiguration>();
 
 			CreateMap<PropertyType, PropertyTypeInfo>();
 			CreateMap<LifeStyle, LifeStyleInfo>();
 			CreateMap<Channel, ChannelInfo>();
 			CreateMap<ClientCustomerType, ClientCustomerTypeInfo>();
 			CreateMap<PropertyDescriptionType, PropertyDescriptionTypeInfo>();
+			CreateMap<ContactSecondaryOwnerConfiguration, ContactSecondaryOwnerConfigurationInfo>();
 		}
 	}
 }
