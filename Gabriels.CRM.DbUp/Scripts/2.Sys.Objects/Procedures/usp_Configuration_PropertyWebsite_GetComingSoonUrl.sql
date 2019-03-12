@@ -11,7 +11,9 @@ GO
 CREATE PROCEDURE usp_Configuration_PropertyWebsite_GetComingSoonUrl @IdWebsite INT = NULL
 AS
 BEGIN
-	SELECT 'http://172.20.2.55:9001/generateComingSoonPropertyWebsiteUrl' AS GenerateComingSoonPropertyWebsiteAPI
+	SELECT PropertyWebsiteComingSoonServiceURL AS GenerateComingSoonPropertyWebsiteAPI
+	FROM Configuration_Website_Settings
+	WHERE IdWebsite = @IdWebsite
 END
 GO
 

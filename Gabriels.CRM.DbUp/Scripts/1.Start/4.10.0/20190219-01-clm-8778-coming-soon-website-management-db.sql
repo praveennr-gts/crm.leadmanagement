@@ -129,3 +129,15 @@ IF NOT EXISTS (
 BEGIN
 	ALTER TABLE Listing_PocketListing ADD Title VARCHAR(200)
 END
+
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Configuration_Website_Settings'
+			AND COLUMN_NAME = 'PropertyWebsiteComingSoonServiceURL'
+		)
+BEGIN
+	ALTER TABLE Configuration_Website_Settings ADD PropertyWebsiteComingSoonServiceURL VARCHAR(500)
+END
