@@ -18,7 +18,7 @@ CREATE PROCEDURE [dbo].[usp_Listing_CreatePocketListing] @IdAccountGroup INT
 	,@State VARCHAR(50) = NULL
 	,@Country VARCHAR(50) = NULL
 	,@Channel VARCHAR(20) = NULL
-	,@Title VARCHAR(200) = NULL
+	,@AddrDisplay VARCHAR(200) = NULL
 AS
 BEGIN
 	INSERT INTO dbo.Listing_PocketListing (
@@ -47,7 +47,7 @@ BEGIN
 		,@State
 		,@Country
 		,@Channel
-		,@Title
+		,@AddrDisplay
 		)
 
 	SELECT SCOPE_IDENTITY() AS IdListing
