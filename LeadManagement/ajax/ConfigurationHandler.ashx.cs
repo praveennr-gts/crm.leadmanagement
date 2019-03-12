@@ -18,6 +18,7 @@ namespace LeadManagement.ajax
 		private const string GetPropertyDescriptionTypesAction ="GetPropertyDescriptionTypes";
 		private const string GeLeadStatusesAction ="GetLeadStatuses";
 		private const string GetContactSecondaryOwnerConfigurationAction = "GetContactSecondaryOwnerConfiguration";
+		private const string GetFollowUpLeadConfigurationAction = "GetFollowUpLeadConfiguration";
 
 		public IConfigurationBL ConfigurationBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -104,6 +105,19 @@ namespace LeadManagement.ajax
 							Data = new
 							{
 								contactSecondaryOwnerConfiguration = result
+							}
+						};
+					}
+				case GetFollowUpLeadConfigurationAction:
+					{
+						var result = ShouldMockData ? Builder<FollowUpLeadConfiguration>.CreateListOfSize(2).Build()
+													: await ConfigurationBL.GetFollowUpLeadConfigurationInfoAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								followUpLeadConfiguration = result
 							}
 						};
 					}
