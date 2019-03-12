@@ -1603,5 +1603,58 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			//Assert
 			Assert.IsNotNull(result);
 		}
+
+		[Test]
+		public async Task Test_GetActivityQuestionsByTypeAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
+			var listingsDAL = new Mock<IListingsDAL>();
+			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
+
+			contactsDAL.Setup(dal => dal.GetActivityQuestionsByTypeAsync(It.IsAny<int>()))
+				.Returns(Task.FromResult<IEnumerable<ActivityQuestionInfo>>(new List<ActivityQuestionInfo>()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { Website = new Website() });
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
+
+			//Act
+			var result = await contactsBL.GetActivityQuestionsByTypeAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+
+		}
+
+		[Test]
+		public async Task Test_AddLeadActivityAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
+			var listingsDAL = new Mock<IListingsDAL>();
+			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { Website = new Website() });
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
+
+			//Act
+			var result = await contactsBL.AddLeadActivityAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IEnumerable<ActivityTypeQuestionAnswer>>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
 	}
 }

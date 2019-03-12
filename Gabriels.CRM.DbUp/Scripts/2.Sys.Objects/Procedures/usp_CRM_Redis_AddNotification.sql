@@ -18,11 +18,11 @@ BEGIN
 	
 	DECLARE @IdClient INT = dbo.udf_GetRedisPrefixByIdWebsite(@IdWebsite)
 
-	DECLARE @FileServiceUrl VARCHAR(50) = dbo.udf_CRM_GetEnvironmentVariable('FileServiceUrl');
-	--SET @FileServiceUrl = 'http://10.20.4.124:9411';
+	DECLARE @EmailServiceUrl VARCHAR(50) = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl');
+	--SET @FileServiceUrl = 'http://10.20.4.124:9401';
 
 	BEGIN TRY
-		EXEC usp_CRM_CLR_RedisNotificationBacklogLPUSH @IdClient, @IdNotificationEmail, @FileServiceUrl
+		EXEC usp_CRM_CLR_RedisNotificationBacklogLPUSH @IdClient, @IdNotificationEmail, @EmailServiceUrl
 		SELECT 'SUCCESS'
 	END TRY
 	BEGIN CATCH

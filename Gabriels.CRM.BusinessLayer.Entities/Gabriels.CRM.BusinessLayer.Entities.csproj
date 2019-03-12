@@ -81,6 +81,8 @@
     <Compile Include="Common\StringValue.cs" />
     <Compile Include="Common\TypeValue.cs" />
     <Compile Include="Configuration\ContactSecondaryOwnerConfiguration.cs" />
+    <Compile Include="Contacts\ActivityQuestion.cs" />
+    <Compile Include="Contacts\ActivityTypeQuestionAnswer.cs" />
     <Compile Include="Contacts\AgentMatchingRenters.cs" />
     <Compile Include="Contacts\AgentMatchingResidentialBuyers.cs" />
     <Compile Include="Contacts\ContactAssignment.cs" />
