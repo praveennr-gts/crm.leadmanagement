@@ -131,7 +131,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		private static long GetUnixTimestampMilliseconds(DateTime utcDate)
 		{
 			var timeSpan = utcDate - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-			return (long)(timeSpan.TotalMilliseconds + 0.5);
+			return (long)Math.Ceiling(timeSpan.TotalMilliseconds);
 		}
 	}
 
