@@ -122,9 +122,24 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(ContactTagInfo.Action),
 		};
 
+		private static readonly List<string> secondaryOwner = new List<string>
+		{
+			nameof(SecondaryOwnerInfo.IdAppUser),
+			nameof(SecondaryOwnerInfo.IdAccountGroup),
+			nameof(SecondaryOwnerInfo.IdAccount),
+			nameof(SecondaryOwnerInfo.IdAgent),
+			nameof(SecondaryOwnerInfo.AssignmentType)
+		};
+
 		private static readonly List<string> valueType = new List<string> 
 		{ 
 			nameof(TypeValueInfo<string>.Value)
+		};
+
+		private static readonly List<string> activityTypeQuestionAnswerType = new List<string>
+		{
+			nameof(ActivityTypeQuestionAnswersInfo.IdActivityTypeQuestion),
+			nameof(ActivityTypeQuestionAnswersInfo.Answer)
 		};
 
 		public static List<string> ContactPhone
@@ -202,6 +217,11 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			get { return contactTagType; }
 		}
 
+		public static List<string> SecondaryOwner
+		{
+			get { return secondaryOwner; }
+		}
+
 		public static List<string> IntType
 		{
 			get { return valueType; }
@@ -210,6 +230,11 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		public static List<string> StringType
 		{
 			get { return valueType; }
+		}
+
+		public static List<string> ActivityTypeQuestionAnswerType
+		{
+			get { return activityTypeQuestionAnswerType; }
 		}
 	}
 }

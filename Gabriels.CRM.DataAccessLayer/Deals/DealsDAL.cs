@@ -15,16 +15,11 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 		{
 		}
 
-		public async Task<IEnumerable<DealTypeInfo>> GetDealTypesAsync(int idWebsite)
+		public async Task<IEnumerable<DealTypeInfo>> GetDealTypesStatusesAsync(int idWebsite)
 		{
-			return await QueryAsync<DealTypeInfo>("usp_Configuration_GetDealTypes", new { IdWebsite = idWebsite });
-		}
+			var result = await QueryAsync<dynamic>("usp_Configuration_GetDealTypesStatuses", new { IdWebsite = idWebsite });
 
-		public async Task<IEnumerable<DealStatusInfo>> GetDealStatusesTypesAsync(int idWebsite)
-		{
-			var result = await QueryAsync<dynamic>("usp_Configuration_GetDealStatusesTypes", new { IdWebsite = idWebsite });
-
-			return Slapper.AutoMapper.MapDynamic<DealStatusInfo>(result);
+			return Slapper.AutoMapper.MapDynamic<DealTypeInfo>(result);
 		}
 	}
 }

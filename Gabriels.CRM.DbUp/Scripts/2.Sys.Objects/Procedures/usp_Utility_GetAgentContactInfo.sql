@@ -14,6 +14,7 @@ AS
 BEGIN
 	SELECT a.IdWebsite
 		,AgentPhoto = ISNULL(API.ProfileImageUrl, a.AgentPhoto)
+		,AgentName = ISNULL(a.AgentNameFirst, '') + ' ' + ISNULL(a.AgentNameLast, '')
 		,AgentEmail = CASE 
 			WHEN ISNULL(b.ContactEmail, '') = ''
 				THEN a.AgentEmail

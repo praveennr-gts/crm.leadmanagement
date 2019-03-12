@@ -22,7 +22,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("zip")]
 		public string Zip { get; set; }
 
-		[JsonProperty("IdListing", NullValueHandling = NullValueHandling.Ignore)]
+		[JsonProperty("IdListing")]
 		public string IdListing { get; set; }
 	}
 }
