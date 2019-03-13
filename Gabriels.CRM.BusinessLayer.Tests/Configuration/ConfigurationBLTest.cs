@@ -393,7 +393,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 
 			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
 
-			configurationDAL.Setup(dal => dal.GetFollowUpLeadConfigurationInfoByIdWebsiteAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<FollowUpLeadConfigurationInfo>>(new List<FollowUpLeadConfigurationInfo>()));
+			configurationDAL.Setup(dal => dal.GetFollowUpLeadConfigurationInfoByIdWebsiteAsync(It.IsAny<int>())).Returns(Task.FromResult<FollowUpLeadConfigurationInfo>(new FollowUpLeadConfigurationInfo()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
 			//Act

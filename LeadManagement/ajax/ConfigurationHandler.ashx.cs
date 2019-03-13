@@ -115,7 +115,7 @@ namespace LeadManagement.ajax
 					}
 				case GetFollowUpLeadConfigurationAction:
 					{
-						var result = ShouldMockData ? Builder<FollowUpLeadConfiguration>.CreateListOfSize(2).Build()
+						var result = ShouldMockData ? Builder<FollowUpLeadConfiguration>.CreateNew().Build()
 													: await ConfigurationBL.GetFollowUpLeadConfigurationInfoAsync();
 						return new ProcessActionResult
 						{

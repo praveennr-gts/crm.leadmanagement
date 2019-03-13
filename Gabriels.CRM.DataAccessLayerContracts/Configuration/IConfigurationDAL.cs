@@ -30,6 +30,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 
 		Task<IEnumerable<ContactSecondaryOwnerConfigurationInfo>> GetContactSecondaryOwnerConfigurationInfoByIdWebsiteAsync(int idWebsite);
 
-		Task<IEnumerable<FollowUpLeadConfigurationInfo>> GetFollowUpLeadConfigurationInfoByIdWebsiteAsync(int idWebsite);
+		Task<FollowUpLeadConfigurationInfo> GetFollowUpLeadConfigurationInfoByIdWebsiteAsync(int idWebsite);
 	}
 }

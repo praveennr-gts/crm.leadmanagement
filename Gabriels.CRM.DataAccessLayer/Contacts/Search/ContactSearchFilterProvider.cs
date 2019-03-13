@@ -261,5 +261,36 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 						)
 					);
 		}
+
+		public QueryContainer GetLastActiveDateFilter(DateTime? startLastActiveDate, DateTime endLastActiveDate)
+		{
+			return
+				startLastActiveDate != null 
+					? new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n
+						.Path(p => p.Date)
+							.Query(q => q
+								.DateRange(dr => dr
+									.Field(field => field.Date.LastActive)
+									.GreaterThanOrEquals(((DateTime)startLastActiveDate).ToString(DateTimeFormats.ESDateFormatString))
+									.LessThanOrEquals(endLastActiveDate.ToString(DateTimeFormats.ESDateFormatString))
+									.Format(DateTimeFormats.ESDateFormatString)
+									.TimeZone("EST")
+								)
+							)
+						)
+					: new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n
+						.Path(p => p.Date)
+							.Query(q => q
+								.DateRange(dr => dr
+									.Field(field => field.Date.LastActive)
+									.LessThanOrEquals(endLastActiveDate.ToString(DateTimeFormats.ESDateFormatString))
+									.Format(DateTimeFormats.ESDateFormatString)
+									.TimeZone("EST")
+								)
+							)
+						);
+		}
 	}
 }

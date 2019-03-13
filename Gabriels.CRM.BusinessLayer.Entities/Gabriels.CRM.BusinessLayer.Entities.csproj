@@ -87,6 +87,7 @@
     <Compile Include="Contacts\ContactAssignment.cs" />
     <Compile Include="Contacts\ContactChangeLog.cs" />
     <Compile Include="Contacts\ContactConsultant.cs" />
+    <Compile Include="Contacts\ContactFollowUp.cs" />
     <Compile Include="Contacts\ContactGroup.cs" />
     <Compile Include="Contacts\ContactPurchaseType.cs" />
     <Compile Include="Contacts\ETeamMember.cs" />

@@ -47,6 +47,6 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		Task<IEnumerable<ContactSecondaryOwnerConfiguration>> GetContactSecondaryOwnerConfigurationInfoAsync();
 
-		Task<IEnumerable<FollowUpLeadConfiguration>> GetFollowUpLeadConfigurationInfoAsync();
+		Task<FollowUpLeadConfiguration> GetFollowUpLeadConfigurationInfoAsync();
 	}
 }

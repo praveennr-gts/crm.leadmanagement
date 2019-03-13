@@ -178,13 +178,13 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return Mapper.Map<IEnumerable<ContactSecondaryOwnerConfiguration>>(result);
 		}
 
-		public async Task<IEnumerable<FollowUpLeadConfiguration>> GetFollowUpLeadConfigurationInfoAsync()
+		public async Task<FollowUpLeadConfiguration> GetFollowUpLeadConfigurationInfoAsync()
 		{
 			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
 
 			var result = await _configurationDAL.GetFollowUpLeadConfigurationInfoByIdWebsiteAsync(idWebsite);
 
-			return Mapper.Map<IEnumerable<FollowUpLeadConfiguration>>(result);
+			return Mapper.Map<FollowUpLeadConfiguration>(result);
 		}
 	}
 }
