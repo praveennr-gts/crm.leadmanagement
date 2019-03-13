@@ -768,7 +768,7 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.DeletePocketListing:
 						{
-							status = await ListingsBL.UpdatePocketListingAsync(ActionParameters.GetInt("idlisting"), null, "N", null);
+							status = await ListingsBL.UpdatePocketListingAsync(ActionParameters.GetInt("idlisting"), null, "N", null, null, null, null, null, null, null);
 							
 							result = new ProcessActionResult
 							{
@@ -780,7 +780,20 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.UpdatePocketListing:
 						{
-							status = await ListingsBL.UpdatePocketListingAsync(ActionParameters.GetInt("idlisting"), ActionParameters.GetString("listinginfo"), ActionParameters.GetString("active"), ActionParameters.GetString("zipCode"));
+							var listingInfo = ActionParameters.GetString("listinginfo");
+							var listingInfoDictionary = JsonConvert.DeserializeObject<Dictionary<string, string>>(listingInfo);
+
+							status = await ListingsBL.UpdatePocketListingAsync(
+								ActionParameters.GetInt("idlisting"), 
+								ActionParameters.GetString("listinginfo"), 
+								ActionParameters.GetString("active"),
+								listingInfoDictionary.ContainsKey("AddrZip") ? listingInfoDictionary["AddrZip"] : string.Empty,
+								listingInfoDictionary.ContainsKey("Address") ? listingInfoDictionary["Address"] : string.Empty,
+								listingInfoDictionary.ContainsKey("AddrDisplay") ? listingInfoDictionary["AddrDisplay"] : string.Empty,
+								listingInfoDictionary.ContainsKey("AddrCity") ? listingInfoDictionary["AddrCity"] : string.Empty,
+								listingInfoDictionary.ContainsKey("AddrState") ? listingInfoDictionary["AddrState"] : string.Empty,
+								listingInfoDictionary.ContainsKey("AddrCountry") ? listingInfoDictionary["AddrCountry"] : string.Empty,
+								listingInfoDictionary.ContainsKey("Channel") ? listingInfoDictionary["Channel"].Split('|').Last().Trim() : string.Empty);
 
                             result = new ProcessActionResult
                             {

@@ -68,11 +68,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return await _listingsDAL.CreatePocketListingAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent, listingInfo, zipCode,  address,  addrDisplay,  city,  state,  country,  channel);
 		}
 
-		public async Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, string active, string zipCode)
+		public async Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, string active, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await _listingsDAL.UpdatePocketListingAsync(idListing, listingInfo, active, zipCode, user.Token) > 0;
+			return await _listingsDAL.UpdatePocketListingAsync(idListing, listingInfo, active, zipCode, address, addrDisplay, city, state, country, channel, user.Token) > 0;
 		}
 
 		public async Task<IEnumerable<ListingExpenseCategory>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite)
