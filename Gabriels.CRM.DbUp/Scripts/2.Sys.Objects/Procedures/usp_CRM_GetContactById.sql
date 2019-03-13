@@ -42,7 +42,7 @@ BEGIN
 		SELECT @IdAccount = IdAccount
 			,@IdAccountGroup = IdAccountGroup
 			,@IdAgent = CASE 
-				WHEN RecordType = 2
+				WHEN RecordType = 2 OR RecordType = 5
 					THEN IdRecord
 				ELSE NULL
 				END
