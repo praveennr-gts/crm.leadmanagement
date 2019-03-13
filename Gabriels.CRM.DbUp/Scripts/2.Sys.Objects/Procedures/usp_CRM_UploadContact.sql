@@ -13,7 +13,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdContactGroup INT
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@Name NVARCHAR(100)
-	,@Email NVARCHAR(150)
+	,@ContactEmails ContactEmailTVP readonly
 	,@ExtraInfo VARCHAR(MAX) = '[]'
 	,@Tag VARCHAR(MAX) = ''
 	,@IdParentContact INT = NULL
@@ -34,6 +34,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdContactGroup INT
 	,@CommercialBudget DECIMAL(14, 2) = NULL
 	,@ResidentialBudget DECIMAL(14, 2) = NULL
 	,@RenterBudget DECIMAL(14, 2) = NULL
+	,@AgentEmail NVARCHAR(150) = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -42,15 +43,42 @@ BEGIN
 		BEGIN TRANSACTION
 
 		DECLARE @IdContact INT
-			,@MinId INT = 0
-			,@MaxId INT = 0
-			,@TagValue VARCHAR(MAX)
 			,@IdCompany INT
 			,@IdWebsite INT
 			,@IdLead INT
 			,@IdAppUser INT
-			,@IdTag INT
 			,@ErrorMessage VARCHAR(4000)
+			,@Contact_IdAgent VARCHAR(50) = NULL
+
+		SELECT @IdWebsite = IdWebsite
+		FROM Cache_ParentAccounts WITH (NOLOCK)
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+
+		IF ISNULL(@AgentEmail, '') <> ''
+		BEGIN
+			SELECT @Contact_IdAgent = CA.IdAgent
+			FROM Cache_Agent CA WITH (NOLOCK)
+			INNER JOIN AppUser A WITH (NOLOCK) ON CA.AgentEmail = A.Email
+				AND CA.IdAccountGroup = A.IdAccountGroup
+				AND (
+					CA.IdAgent = A.IdRecord
+					OR CA.GTSAgentId = A.GTSAgentId
+					)
+			WHERE CA.AgentEmail = @AgentEmail
+				AND CA.IdWebsite = @IdWebsite
+				AND A.Active = 'Y'
+
+			IF @Contact_IdAgent IS NULL
+				SELECT @Contact_IdAgent = IdAgent
+				FROM Cache_Agent WITH (NOLOCK)
+				WHERE AgentEmail = @AgentEmail
+					AND IdWebsite = @IdWebsite
+					AND (
+						dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+						OR @IdAccount = 0
+						)
+		END
 
 		SELECT @IdAppUser = IdAppUser
 			,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -60,42 +88,23 @@ BEGIN
 				dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
 				OR @IdAccount = 0
 				)
-			AND IdRecord = @IdAgent
+			AND IdRecord = ISNULL(@Contact_IdAgent, @IdAgent)
 
-		SELECT @IdWebsite = IdWebsite
-		FROM Cache_ParentAccounts WITH (NOLOCK)
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
-
-		CREATE TABLE #Email (
-			IdEmail INT Identity(1, 1)
-			,Email VARCHAR(100)
-			)
-
-		INSERT INTO #Email (Email)
-		SELECT Email = a.Value
-		FROM dbo.Split(@Email, '^') a
-		WHERE ISNULL(a.Value, '') <> ''
+		IF NOT EXISTS (
+				SELECT 1
+				FROM dbo.Configuration_WebsitePrimaryAccount WITH (NOLOCK)
+				WHERE IdWebsite = @IdWebsite
+				)
+			SELECT @IdAccount = IdAccount
+			FROM Cache_Agent WITH (NOLOCK)
+			WHERE IdAgent = ISNULL(@Contact_IdAgent, @IdAgent)
+				AND IdWebsite = @IdWebsite
 
 		DECLARE @EmailCheck VARCHAR(150)
 
 		SELECT @EmailCheck = Email
-		FROM #Email
-		WHERE IdEmail = 1
-
-		CREATE TABLE #Tag (
-			IdNo INT
-			,TagName VARCHAR(MAX)
-			)
-
-		INSERT INTO #Tag (
-			IdNo
-			,TagName
-			)
-		SELECT IdNo = a.Id
-			,TagName = a.Value
-		FROM dbo.Split(@Tag, '^') a
-		WHERE ISNULL(a.Value, '') <> ''
+		FROM @ContactEmails
+		WHERE [Primary] = 1
 
 		CREATE TABLE #Phone (
 			IdPhone INT Identity(1, 1)
@@ -125,7 +134,7 @@ BEGIN
 			AND ISNULL(NAME, '') = ISNULL(@Name, '')
 			AND IdAccount = @IdAccount
 			AND IdAccountGroup = @IdAccountGroup
-			AND ISNULL(IdAgent, '') = ISNULL(@IdAgent, '')
+			AND ISNULL(IdAgent, '') = COALESCE(@Contact_IdAgent, @IdAgent, '')
 			AND Active = 1
 
 		IF @IdContact IS NULL
@@ -150,7 +159,7 @@ BEGIN
 			VALUES (
 				@IdContactGroup
 				,@IdParentContact
-				,ISNULL(@IdAgent, '')
+				,COALESCE(@Contact_IdAgent, @IdAgent, '')
 				,@IdAccount
 				,@IdAccountGroup
 				,ISNULL(@Name, '')
@@ -189,90 +198,64 @@ BEGIN
 					,@Notes
 					,@IdAppUser
 
-			SELECT @MinId = MIN(IdNo)
-				,@MaxId = MAX(IdNo)
-			FROM #Tag
+			UPDATE ContactTag
+			SET Active = 0
+			WHERE Idcontact = @IdContact
 
-			WHILE @MinId <= @MaxID
-			BEGIN
-				SELECT @TagValue = TagName
-				FROM #Tag
-				WHERE IdNo = @MinId
+			CREATE TABLE #Tag (
+				IdTag INT
+				,TagName VARCHAR(100)
+				)
 
-				SELECT @IdTag = IdTag
-				FROM Configuration_Tags WITH (NOLOCK)
-				WHERE IdAccountGroup = @IdAccountGroup
+			INSERT INTO #Tag (TagName)
+			SELECT TagName = a.Value
+			FROM dbo.Split(@Tag, '^') a
+			WHERE ISNULL(a.value, '') <> ''
+
+			UPDATE T
+			SET T.IdTag = M.IdTag
+			FROM #Tag T
+			INNER JOIN (
+				SELECT TOP 1 C.IdTag
+					,C.NAME
+				FROM Configuration_Tags C
+				INNER JOIN #Tag T ON C.IdAccountGroup = @IdAccountGroup
 					AND (
-						IdAccount = @IdAccount
-						OR IdAccount = 0
+						C.IdAccount = @IdAccount
+						OR C.IdAccount = 0
 						OR @IdAccount = 0
 						)
-					AND NAME = @TagValue
+					AND T.TagName = C.NAME
 					AND (
-						IdAppUser = @IdAppUser
+						ISNULL(IdAppUser, '') = ISNULL(@IdAppUser, '')
 						OR IsCompany = 1
 						OR IsPredefined = 1
 						)
 				ORDER BY CASE 
-						WHEN IdAppUser = @IdAppUser
-							THEN 2
-						ELSE 1
+						WHEN @IdAppUser = IdAppUser
+							THEN 1
+						ELSE 2
 						END
+				) M ON TagName = M.NAME
 
-				IF ISNULL(@IdTag, '') <> ''
-					INSERT INTO ContactTag (
-						IdContact
-						,IdTag
-						,Active
-						)
-					VALUES (
-						@IdContact
-						,@IdTag
-						,1
-						)
-				ELSE
-				BEGIN
-					INSERT INTO Configuration_Tags (
-						NAME
-						,IsPredefined
-						,IdAccountGroup
-						,IdAccount
-						,IdAppUser
-						,IsCompany
-						)
-					SELECT @TagValue
-						,0
-						,@IdAccountGroup
-						,@IdAccount
-						,@IdAppUser
-						,CASE 
-							WHEN @IdAppUser > 0
-								THEN 0
-							ELSE 1
-							END
+			UPDATE C
+			SET C.IsCompany = CASE 
+					WHEN @IdAppUser > 0
+						THEN 0
+					ELSE 1
+					END
+			FROM Configuration_Tags C
+			INNER JOIN #Tag T ON C.IdTag = T.IdTag
 
-					SET @IdTag = SCOPE_IDENTITY()
-
-					UPDATE Configuration_Tags
-					SET [Key] = LOWER(dbo.[fn_GenerateSlug](NAME) + '-' + convert(VARCHAR, IdTag))
-					WHERE IdTag = @IdTag
-
-					INSERT INTO ContactTag (
-						IdContact
-						,IdTag
-						,Active
-						)
-					VALUES (
-						@IdContact
-						,@IdTag
-						,1
-						)
-				END
-
-				SET @MinId = @MinId + 1
-				SET @IdTag = NULL
-				SET @TagValue = NULL
-			END
+			INSERT INTO ContactTag (
+				IdContact
+				,IdTag
+				,Active
+				)
+			SELECT @IdContact
+				,IdTag
+				,1
+			FROM #Tag
 
 			INSERT INTO ContactPhones (
 				IdContact
@@ -300,13 +283,9 @@ BEGIN
 				)
 			SELECT @IdContact
 				,Email
-				,0
-				,CASE 
-					WHEN IdEmail = 1
-						THEN 1
-					ELSE 0
-					END
-			FROM #Email
+				,Verified
+				,[Primary]
+			FROM @ContactEmails
 
 			IF ISNULL(@Company, '') <> ''
 			BEGIN
@@ -621,7 +600,7 @@ BEGIN
 			UPDATE Contact
 			SET IdContactGroup = @IdContactGroup
 				,IdParentContact = @IdParentContact
-				,IdAgent = ISNULL(@IdAgent, IdAgent)
+				,IdAgent = COALESCE(@Contact_IdAgent, @IdAgent, IdAgent)
 				,IdAccount = @IdAccount
 				,IdAccountGroup = @IdAccountGroup
 				,NAME = ISNULL(@Name, '')
@@ -643,99 +622,6 @@ BEGIN
 				SELECT @Idcontact
 					,@Notes
 					,@IdAppUser
-
-			SELECT @MinId = MIN(IdNo)
-				,@MaxId = MAX(IdNo)
-			FROM #Tag
-
-			WHILE @MinId <= @MaxID
-			BEGIN
-				SELECT @TagValue = TagName
-				FROM #Tag
-				WHERE IdNo = @MinId
-
-				SELECT @IdTag = IdTag
-				FROM Configuration_Tags WITH (NOLOCK)
-				WHERE IdAccountGroup = @IdAccountGroup
-					AND (
-						IdAccount = @IdAccount
-						OR IdAccount = 0
-						OR @IdAccount = 0
-						)
-					AND NAME = @TagValue
-					AND (
-						IdAppUser = @IdAppUser
-						OR IsCompany = 1
-						OR IsPredefined = 1
-						)
-				ORDER BY CASE 
-						WHEN IdAppUser = @IdAppUser
-							THEN 2
-						ELSE 1
-						END
-
-				IF ISNULL(@IdTag, '') <> ''
-				BEGIN
-					IF NOT EXISTS (
-							SELECT 1
-							FROM ContactTag
-							WHERE Idcontact = @IdContact
-								AND IdTag = @IdTag
-							)
-						INSERT INTO ContactTag (
-							IdContact
-							,IdTag
-							,Active
-							)
-						VALUES (
-							@IdContact
-							,@IdTag
-							,1
-							)
-				END
-				ELSE
-				BEGIN
-					INSERT INTO Configuration_Tags (
-						NAME
-						,IsPredefined
-						,IdAccountGroup
-						,IdAccount
-						,IdAppUser
-						,IsCompany
-						)
-					SELECT @TagValue
-						,0
-						,@IdAccountGroup
-						,@IdAccount
-						,@IdAppUser
-						,CASE 
-							WHEN @IdAppUser > 0
-								THEN 0
-							ELSE 1
-							END
-
-					SET @IdTag = SCOPE_IDENTITY()
-
-					UPDATE Configuration_Tags
-					SET [Key] = LOWER(dbo.[fn_GenerateSlug](NAME) + '-' + convert(VARCHAR, IdTag))
-					WHERE IdTag = @IdTag
-
-					INSERT INTO ContactTag (
-						IdContact
-						,IdTag
-						,Active
-						)
-					VALUES (
-						@IdContact
-						,@IdTag
-						,1
-						)
-				END
-
-				SET @MinId = @MinId + 1
-				SET @IdTag = NULL
-				SET @TagValue = NULL
-			END
 
 			IF EXISTS (
 					SELECT 1
@@ -767,7 +653,7 @@ BEGIN
 
 			IF EXISTS (
 					SELECT 1
-					FROM #Email
+					FROM @ContactEmails
 					)
 			BEGIN
 				DELETE
@@ -781,14 +667,10 @@ BEGIN
 					,[Primary]
 					)
 				SELECT @IdContact
-					,Email
-					,0
-					,CASE 
-						WHEN IdEmail = 1
-							THEN 1
-						ELSE 0
-						END
-				FROM #Email
+				,Email
+				,Verified
+				,[Primary]
+			FROM @ContactEmails
 			END
 
 			IF ISNULL(@Company, '') <> ''
@@ -981,7 +863,6 @@ BEGIN
 						AND ISNULL(CT.Active, 1) = 1
 					FOR XML PATH('')
 					), 1, 1, '') AS Tags
-
 
 		COMMIT TRANSACTION
 	END TRY
