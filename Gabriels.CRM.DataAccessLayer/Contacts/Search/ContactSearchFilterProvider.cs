@@ -93,7 +93,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 																				   .Value(idAccountGroup))));
 			if (idAccount != 0)
 			{
-				return result && new QueryContainerDescriptor<ContactESInfo>().Nested(
+				result = result && new QueryContainerDescriptor<ContactESInfo>().Nested(
 								nested => nested.Path(path => path.SecondaryOwners)
 												.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().IdAccount)
 																					   .Value(idAccount))));
@@ -101,7 +101,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 
 			if (!string.IsNullOrEmpty(idAgent))
 			{
-				return result && new QueryContainerDescriptor<ContactESInfo>().Nested(
+				result = result && new QueryContainerDescriptor<ContactESInfo>().Nested(
 								nested => nested.Path(path => path.SecondaryOwners)
 												.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().IdAgent)
 																					   .Value(idAgent))));
