@@ -42,7 +42,7 @@ BEGIN
 		SELECT @IdAccount = IdAccount
 			,@IdAccountGroup = IdAccountGroup
 			,@IdAgent = CASE 
-				WHEN RecordType = 2
+				WHEN RecordType = 2 OR RecordType = 5
 					THEN IdRecord
 				ELSE NULL
 				END
@@ -286,8 +286,7 @@ BEGIN
 		LEFT JOIN dbo.Configuration_UnsubscribedEmails CU WITH (NOLOCK) ON cee.Email = CU.Email
 			AND CU.IdWebsite = @IdWebsite
 			AND (
-				ISNULL(@IdAgent, '') = CU.IdAgent
-				OR CU.IdAgent = ''
+				ISNULL(@IdAgent, '') = CU.IdAgent OR CU.IdAgent = '' OR EXISTS(SELECT * FROM ContactSecondaryOwners WHERE IdContact = @IdContact AND IdAppUser = @IdAppUser)
 				)
 		LEFT JOIN dbo.LeadType ltt WITH (NOLOCK) ON @IsAdminMode = 0
 			AND d.IdLeadType = ltt.IdLeadType
