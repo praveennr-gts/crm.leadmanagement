@@ -70,8 +70,8 @@ namespace Gabriels.CRM.LeadManagement
             Description = Convert.ToString(record["Description"]);
             Type = Convert.ToInt32(record["ActivityType"]);
             EnableStats = record.Table.Columns.Contains("enableStats") && (Convert.ToString(record["enableStats"]) == "Y");
-			IdCategory = record.Table.Columns.Contains("IdCategory") ? Convert.ToInt32(record["IdCategory"]) : 0;
-			CategoryName = record.Table.Columns.Contains("CategoryName") ? Convert.ToString(record["CategoryName"]) : null;
+			IdCategory = record.Table.Columns.Contains("IdCategory") && !(record["IdCategory"] is DBNull) ? Convert.ToInt32(record["IdCategory"]) : 0;
+			CategoryName = record.Table.Columns.Contains("CategoryName") && !(record["CategoryName"] is DBNull) ? Convert.ToString(record["CategoryName"]) : null;
 		}
 	}
 
