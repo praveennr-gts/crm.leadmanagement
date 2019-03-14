@@ -87,14 +87,11 @@
 		GetThemes,
 		ReassignLead,
 		GetAgentsRanked,
-		AddLeadActivity,
 		AddLeadCampaign,
 		AddContactGroup,
 		AddContact,
 		AddTemplate,
 		AddServiceProvider,
-
-
 		MoveContactGroup,
 
 
@@ -451,7 +448,12 @@
 		GetETeamMembers,
 		GetMatchingResidentialBuyersResultsByIdListing,
 		GetGTSConsultants,
-		GetAgentsDetailsByIds
+		CreateComingSoonPropertyWebsiteRequest,
+		GetComingSoonPropertyWebsite,
+		GetAgentsDetailsByIds,
+		Deactivate,
+		MatchActiveListing,
+		GetMatchedActiveListings
 	}
 
 	public enum ListingFilterType

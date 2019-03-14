@@ -79,6 +79,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 													   string orderBy = "dateassigned",
 													   bool orderAscending = false);
 
+		Task<Tuple<IEnumerable<ContactFollowUp>, int>> SearchFollowUpContactsAsync(
+														string status,
+														bool followUpToday,
+														int recordsFrom = 0,
+														int? recordsTo = null,
+														string orderBy = "dateassigned",
+														bool orderAscending = false);
+
 		Task<IEnumerable<ContactType>> GetContactTypesAsync(int? idWebsite = null);
 
 		Task<IEnumerable<ContactType>> GetContactTypesByIdContactAsync(int idContact);
@@ -164,5 +172,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<IEnumerable<ContactChangeLog>> GetUnprocessedContactChangeLogsAsync();
 
 		Task<bool> UpdateContactChangeLogStatusAsync(int idContactChangeLog, bool isProcessed);
+
+		Task<IEnumerable<ActivityQuestion>> GetActivityQuestionsByTypeAsync(int activityType);
+
+		Task<bool> AddLeadActivityAsync(int idContact, int idLead, int activityType, string comments,
+			string idRecord, string idAgent, IEnumerable<ActivityTypeQuestionAnswer> activityTypeQuestionAnswers);
 	}
 }

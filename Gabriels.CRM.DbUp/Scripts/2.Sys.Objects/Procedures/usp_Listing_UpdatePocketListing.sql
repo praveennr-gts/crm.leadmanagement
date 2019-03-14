@@ -1,3 +1,9 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 IF OBJECT_ID('usp_Listing_UpdatePocketListing') IS NOT NULL
 	DROP PROCEDURE usp_Listing_UpdatePocketListing
 GO
@@ -7,6 +13,12 @@ CREATE PROCEDURE [dbo].[usp_Listing_UpdatePocketListing] @IdListing INT
 	,@Active CHAR(1) = NULL
 	,@AuthenticationToken VARCHAR(500) = NULL
 	,@ZipCode VARCHAR(50) = NULL
+	,@Address VARCHAR(200) = NULL
+	,@City VARCHAR(50) = NULL
+	,@State VARCHAR(50) = NULL
+	,@Country VARCHAR(50) = NULL
+	,@Channel VARCHAR(20) = NULL
+	,@Title VARCHAR(200) = NULL
 AS
 BEGIN
 	--06/17/15: CLM-1194 - Mauritius SIR would like Agents to be able to access Pocket Listings created by Brokers also
@@ -51,6 +63,12 @@ BEGIN
 		SET ListingInfo = ISNULL(@ListingInfo, ListingInfo)
 			,Active = ISNULL(@Active, Active)
 			,ZipCode = ISNULL(@ZipCode, ZipCode)
+			,Address = ISNULL(@Address, Address)
+			,City = ISNULL(@City, City)
+			,STATE = ISNULL(@State, STATE)
+			,Country = ISNULL(@Country, Country)
+			,Channel = ISNULL(@Channel, Channel)
+			,Title = ISNULL(@Title, Title)
 		WHERE IdAccount = @IdAccount
 			AND IdAccountGroup = @IdAccountGroup
 			AND (

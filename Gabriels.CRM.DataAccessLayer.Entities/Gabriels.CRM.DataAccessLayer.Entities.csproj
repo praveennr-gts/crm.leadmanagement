@@ -89,9 +89,12 @@
     <Compile Include="Campaigns\CampaignInfo.cs" />
     <Compile Include="Campaigns\DripMarketingCampaignInfo.cs" />
     <Compile Include="Campaigns\ListingSearchCampaignInfo.cs" />
+    <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteInfo.cs" />
+    <Compile Include="ComingSoonPropertyWebsite\ListingInfo.cs" />
     <Compile Include="Common\StringValueInfo.cs" />
     <Compile Include="Common\TypeValueInfo.cs" />
     <Compile Include="Common\IntValueInfo.cs" />
+    <Compile Include="Configuration\FollowUpLeadConfigurationInfo.cs" />
     <Compile Include="Configuration\ContactSecondaryOwnerConfigurationInfo.cs" />
     <Compile Include="Configuration\ElasticSearchConfigurationInfo.cs" />
     <Compile Include="ContactsES\SecondaryOwnerESInfo.cs" />
@@ -112,9 +115,12 @@
     <Compile Include="ContactsES\RenterESInfo.cs" />
     <Compile Include="ContactsES\ResidentialBuyerESInfo.cs" />
     <Compile Include="ContactsES\SellerESInfo.cs" />
+    <Compile Include="Contacts\ActivityQuestionInfo.cs" />
+    <Compile Include="Contacts\ActivityTypeQuestionAnswersInfo.cs" />
     <Compile Include="Contacts\AgentMatchingRentersInfo.cs" />
     <Compile Include="Contacts\ContactActivityInfo.cs" />
     <Compile Include="Contacts\AgentMatchingResidentialBuyersInfo.cs" />
+    <Compile Include="Contacts\ContactFollowUpInfo.cs" />
     <Compile Include="Contacts\ContactConsultantInfo.cs" />
     <Compile Include="Contacts\ContactGroupInfo.cs" />
     <Compile Include="Contacts\ContactInquiryDataInfo.cs" />

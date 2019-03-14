@@ -163,6 +163,13 @@ BEGIN
 		FROM dbo.Contact WITH (NOLOCK)
 		WHERE IdContact = @IdContact
 
+		IF @Name IS NULL
+		BEGIN
+			SELECT @Name = NAME
+			FROM dbo.Contact WITH (NOLOCK)
+			WHERE IdContact = @IdContact
+		END
+
 		SELECT @IdAccount = IdAccount
 			,@IdAccountGroup = IdAccountGroup
 			,@IdUser = CASE 
@@ -429,7 +436,7 @@ BEGIN
 						THEN ISNULL(@Name, '') + ' Home Purchase Date for "Home" purchase type'
 					WHEN @IdPurchaseType = 2
 						THEN ISNULL(@Name, '') + ' Lease/Rent Date for "Lease/Rent" purchase type'
-					ELSE @Name + 'Purchase Date'
+					ELSE @Name + ' Purchase Date'
 					END
 
 			EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup

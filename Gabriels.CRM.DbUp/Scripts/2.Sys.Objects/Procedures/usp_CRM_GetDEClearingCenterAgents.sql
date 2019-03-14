@@ -41,6 +41,7 @@ BEGIN
 			ISNULL(@SearchTerm, '') = ''
 			OR A.FirstName + ISNULL(' ' + A.LastName, '') LIKE '%' + @SearchTerm + '%'
 			)
+		AND CA.IdAgent IS NOT NULL
 
 	SELECT Count(*) AS 'TotalNoOfAgent'
 	FROM dbo.Appuser A WITH (NOLOCK)
@@ -54,6 +55,7 @@ BEGIN
 	WHERE R.IdWebsite = @IdWebsite
 		AND A.Active = 'Y'
 		AND R.RoleName IN('Clearing Center Consultant','Clearing Center Manager')
+		AND CA.IdAgent IS NOT NULL
 END
 GO
 

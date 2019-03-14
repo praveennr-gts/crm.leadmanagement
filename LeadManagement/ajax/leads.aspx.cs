@@ -9,12 +9,9 @@ using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
-using LeadManagement.Utilities;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
-using ContactType = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType;
 using Gabriels.CRM.Common.Utilities;
 
 namespace LeadManagement.Includes.ajax
@@ -315,12 +312,11 @@ namespace LeadManagement.Includes.ajax
 								});
 								// get lead status
 
-
-								var leadStatuses = UserController.GetLeadStatus().Select(LeadStatus => new
-							{
-								Name = LeadStatus.Key,
-								IdStatusGroup = LeadStatus.Value
-							});
+								var leadStatuses = (await ConfigurationBL.GetLeadStatusesAsync(currentUser.IdAccountGroup, currentUser.IdAccount)).Select(item => new
+								{
+									Name = item.Key,
+									IdStatusGroup = item.IdLeadStatus
+								});
 
 
 								// get templates
@@ -420,52 +416,6 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 
-					#endregion
-
-					#region Add Activity, notes
-
-					case PageAction.AddLeadActivity:
-
-						try
-						{
-
-							var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-							if (lead == null || ActionParameters.GetInt("activitytype") == 0)
-							{
-								//set error 500
-								HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters");
-							}
-							else
-							{
-								bool addLeadActStatus = LeadController.AddLeadActivity(
-									ActionParameters.GetInt("idlead"),
-									ActionParameters.GetInt("activitytype"),
-									string.IsNullOrEmpty(ActionParameters.GetString("comments"))
-									? ""
-									: ActionParameters.GetString("comments"),
-									ActionParameters.Exists("idcontact")
-									? ActionParameters.GetInt("IdContact")
-									: -1,
-									ActionParameters.GetString("idrecord"));
-
-								actionResult = new ProcessActionResult()
-								{
-									Status = addLeadActStatus,
-									Message = !addLeadActStatus ? "Error Adding Lead Activity" : "",
-									Data = new { lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead")) }
-								};
-
-								returnValue = LeadManagementHelper.Serialize(actionResult);
-
-							}
-
-
-						}
-						catch (Exception ex)
-						{
-							ExceptionLogger.LogException(new CRMException(String.Format("lead add note {0}", LeadManagementHelper.Serialize(ActionParameters)), ex));
-						}
-						break;
 					#endregion
 
 					#region Detail

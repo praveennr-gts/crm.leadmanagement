@@ -42,6 +42,7 @@ BEGIN
 	BEGIN
 		SELECT @IdAccount = A.IdAccount
 			,@IdAccountGroup = A.IdAccountGroup
+				WHEN RecordType = 2
 			,@AuthenticationToken = A.AuthenticationToken
 			,@IdAgent = CA.IdAgent
 		FROM dbo.AppUser A WITH (NOLOCK)
@@ -302,8 +303,7 @@ BEGIN
 		LEFT JOIN dbo.Configuration_UnsubscribedEmails CU WITH (NOLOCK) ON cee.Email = CU.Email
 			AND CU.IdWebsite = @IdWebsite
 			AND (
-				ISNULL(@IdAgent, '') = CU.IdAgent
-				OR CU.IdAgent = ''
+				ISNULL(@IdAgent, '') = CU.IdAgent OR CU.IdAgent = ''
 				)
 		LEFT JOIN dbo.LeadType ltt WITH (NOLOCK) ON @IsAdminMode = 0
 			AND d.IdLeadType = ltt.IdLeadType
@@ -347,7 +347,6 @@ BEGIN
 							)
 						OR b.IsShared = 'Y'
 						OR a.IdAppUserConsultant = @IdAppUser
-						OR CSO.IdAppUser IS NOT NULL
 						)
 					AND a.Active = 1
 					)

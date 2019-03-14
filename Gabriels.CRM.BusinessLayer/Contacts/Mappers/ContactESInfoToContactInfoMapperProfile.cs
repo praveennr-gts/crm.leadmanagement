@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
-
+using System.Linq;
 namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 {
 	public class ContactESInfoToContactInfoMapperProfile : Profile
@@ -128,6 +128,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => src.Date.LastActive));
 			
 			CreateMap<SecondaryOwnerESInfo, SecondaryOwnerInfo>();
+
+			CreateMap<ContactESInfo, ContactFollowUpInfo>()
+				.ForMember(dst => dst.IdContact,
+					map => map.ResolveUsing(src => src.Id))
+				.ForMember(dts => dts.Name,
+					map => map.ResolveUsing(src => src.Name))
+				.ForMember(dts => dts.LastActive,
+					map => map.ResolveUsing(src => src.Date.LastActive))
+				.ForMember(dts => dts.Email,
+					map => map.ResolveUsing(src => src.Emails != null && src.Emails.Any() ? src.Emails.First() : null))
+				.ForMember(dts => dts.Phone,
+					map => map.ResolveUsing(src => src.Phones != null && src.Phones.Any() ? src.Phones.First() : null));
 		}
 	}
 }

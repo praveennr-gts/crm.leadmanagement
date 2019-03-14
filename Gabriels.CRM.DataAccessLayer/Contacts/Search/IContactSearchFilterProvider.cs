@@ -34,5 +34,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 		QueryContainer GetConsultantFilter(int? idAppUserConsultant);
 
 		QueryContainer GetDateAssignedFilter(DateTime startAssignedDate, DateTime endAssignedDate);
+
+		QueryContainer GetLastActiveDateFilter(DateTime? startLastActiveDate, DateTime endLastActiveDate);
 	}
 }

@@ -324,6 +324,9 @@ namespace LeadManagement.Includes.ajax
 									RentalsGoal = currentUser.RentalsGoal,
 									SalesCommissionGoal = currentUser.SalesCommissionGoal,
 									RentalsCommissionGoal = currentUser.RentalsCommissionGoal,
+									FollowUpSMS = currentUser.FollowUpSMS,
+									FollowUpEmail = currentUser.FollowUpEmail,
+									FollowUpCalendar = currentUser.FollowUpCalendar,
 								};
 							actionResult = new ProcessActionResult { Status = true, Data = new { user = currUserDetailDataObject } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -374,7 +377,10 @@ namespace LeadManagement.Includes.ajax
 								salesGoal: ActionParameters.GetDecimalOrNull("SalesGoal"),
 								rentalsGoal: ActionParameters.GetDecimalOrNull("RentalsGoal"),
 								salesCommissionGoal: ActionParameters.GetDoubleOrNull("SalesCommissionGoal"),
-								rentalsCommissionGoal: ActionParameters.GetDoubleOrNull("RentalsCommissionGoal")
+								rentalsCommissionGoal: ActionParameters.GetDoubleOrNull("RentalsCommissionGoal"),
+								followUpSMS: ActionParameters.GetBoolorNull("FollowUpSMS") ?? false,
+								followUpEmail: ActionParameters.GetBoolorNull("FollowUpEmail") ?? false,
+								followUpCalendar: ActionParameters.GetBoolorNull("FollowUpCalendar") ?? false
 								);
 							
 							string message = status ? "" : "Error Updating Profile";
@@ -419,6 +425,9 @@ namespace LeadManagement.Includes.ajax
 									RentalsGoal = currentUser.RentalsGoal,
 									SalesCommissionGoal = currentUser.SalesCommissionGoal,
 									RentalsCommissionGoal = currentUser.RentalsCommissionGoal,
+									FollowUpSMS = currentUser.FollowUpSMS,
+									FollowUpEmail = currentUser.FollowUpEmail,
+									FollowUpCalendar = currentUser.FollowUpCalendar,
 								};
 
 							actionResult.Data = new { user = currUserDetailDataObject };

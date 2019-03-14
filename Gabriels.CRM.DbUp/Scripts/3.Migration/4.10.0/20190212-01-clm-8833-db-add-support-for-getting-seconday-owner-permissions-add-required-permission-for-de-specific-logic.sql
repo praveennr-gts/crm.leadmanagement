@@ -277,6 +277,66 @@ IF NOT EXISTS (
 	WHERE IdWebsite = 526
 		AND RoleName = 'City Realty Consultant'
 GO
+
+INSERT INTO dbo.[RolePermissions] (
+	IdRole
+	,IdPermission
+	)
+SELECT R.IdRole
+	,P.IdPermission
+FROM dbo.Roles R
+INNER JOIN dbo.[Permissions] P ON P.[Key] IN ('delete-contact')
+LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
+	AND P.IdPermission = RP.IdPermission
+WHERE RP.IdRole IS NULL
+	AND R.RoleName = 'Clearing Center Consultant'
+	AND R.IdWebsite = 526
+GO
+
+INSERT INTO dbo.[RolePermissions] (
+	IdRole
+	,IdPermission
+	)
+SELECT R.IdRole
+	,P.IdPermission
+FROM dbo.Roles R
+INNER JOIN dbo.[Permissions] P ON P.[Key] IN ('delete-contact')
+LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
+	AND P.IdPermission = RP.IdPermission
+WHERE RP.IdRole IS NULL
+	AND R.RoleName = 'Clearing Center Manager'
+	AND R.IdWebsite = 526
+GO
+
+INSERT INTO dbo.[RolePermissions] (
+	IdRole
+	,IdPermission
+	)
+SELECT R.IdRole
+	,P.IdPermission
+FROM dbo.Roles R
+INNER JOIN dbo.[Permissions] P ON P.[Key] IN ('delete-contact')
+LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
+	AND P.IdPermission = RP.IdPermission
+WHERE RP.IdRole IS NULL
+	AND R.RoleName = 'City Realty Consultant'
+	AND R.IdWebsite = 526
+GO
+
+INSERT INTO dbo.[RolePermissions] (
+	IdRole
+	,IdPermission
+	)
+SELECT R.IdRole
+	,P.IdPermission
+FROM dbo.Roles R
+INNER JOIN dbo.[Permissions] P ON P.[Key] IN ('delete-contact')
+LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
+	AND P.IdPermission = RP.IdPermission
+WHERE RP.IdRole IS NULL
+	AND R.RoleName = 'City Realty Manager'
+	AND R.IdWebsite = 526
+GO
 /*
 IF NOT EXISTS (
 		SELECT TOP 1 1
