@@ -94,6 +94,17 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 														string orderBy,
 														bool orderAscending);
 
+		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchFollowUpContactsAsync(
+														int idAccountGroup,
+														int idAccount,
+														string idAgent,
+														DateTime? startLastActiveDate,
+														DateTime endLastActiveDate,
+														int recordsFrom,
+														int? size,
+														string orderBy,
+														bool orderAscending);
+
 		Task<IEnumerable<ContactTypeInfo>> GetContactTypesAsync(int? idWebsite = null);
 		
 		Task<IEnumerable<ContactTypeInfo>> GetContactTypesByIdContactAsync(int idContact);
@@ -196,5 +207,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<int> AddLeadActivityAsync(int idAppUser, int idContact, int idLead, int activityType, string idAgent,
 			string comments, string idRecord, IEnumerable<ActivityTypeQuestionAnswersInfo> activityTypeQuestionAnswers);
-	}	
+
+		Task<IEnumerable<ContactActivityInfo>> GetLastActivityInfoByIdContactsAsync(IEnumerable<IntValueInfo> idContacts);
+	}
 }

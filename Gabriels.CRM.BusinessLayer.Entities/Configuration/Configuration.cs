@@ -69,7 +69,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 			{"enableSearchContactsByConsultant", false },
 			{"enableCrossMarketing", false },
 			{"enableLeadAssignmentWidget", false },
-			{"enableMatchingBuyer", true }
+			{"enableMatchingBuyer", true },
+			{"enableFollowUpLead", true }
 		};
     }
 }

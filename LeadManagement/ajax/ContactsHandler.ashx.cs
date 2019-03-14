@@ -12,9 +12,10 @@ namespace LeadManagement.ajax
 {
 	public class ContactsHandler : AjaxHandler
 	{
-		private const string GetContactsAssignmentInfo = "GetContactsAssignmentInfo";
-		private const string GetActivityQuestionsByType = "GetActivityQuestionsByType";
-		private const string AddLeadActivity = "AddLeadActivity";
+		private const string GetContactsAssignmentInfoAction = "GetContactsAssignmentInfo";
+		private const string GetActivityQuestionsByTypeAction = "GetActivityQuestionsByType";
+		private const string AddLeadActivityAction = "AddLeadActivity";
+		private const string GetFollowUpContactsInfoAction = "GetFollowUpContactsInfo";
 		public IContactsBL ContactsBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -24,7 +25,7 @@ namespace LeadManagement.ajax
 
 			switch (action)
 			{
-				case AddLeadActivity:
+				case AddLeadActivityAction:
 				{
 						
 
@@ -66,7 +67,7 @@ namespace LeadManagement.ajax
 
 						
 					}
-				case GetActivityQuestionsByType:
+				case GetActivityQuestionsByTypeAction:
 					{
 						var activityQuestions = ShouldMockData
 						? new List<ActivityQuestion>(Builder<ActivityQuestion>.CreateListOfSize(10).Build())
@@ -81,7 +82,7 @@ namespace LeadManagement.ajax
 						
 					}
 				
-				case GetContactsAssignmentInfo:
+				case GetContactsAssignmentInfoAction:
 					{
 						var idAgent = ActionParameters.GetString("idAgent");
 						var startAssignedDate = ActionParameters.GetDateTimeOrNull("startDate");
@@ -107,6 +108,33 @@ namespace LeadManagement.ajax
 														recordsTo,
 														orderBy,
 														orderAscending);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								contacts = result.Item1,
+								totalResults = result.Item2
+							}
+						};
+					}
+				case GetFollowUpContactsInfoAction:
+					{
+						var status = ActionParameters.GetString("status");
+						var followUpToday = ActionParameters.GetBoolorNull("followUpToday") ?? true;
+						var recordsFrom = ActionParameters.GetInt("from");
+						var recordsTo = ActionParameters.GetIntOrNull("to");
+						var orderBy = ActionParameters.GetString("orderBy");
+						var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
+
+						var result = ShouldMockData ? new Tuple<IEnumerable<ContactFollowUp>, int>(Builder<ContactFollowUp>.CreateListOfSize(10).Build(), 10)
+													: await ContactsBL.SearchFollowUpContactsAsync(
+																					status,
+																					followUpToday,
+																					recordsFrom,
+																					recordsTo,
+																					orderBy,
+																					orderAscending);
 						return new ProcessActionResult
 						{
 							Status = true,

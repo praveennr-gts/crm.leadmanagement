@@ -212,6 +212,9 @@ namespace LeadManagement
 							RentalsGoal = curLoginUser.RentalsGoal,
 							SalesCommissionGoal = curLoginUser.SalesCommissionGoal,
 							RentalsCommissionGoal = curLoginUser.RentalsCommissionGoal,
+							FollowUpSMS = curLoginUser.FollowUpSMS,
+							FollowUpEmail = curLoginUser.FollowUpEmail,
+							FollowUpCalendar = curLoginUser.FollowUpCalendar,
 							// ReSharper restore RedundantAnonymousTypePropertyName
 						};
 
