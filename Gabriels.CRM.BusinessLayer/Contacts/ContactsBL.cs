@@ -121,6 +121,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			if (idAgent == "0") idAgent = null;
 
+			if (contact.SecondaryOwners != null && contact.SecondaryOwners.FirstOrDefault(item => item.IdAppUser == user.IdAppUser) != null) idAgent = null;
+
 			contact.Birthday =
 				_timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.Birthday), user.UTCOffsetMinutes)
 					.ToString();
