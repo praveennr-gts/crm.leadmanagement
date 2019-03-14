@@ -11,17 +11,25 @@ GO
 CREATE PROCEDURE usp_CRM_GetLastActivityInfoByIdContacts @IdContacts [IntTVP] READONLY
 AS
 BEGIN
-	SELECT IdContact = b.IdContact
-		,ActivityDescription = c.[Description]
-		,Comments = a.Comments
-	FROM dbo.LeadActivity a
-	INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
-	INNER JOIN dbo.ActivityType c WITH (NOLOCK) ON a.ActivityType = c.ActivityType
-	WHERE b.IdContact IN (
-			SELECT Value
-			FROM @IdContacts
-			)
-	ORDER BY b.IdContact
+	WITH activities AS(
+		SELECT IdContact = b.IdContact
+			,ActivityDescription = c.[Description]
+			,Comments = a.Comments
+			,a.DateCreated
+			,ROW_NUMBER() OVER(PARTITION BY a.IdContact 
+                                 ORDER BY DateCreated DESC) AS partitionId
+		FROM dbo.LeadActivity a
+		INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
+		INNER JOIN dbo.ActivityType c WITH (NOLOCK) ON a.ActivityType = c.ActivityType
+		WHERE b.IdContact IN (
+				SELECT Value
+				FROM @IdContacts
+				)
+	)
+	SELECT *
+	FROM activities
+	WHERE partitionId = 1
+	
 END
 GO
 

@@ -103,7 +103,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 														int recordsFrom,
 														int? size,
 														string orderBy,
-														bool orderAscending);
+														bool orderAscending,
+														string leadStatus);
 
 		Task<IEnumerable<ContactTypeInfo>> GetContactTypesAsync(int? idWebsite = null);
 		

@@ -520,13 +520,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 														int recordsFrom,
 														int? size,
 														string orderBy,
-														bool orderAscending)
+														bool orderAscending,
+														string leadStatus)
 		{
 			try
 			{
 				var queryContainer = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
 									   _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent) &&
-									   _contactSearchFilterProvider.GetLastActiveDateFilter(startLastActiveDate, endLastActiveDate);
+									   _contactSearchFilterProvider.GetLastActiveDateFilter(startLastActiveDate, endLastActiveDate) &&
+									   _contactSearchFilterProvider.GetLeadStatusesFilter(new List<string> { leadStatus });
 
 				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending, queryContainer);
 

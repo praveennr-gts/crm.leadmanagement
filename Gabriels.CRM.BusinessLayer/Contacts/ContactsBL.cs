@@ -444,7 +444,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				DateTime? start = followUpToday ? (DateTime?)DateTime.Today.AddDays(-(innactiveDays + 1)) : null;
 				var endDate = followUpToday ? DateTime.Today.AddDays(-innactiveDays) : DateTime.Today.AddDays(-(innactiveDays + 1));
 
-				var contactESInfoTuple = await _contactsDAL.SearchFollowUpContactsAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent?.ToLower(), start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending);
+				var contactESInfoTuple = await _contactsDAL.SearchFollowUpContactsAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent?.ToLower(), start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
 
 				var contactFollowUpInfoCollection = Mapper.Map<IEnumerable<ContactFollowUpInfo>>(contactESInfoTuple.Item1);
 
