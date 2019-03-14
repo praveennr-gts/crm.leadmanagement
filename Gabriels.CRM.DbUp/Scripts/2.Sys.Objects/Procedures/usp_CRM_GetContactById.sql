@@ -29,6 +29,7 @@ BEGIN
 		,@Idlead INT = NULL
 		,@RoutingMode INT
 		,@AuthenticationToken VARCHAR(500) = NULL
+		,@ChildRole VARCHAR(255) = NULL
 
 	SELECT @Idlead = IdLead
 	FROM Lead WITH (NOLOCK)
@@ -39,16 +40,15 @@ BEGIN
 	------------------------------------------------------------------
 	IF (@IsAdminMode = 0)
 	BEGIN
-		SELECT @IdAccount = IdAccount
-			,@IdAccountGroup = IdAccountGroup
-			,@IdAgent = CASE 
-				WHEN RecordType = 2
-					THEN IdRecord
-				ELSE NULL
-				END
-			,@AuthenticationToken = AuthenticationToken
-		FROM dbo.AppUser WITH (NOLOCK)
-		WHERE IdAppUser = @IdAppUser
+		SELECT @IdAccount = A.IdAccount
+			,@IdAccountGroup = A.IdAccountGroup
+			,@AuthenticationToken = A.AuthenticationToken
+			,@IdAgent = CA.IdAgent
+		FROM dbo.AppUser A WITH (NOLOCK)
+		LEFT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON A.IdAccountGroup = CA.IdAccountGroup
+			AND A.IdAccount = CA.IdAccount
+			AND A.IdRecord = CA.IdAgent
+		WHERE A.IdAppUser = @IdAppUser
 	END
 	ELSE
 	BEGIN
@@ -151,43 +151,21 @@ BEGIN
 		END
 	END
 
-	DECLARE @IdAppUsers IntTVP
-
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM AppUser_Contexts AC WITH (NOLOCK)
-			INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-			INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
-			WHERE R.IdWebsite = @IdWebsite
-				AND R.RoleName = 'City Realty Manager'
+	SELECT @ChildRole = CASE 
+			WHEN P.[Key] = 'has-clearing-center-manager-behaviour'
+				THEN 'Clearing Center Consultant'
+			WHEN P.[Key] = 'has-city-realty-manager-behaviour'
+				THEN 'City Realty Consultant'
+			END
+	FROM AppUser_Contexts AC WITH (NOLOCK)
+	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+	INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
+	INNER JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = RP.IdPermission
+	WHERE P.[Key] IN (
+			'has-clearing-center-manager-behaviour'
+			,'has-city-realty-manager-behaviour'
 			)
-		INSERT INTO @IdAppUsers
-		SELECT AC.IdAppUser
-		FROM AppUser_Contexts AC WITH (NOLOCK)
-		INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-		INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
-		WHERE R.IdWebsite = @IdWebsite
-			AND R.RoleName = 'City Realty Consultant'
-			AND AC.IdAccount = @IdAccount
-			AND AC.IdAccountGroup = @IdAccountGroup
-
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM AppUser_Contexts AC WITH (NOLOCK)
-			INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-			INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
-			WHERE R.IdWebsite = @IdWebsite
-				AND R.RoleName = 'Clearing Center Manager'
-			)
-		INSERT INTO @IdAppUsers
-		SELECT AC.IdAppUser
-		FROM AppUser_Contexts AC WITH (NOLOCK)
-		INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-		INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
-		WHERE R.IdWebsite = @IdWebsite
-			AND R.RoleName = 'Clearing Center Consultant'
-			AND AC.IdAccount = @IdAccount
-			AND AC.IdAccountGroup = @IdAccountGroup
+		AND AC.IdAppUser = @IdAppUser
 
 	------------------------------------------------------------------
 	-- User Details
@@ -332,11 +310,18 @@ BEGIN
 		LEFT JOIN Cache_Agent cag WITH (NOLOCK) ON a.IdAgent = cag.IdAgent
 			AND cag.IdWebsite = @IdWebsite
 		LEFT JOIN ContactSecondaryOwners CSO WITH (NOLOCK) ON a.IdContact = CSO.IdContact
-			AND (
-				CSO.IdAppUser = @IdAppUser
-				OR CSO.IdAppUser IN (
-					SELECT Value
-					FROM @IdAppusers
+			AND CSO.IdAppUser = @IdAppUser
+			OR (
+				@ChildRole IS NOT NULL
+				AND CSO.IdAppUser IN (
+					SELECT AC.IdAppuser
+					FROM AppUser_Contexts AC WITH (NOLOCK)
+					INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+					INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+					WHERE R.IdWebsite = @IdWebsite
+						AND R.RoleName = @ChildRole
+						AND AC.IdAccountGroup = @IdAccountGroup
+						AND AC.IdAccount = @IdAccount
 					)
 				)
 		WHERE a.IdContact = @IdContact

@@ -54,10 +54,11 @@ BEGIN
 		,@MaxAllowedRecords INT = 100
 		,@TotalCount INT
 		,@IdAppuser INT
-		
-		
-	SELECT @IdAppuser = IdAppUser FROM AppUser_Contexts WITH(NOLOCK) WHERE IdAppUserContext = @IdAppUserContext
-		
+		,@ChildRole VARCHAR(255)
+
+	SELECT @IdAppuser = IdAppUser
+	FROM AppUser_Contexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	---,@IdAppUser INT
 	SET @RecordsTo = ISNULL(@RecordsTo, @RecordsFrom + @MaxAllowedRecords - 1)
@@ -70,21 +71,6 @@ BEGIN
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
-
-	DECLARE @IdAppUsers IntTVP
-	IF EXISTS(SELECT TOP 1 1 FROM AppUser_Contexts AC WITH (NOLOCK) INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-	INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole WHERE  R.IdWebsite = @IdWebsite  AND R.RoleName ='City Realty Manager'
-	)
-		INSERT INTO @IdAppUsers
-		SELECT AC.IdAppUser FROM AppUser_Contexts AC WITH (NOLOCK) INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-		INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole WHERE  R.IdWebsite = @IdWebsite  AND R.RoleName ='City Realty Consultant' AND AC.IdAccount = @IdAccount AND AC.IdAccountGroup = @IdAccountGroup
-
-	IF EXISTS(SELECT TOP 1 1 FROM AppUser_Contexts AC WITH (NOLOCK) INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-	INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole WHERE  R.IdWebsite = @IdWebsite  AND R.RoleName ='Clearing Center Manager'
-	)
-		INSERT INTO @IdAppUsers
-		SELECT AC.IdAppUser FROM AppUser_Contexts AC WITH (NOLOCK) INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-		INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole WHERE  R.IdWebsite = @IdWebsite  AND R.RoleName ='Clearing Center Consultant' AND AC.IdAccount = @IdAccount AND AC.IdAccountGroup = @IdAccountGroup
 
 	--------------------------------------------------------------------------------------
 	-- Special Logic
@@ -109,6 +95,21 @@ BEGIN
 	BEGIN
 		SET @AllowBrokerAccessAgentContact = 'N'
 	END
+
+	SELECT @ChildRole = CASE 
+			WHEN P.[Key] = 'has-clearing-center-manager-behaviour'
+				THEN 'Clearing Center Consultant'
+			WHEN P.[Key] = 'has-city-realty-manager-behaviour'
+				THEN 'City Realty Consultant'
+			END
+	FROM AppUser_Context_Roles ACR WITH (NOLOCK)
+	INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
+	INNER JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = RP.IdPermission
+	WHERE P.[Key] IN (
+			'has-clearing-center-manager-behaviour'
+			,'has-city-realty-manager-behaviour'
+			)
+		AND ACR.IdAppUserContext = @IdAppUserContext
 
 	DECLARE @SQL NVARCHAR(MAX);
 	DECLARE @PARAMDEFINITION NVARCHAR(MAX);
@@ -222,8 +223,20 @@ BEGIN
 			ON a.IdContact=rep.IdContact AND @IncludeBudgets=1
 		LEFT JOIN AppUser ap WITH(NOLOCK)
 			ON a.IdAppUSerConsultant=ap.IdAppUser
-		LEFT JOIN ContactSecondaryOwners CSO WITH(NOLOCK)
-			ON CSO.IdAccountGroup = @IdAccountGroup AND CSO.IdAccount = @IdAccount AND (CSO.IdAppUser = @IdAppUser OR CSO.IdAppUser IN(SELECT Value FROM @IdAppusers))
+		LEFT JOIN ContactSecondaryOwners CSO WITH (NOLOCK) ON a.IdContact = CSO.IdContact AND (CSO.IdAppUser = @IdAppUser OR (
+				@ChildRole IS NOT NULL
+				AND CSO.IdAppUser IN (
+					SELECT AC.IdAppuser
+					FROM AppUser_Contexts AC WITH (NOLOCK)
+					INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+					INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+					WHERE R.IdWebsite = @IdWebsite
+						AND R.RoleName = @ChildRole
+						AND AC.IdAccountGroup = @IdAccountGroup
+						AND AC.IdAccount = @IdAccount
+					)
+				)
+				)
 	WHERE '
 
 	IF (@AllowAgentAccessBrokerContacts = 'N')
@@ -313,7 +326,7 @@ BEGIN
 		AND ISNULL(a.IdAppUserConsultant,'''')=ISNULL(@IdAppUserConsultant,'''')
 		)
 
-	-- get columns that are needed
+	
 	SELECT IdContact, IdParentContact
 		, CASE IdParentContact WHEN NULL THEN NULL ELSE (SELECT Name FROM Contact WHERE IdContact = CTEResults.IdParentContact) END AS ParentContactName
 		, IdContactGroup, ContactGroupName, IdLead, IdAgent, IdAccount, IdAccountGroup, Name, Email, Phone, ExtraInfo, DateCreated, Tag
@@ -321,9 +334,9 @@ BEGIN
 		, Address1, Address2, City, State, Zip, Country, IdWebsite, IdUser, DateLastActive as LastActive, IdLeadStatus, LeadStatusName, IdLeadType
 		, SubscribedToEmails, Consultant, AgentName, ContactTypeIds, CommercialBudget, ResidentialBudget, RenterBudget, IdAppUSerConsultant 
 		, RowNumber, (SELECT COUNT(*) FROM CTEResults) AS [TotalResults]
-	-- get total results (code needs this)
+	
 	FROM CTEResults WITH (NOLOCK) 
-	-- set pagination bounds
+	
 	WHERE RowNumber BETWEEN @RecordsFrom AND @RecordsTo 
 	ORDER BY RowNumber;' 
 			AS NVARCHAR(MAX))
@@ -357,10 +370,8 @@ BEGIN
 							,@IncludeBudgets BIT = 0
 							,@IdAppUserConsultant INT = NULL
 							,@IdAppuser INT = NULL
-							,@IdAppUsers IntTVP ReadOnly							
+							,@ChildRole VARCHAR(255)						
 						'
-
-	
 
 	EXECUTE SP_EXECUTESQL @SQL
 		,@PARAMDEFINITION
@@ -389,7 +400,7 @@ BEGIN
 		,@IncludeExtraInfo = @IncludeExtraInfo
 		,@IdAppUserConsultant = @IdAppUserConsultant
 		,@IdAppuser = @IdAppuser
-		,@IdAppusers = @IdAppusers
+		,@ChildRole = @ChildRole
 END
 GO
 
