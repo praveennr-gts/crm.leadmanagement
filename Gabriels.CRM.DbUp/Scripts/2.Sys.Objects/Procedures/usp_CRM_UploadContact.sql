@@ -210,15 +210,20 @@ BEGIN
 			INSERT INTO #Tag (TagName)
 			SELECT TagName = a.Value
 			FROM dbo.Split(@Tag, '^') a
-			WHERE ISNULL(a.value, '') <> ''
+			WHERE ISNULL(a.value, '') <> '';
 
-			UPDATE T
-			SET T.IdTag = M.IdTag
-			FROM #Tag T
-			INNER JOIN (
-				SELECT TOP 1 C.IdTag
+			WITH CTE
+			AS (
+				SELECT C.IdTag
 					,C.NAME
-				FROM Configuration_Tags C
+					,ROW_Number() OVER (
+						PARTITION BY T.TagName ORDER BY CASE 
+								WHEN @IdAppUser = IdAppUser
+									THEN 1
+								ELSE 2
+								END
+						) Id
+				FROM Configuration_Tags C WITH (NOLOCK)
 				INNER JOIN #Tag T ON C.IdAccountGroup = @IdAccountGroup
 					AND (
 						C.IdAccount = @IdAccount
@@ -231,21 +236,12 @@ BEGIN
 						OR IsCompany = 1
 						OR IsPredefined = 1
 						)
-				ORDER BY CASE 
-						WHEN @IdAppUser = IdAppUser
-							THEN 1
-						ELSE 2
-						END
-				) M ON TagName = M.NAME
-
-			UPDATE C
-			SET C.IsCompany = CASE 
-					WHEN @IdAppUser > 0
-						THEN 0
-					ELSE 1
-					END
-			FROM Configuration_Tags C
-			INNER JOIN #Tag T ON C.IdTag = T.IdTag
+				)
+			UPDATE T
+			SET T.IdTag = M.IdTag
+			FROM #Tag T
+			INNER JOIN CTE M ON TagName = M.NAME
+				AND M.Id = 1
 
 			INSERT INTO ContactTag (
 				IdContact
@@ -667,10 +663,10 @@ BEGIN
 					,[Primary]
 					)
 				SELECT @IdContact
-				,Email
-				,Verified
-				,[Primary]
-			FROM @ContactEmails
+					,Email
+					,Verified
+					,[Primary]
+				FROM @ContactEmails
 			END
 
 			IF ISNULL(@Company, '') <> ''
