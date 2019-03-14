@@ -42,7 +42,11 @@ BEGIN
 	BEGIN
 		SELECT @IdAccount = A.IdAccount
 			,@IdAccountGroup = A.IdAccountGroup
+			,@IdAgent = CASE 
 				WHEN RecordType = 2
+					THEN IdRecord
+				ELSE NULL
+				END
 			,@AuthenticationToken = A.AuthenticationToken
 			,@IdAgent = CA.IdAgent
 		FROM dbo.AppUser A WITH (NOLOCK)
