@@ -77,13 +77,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)))
 				.ForMember(dst => dst.PasswordProtected,
 					map => map.ResolveUsing(src => string.Equals(src.PasswordProtected, "Y", StringComparison.InvariantCultureIgnoreCase)));
-
+			
+			CreateMap<ContactConsultantInfo, ContactConsultant>();
 			CreateMap<ContactPurchaseTypeInfo, ContactPurchaseType>();
 			CreateMap<LeadStatusInfo, LeadStatus>();
+			CreateMap<ContactAssignmentInfo, ContactAssignmentInfo>();
 			CreateMap<LeadTypeInfo, LeadType>();
 			CreateMap<ContactChangeLogInfo, ContactChangeLog>();
 			CreateMap<SecondaryOwnerInfo, SecondaryOwner>();
-
+			CreateMap<ContactFollowUpInfo, ContactFollowUp>();
 
 			CreateMap<Contact, ContactInfo>()
 				.ForMember(dst => dst.IdContactGroup, map => map.NullSubstitute(0))
@@ -195,11 +197,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<AgentMatchingResidentialBuyersInfo, AgentMatchingResidentialBuyers>();
 			CreateMap<AgentMatchingRentersInfo, AgentMatchingRenters>();
 
-			CreateMap<ContactConsultantInfo, ContactConsultant>();
+			CreateMap<ContactConsultant, ContactConsultantInfo>();
 			CreateMap<ContactPurchaseType, ContactPurchaseTypeInfo>();
 			CreateMap<LeadStatus, LeadStatusInfo>();
 			CreateMap<ContactAssignment, ContactAssignmentInfo>();
 			CreateMap<SecondaryOwner, SecondaryOwnerInfo>();
+			CreateMap<ContactFollowUp, ContactFollowUpInfo>();
 		}
 	}
 }

@@ -254,18 +254,6 @@ namespace Gabriels.CRM.LeadManagement
         }
 
         [RequiresAuthentication]
-        public static List<KeyValuePair<string, int>> GetLeadStatus()
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            Website Website = currentUser.Website;
-            string WebsiteName = Website.WebsiteName;
-            return LeadController.GetLeadStatus(IdAccount, IdAccountGroup);
-
-        }
-
-        [RequiresAuthentication]
         public static List<AgentInfo> GetAgents()
         {
             var currentUser = AuthenticationManager.CurrentUser;

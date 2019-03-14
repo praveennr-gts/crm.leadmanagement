@@ -64,8 +64,8 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			string googleSyncEnabled, string googleSyncAccessToken, string googleSyncExpirationDate,
 			string googleSyncRefreshToken,
 			string leadRoutingEnabled, string instagramUrl, string contactEmail, string contactMobile, string contactWebsite,
-			string profileImageUrl, decimal? salesGoal, decimal? rentalsGoal, double? salesCommissionGoal,
-			double? rentalsCommissionGoal)
+			string profileImageUrl, decimal? salesGoal, decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal,
+			bool followUpSMS, bool followUpEmail, bool followUpCalendar)
 		{
 			return await ExecuteAsync("usp_CRM_UpdateAppUser",
 				new
@@ -91,7 +91,10 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 					SalesGoal = salesGoal,
 					RentalsGoal = rentalsGoal,
 					SalesCommissionGoal = salesCommissionGoal,
-					RentalsCommissionGoal = rentalsCommissionGoal
+					RentalsCommissionGoal = rentalsCommissionGoal,
+					FollowUpSMS = followUpSMS,
+					FollowUpEmail = followUpEmail,
+					FollowUpCalendar = followUpCalendar
 				});
 		}
 

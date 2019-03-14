@@ -21,6 +21,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.LeadCore.Utilities;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -400,17 +401,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var startAssignedServerDate = (DateTime)_timeZoneBL.ConvertToServerTimeZone(startAssignedDate, user.UTCOffsetMinutes);
 			var endAssignedServerDate = (DateTime)_timeZoneBL.ConvertToServerTimeZone(endAssignedDate, user.UTCOffsetMinutes);
 
-			var contactESInfo = await _contactsDAL.SearchContactsByAgentAndDateAssignedAsync(user.IdAccountGroup, user.IdAccount, idAgent?.ToLower(), startAssignedServerDate, endAssignedServerDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending);
+			var contactESInfoTuple = await _contactsDAL.SearchContactsByAgentAndDateAssignedAsync(user.IdAccountGroup, user.IdAccount, idAgent?.ToLower(), startAssignedServerDate, endAssignedServerDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending);
 
-			var contactAssignmentInfo = Mapper.Map<IEnumerable<ContactAssignmentInfo>>(contactESInfo.Item1);
+			var contactAssignmentInfoCollection = Mapper.Map<IEnumerable<ContactAssignmentInfo>>(contactESInfoTuple.Item1);
 
-			if (contactAssignmentInfo.Any())
+			if (contactAssignmentInfoCollection.Any())
 			{
-				var inquiryData = (await _contactsDAL.GetInquiryDataByIdContactsAsync(contactAssignmentInfo.Select(item => new IntValueInfo { Value = item.IdContact }))).ToDictionary(item => item.IdContact, item => item);
+				var inquiryData = (await _contactsDAL.GetInquiryDataByIdContactsAsync(contactAssignmentInfoCollection.Select(item => new IntValueInfo { Value = item.IdContact }))).ToDictionary(item => item.IdContact, item => item);
 
 				if (inquiryData.Any())
 				{
-					foreach (ContactAssignmentInfo contact in contactAssignmentInfo.Where(c => inquiryData.ContainsKey(c.IdContact)))
+					foreach (ContactAssignmentInfo contact in contactAssignmentInfoCollection.Where(c => inquiryData.ContainsKey(c.IdContact)))
 					{
 						contact.InquiryInfo = inquiryData[contact.IdContact].InquiryInfo;
 						contact.InquirySource = inquiryData[contact.IdContact].InquirySource;
@@ -418,9 +419,55 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 			}
 
-			var contacts = Mapper.Map<IEnumerable<ContactAssignment>>(contactAssignmentInfo);
+			var contacts = Mapper.Map<IEnumerable<ContactAssignment>>(contactAssignmentInfoCollection);
 
-			return new Tuple<IEnumerable<ContactAssignment>, int>(contacts, contactESInfo.Item2);
+			return new Tuple<IEnumerable<ContactAssignment>, int>(contacts, contactESInfoTuple.Item2);
+		}
+
+		public async Task<Tuple<IEnumerable<ContactFollowUp>, int>> SearchFollowUpContactsAsync(
+														string status,
+														bool followUpToday,
+														int recordsFrom = 0,
+														int? recordsTo = null,
+														string orderBy = "dateassigned",
+														bool orderAscending = false)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var followUpConfiguration = await _configurationBL.GetFollowUpLeadConfigurationInfoAsync();
+
+			var rules = JsonConvert.DeserializeObject<Dictionary<string, int>>(followUpConfiguration.Rules);
+
+			if (rules.ContainsKey(status))
+			{
+				var innactiveDays = rules[status];
+				DateTime? start = followUpToday ? (DateTime?)DateTime.Today.AddDays(-(innactiveDays + 1)) : null;
+				var endDate = followUpToday ? DateTime.Today.AddDays(-innactiveDays) : DateTime.Today.AddDays(-(innactiveDays + 1));
+
+				var contactESInfoTuple = await _contactsDAL.SearchFollowUpContactsAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent?.ToLower(), start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending);
+
+				var contactFollowUpInfoCollection = Mapper.Map<IEnumerable<ContactFollowUpInfo>>(contactESInfoTuple.Item1);
+
+				if (contactFollowUpInfoCollection.Any())
+				{
+					var lastActivityData = (await _contactsDAL.GetLastActivityInfoByIdContactsAsync(contactFollowUpInfoCollection.Select(item => new IntValueInfo { Value = item.IdContact }))).ToDictionary(item => item.IdContact, item => item);
+
+					if (lastActivityData.Any())
+					{
+						foreach (var contact in contactFollowUpInfoCollection.Where(c => lastActivityData.ContainsKey(c.IdContact)))
+						{
+							contact.LastActivity = lastActivityData[contact.IdContact].ActivityDescription;
+							contact.Comments = lastActivityData[contact.IdContact].Comments;
+						}
+					}
+				}
+
+				var contacts = Mapper.Map<IEnumerable<ContactFollowUp>>(contactFollowUpInfoCollection);
+
+				return new Tuple<IEnumerable<ContactFollowUp>, int>(contacts, contactESInfoTuple.Item2);
+			}
+
+			return null;
 		}
 
 		public async Task<IEnumerable<ContactType>> GetContactTypesAsync(int? idWebsite = null)
@@ -1169,7 +1216,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public async Task<IEnumerable<ActivityQuestion>> GetActivityQuestionsByTypeAsync(int activityType)
 		{
-			
+
 			var result = await _contactsDAL.GetActivityQuestionsByTypeAsync(activityType);
 
 			return Mapper.Map<IEnumerable<ActivityQuestion>>(result);
@@ -1178,7 +1225,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task<bool> AddLeadActivityAsync(int idContact, int idLead, int activityType, string comments, string idRecord, string idAgent, IEnumerable<ActivityTypeQuestionAnswer> activityTypeQuestionAnswers)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			idAgent = user.IdAgent ?? idAgent; 
+			idAgent = user.IdAgent ?? idAgent;
 			var activityTypeQuestionAnswersInfo = Mapper.Map<IEnumerable<ActivityTypeQuestionAnswersInfo>>(activityTypeQuestionAnswers);
 			bool status =
 				(await
