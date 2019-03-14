@@ -11,6 +11,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.Linq;
 
 namespace Gabriels.CRM.LeadManagement
@@ -269,6 +270,7 @@ namespace Gabriels.CRM.LeadManagement
 			return summary;
 
 		}
+            
 
 		public static List<KeyValuePair<string, int>> GetCustomerAllStatus()
 		{
@@ -375,7 +377,7 @@ namespace Gabriels.CRM.LeadManagement
 			return result;
 		}
 		[RequiresAuthentication]
-		public static List<KeyValuePair<string, int>> GetActivityType()
+		public static List<ActivityType> GetActivityType(bool isCustomer = false)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 
@@ -383,12 +385,13 @@ namespace Gabriels.CRM.LeadManagement
 			int IdAccountGroup = currentUser.IdAccountGroup;
 			string IdAgent = currentUser.IdAgent;
 
-			List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
+			List<ActivityType> result = new List<ActivityType>();
 			SqlParameter[] parameters = new SqlParameter[]
 											{
 												new SqlParameter("@IdAccountGroup", IdAccountGroup),
 												new SqlParameter( "@IdAccount", IdAccount),
-												new SqlParameter( "@IdAgent", IdAgent)
+												new SqlParameter( "@IdAgent", IdAgent),
+												new SqlParameter( "@IsCustomer", isCustomer)
 											};
 			try
 			{
@@ -397,7 +400,7 @@ namespace Gabriels.CRM.LeadManagement
 				{
 					result.AddRange(from DataRow row in activity.Tables[0].Rows
 									where Convert.ToString(row["AllowLogActivity"]) == "Y"
-									select new KeyValuePair<string, int>(Convert.ToString(row["Description"]), Convert.ToInt32(row["ActivityType"])));
+									select new ActivityType(row));
 				}
 
 			}
