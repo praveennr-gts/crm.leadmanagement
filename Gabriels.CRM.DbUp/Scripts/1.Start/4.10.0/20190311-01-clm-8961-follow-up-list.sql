@@ -6,9 +6,9 @@ IF NOT EXISTS (
 	CREATE TABLE Configuration_FollowUpLead (
 		IdWebsite INT
 		,Rules VARCHAR(1000)
-		,DailyRunTime VARCHAR(10)
-		,WeeklyRunTime VARCHAR(10)
-		,MonthlyRunTime VARCHAR(10)
+		,DailyRunTime Time(7)
+		,WeeklyRunTime Time(7)
+		,MonthlyRunTime Time(7)
 		)
 		
 GO
