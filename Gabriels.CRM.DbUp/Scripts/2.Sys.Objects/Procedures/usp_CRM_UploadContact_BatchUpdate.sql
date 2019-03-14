@@ -1,4 +1,4 @@
-﻿SET ANSI_NULLS ON
+SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -33,10 +33,6 @@ BEGIN
 		DECLARE @IdAccountGroup INT
 			,@IdAccount INT
 			,@IdAppUser INT
-			,@MinId INT
-			,@MaxId INT
-			,@TagId INT
-			,@TagValue VARCHAR(100)
 
 		SELECT @IdAccountGroup = IdAccountGroup
 			,@IdAccount = IdAccount
@@ -49,10 +45,62 @@ BEGIN
 			AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
 			AND IdRecord = @IdAgent
 
+		INSERT INTO [Archive_Contact_Upload] (
+			IdContact
+			,IdParentContact
+			,IdContactGroup
+			,IdAgent
+			,IdAccount
+			,IdAccountGroup
+			,NAME
+			,ExtraInfo
+			,DateCreated
+			,Active
+			,SubscribedToEmails
+			,DateModified
+			,Consultant
+			,Title
+			,IdCompany
+			,AdditionalInfo
+			)
+		SELECT IdContact
+			,IdParentContact
+			,IdContactGroup
+			,IdAgent
+			,IdAccount
+			,IdAccountGroup
+			,NAME
+			,ExtraInfo
+			,DateCreated
+			,Active
+			,SubscribedToEmails
+			,DateModified
+			,Consultant
+			,Title
+			,IdCompany
+			,AdditionalInfo
+		FROM Contact
+		WHERE IdContact = @IdContact
+
 		UPDATE Contact
 		SET NAME = @Name
 			,Consultant = @Consultant
 			,SubscribedToEmails = ISNULL(@SubscribedToEmails, SubscribedToEmails)
+		WHERE IdContact = @IdContact
+
+		INSERT INTO [Archive_ContactTag_Upload] (
+			IdNo
+			,IdContact
+			,Tag
+			,Active
+			,IdTag
+			)
+		SELECT IdNo
+			,IdContact
+			,Tag
+			,Active
+			,IdTag
+		FROM ContactTag
 		WHERE IdContact = @IdContact
 
 		UPDATE ContactTag
@@ -60,7 +108,7 @@ BEGIN
 		WHERE Idcontact = @IdContact
 
 		CREATE TABLE #Tag (
-			IdNo INT Identity(1, 1)
+			IdTag INT
 			,TagName VARCHAR(100)
 			)
 
@@ -69,74 +117,82 @@ BEGIN
 		FROM dbo.Split(@Tag, '^') a
 		WHERE ISNULL(a.value, '') <> ''
 
-		SELECT @MinId = MIN(IdNo)
-			,@MaxId = MAX(IdNo)
-		FROM #Tag
-
-		WHILE @MinId <= @MaxID
-		BEGIN
-			SELECT @TagValue = TagName
-			FROM #Tag
-			WHERE IdNo = @MinId
-
-			SELECT @TagId = IdTag
-			FROM Configuration_Tags WITH (NOLOCK)
-			WHERE IdAccountGroup = @IdAccountGroup
+		UPDATE T
+		SET T.IdTag = M.IdTag
+		FROM #Tag T
+		INNER JOIN (
+			SELECT TOP 1 C.IdTag
+				,C.NAME
+			FROM Configuration_Tags C
+			INNER JOIN #Tag T ON C.IdAccountGroup = @IdAccountGroup
 				AND (
-					IdAccount = @IdAccount
-					OR IdAccount = 0
+					C.IdAccount = @IdAccount
+					OR C.IdAccount = 0
 					OR @IdAccount = 0
 					)
-				AND NAME = @TagValue
-				AND isnull(IdAppUser, '') = isnull(@IdAppUser, '')
-
-			IF ISNULL(@TagId, '') <> ''
-				INSERT INTO ContactTag (
-					IdContact
-					,IdTag
-					,Active
+				AND T.TagName = C.NAME
+				AND (
+					ISNULL(IdAppUser, '') = ISNULL(@IdAppUser, '')
+					OR IsCompany = 1
+					OR IsPredefined = 1
 					)
-				VALUES (
-					@IdContact
-					,@TagId
-					,1
-					)
-			ELSE
-			BEGIN
-				INSERT INTO Configuration_Tags (
-					NAME
-					,IsPredefined
-					,IdAccountGroup
-					,IdAccount
-					,IdAppUser
-					)
-				SELECT @TagValue
-					,0
-					,@IdAccountGroup
-					,@IdAccount
-					,@IdAppUser
+			ORDER BY CASE 
+					WHEN @IdAppUser = IdAppUser
+						THEN 1
+					ELSE 2
+					END
+			) M ON TagName = M.NAME
 
-				SET @TagId = SCOPE_IDENTITY()
-
-				UPDATE Configuration_Tags
-				SET [Key] = LOWER(dbo.[fn_GenerateSlug](NAME) + '-' + convert(VARCHAR, IdTag))
-				WHERE IdTag = @TagId
-
-				INSERT INTO ContactTag (
-					IdContact
-					,IdTag
-					,Active
+		UPDATE T
+		SET T.IdTag = M.IdTag
+		FROM #Tag T
+		INNER JOIN (
+			SELECT TOP 1 C.IdTag
+				,C.NAME
+			FROM Configuration_Tags C
+			INNER JOIN #Tag T ON C.IdAccountGroup = @IdAccountGroup
+				AND (
+					C.IdAccount = @IdAccount
+					OR C.IdAccount = 0
+					OR @IdAccount = 0
 					)
-				VALUES (
-					@IdContact
-					,@TagId
-					,1
+				AND T.TagName = C.NAME
+				AND (
+					ISNULL(IdAppUser, '') = ISNULL(@IdAppUser, '')
+					OR IsCompany = 1
+					OR IsPredefined = 1
 					)
-			END
+			ORDER BY CASE 
+					WHEN @IdAppUser = IdAppUser
+						THEN 1
+					ELSE 2
+					END
+			) M ON TagName = M.NAME
 
-			SET @MinId = @MinId + 1
-			SET @TagId = NULL
-		END
+		INSERT INTO ContactTag (
+			IdContact
+			,IdTag
+			,Active
+			)
+		SELECT @IdContact
+			,IdTag
+			,1
+		FROM #Tag
+
+		INSERT INTO Archive_ContactEmails_Upload (
+			IdContactEmail
+			,IdContact
+			,Email
+			,Verified
+			,[Primary]
+			)
+		SELECT IdContactEmail
+			,IdContact
+			,Email
+			,Verified
+			,[Primary]
+		FROM ContactEmails
+		WHERE IdContact = @IdContact
 
 		DELETE
 		FROM ContactEmails
@@ -183,6 +239,23 @@ BEGIN
 					WHERE [Primary] = 1
 					)
 		END
+
+		INSERT INTO [Archive_ContactPhones_Upload] (
+			IdContactPhone
+			,IdContact
+			,IdPhoneType
+			,Phone
+			,Verified
+			,[Primary]
+			)
+		SELECT IdContactPhone
+			,IdContact
+			,IdPhoneType
+			,Phone
+			,Verified
+			,[Primary]
+		FROM ContactPhones
+		WHERE IdContact = @IdContact
 
 		DELETE
 		FROM ContactPhones
@@ -260,10 +333,23 @@ BEGIN
 					,@ResidentialBudget
 					,@CommercialBudget
 			ELSE
+			BEGIN
+				INSERT INTO Archive_ContactPreference_Upload (
+					IdContact
+					,ResidentialBudget
+					,CommercialBudget
+					)
+				SELECT IdContact
+					,ResidentialBudget
+					,CommercialBudget
+				FROM ContactPreference
+				WHERE IdContact = @IdContact
+
 				UPDATE ContactPreference
 				SET ResidentialBudget = ISNULL(@ResidentialBudget, ResidentialBudget)
 					,CommercialBudget = ISNULL(@CommercialBudget, CommercialBudget)
 				WHERE IdContact = @IdContact
+			END
 		END
 
 		IF EXISTS (
@@ -301,9 +387,20 @@ BEGIN
 					,0
 					,0
 			ELSE
+			BEGIN
+				INSERT INTO Archive_RenterPreference_Upload (
+					IdContact
+					,Budget
+					)
+				SELECT IdContact
+					,Budget
+				FROM RenterPreference
+				WHERE IdContact = @IdContact
+
 				UPDATE RenterPreference
 				SET Budget = ISNULL(@RenterBudget, Budget)
 				WHERE IdContact = @IdContact
+			END
 		END
 
 		-------------------------------------------------------------------------------------------------------------------------
@@ -317,6 +414,16 @@ BEGIN
 		SELECT @IdContact
 			,'insert'
 			,'aws::batchupdate::usp_CRM_UploadContact_BatchUpdate'
+
+		SELECT @IdContact AS IdContact
+			,STUFF((
+					SELECT ',' + Con.[Key]
+					FROM ContactTag CT WITH (NOLOCK)
+					INNER JOIN Configuration_Tags con ON CT.IdTag = con.IdTag
+					WHERE CT.IdContact = @IdContact
+						AND ISNULL(CT.Active, 1) = 1
+					FOR XML PATH('')
+					), 1, 1, '') AS Tags
 	END
 END
 GO
