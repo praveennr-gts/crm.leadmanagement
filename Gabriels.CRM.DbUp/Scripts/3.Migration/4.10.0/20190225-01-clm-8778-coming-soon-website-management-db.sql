@@ -55,3 +55,36 @@ WHERE RoleName = 'Master Admin'
 		FROM RolePermissions
 		WHERE IdPermission = @IdPermission
 		)
+GO
+
+UPDATE Configuration_Feature
+SET Configuration = dbo.[fn_UpdateConfiguration](Configuration, 'enablePocketListing', 'true')
+WHERE IdAccountGroup = 526
+GO
+
+UPDATE Configuration_Feature
+SET Configuration = dbo.[fn_UpdateConfiguration](Configuration, 'enableComingSoonWebsite', 'true')
+WHERE IdAccountGroup = 526
+GO
+
+DECLARE @IdPermission1 INT
+
+SELECT @IdPermission1 = IdPermission
+FROM Permissions
+WHERE [Key] = 'view-pocket-listing'
+
+INSERT INTO RolePermissions (
+	IdRole
+	,IdPermission
+	)
+SELECT idrole
+	,@IdPermission1
+FROM Roles
+WHERE IdWebSite = 526
+	AND IdRole NOT IN (
+		SELECT IdRole
+		FROM RolePermissions
+		WHERE IdPermission = @IdPermission1
+		)
+GO
+
