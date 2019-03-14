@@ -1038,7 +1038,7 @@ namespace Gabriels.CRM.LeadManagement
 											 ? Convert.ToString(record["AllowUpdate"])
 											 : null;
 					var listing = new Listing(Convert.ToString(record["ListingInfo"]), Convert.ToString(record["IdAgent"]),
-						Convert.ToString(record["IdPocketListing"]), "PocketListing", Int32.MaxValue, allowUpdate)
+						Convert.ToString(record["IdPocketListing"]), Convert.ToString(record["IdActiveListing"]), "PocketListing", Int32.MaxValue, allowUpdate)
 					{
 						ZipCode = Convert.ToString(record["ZipCode"])
 					};
@@ -1051,7 +1051,7 @@ namespace Gabriels.CRM.LeadManagement
 				ExceptionLogger.LogException(new CRMException($"CRM Getting Pocket listing {IdListing} Error", ex));
 			}
 
-			return new Listing("", "", "", "");
+			return new Listing("", "", "", "", "");
 		}
 
 		[RequiresAuthentication]
@@ -1076,7 +1076,7 @@ namespace Gabriels.CRM.LeadManagement
 				{
 					pocketListings.AddRange(from DataRow record 
 											in pListings.Tables[0].Rows 
-											select new Listing(Convert.ToString(record["ListingInfo"]), Convert.ToString(record["IdAgent"]), Convert.ToString(record["IdPocketListing"]), "PocketListing", AllowUpdate: Convert.ToString(record["AllowUpdate"]))
+											select new Listing(Convert.ToString(record["ListingInfo"]), Convert.ToString(record["IdAgent"]), Convert.ToString(record["IdPocketListing"]), Convert.ToString(record["IdActiveListing"]), "PocketListing", AllowUpdate: Convert.ToString(record["AllowUpdate"]))
 											{
 												ZipCode = Convert.ToString(record["ZipCode"])
 											});

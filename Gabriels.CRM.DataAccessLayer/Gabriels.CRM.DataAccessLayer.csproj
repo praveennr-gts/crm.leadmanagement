@@ -173,6 +173,7 @@
     <Compile Include="Base\BaseSqlDataAccessLayer.cs" />
     <Compile Include="Base\Contracts\IEndecaDataAccessLayer.cs" />
     <Compile Include="Base\Contracts\ISqlDataAccessLayer.cs" />
+    <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteDAL.cs" />
     <Compile Include="Configuration\ConfigurationDAL.cs" />
     <Compile Include="Base\Configuration\Sql\SqlConfigurationProvider.cs" />
     <Compile Include="Contacts\ContactsAdminDAL.cs" />

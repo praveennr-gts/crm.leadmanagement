@@ -3,18 +3,18 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
 using Gabriels.CRM.BusinessLayer.Contacts;
-using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
+using Newtonsoft.Json;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -24,6 +24,7 @@ namespace LeadManagement.Includes.ajax
 		public IContactsBL ContactsBL { get; set; }
 		public IListingsBL ListingsBL { get; set; }
 		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
+		public IComingSoonPropertyWebsiteBL ComingSoonPropertyWebsiteBL { get; set; }
 
 		protected void Page_Load(object Sender, EventArgs E)
 		{
@@ -742,7 +743,19 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.AddPocketListing:
 						{
-							var idListing = await ListingsBL.CreatePocketListingAsync(ActionParameters.GetString("listinginfo"), ActionParameters.GetString("zipCode"));
+							var listingInfo = ActionParameters.GetString("listinginfo");
+							var listingInfoDictionary = JsonConvert.DeserializeObject<Dictionary<string, string>>(listingInfo);
+
+							var idListing = await ListingsBL.CreatePocketListingAsync(
+								listingInfo,
+								listingInfoDictionary.ContainsKey("AddrZip") ? listingInfoDictionary["AddrZip"] : string.Empty,
+								listingInfoDictionary.ContainsKey("Address") ? listingInfoDictionary["Address"] : string.Empty,
+								listingInfoDictionary.ContainsKey("AddrDisplay") ? listingInfoDictionary["AddrDisplay"] : string.Empty,
+								listingInfoDictionary.ContainsKey("AddrCity") ? listingInfoDictionary["AddrCity"] : string.Empty,
+								listingInfoDictionary.ContainsKey("AddrState") ? listingInfoDictionary["AddrState"] : string.Empty,
+								listingInfoDictionary.ContainsKey("AddrCountry") ? listingInfoDictionary["AddrCountry"] : string.Empty,
+								listingInfoDictionary.ContainsKey("Channel") ? listingInfoDictionary["Channel"].Split('|').Last().Trim() : string.Empty
+							);
 
 							result = new ProcessActionResult
 							{
@@ -755,7 +768,7 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.DeletePocketListing:
 						{
-							status = await ListingsBL.UpdatePocketListingAsync(ActionParameters.GetInt("idlisting"), null, "N", null);
+							status = await ListingsBL.UpdatePocketListingAsync(ActionParameters.GetInt("idlisting"), null, "N", null, null, null, null, null, null, null);
 							
 							result = new ProcessActionResult
 							{
@@ -767,7 +780,20 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.UpdatePocketListing:
 						{
-							status = await ListingsBL.UpdatePocketListingAsync(ActionParameters.GetInt("idlisting"), ActionParameters.GetString("listinginfo"), ActionParameters.GetString("active"), ActionParameters.GetString("zipCode"));
+							var listingInfo = ActionParameters.GetString("listinginfo");
+							var listingInfoDictionary = JsonConvert.DeserializeObject<Dictionary<string, string>>(listingInfo);
+
+							status = await ListingsBL.UpdatePocketListingAsync(
+								ActionParameters.GetInt("idlisting"), 
+								ActionParameters.GetString("listinginfo"), 
+								ActionParameters.GetString("active"),
+								listingInfoDictionary.ContainsKey("AddrZip") ? listingInfoDictionary["AddrZip"] : string.Empty,
+								listingInfoDictionary.ContainsKey("Address") ? listingInfoDictionary["Address"] : string.Empty,
+								listingInfoDictionary.ContainsKey("AddrDisplay") ? listingInfoDictionary["AddrDisplay"] : string.Empty,
+								listingInfoDictionary.ContainsKey("AddrCity") ? listingInfoDictionary["AddrCity"] : string.Empty,
+								listingInfoDictionary.ContainsKey("AddrState") ? listingInfoDictionary["AddrState"] : string.Empty,
+								listingInfoDictionary.ContainsKey("AddrCountry") ? listingInfoDictionary["AddrCountry"] : string.Empty,
+								listingInfoDictionary.ContainsKey("Channel") ? listingInfoDictionary["Channel"].Split('|').Last().Trim() : string.Empty);
 
                             result = new ProcessActionResult
                             {
@@ -856,8 +882,235 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
+					#region ComingSoon Logic
+					case PageAction.MatchActiveListing:
+						{
+							int idPocketListing = ActionParameters.GetInt("idPocketListing");
+							string idListing = ActionParameters.GetString("idListing");
+							if (idPocketListing == 0 || String.IsNullOrEmpty(idListing))
+							{
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+								break;
+							}
+							try
+							{
+								await ComingSoonPropertyWebsiteBL.MatchActiveListingAsync(idPocketListing, idListing);
+
+								result = new ProcessActionResult
+								{
+									Status = true
+								};
+
+								returnValue = LeadManagementHelper.Serialize(result);
+							}
+							catch (Exception ex)
+							{
+								//errror
+								ExceptionLogger.LogException(new CRMException(String.Format("MatchActiveListing {0} with {1}", idPocketListing, idListing), ex));
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+							}
+							
+							break;
+						}
+					case PageAction.Deactivate:
+						{
+
+							int idPocketListing = ActionParameters.GetInt("idPocketListing");
+							if (idPocketListing == 0)
+							{
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+								break;
+							}
+							try
+							{
+								await ComingSoonPropertyWebsiteBL.DeactivateAsync(idPocketListing);
+
+								result = new ProcessActionResult
+								{
+									Status = true
+								};
+
+								returnValue = LeadManagementHelper.Serialize(result);
+							}
+							catch (Exception ex)
+							{
+								//errror
+								ExceptionLogger.LogException(new CRMException(String.Format("Deactivate {0}", idPocketListing), ex));
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+							}
+							
+							break;
+						}
+					case PageAction.GetMatchedActiveListings:
+						{
+							int idPocketListing = ActionParameters.GetInt("idPocketListing");
+							if (idPocketListing == 0)
+							{
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+								break;
+							}
+							try
+							{
+								var listings = await ComingSoonPropertyWebsiteBL.GetMatchedActiveListingsAsync(idPocketListing);
+
+								result = new ProcessActionResult
+								{
+									Status = true,
+									Data = new { listings }
+								};
+
+								returnValue = LeadManagementHelper.Serialize(result);
+							}
+							catch (Exception ex)
+							{
+								//errror
+								ExceptionLogger.LogException(new CRMException(String.Format("GetMatchedActiveListings {0}", idPocketListing), ex));
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+							}
+							
+							break;
+						}
+					case PageAction.GetComingSoonPropertyWebsite:
+						{
+							int idPocketListing = ActionParameters.GetInt("idPocketListing");
+							if (idPocketListing == 0)
+							{
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+								break;
+							}
+							try
+							{
+								var comingSoonPropertyWebsite =
+									await ComingSoonPropertyWebsiteBL.GetComingSoonPropertyWebsiteAsync(idPocketListing);
+
+								result = new ProcessActionResult
+								{
+									Status = true,
+									Data = new {comingSoonPropertyWebsite}
+								};
+
+								returnValue = LeadManagementHelper.Serialize(result);
+							}
+							catch (Exception ex)
+							{
+								//errror
+								ExceptionLogger.LogException(new CRMException(String.Format("GetComingSoonPropertyWebsite {0}", idPocketListing), ex));
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								});
+							}
+
+							break;
+						}
+					case PageAction.CreateComingSoonPropertyWebsiteRequest:
+						{
+							int idPocketListing = ActionParameters.GetInt("idPocketListing");
+							int idComingSoonPropertyWebsite = ActionParameters.GetInt("idComingSoonPropertyWebsite");
+							string listingAddress = ActionParameters.GetString("listingAddress");
+							string backgroundImageUrl = ActionParameters.GetString("backgroundImageUrl");
+							string propertyNameHeadline = ActionParameters.GetString("propertyNameHeadline");
+							string propertySubHeadline = ActionParameters.GetString("propertySubHeadline");
+							string propertyDescriptionMinimal = ActionParameters.GetString("propertyDescriptionMinimal");
+							string agentEmail = ActionParameters.GetString("AgentEmail");
+							string autoresponderMessage = ActionParameters.GetString("autoresponderMessage");
+							bool includeInquiryEmailField = ActionParameters.GetBool("includeInquiryEmailField");
+							int dateTimeToCountdownUnixTimeSeconds = ActionParameters.GetInt("dateTimeToCountdown");
+							int timezone = ActionParameters.GetInt("Timezone");
+							string domainName = ActionParameters.GetString("domainName");
+
+							try
+							{
+								// TODO: add logic to validate for idComingSoonPropertyWebsite - recreate
+								// add logic for countdown 
+								if (idPocketListing == 0 
+								|| String.IsNullOrEmpty(backgroundImageUrl)
+								|| String.IsNullOrEmpty(propertyNameHeadline)
+								|| String.IsNullOrEmpty(propertySubHeadline)
+								|| String.IsNullOrEmpty(propertyDescriptionMinimal)
+								|| dateTimeToCountdownUnixTimeSeconds == 0)
+								{
+									returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+									{
+										Status = false,
+										Message = "Bad Parameters"
+									});
+									break;
+								}
+
+								
+								DateTime dateTimeToCountDown = new System.DateTime(1970, 1, 1, 0, 0, 0, 0);
+								dateTimeToCountDown = dateTimeToCountDown.AddSeconds(dateTimeToCountdownUnixTimeSeconds);
+
+								var comingSoonPropertyWebsite = await ComingSoonPropertyWebsiteBL.CreateComingSoonPropertyWebsiteRequestAsync(
+									idPocketListing,
+									listingAddress,
+									backgroundImageUrl,
+									propertyNameHeadline,
+									propertySubHeadline,
+									propertyDescriptionMinimal,
+									agentEmail,
+									autoresponderMessage,
+									includeInquiryEmailField,
+									dateTimeToCountDown,
+									timezone,
+									domainName
+									);
+
+
+								result = new ProcessActionResult
+								{
+									Status = true,
+									Data = new { comingSoonPropertyWebsite }
+								};
+
+								returnValue = LeadManagementHelper.Serialize(result);
+							}
+							catch (Exception ex)
+							{
+								//errror
+								ExceptionLogger.LogException(new CRMException(String.Format("CreateComingSoonPropertyWebsiteRequest {0}", idPocketListing), ex));
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Status = false,
+									Message = "Error processing request"
+								});
+							}
+							break;
+						}
+					#endregion
+
 					#region Property Website Logic
-					
+
 					case PageAction.CreatePropertyWebsite:
 						{
 							string idListing = ActionParameters.GetString("idlisting");

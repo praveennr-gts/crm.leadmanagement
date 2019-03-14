@@ -19,9 +19,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<MarketPulseData> GetMarketPulseDataAsync(string addrZip);
 
-		Task<int> CreatePocketListingAsync(string listingInfo, string zipCode);
+		Task<int> CreatePocketListingAsync(string listingInfo, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel);
 
-		Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, string active, string zipCode);
+		Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, string active, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel);
 
 		Task<IEnumerable<ListingExpenseCategory>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite);
 

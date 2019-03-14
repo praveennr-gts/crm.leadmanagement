@@ -448,7 +448,12 @@
 		GetETeamMembers,
 		GetMatchingResidentialBuyersResultsByIdListing,
 		GetGTSConsultants,
-		GetAgentsDetailsByIds
+		CreateComingSoonPropertyWebsiteRequest,
+		GetComingSoonPropertyWebsite,
+		GetAgentsDetailsByIds,
+		Deactivate,
+		MatchActiveListing,
+		GetMatchedActiveListings
 	}
 
 	public enum ListingFilterType

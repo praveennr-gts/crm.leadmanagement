@@ -697,6 +697,25 @@ namespace Gabriels.CRM.LeadManagement
 			set { }
 		}
 
+		public string IdActiveListing
+		{
+			get
+			{
+				if (_EneListing.ContainsKey("RecordType") 
+				&& !String.IsNullOrEmpty(_EneListing["RecordType"]) 
+				&& Convert.ToString(_EneListing["RecordType"]) == "PocketListing")
+				{
+					return !_EneListing.ContainsKey("IdActiveListing") ? "" : Convert.ToString(_EneListing["IdActiveListing"]);
+				}
+				else
+				{
+					return !_EneListing.ContainsKey("IdListing") ? "" : Convert.ToString(_EneListing["IdListing"]);
+				}
+				
+			}
+			set { }
+		}
+
 		public string IdWeb
 		{
 			get { return !_EneListing.ContainsKey("IdWeb") ? "" : Convert.ToString(_EneListing["IdWeb"]); }
@@ -915,7 +934,7 @@ namespace Gabriels.CRM.LeadManagement
 
 		}
 
-		public Listing(string JsonListingInfo, string IdAgent, string IdPocketListing, string Type, int NOfPhotos = 6, string AllowUpdate = null)
+		public Listing(string JsonListingInfo, string IdAgent, string IdPocketListing, string IdActiveListing, string Type, int NOfPhotos = 6, string AllowUpdate = null)
 		{
 			_NumberOfPhotos = NOfPhotos;
 			try
@@ -928,8 +947,10 @@ namespace Gabriels.CRM.LeadManagement
 				//! propertytype
 				data["IdListing"] = IdPocketListing;
 				data["IdAgents"] = IdAgent;
+				data["IdActiveListing"] = IdActiveListing;
 				this._Source = new Dictionary<string, string>(data);
 				this._Source.Add("AllowUpdate", AllowUpdate);
+				
 				data["RecordType"] = Type;
 				//should we also think of agent info?
 				if (data.ContainsKey("PropertyType"))
