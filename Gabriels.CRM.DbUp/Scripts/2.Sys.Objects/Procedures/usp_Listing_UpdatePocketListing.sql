@@ -18,7 +18,7 @@ CREATE PROCEDURE [dbo].[usp_Listing_UpdatePocketListing] @IdListing INT
 	,@State VARCHAR(50) = NULL
 	,@Country VARCHAR(50) = NULL
 	,@Channel VARCHAR(20) = NULL
-	,@Title VARCHAR(200) = NULL
+	,@AddrDisplay VARCHAR(200) = NULL
 AS
 BEGIN
 	--06/17/15: CLM-1194 - Mauritius SIR would like Agents to be able to access Pocket Listings created by Brokers also
@@ -68,7 +68,7 @@ BEGIN
 			,STATE = ISNULL(@State, STATE)
 			,Country = ISNULL(@Country, Country)
 			,Channel = ISNULL(@Channel, Channel)
-			,Title = ISNULL(@Title, Title)
+			,Title = ISNULL(@AddrDisplay, Title)
 		WHERE IdAccount = @IdAccount
 			AND IdAccountGroup = @IdAccountGroup
 			AND (
