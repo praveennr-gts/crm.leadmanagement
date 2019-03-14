@@ -14,23 +14,25 @@ AS
 BEGIN
 	IF EXISTS (
 			SELECT 1
-			FROM Listing_CustomFilter
+			FROM Configuration_Website_Listing_CustomFilters
 			WHERE IdAccountGroup = @IdAccountGroup
 				AND IdAccount = @IdAccount
 			)
-		SELECT IdFilter
-			,Name
+		SELECT a.IdFilter
+			,NAME
 			,Description
-		FROM dbo.Listing_CustomFilter
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdAccount = @IdAccount
+		FROM dbo.Listing_CustomFilter a
+		INNER JOIN Configuration_Website_Listing_CustomFilters b ON a.IdFilter = b.Idfilter
+		WHERE b.IdAccountGroup = @IdAccountGroup
+			AND b.IdAccount = @IdAccount
 	ELSE
-		SELECT IdFilter
-			,Name
+		SELECT a.IdFilter
+			,NAME
 			,Description
-		FROM dbo.Listing_CustomFilter
-		WHERE IdAccountGroup = 0
-			AND IdAccount = 0
+		FROM dbo.Listing_CustomFilter a
+		INNER JOIN Configuration_Website_Listing_CustomFilters b ON a.IdFilter = b.Idfilter
+		WHERE b.IdAccountGroup = 0
+			AND b.IdAccount = 0
 END
 GO
 
