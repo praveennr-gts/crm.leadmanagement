@@ -351,6 +351,7 @@ BEGIN
 							)
 						OR b.IsShared = 'Y'
 						OR a.IdAppUserConsultant = @IdAppUser
+						OR EXISTS(SELECT * FROM ContactSecondaryOwners WHERE IdContact = @IdContact AND IdAppUser = @IdAppUser)
 						)
 					AND a.Active = 1
 					)
