@@ -17,6 +17,7 @@ using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
@@ -38,6 +39,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IConfigurationBL _configurationBL;
 		private readonly IListingSearchFilters _listingSearchFilters;
 		private readonly IListingsDAL _listingsDAL;
+		private readonly IAccountDAL _accountDAL;
 		private readonly IDXServiceProxyBL _dxServiceProxyBL;
 		private readonly IElasticSearchConfigurationProvider _elasticSearchConfigurationProvider;
 		private readonly IContactESInfoByContactInfoGetter _contactESInfoByContactInfoGetter;
@@ -45,6 +47,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IMetadataMapperFactory _metadataMapperFactory;
 		private readonly IContactCollectionConsultantProcessor _contactCollectionConsultantProcessor;
 		private readonly IContactCollectionParentContactProcessor _contactCollectionParentContactProcessor;
+		
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
 		{
@@ -78,7 +81,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter,
 			IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter,
 			IMetadataMapperFactory metadataMapperFactory, IContactCollectionConsultantProcessor contactCollectionConsultantProcessor,
-			IContactCollectionParentContactProcessor contactCollectionParentContactProcessor)
+			IContactCollectionParentContactProcessor contactCollectionParentContactProcessor,
+			IAccountDAL accountDAL)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
 		{
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
@@ -87,6 +91,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_metadataMapperFactory = metadataMapperFactory;
 			_contactCollectionConsultantProcessor = contactCollectionConsultantProcessor;
 			_contactCollectionParentContactProcessor = contactCollectionParentContactProcessor;
+			_accountDAL = accountDAL;
 		}
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
@@ -319,7 +324,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var enableAgentContactGroup = _configurationBL.IsConfigurationFeatureEnabled("enableAgentContactGroup");
 
-			if (!string.IsNullOrEmpty(user.IdAgent))
+			var teamMembersIdAgents = (await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser)).Select(item => item.IdAgent);
+
+			//if id agent is among team members then we dont filter by other team members
+			if (teamMembersIdAgents.Contains(idAgent)) teamMembersIdAgents = null;
+
+			//id agent can be sent for when filtering for agent team members
+			if ((string.Equals(idAgent, "-1") || string.IsNullOrEmpty(idAgent)) && !string.IsNullOrEmpty(user.IdAgent))
 			{
 				idAgent = user.IdAgent;
 			}
@@ -334,8 +345,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			if (!string.IsNullOrEmpty(user.IdAgent) && enableAgentConsultant)
 				idAppUserAgent = user.IdAppUser;
-
-
 
 			var idContactsCollection = !string.IsNullOrEmpty(idContacts)
 										? idContacts.Split(new[] { "," }, StringSplitOptions.None).ToList().ConvertAll(int.Parse) : Enumerable.Empty<int>();
@@ -369,7 +378,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							idContactsCollection, (contactGroup != null ? contactGroup.Key : null), tags, recordsFrom,
 							recordsTo - recordsFrom, searchTerm?.ToLower(), orderBy, orderAscending,
 							contactTypeKeys, excludedContactTypeKeys, leadStatusKeys, leadTypeKeys, leadFlag, idAppUserConsultant,
-							_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts());
+							_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts(),
+							teamMembersIdAgents);
 
 			var contactInfoCollection = await Task.WhenAll(contacts.Item1.ToList().ConvertAll(async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item)));
 

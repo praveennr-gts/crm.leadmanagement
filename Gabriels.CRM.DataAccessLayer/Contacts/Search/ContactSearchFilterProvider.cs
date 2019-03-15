@@ -1,9 +1,9 @@
-﻿using System;
-using Castle.Core.Internal;
+﻿using Castle.Core.Internal;
+using Gabriels.CRM.Common.Constants;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Nest;
-using Gabriels.CRM.Common.Constants;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -38,6 +38,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 									: new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
 		}
 
+		public QueryContainer GetAgentFilter(IEnumerable<string> idAgents)
+		{
+			if (idAgents == null || !idAgents.Any()) return null;
+
+			return new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.IdAgent).Terms(idAgents));
+		}
 
 		public QueryContainer GetAgentFilter(int? idAppUserAgent, string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactGroupInfo> sharedContactGroupInfoCollection, bool enableAgentContactGroup)
 		{
@@ -265,7 +271,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 		public QueryContainer GetLastActiveDateFilter(DateTime? startLastActiveDate, DateTime endLastActiveDate)
 		{
 			return
-				startLastActiveDate != null 
+				startLastActiveDate != null
 					? new QueryContainerDescriptor<ContactESInfo>()
 					.Nested(n => n
 						.Path(p => p.Date)

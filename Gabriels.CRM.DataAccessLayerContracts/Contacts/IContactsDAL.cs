@@ -76,7 +76,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		string leadFlag,
 		int? idAppUserConsultant,
 		bool allowAccessAgentContacts,
-		bool allowAccessBrokerContacts);
+		bool allowAccessBrokerContacts,
+		IEnumerable<string> teamMemberIdAgents);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByIdsAsync(
 														IEnumerable<int> idContacts,

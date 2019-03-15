@@ -382,7 +382,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 																	string leadFlag,
 																	int? idAppUserConsultant,
 																	bool allowAccessAgentContacts,
-																	bool allowAccessBrokerContacts)
+																	bool allowAccessBrokerContacts,
+																	IEnumerable<string> teamMemberIdAgents)
 		{
 			try
 			{
@@ -401,7 +402,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 								   _contactSearchFilterProvider.GetConsultantFilter(idAppUserConsultant);
 
 				var accountFilter = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
-									_contactSearchFilterProvider.GetAgentFilter(idAppUserAgent, idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactGroups, enableAgentContactGroup);
+									(_contactSearchFilterProvider.GetAgentFilter(idAppUserAgent, idAgent, allowAccessAgentContacts, 
+																				allowAccessBrokerContacts, sharedContactGroups, enableAgentContactGroup) ||
+									_contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents));
 
 				var secondaryOwnerFilter = _contactSearchFilterProvider.GetSecondaryOwnerFilter(idAccountGroup, idAccount, idAgent);
 
