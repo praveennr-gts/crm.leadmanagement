@@ -90,7 +90,10 @@ BEGIN
 	LEFT JOIN dbo.Campaign ca WITH (NOLOCK) ON a.IdCampaign = ca.IdCampaign
 	WHERE a.IdDripEmail = @IdDripEmail
 		AND (
-			a.ProcessStatus = 0
+			a.ProcessStatus IN (
+				0
+				,3
+				)
 			OR (
 				a.ProcessStatus = 10
 				AND GETDATE() >= a.ScheduledDateTime
@@ -300,7 +303,6 @@ BEGIN
 		,@FooterChange AS 'FooterChange'
 		,@ActivityType AS 'ActivityType'
 END
-
 GO
 
 GRANT EXEC
