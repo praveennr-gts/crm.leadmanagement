@@ -1,28 +1,28 @@
-IF EXISTS (
-		SELECT *
-		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE TABLE_NAME = 'Listing_CustomFilter'
-			AND COLUMN_NAME = 'IdAccountGroup'
-		)
-BEGIN
-	ALTER TABLE Listing_CustomFilter
+--IF EXISTS (
+--		SELECT *
+--		FROM INFORMATION_SCHEMA.COLUMNS
+--		WHERE TABLE_NAME = 'Listing_CustomFilter'
+--			AND COLUMN_NAME = 'IdAccountGroup'
+--		)
+--BEGIN
+--	ALTER TABLE Listing_CustomFilter
 
-	DROP COLUMN IdAccountGroup
-END
-GO
+--	DROP COLUMN IdAccountGroup
+--END
+--GO
 
-IF EXISTS (
-		SELECT *
-		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE TABLE_NAME = 'Listing_CustomFilter'
-			AND COLUMN_NAME = 'IdAccount'
-		)
-BEGIN
-	ALTER TABLE Listing_CustomFilter
+--IF EXISTS (
+--		SELECT *
+--		FROM INFORMATION_SCHEMA.COLUMNS
+--		WHERE TABLE_NAME = 'Listing_CustomFilter'
+--			AND COLUMN_NAME = 'IdAccount'
+--		)
+--BEGIN
+--	ALTER TABLE Listing_CustomFilter
 
-	DROP COLUMN IdAccount
-END
-GO
+--	DROP COLUMN IdAccount
+--END
+--GO
 
 IF NOT EXISTS (
 		SELECT *

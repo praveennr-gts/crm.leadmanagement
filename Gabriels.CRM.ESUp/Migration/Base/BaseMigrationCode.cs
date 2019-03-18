@@ -78,7 +78,7 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 					{
 						Console.WriteLine(ex.GetBaseException().Message);
 						Logger.Error(ex.GetBaseException().Message, ex);
-						idBag.Add(localContact);
+						//idBag.Add(int.Parse(localContact.IdContact));
 					}
 				}));
 
@@ -90,7 +90,8 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 
 		public virtual Task Rollback()
 		{
-			throw new NotImplementedException();
+			//throw new NotImplementedException();
+			return null;
 		}
 	}
 }

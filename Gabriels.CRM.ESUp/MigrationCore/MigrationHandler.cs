@@ -21,7 +21,7 @@ namespace Gabriels.CRM.ESUp.MigrationCore
 					MarkMigrationCode(migrationCode);
 
 				}
-				catch (Exception)
+				catch (Exception ex)
 				{
 					migrationCode.Rollback();
 					result = false;
