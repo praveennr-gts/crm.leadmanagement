@@ -220,10 +220,6 @@ BEGIN
 				AND a.IdAccount = 948
 				AND @RecordType > 2
 				THEN ap.ContactWebsite
-			WHEN b.Agenturl NOT LIKE 'http%'
-				AND ISNULL(b.Agenturl, '') <> ''
-				AND @PrimaryIdAccount IN (1145)
-				THEN 'http://' + ISNULL(CW.WebsiteURL, '') + '/associate/' + '198' + '-a-' + a.IdAgent
 			WHEN @PrimaryIdAccount IN (
 					887
 					,517

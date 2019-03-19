@@ -1571,18 +1571,6 @@ BEGIN
 			,DateLastActive = Getdate()
 		WHERE IdLead = @IdLead
 
-		IF @IdAccountGroup = 10
-			AND @IdAccount = 1145
-			AND @CurrentStatus <> ISNULL(@IdLeadStatus, 0)
-			AND @IdLeadStatus IN (
-				50
-				,700
-				)
-		BEGIN
-			EXEC usp_CRM_DamianosSIR_LeadStatus_Notification @IdContact
-				,@IdLeadStatus
-		END
-
 		--------------------------------------------
 		-- Update Lead Activity
 		--------------------------------------------
