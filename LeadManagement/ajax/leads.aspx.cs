@@ -314,7 +314,7 @@ namespace LeadManagement.Includes.ajax
 
 								var leadStatuses = (await ConfigurationBL.GetLeadStatusesAsync(currentUser.IdAccountGroup, currentUser.IdAccount)).Select(item => new
 								{
-									Name = item.Key,
+									Name = item.Name,
 									IdStatusGroup = item.IdLeadStatus
 								});
 
