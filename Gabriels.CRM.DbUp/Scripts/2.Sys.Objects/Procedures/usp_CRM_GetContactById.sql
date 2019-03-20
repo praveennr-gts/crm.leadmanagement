@@ -43,7 +43,7 @@ BEGIN
 		SELECT @IdAccount = A.IdAccount
 			,@IdAccountGroup = A.IdAccountGroup
 			,@IdAgent = CASE 
-				WHEN RecordType = 2
+				WHEN CA.IdAgent IS NOT NULL
 					THEN IdRecord
 				ELSE NULL
 				END
@@ -61,17 +61,6 @@ BEGIN
 			,@IdAccount = IdAccount
 		FROM Contact
 		WHERE IdContact = @IdContact
-			--	SELECT TOP 1 @AuthenticationToken = AuthenticationToken
-			--	FROM AppUser 
-			--	WHERE IdAccountGroup = @IdAccountGroup AND dbo.[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount) = @IdAccount
-			--		AND RecordType = 3 AND Active='Y'
-			--	IF(@AuthenticationToken IS NULL)
-			--	BEGIN 
-			--		SELECT TOP 1 @AuthenticationToken = AuthenticationToken
-			--		FROM AppUser 
-			--		WHERE IdAccountGroup = @IdAccountGroup
-			--			AND RecordType = 3 AND Active='Y'
-			--	END
 	END
 
 	SELECT @IdWebsite = IdWebsite
@@ -307,7 +296,8 @@ BEGIN
 		LEFT JOIN dbo.Configuration_UnsubscribedEmails CU WITH (NOLOCK) ON cee.Email = CU.Email
 			AND CU.IdWebsite = @IdWebsite
 			AND (
-				ISNULL(@IdAgent, '') = CU.IdAgent OR CU.IdAgent = ''
+				ISNULL(@IdAgent, '') = CU.IdAgent
+				OR CU.IdAgent = ''
 				)
 		LEFT JOIN dbo.LeadType ltt WITH (NOLOCK) ON @IsAdminMode = 0
 			AND d.IdLeadType = ltt.IdLeadType
@@ -351,7 +341,12 @@ BEGIN
 							)
 						OR b.IsShared = 'Y'
 						OR a.IdAppUserConsultant = @IdAppUser
-						OR EXISTS(SELECT * FROM ContactSecondaryOwners WHERE IdContact = @IdContact AND IdAppUser = @IdAppUser)
+						OR EXISTS (
+							SELECT *
+							FROM ContactSecondaryOwners
+							WHERE IdContact = @IdContact
+								AND IdAppUser = @IdAppUser
+							)
 						)
 					AND a.Active = 1
 					)
