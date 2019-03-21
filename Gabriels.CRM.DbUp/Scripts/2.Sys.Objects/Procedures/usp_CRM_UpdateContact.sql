@@ -156,15 +156,19 @@ BEGIN
 			WHERE IdContact = @IdContact
 		END
 
-		SELECT @IdAccount = IdAccount
-			,@IdAccountGroup = IdAccountGroup
+		SELECT @IdAccount = A.IdAccount
+			,@IdAccountGroup = A.IdAccountGroup
 			,@IdUser = CASE 
-				WHEN RecordType = 2
+				WHEN R.IdRole IS NOT NULL
 					THEN IdRecord
 				ELSE NULL
 				END
-		FROM dbo.AppUser WITH (NOLOCK)
-		WHERE IdAppUser = @IdAppUser
+		FROM dbo.AppUser A WITH (NOLOCK)
+		LEFT JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
+		LEFT JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+		LEFT JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+			AND R.RoleName LIKE '%Agent%'
+		WHERE A.IdAppUser = @IdAppUser
 
 		SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
