@@ -19,7 +19,7 @@ BEGIN
 		,@IsCompany INT
 	DECLARE @TagIds TABLE (IdTag INT)
 
-	SELECT @IdAccount = A.IdAccount
+	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(A.IdAccountGroup, A.IdAccount)
 		,@IdAccountGroup = A.IdAccountGroup
 		,@IsCompany = CASE WHEN CA.IdAgent IS NULL THEN 1 ELSE 0 END
 	FROM AppUser A WITH(NOLOCK) LEFT JOIN Cache_Agent CA WITH(NOLOCK) ON A.IdRecord = CA.IdAgent AND A.IdAccount = CA.IdAccount AND A.IdAccountGroup = CA.IdAccountGroup
