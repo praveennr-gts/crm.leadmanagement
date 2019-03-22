@@ -21,7 +21,7 @@ BEGIN
 	ON CA.IdAccountGroup = AC.IdAccountGroup AND CA.IdAccount = AC.IdAccount  
 	WHERE AC.IdAppUserContext = @IdAppUserContext
 
-	SELECT TOP (@MaxNoOfAgents) CA.IdAgent
+	SELECT TOP (@MaxNoOfAgents) A.IdRecord AS IdAgent
 		,A.FirstName + ISNULL(' ' + A.LastName, '') AS 'AgentName'
 		,A.IdAppUser
 		,A.IdAccount
