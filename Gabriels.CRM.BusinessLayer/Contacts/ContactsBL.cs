@@ -160,8 +160,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				contactInfo.IdAccountGroup = user.IdAccountGroup;
 				contactInfo.IdAccount = user.IdAccount;
 				contactInfo.IdAgent = idAgent;
-				contactInfo.AgentName = !string.IsNullOrEmpty(user.IdAgent) ? $"{user.FirstName} {user.LastName}" : null;
-
+				
 				var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
 
 				await _contactsDAL.IndexAsync(contactESInfo);
