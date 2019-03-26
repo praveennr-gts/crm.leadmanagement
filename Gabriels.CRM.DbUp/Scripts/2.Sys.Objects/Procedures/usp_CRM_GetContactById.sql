@@ -42,11 +42,8 @@ BEGIN
 	BEGIN
 		SELECT @IdAccount = A.IdAccount
 			,@IdAccountGroup = A.IdAccountGroup
-			,@IdAgent = CASE 
-				WHEN CA.IdAgent IS NOT NULL
-					THEN IdRecord
-				ELSE NULL
-				END
+			,@IdAgent = NULL
+				
 			,@AuthenticationToken = A.AuthenticationToken
 			,@IdAgent = CA.IdAgent
 		FROM dbo.AppUser A WITH (NOLOCK)
@@ -304,23 +301,10 @@ BEGIN
 		LEFT JOIN Cache_Agent cag WITH (NOLOCK) ON a.IdAgent = cag.IdAgent
 			AND cag.IdWebsite = @IdWebsite
 		LEFT JOIN ContactSecondaryOwners CSO WITH (NOLOCK) ON a.IdContact = CSO.IdContact
-			AND CSO.IdAppUser = @IdAppUser
-			OR (
-				@ChildRole IS NOT NULL
-				AND CSO.IdAppUser IN (
-					SELECT AC.IdAppuser
-					FROM AppUser_Contexts AC WITH (NOLOCK)
-					INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-					INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
-					WHERE R.IdWebsite = @IdWebsite
-						AND R.RoleName = @ChildRole
-						AND AC.IdAccountGroup = @IdAccountGroup
-						AND AC.IdAccount = @IdAccount
-					)
-				)
+			AND CSO.IdAppUser = @IdAppUser			
 		WHERE a.IdContact = @IdContact
 			AND (
-				@IsAdminMode = 1
+				@IsAdminMode = 1 OR @ChildRole IS NOT NULL
 				OR (
 					(
 						a.IdAccount = @IdAccount
@@ -341,12 +325,7 @@ BEGIN
 							)
 						OR b.IsShared = 'Y'
 						OR a.IdAppUserConsultant = @IdAppUser
-						OR EXISTS (
-							SELECT *
-							FROM ContactSecondaryOwners
-							WHERE IdContact = @IdContact
-								AND IdAppUser = @IdAppUser
-							)
+						OR CSO.IdContact IS NOT NULL
 						)
 					AND a.Active = 1
 					)
