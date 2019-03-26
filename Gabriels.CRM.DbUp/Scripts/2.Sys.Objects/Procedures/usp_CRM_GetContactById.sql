@@ -41,9 +41,7 @@ BEGIN
 	IF (@IsAdminMode = 0)
 	BEGIN
 		SELECT @IdAccount = A.IdAccount
-			,@IdAccountGroup = A.IdAccountGroup
-			,@IdAgent = NULL
-				
+			,@IdAccountGroup = A.IdAccountGroup				
 			,@AuthenticationToken = A.AuthenticationToken
 			,@IdAgent = CA.IdAgent
 		FROM dbo.AppUser A WITH (NOLOCK)
