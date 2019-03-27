@@ -243,14 +243,25 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.PreviewGeneratedTemplate:
 						{
+							var idListings = ActionParameters.GetString("idlistings");
+							if (string.IsNullOrEmpty(idListings))
+							{
+								var listing = Gabriels.CRM.LeadCore.Utilities.EndecaUtility.GetRandomRecord(PipelineType.ActiveListings, currentUser.Website.IdWebsite, RecordType.Listing, new List<string> { "IdListing" });
+								if (listing != null && listing.Any())
+								{
+									idListings = listing.First().Value;
+								}
+							}
+
 							List<TemplateListingSection> sections = TemplateController.GetEmailTemplateListingSection();
-							string[] sectionData =
-								sections.Select(S => S.Value + "=" + ActionParameters.GetString(S.Value)).ToArray();
+							string[] sectionData = sections.Select(S => S.Value + "=" + (S.Value.Equals("Listings") ? idListings : ActionParameters.GetString(S.Value))).ToArray();
+
 							url = LeadManagementHelper.FileServiceUrl + "/previewGeneratedTemplate";
-							//postData += "&OpenHouse=" + ActionParameters.GetString("OpenHouse"); - for each template section we create something like that...
+
 							postData = "Template=" + ActionParameters.GetInt("Template");
-							postData += "&idlistings=" + ActionParameters.GetString("idlistings");
-							postData += "&" + String.Join("&", sectionData);
+							postData += "&idlistings=" + idListings;
+							postData += "&" + string.Join("&", sectionData);
+
 							returnValue = GetUtilityActionResultString(currentUser, url, postData);
 							break;
 						}
