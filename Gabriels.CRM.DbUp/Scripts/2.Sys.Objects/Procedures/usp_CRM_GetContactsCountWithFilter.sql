@@ -84,17 +84,17 @@ BEGIN
 		AND IdAccount = @IdAccount
 
 	SELECT @ChildRole = CASE 
-			WHEN P.[Key] = 'has-clearing-center-manager-behaviour'
+			WHEN P.[Key] = 'has-clearing-center-manager-behavior'
 				THEN 'Clearing Center Consultant'
-			WHEN P.[Key] = 'has-city-realty-manager-behaviour'
+			WHEN P.[Key] = 'has-city-realty-manager-behavior'
 				THEN 'City Realty Consultant'
 			END
 	FROM AppUser_Context_Roles ACR WITH (NOLOCK)
 	INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
 	INNER JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = RP.IdPermission
 	WHERE P.[Key] IN (
-			'has-clearing-center-manager-behaviour'
-			,'has-city-realty-manager-behaviour'
+			'has-clearing-center-manager-behavior'
+			,'has-city-realty-manager-behavior'
 			)
 		AND ACR.IdAppUserContext = @IdAppUserContext
 
