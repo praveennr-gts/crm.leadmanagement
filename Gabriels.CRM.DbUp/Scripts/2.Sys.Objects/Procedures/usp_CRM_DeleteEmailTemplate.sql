@@ -18,6 +18,31 @@ BEGIN
 	DELETE
 	FROM EmailTemplate_Users
 	WHERE IdEmailTemplate = @IdEmailTemplate
+
+	IF EXISTS (
+			SELECT 1
+			FROM Project_Tasks a
+			INNER JOIN ApprovalQueue_Tasks b ON a.IdTask = b.IdTask
+			WHERE b.IdDocumentType = 2
+				AND b.IdListingDocument = @IdEmailTemplate
+				AND a.IdStatus <> 12
+			)
+	BEGIN
+		DECLARE @IdTask INT
+
+		SELECT @IdTask = IdTask
+		FROM ApprovalQueue_Tasks
+		WHERE IdDocumentType = 2
+			AND IdListingDocument = @IdEmailTemplate
+
+		UPDATE EmailTemplate_Listings
+		SET IdApprovalStatus = 3
+		WHERE IdEmailTemplate = @IdEmailTemplate
+
+		UPDATE Project_Tasks
+		SET IdStatus = 12
+		WHERE IdTask = @IdTask
+	END
 END
 GO
 
