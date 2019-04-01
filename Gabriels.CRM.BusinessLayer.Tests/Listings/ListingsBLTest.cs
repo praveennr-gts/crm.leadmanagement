@@ -162,6 +162,54 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		}
 
 		[Test]
+		public async Task Test_GetListingsForDailyQuickLookAsync()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			listingDAL.Setup(dal => dal.GetListingsForDailyQuickLookAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Empty<string>()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context { IdAppUserContext = 1 }
+			  });
+
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await listingsBL.GetListingsForDailyQuickLookAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_AddRemoveListingForDailyQuickLookAsync()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			listingDAL.Setup(dal => dal.AddRemoveListingForDailyQuickLookAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(1));
+			appUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context { IdAppUserContext = 1 }
+			  });
+
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object);
+
+			//Act
+			var result = await listingsBL.AddRemoveListingForDailyQuickLookAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.IsTrue(result > 0);
+		}
+
+		[Test]
 		public async Task Test_AddRemoveListingForCrossMarketingAsync()
 		{
 			//Arrange

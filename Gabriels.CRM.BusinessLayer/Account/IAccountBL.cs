@@ -33,7 +33,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string googleSyncEnabled = null, string googleSyncAccessToken = null, string googleSyncExpirationDate = null, string googleSyncRefreshToken = null,
 			string leadRoutingEnabled = null, string instagramUrl = null, string contactEmail = null, string contactMobile = null, string contactWebsite = null,
 			string profileImageUrl = null, decimal? salesGoal = null, decimal? rentalsGoal = null, double? salesCommissionGoal = null, double? rentalsCommissionGoal = null,
-			bool followUpSMS = false, bool followUpEmail = false, bool followUpCalendar = false);
+			bool followUpSMS = false, bool followUpEmail = false, bool followUpCalendar = false, bool includeMyListingInDailyLook = false);
 		Task<SalesPipeline> GetSalesPipelineInfoAsync(DateTime startDate, DateTime endDate);
 
 		Task<RentalsPipeline> GetRentalsPipelineInfoAsync(DateTime startDate, DateTime endDate);

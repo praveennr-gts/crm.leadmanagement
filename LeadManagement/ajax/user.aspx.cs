@@ -327,6 +327,7 @@ namespace LeadManagement.Includes.ajax
 									FollowUpSMS = currentUser.FollowUpSMS,
 									FollowUpEmail = currentUser.FollowUpEmail,
 									FollowUpCalendar = currentUser.FollowUpCalendar,
+									IncludeMyListingInDailyLook = currentUser.IncludeMyListingInDailyLook
 								};
 							actionResult = new ProcessActionResult { Status = true, Data = new { user = currUserDetailDataObject } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -380,7 +381,8 @@ namespace LeadManagement.Includes.ajax
 								rentalsCommissionGoal: ActionParameters.GetDoubleOrNull("RentalsCommissionGoal"),
 								followUpSMS: ActionParameters.GetBoolorNull("FollowUpSMS") ?? false,
 								followUpEmail: ActionParameters.GetBoolorNull("FollowUpEmail") ?? false,
-								followUpCalendar: ActionParameters.GetBoolorNull("FollowUpCalendar") ?? false
+								followUpCalendar: ActionParameters.GetBoolorNull("FollowUpCalendar") ?? false,
+								includeMyListingInDailyLook: ActionParameters.GetBoolorNull("includeMyListingInDailyLook") ?? false
 								);
 							
 							string message = status ? "" : "Error Updating Profile";
