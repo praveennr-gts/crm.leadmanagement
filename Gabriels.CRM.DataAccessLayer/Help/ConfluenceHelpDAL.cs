@@ -1,5 +1,6 @@
 ﻿using Dapplo.Confluence;
 using Dapplo.Confluence.Query;
+using Gabriels.CRM.Common.Interceptors.Attributes;
 using Gabriels.CRM.DataAccessLayerContracts.Help;
 using System;
 using System.Collections.Generic;
@@ -27,6 +28,7 @@ namespace Gabriels.CRM.DataAccessLayer.Help
 			_password = ConfigurationManager.AppSettings["ConfluencePassword"];
 		}
 
+		[BypassCacheAttribute]
 		public async Task<string> GetHelpPageAsync(string pageTitle)
 		{
 			var confluenceClient = ConfluenceClient.Create(new Uri(_uri));
