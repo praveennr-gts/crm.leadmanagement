@@ -13,7 +13,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         #region Get files
         [RequiresAuthentication]
-        public static int CreateFolder(int IdFileType, string FileName,int IdParentFile, string Tag)
+        public static int CreateFolder(int IdFileType, string FileName,int IdParentFile, string Tag = "")
         {
             var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;

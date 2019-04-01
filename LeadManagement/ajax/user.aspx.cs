@@ -538,7 +538,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.CreateFolder:
 						{
 							var idFile = FileController.CreateFolder(ActionParameters.GetInt("IdFileType"),
-								ActionParameters.GetString("FileName"), ActionParameters.GetInt("IdParentFile"), ActionParameters.GetString("Tag"));
+								ActionParameters.GetString("FileName"), ActionParameters.GetInt("IdParentFile"), ActionParameters.GetString("Tag", ""));
 
 							if (idFile > -1)
 							{
