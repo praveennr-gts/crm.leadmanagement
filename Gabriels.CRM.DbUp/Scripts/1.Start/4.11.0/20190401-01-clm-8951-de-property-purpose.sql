@@ -1,4 +1,4 @@
-IF OBJECT_ID('Configuration_PropertyPurposes') IS NOT NULL
+IF OBJECT_ID('Configuration_PropertyPurposes') IS NULL
 	CREATE TABLE dbo.[Configuration_PropertyPurposes] (
 		[IdPropertyPurpose] INT IDENTITY(1, 1)
 		,[IdWebsite] INT NOT NULL
