@@ -92,6 +92,7 @@
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteInfo.cs" />
     <Compile Include="ComingSoonPropertyWebsite\ListingInfo.cs" />
     <Compile Include="Common\StringValueInfo.cs" />
+    <Compile Include="Common\TypeIdValueInfo.cs" />
     <Compile Include="Common\TypeValueInfo.cs" />
     <Compile Include="Common\IntValueInfo.cs" />
     <Compile Include="Configuration\FollowUpLeadConfigurationInfo.cs" />
@@ -144,6 +145,7 @@
     <Compile Include="Listings\CrossMarketingListingShareOptionInfo.cs" />
     <Compile Include="Listings\CrossMarketingListingShareUserInfo.cs" />
     <Compile Include="Listings\ListingExpenseCategoryInfo.cs" />
+    <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingInfo.cs" />
     <Compile Include="MassEmail\MassEmailClickThroughUrlStatsInfo.cs" />
     <Compile Include="MassEmail\MassEmailContactStatsInfo.cs" />
     <Compile Include="MassEmail\MassEmailStatsInfo.cs" />

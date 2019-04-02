@@ -53,6 +53,8 @@ using Gabriels.CRM.DataAccessLayer.Deals;
 using Gabriels.CRM.DataAccessLayerContracts.Help;
 using Gabriels.CRM.DataAccessLayer.Help;
 using Gabriels.CRM.DataAccessLayerContracts.ComingSoonPropertyWebsite;
+using Gabriels.CRM.DataAccessLayer.MarketingAutomationSettings;
+using Gabriels.CRM.DataAccessLayerContracts.MarketingAutomationSettings;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -85,6 +87,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<PropertyWebsiteDAL>().As<IPropertyWebsiteDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<FilesDAL>().As<IFilesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<DealsDAL>().As<IDealsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<MarketingAutomationSettingsDAL>().As<IMarketingAutomationSettingsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<DapperStatsMessageProvider>().As<IQueryStatsMessageProvider>();
 			builder.RegisterType<ContactSortFieldProvider>().As<IContactSortFieldProvider>();

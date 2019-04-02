@@ -121,6 +121,7 @@
     <Compile Include="Help\ConfluenceHelpBLTest.cs" />
     <Compile Include="Deals\DealsBLTest.cs" />
     <Compile Include="Files\FilesBLTest.cs" />
+    <Compile Include="MarketingAutomation\MarketingAutomationSettingsBLTest.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteBLTest.cs" />
     <Compile Include="Contacts\MetadataMappers\PropertyTypeMetadataMapperTest.cs" />
     <Compile Include="Contacts\MetadataMappers\PropertyDescriptionTypeMetadataMapperTest.cs" />

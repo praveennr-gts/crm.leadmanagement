@@ -1,0 +1,32 @@
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
+using Autofac.Extras.DynamicProxy;
+using Gabriels.CRM.Common.Interceptors.Setup;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayer.Entities.MarketingAutomationSettings;
+
+namespace Gabriels.CRM.DataAccessLayerContracts.MarketingAutomationSettings
+{
+	[Intercept(InterceptorService.Security)]
+	public interface IMarketingAutomationSettingsDAL
+	{
+		Task<MarketingAutomationSettingInfo> GetMkAutomationSettingsAsync(int idAppUserContext);
+		Task<int> SaveMkAutomationSettingsAsync(
+			int idAppUserContext,
+			IEnumerable<TypeIdValueInfo<string>> printTemplates,
+			int idTemplateEmail,
+			string templateName,
+			bool automaticallySendEblast,
+			bool sendToNonCompanyAgents,
+			bool sendToAllCompanyAgents,
+			bool sendToCompanyAgentsArea,
+			bool sendToMatchingBuyers,
+			bool sendToPrivateGroup,
+			bool sendToSharedGroups,
+			bool sendToTags,
+			IEnumerable<IntValueInfo> idTags,
+			bool createPropertyWebsite,
+			int idPropertyWebsiteTemplate,
+			bool shareOnSocialMedia);
+	}
+}

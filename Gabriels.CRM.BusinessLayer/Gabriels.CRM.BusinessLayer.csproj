@@ -190,6 +190,9 @@
     <Compile Include="Help\IConfluenceHelpBL.cs" />
     <Compile Include="Help\ITooltipHtmlNodesProvider.cs" />
     <Compile Include="Help\TooltipHtmlNodesProvider.cs" />
+    <Compile Include="MarketingAutomationSettings\IMarketingAutomationSettingsBL.cs" />
+    <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingsBL.cs" />
+    <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingsMapperProfile.cs" />
     <Compile Include="PropertyWebsite\IPropertyWebsiteBL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteBL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteMapperProfile.cs" />
