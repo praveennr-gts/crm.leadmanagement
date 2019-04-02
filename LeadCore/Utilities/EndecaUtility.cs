@@ -40,7 +40,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			}
 		}
 	}
-	
+
 	public static class CustomFilterHelper
 	{
 		private enum CustomFilters
@@ -378,19 +378,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 				return recList;
 			}
 
-			string type = "";
-			switch (RecordType)
-			{
-				case RecordType.Listing:
-					type = "L";
-					break;
-				case RecordType.Agent:
-					type = "A";
-					break;
-				case RecordType.Broker:
-					type = "B";
-					break;
-			}
+			string type = SetRecordTypeForQuery(RecordType);
 
 			ENEQuery eneQuery = new ENEQuery
 			{
@@ -434,6 +422,84 @@ namespace Gabriels.CRM.LeadCore.Utilities
 				return recList;
 			}
 		}
+
+		public static Dictionary<string, string> GetRandomRecord(PipelineType pipelineType, int IdWebsite, RecordType recordType, List<string> recordAttributes = null)
+		{
+			IdWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite);
+			var recType = SetRecordTypeForQuery(recordType);
+
+			ENEQuery eneQuery = new ENEQuery
+			{
+				NavRecordStructureExpr = string.Format("collection()/record[RecordType=\"{0}\" and IdClient={1}]", recType, IdWebsite),
+				NavDescriptors = new DimValIdList("0"),
+				NavNumERecs = 1,
+
+			};
+
+			eneQuery.SetNavActiveSortKeys(SetRandomSortList());
+
+			if (recordAttributes != null && recordAttributes.Any())
+			{
+				eneQuery.Selection = SetIncludedRecordAttributes(recordAttributes);
+			}
+
+			try
+			{
+				HttpENEConnection httpEneConnection = SetConnection(IdWebsite, pipelineType);
+				ENEQueryResults eneQueryResults = httpEneConnection.Query(eneQuery);
+				if (eneQueryResults == null || !eneQueryResults.ContainsNavigation() || eneQueryResults.Navigation.ERecs == null)
+				{
+					return new Dictionary<string, string>();
+				}
+
+				ERec record = (ERec)eneQueryResults.Navigation.ERecs[0];
+
+				return record.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => record.Properties[Key].ToString());
+			}
+			catch (Exception)
+			{
+				ExceptionLogger.LogException(new CRMException(string.Format("Querying Endeca GetLastLoadedListing for RecordType={0} and IdClient={1}", recType, IdWebsite)));
+				return new Dictionary<string, string>();
+			}
+		}
+
+		private static string SetRecordTypeForQuery(RecordType recordType)
+		{
+			switch (recordType)
+			{
+				case RecordType.Listing:
+					return "L";
+				case RecordType.Agent:
+					return "A";
+				case RecordType.Broker:
+					return "B";
+				default:
+					return "";
+			}
+		}
+
+		private static ERecSortKeyList SetRandomSortList()
+		{
+			var sortCollection = new ERecSortKeyList();
+			var randomFields = Enumerable.Range(1, 10).Select(i => String.Format("Random{0}", i)).ToList();
+			var rnd = new Random();
+			var j = 0;
+
+			while (randomFields.Count > 0)
+			{
+				var randomIndex = rnd.Next(0, randomFields.Count - 1);
+
+				var randomSortDirection = rnd.Next(0, 1);
+
+				sortCollection.Add(j, new ERecSortKey(randomFields[randomIndex], Convert.ToBoolean(randomSortDirection)));
+				j++;
+
+				randomFields.RemoveAt(randomIndex);
+			}
+
+			return sortCollection;
+		}
+
 
 		#region LEGACY CODE - NOT USED
 		///// <summary>
