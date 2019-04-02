@@ -85,6 +85,13 @@ BEGIN
 	SET @ProcessingTitle = @Title
 	SET @Email = REPLACE(@Email, '*', '')
 
+	--https://workflow.gabriels.net/browse/CORENYC-92
+	IF @IdWebsite = 562
+		AND @IdLeadType = 10
+	BEGIN
+		SET @IdLeadType = 4435
+	END
+
 	IF @IdLeadType = 3130
 		SET @Channel = 'Rentals'
 
