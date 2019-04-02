@@ -136,6 +136,8 @@ BEGIN
 			AND IdAccountGroup = @IdAccountGroup
 			AND ISNULL(IdAgent, '') = COALESCE(@Contact_IdAgent, @IdAgent, '')
 			AND Active = 1
+		
+		DECLARE @action VARCHAR(10)='added'
 
 		IF @IdContact IS NULL
 		BEGIN
@@ -444,6 +446,8 @@ BEGIN
 		END
 		ELSE
 		BEGIN
+			SET @action = 'updated'
+
 			INSERT INTO [Archive_Contact_Upload] (
 				IdContact
 				,IdParentContact
@@ -851,6 +855,7 @@ BEGIN
 
 		---SET @ErrorMessage = 'Contact Updated : ' + @Name + ' / ' + @Email
 		SELECT @IdContact AS IdContact
+				,@action AS [Action]
 			,STUFF((
 					SELECT ',' + Con.[Key]
 					FROM ContactTag CT WITH (NOLOCK)
