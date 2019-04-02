@@ -540,7 +540,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.CreateFolder:
 						{
 							var idFile = FileController.CreateFolder(ActionParameters.GetInt("IdFileType"),
-								ActionParameters.GetString("FileName"), ActionParameters.GetInt("IdParentFile"));
+								ActionParameters.GetString("FileName"), ActionParameters.GetInt("IdParentFile"), ActionParameters.GetString("Tag", ""));
 
 							if (idFile > -1)
 							{
@@ -550,7 +550,7 @@ namespace LeadManagement.Includes.ajax
 							ProcessActionResult result = new ProcessActionResult
 							{
 								Status = status,
-								Message = status ? "Document has been deleted" : "Error deleting document",
+								Message = status ? "Document has been created" : "Error creating document",
 								Data = new
 								{
 									idFile = idFile
