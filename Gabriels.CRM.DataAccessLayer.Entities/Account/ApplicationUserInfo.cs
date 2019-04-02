@@ -53,7 +53,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		
 		public bool FollowUpCalendar { get; set; }
 
-		public bool IncludeMyListingInDailyLook { get; set; }
+		public bool includeMyListingInDailyQuickLook { get; set; }
 
 		public int RecordType { get; set; }
 

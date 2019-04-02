@@ -67,7 +67,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 
 		public bool FollowUpCalendar { get; set; }
 
-		public bool IncludeMyListingInDailyLook { get; set; }
+		public bool IncludeMyListingInDailyQuickLook { get; set; }
 
 		public virtual Context CurrentContext { get; set; }
 		
