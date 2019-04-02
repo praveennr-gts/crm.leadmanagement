@@ -85,10 +85,16 @@ BEGIN
 						AND @IdAgent IS NOT NULL
 						)
 					OR (
-						@IdAccountGroup = 279
-						AND ISNULL(@IdAgent, '') <> ''
-						AND ISNULL(IsShared, 'N') = 'N'
-						AND IdContactGroup <> 5
+						(
+							@IdAccountGroup = 279
+							AND IdContactGroup = 1
+							)
+						OR (
+							@IdAccountGroup = 279
+							AND ISNULL(@IdAgent, '') <> ''
+							AND ISNULL(IsShared, 'N') = 'N'
+							AND IdContactGroup <> 5
+							)
 						)
 					)
 				THEN 0
