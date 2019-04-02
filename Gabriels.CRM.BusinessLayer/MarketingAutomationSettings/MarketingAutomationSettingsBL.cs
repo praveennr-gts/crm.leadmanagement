@@ -1,8 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.Linq;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.MarketingAutomationSettings;
+using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.MarketingAutomationSettings;
@@ -23,7 +26,13 @@ namespace Gabriels.CRM.BusinessLayer.MarketingAutomationSettings
 		public async Task<MarketingAutomationSetting> GetMkAutomationSettingsAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return Mapper.Map<MarketingAutomationSetting>(await _mkAutomationDAL.GetMkAutomationSettingsAsync(user.CurrentContext.IdAppUserContext));
+			var mkAutomationSettingsInfoItems = await _mkAutomationDAL.GetMkAutomationSettingsAsync(user.CurrentContext.IdAppUserContext);
+
+			var result = Mapper.Map<MarketingAutomationSetting>(mkAutomationSettingsInfoItems.Item2.FirstOrDefault());
+			result.TemplatesPrint = Mapper.Map<IEnumerable<Template>>(mkAutomationSettingsInfoItems.Item1);
+			result.SendToTagsList = Mapper.Map<IEnumerable<ContactTag>>(mkAutomationSettingsInfoItems.Item3);
+
+			return result;
 		}
 
 		[Authorize(new[] { PermissionKey.ManageMkAutomationSettings })]

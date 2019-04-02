@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
@@ -25,7 +26,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.MarketingAutomation
 			var mkAutomationSettingsDAL = new Mock<IMarketingAutomationSettingsDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			mkAutomationSettingsDAL.Setup(dal => dal.GetMkAutomationSettingsAsync(It.IsAny<int>())).Returns(Task.FromResult(new MarketingAutomationSettingInfo()));
+			mkAutomationSettingsDAL.Setup(dal => dal.GetMkAutomationSettingsAsync(It.IsAny<int>())).Returns(Task.FromResult(new Tuple<IEnumerable<TemplateInfo>, IEnumerable<MarketingAutomationSettingInfo>, IEnumerable<ContactTagInfo>>(new List<TemplateInfo>(), new List<MarketingAutomationSettingInfo> { new MarketingAutomationSettingInfo()}, new List<ContactTagInfo>())));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser
 			{
 				CurrentContext = new Context { IdAppUserContext = 1 }

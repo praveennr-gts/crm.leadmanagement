@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
@@ -22,32 +20,9 @@ namespace Gabriels.CRM.DataAccessLayer.MarketingAutomationSettings
 		{
 		}
 
-		public async Task<MarketingAutomationSettingInfo> GetMkAutomationSettingsAsync(int idAppUserContext)
+		public async Task<Tuple<IEnumerable<TemplateInfo>, IEnumerable<MarketingAutomationSettingInfo>, IEnumerable<ContactTagInfo>>> GetMkAutomationSettingsAsync(int idAppUserContext)
 		{
-			return await GetMkAutomationSettingsResultAsync("usp_CRM_GetMkAutomationSettings", new { IdAppUserContext = idAppUserContext });
-		}
-
-		private async Task<MarketingAutomationSettingInfo> GetMkAutomationSettingsResultAsync(string storedProcedure, object parameters)
-		{
-			var result = new MarketingAutomationSettingInfo();
-			try
-			{
-				var resultSets = await QueryMultipleAsync<dynamic, dynamic, dynamic>(storedProcedure, parameters);
-
-				result = Slapper.AutoMapper.MapDynamic<MarketingAutomationSettingInfo>(resultSets.Item2).FirstOrDefault();
-
-				result.TemplatesPrint = Slapper.AutoMapper.MapDynamic<TemplateInfo>(resultSets.Item1);
-
-				result.SendToTagsList = Slapper.AutoMapper.MapDynamic<ContactTagInfo>(resultSets.Item3);
-			}
-			catch (Exception ex)
-			{
-				throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(storedProcedure, parameters), ex);
-			}
-
-			ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(storedProcedure, parameters)));
-
-			return result;
+			return await QueryMultipleAsync<TemplateInfo, MarketingAutomationSettingInfo, ContactTagInfo>("usp_CRM_GetMkAutomationSettings", new { IdAppUserContext = idAppUserContext });
 		}
 
 		public async Task<int> SaveMkAutomationSettingsAsync(
