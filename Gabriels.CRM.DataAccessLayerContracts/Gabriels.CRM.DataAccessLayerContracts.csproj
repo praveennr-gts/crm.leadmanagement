@@ -94,6 +94,7 @@
     <Compile Include="EnviromentVariables\IEnviromentVariablesDAL.cs" />
     <Compile Include="Files\IFilesDAL.cs" />
     <Compile Include="Help\IConfluenceHelpDAL.cs" />
+    <Compile Include="MarketingAutomationSettings\IMarketingAutomationSettingsDAL.cs" />
     <Compile Include="MassEmail\IMassEmailDAL.cs" />
     <Compile Include="PropertyWebsite\IPropertyWebsiteDAL.cs" />
     <Compile Include="Templates\ITemplatesDAL.cs" />

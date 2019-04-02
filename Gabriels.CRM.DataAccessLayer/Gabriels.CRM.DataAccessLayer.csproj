@@ -192,6 +192,7 @@
     <Compile Include="EnviromentVariables\EnviromentVariablesDAL.cs" />
     <Compile Include="Files\FilesDAL.cs" />
     <Compile Include="Help\ConfluenceHelpDAL.cs" />
+    <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingsDAL.cs" />
     <Compile Include="MassEmail\MassEmailDAL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteDAL.cs" />
     <Compile Include="Templates\TemplatesDAL.cs" />

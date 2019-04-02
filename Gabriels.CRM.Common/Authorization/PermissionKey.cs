@@ -248,5 +248,9 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string ManageRestrictedTag = "manage-restricted-tag";
 		[JsonProperty]
 		public const string DisassociateRestrictedTag = "disassociate-restricted-tag";
+		[JsonProperty]
+		public const string ManageMkAutomationTemplates = "manage-marketing-automation-templates";
+		[JsonProperty]
+		public const string ManageMkAutomationSettings = "manage-marketing-automation-settings";
 	}
 }
