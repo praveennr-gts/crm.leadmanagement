@@ -28,7 +28,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public string Token { get; set; }
 		public string Email { get; set; }
 
-		public string HeaderLogo { get; set; }
+		public string TemplateHeaderLogo { get; set; }
+		public string TemplateHeaderLogoDark { get; set; }
 		public bool GoogleSyncEnabled { get; set; }
 		public string IdNotificationPreference { get; set; }
 

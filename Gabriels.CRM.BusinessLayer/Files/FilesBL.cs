@@ -71,7 +71,7 @@ namespace Gabriels.CRM.BusinessLayer.Files
 					IdFile = 0,
 					IdAgent = "",
 					FileName = "Company Logo - Bright",
-					Url = user.HeaderLogo,
+					Url = user.TemplateHeaderLogo,
 					Type = FileType.Image,
 					AllowDelete = false,
 					Tag = "template_studio"
