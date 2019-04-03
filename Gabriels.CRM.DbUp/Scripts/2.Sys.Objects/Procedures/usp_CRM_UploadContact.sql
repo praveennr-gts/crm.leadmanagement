@@ -250,7 +250,7 @@ BEGIN
 			FROM dbo.Split(@Tag, '^') a
 			WHERE ISNULL(a.value, '') <> '';
 
-			WITH CTE
+			;WITH CTE
 			AS (
 				SELECT C.IdTag
 					,C.NAME
@@ -679,10 +679,11 @@ BEGIN
 					SELECT TOP 1 1
 					FROM #Tag_Updated
 					)
+			BEGIN
 				DELETE
 				FROM ContactTag
 				WHERE Idcontact = @IdContact
-				WITH CTE_Update AS (
+				;WITH CTE_Update AS (
 						SELECT C.IdTag
 							,C.NAME
 							,ROW_Number() OVER (
@@ -727,7 +728,7 @@ BEGIN
 					FROM ContactTag WITH (NOLOCK)
 					WHERE IdContact = @IdContact
 					)
-
+			END
 			IF EXISTS (
 					SELECT TOP 1 1
 					FROM @SecondaryOwnerTVP
