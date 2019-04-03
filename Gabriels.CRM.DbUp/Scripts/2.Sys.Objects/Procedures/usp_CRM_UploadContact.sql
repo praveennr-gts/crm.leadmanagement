@@ -51,11 +51,15 @@ BEGIN
 			,@Contact_IdAgent VARCHAR(50) = NULL
 			,@Permissions VARCHAR(800) = ''
 			,@SecondaryOwnerTVP SecondaryOwnerTVP
+			,@IdAppuser_Agent INT = NULL
 
 		SELECT @IdWebsite = IdWebsite
 		FROM Cache_ParentAccounts WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+
+		IF(@IdAccountGroup = 526)
+		BEGIN
 
 		SELECT @Permissions = @Permissions + P.[Key]
 		FROM AppUser_Contexts AC WITH (NOLOCK)
@@ -95,6 +99,8 @@ BEGIN
 			SET @IdAgent = NULL
 		END
 
+		END
+
 		IF ISNULL(@AgentEmail, '') <> ''
 		BEGIN
 			SELECT @Contact_IdAgent = CA.IdAgent
@@ -120,7 +126,7 @@ BEGIN
 						)
 		END
 
-		SELECT @IdAppUser = IdAppUser
+		SELECT @IdAppuser_Agent = IdAppUser
 			,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		FROM AppUser WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
@@ -238,7 +244,7 @@ BEGIN
 					)
 				SELECT @Idcontact
 					,@Notes
-					,@IdAppUser
+					,ISNULL(@IdAppuser_Agent,@IdAppUser)
 
 			CREATE TABLE #Tag (
 				IdTag INT
@@ -256,9 +262,11 @@ BEGIN
 					,C.NAME
 					,ROW_Number() OVER (
 						PARTITION BY T.TagName ORDER BY CASE 
-								WHEN @IdAppUser = IdAppUser
+								WHEN @IdAppuser_Agent = IdAppUser
 									THEN 1
-								ELSE 2
+								WHEN @IdAppuser = IdAppUser
+									THEN 2
+								ELSE 3
 								END
 						) Id
 				FROM Configuration_Tags C WITH (NOLOCK)
@@ -271,6 +279,7 @@ BEGIN
 					AND T.TagName = C.NAME
 					AND (
 						ISNULL(IdAppUser, '') = ISNULL(@IdAppUser, '')
+						OR ISNULL(IdAppUser, '') = ISNULL(@IdAppuser_Agent,'')
 						OR IsCompany = 1
 						OR IsPredefined = 1
 						)
@@ -688,9 +697,11 @@ BEGIN
 							,C.NAME
 							,ROW_Number() OVER (
 								PARTITION BY T.TagName ORDER BY CASE 
-										WHEN @IdAppUser = IdAppUser
+										WHEN @IdAppUser_Agent = IdAppUser
 											THEN 1
-										ELSE 2
+										WHEN @IdAppUser = IdAppUser
+											THEN 2
+										ELSE 3
 										END
 								) Id
 						FROM Configuration_Tags C WITH (NOLOCK)
@@ -703,6 +714,7 @@ BEGIN
 							AND T.TagName = C.NAME
 							AND (
 								ISNULL(IdAppUser, '') = ISNULL(@IdAppUser, '')
+								OR ISNULL(IdAppUser, '') = ISNULL(@IdAppUser_Agent, '')
 								OR IsCompany = 1
 								OR IsPredefined = 1
 								)
@@ -768,7 +780,7 @@ BEGIN
 					)
 				SELECT @Idcontact
 					,@Notes
-					,@IdAppUser
+					,ISNULL(@IdAppUser_Agent,@IdAppUser)
 
 			IF EXISTS (
 					SELECT 1

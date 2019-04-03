@@ -16,15 +16,16 @@ BEGIN
 
 	DECLARE @IdAccount INT
 		,@IdAccountGroup INT
-		,@IsCompany INT = 1
+		,@IsCompany INT = 0
 	DECLARE @TagIds TABLE (IdTag INT)
 
-	SELECT @IsCompany = 0
+	SELECT @IsCompany = 1
 	FROM AppUser_Contexts AC WITH (NOLOCK)
 	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-	INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+	INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
+	INNER JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = RP.IdPermission
 	WHERE AC.IdAppUser = @IdAppUser
-		AND R.RoleName LIKE '%Agent%'
+		AND P.[Key] = 'manage-company-tag'
 
 	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAccountGroup = IdAccountGroup
