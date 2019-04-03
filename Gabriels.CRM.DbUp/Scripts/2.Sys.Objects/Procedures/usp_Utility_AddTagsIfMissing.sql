@@ -16,14 +16,20 @@ BEGIN
 
 	DECLARE @IdAccount INT
 		,@IdAccountGroup INT
-		,@IsCompany INT
+		,@IsCompany INT = 1
 	DECLARE @TagIds TABLE (IdTag INT)
 
-	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(A.IdAccountGroup, A.IdAccount)
-		,@IdAccountGroup = A.IdAccountGroup
-		,@IsCompany = CASE WHEN CA.IdAgent IS NULL THEN 1 ELSE 0 END
-	FROM AppUser A WITH(NOLOCK) LEFT JOIN Cache_Agent CA WITH(NOLOCK) ON A.IdRecord = CA.IdAgent AND A.IdAccount = CA.IdAccount AND A.IdAccountGroup = CA.IdAccountGroup
-	WHERE A.IdAppUser = @IdAppUser	 
+	SELECT @IsCompany = 0
+	FROM AppUser_Contexts AC WITH (NOLOCK)
+	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+	INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+	WHERE AC.IdAppUser = @IdAppUser
+		AND R.RoleName LIKE '%Agent%'
+
+	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+		,@IdAccountGroup = IdAccountGroup
+	FROM AppUser WITH (NOLOCK)
+	WHERE IdAppUser = @IdAppUser
 
 	INSERT INTO Configuration_Tags (
 		[Name]
@@ -42,7 +48,7 @@ BEGIN
 		,@IdAppUser
 		,@IsCompany
 	FROM @Tags T
-	LEFT JOIN Configuration_Tags CT ON T.[Value] = CT.[Name]
+	LEFT JOIN Configuration_Tags CT WITH (NOLOCK) ON T.[Value] = CT.[Name]
 		AND CT.IdAccountGroup = @IdAccountGroup
 		AND (
 			CT.IdAccount = @IdAccount

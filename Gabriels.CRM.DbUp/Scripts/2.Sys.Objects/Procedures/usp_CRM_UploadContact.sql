@@ -35,6 +35,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdContactGroup INT
 	,@ResidentialBudget DECIMAL(14, 2) = NULL
 	,@RenterBudget DECIMAL(14, 2) = NULL
 	,@AgentEmail NVARCHAR(150) = NULL
+	,@IdAppUser INT = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -46,14 +47,53 @@ BEGIN
 			,@IdCompany INT
 			,@IdWebsite INT
 			,@IdLead INT
-			,@IdAppUser INT
 			,@ErrorMessage VARCHAR(4000)
 			,@Contact_IdAgent VARCHAR(50) = NULL
+			,@Permissions VARCHAR(800) = ''
+			,@SecondaryOwnerTVP SecondaryOwnerTVP
 
 		SELECT @IdWebsite = IdWebsite
 		FROM Cache_ParentAccounts WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+
+		SELECT @Permissions = @Permissions + P.[Key]
+		FROM AppUser_Contexts AC WITH (NOLOCK)
+		INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+		INNER JOIN RolePermissions RP WITH (NOLOCK) ON RP.IdRole = ACR.IdRole
+		INNER JOIN [Permissions] P WITH (NOLOCK) ON RP.IdPermission = P.IdPermission
+		WHERE AC.IdAppUser = @IdAppUser
+			AND P.[Key] IN (
+				'has-clearing-center-consultant-behavior'
+				,'has-city-realty-consultant-behavior'
+				,'has-clearing-center-manager-behavior'
+				,'has-city-realty-manager-behavior'
+				)
+
+		IF (
+				@Permissions LIKE '%consultant%'
+				AND @Permissions NOT LIKE '%manager%'
+				)
+		BEGIN
+			INSERT INTO @SecondaryOwnerTVP (
+				IdAppUser
+				,IdAccountGroup
+				,IdAccount
+				,IdAgent
+				,AssignmentType
+				)
+			SELECT @IdAppUser
+				,@IdAccountGroup
+				,@IdAccount
+				,@IdAgent
+				,CASE 
+					WHEN @Permissions LIKE '%clearing-center%'
+						THEN 'clearing-center'
+					ELSE 'city-realty'
+					END
+
+			SET @IdAgent = NULL
+		END
 
 		IF ISNULL(@AgentEmail, '') <> ''
 		BEGIN
@@ -136,8 +176,8 @@ BEGIN
 			AND IdAccountGroup = @IdAccountGroup
 			AND ISNULL(IdAgent, '') = COALESCE(@Contact_IdAgent, @IdAgent, '')
 			AND Active = 1
-		
-		DECLARE @action VARCHAR(10)='added'
+
+		DECLARE @action VARCHAR(10) = 'added'
 
 		IF @IdContact IS NULL
 		BEGIN
@@ -200,10 +240,6 @@ BEGIN
 					,@Notes
 					,@IdAppUser
 
-			UPDATE ContactTag
-			SET Active = 0
-			WHERE Idcontact = @IdContact
-
 			CREATE TABLE #Tag (
 				IdTag INT
 				,TagName VARCHAR(100)
@@ -254,6 +290,22 @@ BEGIN
 				,IdTag
 				,1
 			FROM #Tag
+
+			INSERT INTO ContactSecondaryOwners (
+				IdContact
+				,IdAppUser
+				,IdAccountGroup
+				,IdAccount
+				,IdAgent
+				,AssignmentType
+				)
+			SELECT @IdContact
+				,IdAppUser
+				,IdAccountGroup
+				,IdAccount
+				,IdAgent
+				,AssignmentType
+			FROM @SecondaryOwnerTVP
 
 			INSERT INTO ContactPhones (
 				IdContact
@@ -613,6 +665,100 @@ BEGIN
 				,AdditionalInfo = @Notes
 			WHERE Idcontact = @IdContact
 
+			CREATE TABLE #Tag_Updated (
+				IdTag INT
+				,TagName VARCHAR(100)
+				)
+
+			INSERT INTO #Tag_Updated (TagName)
+			SELECT TagName = a.Value
+			FROM dbo.Split(@Tag, '^') a
+			WHERE ISNULL(a.value, '') <> '';
+
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM #Tag_Updated
+					)
+				DELETE
+				FROM ContactTag
+				WHERE Idcontact = @IdContact
+				WITH CTE_Update AS (
+						SELECT C.IdTag
+							,C.NAME
+							,ROW_Number() OVER (
+								PARTITION BY T.TagName ORDER BY CASE 
+										WHEN @IdAppUser = IdAppUser
+											THEN 1
+										ELSE 2
+										END
+								) Id
+						FROM Configuration_Tags C WITH (NOLOCK)
+						INNER JOIN #Tag_Updated T ON C.IdAccountGroup = @IdAccountGroup
+							AND (
+								C.IdAccount = @IdAccount
+								OR C.IdAccount = 0
+								OR @IdAccount = 0
+								)
+							AND T.TagName = C.NAME
+							AND (
+								ISNULL(IdAppUser, '') = ISNULL(@IdAppUser, '')
+								OR IsCompany = 1
+								OR IsPredefined = 1
+								)
+						)
+
+			UPDATE T
+			SET T.IdTag = M.IdTag
+			FROM #Tag_Updated T
+			INNER JOIN CTE_Update M ON TagName = M.NAME
+				AND M.Id = 1
+
+			INSERT INTO ContactTag (
+				IdContact
+				,IdTag
+				,Active
+				)
+			SELECT @IdContact
+				,IdTag
+				,1
+			FROM #Tag_Updated
+			WHERE IdTag NOT IN (
+					SELECT IdTag
+					FROM ContactTag WITH (NOLOCK)
+					WHERE IdContact = @IdContact
+					)
+
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM @SecondaryOwnerTVP
+					)
+			BEGIN
+				DELETE
+				FROM ContactSecondaryOwners
+				WHERE IdContact = @IdContact
+					AND AssignmentType = CASE 
+						WHEN @Permissions LIKE '%clearing-center%'
+							THEN 'clearing-center'
+						ELSE 'city-realty'
+						END
+
+				INSERT INTO ContactSecondaryOwners (
+					IdContact
+					,IdAppUser
+					,IdAccountGroup
+					,IdAccount
+					,IdAgent
+					,AssignmentType
+					)
+				SELECT @IdContact
+					,IdAppUser
+					,IdAccountGroup
+					,IdAccount
+					,IdAgent
+					,AssignmentType
+				FROM @SecondaryOwnerTVP
+			END
+
 			IF ISNULL(@Notes, '') <> ''
 				INSERT INTO Contact_Note (
 					IdContact
@@ -855,7 +1001,7 @@ BEGIN
 
 		---SET @ErrorMessage = 'Contact Updated : ' + @Name + ' / ' + @Email
 		SELECT @IdContact AS IdContact
-				,@action AS [Action]
+			,@action AS [Action]
 			,STUFF((
 					SELECT ',' + Con.[Key]
 					FROM ContactTag CT WITH (NOLOCK)
