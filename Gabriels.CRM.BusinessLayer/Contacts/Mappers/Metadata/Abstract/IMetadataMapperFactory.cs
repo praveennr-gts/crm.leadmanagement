@@ -13,5 +13,6 @@
 		IPropertyDescriptionTypeMetadataMapper PropertyDescriptionTypeMetadataMapper { get; set; }
 		IPropertyTypeMetadataMapper PropertyTypeMetadataMapper { get; set; }
 		ILeadTypeMetadataMapper LeadTypeMetadataMapper { get; set; }
+		IPropertyPurposeMetadataMapper PropertyPurposeMetadataMapper { get; set; }
 	}
 }

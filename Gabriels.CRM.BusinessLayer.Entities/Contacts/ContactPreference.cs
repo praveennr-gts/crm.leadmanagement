@@ -31,5 +31,6 @@
 		public decimal? ResidentialBudget { get; set; }
 		public decimal? CommercialBudget { get; set; }
 		public int? Rank { get; set; }
+		public int? IdPropertyPurpose { get; set; }
 	}
 }

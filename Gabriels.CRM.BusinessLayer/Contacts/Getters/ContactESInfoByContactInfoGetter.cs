@@ -85,6 +85,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 						contactESInfo.Preference.ResidentialBuyer.LevelOfInterest = await _metadataMapperFactory.LeadStatusMetadataMapper.GetMetadataKeyByIdAsync(dbContactInfo.Preference.IdLevelOfInterest.Value);
 					}
 
+					if (dbContactInfo.Preference != null && dbContactInfo.Preference.IdPropertyPurpose.HasValue)
+					{
+						contactESInfo.Preference.ResidentialBuyer.PropertyPurpose = await _metadataMapperFactory.PropertyPurposeMetadataMapper.GetMetadataKeyByIdAsync(dbContactInfo.Preference.IdPropertyPurpose.Value);
+					}
+
 					if (!dbContactInfo.LifeStyles.IsNullOrEmpty())
 					{
 						contactESInfo.Preference.ResidentialBuyer.LifeStyles = await _metadataMapperFactory.LifestyleMetadataMapper.GetMetadataKeysByIdsAsync(dbContactInfo.LifeStyles.ConvertAll(item => item.IdLifeStyle));

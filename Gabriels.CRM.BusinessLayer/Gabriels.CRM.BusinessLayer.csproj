@@ -145,8 +145,10 @@
     <Compile Include="Contacts\Mappers\Metadata\Abstract\ILeadTypeMetadataMapper.cs" />
     <Compile Include="Contacts\Mappers\Metadata\Abstract\IMetadataMapperFactory.cs" />
     <Compile Include="Contacts\Mappers\Metadata\Abstract\BaseMetadataMapperBase.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\Abstract\IPropertyPurposeMetadataMapper.cs" />
     <Compile Include="Contacts\Mappers\Metadata\MetadataMapperFactory.cs" />
     <Compile Include="Contacts\Mappers\Metadata\LeadTypeMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\PropertyPurposeMetadataMapper.cs" />
     <Compile Include="Contacts\Mappers\Metadata\PropertyTypeMetadataMapper.cs" />
     <Compile Include="Contacts\Mappers\Metadata\PropertyDescriptionTypeMetadataMapper.cs" />
     <Compile Include="Contacts\Mappers\Metadata\LifestyleMetadataMapper.cs" />
