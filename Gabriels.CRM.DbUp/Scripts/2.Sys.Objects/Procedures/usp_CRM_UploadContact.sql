@@ -49,7 +49,7 @@ BEGIN
 			,@IdLead INT
 			,@ErrorMessage VARCHAR(4000)
 			,@Contact_IdAgent VARCHAR(50) = NULL
-			,@Permissions VARCHAR(800) = ''
+			,@AssignmentType VARCHAR(100) = NULL
 			,@SecondaryOwnerTVP SecondaryOwnerTVP
 			,@IdAppuser_Agent INT = NULL
 
@@ -58,47 +58,34 @@ BEGIN
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 
-		IF(@IdAccountGroup = 526)
+		IF (@IdAccountGroup = 526)
 		BEGIN
-
-		SELECT @Permissions = @Permissions + P.[Key]
-		FROM AppUser_Contexts AC WITH (NOLOCK)
-		INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-		INNER JOIN RolePermissions RP WITH (NOLOCK) ON RP.IdRole = ACR.IdRole
-		INNER JOIN [Permissions] P WITH (NOLOCK) ON RP.IdPermission = P.IdPermission
-		WHERE AC.IdAppUser = @IdAppUser
-			AND P.[Key] IN (
-				'has-clearing-center-consultant-behavior'
-				,'has-city-realty-consultant-behavior'
-				,'has-clearing-center-manager-behavior'
-				,'has-city-realty-manager-behavior'
-				)
-
-		IF (
-				@Permissions LIKE '%consultant%'
-				AND @Permissions NOT LIKE '%manager%'
-				)
-		BEGIN
-			INSERT INTO @SecondaryOwnerTVP (
-				IdAppUser
-				,IdAccountGroup
-				,IdAccount
-				,IdAgent
-				,AssignmentType
-				)
-			SELECT @IdAppUser
-				,@IdAccountGroup
-				,@IdAccount
-				,@IdAgent
-				,CASE 
-					WHEN @Permissions LIKE '%clearing-center%'
+			SELECT @AssignmentType = CASE 
+					WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-consultant-behavior') = 1
+						AND dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-manager-behavior') = 0
 						THEN 'clearing-center'
-					ELSE 'city-realty'
+					WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-consultant-behavior') = 1
+						AND dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-manager-behavior') = 0
+						THEN 'city-realty'
 					END
 
-			SET @IdAgent = NULL
-		END
+			IF (@AssignmentType IS NOT NULL)
+			BEGIN
+				INSERT INTO @SecondaryOwnerTVP (
+					IdAppUser
+					,IdAccountGroup
+					,IdAccount
+					,IdAgent
+					,AssignmentType
+					)
+				SELECT @IdAppUser
+					,@IdAccountGroup
+					,@IdAccount
+					,@IdAgent
+					,@AssignmentType
 
+				SET @IdAgent = NULL
+			END
 		END
 
 		IF ISNULL(@AgentEmail, '') <> ''
@@ -244,7 +231,7 @@ BEGIN
 					)
 				SELECT @Idcontact
 					,@Notes
-					,ISNULL(@IdAppuser_Agent,@IdAppUser)
+					,ISNULL(@IdAppuser_Agent, @IdAppUser)
 
 			CREATE TABLE #Tag (
 				IdTag INT
@@ -254,9 +241,9 @@ BEGIN
 			INSERT INTO #Tag (TagName)
 			SELECT TagName = a.Value
 			FROM dbo.Split(@Tag, '^') a
-			WHERE ISNULL(a.value, '') <> '';
+			WHERE ISNULL(a.value, '') <> '';;
 
-			;WITH CTE
+			WITH CTE
 			AS (
 				SELECT C.IdTag
 					,C.NAME
@@ -279,7 +266,7 @@ BEGIN
 					AND T.TagName = C.NAME
 					AND (
 						ISNULL(IdAppUser, '') = ISNULL(@IdAppUser, '')
-						OR ISNULL(IdAppUser, '') = ISNULL(@IdAppuser_Agent,'')
+						OR ISNULL(IdAppUser, '') = ISNULL(@IdAppuser_Agent, '')
 						OR IsCompany = 1
 						OR IsPredefined = 1
 						)
@@ -691,56 +678,58 @@ BEGIN
 			BEGIN
 				DELETE
 				FROM ContactTag
-				WHERE Idcontact = @IdContact
-				;WITH CTE_Update AS (
-						SELECT C.IdTag
-							,C.NAME
-							,ROW_Number() OVER (
-								PARTITION BY T.TagName ORDER BY CASE 
-										WHEN @IdAppUser_Agent = IdAppUser
-											THEN 1
-										WHEN @IdAppUser = IdAppUser
-											THEN 2
-										ELSE 3
-										END
-								) Id
-						FROM Configuration_Tags C WITH (NOLOCK)
-						INNER JOIN #Tag_Updated T ON C.IdAccountGroup = @IdAccountGroup
-							AND (
-								C.IdAccount = @IdAccount
-								OR C.IdAccount = 0
-								OR @IdAccount = 0
-								)
-							AND T.TagName = C.NAME
-							AND (
-								ISNULL(IdAppUser, '') = ISNULL(@IdAppUser, '')
-								OR ISNULL(IdAppUser, '') = ISNULL(@IdAppUser_Agent, '')
-								OR IsCompany = 1
-								OR IsPredefined = 1
-								)
-						)
+				WHERE Idcontact = @IdContact;
 
-			UPDATE T
-			SET T.IdTag = M.IdTag
-			FROM #Tag_Updated T
-			INNER JOIN CTE_Update M ON TagName = M.NAME
-				AND M.Id = 1
-
-			INSERT INTO ContactTag (
-				IdContact
-				,IdTag
-				,Active
-				)
-			SELECT @IdContact
-				,IdTag
-				,1
-			FROM #Tag_Updated
-			WHERE IdTag NOT IN (
-					SELECT IdTag
-					FROM ContactTag WITH (NOLOCK)
-					WHERE IdContact = @IdContact
+				WITH CTE_Update
+				AS (
+					SELECT C.IdTag
+						,C.NAME
+						,ROW_Number() OVER (
+							PARTITION BY T.TagName ORDER BY CASE 
+									WHEN @IdAppUser_Agent = IdAppUser
+										THEN 1
+									WHEN @IdAppUser = IdAppUser
+										THEN 2
+									ELSE 3
+									END
+							) Id
+					FROM Configuration_Tags C WITH (NOLOCK)
+					INNER JOIN #Tag_Updated T ON C.IdAccountGroup = @IdAccountGroup
+						AND (
+							C.IdAccount = @IdAccount
+							OR C.IdAccount = 0
+							OR @IdAccount = 0
+							)
+						AND T.TagName = C.NAME
+						AND (
+							ISNULL(IdAppUser, '') = ISNULL(@IdAppUser, '')
+							OR ISNULL(IdAppUser, '') = ISNULL(@IdAppUser_Agent, '')
+							OR IsCompany = 1
+							OR IsPredefined = 1
+							)
 					)
+				UPDATE T
+				SET T.IdTag = M.IdTag
+				FROM #Tag_Updated T
+				INNER JOIN CTE_Update M ON TagName = M.NAME
+					AND M.Id = 1
+
+				INSERT INTO ContactTag (
+					IdContact
+					,IdTag
+					,Active
+					)
+				SELECT @IdContact
+					,IdTag
+					,1
+				FROM #Tag_Updated
+				WHERE IdTag NOT IN (
+						SELECT IdTag
+						FROM ContactTag WITH (NOLOCK)
+						WHERE IdContact = @IdContact
+						)
 			END
+
 			IF EXISTS (
 					SELECT TOP 1 1
 					FROM @SecondaryOwnerTVP
@@ -749,11 +738,7 @@ BEGIN
 				DELETE
 				FROM ContactSecondaryOwners
 				WHERE IdContact = @IdContact
-					AND AssignmentType = CASE 
-						WHEN @Permissions LIKE '%clearing-center%'
-							THEN 'clearing-center'
-						ELSE 'city-realty'
-						END
+					AND AssignmentType = @AssignmentType
 
 				INSERT INTO ContactSecondaryOwners (
 					IdContact
@@ -780,7 +765,7 @@ BEGIN
 					)
 				SELECT @Idcontact
 					,@Notes
-					,ISNULL(@IdAppUser_Agent,@IdAppUser)
+					,ISNULL(@IdAppUser_Agent, @IdAppUser)
 
 			IF EXISTS (
 					SELECT 1

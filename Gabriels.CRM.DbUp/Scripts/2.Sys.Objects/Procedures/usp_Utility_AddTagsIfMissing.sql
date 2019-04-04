@@ -19,13 +19,7 @@ BEGIN
 		,@IsCompany INT = 0
 	DECLARE @TagIds TABLE (IdTag INT)
 
-	SELECT @IsCompany = 1
-	FROM AppUser_Contexts AC WITH (NOLOCK)
-	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-	INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
-	INNER JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = RP.IdPermission
-	WHERE AC.IdAppUser = @IdAppUser
-		AND P.[Key] = 'manage-company-tag'
+	SET @IsCompany = [dbo].[udf_IsUserAuthorized](@IdAppUser, 'manage-company-tag')
 
 	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAccountGroup = IdAccountGroup
