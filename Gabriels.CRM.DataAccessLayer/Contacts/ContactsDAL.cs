@@ -124,6 +124,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					MaxCapRate = contactInfo.Preference != null ? contactInfo.Preference.MaxCapRate : null,
 					ResidentialBudget = contactInfo.Preference != null ? contactInfo.Preference.ResidentialBudget : null,
 					CommercialBudget = contactInfo.Preference != null ? contactInfo.Preference.CommercialBudget : null,
+					IdPropertyPurpose = contactInfo.Preference != null ? contactInfo.Preference.IdPropertyPurpose : null,
 
 					SellerIdListing = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.IdListing : null,
 					SellerAddress1 = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Address1 : null,
@@ -239,6 +240,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					MaxCapRate = contactInfo.Preference != null ? contactInfo.Preference.MaxCapRate : null,
 					ResidentialBudget = contactInfo.Preference != null ? contactInfo.Preference.ResidentialBudget : null,
 					CommercialBudget = contactInfo.Preference != null ? contactInfo.Preference.CommercialBudget : null,
+					IdPropertyPurpose = contactInfo.Preference != null ? contactInfo.Preference.IdPropertyPurpose : null,
 
 					SellerIdListing = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.IdListing : null,
 					SellerAddress1 = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Address1 : null,
