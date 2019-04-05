@@ -23,7 +23,9 @@ namespace LeadManagement.ajax
 		private const string GetListingForCrossMarketing = "GetListingForCrossMarketing";
 		private const string AddRemoveListingForDailyQuickLook = "AddRemoveListingForDailyQuickLook";
 		private const string GetListingsForDailyQuickLook = "GetListingsForDailyQuickLook";
-		
+		private const string GetDailyQuickLookListings = "GetDailyQuickLookListings";
+
+
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IListingsBL ListingsBL { get; set; }
 
@@ -66,6 +68,17 @@ namespace LeadManagement.ajax
 								Status = true,
 								Data = new { listings } 
 							};
+					}
+				case GetDailyQuickLookListings:
+				{
+						var region = ActionParameters.GetString("region");
+						var listings = await ListingsBL.GetDailyQuickLookListingsAsync(region);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { listings }
+						};
 					}
 				#endregion
 				#region Cross Marketing
