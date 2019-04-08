@@ -162,6 +162,26 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 		}
 
 		[Test]
+		public async Task Test_GetDailyQuickLookListingsAsync()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			listingDAL.Setup(dal => dal.GetDailyQuickLookListingsAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(Enumerable.Empty<string>()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await listingsBL.GetDailyQuickLookListingsAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
 		public async Task Test_GetListingsForDailyQuickLookAsync()
 		{
 			//Arrange
