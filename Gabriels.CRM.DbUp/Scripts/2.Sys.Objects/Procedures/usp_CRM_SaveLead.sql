@@ -87,9 +87,17 @@ BEGIN
 
 	--https://workflow.gabriels.net/browse/CORENYC-92
 	IF @IdWebsite = 562
-		AND @IdLeadType = 10
+		AND @IdLeadType = (
+			SELECT IdLeadType
+			FROM LeadType
+			WHERE [Key] = 'web'
+			)
 	BEGIN
-		SET @IdLeadType = 4435
+		SET @IdLeadType = (
+				SELECT IdLeadType
+				FROM LeadType
+				WHERE [Key] = 'core-website'
+				)
 	END
 
 	IF @IdLeadType = 3130
