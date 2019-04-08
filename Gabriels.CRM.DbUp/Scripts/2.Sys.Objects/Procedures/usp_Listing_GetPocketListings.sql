@@ -1,3 +1,9 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 IF OBJECT_ID('usp_Listing_GetPocketListings') IS NOT NULL
 	DROP PROCEDURE usp_Listing_GetPocketListings
 GO
@@ -22,29 +28,37 @@ BEGIN
 	----------------------------------------------------------------
 	-- Return Pocket Listings
 	----------------------------------------------------------------
-	SELECT IdPocketListing
-		,IdAccountGroup
-		,IdAccount
-		,IdAgent
-		,ListingInfo
+	SELECT a.IdPocketListing
+		,a.IdAccountGroup
+		,a.IdAccount
+		,a.IdAgent
+		,a.ListingInfo
 		,AllowUpdate = CASE 
-			WHEN IdAgent = ISNULL(@IdAgent, IdAgent)
+			WHEN a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
 				THEN 'Y'
 			ELSE 'N'
 			END
-		,ZipCode
-	FROM dbo.Listing_PocketListing
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount
+		,a.ZipCode
+		,a.Address
+		,a.City
+		,a.STATE
+		,a.Country
+		,a.Channel
+		,a.Title
+		,b.IdListing AS 'IdActiveListing'
+	FROM dbo.Listing_PocketListing a
+	LEFT JOIN Listing_PocketListingMatch b ON a.IdPocketListing = b.IdPocketListing
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND a.IdAccount = @IdAccount
 		AND (
-			IdAgent = ISNULL(@IdAgent, IdAgent) --Brokers access all listings and Agents access their own only
+			a.IdAgent = ISNULL(@IdAgent, a.IdAgent) --Brokers access all listings and Agents access their own only
 			OR (
 				@AllowBrokerListingAccess = 1
-				AND ISNULL(IdAgent, '') = ''
+				AND ISNULL(a.IdAgent, '') = ''
 				)
 			) --Agents can access Broker listings if setting is enabled
-		AND Active = 'Y'
-	ORDER BY IdPocketListing DESC
+		AND a.Active = 'Y'
+	ORDER BY a.IdPocketListing DESC
 END
 GO
 

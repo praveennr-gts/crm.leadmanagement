@@ -23,10 +23,10 @@ BEGIN
 
 	BEGIN TRY
 		EXEC usp_CRM_CLR_RedisNotificationBacklogLPUSH @IdClient, @IdNotificationEmail, @EmailServiceUrl
-		SELECT 'SUCCESS'
+		PRINT 'SUCCESS'
 	END TRY
 	BEGIN CATCH
-		SELECT ERROR_MESSAGE()
+		PRINT ERROR_MESSAGE()
 	END CATCH
 END
 

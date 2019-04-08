@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Utility_ProcessNotificationEmailByIdNotificationEmail') IS NOT
 	DROP PROCEDURE usp_Utility_ProcessNotificationEmailByIdNotificationEmail
 GO
 
-CREATE PROCEDURE usp_Utility_ProcessNotificationEmailByIdNotificationEmail @IdNotificationEmail INT
+CREATE PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmailByIdNotificationEmail] @IdNotificationEmail INT
 AS
 BEGIN
 	DECLARE @IdNotificationType INT
@@ -63,7 +63,10 @@ BEGIN
 				OR cf.IdAccount = 0
 				)
 			AND d.IdAccountGroup = cf.IdAccountGroup
-		WHERE a.ProcessStatus = 0
+		WHERE a.ProcessStatus IN (
+				0
+				,3
+				)
 			AND a.IdNotificationType = 10
 			AND b.Active = 'Y'
 			AND a.IdNotificationEmail = @IdNotificationEmail
@@ -278,7 +281,10 @@ BEGIN
 			AND j.RecordType = 2 -- Assume notification on agent level
 		LEFT JOIN dbo.BHHS_Office_NotificationEmail bo WITH (NOLOCK) ON c.IdAccountGroup = bo.IdAccountGroup
 			AND c.IdAccount = bo.IdAccount
-		WHERE a.ProcessStatus = 0
+		WHERE a.ProcessStatus IN (
+				0
+				,3
+				)
 			AND a.IdNotificationType = @IdNotificationType
 			AND c.Active = 1
 			AND a.IdNotificationEmail = @IdNotificationEmail
@@ -357,7 +363,10 @@ BEGIN
 		LEFT JOIN dbo.AppUser j ON d.IdAgent = j.IdRecord
 			AND d.IdAccountGroup = j.IdAccountGroup
 			AND j.RecordType = 2 -- Assume notification on agent level
-		WHERE a.ProcessStatus = 0
+		WHERE a.ProcessStatus IN (
+				0
+				,3
+				)
 			AND a.IdNotificationType = @IdNotificationType
 			AND c.Active = 1
 			AND a.IdNotificationEmail = @IdNotificationEmail
@@ -406,7 +415,10 @@ BEGIN
 				OR d.IdAccount = 0
 				)
 		WHERE a.IdNotificationType = @IdNotificationType
-			AND a.ProcessStatus = 0
+			AND a.ProcessStatus IN (
+				0
+				,3
+				)
 			AND a.IdNotificationEmail = @IdNotificationEmail
 	END
 END

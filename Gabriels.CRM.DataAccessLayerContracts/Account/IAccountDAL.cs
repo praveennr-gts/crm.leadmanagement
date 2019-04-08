@@ -32,7 +32,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 			string idNotificationPreference, string linkedInUrl, string realtorProfileUrl, string authenticationToken,
 			string googleSyncEnabled, string googleSyncAccessToken, string googleSyncExpirationDate, string googleSyncRefreshToken,
 			string leadRoutingEnabled, string instagramUrl, string contactEmail, string contactMobile, string contactWebsite,
-			string profileImageUrl, decimal? salesGoal, decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal);
+			string profileImageUrl, decimal? salesGoal, decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal,
+			bool followUpSMS, bool followUpEmail, bool followUpCalendar, bool includeMyListingInDailyQuickLook);
 		Task<SalesPipelineInfo> GetSalesPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate);
 
 		Task<RentalsPipelineInfo> GetRentalsPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate);
@@ -48,5 +49,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetDEClearingCenterAgentsAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents);
 		
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetDECityRealtyAgentsAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents);
+
+		Task<IEnumerable<AgentInfo>> GetTeamMembersByTeamLeadIdAppUserAsync(int idAppUser);
 	}
 }

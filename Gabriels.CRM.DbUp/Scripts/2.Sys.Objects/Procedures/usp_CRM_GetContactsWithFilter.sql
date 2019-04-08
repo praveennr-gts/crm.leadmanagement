@@ -8,6 +8,16 @@ IF OBJECT_ID('usp_CRM_GetContactsWithFilter') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactsWithFilter
 GO
 
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_CRM_GetContactsWithFilter') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetContactsWithFilter
+GO
+
 CREATE PROCEDURE [dbo].[usp_CRM_GetContactsWithFilter] @IdAccountGroup INT = NULL
 	,-- IdAgent is uniquely identified under each IdAccountGroup
 	@IdAgent NVARCHAR(50) = NULL
@@ -33,6 +43,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetContactsWithFilter] @IdAccountGroup INT = NUL
 	,@LeadFlag NVARCHAR(50) = NULL
 	,@IncludeBudgets BIT = 0
 	,@IdAppUserConsultant INT = NULL
+	,@IdAppUserContext INT = NULL
 	WITH RECOMPILE
 AS
 BEGIN
@@ -52,6 +63,12 @@ BEGIN
 		,@AllowBrokerAccessAgentContact CHAR(1) = 'Y'
 		,@MaxAllowedRecords INT = 100
 		,@TotalCount INT
+		,@IdAppuser INT
+		,@ChildRole VARCHAR(255)
+
+	SELECT @IdAppuser = IdAppUser
+	FROM AppUser_Contexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	---,@IdAppUser INT
 	SET @RecordsTo = ISNULL(@RecordsTo, @RecordsFrom + @MaxAllowedRecords - 1)
@@ -65,38 +82,55 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	--------------------------------------------------------------------------------------
-	-- Special Logic
-	--------------------------------------------------------------------------------------
-	-- Mauritius SIR: Agents can access Broker's contacts
-	IF @IdAccountGroup = 10
-		AND @IdAccount = 4246
-	BEGIN
-		SET @AllowAgentAccessBrokerContacts = 'Y'
-	END
+	SELECT @AllowAgentAccessBrokerContacts = CASE 
+			WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'AllowAgentAccessBrokerContacts') = 'true'
+				THEN 'Y'
+			ELSE 'N'
+			END
+	FROM Configuration_Feature
+	WHERE (
+			IdAccount = @IdAccount
+			OR IdAccount = 0
+			OR @IdAccount = 0
+			AND @IdAccountGroup = IdAccountGroup
+			)
 
-	-- BHHS Result to stop broker viewing agent contacts
-	IF @IdAccountGroup = 530
-		AND @IdAccount = 1
-	BEGIN
-		SET @AllowBrokerAccessAgentContact = 'N'
-	END
+	SELECT @AllowBrokerAccessAgentContact = CASE 
+			WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'AllowBrokerAccessAgentContact') = 'false'
+				THEN 'N'
+			ELSE 'Y'
+			END
+	FROM Configuration_Feature
+	WHERE (
+			IdAccount = @IdAccount
+			OR IdAccount = 0
+			OR @IdAccount = 0
+			)
+		AND @IdAccountGroup = IdAccountGroup	
 
-	-- Venture SIR to stop broker viewing agent contacts
-	IF @IdAccountGroup = 10
-		AND @IdAccount = 4033
-	BEGIN
-		SET @AllowBrokerAccessAgentContact = 'N'
-	END
+	SELECT @ChildRole = CASE 
+			WHEN P.[Key] = 'has-clearing-center-manager-behavior'
+				THEN 'Clearing Center Consultant'
+			WHEN P.[Key] = 'has-city-realty-manager-behavior'
+				THEN 'City Realty Consultant'
+			END
+	FROM AppUser_Context_Roles ACR WITH (NOLOCK)
+	INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
+	INNER JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = RP.IdPermission
+	WHERE P.[Key] IN (
+			'has-clearing-center-manager-behavior'
+			,'has-city-realty-manager-behavior'
+			)
+		AND ACR.IdAppUserContext = @IdAppUserContext
 
 	DECLARE @SQL NVARCHAR(MAX);
 	DECLARE @PARAMDEFINITION NVARCHAR(MAX);
 
 	SET @SQL = 
 		'
-		Declare @IdAppUser INT
-
-		Select @IdAppUser=IdAppUser
+		
+		IF @IdAppuser IS NULL
+		SELECT @IdAppUser=IdAppUser
 	FROM dbo.AppUser WITH(NOLOCK)
 	WHERE IdAccountGroup=@IdAccountGroup AND IdRecord=@IdAgent
 
@@ -127,10 +161,10 @@ BEGIN
 		CompanyName				= cc.Name,
 		EmployeeCount				= cc.EmployeeCount,
 		Flag					= d.LeadFlag,
-		ContactListingsCount			= NULL, --cclp.ContactListingsCount,
-		SavedListingsCount			= NULL, --cclp.SavedListingsCount,
-		SavedSearchesCount			= NULL, --cclp.SavedSearchesCount,
-		ListingSearchesCount			= NULL, --cclp.ListingSearchesCount,
+		ContactListingsCount			= NULL, 
+		SavedListingsCount			= NULL, 
+		SavedSearchesCount			= NULL, 
+		ListingSearchesCount			= NULL, 
 		Address1				= ca.Address1,
 		Address2				= ca.Address2,
 		City					= ca.City,
@@ -192,9 +226,7 @@ BEGIN
 				FROM ContactAddresses WITH(NOLOCK)) ca
 			ON a.IdContact = ca.IdContact AND RowNo = 1
 		LEFT JOIN LeadStatus ls WITH(NOLOCK)
-			ON d.IdLeadStatus = ls.IdLeadStatus
-		--LEFT JOIN dbo.Cache_ClientListingPortfolioCount cclp WITH(NOLOCK)
-		--	ON @IncludeLeadDetails = 1 AND d.IdLead = cclp.IdLead
+			ON d.IdLeadStatus = ls.IdLeadStatus		
 		LEFT JOIN Cache_Agent cag WITH(NOLOCK)
 			ON a.IdAgent = cag.IdAgent AND cag.IdWebsite = @IdWebsite
 		LEFT JOIN ContactPreference cop WITH(NOLOCK)
@@ -203,12 +235,27 @@ BEGIN
 			ON a.IdContact=rep.IdContact AND @IncludeBudgets=1
 		LEFT JOIN AppUser ap WITH(NOLOCK)
 			ON a.IdAppUSerConsultant=ap.IdAppUser
+		LEFT JOIN ContactSecondaryOwners CSO WITH (NOLOCK) ON a.IdContact = CSO.IdContact AND (CSO.IdAppUser = @IdAppUser OR (
+				@ChildRole IS NOT NULL
+				AND CSO.IdAppUser IN (
+					SELECT AC.IdAppuser
+					FROM AppUser_Contexts AC WITH (NOLOCK)
+					INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+					INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+					WHERE R.IdWebsite = @IdWebsite
+						AND R.RoleName = @ChildRole
+						AND AC.IdAccountGroup = @IdAccountGroup
+						AND AC.IdAccount = @IdAccount
+					)
+				)
+				)
 	WHERE '
 
 	IF (@AllowAgentAccessBrokerContacts = 'N')
 		SET @SQL = @SQL + '(b.IsShared = ''Y''
 		OR a.IdAppUserConsultant = @IdAppUser
-		OR a.IdAgent = ISNULL(@IdAgent, CASE WHEN @AllowBrokerAccessAgentContact=''Y'' OR d.LeadFlag=''Company Lead'' THEN a.IdAgent ELSE '''' END)) '
+		OR a.IdAgent = ISNULL(@IdAgent, CASE WHEN @AllowBrokerAccessAgentContact=''Y'' OR d.LeadFlag=''Company Lead'' THEN a.IdAgent ELSE '''' END)
+		OR CSO.IdAppUser IS NOT NULL)'
 
 	IF (@IdAccount <> 0)
 		SET @SQL = @SQL + 'AND (a.IdAccount = @IdAccount) '
@@ -227,7 +274,7 @@ BEGIN
 			@EnableAgentContactGroup = 0
 			AND @IdAgent IS NOT NULL
 			)
-		SET @SQL = @SQL + 'AND a.IdAgent = @IdAgent '
+		SET @SQL = @SQL + 'AND (a.IdAgent = @IdAgent OR CSO.IdAppUser IS NOT NULL)'
 
 	IF (@SearchTerm IS NOT NULL)
 		SET @SQL = @SQL + ' AND ((ISNULL(a.name,'''') + ''^''+ ISNULL(cee.email,'''') + ''^'' + ISNULL(b.Name,'''') + ''^'' + ISNULL(ca.Address1,'''') + ''^'' + ISNULL(ca.Address2,'''') + ''^'' + ISNULL(ca.City,'''') + ''^'' + ISNULL(ca.State,'''') + ''^'' + ISNULL(ca.Zip,'''') + ''^'' + ISNULL(ca.Country,'''') + ''^'' + ISNULL(cp.Phone,'''')  ) like ''%'' + @SearchTerm + ''%'')'
@@ -291,7 +338,7 @@ BEGIN
 		AND ISNULL(a.IdAppUserConsultant,'''')=ISNULL(@IdAppUserConsultant,'''')
 		)
 
-	-- get columns that are needed
+	
 	SELECT IdContact, IdParentContact
 		, CASE IdParentContact WHEN NULL THEN NULL ELSE (SELECT Name FROM Contact WHERE IdContact = CTEResults.IdParentContact) END AS ParentContactName
 		, IdContactGroup, ContactGroupName, IdLead, IdAgent, IdAccount, IdAccountGroup, Name, Email, Phone, ExtraInfo, DateCreated, Tag
@@ -299,9 +346,9 @@ BEGIN
 		, Address1, Address2, City, State, Zip, Country, IdWebsite, IdUser, DateLastActive as LastActive, IdLeadStatus, LeadStatusName, IdLeadType
 		, SubscribedToEmails, Consultant, AgentName, ContactTypeIds, CommercialBudget, ResidentialBudget, RenterBudget, IdAppUSerConsultant 
 		, RowNumber, (SELECT COUNT(*) FROM CTEResults) AS [TotalResults]
-	-- get total results (code needs this)
+	
 	FROM CTEResults WITH (NOLOCK) 
-	-- set pagination bounds
+	
 	WHERE RowNumber BETWEEN @RecordsFrom AND @RecordsTo 
 	ORDER BY RowNumber;' 
 			AS NVARCHAR(MAX))
@@ -333,10 +380,10 @@ BEGIN
 							,@LeadTypes IntTVP readonly
 							,@LeadFlag NVARCHAR(50) = NULL
 							,@IncludeBudgets BIT = 0
-							,@IdAppUserConsultant INT = NULL							
+							,@IdAppUserConsultant INT = NULL
+							,@IdAppuser INT = NULL
+							,@ChildRole VARCHAR(255)						
 						'
-
-	
 
 	EXECUTE SP_EXECUTESQL @SQL
 		,@PARAMDEFINITION
@@ -364,8 +411,14 @@ BEGIN
 		,@IncludeBudgets = @IncludeBudgets
 		,@IncludeExtraInfo = @IncludeExtraInfo
 		,@IdAppUserConsultant = @IdAppUserConsultant
+		,@IdAppuser = @IdAppuser
+		,@ChildRole = @ChildRole
 END
 GO
+
+GRANT EXEC
+	ON [dbo].usp_CRM_GetContactsWithFilter
+	TO [crm]
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactsWithFilter

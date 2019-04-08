@@ -4,6 +4,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using System.Configuration;
 
 namespace Gabriels.CRM.LeadCore.Utilities
 {
@@ -564,7 +565,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
             connection.Open();
             SqlCommand command = BuildQueryCommand(connection, StoredProcName, Parameters);
             command.CommandType = CommandType.StoredProcedure;
-            returnReader = command.ExecuteReader(CommandBehavior.CloseConnection);
+			command.CommandTimeout = int.Parse(ConfigurationManager.AppSettings["SqlTimeout"]);
+			returnReader = command.ExecuteReader(CommandBehavior.CloseConnection);
             return returnReader;
         }
         public static DataSet RunProcedure(string StoredProcName, IDataParameter[] Parameters, string TableName, string ConnectionStringOverride = null)
@@ -578,7 +580,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
                 connection.Open();
                 SqlDataAdapter sqlDA = new SqlDataAdapter();
                 sqlDA.SelectCommand = BuildQueryCommand(connection, StoredProcName, Parameters);
-                sqlDA.Fill(dataSet);
+				sqlDA.SelectCommand.CommandTimeout = int.Parse(ConfigurationManager.AppSettings["SqlTimeout"]);
+				sqlDA.Fill(dataSet);
                 connection.Close();
                 return dataSet;
            }

@@ -27,7 +27,10 @@ BEGIN
 		LEFT JOIN dbo.Configuration_ActivityTypeCategories b WITH (NOLOCK) ON a.IdCategory = b.IdCategory
 		WHERE ActivityType >= 3000
 			AND (
-				(@IsCustomer = 0 AND ISNULL(IsCustomerActivityType, 0) = 0)
+				(
+					@IsCustomer = 0
+					AND ISNULL(IsLeadActivityType, 1) = 1
+					)
 				OR (
 					@IsCustomer = 1
 					AND ISNULL(IsCustomerActivityType, 0) = 1

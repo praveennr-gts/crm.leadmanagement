@@ -203,7 +203,8 @@ namespace LeadManagement
 							ContactEmail = curLoginUser.ContactEmail,
 							ContactMobile = curLoginUser.ContactMobile,
 							ContactWebsite = curLoginUser.ContactWebsite,
-							TemplateHeaderLogo = curLoginUser.HeaderLogo,
+							TemplateHeaderLogo = curLoginUser.TemplateHeaderLogo,
+							TemplateHeaderLogoDark = curLoginUser.TemplateHeaderLogoDark,
 							IdNotificationPreference = curLoginUser.IdNotificationPreference,
 							AgentDecodeSpokenLanguages = curLoginUser.AgentDecodeSpokenLanguages,
 							DateFormat = curLoginUser.DateFormat,
@@ -212,6 +213,9 @@ namespace LeadManagement
 							RentalsGoal = curLoginUser.RentalsGoal,
 							SalesCommissionGoal = curLoginUser.SalesCommissionGoal,
 							RentalsCommissionGoal = curLoginUser.RentalsCommissionGoal,
+							FollowUpSMS = curLoginUser.FollowUpSMS,
+							FollowUpEmail = curLoginUser.FollowUpEmail,
+							FollowUpCalendar = curLoginUser.FollowUpCalendar,
 							// ReSharper restore RedundantAnonymousTypePropertyName
 						};
 

@@ -86,7 +86,7 @@ IF NOT EXISTS (
 		,[Key]
 		,Category
 		)
-	SELECT 'Has Clearing Center Consultant Behaviour'
+	SELECT 'Has Clearing Center Consultant Behavior'
 		,'has-clearing-center-consultant-behavior'
 		,'Contacts'
 GO
@@ -101,7 +101,7 @@ IF NOT EXISTS (
 		,[Key]
 		,Category
 		)
-	SELECT 'Has City Realty Consultant Behaviour'
+	SELECT 'Has City Realty Consultant Behavior'
 		,'has-city-realty-consultant-behavior'
 		,'Contacts'
 GO
@@ -276,6 +276,66 @@ IF NOT EXISTS (
 	FROM Roles R
 	WHERE IdWebsite = 526
 		AND RoleName = 'City Realty Consultant'
+GO
+
+INSERT INTO dbo.[RolePermissions] (
+	IdRole
+	,IdPermission
+	)
+SELECT R.IdRole
+	,P.IdPermission
+FROM dbo.Roles R
+INNER JOIN dbo.[Permissions] P ON P.[Key] IN ('delete-contact')
+LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
+	AND P.IdPermission = RP.IdPermission
+WHERE RP.IdRole IS NULL
+	AND R.RoleName = 'Clearing Center Consultant'
+	AND R.IdWebsite = 526
+GO
+
+INSERT INTO dbo.[RolePermissions] (
+	IdRole
+	,IdPermission
+	)
+SELECT R.IdRole
+	,P.IdPermission
+FROM dbo.Roles R
+INNER JOIN dbo.[Permissions] P ON P.[Key] IN ('delete-contact')
+LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
+	AND P.IdPermission = RP.IdPermission
+WHERE RP.IdRole IS NULL
+	AND R.RoleName = 'Clearing Center Manager'
+	AND R.IdWebsite = 526
+GO
+
+INSERT INTO dbo.[RolePermissions] (
+	IdRole
+	,IdPermission
+	)
+SELECT R.IdRole
+	,P.IdPermission
+FROM dbo.Roles R
+INNER JOIN dbo.[Permissions] P ON P.[Key] IN ('delete-contact')
+LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
+	AND P.IdPermission = RP.IdPermission
+WHERE RP.IdRole IS NULL
+	AND R.RoleName = 'City Realty Consultant'
+	AND R.IdWebsite = 526
+GO
+
+INSERT INTO dbo.[RolePermissions] (
+	IdRole
+	,IdPermission
+	)
+SELECT R.IdRole
+	,P.IdPermission
+FROM dbo.Roles R
+INNER JOIN dbo.[Permissions] P ON P.[Key] IN ('delete-contact')
+LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
+	AND P.IdPermission = RP.IdPermission
+WHERE RP.IdRole IS NULL
+	AND R.RoleName = 'City Realty Manager'
+	AND R.IdWebsite = 526
 GO
 /*
 IF NOT EXISTS (

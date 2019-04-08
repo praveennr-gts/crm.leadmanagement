@@ -49,5 +49,8 @@ namespace Gabriels.CRM.LeadService.Entities
 		[DataMember]
 		public string SearchCriteria { get; set; }
 
+		[DataMember]
+		public string ContactDateTime { get; set; }
+
 	}
 }

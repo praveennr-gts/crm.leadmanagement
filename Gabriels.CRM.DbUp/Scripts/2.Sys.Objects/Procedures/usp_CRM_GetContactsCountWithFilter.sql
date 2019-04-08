@@ -8,8 +8,7 @@ IF OBJECT_ID('usp_CRM_GetContactsCountWithFilter') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactsCountWithFilter
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetContactsCountWithFilter]
-	@IdAccountGroup INT = NULL
+CREATE PROCEDURE [dbo].[usp_CRM_GetContactsCountWithFilter] @IdAccountGroup INT = NULL
 	,@IdAgent NVarCharTVP READONLY
 	,@IdAccount INT = NULL
 	,@IdContacts VARCHAR(MAX) = NULL
@@ -41,21 +40,21 @@ BEGIN
 		,@AllowAgentAccessBrokerContacts CHAR(1) = 'N'
 		,@IdAppUserContext_IdAgent NVARCHAR(50) = NULL
 		,@SendEmailOnBehalf BIT = 0
+		,@IdAppUser INT
+		,@ChildRole VARCHAR(255)
 
+	SELECT @IdAppuser = IdAppUser
+	FROM AppUser_Contexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
-	SELECT @IdAppUserContext_IdAgent = CASE 
-			WHEN RecordType <> 2
-				THEN NULL
-			ELSE IdRecord
-			END,
-			@IdAccountGroup=IdAccountGroup,
-			@IdAccount=dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup,IdAccount)
-	FROM AppUser
-	WHERE IdAppUser IN (
-			SELECT IdAppUser
-			FROM AppUser_Contexts
-			WHERE IdAppUserContext = @IdAppUserContext
-			)
+	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(A.IdAccountGroup, A.IdAccount)
+		,@IdAccountGroup = A.IdAccountGroup
+		,@IdAppUserContext_IdAgent = CA.IdAgent
+	FROM dbo.AppUser A WITH (NOLOCK)
+	LEFT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON A.IdAccountGroup = CA.IdAccountGroup
+		AND A.IdAccount = CA.IdAccount
+		AND A.IdRecord = CA.IdAgent
+	WHERE A.IdAppUser = @IdAppUser
 
 	SET @SendEmailOnBehalf = CASE 
 			WHEN (
@@ -64,7 +63,8 @@ BEGIN
 					)
 				AND EXISTS (
 					SELECT 1
-					FROM @IdAgent WHERE ISNULL([VALUE],'')<>''
+					FROM @IdAgent
+					WHERE ISNULL([VALUE], '') <> ''
 					)
 				THEN 1
 			ELSE 0
@@ -83,29 +83,46 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	--------------------------------------------------------------------------------------
-	-- Special Logic
-	--------------------------------------------------------------------------------------
-	-- Mauritius SIR: Agents can access Broker's contacts
-	IF @IdAccountGroup = 10
-		AND @IdAccount = 4246
-	BEGIN
-		SET @AllowAgentAccessBrokerContacts = 'Y'
-	END
+	SELECT @ChildRole = CASE 
+			WHEN P.[Key] = 'has-clearing-center-manager-behavior'
+				THEN 'Clearing Center Consultant'
+			WHEN P.[Key] = 'has-city-realty-manager-behavior'
+				THEN 'City Realty Consultant'
+			END
+	FROM AppUser_Context_Roles ACR WITH (NOLOCK)
+	INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
+	INNER JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = RP.IdPermission
+	WHERE P.[Key] IN (
+			'has-clearing-center-manager-behavior'
+			,'has-city-realty-manager-behavior'
+			)
+		AND ACR.IdAppUserContext = @IdAppUserContext
 
-	-- BHHS Result to stop broker viewing agent contacts
-	IF @IdAccountGroup = 530
-		AND @IdAccount = 1
-	BEGIN
-		SET @AllowBrokerAccessAgentContact = 'N'
-	END
+	SELECT @AllowAgentAccessBrokerContacts = CASE 
+			WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'AllowAgentAccessBrokerContacts') = 'true'
+				THEN 'Y'
+			ELSE 'N'
+			END
+	FROM Configuration_Feature
+	WHERE (
+			IdAccount = @IdAccount
+			OR IdAccount = 0
+			OR @IdAccount = 0
+			AND @IdAccountGroup = IdAccountGroup
+			)
 
-	-- Venture SIR to stop broker viewing agent contacts
-	IF @IdAccountGroup = 10
-		AND @IdAccount = 4033
-	BEGIN
-		SET @AllowBrokerAccessAgentContact = 'N'
-	END
+	SELECT @AllowBrokerAccessAgentContact = CASE 
+			WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'AllowBrokerAccessAgentContact') = 'false'
+				THEN 'N'
+			ELSE 'Y'
+			END
+	FROM Configuration_Feature
+	WHERE (
+			IdAccount = @IdAccount
+			OR IdAccount = 0
+			OR @IdAccount = 0
+			)
+		AND @IdAccountGroup = IdAccountGroup
 
 	SELECT COUNT(DISTINCT ce.email) AS 'Count'
 	FROM dbo.Contact a WITH (NOLOCK)
@@ -135,6 +152,23 @@ BEGIN
 				AND c.IdAgent = @IdAppUserContext_IdAgent
 				)
 			)
+	LEFT JOIN ContactSecondaryOwners CSO WITH (NOLOCK) ON a.IdContact = CSO.IdContact
+		AND (
+			CSO.IdAppUser = @IdAppUser
+			OR (
+				@ChildRole IS NOT NULL
+				AND CSO.IdAppUser IN (
+					SELECT AC.IdAppuser
+					FROM AppUser_Contexts AC WITH (NOLOCK)
+					INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+					INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+					WHERE R.IdWebsite = @IdWebsite
+						AND R.RoleName = @ChildRole
+						AND AC.IdAccountGroup = @IdAccountGroup
+						AND AC.IdAccount = @IdAccount
+					)
+				)
+			)
 	WHERE (
 			@AllowAgentAccessBrokerContacts = 'Y'
 			OR b.IsShared = 'Y'
@@ -160,10 +194,12 @@ BEGIN
 					OR d.LeadFlag = 'Company Lead'
 					)
 				)
+			OR (CSO.IdAppUser IS NOT NULL)
 			)
 		AND (
 			a.IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR a.IdAccount = 0
 			)
 		AND a.IdAccountGroup = @IdAccountGroup
 		AND a.Active = 1
@@ -207,6 +243,7 @@ BEGIN
 						a.IdAgent = @IdAppUserContext_IdAgent
 						AND @SendEmailOnBehalf = 0
 						)
+					OR CSO.IdAppUser IS NOT NULL
 					)
 				THEN 1
 			WHEN @EnableAgentContactGroup = 'N'
@@ -218,7 +255,7 @@ BEGIN
 			ELSE 0
 			END
 END
-  GO
+GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactsCountWithFilter

@@ -64,8 +64,8 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			string googleSyncEnabled, string googleSyncAccessToken, string googleSyncExpirationDate,
 			string googleSyncRefreshToken,
 			string leadRoutingEnabled, string instagramUrl, string contactEmail, string contactMobile, string contactWebsite,
-			string profileImageUrl, decimal? salesGoal, decimal? rentalsGoal, double? salesCommissionGoal,
-			double? rentalsCommissionGoal)
+			string profileImageUrl, decimal? salesGoal, decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal,
+			bool followUpSMS, bool followUpEmail, bool followUpCalendar, bool includeMyListingInDailyQuickLook)
 		{
 			return await ExecuteAsync("usp_CRM_UpdateAppUser",
 				new
@@ -91,7 +91,11 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 					SalesGoal = salesGoal,
 					RentalsGoal = rentalsGoal,
 					SalesCommissionGoal = salesCommissionGoal,
-					RentalsCommissionGoal = rentalsCommissionGoal
+					RentalsCommissionGoal = rentalsCommissionGoal,
+					FollowUpSMS = followUpSMS,
+					FollowUpEmail = followUpEmail,
+					FollowUpCalendar = followUpCalendar,
+					IncludeMyListingInDailyQuickLook = includeMyListingInDailyQuickLook
 				});
 		}
 
@@ -142,6 +146,11 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			var resultSets = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetDECityRealtyAgents", new { IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, MaxNoOfAgents = maxNoOfAgents });
 
 			return new Tuple<IEnumerable<AgentInfo>, int>(Slapper.AutoMapper.MapDynamic<AgentInfo>(resultSets.Item1), resultSets.Item2.FirstOrDefault());
+		}
+
+		public async Task<IEnumerable<AgentInfo>> GetTeamMembersByTeamLeadIdAppUserAsync(int idAppUser)
+		{
+			return await QueryAsync<AgentInfo>("usp_CRM_GetTeamMembersByTeamLeadIdAppUser", new { IdAppUser = idAppUser });
 		}
 	}
 }

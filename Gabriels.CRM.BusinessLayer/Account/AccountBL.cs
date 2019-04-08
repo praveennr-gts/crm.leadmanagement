@@ -139,8 +139,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string realtorProfileUrl = null, string authenticationToken = null, string googleSyncEnabled = null,
 			string googleSyncAccessToken = null, string googleSyncExpirationDate = null, string googleSyncRefreshToken = null,
 			string leadRoutingEnabled = null, string instagramUrl = null, string contactEmail = null, string contactMobile = null,
-			string contactWebsite = null, string profileImageUrl = null, decimal? salesGoal = null, decimal? rentalsGoal = null,
-			double? salesCommissionGoal = null, double? rentalsCommissionGoal = null)
+			string contactWebsite = null, string profileImageUrl = null, 
+			decimal? salesGoal = null, decimal? rentalsGoal = null, double? salesCommissionGoal = null, double? rentalsCommissionGoal = null,
+			bool followUpSMS = false, bool followUpEmail = false, bool followUpCalendar = false, bool includeMyListingInDailyQuickLook = false)
 		{
 			return await
 				_accountDAL.UpdateApplicationUserAsync(email, string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password),
@@ -149,7 +150,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					googleSyncAccessToken,
 					googleSyncExpirationDate, googleSyncRefreshToken, leadRoutingEnabled, instagramUrl, contactEmail, contactMobile,
 					contactWebsite, profileImageUrl,
-					salesGoal, rentalsGoal, salesCommissionGoal, rentalsCommissionGoal) > 0;
+					salesGoal, rentalsGoal, salesCommissionGoal, rentalsCommissionGoal,
+					followUpSMS, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook) > 0;
 		}
 
 		public async Task<SalesPipeline> GetSalesPipelineInfoAsync(DateTime startDate, DateTime endDate)

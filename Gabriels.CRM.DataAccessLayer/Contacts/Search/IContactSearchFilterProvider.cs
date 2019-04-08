@@ -11,6 +11,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 
 		QueryContainer GetRequiredAgentFilter(string idAgent);
 
+		QueryContainer GetAgentFilter(IEnumerable<string> idAgents);
+
 		QueryContainer GetAgentFilter(int? idAppUserAgent, string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactGroupInfo> sharedContactGroupInfoCollection, bool enableAgentContactGroup);
 
 		QueryContainer GetSecondaryOwnerFilter(int idAccountGroup, int idAccount, string idAgent);
@@ -34,5 +36,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 		QueryContainer GetConsultantFilter(int? idAppUserConsultant);
 
 		QueryContainer GetDateAssignedFilter(DateTime startAssignedDate, DateTime endAssignedDate);
+
+		QueryContainer GetLastActiveDateFilter(DateTime? startLastActiveDate, DateTime endLastActiveDate);
 	}
 }

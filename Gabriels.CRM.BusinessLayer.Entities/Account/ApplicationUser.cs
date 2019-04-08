@@ -28,7 +28,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public string Token { get; set; }
 		public string Email { get; set; }
 
-		public string HeaderLogo { get; set; }
+		public string TemplateHeaderLogo { get; set; }
+		public string TemplateHeaderLogoDark { get; set; }
 		public bool GoogleSyncEnabled { get; set; }
 		public string IdNotificationPreference { get; set; }
 
@@ -54,12 +55,25 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public string TimeFormat { get; set; }
 		
 		public decimal? SalesGoal { get; set; }
+		
 		public decimal? RentalsGoal { get; set; }
+		
 		public double? SalesCommissionGoal { get; set; }
+		
 		public double? RentalsCommissionGoal { get; set; }
 
+		public bool FollowUpSMS { get; set; }
+
+		public bool FollowUpEmail { get; set; }
+
+		public bool FollowUpCalendar { get; set; }
+
+		public bool IncludeMyListingInDailyQuickLook { get; set; }
+
 		public virtual Context CurrentContext { get; set; }
+		
 		public virtual IEnumerable<Context> Contexts { get; set; }
+		
 		public virtual HashSet<string> Permissions { get; set; }
 	}
 }

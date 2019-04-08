@@ -25,7 +25,21 @@ BEGIN
 	SET @ETeamIdRole = (
 			SELECT IdRole
 			FROM Roles
-			WHERE RoleName = 'E-team member'
+			WHERE RoleName = 'Clearing Center Manager'
+				AND IdWebsite = 526
+			)
+
+	INSERT INTO RolePermissions (
+		IdRole
+		,IdPermission
+		)
+	SELECT @ETeamIdRole
+		,@IdPermission
+
+	SET @ETeamIdRole = (
+			SELECT IdRole
+			FROM Roles
+			WHERE RoleName = 'Clearing Center Consultant'
 				AND IdWebsite = 526
 			)
 

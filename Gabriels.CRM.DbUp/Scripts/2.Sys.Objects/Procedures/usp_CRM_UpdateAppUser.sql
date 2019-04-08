@@ -42,6 +42,9 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateAppUser] @Email VARCHAR(500) = NULL
 	,@RentalsGoal DECIMAL(14, 2) = NULL
 	,@SalesCommissionGoal FLOAT = NULL
 	,@RentalsCommissionGoal FLOAT = NULL
+	,@FollowUpSMS BIT = NULL
+	,@FollowUpEmail BIT = NULL
+	,@FollowUpCalendar BIT = NULL
 AS
 BEGIN
 	DECLARE @IdAppUser INT
@@ -69,6 +72,9 @@ BEGIN
 		,RentalsGoal = @RentalsGoal
 		,SalesCommissionGoal = @SalesCommissionGoal
 		,RentalsCommissionGoal = @RentalsCommissionGoal
+		,FollowUpSMS = ISNULL(@FollowUpSMS, FollowUpSMS)
+		,FollowUpEmail = ISNULL(@FollowUpEmail, FollowUpEmail)
+		,FollowUpCalendar = ISNULL(@FollowUpCalendar, FollowUpCalendar)
 	WHERE AuthenticationToken = @AuthenticationToken
 
 	IF @ProfileImageUrl IS NOT NULL

@@ -19,9 +19,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<MarketPulseData> GetMarketPulseDataAsync(string addrZip);
 
-		Task<int> CreatePocketListingAsync(string listingInfo, string zipCode);
+		Task<int> CreatePocketListingAsync(string listingInfo, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel);
 
-		Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, string active, string zipCode);
+		Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, string active, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel);
 
 		Task<IEnumerable<ListingExpenseCategory>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite);
 
@@ -29,12 +29,16 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<CrossMarketingListingShareOption> GetListingForCrossMarketingAsync(string idListing);
 
+		Task<IEnumerable<Dictionary<string, string>>> GetCrossMarketingListingsAsync();
+
 		Task<bool> CheckIfCrossMarketingIsAvailableForListingAsync(string idListing);
 
 		Task<bool> CheckIfCrossMarketingListingIsSharedAsync(string idListing);
-		
-		Task<IEnumerable<Dictionary<string, string>>> GetCrossMarketingListingsAsync();
 
 		Task<int> UpdateCrossMarketingEBlastDateAsync(string idListing, DateTime? date);
+
+		Task<IEnumerable<string>> GetListingsForDailyQuickLookAsync();
+
+		Task<int> AddRemoveListingForDailyQuickLookAsync(string idListing);
 	}
 }
