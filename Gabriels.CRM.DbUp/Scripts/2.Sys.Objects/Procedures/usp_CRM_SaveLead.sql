@@ -85,6 +85,21 @@ BEGIN
 	SET @ProcessingTitle = @Title
 	SET @Email = REPLACE(@Email, '*', '')
 
+	--https://workflow.gabriels.net/browse/CORENYC-92
+	IF @IdWebsite = 562
+		AND @IdLeadType = (
+			SELECT IdLeadType
+			FROM LeadType
+			WHERE [Key] = 'web'
+			)
+	BEGIN
+		SET @IdLeadType = (
+				SELECT IdLeadType
+				FROM LeadType
+				WHERE [Key] = 'core-website'
+				)
+	END
+
 	IF @IdLeadType = 3130
 		SET @Channel = 'Rentals'
 
