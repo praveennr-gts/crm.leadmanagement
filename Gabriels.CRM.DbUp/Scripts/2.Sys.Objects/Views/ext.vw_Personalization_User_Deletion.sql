@@ -13,6 +13,6 @@ AS
 SELECT IdClient
 	,Email_Encrypted
 	,DeletedDate
-FROM [172.20.0.26].RE_RENO_Personalization.dbo.User_Registration_Deleted
+FROM [$RenoPersonalizationDBServer$].$RenoPersonalizationDBName$.dbo.User_Registration_Deleted
 GO
 
