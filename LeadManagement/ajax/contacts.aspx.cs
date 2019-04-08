@@ -41,7 +41,7 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.ViewAll:
 						{
-							var idAgent = ActionParameters.GetString("agentId");
+							var idAgent = ActionParameters.GetString("idAgent");
 							var idContactGroup = ActionParameters.GetIntOrNull("contactGroupId");
 							var tag = ActionParameters.GetString("tag");
 							var recordsFrom = ActionParameters.GetInt("from");

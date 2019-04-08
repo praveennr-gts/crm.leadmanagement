@@ -298,7 +298,7 @@ namespace LeadManagement.Includes.ajax
 							try
 							{
 								// get contact tags
-								string idAgent = ActionParameters.GetString("agentId");
+								string idAgent = ActionParameters.GetString("idAgent");
 								var contactTags = String.IsNullOrEmpty(idAgent) ?  
 													await ContactsBL.GetContactTagsAsync(): 
 													await ContactsBL.GetContactTagsByIdAgentAsync(idAgent);

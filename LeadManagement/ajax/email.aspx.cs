@@ -89,7 +89,7 @@ namespace LeadManagement.Includes.ajax
 						{
 							var idagents =
 								(List<StringValue>)
-									LeadManagementHelper.Deserialize(ActionParameters.GetString("idagent", "[]"),
+									LeadManagementHelper.Deserialize(ActionParameters.GetString("idAgent", "[]"),
 										typeof(List<StringValue>)) ?? new List<StringValue>();
 
 							if (!AuthorizationManager.IsUserAuthorized(PermissionKey.SendEblastOnBehalfOfMultipleAgents)
