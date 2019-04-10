@@ -28,7 +28,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public string Token { get; set; }
 		public string Email { get; set; }
 
-		public string HeaderLogo { get; set; }
+		public string TemplateHeaderLogo { get; set; }
+		public string TemplateHeaderLogoDark { get; set; }
 		public bool GoogleSyncEnabled { get; set; }
 		public string IdNotificationPreference { get; set; }
 
@@ -66,7 +67,9 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public bool FollowUpEmail { get; set; }
 
 		public bool FollowUpCalendar { get; set; }
-		
+
+		public bool IncludeMyListingInDailyQuickLook { get; set; }
+
 		public virtual Context CurrentContext { get; set; }
 		
 		public virtual IEnumerable<Context> Contexts { get; set; }

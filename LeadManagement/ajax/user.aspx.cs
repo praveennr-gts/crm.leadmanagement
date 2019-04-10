@@ -315,7 +315,8 @@ namespace LeadManagement.Includes.ajax
 									ContactWebsite = currentUser.ContactWebsite,
 									LeadRoutingEnabled = currentUser.LeadRoutingEnabled,
 									IdWebsite = currentUser.Website.IdWebsite,
-									TemplateHeaderLogo = currentUser.HeaderLogo,
+									TemplateHeaderLogo = currentUser.TemplateHeaderLogo,
+									TemplateHeaderLogoDark = currentUser.TemplateHeaderLogoDark,
 									IdNotificationPreference = currentUser.IdNotificationPreference,
 									AgentDecodeSpokenLanguages = currentUser.AgentDecodeSpokenLanguages,
 									DateFormat = currentUser.DateFormat,
@@ -327,6 +328,7 @@ namespace LeadManagement.Includes.ajax
 									FollowUpSMS = currentUser.FollowUpSMS,
 									FollowUpEmail = currentUser.FollowUpEmail,
 									FollowUpCalendar = currentUser.FollowUpCalendar,
+									IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook
 								};
 							actionResult = new ProcessActionResult { Status = true, Data = new { user = currUserDetailDataObject } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -380,7 +382,8 @@ namespace LeadManagement.Includes.ajax
 								rentalsCommissionGoal: ActionParameters.GetDoubleOrNull("RentalsCommissionGoal"),
 								followUpSMS: ActionParameters.GetBoolorNull("FollowUpSMS") ?? false,
 								followUpEmail: ActionParameters.GetBoolorNull("FollowUpEmail") ?? false,
-								followUpCalendar: ActionParameters.GetBoolorNull("FollowUpCalendar") ?? false
+								followUpCalendar: ActionParameters.GetBoolorNull("FollowUpCalendar") ?? false,
+								includeMyListingInDailyQuickLook: ActionParameters.GetBoolorNull("includeMyListingInDailyQuickLook") ?? false
 								);
 							
 							string message = status ? "" : "Error Updating Profile";
@@ -419,7 +422,8 @@ namespace LeadManagement.Includes.ajax
 									ContactWebsite = currentUser.ContactWebsite,
 									LeadRoutingEnabled = currentUser.LeadRoutingEnabled,
 									IdWebsite = currentUser.Website.IdWebsite,
-									TemplateHeaderLogo = currentUser.HeaderLogo,
+									TemplateHeaderLogo = currentUser.TemplateHeaderLogo,
+									TemplateHeaderLogoDark = currentUser.TemplateHeaderLogoDark,
 									IdNotificationPreference = currentUser.IdNotificationPreference,
 									SalesGoal = currentUser.SalesGoal,
 									RentalsGoal = currentUser.RentalsGoal,
@@ -538,7 +542,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.CreateFolder:
 						{
 							var idFile = FileController.CreateFolder(ActionParameters.GetInt("IdFileType"),
-								ActionParameters.GetString("FileName"), ActionParameters.GetInt("IdParentFile"));
+								ActionParameters.GetString("FileName"), ActionParameters.GetInt("IdParentFile"), ActionParameters.GetString("Tag", ""));
 
 							if (idFile > -1)
 							{
@@ -548,7 +552,7 @@ namespace LeadManagement.Includes.ajax
 							ProcessActionResult result = new ProcessActionResult
 							{
 								Status = status,
-								Message = status ? "Document has been deleted" : "Error deleting document",
+								Message = status ? "Document has been created" : "Error creating document",
 								Data = new
 								{
 									idFile = idFile

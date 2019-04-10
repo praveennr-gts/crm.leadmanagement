@@ -19,7 +19,11 @@ BEGIN
 	DECLARE @IdEmail INT
 	DECLARE @RequiresReview BIT
 
-	DECLARE EmailCursor CURSOR
+	DECLARE EmailCursor CURSOR 
+							READ_ONLY 
+							LOCAL 
+							--STATIC 
+							FORWARD_ONLY
 	FOR
 	SELECT IdEmail
 		,RequiresReview

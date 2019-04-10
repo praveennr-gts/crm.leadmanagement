@@ -137,5 +137,32 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			return await _listingsDAL.UpdateCrossMarketingEBlastDateAsync(user.CurrentContext.IdAppUserContext, idListing, date);
 		}
+
+		public async Task<int> AddRemoveListingForDailyQuickLookAsync(string idListing)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _listingsDAL.AddRemoveListingForDailyQuickLookAsync(user.CurrentContext.IdAppUserContext, idListing);
+
+			return result;
+		}
+
+		public async Task<IEnumerable<string>> GetListingsForDailyQuickLookAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _listingsDAL.GetListingsForDailyQuickLookAsync(user.CurrentContext.IdAppUserContext);
+
+			return result;
+		}
+
+		public async Task<IEnumerable<string>> GetDailyQuickLookListingsAsync(string region)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _listingsDAL.GetDailyQuickLookListingsAsync(user.IdAppUser, region);
+
+			return result;
+		}
 	}
 }

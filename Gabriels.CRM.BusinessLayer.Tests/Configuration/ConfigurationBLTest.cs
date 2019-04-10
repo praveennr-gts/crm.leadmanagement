@@ -402,5 +402,23 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			//Assert
 			Assert.IsNotNull(result);
 		}
+
+		[Test]
+		public void Test_GetPropertyPurposesAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetPropertyPurposesAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<PropertyPurposeInfo>>(new List<PropertyPurposeInfo>()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+			//Act
+			var result = configurationBL.GetPropertyDescriptionTypesAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
 	}
 }

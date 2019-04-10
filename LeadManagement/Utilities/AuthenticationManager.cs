@@ -202,7 +202,7 @@ namespace Gabriels.CRM.LeadManagement
 			if (success)
 			{
 				var applicationUserInfo = await accountBL.GetApplicationUserInfoByUsernameAndPasswordAsync(email, md5Hasher.GetHash(tempPwd));
-				SendUserConfirmationEmail(applicationUserInfo.IdAppUser, $"{applicationUserInfo.FirstName} {applicationUserInfo.LastName}", applicationUserInfo.Email, tempPwd, false, applicationUserInfo.HeaderLogo);
+				SendUserConfirmationEmail(applicationUserInfo.IdAppUser, $"{applicationUserInfo.FirstName} {applicationUserInfo.LastName}", applicationUserInfo.Email, tempPwd, false, applicationUserInfo.TemplateHeaderLogo);
 				return new KeyValuePair<bool, string>(true, "");
 			}
 

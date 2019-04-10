@@ -43,6 +43,10 @@ BEGIN
 		PRINT 'SUCCESS'
 	END TRY
 	BEGIN CATCH
+		DECLARE @ErrorMessage NVARCHAR(500);
+		SELECT @ErrorMessage = ERROR_MESSAGE();
+		EXEC xp_logevent 60000, @ErrorMessage, 'error'; 
+
 		PRINT ERROR_MESSAGE()
 	END CATCH
 END

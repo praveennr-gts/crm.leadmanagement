@@ -33,7 +33,8 @@ namespace Gabriels.CRM.LeadService
 		int recordType,
 		string requestDateTime,
 		string propertyLink,
-		int? idLeadType = null
+		int? idLeadType = null,
+		string contactDateTime = null
 		)
 		{
 
@@ -60,6 +61,7 @@ namespace Gabriels.CRM.LeadService
 											new SqlParameter("@RecordType", recordType),
 											new SqlParameter("@RequestDateTime", requestDateTime),
 											new SqlParameter("@PropertyLink", propertyLink),
+											new SqlParameter("@DateCreated", contactDateTime)
 										};
 
 			if (idLeadType.HasValue)
@@ -127,7 +129,7 @@ namespace Gabriels.CRM.LeadService
 
 			ResponseMessage message =  ProcessLeadData(lead.IdWebsite, lead.IdAccount, lead.Name, lead.Email, lead.Phone, lead.Message,
 				lead.ContactIdAgent, lead.IdRecord, 0, lead.SEOUrl, lead.Title, lead.Address, lead.PropertyThumbnail,
-				lead.Channel, lead.ListingPrice, 1, null, lead.SEOUrl, 36);
+				lead.Channel, lead.ListingPrice, 1, null, lead.SEOUrl, 36, lead.ContactDateTime);
 			
 				string strSqlProcedureLog = "";
 
