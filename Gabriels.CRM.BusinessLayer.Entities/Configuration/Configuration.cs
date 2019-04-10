@@ -28,6 +28,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 		    {"enablePropertyWebsite", false},
 		    {"enablePropertyDomain", false},
 		    {"allowGoogleSync", false},		   
+		    {"allowExchangeSync", false},		   
+		    {"allowExchangeServerSync", false},		   
 		    {"enableLeadDocuments", false},
 		    {"enablePremiumBrochureProcessing", true},
 		    {"enableContactManager", true},

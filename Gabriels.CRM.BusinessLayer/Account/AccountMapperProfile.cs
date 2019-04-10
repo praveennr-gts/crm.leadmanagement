@@ -16,7 +16,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					.ForMember(dst => dst.WebsiteDisplayName, map => map.MapFrom(src => src.WebsiteName));
 
 			CreateMap<ApplicationUserInfo, ApplicationUser>()
-				.ForMember(dst => dst.GoogleSyncEnabled, map => map.MapFrom(src => src.GoogleSyncEnabled == "Y"))
 				.ForMember(dst => dst.RecordType, map => map.MapFrom(src => (RecordType)src.RecordType))
 				.ForMember(dst => dst.AppUserName, map => map.MapFrom(src => src.FirstName + " " + src.LastName))
 				.ForMember(dst => dst.Token, map => map.MapFrom(src => src.AuthenticationToken))
