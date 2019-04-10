@@ -378,5 +378,25 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			//Assert
 			Assert.IsTrue(result > 0);
 		}
+
+		[Test]
+		public async Task Test_GetlistingImpressionsReportDataAsync()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			listingDAL.Setup(dal => dal.GetlistingImpressionsReportDataAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(Task.FromResult(new Tuple<IEnumerable<ListingImpressionsInfo>, IEnumerable<ListingLeadInfo>>(new List<ListingImpressionsInfo>(), new List<ListingLeadInfo>())));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await listingsBL.GetlistingImpressionsReportDataAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
 	}
 }
