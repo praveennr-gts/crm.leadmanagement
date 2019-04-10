@@ -127,6 +127,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<PropertyDescriptionTypeMetadataMapper>().SingleInstance();
 			builder.RegisterType<PropertyTypeMetadataMapper>().SingleInstance();
 			builder.RegisterType<LeadTypeMetadataMapper>().SingleInstance();
+			builder.RegisterType<PropertyPurposeMetadataMapper>().SingleInstance();
 			builder.RegisterType<MetadataMapperFactory>().As<IMetadataMapperFactory>();
 
 			// DX
