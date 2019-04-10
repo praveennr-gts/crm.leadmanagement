@@ -21,6 +21,7 @@ namespace LeadManagement.ajax
 		private const string GetContactSecondaryOwnerConfigurationAction = "GetContactSecondaryOwnerConfiguration";
 		private const string GetFollowUpLeadConfigurationAction = "GetFollowUpLeadConfiguration";
 		private const string GetLeadStatusesAction = "GetLeadStatuses";
+		private const string GetPropertyPurposes = "GetPropertyPurposes";
 
 		public IConfigurationBL ConfigurationBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -123,6 +124,17 @@ namespace LeadManagement.ajax
 							Data = new
 							{
 								followUpLeadConfiguration = result
+							}
+						};
+					}
+				case GetPropertyPurposes:
+					{
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								propertyPurposes = await ConfigurationBL.GetPropertyPurposesAsync()
 							}
 						};
 					}
