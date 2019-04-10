@@ -157,11 +157,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return result;
 		}
 
-		public async Task<IEnumerable<string>> GetDailyQuickLookListingsAsync(string region)
+		public async Task<IEnumerable<string>> GetDailyQuickLookListingsByRegionAsync(string region)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _listingsDAL.GetDailyQuickLookListingsAsync(user.IdAppUser, region);
+			var result = await _listingsDAL.GetDailyQuickLookListingsByRegionAsync(user.IdAppUser, region);
 
 			return result;
 		}

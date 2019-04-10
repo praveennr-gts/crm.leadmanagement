@@ -41,7 +41,7 @@ BEGIN
 	IF (@IsAdminMode = 0)
 	BEGIN
 		SELECT @IdAccount = A.IdAccount
-			,@IdAccountGroup = A.IdAccountGroup				
+			,@IdAccountGroup = A.IdAccountGroup
 			,@AuthenticationToken = A.AuthenticationToken
 			,@IdAgent = CA.IdAgent
 		FROM dbo.AppUser A WITH (NOLOCK)
@@ -141,20 +141,11 @@ BEGIN
 	END
 
 	SELECT @ChildRole = CASE 
-			WHEN P.[Key] = 'has-clearing-center-manager-behavior'
+			WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-manager-behavior') = 1
 				THEN 'Clearing Center Consultant'
-			WHEN P.[Key] = 'has-city-realty-manager-behavior'
+			WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-manager-behavior') = 1
 				THEN 'City Realty Consultant'
 			END
-	FROM AppUser_Contexts AC WITH (NOLOCK)
-	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-	INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
-	INNER JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = RP.IdPermission
-	WHERE P.[Key] IN (
-			'has-clearing-center-manager-behavior'
-			,'has-city-realty-manager-behavior'
-			)
-		AND AC.IdAppUser = @IdAppUser
 
 	------------------------------------------------------------------
 	-- User Details
@@ -299,10 +290,11 @@ BEGIN
 		LEFT JOIN Cache_Agent cag WITH (NOLOCK) ON a.IdAgent = cag.IdAgent
 			AND cag.IdWebsite = @IdWebsite
 		LEFT JOIN ContactSecondaryOwners CSO WITH (NOLOCK) ON a.IdContact = CSO.IdContact
-			AND CSO.IdAppUser = @IdAppUser			
+			AND CSO.IdAppUser = @IdAppUser
 		WHERE a.IdContact = @IdContact
 			AND (
-				@IsAdminMode = 1 OR @ChildRole IS NOT NULL
+				@IsAdminMode = 1
+				OR @ChildRole IS NOT NULL
 				OR (
 					(
 						a.IdAccount = @IdAccount
@@ -428,6 +420,7 @@ BEGIN
 		,s.NAME AS LevelOfInterest
 		,ResidentialBudget
 		,CommercialBudget
+		,IdPropertyPurpose
 		,dbo.[udf_CRM_GetContactBuyersRank](c.IdContact, NULL) AS 'Rank'
 	FROM ContactPreference c WITH (NOLOCK)
 	LEFT JOIN dbo.LeadStatus s WITH (NOLOCK) ON c.IdLevelOfInterest = s.IdLeadStatus
