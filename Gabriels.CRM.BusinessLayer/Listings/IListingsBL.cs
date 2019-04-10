@@ -41,6 +41,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<int> AddRemoveListingForDailyQuickLookAsync(string idListing);
 
-		Task<IEnumerable<string>> GetDailyQuickLookListingsAsync(string region);
+		Task<IEnumerable<string>> GetDailyQuickLookListingsByRegionAsync(string region);
 	}
 }
