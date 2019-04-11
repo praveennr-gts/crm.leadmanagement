@@ -213,8 +213,7 @@
     <Content Include="ajax\templates.aspx" />
     <Content Include="ajax\utility.aspx" />
     <Content Include="ajax\widget.aspx" />
-    <Content Include="OAuth\Office365Authentication.aspx" />
-    <Content Include="OAuth\GoogleAuthentication.aspx" />
+    <Content Include="OAuth\OAuth.aspx" />
     <Content Include="Billing\ajax\billing.aspx" />
     <Content Include="Billing\billingmanager.aspx" />
     <Content Include="Billing\css\custom.css" />
@@ -402,12 +401,8 @@
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="InternalClasses\OAuthSyncConfiguration.cs" />
-    <Compile Include="OAuth\Office365Authentication.aspx.cs">
-      <DependentUpon>Office365Authentication.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="OAuth\GoogleAuthentication.aspx.cs">
-      <DependentUpon>GoogleAuthentication.aspx</DependentUpon>
+    <Compile Include="OAuth\OAuth.aspx.cs">
+      <DependentUpon>OAuth.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Base\BaseAjaxPage.cs">
