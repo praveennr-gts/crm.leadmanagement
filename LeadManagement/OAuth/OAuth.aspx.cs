@@ -139,7 +139,10 @@ namespace LeadManagement
 
 					if (!Success)
 					{
-						Response.StatusCode = 500;
+						Response.Redirect("/error");
+					}
+					else{
+						Response.Redirect("/oauth");
 					}
 				}
 			}));
