@@ -38,8 +38,8 @@ BEGIN
 		,FacebookUrl = a.FacebookUrl
 		,TwitterUrl = a.TwitterUrl
 		,LinkedInUrl = a.LinkedInUrl
-		,GoogleSyncEnabled = ISNULL(ag.GoogleSyncEnabled, 'N')
-		,ExchangeSyncEnabled = ISNULL(ae.ExchangeSyncEnabled, 'N')
+		,GoogleSyncEnabled = CASE WHEN ag.GoogleSyncEnabled = 'Y' THEN 1 ELSE 0 END
+		,ExchangeSyncEnabled = CASE WHEN aE.ExchangeSyncEnabled = 'Y' THEN 1 ELSE 0 END
 		,FeatureConfiguration = ISNULL(b.Configuration, '')
 		,UserFeatures = ISNULL(af.Features, '')
 		,TemplateHeaderLogo = ISNULL(b.TemplateHeaderLogo, '')
