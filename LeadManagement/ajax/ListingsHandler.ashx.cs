@@ -24,6 +24,7 @@ namespace LeadManagement.ajax
 		private const string AddRemoveListingForDailyQuickLook = "AddRemoveListingForDailyQuickLook";
 		private const string GetListingsForDailyQuickLook = "GetListingsForDailyQuickLook";
 		private const string GetDailyQuickLookListingsByRegion = "GetDailyQuickLookListingsByRegion";
+		private const string GetlistingImpressionsReportData = "GetlistingImpressionsReportData";
 
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -187,6 +188,20 @@ namespace LeadManagement.ajax
 						};
 					}
 				#endregion
+
+				case GetlistingImpressionsReportData:
+					{
+						var listingImpressions = await ListingsBL.GetlistingImpressionsReportDataAsync(ActionParameters.GetString("idListing"), ActionParameters.GetInt("mode"), ActionParameters.GetDateTimeOrNull("startDate"), ActionParameters.GetDateTimeOrNull("endDate"));
+
+						return new ProcessActionResult
+						{
+							Status = listingImpressions.Impressions.Any() || listingImpressions.LeadData.Any(),
+							Data = new
+							{
+								listingImpressionsReportData = listingImpressions
+							}
+						};
+					}
 
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
