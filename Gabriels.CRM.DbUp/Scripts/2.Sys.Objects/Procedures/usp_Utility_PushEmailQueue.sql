@@ -1,4 +1,4 @@
-SET ANSI_NULLS ON
+﻿SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -38,9 +38,6 @@ BEGIN
 	-- interfering with SELECT statements.
 	SET NOCOUNT ON;
 
-	INSERT INTO kkkkbody
-	VALUES (@body)
-
 	-----------------------------------------------------------------------------------------------------------------
 	-- Declare Variables
 	-----------------------------------------------------------------------------------------------------------------
@@ -68,7 +65,11 @@ BEGIN
 		,@CampaignPublicAccessUrl VARCHAR(500) = 'http://stmservice.crm.gabriels.net/viewInBrowser?accesstoken='
 		,@PoweredBy VARCHAR(MAX)
 		,@PoweredByText VARCHAR(MAX)
+		,@RomanYear VARCHAR(100)
 
+	SET @RomanYear = (
+			SELECT dbo.fnConvertIntToRoman(YEAR(GETDATE()))
+			)
 	-----------------------------------------------------------------------------------------------------------------
 	-- Get Environment Variables
 	-----------------------------------------------------------------------------------------------------------------
@@ -302,9 +303,9 @@ BEGIN
 			IF @IdWebsite = 258
 			BEGIN
 				SET @FooterCode = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important; "><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr>
-												<td style="color:#737373; font-size: 6pt; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;MMXIX Sotheby’s International Realty and the Sotheby’s International Realty logo are registered (or unregistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity.
+												<td style="color:#737373; font-size: 6pt; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;' + @RomanYear + ' Sotheby’s International Realty and the Sotheby’s International Realty logo are registered (or unregistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity.
 												</tr></tbody></table></div>'
-				SET @FooterCodeText = '©MMXIX Sotheby’s International Realty and the Sotheby’s International Realty logo are registered (or unregistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity.'
+				SET @FooterCodeText = '©'+@RomanYear+ ' Sotheby’s International Realty and the Sotheby’s International Realty logo are registered (or unregistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity.'
 				SET @FooterChange = 'Y'
 			END
 
