@@ -380,6 +380,12 @@ BEGIN
 				,82743
 				)
 
+		----CORE Account Update
+		DELETE
+		FROM Cache_ParentAccounts_Process
+		WHERE IdWebsite = 562
+			AND IdAccount = 563
+
 		--UPDATE dbo.Cache_ParentAccounts set IdAccountGroup=10 WHERE IdWebsite=279
 		--Primary account is the account itself or the config account
 		UPDATE a
