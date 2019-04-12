@@ -109,11 +109,16 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return listings;
 		}
 		
-		public async Task<IEnumerable<string>> GetDailyQuickLookListingsAsync(int idAppUser, string region)
+		public async Task<IEnumerable<string>> GetDailyQuickLookListingsByRegionAsync(int idAppUser, string region)
 		{
-			var listings = await QueryAsync<string>("usp_CRM_GetDailyQuickLookListings", new { IdAppUser = idAppUser, Region = region });
+			var listings = await QueryAsync<string>("usp_CRM_GetDailyQuickLookListingsByRegion", new { IdAppUser = idAppUser, Region = region });
 
 			return listings;
+		}
+
+		public async Task<Tuple<IEnumerable<ListingImpressionsInfo>, IEnumerable<ListingLeadInfo>>> GetlistingImpressionsReportDataAsync(int idAccountGroup, int idAccount, string idListing, int mode, DateTime? startDate, DateTime? endDate)
+		{
+			return await QueryMultipleAsync<ListingImpressionsInfo, ListingLeadInfo>("usp_Report_GetListingInquiryImpressions", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount, IdListing = idListing, ReportMode = mode, StartDate = startDate, EndDate = endDate });
 		}
 	}
 }

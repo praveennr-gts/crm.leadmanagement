@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -158,6 +159,7 @@ BEGIN
 					,1135
 					,3148
 					,3149
+					,6242
 					)
 				OR (
 					k.IdAccountGroup = 170

@@ -11,6 +11,8 @@ CREATE PROCEDURE [dbo].[usp_CRM_Redis_AddDripEmail]
 @IdDripEmail INT
 AS
 BEGIN
+	
+	RETURN;
 
 	SET NOCOUNT ON;
 	

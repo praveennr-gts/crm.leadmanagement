@@ -71,7 +71,7 @@ BEGIN
 			WHEN @SyncType = 20
 				THEN ISNULL(ae.ExchangeSyncContactFolderLastSyncTimeStamp, '1970/1/1')
 			ELSE ISNULL(ae.ExchangeSyncSentMailFolderLastSyncTimeStamp, '1970/1/1')
-			END AS 'LastSyncTimeStamp'
+			END AS 'ExchangeSyncLastSyncTimeStamp'
 	FROM dbo.AppUser k WITH (NOLOCK)
 	INNER JOIN AppUser_ExchangeSync ae WITH (NOLOCK) ON ae.IdAppUser = k.IdAppUser
 	WHERE k.AuthenticationToken = @AuthenticationToken

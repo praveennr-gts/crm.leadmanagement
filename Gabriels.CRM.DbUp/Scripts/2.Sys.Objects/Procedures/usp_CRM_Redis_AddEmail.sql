@@ -12,6 +12,8 @@ CREATE PROCEDURE [dbo].[usp_CRM_Redis_AddEmail]
 AS
 BEGIN
 
+	RETURN;
+
 	SET NOCOUNT ON;
 	
 	DECLARE @IdWebsite INT = 0;

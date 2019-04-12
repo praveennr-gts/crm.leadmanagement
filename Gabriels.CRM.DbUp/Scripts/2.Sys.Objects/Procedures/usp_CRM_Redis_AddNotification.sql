@@ -12,6 +12,8 @@ CREATE PROCEDURE [dbo].[usp_CRM_Redis_AddNotification]
 AS
 BEGIN
 
+	RETURN;
+
 	SET NOCOUNT ON;
 	
 	DECLARE @IdWebsite INT = dbo.udf_GetIdWebsiteByIdNotificationEmail(@idNotificationEmail)
