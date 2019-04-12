@@ -153,17 +153,39 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			//{
 			var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent);
 
-			if (_elasticSearchConfigurationProvider.Enabled)
+			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate)
 			{
 				contactInfo.IdContact = contactResultInfo.IdContact;
 				contactInfo.IdWebsite = user.Website.IdWebsite;
 				contactInfo.IdAccountGroup = user.IdAccountGroup;
 				contactInfo.IdAccount = user.IdAccount;
 				contactInfo.IdAgent = idAgent;
-				
-				var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
 
-				await _contactsDAL.IndexAsync(contactESInfo);
+				var email = contactInfo.Emails.FirstOrDefault() != null ? contactInfo.Emails.First().Email : "";
+				// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
+				var fields = new Dictionary<string, object> { { "emails.email", email }, { "name", contactInfo.Name } };
+				// get duplicated contacts
+				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.IdAccountGroup, user.IdAccount, idAgent, fields, 0, 1, "datecreated", false);
+				
+				if (duplicatedContacts == null)
+				{
+					contactResultInfo.Message = "Error Checking for Duplicated Contacts";
+				}
+				else
+				{
+					if (duplicatedContacts.Item2 == 0)
+					{
+						var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
+
+						await _contactsDAL.IndexAsync(contactESInfo);
+					}
+					else
+					{
+						contactResultInfo.IsDuplicate = true;
+						contactResultInfo.Message = string.Format("Duplicated Contact : {0} / {1}", contactInfo.Name, email);
+						contactResultInfo.IdContact = -1;
+					}
+				}					
 			}
 
 			//	transaction.Complete();
@@ -172,7 +194,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			//}
 		}
 
-		public async Task UpdateContactAsync(Contact contact)
+		public async Task<ContactResult> UpdateContactAsync(Contact contact)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -193,18 +215,42 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
 			//{
-			await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser);
+			var contactResultInfo = await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser);
 
-			if (_elasticSearchConfigurationProvider.Enabled)
+			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate)
 			{
 				var dbContactInfo = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.IdAppUser);
 
-				var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(dbContactInfo, contactInfo);
+				var email = contactInfo.Emails.FirstOrDefault() != null ? contactInfo.Emails.First().Email : "";
+				// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
+				var fields = new Dictionary<string, object> { { "emails.email", email }, { "name", contactInfo.Name } };
+				// get duplicated contacts
+				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.IdAccountGroup, user.IdAccount, contactInfo.IdAgent, fields, 0, 1, "datecreated", false);
 
-				await _contactsDAL.UpdatePartialAsync(contactESInfo.Id, contactESInfo);
+				if (duplicatedContacts == null)
+				{
+					contactResultInfo.Message = "Error Checking for Duplicated Contacts";
+				}
+				else
+				{
+					if (duplicatedContacts.Item2 == 0)
+					{
+						var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(dbContactInfo, contactInfo);
+
+						await _contactsDAL.UpdatePartialAsync(contactESInfo.Id, contactESInfo);
+					}
+					else
+					{
+						contactResultInfo.IsDuplicate = true;
+						contactResultInfo.Message = string.Format("Duplicated Contact : {0} / {1}", contactInfo.Name, email);
+						contactResultInfo.IdContact = -1;
+					}
+				}
 			}
 
 			//	transaction.Complete();
+
+			return Mapper.Map<ContactResult>(contactResultInfo);
 			//}
 		}
 

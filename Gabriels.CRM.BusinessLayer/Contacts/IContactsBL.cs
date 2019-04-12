@@ -20,7 +20,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		
 		Task<ContactResult> CreateContactAsync(Contact contact);
 		
-		Task UpdateContactAsync(Contact contact);
+		Task<ContactResult> UpdateContactAsync(Contact contact);
 
 		Task<bool> DeleteContactAsync(int idContact);
 

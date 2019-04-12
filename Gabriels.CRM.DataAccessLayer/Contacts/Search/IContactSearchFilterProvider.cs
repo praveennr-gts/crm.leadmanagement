@@ -38,5 +38,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 		QueryContainer GetDateAssignedFilter(DateTime startAssignedDate, DateTime endAssignedDate);
 
 		QueryContainer GetLastActiveDateFilter(DateTime? startLastActiveDate, DateTime endLastActiveDate);
+
+		QueryContainer GetFieldFilter(string name, object value, bool checkIsPrimary = false);
 	}
 }

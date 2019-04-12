@@ -523,10 +523,9 @@ namespace LeadManagement.Includes.ajax
 
 								var contactResult = await ContactsBL.CreateContactAsync(contact);
 
-								actionResult.Status = contactResult.IdContact > 0;
-								actionResult.Message = contactResult.IdContact > 0 ? contactResult.Message : "Error Creating Contact";
-
-								actionResult.Data = new { contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact) };
+								actionResult.Status = contactResult.IdContact > 0 && !contactResult.IsDuplicate;
+								actionResult.Message = contactResult.IdContact > 0 || contactResult.IsDuplicate ? contactResult.Message : "Error Creating Contact";
+								actionResult.Data = contactResult.IdContact > 0 && !contactResult.IsDuplicate ? new { contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact) } : null;
 							}
 							catch (Exception ex)
 							{
@@ -559,11 +558,11 @@ namespace LeadManagement.Includes.ajax
 									returnValue = LeadManagementHelper.Serialize(actionResult);
 									break;
 								}
-								await ContactsBL.UpdateContactAsync(contact);
+								var contactResult = await ContactsBL.UpdateContactAsync(contact);
 
-								actionResult.Status = true;
-								actionResult.Message = String.Empty;
-								actionResult.Data = new { contact = await ContactsBL.GetContactByIdContactAsync(contact.IdContact) };
+								actionResult.Status = contactResult.IdContact > 0 && !contactResult.IsDuplicate;
+								actionResult.Message = contactResult.IdContact > 0 || contactResult.IsDuplicate ? contactResult.Message : "Error Creating Contact";
+								actionResult.Data = contactResult.IdContact > 0 && !contactResult.IsDuplicate ? new { contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact) } : null;
 							}
 							catch (Exception ex)
 							{
