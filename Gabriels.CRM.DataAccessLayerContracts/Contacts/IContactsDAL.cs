@@ -19,7 +19,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser, int idAccountGroup,
 			int idAccount, string idAgent);
 
-		Task UpdateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser);
+		Task<ContactResultInfo> UpdateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser);
 
 		Task<int> DeleteContactAsync(int idContact);
 		
@@ -106,6 +106,16 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 														string orderBy,
 														bool orderAscending,
 														string leadStatus);
+
+		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByFields(
+														int idAccountGroup,
+														int idAccount,
+														string idAgent,
+														Dictionary<string, object> fields,
+														int recordsFrom,
+														int? size,
+														string orderBy,
+														bool orderAscending);
 
 		Task<IEnumerable<ContactTypeInfo>> GetContactTypesAsync(int? idWebsite = null);
 		
