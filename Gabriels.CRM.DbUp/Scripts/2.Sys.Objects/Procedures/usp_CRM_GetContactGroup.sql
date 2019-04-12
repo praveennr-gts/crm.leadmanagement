@@ -87,7 +87,10 @@ BEGIN
 					OR (
 						(
 							@IdAccountGroup = 279
-							AND IdContactGroup = 1
+							AND IdContactGroup IN (
+								1
+								,3
+								)
 							)
 						OR (
 							@IdAccountGroup = 279
@@ -101,7 +104,13 @@ BEGIN
 			ELSE 1
 			END
 	ORDER BY CASE 
-			WHEN @IdAccountGroup = 279
+			WHEN (
+					@IdAccountGroup = 279
+					OR (
+						@IdAccountGroup = 10
+						AND @IdAccount = 83246
+						)
+					)
 				AND IdContactGroup = 5
 				THEN 1
 			ELSE 2
