@@ -45,6 +45,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateAppUser] @Email VARCHAR(500) = NULL
 	,@FollowUpSMS BIT = NULL
 	,@FollowUpEmail BIT = NULL
 	,@FollowUpCalendar BIT = NULL
+	,@IncludeMyListingInDailyQuickLook BIT = NULL
 AS
 BEGIN
 	DECLARE @IdAppUser INT
@@ -75,6 +76,7 @@ BEGIN
 		,FollowUpSMS = ISNULL(@FollowUpSMS, FollowUpSMS)
 		,FollowUpEmail = ISNULL(@FollowUpEmail, FollowUpEmail)
 		,FollowUpCalendar = ISNULL(@FollowUpCalendar, FollowUpCalendar)
+		,IncludeMyListingInDailyQuickLook = ISNULL(@IncludeMyListingInDailyQuickLook, IncludeMyListingInDailyQuickLook)
 	WHERE AuthenticationToken = @AuthenticationToken
 
 	IF @ProfileImageUrl IS NOT NULL
