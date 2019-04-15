@@ -137,13 +137,13 @@ namespace LeadManagement
 						}
 					}
 
-					if (!Success)
-					{
-						Response.Redirect("/error");
-					}
-					else{
-						Response.Redirect("/oauth");
-					}
+					//if (!Success)
+					//{
+					//	Response.Redirect("/error");
+					//}
+					//else{
+					//	Response.Redirect("/oauth");
+					//}
 				}
 			}));
 		}
