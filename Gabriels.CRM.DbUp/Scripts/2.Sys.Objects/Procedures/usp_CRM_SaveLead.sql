@@ -80,6 +80,11 @@ BEGIN
 		,@QueueNotification INT = 1
 		,@IdContactType INT
 		,@PrimaryAccountSetup CHAR(1) = 'Y'
+		,@SQL NVARCHAR(MAX)
+		,@PARAMDEFINITION NVARCHAR(MAX)
+		,@Id INT
+		,@SQL_Assign NVARCHAR(MAX)
+		,@PARAMDEFINITION_Assign NVARCHAR(MAX)
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -393,44 +398,52 @@ BEGIN
 
 		--------------------------------------------
 		IF @IdAccountGroup = 581
-			AND EXISTS (
-				SELECT TOP 1 1
-				FROM [10.80.0.126].RE_Independent_brokers.dbo.Endeca_ListingsByIdWebsite_Custom
-				WHERE idwebsite = @IdWebsite
-					AND idlisting_web = @IdRecord
-				)
-			AND ISNULL(@ContactIdAgent, '') = ''
 		BEGIN
-			DECLARE @Neighborhood VARCHAR(500)
+			SET @SQL = 'Select @id = id from Openquery([10.80.0.126],''select top 1 1 as id from RE_Independent_brokers.dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
+				WHERE IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and IdListing_web=''''' + @IdRecord + ''''''')'
+			SET @PARAMDEFINITION = N'@id int OUTPUT';
 
-			SELECT @Neighborhood = AddrNeighborhood_Custom
-			FROM [10.80.0.126].RE_Independent_brokers.dbo.Endeca_ListingsByIdWebsite_Custom
-			WHERE idwebsite = @IdWebsite
-				AND idlisting_web = @IdRecord
+			EXECUTE SP_EXECUTESQL @SQL
+				,@PARAMDEFINITION
+				,@id = @id OUTPUT
 
-			IF @Neighborhood LIKE '%Milford Office%'
+			IF @id = 1
+				AND ISNULL(@ContactIdAgent, '') = ''
 			BEGIN
-				SET @ContactIdAgent = '584-AUX0000001'
-				SET @PrimaryAccount = 584
-				SET @QueueNotification = 0
-			END
-			ELSE IF @Neighborhood LIKE '%Honesdale Office%'
-			BEGIN
-				SET @ContactIdAgent = '588-AUX0000001'
-				SET @PrimaryAccount = 588
-				SET @QueueNotification = 0
-			END
-			ELSE IF @Neighborhood LIKE '%Hemlock Farms Office%'
-			BEGIN
-				SET @ContactIdAgent = '586-AUX0000001'
-				SET @PrimaryAccount = 586
-				SET @QueueNotification = 0
-			END
-			ELSE IF @Neighborhood LIKE '%Hawley Office%'
-			BEGIN
-				SET @ContactIdAgent = '585-AUX0000001'
-				SET @PrimaryAccount = 585
-				SET @QueueNotification = 0
+				DECLARE @Neighborhood VARCHAR(500)
+
+				SET @SQL_Assign = 'Select @Neighborhood = Neighborhood from Openquery([10.80.0.126],''select AddrNeighborhood_Custom as Neighborhood from RE_Independent_brokers.dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
+					WHERE IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and IdListing_web=''''' + @IdRecord + ''''''')'
+				SET @PARAMDEFINITION_Assign = N'@Neighborhood VARCHAR(500) OUTPUT';
+
+				EXECUTE SP_EXECUTESQL @SQL_Assign
+					,@PARAMDEFINITION_Assign
+					,@Neighborhood = @Neighborhood OUTPUT
+
+				IF @Neighborhood LIKE '%Milford Office%'
+				BEGIN
+					SET @ContactIdAgent = '584-AUX0000001'
+					SET @PrimaryAccount = 584
+					SET @QueueNotification = 0
+				END
+				ELSE IF @Neighborhood LIKE '%Honesdale Office%'
+				BEGIN
+					SET @ContactIdAgent = '588-AUX0000001'
+					SET @PrimaryAccount = 588
+					SET @QueueNotification = 0
+				END
+				ELSE IF @Neighborhood LIKE '%Hemlock Farms Office%'
+				BEGIN
+					SET @ContactIdAgent = '586-AUX0000001'
+					SET @PrimaryAccount = 586
+					SET @QueueNotification = 0
+				END
+				ELSE IF @Neighborhood LIKE '%Hawley Office%'
+				BEGIN
+					SET @ContactIdAgent = '585-AUX0000001'
+					SET @PrimaryAccount = 585
+					SET @QueueNotification = 0
+				END
 			END
 		END
 
