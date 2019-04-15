@@ -233,7 +233,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 				else
 				{
-					if (duplicatedContacts.Item2 == 0)
+					if (duplicatedContacts.Item2 == 0 || (duplicatedContacts.Item2 == 1 && duplicatedContacts.Item1.First().Id == contact.IdContact))
 					{
 						var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(dbContactInfo, contactInfo);
 
