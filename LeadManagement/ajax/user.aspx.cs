@@ -328,7 +328,8 @@ namespace LeadManagement.Includes.ajax
 									FollowUpSMS = currentUser.FollowUpSMS,
 									FollowUpEmail = currentUser.FollowUpEmail,
 									FollowUpCalendar = currentUser.FollowUpCalendar,
-									IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook
+									IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
+									ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled
 								};
 							actionResult = new ProcessActionResult { Status = true, Data = new { user = currUserDetailDataObject } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -383,7 +384,8 @@ namespace LeadManagement.Includes.ajax
 								followUpSMS: ActionParameters.GetBoolorNull("FollowUpSMS") ?? false,
 								followUpEmail: ActionParameters.GetBoolorNull("FollowUpEmail") ?? false,
 								followUpCalendar: ActionParameters.GetBoolorNull("FollowUpCalendar") ?? false,
-								includeMyListingInDailyQuickLook: ActionParameters.GetBoolorNull("includeMyListingInDailyQuickLook") ?? false
+								includeMyListingInDailyQuickLook: ActionParameters.GetBoolorNull("includeMyListingInDailyQuickLook") ?? false,
+								confluenceHelpEnabled: ActionParameters.GetBoolorNull("confluenceHelpEnabled") ?? true
 								);
 							
 							string message = status ? "" : "Error Updating Profile";
@@ -432,7 +434,8 @@ namespace LeadManagement.Includes.ajax
 									FollowUpSMS = currentUser.FollowUpSMS,
 									FollowUpEmail = currentUser.FollowUpEmail,
 									FollowUpCalendar = currentUser.FollowUpCalendar,
-									IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook
+									IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
+									ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled
 								};
 
 							actionResult.Data = new { user = currUserDetailDataObject };

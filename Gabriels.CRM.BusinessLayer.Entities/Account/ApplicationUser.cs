@@ -70,6 +70,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 
 		public bool IncludeMyListingInDailyQuickLook { get; set; }
 
+		public bool ConfluenceHelpEnabled { get; set; }
+
 		public virtual Context CurrentContext { get; set; }
 		
 		public virtual IEnumerable<Context> Contexts { get; set; }
