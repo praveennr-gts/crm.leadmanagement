@@ -64,9 +64,6 @@ BEGIN
 		,FollowUpEmail = a.FollowUpEmail
 		,FollowUpCalendar = a.FollowUpCalendar
 		,IncludeMyListingInDailyQuickLook = a.IncludeMyListingInDailyQuickLook
-		,ExchangeSyncRefreshToken = ae.ExchangeSyncRefreshToken
-		,ExchangeSyncAccessToken = ae.ExchangeSyncAccessToken
-		,ExchangeSyncExpirationDate = ae.ExchangeSyncExpirationDate
 		,ExchangeServerSyncEnabled = ISNULL(ae.ExchangeServerSyncEnabled, 0)
 		,ExchangeServerEmail = ae.ExchangeServerEmail
 		,ExchangeServerLogin = ae.ExchangeServerLogin
