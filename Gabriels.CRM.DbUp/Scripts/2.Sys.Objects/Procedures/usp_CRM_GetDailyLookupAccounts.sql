@@ -15,7 +15,7 @@ BEGIN
 		,a.IdAccount
 		,CASE 
 			WHEN b.ListingsCount > 40
-				THEN 'http://crm-dev.gabriels.net/DailyQuickLookManager/' + RegionName
+				THEN 'http://elliman.crm.gabriels.net/DailyQuickLookManager/' + RegionName
 			ELSE NULL
 			END AS 'SeeMoreDailyQuickLookUrl'
 	FROM DailyLookupAccountsConfig a
