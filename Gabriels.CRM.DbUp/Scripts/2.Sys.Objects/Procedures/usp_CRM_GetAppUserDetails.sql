@@ -38,8 +38,8 @@ BEGIN
 		,FacebookUrl = a.FacebookUrl
 		,TwitterUrl = a.TwitterUrl
 		,LinkedInUrl = a.LinkedInUrl
-		,GoogleSyncEnabled = CASE WHEN ag.GoogleSyncEnabled = 'Y' THEN 1 ELSE 0 END
-		,ExchangeSyncEnabled = CASE WHEN aE.ExchangeSyncEnabled = 'Y' THEN 1 ELSE 0 END
+		,GoogleSyncEnabled = ISNULL(ag.GoogleSyncEnabled, 0)
+		,ExchangeSyncEnabled = ISNULL(ae.ExchangeSyncEnabled, 0)
 		,FeatureConfiguration = ISNULL(b.Configuration, '')
 		,UserFeatures = ISNULL(af.Features, '')
 		,TemplateHeaderLogo = ISNULL(b.TemplateHeaderLogo, '')
@@ -63,6 +63,12 @@ BEGIN
 		,FollowUpSMS = a.FollowUpSMS
 		,FollowUpEmail = a.FollowUpEmail
 		,FollowUpCalendar = a.FollowUpCalendar
+		,IncludeMyListingInDailyQuickLook = a.IncludeMyListingInDailyQuickLook
+		,ExchangeServerSyncEnabled = ISNULL(ae.ExchangeServerSyncEnabled, 0)
+		,ExchangeServerEmail = ae.ExchangeServerEmail
+		,ExchangeServerLogin = ae.ExchangeServerLogin
+		,ExchangeServer = ae.ExchangeServer
+		,ExchangeServerPassword = ae.ExchangeServerPassword
 	FROM UserIdentification
 	INNER JOIN dbo.AppUser a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser
