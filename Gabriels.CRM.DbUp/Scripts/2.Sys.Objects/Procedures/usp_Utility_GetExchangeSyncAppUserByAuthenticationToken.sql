@@ -18,12 +18,21 @@ BEGIN
 		,k.IdAccountGroup
 		,k.IdRecord AS IdAgent
 		,k.AuthenticationToken
-		,ae.ExchangeSyncIdCalendar
-		,ae.ExchangeServerSyncIdCalendar
-		,ae.ExchangeSyncIdContactFolder
-		,ae.ExchangeServerSyncIdContactFolder
-		,'' AS 'ExchangeSyncSentEmail'
-		,'' AS 'ExchangeServerSyncSentEmail'
+		,CASE 
+		    WHEN @SyncProviderType = 1
+		        THEN ae.ExchangeSyncIdCalendar
+		    ELSE ae.ExchangeServerSyncIdCalendar
+		 END AS 'ExchangeSyncIdCalendar'
+		,CASE 
+		    WHEN @SyncProviderType = 1
+		        THEN ae.ExchangeSyncIdContactFolder
+		    ELSE ae.ExchangeServerSyncIdContactFolder
+		 END AS 'ExchangeSyncIdContactFolder'
+		,CASE 
+		    WHEN @SyncProviderType = 1
+		        THEN ''
+		    ELSE ''
+		 END AS 'ExchangeSyncSentEmail' 
 		,CASE 
 			WHEN @SyncType = 10
 				AND EXISTS (
@@ -108,11 +117,7 @@ BEGIN
 				THEN ISNULL(ae.ExchangeServerSyncContactFolderLastSyncTimeStamp, '1970/1/1')
 			ELSE ISNULL(ae.ExchangeServerSyncSentMailFolderLastSyncTimeStamp, '1970/1/1')
 			END AS 'ExchangeServerSyncLastSyncTimeStamp'
-		,CASE 
-			WHEN @SyncProviderType = 1
-				THEN ISNULL(ae.ExchangeSyncEnabled, 0)
-			ELSE ISNULL(ae.ExchangeServerSyncEnabled, 0)
-			END AS ExchangeSyncEnabled
+		,ISNULL(ae.ExchangeSyncEnabled, 0) AS ExchangeSyncEnabled
 		,ae.ExchangeSyncRefreshToken
 		,ae.ExchangeSyncAccessToken
 		,ae.ExchangeSyncExpirationDate
