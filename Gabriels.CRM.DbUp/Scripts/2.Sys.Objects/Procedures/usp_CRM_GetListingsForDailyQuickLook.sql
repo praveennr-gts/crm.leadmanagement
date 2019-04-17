@@ -11,11 +11,9 @@ GO
 CREATE PROCEDURE usp_CRM_GetListingsForDailyQuickLook @IdAppUserContext INT
 AS
 BEGIN
-	SELECT *
+	SELECT IdListing
 	FROM RemoveListingForDailyQuickLook
-	WHERE IsRemoved = 1
 END
-
 GO
 
 GRANT EXEC
