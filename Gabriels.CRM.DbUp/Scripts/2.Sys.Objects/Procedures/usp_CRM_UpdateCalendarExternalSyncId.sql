@@ -11,7 +11,7 @@ GO
 CREATE PROCEDURE [dbo].[usp_CRM_UpdateCalendarExternalSyncId] @IdCalendarEvent INT
 	,@ExternalSyncId VARCHAR(500) = NULL
 	,@AuthenticationToken VARCHAR(500) = NULL
-	,@SyncProviderType INT
+	,@SyncProviderType INT = 1
 AS
 BEGIN
 	--------------------------------------
@@ -22,7 +22,6 @@ BEGIN
 	WHERE IdCalendar = @IdCalendarEvent
 		AND SyncProviderType = @SyncProviderType
 END
-
 GO
 
 GRANT EXEC

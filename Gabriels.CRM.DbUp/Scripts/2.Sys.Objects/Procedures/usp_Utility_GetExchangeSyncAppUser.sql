@@ -1,25 +1,24 @@
-
 SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
 GO
 
-
 IF OBJECT_ID('usp_Utility_GetExchangeSyncAppUser') IS NOT NULL
 	DROP PROCEDURE usp_Utility_GetExchangeSyncAppUser
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_GetExchangeSyncAppUser] @SyncType INT = 10 -- 10 Calendar, 20 Contact, 30 Sent Email
+CREATE PROCEDURE [dbo].[usp_Utility_GetExchangeSyncAppUser] @SyncType INT = 10
+	,-- 10 Calendar, 20 Contact, 30 Sent Email
+	@SyncProviderType INT = 1
 AS
 BEGIN
 	IF @SyncType = 10
 		SELECT k.IdAppUser
 			,IdAccountGroup
 			,dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) AS IdAccount
-			,
-			--k.Email,
-			ae.ExchangeSyncAccessToken AS Email
+			,ae.ExchangeSyncAccessToken AS Email
+			,ae.ExchangeSyncRefreshToken
 			,CASE RecordType
 				WHEN 2
 					THEN IdRecord
@@ -28,6 +27,7 @@ BEGIN
 				END AS IdAgent
 			,AuthenticationToken
 			,ae.ExchangeSyncIdCalendar
+			,ae.ExchangeServerSyncIdCalendar
 			,CASE 
 				WHEN EXISTS (
 						SELECT a.IdCalendarEvent
@@ -49,32 +49,52 @@ BEGIN
 									AND ISNULL(a.IdLead, 0) = 0
 									) -- Admin created public event without lead
 								)
-							AND a.DateModified >= ISNULL(ae.ExchangeSyncCalendarLastSyncTimeStamp, 0)
+							AND (
+								(
+									a.DateModified >= ISNULL(ae.ExchangeSyncCalendarLastSyncTimeStamp, 0)
+									AND @SyncProviderType = 1
+									)
+								OR (
+									a.DateModified >= ISNULL(ae.ExchangeServerSyncCalendarLastSyncTimeStamp, 0)
+									AND @SyncProviderType = 3
+									)
+								)
 						)
 					THEN 'Y'
 				ELSE 'N'
 				END AS ShouldSyncXcelerateToExchange
 			,ae.ExchangeSyncCalendarLastModifiedToken AS ExchangeSyncLastModifiedToken
+			,ae.ExchangeServerSyncCalendarLastModifiedToken AS ExchangeServerSyncLastModifiedToken
 			,ISNULL(ae.ExchangeSyncCalendarLastSyncTimeStamp, '1970/1/1') AS ExchangeSyncLastSyncTimeStamp
+			,ISNULL(ae.ExchangeServerSyncCalendarLastSyncTimeStamp, '1970/1/1') AS ExchangeServerSyncLastSyncTimeStamp
 		FROM dbo.AppUser k WITH (NOLOCK)
 		INNER JOIN dbo.AppUser_ExchangeSync ae WITH (NOLOCK) ON k.IdAppUser = ae.IdAppUser
-		WHERE ---ae.ExchangeSyncIdCalendar <> '' AND
-			ae.ExchangeSyncEnabled = 'Y'
+		WHERE (
+				(
+					@SyncProviderType = 1
+					AND ae.ExchangeSyncEnabled = 1
+					)
+				OR (
+					ExchangeServerSyncEnabled = 1
+					AND @SyncProviderType = 3
+					)
+				)
 			---https://workflow.gabriels.net/browse/CLM-2925 Turn off the user for sync processing
 			AND NOT EXISTS (
 				SELECT 1
 				FROM dbo.LogFailedExchangeSync WITH (NOLOCK)
 				WHERE IdAppuser = ae.IdAppUser
 					AND SyncType = 10
+					AND SyncProviderType = @SyncProviderType
 				)
+			AND ae.EnableCalendarSync = 1
 
 	IF @SyncType = 20
 		SELECT k.IdAppUser
 			,IdAccountGroup
 			,dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) AS IdAccount
-			,
-			--k.Email, 		
-			ae.ExchangeSyncAccessToken AS Email
+			,ae.ExchangeSyncAccessToken AS Email
+			,ae.ExchangeSyncRefreshToken
 			,CASE RecordType
 				WHEN 2
 					THEN IdRecord
@@ -83,6 +103,7 @@ BEGIN
 				END AS IdAgent
 			,AuthenticationToken
 			,ae.ExchangeSyncIdContactFolder
+			,ae.ExchangeServerSyncIdContactFolder
 			,CASE 
 				WHEN EXISTS (
 						SELECT a.IdContact
@@ -90,52 +111,53 @@ BEGIN
 						WHERE a.IdAccountGroup = k.IdAccountGroup
 							AND a.IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](k.IdAccountGroup, k.IdAccount)
 							AND a.IdAgent = k.IdRecord
-							AND a.DateModified >= ISNULL(ae.ExchangeSyncContactFolderLastSyncTimeStamp, 0)
+							AND (
+								(
+									a.DateModified >= ISNULL(ae.ExchangeSyncContactFolderLastSyncTimeStamp, 0)
+									AND @SyncProviderType = 1
+									)
+								OR (
+									a.DateModified >= ISNULL(ae.ExchangeServerSyncContactFolderLastSyncTimeStamp, 0)
+									AND @SyncProviderType = 3
+									)
+								)
 						)
 					THEN 'Y'
 				ELSE 'N'
 				END AS ShouldSyncXcelerateToExchange
 			,ae.ExchangeSyncContactFolderLastModifiedToken AS ExchangeSyncLastModifiedToken
 			,ISNULL(ae.ExchangeSyncContactFolderLastSyncTimeStamp, '1970/1/1') AS ExchangeSyncLastSyncTimeStamp
+			,ae.ExchangeServerSyncContactFolderLastModifiedToken AS ExchangeServerSyncLastModifiedToken
+			,ISNULL(ae.ExchangeServerSyncContactFolderLastSyncTimeStamp, '1970/1/1') AS ExchangeServerSyncLastSyncTimeStamp
 		FROM dbo.AppUser k WITH (NOLOCK)
 		INNER JOIN dbo.AppUser_ExchangeSync ae WITH (NOLOCK) ON k.IdAppUser = ae.IdAppUser
-		WHERE --ae.ExchangeSyncIdContactFolder <> '' AND 
-			ae.ExchangeSyncEnabled = 'Y'
+		WHERE (
+				(
+					@SyncProviderType = 1
+					AND ae.ExchangeSyncEnabled = 1
+					)
+				OR (
+					ExchangeServerSyncEnabled = 1
+					AND @SyncProviderType = 3
+					)
+				)
 			--https://workflow.gabriels.net/browse/CLM-2911---Peace SIR - Outlook Integration - Disable Contact Sync
-			AND 1 = CASE 
-				WHEN k.IdAccountGroup = 10
-					AND [dbo].[udf_CRM_GetPrimaryAccount](k.IdAccountGroup, k.IdAccount) = 82809
-					THEN 0
-				ELSE 1
-				END
 			---https://workflow.gabriels.net/browse/CLM-2925 Turn off the user for sync processing
 			AND NOT EXISTS (
 				SELECT 1
 				FROM dbo.LogFailedExchangeSync WITH (NOLOCK)
 				WHERE IdAppuser = ae.IdAppUser
 					AND SyncType = 20
+					AND SyncProviderType = @SyncProviderType
 				)
-			AND 1 = CASE 
-				WHEN (
-						(
-							k.IdAccountGroup <> 170
-							AND k.IdAppUser <> 1135
-							)
-						OR k.IdAppUser = 2880
-						)
-					THEN 1 --Skip all HG Christie
-				WHEN k.IdAppUser = 1135
-					THEN 1
-				ELSE 0
-				END
+			AND ae.EnableContactSync = 1
 
 	IF @SyncType = 30
 		SELECT k.IdAppUser
 			,IdAccountGroup
 			,dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) AS IdAccount
-			,
-			--k.Email, 		
-			ae.ExchangeSyncAccessToken AS Email
+			,ae.ExchangeSyncAccessToken AS Email
+			,ae.ExchangeSyncRefreshToken
 			,CASE RecordType
 				WHEN 2
 					THEN IdRecord
@@ -147,23 +169,18 @@ BEGIN
 			,'N' AS ShouldSyncXcelerateToExchange
 			,ae.ExchangeSyncSentMailFolderLastModifiedToken AS ExchangeSyncLastModifiedToken
 			,ISNULL(ae.ExchangeSyncSentMailFolderLastSyncTimeStamp, '1970/1/1') AS ExchangeSyncLastSyncTimeStamp
+			,ae.ExchangeServerSyncSentMailFolderLastModifiedToken AS ExchangeServerSyncLastModifiedToken
+			,ISNULL(ae.ExchangeServerSyncSentMailFolderLastSyncTimeStamp, '1970/1/1') AS ExchangeServerSyncLastSyncTimeStamp
 		FROM dbo.AppUser k WITH (NOLOCK)
 		INNER JOIN dbo.AppUser_ExchangeSync ae WITH (NOLOCK) ON k.IdAppUser = ae.IdAppUser
-		WHERE ae.ExchangeSyncEnabled = 'Y'
-			AND (
-				k.IdAppUser IN (
-					2880
-					,1174
-					,826
-					,1137
-					,1135
-					,3148
-					,3149
-					,6242
+		WHERE (
+				(
+					@SyncProviderType = 1
+					AND ae.ExchangeSyncEnabled = 1
 					)
 				OR (
-					k.IdAccountGroup = 170
-					AND [dbo].[udf_CRM_GetPrimaryAccount](k.IdAccountGroup, k.IdAccount) = 82278
+					ExchangeServerSyncEnabled = 1
+					AND @SyncProviderType = 3
 					)
 				)
 			AND NOT EXISTS (
@@ -171,9 +188,10 @@ BEGIN
 				FROM dbo.LogFailedExchangeSync WITH (NOLOCK)
 				WHERE IdAppuser = ae.IdAppUser
 					AND SyncType = 30
+					AND SyncProviderType = @SyncProviderType
 				)
+			AND ae.EnableEmailSync = 1
 END
-
 GO
 
 GRANT EXEC

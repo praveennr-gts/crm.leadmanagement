@@ -11,6 +11,7 @@ GO
 CREATE PROCEDURE [dbo].[usp_CRM_UpdateContactExternalSyncId] @IdContact INT
 	,@ExternalSyncId VARCHAR(500) = NULL
 	,@AuthenticationToken VARCHAR(500) = NULL
+	,@SyncProviderType INT = 1
 AS
 BEGIN
 	--------------------------------------
@@ -19,7 +20,7 @@ BEGIN
 	UPDATE dbo.Contact_ExternalSync
 	SET ExternalSyncId = ISNULL(@ExternalSyncId, ExternalSyncId)
 	WHERE IdContact = @IdContact
-		AND SyncProviderType = 1
+		AND SyncProviderType = @SyncProviderType
 END
 GO
 

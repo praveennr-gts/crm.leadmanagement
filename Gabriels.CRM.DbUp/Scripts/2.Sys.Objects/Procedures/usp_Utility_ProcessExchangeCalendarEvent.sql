@@ -9,6 +9,7 @@ IF OBJECT_ID('usp_Utility_ProcessExchangeCalendarEvent') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_Utility_ProcessExchangeCalendarEvent] @AuthenticationToken VARCHAR(200) = NULL
+	,@SyncProviderType INT = 1
 AS
 BEGIN
 	SELECT CASE 
@@ -32,7 +33,9 @@ BEGIN
 		,CONVERT(VARCHAR, a.DateCreated, 20) AS DateCreated
 		,au.AuthenticationToken
 		,ag.ExchangeSyncAccessToken AS Email
+		,ag.ExchangeSyncRefreshToken
 		,ag.ExchangeSyncIdCalendar
+		,ag.ExchangeServerSyncIdCalendar
 		,ISNULL(ce.ExternalSyncId, '') AS ExternalSyncId
 		,ISNULL(a.DateModified, '') AS DateModified
 	FROM dbo.CalendarEvent a WITH (NOLOCK)
@@ -41,9 +44,27 @@ BEGIN
 	LEFT JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 	LEFT JOIN dbo.Contact c WITH (NOLOCK) ON b.IdContact = c.IdContact
 	LEFT JOIN dbo.Calendar_ExternalSync ce WITH (NOLOCK) ON a.IdCalendarEvent = ce.IdCalendar
-		AND ce.SyncProviderType = 1
-	WHERE ag.ExchangeSyncEnabled = 'Y'
-		AND ag.ExchangeSyncIdCalendar <> ''
+		AND ce.SyncProviderType = @SyncProviderType
+	WHERE (
+			(
+				@SyncProviderType = 1
+				AND ag.ExchangeSyncEnabled = 1
+				)
+			OR (
+				ag.ExchangeServerSyncEnabled = 1
+				AND @SyncProviderType = 3
+				)
+			)
+		AND (
+			(
+				@SyncProviderType = 1
+				AND ag.ExchangeSyncIdCalendar <> ''
+				)
+			OR (
+				@SyncProviderType = 3
+				AND ag.ExchangeServerSyncIdCalendar <> ''
+				)
+			)
 		AND au.AuthenticationToken = ISNULL(@AuthenticationToken, au.AuthenticationToken)
 END
 GO
