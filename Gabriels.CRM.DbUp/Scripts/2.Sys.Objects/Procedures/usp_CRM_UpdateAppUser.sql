@@ -147,12 +147,8 @@ BEGIN
 			VALUES (
 				@IdAppUser
 				,-- IdAppUser - int
-				CASE 
-					WHEN @GoogleSyncEnabled = 1
-						THEN 'Y'
-					ELSE 'N'
-					END
-				,-- GoogleSyncEnabled - char(1)
+				@GoogleSyncEnabled
+				,-- GoogleSyncEnabled
 				@GoogleSyncRefreshToken
 				,-- GoogleSyncRefreshToken - varchar(500)
 				@GoogleSyncAccessToken
