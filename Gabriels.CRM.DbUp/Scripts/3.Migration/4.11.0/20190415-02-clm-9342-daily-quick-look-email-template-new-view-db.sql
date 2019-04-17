@@ -14,5 +14,5 @@ IF NOT EXISTS (
 GO
 
 UPDATE Configuration_Feature
-SET Configuration = dbo.[fn_UpdateConfiguration](Configuration, 'EnableDailyQuickLookEmail', 'true')
+SET Configuration = dbo.[fn_UpdateConfiguration](Configuration, 'enableDailyQuickLookEmail', 'true')
 WHERE IdAccountGroup = 526
