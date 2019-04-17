@@ -61,8 +61,9 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 
 		public async Task<int> UpdateApplicationUserAsync(string email, string password, string facebookUrl, string twitterUrl,
 			string idNotificationPreference, string linkedInUrl, string realtorProfileUrl, string authenticationToken,
-			string googleSyncEnabled, string googleSyncAccessToken, string googleSyncExpirationDate,
-			string googleSyncRefreshToken,
+			bool googleSyncEnabled, string googleSyncAccessToken, string googleSyncExpirationDate, string googleSyncRefreshToken,
+			bool exchangeSyncEnabled, string exchangeSyncAccessToken, string exchangeSyncExpirationDate, string exchangeSyncRefreshToken,
+			bool exchangeServerSyncEnabled, string exchangeServerEmail, string exchangeServerLogin, string exchangeServerPassword, string exchangeServer,
 			string leadRoutingEnabled, string instagramUrl, string contactEmail, string contactMobile, string contactWebsite,
 			string profileImageUrl, decimal? salesGoal, decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal,
 			bool followUpSMS, bool followUpEmail, bool followUpCalendar, bool includeMyListingInDailyQuickLook)
@@ -77,10 +78,23 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 					IdNotificationPreference = idNotificationPreference,
 					LinkedInUrl = linkedInUrl,
 					AuthenticationToken = authenticationToken,
+
 					GoogleSyncEnabled = googleSyncEnabled,
 					GoogleSyncAccessToken = googleSyncAccessToken,
 					GoogleSyncExpirationDate = googleSyncExpirationDate,
 					GoogleSyncRefreshToken = googleSyncRefreshToken,
+					
+					ExchangeSyncEnabled = exchangeSyncEnabled,
+					ExchangeSyncAccessToken = exchangeSyncAccessToken,
+					ExchangeSyncExpirationDate = exchangeSyncExpirationDate,
+					ExchangeSyncRefreshToken = exchangeSyncRefreshToken,
+
+					ExchangeServerSyncEnabled = exchangeServerSyncEnabled,
+					ExchangeServerEmail = exchangeServerEmail,
+					ExchangeServerLogin = exchangeServerLogin,
+					ExchangeServerPassword = exchangeServerPassword,
+					ExchangeServer = exchangeServer,
+
 					LeadRoutingEnabled = leadRoutingEnabled,
 					InstagramUrl = instagramUrl,
 					ContactEmail = contactEmail,

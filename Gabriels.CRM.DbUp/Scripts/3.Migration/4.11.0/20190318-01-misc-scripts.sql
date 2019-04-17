@@ -2,3 +2,36 @@
 IF OBJECT_ID('usp_Utility_GetAgentByAuthenticationToken') IS NOT NULL
     DROP PROCEDURE usp_Utility_GetAgentByAuthenticationToken
 GO
+
+--UPDATE GOOGLE CREDENTIALS
+IF(DB_NAME() = 'CRM_DEV')
+BEGIN
+	UPDATE Configuration_EnvironmentVariable 
+	SET VariableValue = '{ 	"auth_uri": "https://accounts.google.com/o/oauth2/auth", 	"token_uri": "https://accounts.google.com/o/oauth2/token", 	"client_secret": "QjnQ5U52F8fAomM3QfUBiShr", 	"client_id": "381607292583-ja9is55dqq910afpvf9oj1ed5fco3goq.apps.googleusercontent.com",	"scope": "https://www.googleapis.com/auth/calendar%20https://www.google.com/m8/feeds",	"crm_oauth_path": "google_oauth" }'
+	WHERE VariableName = 'GoogleSyncConfiguration'
+END
+ELSE
+BEGIN
+	UPDATE Configuration_EnvironmentVariable 
+	SET VariableValue = '{ 	"auth_uri": "https://accounts.google.com/o/oauth2/auth", 	"token_uri": "https://accounts.google.com/o/oauth2/token", 	"client_secret": "lwyNQw_bdAw09p7NL3taXWfd", 	"client_id": "699592243783-l9ebnjq6b0tmn4mspbl7q5jr6du3k0ev.apps.googleusercontent.com",	"scope": "https://www.googleapis.com/auth/calendar%20https://www.google.com/m8/feeds",	"crm_oauth_path": "google_oauth" }'
+	WHERE VariableName = 'GoogleSyncConfiguration'
+END
+
+
+--UPDATE OFFICE CREDENTIALS
+IF(NOT EXISTS(SELECT * FROM Configuration_EnvironmentVariable WHERE VariableName = 'Office365SyncConfiguration'))
+	INSERT INTO Configuration_EnvironmentVariable(VariableName, VariableValue)
+	VALUES('Office365SyncConfiguration', '')
+
+IF(DB_NAME() = 'CRM_DEV')
+BEGIN
+	UPDATE Configuration_EnvironmentVariable 
+	SET VariableValue = '{ 	"auth_uri": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize", 	"token_uri": "https://login.microsoftonline.com/common/oauth2/v2.0/token", 	"client_secret": "{YbSh2WVRQHT:e/]_+Rq7:ZW^(C0)u:_UPjH)h;IwWG/Z[", 	"client_id": "c3495bd3-2400-4587-89c3-c55eb86ab03e", 	"scope": "openid+offline_access+https://outlook.office.com/Calendars.ReadWrite+https://outlook.office.com/Contacts.ReadWrite+https://outlook.office.com/Mail.Read",	"crm_oauth_path": "office365_oauth" }'
+	WHERE VariableName = 'Office365SyncConfiguration'
+END
+ELSE
+BEGIN
+	UPDATE Configuration_EnvironmentVariable 
+	SET VariableValue = '{ 	"auth_uri": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize", 	"token_uri": "https://login.microsoftonline.com/common/oauth2/v2.0/token", 	"client_secret": "*}!0&m(})(FPW?v4?z*$d(g(!)*vI!]F%)6]", 	"client_id": "fcbcf23e-8697-420b-9b24-fc3deafeb298", 	"scope": "openid+offline_access+https://outlook.office.com/Calendars.ReadWrite+https://outlook.office.com/Contacts.ReadWrite+https://outlook.office.com/Mail.Read",	"crm_oauth_path": "office365_oauth" }'
+	WHERE VariableName = 'Office365SyncConfiguration'
+END
