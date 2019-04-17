@@ -14,6 +14,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_EWS_UpdateContact] @IdContact INT
 	,@Phone VARCHAR(100)
 	,@DateModified DATETIME
 	,@AuthenticationToken VARCHAR(500)
+	,@SyncProviderType INT = 1
 AS
 BEGIN
 	DECLARE @IdAccount INT
