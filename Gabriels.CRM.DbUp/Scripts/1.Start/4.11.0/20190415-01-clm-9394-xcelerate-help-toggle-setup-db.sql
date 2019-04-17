@@ -9,8 +9,8 @@ BEGIN
 
 	ALTER TABLE Appuser ADD CONSTRAINT DF_AppUser_ConfluenceHelpEnabled DEFAULT 1
 	FOR ConfluenceHelpEnabled
-
-	UPDATE AppUser
-	SET ConfluenceHelpEnabled = 1
 END
 GO
+
+UPDATE AppUser
+SET ConfluenceHelpEnabled = 1
