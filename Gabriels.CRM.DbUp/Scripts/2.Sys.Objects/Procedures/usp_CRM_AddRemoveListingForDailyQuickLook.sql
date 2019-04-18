@@ -1,3 +1,13 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_CRM_AddRemoveListingForDailyQuickLook') IS NOT NULL
+	DROP PROCEDURE usp_CRM_AddRemoveListingForDailyQuickLook
+GO
+
 CREATE PROCEDURE [dbo].[usp_CRM_AddRemoveListingForDailyQuickLook] @IdAppUserContext INT
 	,@IdListing VARCHAR(50)
 	,@RemoveListing BIT = 0
@@ -37,3 +47,7 @@ BEGIN
 			,@IdAccountGroup
 			,@IdAccount
 END
+
+GRANT EXEC
+	ON [dbo].usp_CRM_AddRemoveListingForDailyQuickLook
+	TO [crm]
