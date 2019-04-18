@@ -403,6 +403,13 @@ BEGIN
 						AND ISNULL(CT.Active, 1) = 1
 					FOR XML PATH('')
 					), 1, 1, '') AS Tags
+			,STUFF((
+					SELECT ',' + Con.[Key]
+					FROM ContactTypes CT WITH (NOLOCK)
+					INNER JOIN Contact_ContactTypes con ON CT.IdContactType= con.IdContactType
+					WHERE CT.IdContact = 2
+					FOR XML PATH('')
+					), 1, 1, '') AS ContactTypes
 	END
 END
 GO

@@ -24,7 +24,7 @@ BEGIN
 	SELECT TOP (@MaxNoOfAgents) CA.IdAgent
 		,A.FirstName + ISNULL(' ' + A.LastName, '') AS 'AgentName'
 		,A.IdAppUser
-		,A.IdAccount
+		,[dbo].[udf_CRM_GetPrimaryAccount](A.IdAccountGroup, A.IdAccount) AS IdAccount
 		,A.IdAccountGroup
 	FROM dbo.Appuser A WITH (NOLOCK)
 	INNER JOIN dbo.AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser

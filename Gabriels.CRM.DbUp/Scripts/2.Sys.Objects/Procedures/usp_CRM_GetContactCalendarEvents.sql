@@ -73,6 +73,8 @@ BEGIN
 				AND a.IsPrivate = 'N'
 				)
 			)
+		-- don't show deleted events
+		AND a.IdEventStatus > 0
 	ORDER BY a.Title
 END
 GO

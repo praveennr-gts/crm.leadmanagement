@@ -432,6 +432,7 @@ namespace LeadManagement.Includes.ajax
 									FollowUpSMS = currentUser.FollowUpSMS,
 									FollowUpEmail = currentUser.FollowUpEmail,
 									FollowUpCalendar = currentUser.FollowUpCalendar,
+									IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook
 								};
 
 							actionResult.Data = new { user = currUserDetailDataObject };

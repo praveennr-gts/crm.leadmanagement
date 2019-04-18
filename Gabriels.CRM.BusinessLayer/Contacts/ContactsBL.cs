@@ -233,7 +233,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 				else
 				{
-					if (duplicatedContacts.Item2 == 0)
+					if (duplicatedContacts.Item2 == 0 || (duplicatedContacts.Item2 == 1 && duplicatedContacts.Item1.First().Id == contact.IdContact))
 					{
 						var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(dbContactInfo, contactInfo);
 
@@ -500,9 +500,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			if (rules.ContainsKey(status))
 			{
-				var innactiveDays = rules[status];
-				DateTime? start = followUpToday ? (DateTime?)DateTime.Today.AddDays(-(innactiveDays + 1)) : null;
-				var endDate = followUpToday ? DateTime.Today.AddDays(-innactiveDays) : DateTime.Today.AddDays(-(innactiveDays + 1));
+				var inactiveDays = rules[status];
+				DateTime? start = followUpToday ? (DateTime?)DateTime.Today.AddDays(-(inactiveDays + 1)) : null;
+				var endDate = followUpToday ? DateTime.Today.AddDays(-inactiveDays) : DateTime.Today.AddDays(-(inactiveDays + 1));
 
 				var contactESInfoTuple = await _contactsDAL.SearchFollowUpContactsAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent?.ToLower(), start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
 
