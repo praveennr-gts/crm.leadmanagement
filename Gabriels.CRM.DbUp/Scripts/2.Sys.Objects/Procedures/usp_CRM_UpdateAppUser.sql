@@ -77,7 +77,7 @@ BEGIN
 		,FollowUpSMS = ISNULL(@FollowUpSMS, FollowUpSMS)
 		,FollowUpEmail = ISNULL(@FollowUpEmail, FollowUpEmail)
 		,FollowUpCalendar = ISNULL(@FollowUpCalendar, FollowUpCalendar)
-		,@ConfluenceHelpEnabled = ISNULL(@ConfluenceHelpEnabled, ConfluenceHelpEnabled)
+		,ConfluenceHelpEnabled = ISNULL(@ConfluenceHelpEnabled, ConfluenceHelpEnabled)
 		,IncludeMyListingInDailyQuickLook = ISNULL(@IncludeMyListingInDailyQuickLook, IncludeMyListingInDailyQuickLook)
 	WHERE AuthenticationToken = @AuthenticationToken
 
