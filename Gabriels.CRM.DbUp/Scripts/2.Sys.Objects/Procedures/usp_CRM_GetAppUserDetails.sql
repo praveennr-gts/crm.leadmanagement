@@ -43,6 +43,7 @@ BEGIN
 		,FeatureConfiguration = ISNULL(b.Configuration, '')
 		,UserFeatures = ISNULL(af.Features, '')
 		,TemplateHeaderLogo = ISNULL(b.TemplateHeaderLogo, '')
+		,TemplateHeaderLogoDark = Replace(b.TemplateHeaderLogo, '/bright/', '/dark/')
 		,AuthenticationToken = a.AuthenticationToken
 		,IdWebsite = c.IdWebsite
 		,WebsiteURL = c.WebsiteURL
@@ -63,6 +64,8 @@ BEGIN
 		,FollowUpSMS = a.FollowUpSMS
 		,FollowUpEmail = a.FollowUpEmail
 		,FollowUpCalendar = a.FollowUpCalendar
+		,ConfluenceHelpEnabled = a.ConfluenceHelpEnabled
+		,IncludeMyListingInDailyQuickLook = a.IncludeMyListingInDailyQuickLook
 	FROM UserIdentification
 	INNER JOIN dbo.AppUser a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser
@@ -76,6 +79,7 @@ BEGIN
 	INNER JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
 END
+
 GO
 
 GRANT EXEC
