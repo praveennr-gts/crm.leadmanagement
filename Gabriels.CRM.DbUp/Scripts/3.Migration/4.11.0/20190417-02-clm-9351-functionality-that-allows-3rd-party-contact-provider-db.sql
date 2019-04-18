@@ -11,14 +11,20 @@ ALTER TABLE [dbo].[AppUser_GoogleSync]
 DROP CONSTRAINT [DF_AppUser_GoogleSync_GoogleSyncEnabled]
 GO
 
-UPDATE AppUser_GoogleSync
-SET GoogleSyncEnabled = 1
-WHERE GoogleSyncEnabled = 'Y'
+
+	UPDATE AppUser_GoogleSync
+	SET GoogleSyncEnabled = 1
+	WHERE GoogleSyncEnabled = 'Y'
+
+
 GO
 
-UPDATE AppUser_GoogleSync
-SET GoogleSyncEnabled = 0
-WHERE GoogleSyncEnabled = 'N'
+
+	UPDATE AppUser_GoogleSync
+	SET GoogleSyncEnabled = 0
+	WHERE GoogleSyncEnabled = 'N'
+
+
 GO
 
 ALTER TABLE AppUser_GoogleSync
@@ -35,14 +41,19 @@ ALTER TABLE [dbo].[AppUser_ExchangeSync]
 DROP CONSTRAINT [DF_Table_1_GoogleSyncEnabled]
 GO
 
-UPDATE AppUser_ExchangeSync
-SET ExchangeSyncEnabled = 1
-WHERE ExchangeSyncEnabled = 'Y'
+
+	UPDATE AppUser_ExchangeSync
+	SET ExchangeSyncEnabled = 1
+	WHERE ExchangeSyncEnabled = 'Y'
+
+
 GO
 
-UPDATE AppUser_ExchangeSync
-SET ExchangeSyncEnabled = 0
-WHERE ExchangeSyncEnabled = 'N'
+
+	UPDATE AppUser_ExchangeSync
+	SET ExchangeSyncEnabled = 0
+	WHERE ExchangeSyncEnabled = 'N'
+
 GO
 
 ALTER TABLE AppUser_ExchangeSync
