@@ -46,6 +46,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateAppUser] @Email VARCHAR(500) = NULL
 	,@FollowUpEmail BIT = NULL
 	,@FollowUpCalendar BIT = NULL
 	,@ConfluenceHelpEnabled BIT = NULL
+	,@IncludeMyListingInDailyQuickLook BIT = NULL
 AS
 BEGIN
 	DECLARE @IdAppUser INT
@@ -77,6 +78,7 @@ BEGIN
 		,FollowUpEmail = ISNULL(@FollowUpEmail, FollowUpEmail)
 		,FollowUpCalendar = ISNULL(@FollowUpCalendar, FollowUpCalendar)
 		,@ConfluenceHelpEnabled = ISNULL(@ConfluenceHelpEnabled, ConfluenceHelpEnabled)
+		,IncludeMyListingInDailyQuickLook = ISNULL(@IncludeMyListingInDailyQuickLook, IncludeMyListingInDailyQuickLook)
 	WHERE AuthenticationToken = @AuthenticationToken
 
 	IF ISNULL(@ProfileImageUrl, '') <> ''
