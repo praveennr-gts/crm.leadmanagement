@@ -19,7 +19,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateCalendarEvent] @IdCalendarEvent INT
 	,@IdLead INT = NULL
 	,@IdEventStatus INT = NULL
 	,@AuthenticationToken VARCHAR(500)
-	,@ForceUpdate CHAR(1) = 'N'
+	,@ForceUpdate BIT = 0
 	,@ExternalSyncId VARCHAR(200) = NULL
 	,@DateModified DATETIME = NULL
 	,@SyncProviderType INT = 1
@@ -32,7 +32,6 @@ BEGIN
 		,@IdAccount INT
 		,@IdAgent VARCHAR(50)
 		,@IdAppUser INT
-		,@UpdateAnyPublicEvent CHAR(1) = 'N'
 		,@RecordType INT
 
 	---------------------------------------------------------------------------------------
@@ -59,7 +58,7 @@ BEGIN
 			WHERE IdCalendarEvent = @IdCalendarEvent
 				AND IdAppUser = @IdAppUser
 			)
-		OR @ForceUpdate = 'Y'
+		OR @ForceUpdate = 1
 	BEGIN
 		UPDATE dbo.CalendarEvent
 		SET IdEventType = ISNULL(@IdEventType, IdEventType)

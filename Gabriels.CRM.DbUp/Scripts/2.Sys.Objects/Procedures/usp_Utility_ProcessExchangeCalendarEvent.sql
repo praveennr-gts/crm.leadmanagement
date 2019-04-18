@@ -31,11 +31,6 @@ BEGIN
 		,a.IdLead
 		,ISNULL(c.NAME, '') AS LeadName
 		,CONVERT(VARCHAR, a.DateCreated, 20) AS DateCreated
-		,au.AuthenticationToken
-		,ag.ExchangeSyncAccessToken AS Email
-		,ag.ExchangeSyncRefreshToken
-		,ag.ExchangeSyncIdCalendar
-		,ag.ExchangeServerSyncIdCalendar
 		,ISNULL(ce.ExternalSyncId, '') AS ExternalSyncId
 		,ISNULL(a.DateModified, '') AS DateModified
 	FROM dbo.CalendarEvent a WITH (NOLOCK)

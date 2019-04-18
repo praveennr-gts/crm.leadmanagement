@@ -21,11 +21,6 @@ BEGIN
 		,cp.Phone
 		,a.Active
 		,CONVERT(VARCHAR, a.DateCreated, 20) AS DateCreated
-		,au.AuthenticationToken
-		,ag.ExchangeSyncAccessToken AS Email
-		,ag.ExchangeSyncRefreshToken
-		,ag.ExchangeSyncIdContactFolder
-		,ag.ExchangeServerSyncIdContactFolder
 		,ISNULL(ces.ExternalSyncId, '') AS ExternalSyncId
 		,ISNULL(a.DateModified, '') AS DateModified
 	FROM dbo.Contact a WITH (NOLOCK)

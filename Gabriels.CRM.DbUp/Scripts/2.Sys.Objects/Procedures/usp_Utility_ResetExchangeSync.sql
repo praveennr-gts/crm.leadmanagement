@@ -10,7 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_Utility_ResetExchangeSync] @AuthenticationToken VARCHAR(MAX)
 	,@SyncType INT
-	,@RemoveFolder CHAR(1) = 'N'
+	,@RemoveFolder BIT = 0
 	,@SyncProviderType INT = 1
 AS
 BEGIN
@@ -44,7 +44,7 @@ BEGIN
 				ELSE ExchangeSyncCalendarLastSyncTimeStamp
 				END
 			,ExchangeSyncIdCalendar = CASE 
-				WHEN @RemoveFolder = 'Y'
+				WHEN @RemoveFolder = 1
 					AND @SyncProviderType = 1
 					THEN ''
 				ELSE ExchangeSyncIdCalendar
@@ -60,7 +60,7 @@ BEGIN
 				ELSE ExchangeServerSyncCalendarLastSyncTimeStamp
 				END
 			,ExchangeServerSyncIdCalendar = CASE 
-				WHEN @RemoveFolder = 'Y'
+				WHEN @RemoveFolder = 1
 					AND @SyncProviderType = 3
 					THEN ''
 				ELSE ExchangeServerSyncIdCalendar
@@ -90,7 +90,7 @@ BEGIN
 				ELSE ExchangeSyncContactFolderLastSyncTimeStamp
 				END
 			,ExchangeSyncIdContactFolder = CASE 
-				WHEN @RemoveFolder = 'Y'
+				WHEN @RemoveFolder = 1
 					AND @SyncProviderType = 1
 					THEN ''
 				ELSE ExchangeSyncIdContactFolder
@@ -106,7 +106,7 @@ BEGIN
 				ELSE ExchangeServerSyncContactFolderLastSyncTimeStamp
 				END
 			,ExchangeServerSyncIdContactFolder = CASE 
-				WHEN @RemoveFolder = 'Y'
+				WHEN @RemoveFolder = 1
 					AND @SyncProviderType = 3
 					THEN ''
 				ELSE ExchangeServerSyncIdContactFolder
