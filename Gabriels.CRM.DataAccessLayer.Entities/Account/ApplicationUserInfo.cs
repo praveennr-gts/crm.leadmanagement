@@ -56,6 +56,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 
 		public bool includeMyListingInDailyQuickLook { get; set; }
 
+		public bool ConfluenceHelpEnabled { get; set; }
+
 		public int RecordType { get; set; }
 
 		public IEnumerable<ContextInfo> Contexts { get; set; }
