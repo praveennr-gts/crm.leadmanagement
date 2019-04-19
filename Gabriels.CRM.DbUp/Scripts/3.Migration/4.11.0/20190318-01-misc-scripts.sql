@@ -7,13 +7,13 @@ GO
 IF(DB_NAME() = 'CRM_DEV')
 BEGIN
 	UPDATE Configuration_EnvironmentVariable 
-	SET VariableValue = '{ 	"auth_uri": "https://accounts.google.com/o/oauth2/auth", 	"token_uri": "https://accounts.google.com/o/oauth2/token", 	"client_secret": "QjnQ5U52F8fAomM3QfUBiShr", 	"client_id": "381607292583-ja9is55dqq910afpvf9oj1ed5fco3goq.apps.googleusercontent.com",	"scope": "https://www.googleapis.com/auth/calendar%20https://www.google.com/m8/feeds",	"crm_oauth_path": "google_oauth" }'
+	SET VariableValue = '{ 	"auth_uri": "https://accounts.google.com/o/oauth2/auth", 	"token_uri": "https://accounts.google.com/o/oauth2/token", 	"client_secret": "QjnQ5U52F8fAomM3QfUBiShr", 	"client_id": "381607292583-ja9is55dqq910afpvf9oj1ed5fco3goq.apps.googleusercontent.com",	"scope": "https://www.googleapis.com/auth/calendar%20https://www.googleapis.com/auth/contacts%20https://www.google.com/m8/feeds",	"crm_oauth_path": "google_oauth" }'
 	WHERE VariableName = 'GoogleSyncConfiguration'
 END
 ELSE IF(DB_NAME() = 'CRM' OR DB_NAME() = 'CRM_GTS')
 BEGIN
 	UPDATE Configuration_EnvironmentVariable 
-	SET VariableValue = '{ 	"auth_uri": "https://accounts.google.com/o/oauth2/auth", 	"token_uri": "https://accounts.google.com/o/oauth2/token", 	"client_secret": "lwyNQw_bdAw09p7NL3taXWfd", 	"client_id": "699592243783-l9ebnjq6b0tmn4mspbl7q5jr6du3k0ev.apps.googleusercontent.com",	"scope": "https://www.googleapis.com/auth/calendar%20https://www.google.com/m8/feeds",	"crm_oauth_path": "google_oauth" }'
+	SET VariableValue = '{ 	"auth_uri": "https://accounts.google.com/o/oauth2/auth", 	"token_uri": "https://accounts.google.com/o/oauth2/token", 	"client_secret": "lwyNQw_bdAw09p7NL3taXWfd", 	"client_id": "699592243783-l9ebnjq6b0tmn4mspbl7q5jr6du3k0ev.apps.googleusercontent.com",	"scope": "https://www.googleapis.com/auth/calendar%20https://www.googleapis.com/auth/contacts%20https://www.google.com/m8/feeds",	"crm_oauth_path": "google_oauth" }'
 	WHERE VariableName = 'GoogleSyncConfiguration'
 END
 
