@@ -24,6 +24,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly ITimeZoneBL _timeZoneBL;
 		private readonly IMD5Hasher _md5Hasher;
+		private readonly IEncryptor _encryptor;
+		private readonly IDecryptor _decryptor;
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher)
 		{
@@ -32,6 +34,17 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_applicationUserProvider = applicationUserProvider;
 			_timeZoneBL = timeZoneBL;
 			_md5Hasher = md5Hasher;
+		}
+
+		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher, IEncryptor encryptor, IDecryptor decryptor)
+		{
+			_accountDAL = accountDAL;
+			_authorizationBL = authorizationBL;
+			_applicationUserProvider = applicationUserProvider;
+			_timeZoneBL = timeZoneBL;
+			_md5Hasher = md5Hasher;
+			_encryptor = encryptor;
+			_decryptor = decryptor;
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token)
@@ -73,6 +86,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					: agentInfo.AgentPhoto;
 				applicationUser.AgentDecodeSpokenLanguages = agentInfo.AgentDecodeSpokenLanguages ?? string.Empty;
 				applicationUser.ProfileImageUrl = agentInfo.ProfileImageUrl;
+			}
+
+			if(!string.IsNullOrEmpty(applicationUser.ExchangeServerPassword)){
+				applicationUser.ExchangeServerPassword = _decryptor.DecryptString(applicationUser.ExchangeServerPassword);
 			}
 
 			applicationUser.Contexts = await contextsTask;
@@ -151,7 +168,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					twitterUrl, idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken, 
 					googleSyncEnabled, googleSyncAccessToken, googleSyncExpirationDate, googleSyncRefreshToken,
 					exchangeSyncEnabled, exchangeSyncAccessToken, exchangeSyncExpirationDate, exchangeSyncRefreshToken,
-					exchangeServerSyncEnabled, exchangeServerEmail, exchangeServerLogin, exchangeServerPassword, exchangeServer,
+					exchangeServerSyncEnabled, exchangeServerEmail, exchangeServerLogin, string.IsNullOrEmpty(exchangeServerPassword) ? null : _encryptor.EncryptString(exchangeServerPassword), exchangeServer,
 					leadRoutingEnabled, instagramUrl, contactEmail, contactMobile,
 					contactWebsite, profileImageUrl,
 					salesGoal, rentalsGoal, salesCommissionGoal, rentalsCommissionGoal,
