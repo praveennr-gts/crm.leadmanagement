@@ -130,6 +130,7 @@ namespace LeadManagement
 								state
 							);
 							Response.Redirect(authCodeUrl);
+							return;
 						}
 						else
 						{
@@ -137,13 +138,14 @@ namespace LeadManagement
 						}
 					}
 
-					//if (!Success)
-					//{
-					//	Response.Redirect("/error");
-					//}
-					//else{
-					//	Response.Redirect("/oauth");
-					//}
+					if (!Success)
+					{
+						Response.Redirect("/error");
+					}
+					else
+					{
+						Response.Redirect("/profilemanager");
+					}
 				}
 			}));
 		}

@@ -201,7 +201,22 @@ BEGIN
 			,ExchangeServerSyncSentMailFolderLastSyncTimeStamp = ISNULL(@ExchangeServerSyncSentMailFolderLastSyncTimeStamp, ExchangeServerSyncSentMailFolderLastSyncTimeStamp)
 		WHERE IdAppUser = @IdAppUser;
 	END
-
+	ELSE
+	BEGIN
+		INSERT INTO AppUser_ExchangeSync(
+			IdAppUser
+			,ExchangeSyncEnabled
+			,ExchangeSyncRefreshToken
+			,ExchangeSyncAccessToken
+			,ExchangeSyncExpirationDate)
+		VALUES(
+			@IdAppUser
+			,@ExchangeSyncEnabled
+			,@ExchangeSyncRefreshToken
+			,@ExchangeSyncAccessToken
+			,@ExchangeSyncExpirationDate)
+	END
+	
 	EXEC dbo.usp_Utility_GetAgentByAuthenticationToken @AuthenticationToken = @AuthenticationToken -- varchar(500)
 		
 END
