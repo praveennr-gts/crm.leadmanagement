@@ -140,13 +140,13 @@ BEGIN
 		,@IdLeadStatusDefault INT = NULL
 		,@IdLeadTypeDefault INT = NULL
 
-
 	SELECT @IdLeadStatusDefault = IdLeadStatus
-			FROM LeadStatus
-			WHERE [Name] = 'New'
+	FROM LeadStatus
+	WHERE [Name] = 'New'
+
 	SELECT @IdLeadTypeDefault = IdLeadType
-			FROM LeadType
-			WHERE [Key] = 'web'
+	FROM LeadType
+	WHERE [Key] = 'web'
 
 	SELECT @Idlead = IdLead
 	FROM dbo.Lead WITH (NOLOCK)
@@ -1261,9 +1261,9 @@ BEGIN
 						ELSE NULL
 						END
 					,IdPropertyPurpose = CASE 
-						WHEN @IdPropertyPurpose = -1 
-						THEN NULL 
-						ELSE ISNULL(@IdPropertyPurpose,IdPropertyPurpose)
+						WHEN @IdPropertyPurpose = - 1
+							THEN NULL
+						ELSE ISNULL(@IdPropertyPurpose, IdPropertyPurpose)
 						END
 				WHERE IdContact = @IdContact
 			END
@@ -1342,7 +1342,7 @@ BEGIN
 					,@IdLevelOfInterest
 					,@ResidentialBudget
 					,@CommercialBudget
-					,NULLIF(@IdPropertyPurpose,-1)
+					,NULLIF(@IdPropertyPurpose, - 1)
 			END
 
 			---Contact SellerPreference
@@ -1670,6 +1670,19 @@ BEGIN
 				AND ISNULL(@IdAppUserConsultant, '') <> ''
 				EXEC [usp_GTS_ConsultantAssignedNotification] @IdContact = @IdContact
 					,@IdAppUserConsultant = @IdAppUserConsultant
+
+			SELECT @IdContact AS IdContact
+				,'Updated Contact : ' + @Name + ' / ' + ISNULL(Email, '') AS [Message]
+				,0 AS IsDuplicate
+			FROM @ContactEmails
+			WHERE [Primary] = 1
+				AND (
+					[Action] IN (
+						'add'
+						,'update'
+						)
+					OR [Action] IS NULL
+					)
 
 			COMMIT TRANSACTION UpdateContact
 		END TRY
