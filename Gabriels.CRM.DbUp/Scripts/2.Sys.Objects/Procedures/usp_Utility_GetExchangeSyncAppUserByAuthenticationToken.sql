@@ -89,34 +89,44 @@ BEGIN
 			ELSE 'N'
 			END AS ShouldSyncXcelerateToExchange
 		,CASE 
-			WHEN @SyncType = 10
-				THEN ae.ExchangeSyncCalendarLastModifiedToken
-			WHEN @SyncType = 20
-				THEN ae.ExchangeSyncContactFolderLastModifiedToken
-			ELSE ExchangeSyncSentMailFolderLastModifiedToken
-			END AS 'ExchangeSyncLastModifiedToken'
+		    WHEN @SyncProviderType = 1
+				THEN
+					CASE 
+						WHEN @SyncType = 10
+							THEN ae.ExchangeSyncCalendarLastModifiedToken
+						WHEN @SyncType = 20
+							THEN ae.ExchangeSyncContactFolderLastModifiedToken
+						ELSE ExchangeSyncSentMailFolderLastModifiedToken
+					END 
+				ELSE
+					CASE 
+						WHEN @SyncType = 10
+							THEN ae.ExchangeServerSyncCalendarLastModifiedToken
+						WHEN @SyncType = 20
+							THEN ae.ExchangeServerSyncContactFolderLastModifiedToken
+						ELSE ExchangeServerSyncSentMailFolderLastModifiedToken
+						END 
+		END AS 'ExchangeSyncLastModifiedToken'
 		,CASE 
-			WHEN @SyncType = 10
-				THEN ae.ExchangeServerSyncCalendarLastModifiedToken
-			WHEN @SyncType = 20
-				THEN ae.ExchangeServerSyncContactFolderLastModifiedToken
-			ELSE ExchangeServerSyncSentMailFolderLastModifiedToken
-			END AS 'ExchangeServerSyncLastModifiedToken'
+		    WHEN @SyncProviderType = 1
+				THEN
+					CASE 
+						WHEN @SyncType = 10
+							THEN ISNULL(ae.ExchangeSyncCalendarLastSyncTimeStamp, '1970/1/1')
+						WHEN @SyncType = 20
+							THEN ISNULL(ae.ExchangeSyncContactFolderLastSyncTimeStamp, '1970/1/1')
+						ELSE ISNULL(ae.ExchangeSyncSentMailFolderLastSyncTimeStamp, '1970/1/1')
+					END 
+				ELSE
+					CASE 
+						WHEN @SyncType = 10
+							THEN ISNULL(ae.ExchangeServerSyncCalendarLastSyncTimeStamp, '1970/1/1')
+						WHEN @SyncType = 20
+							THEN ISNULL(ae.ExchangeServerSyncContactFolderLastSyncTimeStamp, '1970/1/1')
+						ELSE ISNULL(ae.ExchangeServerSyncSentMailFolderLastSyncTimeStamp, '1970/1/1')
+					END
+		END AS 'ExchangeSyncLastSyncTimeStamp'
 		,k.Email
-		,CASE 
-			WHEN @SyncType = 10
-				THEN ISNULL(ae.ExchangeSyncCalendarLastSyncTimeStamp, '1970/1/1')
-			WHEN @SyncType = 20
-				THEN ISNULL(ae.ExchangeSyncContactFolderLastSyncTimeStamp, '1970/1/1')
-			ELSE ISNULL(ae.ExchangeSyncSentMailFolderLastSyncTimeStamp, '1970/1/1')
-			END AS 'ExchangeSyncLastSyncTimeStamp'
-		,CASE 
-			WHEN @SyncType = 10
-				THEN ISNULL(ae.ExchangeServerSyncCalendarLastSyncTimeStamp, '1970/1/1')
-			WHEN @SyncType = 20
-				THEN ISNULL(ae.ExchangeServerSyncContactFolderLastSyncTimeStamp, '1970/1/1')
-			ELSE ISNULL(ae.ExchangeServerSyncSentMailFolderLastSyncTimeStamp, '1970/1/1')
-			END AS 'ExchangeServerSyncLastSyncTimeStamp'
 		,ISNULL(ae.ExchangeSyncEnabled, 0) AS ExchangeSyncEnabled
 		,ae.ExchangeSyncRefreshToken
 		,ae.ExchangeSyncAccessToken
