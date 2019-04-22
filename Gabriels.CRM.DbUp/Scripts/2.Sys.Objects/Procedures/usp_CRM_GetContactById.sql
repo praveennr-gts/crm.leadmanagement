@@ -540,6 +540,9 @@ BEGIN
 			,2
 			,@Idlead
 	END
+
+	SELECT * FROM dbo.Contact_ExternalSync
+	WHERE IdContact = @IdContact
 END
 GO
 

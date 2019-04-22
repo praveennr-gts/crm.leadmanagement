@@ -90,5 +90,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public List<ListingSearchCampaign> ListingSearchCampaigns { get; set; }
 		public int? IdAppUserConsultant { get; set; }
 		public IEnumerable<SecondaryOwner> SecondaryOwners { get; set; }
+		public IEnumerable<ExternalSync> ExternalSyncInfos { get; set; }
 	}
 }

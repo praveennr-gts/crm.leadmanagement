@@ -52,7 +52,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public string AdditionalInfo { get; set; }
 		public string OfficeLocation { get; set; }
 		public string Website { get; set; }
-
 		public List<ContactPhoneInfo> Phones { get; set; }
 		public List<ContactEmailInfo> Emails { get; set; }
 		public List<ContactAddressInfo> Addresses { get; set; }
@@ -99,5 +98,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public string ContactTypeIds { get; set; }
 		public int? IdAppUserConsultant { get; set; }
 		public IEnumerable<SecondaryOwnerInfo> SecondaryOwners { get; set; }
+		public IEnumerable<ExternalSyncInfo> ExternalSyncInfos { get; set; }
 	}
 }

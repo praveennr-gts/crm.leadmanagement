@@ -71,9 +71,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("date")]
 		public DateContainerESInfo Date { get; set; }
 
-		[JsonProperty("externalSyncId")]
-		public ExternalSyncESInfo ExternalSyncEsInfo { get; set; }
-
 		[JsonProperty("lead")]
 		public LeadContainerESInfo Lead { get; set; }
 
@@ -108,5 +105,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[Nested]
 		[JsonProperty("secondaryOwners")]
 		public IEnumerable<SecondaryOwnerESInfo> SecondaryOwners { get; set; }
+
+		[Nested]
+		[JsonProperty("externalSyncInfos")]
+		public IEnumerable<ExternalSyncESInfo> ExternalSyncInfos { get; set; }
 	}
 }
