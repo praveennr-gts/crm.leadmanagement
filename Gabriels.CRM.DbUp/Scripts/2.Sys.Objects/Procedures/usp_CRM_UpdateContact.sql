@@ -113,1530 +113,1596 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@LandlordMaxPrice DECIMAL(18, 0) = NULL
 	,@IdAppUserConsultant INT = NULL
 	,@SecondaryOwners SecondaryOwnerTVP readonly
+	,@IdPropertyPurpose INT = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
 
-	BEGIN TRANSACTION UpdateContact;
+	DECLARE @IdUser VARCHAR(500)
+		,@IdAccount INT
+		,@IdAccountGroup INT
+		,@MinId INT
+		,@MaxId INT
+		,@TagId INT
+		,@Idlead INT
+		,@ExistingExtraInfo VARCHAR(MAX)
+		,@ExistingBirthDate DATE
+		,@NewBirthDate DATE
+		,@EventName VARCHAR(1000)
+		,@DisassociateRestrictedGroupAccess BIT = 0
+		,@DisassociateRestrictedTag BIT = 0
+		,@CurrentContactGroupRestriction BIT
+		,@CurrentContactGroup INT
+		,@IdAgentAccount INT = NULL
+		,@OldIdAppUserConsultant INT
+		,@OldIdAgent VARCHAR(30)
+		,@IdContact_Duplicate INT = NULL
+		,@IdLeadStatusDefault INT = NULL
+		,@IdLeadTypeDefault INT = NULL
 
-	BEGIN TRY
-		DECLARE @IdUser VARCHAR(500)
-			,@IdAccount INT
-			,@IdAccountGroup INT
-			,@MinId INT
-			,@MaxId INT
-			,@TagId INT
-			,@Idlead INT
-			,@ExistingExtraInfo VARCHAR(MAX)
-			,@ExistingBirthDate DATE
-			,@NewBirthDate DATE
-			,@EventName VARCHAR(1000)
-			,@DisassociateRestrictedGroupAccess BIT = 0
-			,@DisassociateRestrictedTag BIT = 0
-			,@CurrentContactGroupRestriction BIT
-			,@CurrentContactGroup INT
-			,@IdAgentAccount INT = NULL
-			,@OldIdAppUserConsultant INT
-			,@OldIdAgent VARCHAR(30)
+	SELECT @IdLeadStatusDefault = IdLeadStatus
+	FROM LeadStatus
+	WHERE [Name] = 'New'
 
-		IF EXISTS (
-				SELECT TOP 1 1
-				FROM AppUser_Contexts AC WITH (NOLOCK)
-				INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-				INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
-				INNER JOIN [Permissions] P WITH (NOLOCK) ON RP.IdPermission = P.IdPermission
-				WHERE AC.IdAppUser = @IdAppuser
-					AND (
-						P.[Key] = 'has-city-realty-consultant-behaviour'
-						OR P.[Key] = 'has-clearing-center-consultant-behaviour'
-						)
-				)
-			SET @IdAgent = ''
+	SELECT @IdLeadTypeDefault = IdLeadType
+	FROM LeadType
+	WHERE [Key] = 'web'
 
-		SELECT @Idlead = IdLead
-		FROM dbo.Lead WITH (NOLOCK)
-		WHERE IdContact = @IdContact
+	SELECT @Idlead = IdLead
+	FROM dbo.Lead WITH (NOLOCK)
+	WHERE IdContact = @IdContact
 
-		SELECT @ExistingExtraInfo = Extrainfo
-			,@OldIdAppUserConsultant = IdAppUserConsultant
-			,@OldIdAgent = IdAgent
+	IF @Name IS NULL
+	BEGIN
+		SELECT @Name = NAME
 		FROM dbo.Contact WITH (NOLOCK)
 		WHERE IdContact = @IdContact
+	END
 
-		IF @Name IS NULL
-		BEGIN
-			SELECT @Name = NAME
+	SELECT @IdAccount = A.IdAccount
+		,@IdAccountGroup = A.IdAccountGroup
+		,@IdUser = CASE 
+			WHEN R.IdRole IS NOT NULL
+				THEN IdRecord
+			ELSE NULL
+			END
+	FROM dbo.AppUser A WITH (NOLOCK)
+	LEFT JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
+	LEFT JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+	LEFT JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+		AND R.RoleName LIKE '%Agent%'
+	WHERE A.IdAppUser = @IdAppUser
+
+	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+
+	SELECT @IdAgentAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
+	FROM Cache_agent WITH (NOLOCK)
+	WHERE IdAgent = @IdAgent
+		AND IdWebsite = @IdWebsite
+
+	SELECT @IdContact_Duplicate = a.IdContact
+	FROM dbo.Contact a WITH (NOLOCK)
+	INNER JOIN ContactEmails b WITH (NOLOCK) ON a.Idcontact = b.IdContact
+		AND b.[Primary] = 1
+	INNER JOIN @ContactEmails c ON ISNULL(b.Email, '') = c.Email
+		AND c.[Primary] = 1
+		AND (
+			c.[Action] IN (
+				'add'
+				,'update'
+				)
+			OR c.[Action] IS NULL
+			)
+	WHERE ISNULL([Name], '') = ISNULL(@Name, '')
+		AND a.IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
+		AND a.IdAccountGroup = @IdAccountGroup
+		AND ISNULL(a.IdAgent, '') = ISNULL(@IdAgent, '')
+		AND a.Active = 1
+		AND a.IdContact != @IdContact
+
+	IF (@IdContact_Duplicate IS NOT NULL)
+	BEGIN
+		SELECT @IdContact_Duplicate AS IdContact
+			,'Duplicated Contact : ' + @Name + ' / ' + Email AS [Message]
+			,1 AS IsDuplicate
+		FROM @ContactEmails
+		WHERE [Primary] = 1
+			AND (
+				[Action] IN (
+					'add'
+					,'update'
+					)
+				OR [Action] IS NULL
+				)
+	END
+	ELSE
+	BEGIN
+		BEGIN TRANSACTION UpdateContact;
+
+		BEGIN TRY
+			SELECT @ExistingExtraInfo = Extrainfo
+				,@OldIdAppUserConsultant = IdAppUserConsultant
+				,@OldIdAgent = IdAgent
 			FROM dbo.Contact WITH (NOLOCK)
 			WHERE IdContact = @IdContact
-		END
 
-		SELECT @IdAccount = IdAccount
-			,@IdAccountGroup = IdAccountGroup
-			,@IdUser = CASE 
-				WHEN RecordType = 2
-					THEN IdRecord
-				ELSE NULL
-				END
-		FROM dbo.AppUser WITH (NOLOCK)
-		WHERE IdAppUser = @IdAppUser
+			SET @DisassociateRestrictedGroupAccess = dbo.udf_IsUserAuthorized(@IdAppUser, 'disassociate-restricted-contact-group')
+			SET @DisassociateRestrictedTag = dbo.udf_IsUserAuthorized(@IdAppUser, 'disassociate-restricted-tag')
 
-		SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+			SELECT @CurrentContactGroupRestriction = ISNULL(IsRestricted, 0)
+				,@CurrentContactGroup = a.IdContactGroup
+			FROM dbo.Contact a WITH (NOLOCK)
+			INNER JOIN ContactGroup b WITH (NOLOCK) ON a.IdContactGroup = b.IdContactGroup
+			WHERE a.IdContact = @IdContact
 
-		SELECT @IdAgentAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
-		FROM Cache_agent WITH (NOLOCK)
-		WHERE IdAgent = @IdAgent
-			AND IdWebsite = @IdWebsite
+			IF @DisassociateRestrictedGroupAccess = 0
+				AND @CurrentContactGroupRestriction = 1
+				SET @IdContactGroup = @CurrentContactGroup
 
-		SET @DisassociateRestrictedGroupAccess = dbo.udf_IsUserAuthorized(@IdAppUser, 'disassociate-restricted-contact-group')
-		SET @DisassociateRestrictedTag = dbo.udf_IsUserAuthorized(@IdAppUser, 'disassociate-restricted-tag')
+			DECLARE @BirthDate DATE
+				,@CurrentYear INT
+				,@CurrentMonth INT
+				,@CurrentDay INT
+				,@StartDate DATETIME
+				,@EndDate DATETIME
 
-		SELECT @CurrentContactGroupRestriction = ISNULL(IsRestricted, 0)
-			,@CurrentContactGroup = a.IdContactGroup
-		FROM dbo.Contact a WITH (NOLOCK)
-		INNER JOIN ContactGroup b WITH (NOLOCK) ON a.IdContactGroup = b.IdContactGroup
-		WHERE a.IdContact = @IdContact
+			SELECT @BirthDate = @Birthday
 
-		IF @DisassociateRestrictedGroupAccess = 0
-			AND @CurrentContactGroupRestriction = 1
-			SET @IdContactGroup = @CurrentContactGroup
-
-		DECLARE @BirthDate DATE
-			,@CurrentYear INT
-			,@CurrentMonth INT
-			,@CurrentDay INT
-			,@StartDate DATETIME
-			,@EndDate DATETIME
-
-		SELECT @BirthDate = @Birthday
-
-		IF @Birthday IS NOT NULL
-		BEGIN
-			UPDATE CalendarEvent
-			SET IdEventStatus = - 10
-			WHERE (
-					idlead = @Idlead
-					OR IdContact = @IdContact
-					)
-				AND Title LIKE '%Birthday%'
-
-			DECLARE @Birthday1 INT
-				,@BirthMonth INT
-
-			SELECT @CurrentYear = DATEPART(year, getdate())
-				,@CurrentMonth = DATEPART(month, getdate())
-				,@CurrentDay = DATEPART(day, getdate())
-
-			SELECT @Birthday1 = DATEPART(day, @Birthday)
-				,@BirthMonth = DATEPART(month, @Birthday)
-
-			IF @CurrentMonth <= @BirthMonth
+			IF @Birthday IS NOT NULL
 			BEGIN
-				IF @CurrentDay <= @Birthday1
+				UPDATE CalendarEvent
+				SET IdEventStatus = - 10
+				WHERE (
+						Idlead = @Idlead
+						OR IdContact = @IdContact
+						)
+					AND Title LIKE '%Birthday%'
+
+				DECLARE @Birthday1 INT
+					,@BirthMonth INT
+
+				SELECT @CurrentYear = DATEPART(year, getdate())
+					,@CurrentMonth = DATEPART(month, getdate())
+					,@CurrentDay = DATEPART(day, getdate())
+
+				SELECT @Birthday1 = DATEPART(day, @Birthday)
+					,@BirthMonth = DATEPART(month, @Birthday)
+
+				IF @CurrentMonth <= @BirthMonth
 				BEGIN
-					SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:00:00')
+					IF @CurrentDay <= @Birthday1
+					BEGIN
+						SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:00:00')
 
-					SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:30:00')
-				END
-				ELSE
-				BEGIN
-					SET @CurrentYear = @CurrentYear + 1
-
-					SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:00:00')
-
-					SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:30:00')
-				END
-			END
-			ELSE
-			BEGIN
-				SET @CurrentYear = @CurrentYear + 1
-
-				SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:00:00')
-
-				SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:30:00')
-			END
-
-			IF @IdAppUser IS NULL
-				SELECT @IdAppUser = IdAppUser
-				FROM AppUser WITH (NOLOCK)
-				WHERE IdAccountGroup = @IdAccountGroup
-					AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-					AND IdRecord = @IdAgent
-					AND Active = 'Y'
-
-			IF @IdAppUser IS NULL
-				SELECT @IdAppUser = IdAppUser
-				FROM AppUser WITH (NOLOCK)
-				WHERE IdAccountGroup = @IdAccountGroup
-					AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-					AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
-					AND Active = 'Y'
-
-			SET @EventName = ISNULL(@Name, '') + ' Birthday'
-
-			EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
-				,@IdAccount = @IdAccount
-				,@IdAgent = @IdAgent
-				,@IdAppUser = @IdAppUser
-				,@IdEventType = 10
-				,@Title = @EventName
-				,@Description = @EventName
-				,@IsAllDay = 'N'
-				,@StartDate = @StartDate
-				,@EndDate = @EndDate
-				,@IsPrivate = 'Y'
-				,@IdLead = @IdLead
-				,@Return = 0
-				,@IdContact = @IdContact
-		END
-
-		IF @Anniversary IS NOT NULL
-		BEGIN
-			UPDATE CalendarEvent
-			SET IdEventStatus = - 10
-			WHERE (
-					idlead = @Idlead
-					OR IdContact = @IdContact
-					)
-				AND Title LIKE '%Anniversary%'
-
-			DECLARE @AnniversaryDay INT
-				,@AnniversaryMonth INT
-
-			SELECT @CurrentYear = DATEPART(year, getdate())
-				,@CurrentMonth = DATEPART(month, getdate())
-				,@CurrentDay = DATEPART(day, getdate())
-
-			SELECT @AnniversaryDay = DATEPART(day, @Anniversary)
-				,@AnniversaryMonth = DATEPART(month, @Anniversary)
-
-			IF @CurrentMonth <= @AnniversaryMonth
-			BEGIN
-				IF @CurrentDay <= @AnniversaryDay
-				BEGIN
-					SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:00:00')
-
-					SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:30:00')
-				END
-				ELSE
-				BEGIN
-					SET @CurrentYear = @CurrentYear + 1
-
-					SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:00:00')
-
-					SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:30:00')
-				END
-			END
-			ELSE
-			BEGIN
-				SET @CurrentYear = @CurrentYear + 1
-
-				SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:00:00')
-
-				SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:30:00')
-			END
-
-			IF @IdAppUser IS NULL
-				SELECT @IdAppUser = IdAppUser
-				FROM AppUser WITH (NOLOCK)
-				WHERE IdAccountGroup = @IdAccountGroup
-					AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-					AND IdRecord = @IdAgent
-					AND Active = 'Y'
-
-			IF @IdAppUser IS NULL
-				SELECT @IdAppUser = IdAppUser
-				FROM AppUser WITH (NOLOCK)
-				WHERE IdAccountGroup = @IdAccountGroup
-					AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-					AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
-					AND Active = 'Y'
-
-			SET @EventName = ISNULL(@Name, '') + ' Anniversary'
-
-			EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
-				,@IdAccount = @IdAccount
-				,@IdAgent = @IdAgent
-				,@IdAppUser = @IdAppUser
-				,@IdEventType = 10
-				,@Title = @EventName
-				,@Description = @EventName
-				,@IsAllDay = 'N'
-				,@StartDate = @StartDate
-				,@EndDate = @EndDate
-				,@IsPrivate = 'Y'
-				,@IdLead = @IdLead
-				,@Return = 0
-				,@IdContact = @IdContact
-		END
-
-		IF @PurchaseDate IS NOT NULL
-		BEGIN
-			UPDATE CalendarEvent
-			SET IdEventStatus = - 10
-			WHERE (
-					idlead = @Idlead
-					OR IdContact = @IdContact
-					)
-				AND Title LIKE '%purchase%'
-
-			DECLARE @PurchaseDay INT
-				,@PurchaseMonth INT
-
-			SELECT @CurrentYear = DATEPART(year, getdate())
-				,@CurrentMonth = DATEPART(month, getdate())
-				,@CurrentDay = DATEPART(day, getdate())
-
-			SELECT @PurchaseDay = DATEPART(day, @PurchaseDate)
-				,@PurchaseMonth = DATEPART(month, @PurchaseDate)
-
-			IF @CurrentMonth <= @PurchaseMonth
-			BEGIN
-				IF @CurrentDay <= @PurchaseDay
-				BEGIN
-					SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseDay) + ' 09:00:00')
-
-					SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseDay) + ' 09:30:00')
-				END
-				ELSE
-				BEGIN
-					SET @CurrentYear = @CurrentYear + 1
-
-					SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseDay) + ' 09:00:00')
-
-					SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseDay) + ' 09:30:00')
-				END
-			END
-			ELSE
-			BEGIN
-				SET @CurrentYear = @CurrentYear + 1
-
-				SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseMonth) + ' 09:00:00')
-
-				SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseMonth) + ' 09:30:00')
-			END
-
-			IF @IdAppUser IS NULL
-				SELECT @IdAppUser = IdAppUser
-				FROM AppUser WITH (NOLOCK)
-				WHERE IdAccountGroup = @IdAccountGroup
-					AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-					AND IdRecord = @IdAgent
-					AND Active = 'Y'
-
-			IF @IdAppUser IS NULL
-				SELECT @IdAppUser = IdAppUser
-				FROM AppUser WITH (NOLOCK)
-				WHERE IdAccountGroup = @IdAccountGroup
-					AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-					AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
-					AND Active = 'Y'
-
-			SET @EventName = CASE 
-					WHEN @IdPurchaseType = 1
-						THEN ISNULL(@Name, '') + ' Home Purchase Date for "Home" purchase type'
-					WHEN @IdPurchaseType = 2
-						THEN ISNULL(@Name, '') + ' Lease/Rent Date for "Lease/Rent" purchase type'
-					ELSE @Name + ' Purchase Date'
+						SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:30:00')
 					END
+					ELSE
+					BEGIN
+						SET @CurrentYear = @CurrentYear + 1
 
-			EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
-				,@IdAccount = @IdAccount
-				,@IdAgent = @IdAgent
-				,@IdAppUser = @IdAppUser
-				,@IdEventType = 10
-				,@Title = @EventName
-				,@Description = @EventName
-				,@IsAllDay = 'N'
-				,@StartDate = @StartDate
-				,@EndDate = @EndDate
-				,@IsPrivate = 'Y'
-				,@IdLead = @IdLead
-				,@Return = 0
-				,@Idcontact = @IdContact
-		END
+						SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:00:00')
 
-		SELECT IdAgent
-		INTO #Cache_AgentTeamIdAgents
-		FROM dbo.TeamAgentAssociation WITH (NOLOCK)
-		WHERE IdTeam IN (
-				SELECT a.IdTeam
-				FROM dbo.TeamAgentAssociation a WITH (NOLOCK)
-				INNER JOIN dbo.Team b WITH (NOLOCK) ON a.IdTeam = b.IdTeam
-				WHERE a.IdAgent = ISNULL(@IdUser, '')
-					AND a.IsTeamLeader = 'Y'
-					AND b.IdAccountGroup = @IdAccountGroup
-				)
+						SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:30:00')
+					END
+				END
+				ELSE
+				BEGIN
+					SET @CurrentYear = @CurrentYear + 1
 
-		CREATE TABLE #Tag (
-			IdNo INT Identity(1, 1)
-			,TagName NVARCHAR(100)
-			,IdTag INT
-			,TagAction VARCHAR(20)
-			)
+					SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:00:00')
 
-		INSERT INTO #Tag (
-			TagName
-			,TagAction
-			,IdTag
-			)
-		SELECT NAME
-			,[Action]
-			,IdTag
-		FROM @ContactTags
+					SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:30:00')
+				END
 
-		SELECT @MinId = MIN(IdNo)
-			,@MaxId = MAX(IdNo)
-		FROM #Tag
-		WHERE TagAction = 'add'
+				IF @IdAppUser IS NULL
+					SELECT @IdAppUser = IdAppUser
+					FROM AppUser WITH (NOLOCK)
+					WHERE IdAccountGroup = @IdAccountGroup
+						AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+						AND IdRecord = @IdAgent
+						AND Active = 'Y'
 
-		--------------------------------------
-		-- Update Contact			--------------------------------------
-		UPDATE dbo.Contact
-		SET IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
-			,IdContactGroup = ISNULL(@IdContactGroup, IdContactGroup)
-			,NAME = COALESCE(@Name, NAME, '')
-			,SubscribedToEmails = ISNULL(@SubscribedToEmails, SubscribedToEmails)
-			,ExtraInfo = ISNULL(@ExtraInfo, ExtraInfo)
-			,Active = ISNULL(@Active, Active)
-			,DateModified = GetDate()
-			,IdAgent = ISNULL(@IdAgent, IdAgent)
-			,Consultant = ISNULL(@Consultant, Consultant)
-			,Title = ISNULL(@Title, Title)
-			,Birthday = ISNULL(@Birthday, Birthday)
-			,Anniversary = ISNULL(@Anniversary, Anniversary)
-			,IdCompany = @IdCompany
-			,IdPurchaseType = ISNULL(@IdPurchaseType, IdPurchaseType)
-			,PurchaseDate = ISNULL(@PurchaseDate, PurchaseDate)
-			,AdditionalInfo = ISNULL(@AdditionalInfo, AdditionalInfo)
-			,Website = ISNULL(@Website, Website)
-			,OfficeLocation = ISNULL(@OfficeLocation, OfficeLocation)
-			,IdAppUserConsultant = ISNULL(@IdAppUserConsultant, IdAppUserConsultant)
-		WHERE IdContact = @IdContact
-			AND (
-				IdAgent = ISNULL(@IdUser, IdAgent)
-				OR IdAgent IN (
-					SELECT IdAgent
-					FROM #Cache_AgentTeamIdAgents
+				IF @IdAppUser IS NULL
+					SELECT @IdAppUser = IdAppUser
+					FROM AppUser WITH (NOLOCK)
+					WHERE IdAccountGroup = @IdAccountGroup
+						AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+						AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
+						AND Active = 'Y'
+
+				SET @EventName = ISNULL(@Name, '') + ' Birthday'
+
+				EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
+					,@IdAccount = @IdAccount
+					,@IdAgent = @IdAgent
+					,@IdAppUser = @IdAppUser
+					,@IdEventType = 10
+					,@Title = @EventName
+					,@Description = @EventName
+					,@IsAllDay = 'N'
+					,@StartDate = @StartDate
+					,@EndDate = @EndDate
+					,@IsPrivate = 'Y'
+					,@IdLead = @IdLead
+					,@Return = 0
+					,@IdContact = @IdContact
+			END
+
+			IF @Anniversary IS NOT NULL
+			BEGIN
+				UPDATE CalendarEvent
+				SET IdEventStatus = - 10
+				WHERE (
+						idlead = @Idlead
+						OR IdContact = @IdContact
+						)
+					AND Title LIKE '%Anniversary%'
+
+				DECLARE @AnniversaryDay INT
+					,@AnniversaryMonth INT
+
+				SELECT @CurrentYear = DATEPART(year, getdate())
+					,@CurrentMonth = DATEPART(month, getdate())
+					,@CurrentDay = DATEPART(day, getdate())
+
+				SELECT @AnniversaryDay = DATEPART(day, @Anniversary)
+					,@AnniversaryMonth = DATEPART(month, @Anniversary)
+
+				IF @CurrentMonth <= @AnniversaryMonth
+				BEGIN
+					IF @CurrentDay <= @AnniversaryDay
+					BEGIN
+						SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:00:00')
+
+						SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:30:00')
+					END
+					ELSE
+					BEGIN
+						SET @CurrentYear = @CurrentYear + 1
+
+						SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:00:00')
+
+						SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:30:00')
+					END
+				END
+				ELSE
+				BEGIN
+					SET @CurrentYear = @CurrentYear + 1
+
+					SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:00:00')
+
+					SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:30:00')
+				END
+
+				IF @IdAppUser IS NULL
+					SELECT @IdAppUser = IdAppUser
+					FROM AppUser WITH (NOLOCK)
+					WHERE IdAccountGroup = @IdAccountGroup
+						AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+						AND IdRecord = @IdAgent
+						AND Active = 'Y'
+
+				IF @IdAppUser IS NULL
+					SELECT @IdAppUser = IdAppUser
+					FROM AppUser WITH (NOLOCK)
+					WHERE IdAccountGroup = @IdAccountGroup
+						AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+						AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
+						AND Active = 'Y'
+
+				SET @EventName = ISNULL(@Name, '') + ' Anniversary'
+
+				EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
+					,@IdAccount = @IdAccount
+					,@IdAgent = @IdAgent
+					,@IdAppUser = @IdAppUser
+					,@IdEventType = 10
+					,@Title = @EventName
+					,@Description = @EventName
+					,@IsAllDay = 'N'
+					,@StartDate = @StartDate
+					,@EndDate = @EndDate
+					,@IsPrivate = 'Y'
+					,@IdLead = @IdLead
+					,@Return = 0
+					,@IdContact = @IdContact
+			END
+
+			IF @PurchaseDate IS NOT NULL
+			BEGIN
+				UPDATE CalendarEvent
+				SET IdEventStatus = - 10
+				WHERE (
+						idlead = @Idlead
+						OR IdContact = @IdContact
+						)
+					AND Title LIKE '%purchase%'
+
+				DECLARE @PurchaseDay INT
+					,@PurchaseMonth INT
+
+				SELECT @CurrentYear = DATEPART(year, getdate())
+					,@CurrentMonth = DATEPART(month, getdate())
+					,@CurrentDay = DATEPART(day, getdate())
+
+				SELECT @PurchaseDay = DATEPART(day, @PurchaseDate)
+					,@PurchaseMonth = DATEPART(month, @PurchaseDate)
+
+				IF @CurrentMonth <= @PurchaseMonth
+				BEGIN
+					IF @CurrentDay <= @PurchaseDay
+					BEGIN
+						SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseDay) + ' 09:00:00')
+
+						SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseDay) + ' 09:30:00')
+					END
+					ELSE
+					BEGIN
+						SET @CurrentYear = @CurrentYear + 1
+
+						SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseDay) + ' 09:00:00')
+
+						SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseDay) + ' 09:30:00')
+					END
+				END
+				ELSE
+				BEGIN
+					SET @CurrentYear = @CurrentYear + 1
+
+					SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseMonth) + ' 09:00:00')
+
+					SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseMonth) + ' 09:30:00')
+				END
+
+				IF @IdAppUser IS NULL
+					SELECT @IdAppUser = IdAppUser
+					FROM AppUser WITH (NOLOCK)
+					WHERE IdAccountGroup = @IdAccountGroup
+						AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+						AND IdRecord = @IdAgent
+						AND Active = 'Y'
+
+				IF @IdAppUser IS NULL
+					SELECT @IdAppUser = IdAppUser
+					FROM AppUser WITH (NOLOCK)
+					WHERE IdAccountGroup = @IdAccountGroup
+						AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+						AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
+						AND Active = 'Y'
+
+				SET @EventName = CASE 
+						WHEN @IdPurchaseType = 1
+							THEN ISNULL(@Name, '') + ' Home Purchase Date for "Home" purchase type'
+						WHEN @IdPurchaseType = 2
+							THEN ISNULL(@Name, '') + ' Lease/Rent Date for "Lease/Rent" purchase type'
+						ELSE @Name + ' Purchase Date'
+						END
+
+				EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
+					,@IdAccount = @IdAccount
+					,@IdAgent = @IdAgent
+					,@IdAppUser = @IdAppUser
+					,@IdEventType = 10
+					,@Title = @EventName
+					,@Description = @EventName
+					,@IsAllDay = 'N'
+					,@StartDate = @StartDate
+					,@EndDate = @EndDate
+					,@IsPrivate = 'Y'
+					,@IdLead = @IdLead
+					,@Return = 0
+					,@Idcontact = @IdContact
+			END
+
+			SELECT IdAgent
+			INTO #Cache_AgentTeamIdAgents
+			FROM dbo.TeamAgentAssociation WITH (NOLOCK)
+			WHERE IdTeam IN (
+					SELECT a.IdTeam
+					FROM dbo.TeamAgentAssociation a WITH (NOLOCK)
+					INNER JOIN dbo.Team b WITH (NOLOCK) ON a.IdTeam = b.IdTeam
+					WHERE a.IdAgent = ISNULL(@IdUser, '')
+						AND a.IsTeamLeader = 'Y'
+						AND b.IdAccountGroup = @IdAccountGroup
 					)
-				OR IdAppUserConsultant = @IdAppUser
+
+			CREATE TABLE #Tag (
+				IdNo INT Identity(1, 1)
+				,TagName NVARCHAR(100)
+				,IdTag INT
+				,TagAction VARCHAR(20)
 				)
-			AND (
-				IdAccount = @IdAccount
-				OR @IdAccount = 0
+
+			INSERT INTO #Tag (
+				TagName
+				,TagAction
+				,IdTag
 				)
-			AND IdAccountGroup = @IdAccountGroup
+			SELECT NAME
+				,[Action]
+				,IdTag
+			FROM @ContactTags
 
-		UPDATE Contact_ExternalSync
-		SET ExternalSyncId = ISNULL(@ExternalSyncId, ExternalSyncId)
-		WHERE Idcontact = @IdContact
-			AND SyncProviderType = 1
-
-		DELETE
-		FROM dbo.ContactSecondaryOwners
-		WHERE IdContact = @IdContact
-
-		INSERT INTO ContactSecondaryOwners (
-			IdContact
-			,IdAppUser
-			,IdAccountGroup
-			,IdAccount
-			,IdAgent
-			,AssignmentType
-			)
-		SELECT @IdContact
-			,IdAppUser
-			,IdAccountGroup
-			,IdAccount
-			,IdAgent
-			,AssignmentType
-		FROM @SecondaryOwners
-
-		WHILE @MinId <= @MaxID
-		BEGIN
-			SELECT @TagId = IdTag
+			SELECT @MinId = MIN(IdNo)
+				,@MaxId = MAX(IdNo)
 			FROM #Tag
-			WHERE IdNo = @MinId
-				AND TagAction = 'add'
+			WHERE TagAction = 'add'
+
+			--------------------------------------
+			-- Update Contact			--------------------------------------
+			UPDATE dbo.Contact
+			SET IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
+				,IdContactGroup = ISNULL(@IdContactGroup, IdContactGroup)
+				,NAME = COALESCE(@Name, NAME, '')
+				,SubscribedToEmails = ISNULL(@SubscribedToEmails, SubscribedToEmails)
+				,ExtraInfo = ISNULL(@ExtraInfo, ExtraInfo)
+				,Active = ISNULL(@Active, Active)
+				,DateModified = GetDate()
+				,IdAgent = ISNULL(@IdAgent, IdAgent)
+				,Consultant = ISNULL(@Consultant, Consultant)
+				,Title = ISNULL(@Title, Title)
+				,Birthday = ISNULL(@Birthday, Birthday)
+				,Anniversary = ISNULL(@Anniversary, Anniversary)
+				,IdCompany = @IdCompany
+				,IdPurchaseType = ISNULL(@IdPurchaseType, IdPurchaseType)
+				,PurchaseDate = ISNULL(@PurchaseDate, PurchaseDate)
+				,AdditionalInfo = ISNULL(@AdditionalInfo, AdditionalInfo)
+				,Website = ISNULL(@Website, Website)
+				,OfficeLocation = ISNULL(@OfficeLocation, OfficeLocation)
+				,IdAppUserConsultant = ISNULL(@IdAppUserConsultant, IdAppUserConsultant)
+			WHERE IdContact = @IdContact
+				AND (
+					IdAgent = ISNULL(@IdUser, IdAgent)
+					OR IdAgent IN (
+						SELECT IdAgent
+						FROM #Cache_AgentTeamIdAgents
+						)
+					OR IdAppUserConsultant = @IdAppUser
+					)
+				AND (
+					IdAccount = @IdAccount
+					OR @IdAccount = 0
+					)
+				AND IdAccountGroup = @IdAccountGroup
+
+			UPDATE Contact_ExternalSync
+			SET ExternalSyncId = ISNULL(@ExternalSyncId, ExternalSyncId)
+			WHERE Idcontact = @IdContact
+				AND SyncProviderType = 1
 
 			IF EXISTS (
-					SELECT 1
-					FROM dbo.ContactTag WITH (NOLOCK)
+					SELECT TOP 1 1
+					FROM @SecondaryOwners
+					)
+			BEGIN
+				DELETE
+				FROM dbo.ContactSecondaryOwners
+				WHERE IdContact = @IdContact
+
+				INSERT INTO ContactSecondaryOwners (
+					IdContact
+					,IdAppUser
+					,IdAccountGroup
+					,IdAccount
+					,IdAgent
+					,AssignmentType
+					)
+				SELECT @IdContact
+					,IdAppUser
+					,IdAccountGroup
+					,IdAccount
+					,IdAgent
+					,AssignmentType
+				FROM @SecondaryOwners
+			END
+
+			WHILE @MinId <= @MaxID
+			BEGIN
+				SELECT @TagId = IdTag
+				FROM #Tag
+				WHERE IdNo = @MinId
+					AND TagAction = 'add'
+
+				IF EXISTS (
+						SELECT 1
+						FROM dbo.ContactTag WITH (NOLOCK)
+						WHERE IdContact = @IdContact
+							AND IdTag = @TagId
+							AND active = 0
+						)
+					UPDATE ContactTag
+					SET Active = 1
 					WHERE IdContact = @IdContact
 						AND IdTag = @TagId
 						AND active = 0
+				ELSE IF NOT EXISTS (
+						SELECT 1
+						FROM dbo.ContactTag WITH (NOLOCK)
+						WHERE IdContact = @IdContact
+							AND IdTag = @TagId
+						)
+					INSERT INTO contacttag (
+						Idcontact
+						,IdTag
+						,Active
+						)
+					VALUES (
+						@IdContact
+						,@TagId
+						,1
+						)
+
+				SET @MinId = @MinId + 1
+			END
+
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM @ContactTags
 					)
 				UPDATE ContactTag
-				SET Active = 1
+				SET Active = 0
 				WHERE IdContact = @IdContact
-					AND IdTag = @TagId
-					AND active = 0
-			ELSE IF NOT EXISTS (
-					SELECT 1
-					FROM dbo.ContactTag WITH (NOLOCK)
-					WHERE IdContact = @IdContact
-						AND IdTag = @TagId
-					)
-				INSERT INTO contacttag (
-					Idcontact
-					,IdTag
-					,Active
-					)
-				VALUES (
-					@IdContact
-					,@TagId
-					,1
-					)
-
-			SET @MinId = @MinId + 1
-		END
-
-		IF EXISTS (
-				SELECT TOP 1 1
-				FROM @ContactTags
-				)
-			UPDATE ContactTag
-			SET Active = 0
-			WHERE IdContact = @IdContact
-				AND IdTag IN (
-					SELECT a.IdTag
-					FROM #Tag a
-					INNER JOIN Configuration_Tags b WITH (NOLOCK) ON a.IdTag = b.IdTag
-					WHERE TagAction = 'delete'
-						AND (
-							@DisassociateRestrictedTag = 1
-							OR (
-								@DisassociateRestrictedTag = 0
-								AND ISNULL(b.IsRestricted, 0) = 0
+					AND IdTag IN (
+						SELECT a.IdTag
+						FROM #Tag a
+						INNER JOIN Configuration_Tags b WITH (NOLOCK) ON a.IdTag = b.IdTag
+						WHERE TagAction = 'delete'
+							AND (
+								@DisassociateRestrictedTag = 1
+								OR (
+									@DisassociateRestrictedTag = 0
+									AND ISNULL(b.IsRestricted, 0) = 0
+									)
 								)
-							)
-					)
+						)
 
-		---AND ISNULL(Tag, '') <> ''
-		----Email
-		UPDATE ContactEmails
-		SET [Primary] = 0
-		WHERE Idcontact = @Idcontact
-			AND IdContactEmail NOT IN (
-				SELECT IdContactEmail
-				FROM @ContactEmails
-				WHERE [Primary] = 1
-				)
-
-		DELETE
-		FROM ContactEmails
-		WHERE IdContactEmail IN (
-				SELECT IdContactEmail
-				FROM @ContactEmails
-				WHERE Action = 'delete'
-				)
-
-		INSERT INTO ContactEmails (
-			IdContact
-			,Email
-			,Verified
-			,[Primary]
-			)
-		SELECT @IdContact
-			,Email
-			,Verified
-			,[Primary]
-		FROM @ContactEmails
-		WHERE Action = 'add'
-
-		UPDATE a
-		SET a.Email = b.Email
-			,a.Verified = b.Verified
-			,a.[Primary] = b.[Primary]
-		FROM ContactEmails a
-		INNER JOIN @ContactEmails b ON a.IdContactEmail = b.IdContactEmail
-		WHERE b.Action = 'update'
-
-		IF NOT EXISTS (
-				SELECT TOP 1 1
-				FROM ContactEmails WITH (NOLOCK)
-				WHERE IDCONTACT = @IdContact
-					AND [Primary] = 1
-				)
-			AND NOT EXISTS (
-				SELECT TOP 1 1
-				FROM @ContactEmails
-				WHERE ISNULL(IdContactEmail, 0) > 1
-				)
-		BEGIN
+			---AND ISNULL(Tag, '') <> ''
+			----Email
 			UPDATE ContactEmails
-			SET [Primary] = 1
-			WHERE Idcontact = @IdContact
-				AND Email = (
-					SELECT TOP 1 Email
+			SET [Primary] = 0
+			WHERE Idcontact = @Idcontact
+				AND IdContactEmail NOT IN (
+					SELECT IdContactEmail
 					FROM @ContactEmails
 					WHERE [Primary] = 1
 					)
-		END
 
-		-----Phone
-		UPDATE ContactPhones
-		SET [Primary] = 0
-		WHERE Idcontact = @Idcontact
-			AND IdContactPhone NOT IN (
-				SELECT IdContactPhone
-				FROM @ContactPhones
-				WHERE [Primary] = 1
+			DELETE
+			FROM ContactEmails
+			WHERE IdContactEmail IN (
+					SELECT IdContactEmail
+					FROM @ContactEmails
+					WHERE Action = 'delete'
+					)
+
+			INSERT INTO ContactEmails (
+				IdContact
+				,Email
+				,Verified
+				,[Primary]
 				)
+			SELECT @IdContact
+				,Email
+				,Verified
+				,[Primary]
+			FROM @ContactEmails
+			WHERE Action = 'add'
 
-		DELETE
-		FROM ContactPhones
-		WHERE IdContactPhone IN (
-				SELECT IdContactPhone
-				FROM @ContactPhones
-				WHERE Action = 'delete'
-				)
+			UPDATE a
+			SET a.Email = b.Email
+				,a.Verified = b.Verified
+				,a.[Primary] = b.[Primary]
+			FROM ContactEmails a
+			INNER JOIN @ContactEmails b ON a.IdContactEmail = b.IdContactEmail
+			WHERE b.Action = 'update'
 
-		INSERT INTO ContactPhones (
-			IdContact
-			,IdPhoneType
-			,Phone
-			,Verified
-			,[Primary]
-			)
-		SELECT @IdContact
-			,IdPhoneType
-			,Phone
-			,Verified
-			,[Primary]
-		FROM @ContactPhones
-		WHERE Action = 'add'
+			IF NOT EXISTS (
+					SELECT TOP 1 1
+					FROM ContactEmails WITH (NOLOCK)
+					WHERE IDCONTACT = @IdContact
+						AND [Primary] = 1
+					)
+				AND NOT EXISTS (
+					SELECT TOP 1 1
+					FROM @ContactEmails
+					WHERE ISNULL(IdContactEmail, 0) > 1
+					)
+			BEGIN
+				UPDATE ContactEmails
+				SET [Primary] = 1
+				WHERE Idcontact = @IdContact
+					AND Email = (
+						SELECT TOP 1 Email
+						FROM @ContactEmails
+						WHERE [Primary] = 1
+						)
+			END
 
-		UPDATE a
-		SET a.IdPhoneType = b.IdPhoneType
-			,a.Phone = b.Phone
-			,a.Verified = b.Verified
-			,a.[Primary] = b.[Primary]
-		FROM ContactPhones a
-		INNER JOIN @ContactPhones b ON a.IdContactPhone = b.IdContactPhone
-		WHERE b.Action = 'update'
-
-		IF NOT EXISTS (
-				SELECT TOP 1 1
-				FROM ContactPhones WITH (NOLOCK)
-				WHERE IDCONTACT = @IdContact
-					AND [Primary] = 1
-				)
-			AND NOT EXISTS (
-				SELECT TOP 1 1
-				FROM @ContactPhones
-				WHERE ISNULL(IdContactPhone, 0) > 1
-				)
-		BEGIN
+			-----Phone
 			UPDATE ContactPhones
-			SET [Primary] = 1
-			WHERE Idcontact = @IdContact
-				AND Phone = (
-					SELECT TOP 1 Phone
+			SET [Primary] = 0
+			WHERE Idcontact = @Idcontact
+				AND IdContactPhone NOT IN (
+					SELECT IdContactPhone
 					FROM @ContactPhones
 					WHERE [Primary] = 1
 					)
-		END
 
-		----address
-		DELETE
-		FROM ContactAddresses
-		WHERE IdContactAddress IN (
-				SELECT IdContactAddress
-				FROM @ContactAddresses
-				WHERE Action = 'delete'
-				)
-
-		INSERT INTO ContactAddresses (
-			Idcontact
-			,Address1
-			,Address2
-			,City
-			,STATE
-			,Zip
-			,Country
-			)
-		SELECT @Idcontact
-			,Address1
-			,Address2
-			,City
-			,[State]
-			,Zip
-			,Country
-		FROM @ContactAddresses
-		WHERE Action = 'add'
-
-		UPDATE a
-		SET a.Address1 = b.Address1
-			,a.Address2 = b.Address2
-			,a.City = b.City
-			,a.[State] = b.[State]
-			,a.zip = b.zip
-			,a.country = b.country
-		FROM ContactAddresses a
-		INNER JOIN @ContactAddresses b ON a.IdContactAddress = b.IdContactAddress
-		WHERE b.Action = 'update'
-
-		----Family
-		DECLARE @RelationName VARCHAR(32)
-			,@IdContactRelationshipType INT
-			,@RelationBirthday DATE = NULL
-			,@RelationNotes VARCHAR(Max) = NULL
-			,@RelationMin INT
-			,@RelationMax INT
-			,@Action VARCHAR(30)
-
-		SELECT @RelationMin = Min(IdContactFamilyMember)
-			,@RelationMax = Max(IdContactFamilyMember)
-		FROM @ContactFamilyMembers
-
-		WHILE @RelationMin <= @RelationMax
-		BEGIN
-			SELECT @RelationName = NAME
-				,@IdContactRelationshipType = IdContactRelationshipType
-				,@RelationBirthday = Birthday
-				,@RelationNotes = Notes
-				,@Action = [Action]
-			FROM @ContactFamilyMembers
-			WHERE IdContactFamilyMember = @RelationMin
-
-			IF @Action = 'add'
-				EXEC [usp_AddcontactFamilyMember] @IdContact = @IdContact
-					,@Name = @RelationName
-					,@IdContactRelationshipType = @IdContactRelationshipType
-					,@Birthday = @RelationBirthday
-					,@Notes = @RelationNotes
-			ELSE IF @Action = 'delete'
-				EXEC [usp_RemoveContactFamilyMember] @IdContactFamilyMember = @RelationMin
-			ELSE IF @Action = 'update'
-				EXEC [usp_UpdateContactFamilyMember] @IdContactFamilyMember = @RelationMin
-					,@Name = @RelationName
-					,@IdContactRelationshipType = @IdContactRelationshipType
-					,@Birthday = @RelationBirthday
-					,@Notes = @RelationNotes
-
-			SELECT @RelationMin = Min(IdContactFamilyMember)
-			FROM @ContactFamilyMembers
-			WHERE IdContactFamilyMember > @RelationMin
-		END
-
-		---contact type
-		DELETE
-		FROM ContactTypes
-		WHERE Idcontact = @IdContact
-			AND IdContactType IN (
-				SELECT IdContactType
-				FROM @ContactTypes
-				WHERE Action = 'delete'
-				)
-
-		IF EXISTS (
-				SELECT 1
-				FROM @ContactTypes
-				WHERE Action = 'delete'
-					AND NAME = 'Landlord'
-				)
 			DELETE
-			FROM LandlordPreference
-			WHERE IdContact = @IdContact
-
-		IF EXISTS (
-				SELECT 1
-				FROM @ContactTypes
-				WHERE Action = 'delete'
-					AND NAME = 'Renter'
-				)
-			DELETE
-			FROM RenterPreference
-			WHERE IdContact = @IdContact
-
-		IF EXISTS (
-				SELECT 1
-				FROM @ContactTypes
-				WHERE Action = 'delete'
-					AND NAME = 'Seller'
-				)
-			DELETE
-			FROM SellerPreference
-			WHERE IdContact = @IdContact
-
-		INSERT INTO ContactTypes (
-			IdContact
-			,IdContactType
-			)
-		SELECT @IdContact
-			,IdContactType
-		FROM @ContactTypes
-		WHERE Action = 'add'
-
-		IF ISNULL(@Idlead, '') = ''
-			AND EXISTS (
-				SELECT 1
-				FROM Contact_ContactTypes WITH (NOLOCK)
-				WHERE IdContactType IN (
-						SELECT IdContactType
-						FROM ContactTypes WITH (NOLOCK)
-						WHERE IdContact = @IdContact
-						)
-					AND ISNULL(LeadType, '') <> ''
-				)
-		BEGIN
-			INSERT INTO dbo.lead (
-				idwebsite
-				,idcontact
-				,iduser
-				,idleadstatus
-				,idleadtype
-				,leadflag
-				,referral
-				)
-			VALUES (
-				0
-				,-- IdWebsite - int 
-				@IdContact
-				,-- IdContact - int 
-				0
-				,-- IdUser - int 
-				ISNULL(@IdLeadStatus, 10)
-				,
-				-- IdLeadStatus - int 
-				ISNULL(@IdLeadType, 10)
-				,-- IdLeadType - int 
-				@LeadFlag
-				,@Referral
-				)
-
-			IF @IdAgent <> @OldIdAgent
-				EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
-					,@IdLeadContact = @IdContact
-					,@ActivityType = 1
-					,@IdAgent = @IdAgent
-					,@IdRecord = ''
-					,@Comments = 'Lead Assigned'
-		END
-
-		IF NOT EXISTS (
-				SELECT 1
-				FROM Contact_ContactTypes a WITH (NOLOCK)
-				INNER JOIN ContactTypes b WITH (NOLOCK) ON a.IdContactType = b.IdContactType
-				WHERE b.IdContact = @IdContact
-					AND a.NAME IN (
-						'Commercial Buyer'
-						,'Residential Buyer'
-						)
-				)
-			DELETE
-			FROM ContactPreference
-			WHERE IdContact = @IdContact
-
-		---contact listing
-		DELETE
-		FROM LeadRecordAssociation
-		WHERE IdLead = @Idlead
-			AND IdRecord IN (
-				SELECT IdListing
-				FROM @ContactListings
-				WHERE Action = 'delete'
-				)
-
-		INSERT INTO LeadRecordAssociation (
-			IdLead
-			,IdRecord
-			,RecordType
-			,DateCreated
-			)
-		SELECT @Idlead
-			,IdListing
-			,1
-			,Getdate()
-		FROM @ContactListings
-		WHERE Action = 'add'
-
-		---contact Locations
-		DELETE
-		FROM ContactLocation
-		WHERE IdContact = @IdContact
-			AND IdContactLocation IN (
-				SELECT IdContactLocation
-				FROM @ContactLocations
-				WHERE Action = 'delete'
-				)
-
-		INSERT INTO ContactLocation (
-			IdContact
-			,NAME
-			,Region
-			)
-		SELECT @Idcontact
-			,NAME
-			,Region
-		FROM @ContactLocations
-		WHERE Action = 'add'
-
-		---contact Area
-		DELETE
-		FROM ContactArea
-		WHERE Idcontact = @Idcontact
-			AND IdContactArea IN (
-				SELECT IdContactArea
-				FROM @ContactAreas
-				WHERE Action = 'delete'
-				)
-
-		INSERT INTO ContactArea (
-			IdContact
-			,NAME
-			,Region
-			)
-		SELECT @IdContact
-			,NAME
-			,Region
-		FROM @ContactAreas
-		WHERE Action = 'add'
-
-		---Contact PropertyType
-		DELETE
-		FROM ContactPropertyType
-		WHERE Idcontact = @IdContact
-			AND IdPropertyType IN (
-				SELECT IdPropertyType
-				FROM @ContactPropertyTypes
-				WHERE Action = 'delete'
-				)
-
-		INSERT INTO ContactPropertyType (
-			IdContact
-			,IdPropertyType
-			)
-		SELECT @IdContact
-			,IdPropertyType
-		FROM @ContactPropertyTypes
-		WHERE Action = 'add'
-
-		---Contact LifeStyle
-		DELETE
-		FROM ContactLifeStyle
-		WHERE Idcontact = @IdContact
-			AND IdLifeStyle IN (
-				SELECT IdLifeStyle
-				FROM @ContactLifeStyles
-				WHERE Action = 'delete'
-				)
-
-		INSERT INTO ContactLifeStyle (
-			IdContact
-			,IdLifeStyle
-			)
-		SELECT @IdContact
-			,IdLifeStyle
-		FROM @ContactLifeStyles
-		WHERE Action = 'add'
-
-		---Contact Channel
-		DELETE
-		FROM ContactChannel
-		WHERE Idcontact = @IdContact
-			AND IdChannel IN (
-				SELECT IdChannel
-				FROM @ContactChannels
-				WHERE Action = 'delete'
-				)
-
-		INSERT INTO ContactChannel (
-			IdContact
-			,IdChannel
-			)
-		SELECT @IdContact
-			,IdChannel
-		FROM @ContactChannels
-		WHERE Action = 'add'
-
-		---Contact CustomerType
-		DELETE
-		FROM ContactClientCustomerType
-		WHERE Idcontact = @IdContact
-			AND IdClientCustomerType IN (
-				SELECT IdClientCustomerType
-				FROM @ContactClientCustomerTypes
-				WHERE Action = 'delete'
-				)
-
-		INSERT INTO ContactClientCustomerType (
-			IdContact
-			,IdClientCustomerType
-			)
-		SELECT @IdContact
-			,IdClientCustomerType
-		FROM @ContactClientCustomerTypes
-		WHERE Action = 'add'
-
-		---Contact PropertyDescription
-		DELETE
-		FROM ContactPropertyDescriptionType
-		WHERE Idcontact = @IdContact
-			AND IdPropertyDescriptionType IN (
-				SELECT IdPropertyDescriptionType
-				FROM @ContactPropertyDescriptionTypes
-				WHERE Action = 'delete'
-				)
-
-		INSERT INTO ContactPropertyDescriptionType (
-			IdContact
-			,IdPropertyDescriptionType
-			)
-		SELECT @IdContact
-			,IdPropertyDescriptionType
-		FROM @ContactPropertyDescriptionTypes
-		WHERE Action = 'add'
-
-		---Contact Note
-		DELETE
-		FROM Contact_Note
-		WHERE Idcontact = @IdContact
-			AND IdContactNote IN (
-				SELECT IdContactNote
-				FROM @ContactNotes
-				WHERE [Action] = 'delete'
-				)
-
-		UPDATE a
-		SET a.Note = b.note
-		FROM Contact_Note a
-		INNER JOIN @ContactNotes b ON a.IdContactNote = b.IdContactNote
-		WHERE b.Action = 'update'
-			AND a.IdContact = @IdContact
-
-		INSERT INTO Contact_Note (
-			IdContact
-			,Note
-			)
-		SELECT @IdContact
-			,Note
-		FROM @ContactNotes
-		WHERE [Action] = 'add'
-
-		---Contact Preference
-		IF (
-				EXISTS (
-					SELECT 1
-					FROM dbo.ContactPreference WITH (NOLOCK)
-					WHERE IdContact = @IdContact
+			FROM ContactPhones
+			WHERE IdContactPhone IN (
+					SELECT IdContactPhone
+					FROM @ContactPhones
+					WHERE Action = 'delete'
 					)
-				)
-		BEGIN
-			UPDATE ContactPreference
-			SET Bedrooms = ISNULL(@Bedrooms, Bedrooms)
-				,Bathrooms = ISNULL(@Bathrooms, Bathrooms)
-				,MinPriceResidential = CASE 
-					WHEN @MinPriceResidential >= 0
-						THEN ISNULL(@MinPriceResidential, MinPriceResidential)
-					ELSE NULL
-					END
-				,MaxPriceResidential = CASE 
-					WHEN @MaxPriceResidential >= 0
-						THEN ISNULL(@MaxPriceResidential, MaxPriceResidential)
-					ELSE NULL
-					END
-				,MinSqFtResidential = CASE 
-					WHEN @MinSqFtResidential >= 0
-						THEN ISNULL(@MinSqFtResidential, MinSqFtResidential)
-					ELSE NULL
-					END
-				,MaxSqFtResidential = CASE 
-					WHEN @MaxSqFtResidential >= 0
-						THEN ISNULL(@MaxSqFtResidential, MaxSqFtResidential)
-					ELSE NULL
-					END
-				,MinPriceCommercial = CASE 
-					WHEN @MinPriceCommercial >= 0
-						THEN ISNULL(@MinPriceCommercial, MinPriceCommercial)
-					ELSE NULL
-					END
-				,MaxPriceCommercial = CASE 
-					WHEN @MaxPriceCommercial >= 0
-						THEN ISNULL(@MaxPriceCommercial, MaxPriceCommercial)
-					ELSE NULL
-					END
-				,MinSqFtCommercial = CASE 
-					WHEN @MinSqFtCommercial >= 0
-						THEN ISNULL(@MinSqFtCommercial, MinSqFtCommercial)
-					ELSE NULL
-					END
-				,MaxSqFtCommercial = CASE 
-					WHEN @MaxSqFtCommercial >= 0
-						THEN ISNULL(@MaxSqFtCommercial, MaxSqFtCommercial)
-					ELSE NULL
-					END
-				,LotAcreage = ISNULL(@LotAcreage, LotAcreage)
-				,IsDoormanRequired = ISNULL(@IsDoormanRequired, IsDoormanRequired)
-				,PetsAllowed = ISNULL(@PetsAllowed, PetsAllowed)
-				,IsPrimaryResidence = ISNULL(@IsPrimaryResidence, IsPrimaryResidence)
-				,IsIncomeProperty = ISNULL(@IsIncomeProperty, IsIncomeProperty)
-				,IdLeadStatus = ISNULL(@IdLeadStatus, IdLeadStatus)
-				,IsCurrentlyRenting = ISNULL(@IsCurrentlyRenting, IsCurrentlyRenting)
-				,MinCeilingHeight = CASE 
-					WHEN @MinCeilingHeight >= 0
-						THEN ISNULL(@MinCeilingHeight, MinCeilingHeight)
-					ELSE NULL
-					END
-				,MaxCeilingHeight = CASE 
-					WHEN @MaxCeilingHeight >= 0
-						THEN ISNULL(@MaxCeilingHeight, MaxCeilingHeight)
-					ELSE NULL
-					END
-				,HasLoadingDock = ISNULL(@HasLoadingDock, HasLoadingDock)
-				,MinPercentageOfOffice = CASE 
-					WHEN @MinPercentageOfOffice >= 0
-						THEN ISNULL(@MinPercentageOfOffice, MinPercentageOfOffice)
-					ELSE NULL
-					END
-				,MaxPercentageOfOffice = CASE 
-					WHEN @MaxPercentageOfOffice >= 0
-						THEN ISNULL(@MaxPercentageOfOffice, MaxPercentageOfOffice)
-					ELSE NULL
-					END
-				,MinCapRate = CASE 
-					WHEN @MinCapRate >= 0
-						THEN ISNULL(@MinCapRate, MinCapRate)
-					ELSE NULL
-					END
-				,MaxCapRate = CASE 
-					WHEN @MaxCapRate >= 0
-						THEN ISNULL(@MaxCapRate, MaxCapRate)
-					ELSE NULL
-					END
-				,IdLevelOfInterest = ISNULL(@IdLevelOfInterest, IdLevelOfInterest)
-				,ResidentialBudget = CASE 
-					WHEN @ResidentialBudget >= 0
-						THEN ISNULL(@ResidentialBudget, ResidentialBudget)
-					ELSE NULL
-					END
-				,CommercialBudget = CASE 
-					WHEN @CommercialBudget >= 0
-						THEN ISNULL(@CommercialBudget, CommercialBudget)
-					ELSE NULL
-					END
-			WHERE IdContact = @IdContact
-		END
-		ELSE IF (
-				EXISTS (
-					SELECT 1
-					FROM dbo.ContactTypes WITH (NOLOCK)
-					WHERE IdContact = @IdContact
-						AND IdContactType IN (
-							SELECT IdContactType
-							FROM dbo.Contact_ContactTypes WITH (NOLOCK)
-							WHERE LeadType IN (
-									'Residential'
-									,'Commercial'
-									)
-							)
-					)
-				)
-		BEGIN
-			INSERT INTO ContactPreference (
-				idcontact
-				,bedrooms
-				,bathrooms
-				,minpriceresidential
-				,maxpriceresidential
-				,minsqftresidential
-				,maxsqftresidential
-				,lotacreage
-				,isdoormanrequired
-				,petsallowed
-				,isprimaryresidence
-				,isincomeproperty
-				,idleadstatus
-				,iscurrentlyrenting
-				,minceilingheight
-				,maxceilingheight
-				,hasloadingdock
-				,minpercentageofoffice
-				,maxpercentageofoffice
-				,mincaprate
-				,maxcaprate
-				,minpricecommercial
-				,maxpricecommercial
-				,minsqftcommercial
-				,maxsqftcommercial
-				,idlevelofinterest
-				,ResidentialBudget
-				,CommercialBudget
-				)
-			SELECT @IdContact
-				,@Bedrooms
-				,@Bathrooms
-				,@MinPriceResidential
-				,@MaxPriceResidential
-				,@MinSqFtResidential
-				,@MaxSqFtResidential
-				,@LotAcreage
-				,@IsDoormanRequired
-				,@PetsAllowed
-				,@IsPrimaryResidence
-				,@IsIncomeProperty
-				,ISNULL(@IdLeadStatus, 10)
-				,@IsCurrentlyRenting
-				,@MinCeilingHeight
-				,@MaxCeilingHeight
-				,@HasLoadingDock
-				,@MinPercentageOfOffice
-				,@MaxPercentageOfOffice
-				,@MinCapRate
-				,@MaxCapRate
-				,@MinPriceCommercial
-				,@MaxPriceCommercial
-				,@MinSqFtCommercial
-				,@MaxSqFtCommercial
-				,@IdLevelOfInterest
-				,@ResidentialBudget
-				,@CommercialBudget
-		END
 
-		---Contact SellerPreference
-		IF (
-				EXISTS (
-					SELECT 1
-					FROM dbo.SellerPreference WITH (NOLOCK)
-					WHERE IdContact = @IdContact
-					)
-				)
-		BEGIN
-			UPDATE SellerPreference
-			SET Bedrooms = ISNULL(@SellerBedrooms, Bedrooms)
-				,Bathrooms = ISNULL(@SellerBathrooms, Bathrooms)
-				,MinPrice = CASE 
-					WHEN @SellerMinPrice >= 0
-						THEN ISNULL(@SellerMinPrice, MinPrice)
-					ELSE NULL
-					END
-				,MaxPrice = CASE 
-					WHEN @SellerMaxPrice >= 0
-						THEN ISNULL(@SellerMaxPrice, MaxPrice)
-					ELSE NULL
-					END
-				,IdListing = ISNULL(@SellerIdListing, IdListing)
-				,Address1 = ISNULL(@SellerAddress1, Address1)
-				,Address2 = ISNULL(@SellerAddress2, Address2)
-				,Country = ISNULL(@SellerCountry, Country)
-				,STATE = ISNULL(@SellerState, STATE)
-				,City = ISNULL(@SellerCity, City)
-				,Zip = ISNULL(@SellerZip, Zip)
-			WHERE IdContact = @IdContact
-		END
-		ELSE IF (
-				EXISTS (
-					SELECT 1
-					FROM dbo.ContactTypes WITH (NOLOCK)
-					WHERE IdContact = @IdContact
-						AND IdContactType = (
-							SELECT TOP 1 IdContactType
-							FROM dbo.Contact_ContactTypes WITH (NOLOCK)
-							WHERE LeadType = 'Seller'
-							)
-					)
-				)
-		BEGIN
-			INSERT INTO SellerPreference (
+			INSERT INTO ContactPhones (
 				IdContact
-				,IdListing
-				,Address1
-				,Address2
-				,Country
-				,STATE
-				,City
-				,Zip
-				,Bedrooms
-				,Bathrooms
-				,MinPrice
-				,MaxPrice
+				,IdPhoneType
+				,Phone
+				,Verified
+				,[Primary]
 				)
 			SELECT @IdContact
-				,@SellerIdListing
-				,@SellerAddress1
-				,@SellerAddress2
-				,@SellerCountry
-				,@SellerState
-				,@SellerCity
-				,@SellerZip
-				,@SellerBedrooms
-				,@SellerBathrooms
-				,@SellerMinPrice
-				,@SellerMaxPrice
-		END
+				,IdPhoneType
+				,Phone
+				,Verified
+				,[Primary]
+			FROM @ContactPhones
+			WHERE Action = 'add'
 
-		---Contact RenterPreference
-		IF (
-				EXISTS (
-					SELECT 1
-					FROM dbo.RenterPreference WITH (NOLOCK)
-					WHERE IdContact = @IdContact
+			UPDATE a
+			SET a.IdPhoneType = b.IdPhoneType
+				,a.Phone = b.Phone
+				,a.Verified = b.Verified
+				,a.[Primary] = b.[Primary]
+			FROM ContactPhones a
+			INNER JOIN @ContactPhones b ON a.IdContactPhone = b.IdContactPhone
+			WHERE b.Action = 'update'
+
+			IF NOT EXISTS (
+					SELECT TOP 1 1
+					FROM ContactPhones WITH (NOLOCK)
+					WHERE IDCONTACT = @IdContact
+						AND [Primary] = 1
 					)
-				)
-		BEGIN
-			UPDATE RenterPreference
-			SET Bedrooms = ISNULL(@RenterBedrooms, Bedrooms)
-				,Bathrooms = ISNULL(@RenterBathrooms, Bathrooms)
-				,MinPrice = CASE 
-					WHEN @RenterMinPrice >= 0
-						THEN ISNULL(@RenterMinPrice, MinPrice)
-					ELSE NULL
-					END
-				,MaxPrice = CASE 
-					WHEN @RenterMaxPrice >= 0
-						THEN ISNULL(@RenterMaxPrice, MaxPrice)
-					ELSE NULL
-					END
-				,IdListing = ISNULL(@RenterIdListing, IdListing)
-				,Address1 = ISNULL(@RenterAddress1, Address1)
-				,Address2 = ISNULL(@RenterAddress2, Address2)
-				,Country = ISNULL(@RenterCountry, Country)
-				,STATE = ISNULL(@RenterState, STATE)
-				,City = ISNULL(@RenterCity, City)
-				,Zip = ISNULL(@RenterZip, Zip)
-				,Budget = CASE 
-					WHEN @RenterBudget >= 0
-						THEN ISNULL(@RenterBudget, Budget)
-					ELSE NULL
-					END
-			WHERE IdContact = @IdContact
-		END
-		ELSE IF (
-				EXISTS (
-					SELECT 1
-					FROM dbo.ContactTypes WITH (NOLOCK)
-					WHERE IdContact = @IdContact
-						AND IdContactType = (
-							SELECT TOP 1 IdContactType
-							FROM dbo.Contact_ContactTypes WITH (NOLOCK)
-							WHERE LeadType = 'Renter'
-							)
+				AND NOT EXISTS (
+					SELECT TOP 1 1
+					FROM @ContactPhones
+					WHERE ISNULL(IdContactPhone, 0) > 1
 					)
-				)
-		BEGIN
-			INSERT INTO RenterPreference (
-				IdContact
-				,IdListing
-				,Address1
-				,Address2
-				,Country
-				,STATE
-				,City
-				,Zip
-				,Bedrooms
-				,Bathrooms
-				,MinPrice
-				,MaxPrice
-				,Budget
-				)
-			SELECT @IdContact
-				,@RenterIdListing
-				,@RenterAddress1
-				,@RenterAddress2
-				,@RenterCountry
-				,@RenterState
-				,@RenterCity
-				,@RenterZip
-				,@RenterBedrooms
-				,@RenterBathrooms
-				,@RenterMinPrice
-				,@RenterMaxPrice
-				,@RenterBudget
-		END
-
-		---Contact LandlordPreference
-		IF (
-				EXISTS (
-					SELECT 1
-					FROM dbo.LandlordPreference WITH (NOLOCK)
-					WHERE IdContact = @IdContact
-					)
-				)
-		BEGIN
-			UPDATE LandlordPreference
-			SET Bedrooms = ISNULL(@LandlordBedrooms, Bedrooms)
-				,Bathrooms = ISNULL(@LandlordBathrooms, Bathrooms)
-				,MinPrice = CASE 
-					WHEN @LandlordMinPrice >= 0
-						THEN ISNULL(@LandlordMinPrice, MinPrice)
-					ELSE NULL
-					END
-				,MaxPrice = CASE 
-					WHEN @LandlordMaxPrice >= 0
-						THEN ISNULL(@LandlordMaxPrice, MaxPrice)
-					ELSE NULL
-					END
-				,IdListing = ISNULL(@LandlordIdListing, IdListing)
-				,Address1 = ISNULL(@LandlordAddress1, Address1)
-				,Address2 = ISNULL(@LandlordAddress2, Address2)
-				,Country = ISNULL(@LandlordCountry, Country)
-				,STATE = ISNULL(@LandlordState, STATE)
-				,City = ISNULL(@LandlordCity, City)
-				,Zip = ISNULL(@LandlordZip, Zip)
-			WHERE IdContact = @IdContact
-		END
-		ELSE IF (
-				EXISTS (
-					SELECT 1
-					FROM dbo.ContactTypes WITH (NOLOCK)
-					WHERE IdContact = @IdContact
-						AND IdContactType = (
-							SELECT TOP 1 IdContactType
-							FROM dbo.Contact_ContactTypes WITH (NOLOCK)
-							WHERE LeadType = 'Landlord'
-							)
-					)
-				)
-		BEGIN
-			INSERT INTO LandlordPreference (
-				IdContact
-				,IdListing
-				,Address1
-				,Address2
-				,Country
-				,STATE
-				,City
-				,Zip
-				,Bedrooms
-				,Bathrooms
-				,MinPrice
-				,MaxPrice
-				)
-			SELECT @IdContact
-				,@LandlordIdListing
-				,@LandlordAddress1
-				,@LandlordAddress2
-				,@LandlordCountry
-				,@LandlordState
-				,@LandlordCity
-				,@LandlordZip
-				,@LandlordBedrooms
-				,@LandlordBathrooms
-				,@LandlordMinPrice
-				,@LandlordMaxPrice
-		END
-
-		---Contact Company
-		IF ISNULL(@IdCompany, '') <> ''
-		BEGIN
-			UPDATE ContactCompanies
-			SET NAME = @CompanyName
-				,EmployeeCount = @CompanyEmployeeCount
-			WHERE IdCompany = @IdCompany
-		END
-
-		IF ISNULL(@CompanyName, '') <> ''
-			AND ISNULL(@IdCompany, '') = ''
-		BEGIN
-			INSERT INTO ContactCompanies (
-				IdWebsite
-				,NAME
-				,EmployeeCount
-				)
-			SELECT @IdWebsite
-				,@CompanyName
-				,@CompanyEmployeeCount
-
-			SET @IdCompany = SCOPE_IDENTITY()
-
-			UPDATE Contact
-			SET IdCompany = @IdCompany
-			WHERE Idcontact = @Idcontact
-		END
-
-		EXEC usp_CRM_ContactListingAddressUpdate @IdContact
-			,@IdAccountGroup
-			,@IdWebsite
-
-		----Lead Update
-		SET @LeadFlag = CASE 
-				WHEN ISNULL(@IdUser, '') = ''
-					THEN @LeadFlag
-				ELSE NULL
-				END --Only Broker-level users can set LeadFlag
-
-		DECLARE @CurrentStatus AS INT
-			,@CompanyLeadFlag VARCHAR(100)
-
-		SELECT @CurrentStatus = IdLeadStatus
-			,@CompanyLeadFlag = ISNULL(LeadFlag, '')
-		FROM dbo.Lead
-		WHERE IdLead = @IdLead
-
-		UPDATE dbo.Lead
-		SET IdLeadStatus = @IdLeadStatus
-			,IdLeadType = @IdLeadType
-			,LeadFlag = ISNULL(@LeadFlag, LeadFlag)
-			,Referral = ISNULL(@Referral, Referral)
-			,DateLastActive = Getdate()
-		WHERE IdLead = @IdLead
-
-		--------------------------------------------
-		-- Update Lead Activity
-		--------------------------------------------
-		EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
-			,@IdLeadContact = @IdContact
-			,@ActivityType = 1010
-			,@IdAgent = @IdAgent
-			,@IdRecord = ''
-			,@Comments = @Comments
-			,@IdContact = @IdContact
-			,@IdAppUser = @IdAppUser
-
-		IF @CurrentStatus <> @IdLeadStatus
-		BEGIN
-			DECLARE @LeadStatusName NVARCHAR(100)
-				,@IdCampaign INT
-
-			SELECT @LeadStatusName = NAME
-			FROM dbo.LeadStatus
-			WHERE IdLeadStatus = @IdLeadStatus
-
-			EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
-				,@IdLeadContact = @IdContact
-				,@ActivityType = 40
-				,@IdAgent = @IdAgent
-				,@IdRecord = ''
-				,@Comments = @LeadStatusName
-				,@IdContact = @IdContact
-		END
-
-		----Kuper Automated Lead Assignment KUPER-409
-		IF @IdAccountGroup = 10
-			AND @IdAccount = 874
-			IF ISNULL(@IdAgent, '') <> ''
-				AND @IdLeadStatus = 50
-				AND @CompanyLeadFlag = 'Company Lead'
 			BEGIN
-				EXEC usp_CRM_ReassignLead @IdLead = @IdLead
-					,@IdAgent = ''
-					,@Comments = 'Automated Lead Reassignment - Marked as Cold by Agent'
+				UPDATE ContactPhones
+				SET [Primary] = 1
+				WHERE Idcontact = @IdContact
+					AND Phone = (
+						SELECT TOP 1 Phone
+						FROM @ContactPhones
+						WHERE [Primary] = 1
+						)
 			END
 
-		IF @IdAccountGroup = 434
-			AND @IdAppUserConsultant <> @OldIdAppUserConsultant
-			AND ISNULL(@IdAppUserConsultant, '') <> ''
-			EXEC [usp_GTS_ConsultantAssignedNotification] @IdContact = @IdContact
-				,@IdAppUserConsultant = @IdAppUserConsultant
+			----address
+			DELETE
+			FROM ContactAddresses
+			WHERE IdContactAddress IN (
+					SELECT IdContactAddress
+					FROM @ContactAddresses
+					WHERE Action = 'delete'
+					)
 
-		COMMIT TRANSACTION UpdateContact
-	END TRY
+			INSERT INTO ContactAddresses (
+				Idcontact
+				,Address1
+				,Address2
+				,City
+				,STATE
+				,Zip
+				,Country
+				)
+			SELECT @Idcontact
+				,Address1
+				,Address2
+				,City
+				,[State]
+				,Zip
+				,Country
+			FROM @ContactAddresses
+			WHERE Action = 'add'
 
-	BEGIN CATCH
-		ROLLBACK TRANSACTION UpdateContact
+			UPDATE a
+			SET a.Address1 = b.Address1
+				,a.Address2 = b.Address2
+				,a.City = b.City
+				,a.[State] = b.[State]
+				,a.zip = b.zip
+				,a.country = b.country
+			FROM ContactAddresses a
+			INNER JOIN @ContactAddresses b ON a.IdContactAddress = b.IdContactAddress
+			WHERE b.Action = 'update'
 
-		DECLARE @ErrorMessage VARCHAR(MAX)
+			----Family
+			DECLARE @RelationName VARCHAR(32)
+				,@IdContactRelationshipType INT
+				,@RelationBirthday DATE = NULL
+				,@RelationNotes VARCHAR(Max) = NULL
+				,@RelationMin INT
+				,@RelationMax INT
+				,@Action VARCHAR(30)
 
-		SELECT @ErrorMessage = ERROR_MESSAGE();
+			SELECT @RelationMin = Min(IdContactFamilyMember)
+				,@RelationMax = Max(IdContactFamilyMember)
+			FROM @ContactFamilyMembers
 
-		RAISERROR (
-				@ErrorMessage
-				,16
+			WHILE @RelationMin <= @RelationMax
+			BEGIN
+				SELECT @RelationName = NAME
+					,@IdContactRelationshipType = IdContactRelationshipType
+					,@RelationBirthday = Birthday
+					,@RelationNotes = Notes
+					,@Action = [Action]
+				FROM @ContactFamilyMembers
+				WHERE IdContactFamilyMember = @RelationMin
+
+				IF @Action = 'add'
+					EXEC [usp_AddcontactFamilyMember] @IdContact = @IdContact
+						,@Name = @RelationName
+						,@IdContactRelationshipType = @IdContactRelationshipType
+						,@Birthday = @RelationBirthday
+						,@Notes = @RelationNotes
+				ELSE IF @Action = 'delete'
+					EXEC [usp_RemoveContactFamilyMember] @IdContactFamilyMember = @RelationMin
+				ELSE IF @Action = 'update'
+					EXEC [usp_UpdateContactFamilyMember] @IdContactFamilyMember = @RelationMin
+						,@Name = @RelationName
+						,@IdContactRelationshipType = @IdContactRelationshipType
+						,@Birthday = @RelationBirthday
+						,@Notes = @RelationNotes
+
+				SELECT @RelationMin = Min(IdContactFamilyMember)
+				FROM @ContactFamilyMembers
+				WHERE IdContactFamilyMember > @RelationMin
+			END
+
+			---contact type
+			DELETE
+			FROM ContactTypes
+			WHERE Idcontact = @IdContact
+				AND IdContactType IN (
+					SELECT IdContactType
+					FROM @ContactTypes
+					WHERE Action = 'delete'
+					)
+
+			IF EXISTS (
+					SELECT 1
+					FROM @ContactTypes
+					WHERE Action = 'delete'
+						AND NAME = 'Landlord'
+					)
+				DELETE
+				FROM LandlordPreference
+				WHERE IdContact = @IdContact
+
+			IF EXISTS (
+					SELECT 1
+					FROM @ContactTypes
+					WHERE Action = 'delete'
+						AND NAME = 'Renter'
+					)
+				DELETE
+				FROM RenterPreference
+				WHERE IdContact = @IdContact
+
+			IF EXISTS (
+					SELECT 1
+					FROM @ContactTypes
+					WHERE Action = 'delete'
+						AND NAME = 'Seller'
+					)
+				DELETE
+				FROM SellerPreference
+				WHERE IdContact = @IdContact
+
+			INSERT INTO ContactTypes (
+				IdContact
+				,IdContactType
+				)
+			SELECT @IdContact
+				,IdContactType
+			FROM @ContactTypes
+			WHERE Action = 'add'
+
+			IF ISNULL(@Idlead, '') = ''
+				AND EXISTS (
+					SELECT 1
+					FROM Contact_ContactTypes WITH (NOLOCK)
+					WHERE IdContactType IN (
+							SELECT IdContactType
+							FROM ContactTypes WITH (NOLOCK)
+							WHERE IdContact = @IdContact
+							)
+						AND ISNULL(LeadType, '') <> ''
+					)
+			BEGIN
+				INSERT INTO dbo.lead (
+					idwebsite
+					,idcontact
+					,iduser
+					,idleadstatus
+					,idleadtype
+					,leadflag
+					,referral
+					)
+				VALUES (
+					0
+					,-- IdWebsite - int 
+					@IdContact
+					,-- IdContact - int 
+					0
+					,-- IdUser - int 
+					ISNULL(@IdLeadStatus, @IdLeadStatusDefault)
+					,
+					-- IdLeadStatus - int 
+					ISNULL(@IdLeadType, @IdLeadTypeDefault)
+					,-- IdLeadType - int 
+					@LeadFlag
+					,@Referral
+					)
+
+				IF @IdAgent <> @OldIdAgent
+					EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
+						,@IdLeadContact = @IdContact
+						,@ActivityType = 1
+						,@IdAgent = @IdAgent
+						,@IdRecord = ''
+						,@Comments = 'Lead Assigned'
+			END
+
+			IF NOT EXISTS (
+					SELECT 1
+					FROM Contact_ContactTypes a WITH (NOLOCK)
+					INNER JOIN ContactTypes b WITH (NOLOCK) ON a.IdContactType = b.IdContactType
+					WHERE b.IdContact = @IdContact
+						AND a.NAME IN (
+							'Commercial Buyer'
+							,'Residential Buyer'
+							)
+					)
+				DELETE
+				FROM ContactPreference
+				WHERE IdContact = @IdContact
+
+			---contact listing
+			DELETE
+			FROM LeadRecordAssociation
+			WHERE IdLead = @Idlead
+				AND IdRecord IN (
+					SELECT IdListing
+					FROM @ContactListings
+					WHERE Action = 'delete'
+					)
+
+			INSERT INTO LeadRecordAssociation (
+				IdLead
+				,IdRecord
+				,RecordType
+				,DateCreated
+				)
+			SELECT @Idlead
+				,IdListing
 				,1
-				);
+				,Getdate()
+			FROM @ContactListings
+			WHERE Action = 'add'
 
-		SELECT - 1 AS Result;
-	END CATCH
+			---contact Locations
+			DELETE
+			FROM ContactLocation
+			WHERE IdContact = @IdContact
+				AND IdContactLocation IN (
+					SELECT IdContactLocation
+					FROM @ContactLocations
+					WHERE Action = 'delete'
+					)
+
+			INSERT INTO ContactLocation (
+				IdContact
+				,NAME
+				,Region
+				)
+			SELECT @Idcontact
+				,NAME
+				,Region
+			FROM @ContactLocations
+			WHERE Action = 'add'
+
+			---contact Area
+			DELETE
+			FROM ContactArea
+			WHERE Idcontact = @Idcontact
+				AND IdContactArea IN (
+					SELECT IdContactArea
+					FROM @ContactAreas
+					WHERE Action = 'delete'
+					)
+
+			INSERT INTO ContactArea (
+				IdContact
+				,NAME
+				,Region
+				)
+			SELECT @IdContact
+				,NAME
+				,Region
+			FROM @ContactAreas
+			WHERE Action = 'add'
+
+			---Contact PropertyType
+			DELETE
+			FROM ContactPropertyType
+			WHERE Idcontact = @IdContact
+				AND IdPropertyType IN (
+					SELECT IdPropertyType
+					FROM @ContactPropertyTypes
+					WHERE Action = 'delete'
+					)
+
+			INSERT INTO ContactPropertyType (
+				IdContact
+				,IdPropertyType
+				)
+			SELECT @IdContact
+				,IdPropertyType
+			FROM @ContactPropertyTypes
+			WHERE Action = 'add'
+
+			---Contact LifeStyle
+			DELETE
+			FROM ContactLifeStyle
+			WHERE Idcontact = @IdContact
+				AND IdLifeStyle IN (
+					SELECT IdLifeStyle
+					FROM @ContactLifeStyles
+					WHERE Action = 'delete'
+					)
+
+			INSERT INTO ContactLifeStyle (
+				IdContact
+				,IdLifeStyle
+				)
+			SELECT @IdContact
+				,IdLifeStyle
+			FROM @ContactLifeStyles
+			WHERE Action = 'add'
+
+			---Contact Channel
+			DELETE
+			FROM ContactChannel
+			WHERE Idcontact = @IdContact
+				AND IdChannel IN (
+					SELECT IdChannel
+					FROM @ContactChannels
+					WHERE Action = 'delete'
+					)
+
+			INSERT INTO ContactChannel (
+				IdContact
+				,IdChannel
+				)
+			SELECT @IdContact
+				,IdChannel
+			FROM @ContactChannels
+			WHERE Action = 'add'
+
+			---Contact CustomerType
+			DELETE
+			FROM ContactClientCustomerType
+			WHERE Idcontact = @IdContact
+				AND IdClientCustomerType IN (
+					SELECT IdClientCustomerType
+					FROM @ContactClientCustomerTypes
+					WHERE Action = 'delete'
+					)
+
+			INSERT INTO ContactClientCustomerType (
+				IdContact
+				,IdClientCustomerType
+				)
+			SELECT @IdContact
+				,IdClientCustomerType
+			FROM @ContactClientCustomerTypes
+			WHERE Action = 'add'
+
+			---Contact PropertyDescription
+			DELETE
+			FROM ContactPropertyDescriptionType
+			WHERE Idcontact = @IdContact
+				AND IdPropertyDescriptionType IN (
+					SELECT IdPropertyDescriptionType
+					FROM @ContactPropertyDescriptionTypes
+					WHERE Action = 'delete'
+					)
+
+			INSERT INTO ContactPropertyDescriptionType (
+				IdContact
+				,IdPropertyDescriptionType
+				)
+			SELECT @IdContact
+				,IdPropertyDescriptionType
+			FROM @ContactPropertyDescriptionTypes
+			WHERE Action = 'add'
+
+			---Contact Note
+			DELETE
+			FROM Contact_Note
+			WHERE Idcontact = @IdContact
+				AND IdContactNote IN (
+					SELECT IdContactNote
+					FROM @ContactNotes
+					WHERE [Action] = 'delete'
+					)
+
+			UPDATE a
+			SET a.Note = b.note
+			FROM Contact_Note a
+			INNER JOIN @ContactNotes b ON a.IdContactNote = b.IdContactNote
+			WHERE b.Action = 'update'
+				AND a.IdContact = @IdContact
+
+			INSERT INTO Contact_Note (
+				IdContact
+				,Note
+				)
+			SELECT @IdContact
+				,Note
+			FROM @ContactNotes
+			WHERE [Action] = 'add'
+
+			---Contact Preference
+			IF (
+					EXISTS (
+						SELECT 1
+						FROM dbo.ContactPreference WITH (NOLOCK)
+						WHERE IdContact = @IdContact
+						)
+					)
+			BEGIN
+				UPDATE ContactPreference
+				SET Bedrooms = ISNULL(@Bedrooms, Bedrooms)
+					,Bathrooms = ISNULL(@Bathrooms, Bathrooms)
+					,MinPriceResidential = CASE 
+						WHEN @MinPriceResidential >= 0
+							THEN ISNULL(@MinPriceResidential, MinPriceResidential)
+						ELSE NULL
+						END
+					,MaxPriceResidential = CASE 
+						WHEN @MaxPriceResidential >= 0
+							THEN ISNULL(@MaxPriceResidential, MaxPriceResidential)
+						ELSE NULL
+						END
+					,MinSqFtResidential = CASE 
+						WHEN @MinSqFtResidential >= 0
+							THEN ISNULL(@MinSqFtResidential, MinSqFtResidential)
+						ELSE NULL
+						END
+					,MaxSqFtResidential = CASE 
+						WHEN @MaxSqFtResidential >= 0
+							THEN ISNULL(@MaxSqFtResidential, MaxSqFtResidential)
+						ELSE NULL
+						END
+					,MinPriceCommercial = CASE 
+						WHEN @MinPriceCommercial >= 0
+							THEN ISNULL(@MinPriceCommercial, MinPriceCommercial)
+						ELSE NULL
+						END
+					,MaxPriceCommercial = CASE 
+						WHEN @MaxPriceCommercial >= 0
+							THEN ISNULL(@MaxPriceCommercial, MaxPriceCommercial)
+						ELSE NULL
+						END
+					,MinSqFtCommercial = CASE 
+						WHEN @MinSqFtCommercial >= 0
+							THEN ISNULL(@MinSqFtCommercial, MinSqFtCommercial)
+						ELSE NULL
+						END
+					,MaxSqFtCommercial = CASE 
+						WHEN @MaxSqFtCommercial >= 0
+							THEN ISNULL(@MaxSqFtCommercial, MaxSqFtCommercial)
+						ELSE NULL
+						END
+					,LotAcreage = ISNULL(@LotAcreage, LotAcreage)
+					,IsDoormanRequired = ISNULL(@IsDoormanRequired, IsDoormanRequired)
+					,PetsAllowed = ISNULL(@PetsAllowed, PetsAllowed)
+					,IsPrimaryResidence = ISNULL(@IsPrimaryResidence, IsPrimaryResidence)
+					,IsIncomeProperty = ISNULL(@IsIncomeProperty, IsIncomeProperty)
+					,IdLeadStatus = ISNULL(@IdLeadStatus, IdLeadStatus)
+					,IsCurrentlyRenting = ISNULL(@IsCurrentlyRenting, IsCurrentlyRenting)
+					,MinCeilingHeight = CASE 
+						WHEN @MinCeilingHeight >= 0
+							THEN ISNULL(@MinCeilingHeight, MinCeilingHeight)
+						ELSE NULL
+						END
+					,MaxCeilingHeight = CASE 
+						WHEN @MaxCeilingHeight >= 0
+							THEN ISNULL(@MaxCeilingHeight, MaxCeilingHeight)
+						ELSE NULL
+						END
+					,HasLoadingDock = ISNULL(@HasLoadingDock, HasLoadingDock)
+					,MinPercentageOfOffice = CASE 
+						WHEN @MinPercentageOfOffice >= 0
+							THEN ISNULL(@MinPercentageOfOffice, MinPercentageOfOffice)
+						ELSE NULL
+						END
+					,MaxPercentageOfOffice = CASE 
+						WHEN @MaxPercentageOfOffice >= 0
+							THEN ISNULL(@MaxPercentageOfOffice, MaxPercentageOfOffice)
+						ELSE NULL
+						END
+					,MinCapRate = CASE 
+						WHEN @MinCapRate >= 0
+							THEN ISNULL(@MinCapRate, MinCapRate)
+						ELSE NULL
+						END
+					,MaxCapRate = CASE 
+						WHEN @MaxCapRate >= 0
+							THEN ISNULL(@MaxCapRate, MaxCapRate)
+						ELSE NULL
+						END
+					,IdLevelOfInterest = ISNULL(@IdLevelOfInterest, IdLevelOfInterest)
+					,ResidentialBudget = CASE 
+						WHEN @ResidentialBudget >= 0
+							THEN ISNULL(@ResidentialBudget, ResidentialBudget)
+						ELSE NULL
+						END
+					,CommercialBudget = CASE 
+						WHEN @CommercialBudget >= 0
+							THEN ISNULL(@CommercialBudget, CommercialBudget)
+						ELSE NULL
+						END
+					,IdPropertyPurpose = CASE 
+						WHEN @IdPropertyPurpose = - 1
+							THEN NULL
+						ELSE ISNULL(@IdPropertyPurpose, IdPropertyPurpose)
+						END
+				WHERE IdContact = @IdContact
+			END
+			ELSE IF (
+					EXISTS (
+						SELECT 1
+						FROM dbo.ContactTypes WITH (NOLOCK)
+						WHERE IdContact = @IdContact
+							AND IdContactType IN (
+								SELECT IdContactType
+								FROM dbo.Contact_ContactTypes WITH (NOLOCK)
+								WHERE LeadType IN (
+										'Residential'
+										,'Commercial'
+										)
+								)
+						)
+					)
+			BEGIN
+				INSERT INTO ContactPreference (
+					idcontact
+					,bedrooms
+					,bathrooms
+					,minpriceresidential
+					,maxpriceresidential
+					,minsqftresidential
+					,maxsqftresidential
+					,lotacreage
+					,isdoormanrequired
+					,petsallowed
+					,isprimaryresidence
+					,isincomeproperty
+					,idleadstatus
+					,iscurrentlyrenting
+					,minceilingheight
+					,maxceilingheight
+					,hasloadingdock
+					,minpercentageofoffice
+					,maxpercentageofoffice
+					,mincaprate
+					,maxcaprate
+					,minpricecommercial
+					,maxpricecommercial
+					,minsqftcommercial
+					,maxsqftcommercial
+					,idlevelofinterest
+					,ResidentialBudget
+					,CommercialBudget
+					,IdPropertyPurpose
+					)
+				SELECT @IdContact
+					,@Bedrooms
+					,@Bathrooms
+					,@MinPriceResidential
+					,@MaxPriceResidential
+					,@MinSqFtResidential
+					,@MaxSqFtResidential
+					,@LotAcreage
+					,@IsDoormanRequired
+					,@PetsAllowed
+					,@IsPrimaryResidence
+					,@IsIncomeProperty
+					,@IdLeadStatusDefault
+					,@IsCurrentlyRenting
+					,@MinCeilingHeight
+					,@MaxCeilingHeight
+					,@HasLoadingDock
+					,@MinPercentageOfOffice
+					,@MaxPercentageOfOffice
+					,@MinCapRate
+					,@MaxCapRate
+					,@MinPriceCommercial
+					,@MaxPriceCommercial
+					,@MinSqFtCommercial
+					,@MaxSqFtCommercial
+					,@IdLevelOfInterest
+					,@ResidentialBudget
+					,@CommercialBudget
+					,NULLIF(@IdPropertyPurpose, - 1)
+			END
+
+			---Contact SellerPreference
+			IF (
+					EXISTS (
+						SELECT 1
+						FROM dbo.SellerPreference WITH (NOLOCK)
+						WHERE IdContact = @IdContact
+						)
+					)
+			BEGIN
+				UPDATE SellerPreference
+				SET Bedrooms = ISNULL(@SellerBedrooms, Bedrooms)
+					,Bathrooms = ISNULL(@SellerBathrooms, Bathrooms)
+					,MinPrice = CASE 
+						WHEN @SellerMinPrice >= 0
+							THEN ISNULL(@SellerMinPrice, MinPrice)
+						ELSE NULL
+						END
+					,MaxPrice = CASE 
+						WHEN @SellerMaxPrice >= 0
+							THEN ISNULL(@SellerMaxPrice, MaxPrice)
+						ELSE NULL
+						END
+					,IdListing = ISNULL(@SellerIdListing, IdListing)
+					,Address1 = ISNULL(@SellerAddress1, Address1)
+					,Address2 = ISNULL(@SellerAddress2, Address2)
+					,Country = ISNULL(@SellerCountry, Country)
+					,STATE = ISNULL(@SellerState, STATE)
+					,City = ISNULL(@SellerCity, City)
+					,Zip = ISNULL(@SellerZip, Zip)
+				WHERE IdContact = @IdContact
+			END
+			ELSE IF (
+					EXISTS (
+						SELECT 1
+						FROM dbo.ContactTypes WITH (NOLOCK)
+						WHERE IdContact = @IdContact
+							AND IdContactType = (
+								SELECT TOP 1 IdContactType
+								FROM dbo.Contact_ContactTypes WITH (NOLOCK)
+								WHERE LeadType = 'Seller'
+								)
+						)
+					)
+			BEGIN
+				INSERT INTO SellerPreference (
+					IdContact
+					,IdListing
+					,Address1
+					,Address2
+					,Country
+					,STATE
+					,City
+					,Zip
+					,Bedrooms
+					,Bathrooms
+					,MinPrice
+					,MaxPrice
+					)
+				SELECT @IdContact
+					,@SellerIdListing
+					,@SellerAddress1
+					,@SellerAddress2
+					,@SellerCountry
+					,@SellerState
+					,@SellerCity
+					,@SellerZip
+					,@SellerBedrooms
+					,@SellerBathrooms
+					,@SellerMinPrice
+					,@SellerMaxPrice
+			END
+
+			---Contact RenterPreference
+			IF (
+					EXISTS (
+						SELECT 1
+						FROM dbo.RenterPreference WITH (NOLOCK)
+						WHERE IdContact = @IdContact
+						)
+					)
+			BEGIN
+				UPDATE RenterPreference
+				SET Bedrooms = ISNULL(@RenterBedrooms, Bedrooms)
+					,Bathrooms = ISNULL(@RenterBathrooms, Bathrooms)
+					,MinPrice = CASE 
+						WHEN @RenterMinPrice >= 0
+							THEN ISNULL(@RenterMinPrice, MinPrice)
+						ELSE NULL
+						END
+					,MaxPrice = CASE 
+						WHEN @RenterMaxPrice >= 0
+							THEN ISNULL(@RenterMaxPrice, MaxPrice)
+						ELSE NULL
+						END
+					,IdListing = ISNULL(@RenterIdListing, IdListing)
+					,Address1 = ISNULL(@RenterAddress1, Address1)
+					,Address2 = ISNULL(@RenterAddress2, Address2)
+					,Country = ISNULL(@RenterCountry, Country)
+					,STATE = ISNULL(@RenterState, STATE)
+					,City = ISNULL(@RenterCity, City)
+					,Zip = ISNULL(@RenterZip, Zip)
+					,Budget = CASE 
+						WHEN @RenterBudget >= 0
+							THEN ISNULL(@RenterBudget, Budget)
+						ELSE NULL
+						END
+				WHERE IdContact = @IdContact
+			END
+			ELSE IF (
+					EXISTS (
+						SELECT 1
+						FROM dbo.ContactTypes WITH (NOLOCK)
+						WHERE IdContact = @IdContact
+							AND IdContactType = (
+								SELECT TOP 1 IdContactType
+								FROM dbo.Contact_ContactTypes WITH (NOLOCK)
+								WHERE LeadType = 'Renter'
+								)
+						)
+					)
+			BEGIN
+				INSERT INTO RenterPreference (
+					IdContact
+					,IdListing
+					,Address1
+					,Address2
+					,Country
+					,STATE
+					,City
+					,Zip
+					,Bedrooms
+					,Bathrooms
+					,MinPrice
+					,MaxPrice
+					,Budget
+					)
+				SELECT @IdContact
+					,@RenterIdListing
+					,@RenterAddress1
+					,@RenterAddress2
+					,@RenterCountry
+					,@RenterState
+					,@RenterCity
+					,@RenterZip
+					,@RenterBedrooms
+					,@RenterBathrooms
+					,@RenterMinPrice
+					,@RenterMaxPrice
+					,@RenterBudget
+			END
+
+			---Contact LandlordPreference
+			IF (
+					EXISTS (
+						SELECT 1
+						FROM dbo.LandlordPreference WITH (NOLOCK)
+						WHERE IdContact = @IdContact
+						)
+					)
+			BEGIN
+				UPDATE LandlordPreference
+				SET Bedrooms = ISNULL(@LandlordBedrooms, Bedrooms)
+					,Bathrooms = ISNULL(@LandlordBathrooms, Bathrooms)
+					,MinPrice = CASE 
+						WHEN @LandlordMinPrice >= 0
+							THEN ISNULL(@LandlordMinPrice, MinPrice)
+						ELSE NULL
+						END
+					,MaxPrice = CASE 
+						WHEN @LandlordMaxPrice >= 0
+							THEN ISNULL(@LandlordMaxPrice, MaxPrice)
+						ELSE NULL
+						END
+					,IdListing = ISNULL(@LandlordIdListing, IdListing)
+					,Address1 = ISNULL(@LandlordAddress1, Address1)
+					,Address2 = ISNULL(@LandlordAddress2, Address2)
+					,Country = ISNULL(@LandlordCountry, Country)
+					,STATE = ISNULL(@LandlordState, STATE)
+					,City = ISNULL(@LandlordCity, City)
+					,Zip = ISNULL(@LandlordZip, Zip)
+				WHERE IdContact = @IdContact
+			END
+			ELSE IF (
+					EXISTS (
+						SELECT 1
+						FROM dbo.ContactTypes WITH (NOLOCK)
+						WHERE IdContact = @IdContact
+							AND IdContactType = (
+								SELECT TOP 1 IdContactType
+								FROM dbo.Contact_ContactTypes WITH (NOLOCK)
+								WHERE LeadType = 'Landlord'
+								)
+						)
+					)
+			BEGIN
+				INSERT INTO LandlordPreference (
+					IdContact
+					,IdListing
+					,Address1
+					,Address2
+					,Country
+					,STATE
+					,City
+					,Zip
+					,Bedrooms
+					,Bathrooms
+					,MinPrice
+					,MaxPrice
+					)
+				SELECT @IdContact
+					,@LandlordIdListing
+					,@LandlordAddress1
+					,@LandlordAddress2
+					,@LandlordCountry
+					,@LandlordState
+					,@LandlordCity
+					,@LandlordZip
+					,@LandlordBedrooms
+					,@LandlordBathrooms
+					,@LandlordMinPrice
+					,@LandlordMaxPrice
+			END
+
+			---Contact Company
+			IF ISNULL(@IdCompany, '') <> ''
+			BEGIN
+				UPDATE ContactCompanies
+				SET NAME = @CompanyName
+					,EmployeeCount = @CompanyEmployeeCount
+				WHERE IdCompany = @IdCompany
+			END
+
+			IF ISNULL(@CompanyName, '') <> ''
+				AND ISNULL(@IdCompany, '') = ''
+			BEGIN
+				INSERT INTO ContactCompanies (
+					IdWebsite
+					,NAME
+					,EmployeeCount
+					)
+				SELECT @IdWebsite
+					,@CompanyName
+					,@CompanyEmployeeCount
+
+				SET @IdCompany = SCOPE_IDENTITY()
+
+				UPDATE Contact
+				SET IdCompany = @IdCompany
+				WHERE Idcontact = @Idcontact
+			END
+
+			EXEC usp_CRM_ContactListingAddressUpdate @IdContact
+				,@IdAccountGroup
+				,@IdWebsite
+
+			----Lead Update
+			SET @LeadFlag = CASE 
+					WHEN ISNULL(@IdUser, '') = ''
+						THEN @LeadFlag
+					ELSE NULL
+					END --Only Broker-level users can set LeadFlag
+
+			DECLARE @CurrentStatus AS INT
+				,@CompanyLeadFlag VARCHAR(100)
+
+			SELECT @CurrentStatus = IdLeadStatus
+				,@CompanyLeadFlag = ISNULL(LeadFlag, '')
+			FROM dbo.Lead
+			WHERE IdLead = @IdLead
+
+			UPDATE dbo.Lead
+			SET IdLeadStatus = @IdLeadStatus
+				,IdLeadType = @IdLeadType
+				,LeadFlag = ISNULL(@LeadFlag, LeadFlag)
+				,Referral = ISNULL(@Referral, Referral)
+				,DateLastActive = Getdate()
+			WHERE IdLead = @IdLead
+
+			--------------------------------------------
+			-- Update Lead Activity
+			--------------------------------------------
+			EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
+				,@IdLeadContact = @IdContact
+				,@ActivityType = 1010
+				,@IdAgent = @IdAgent
+				,@IdRecord = ''
+				,@Comments = @Comments
+				,@IdContact = @IdContact
+				,@IdAppUser = @IdAppUser
+
+			IF @CurrentStatus <> @IdLeadStatus
+			BEGIN
+				DECLARE @LeadStatusName NVARCHAR(100)
+					,@IdCampaign INT
+
+				SELECT @LeadStatusName = NAME
+				FROM dbo.LeadStatus
+				WHERE IdLeadStatus = @IdLeadStatus
+
+				EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
+					,@IdLeadContact = @IdContact
+					,@ActivityType = 40
+					,@IdAgent = @IdAgent
+					,@IdRecord = ''
+					,@Comments = @LeadStatusName
+					,@IdContact = @IdContact
+			END
+
+			----Kuper Automated Lead Assignment KUPER-409
+			IF @IdAccountGroup = 10
+				AND @IdAccount = 874
+				IF ISNULL(@IdAgent, '') <> ''
+					AND @IdLeadStatus = 50
+					AND @CompanyLeadFlag = 'Company Lead'
+				BEGIN
+					EXEC usp_CRM_ReassignLead @IdLead = @IdLead
+						,@IdAgent = ''
+						,@Comments = 'Automated Lead Reassignment - Marked as Cold by Agent'
+				END
+
+			IF @IdAccountGroup = 434
+				AND @IdAppUserConsultant <> @OldIdAppUserConsultant
+				AND ISNULL(@IdAppUserConsultant, '') <> ''
+				EXEC [usp_GTS_ConsultantAssignedNotification] @IdContact = @IdContact
+					,@IdAppUserConsultant = @IdAppUserConsultant
+
+			SELECT @IdContact AS IdContact
+				,'Updated Contact : ' + @Name + ' / ' + ISNULL(Email, '') AS [Message]
+				,0 AS IsDuplicate
+			FROM @ContactEmails
+			WHERE [Primary] = 1
+				AND (
+					[Action] IN (
+						'add'
+						,'update'
+						)
+					OR [Action] IS NULL
+					)
+
+			COMMIT TRANSACTION UpdateContact
+		END TRY
+
+		BEGIN CATCH
+			ROLLBACK TRANSACTION UpdateContact
+
+			DECLARE @ErrorMessage VARCHAR(MAX)
+
+			SELECT @ErrorMessage = ERROR_MESSAGE();
+
+			RAISERROR (
+					@ErrorMessage
+					,16
+					,1
+					);
+
+			SELECT - 1 AS Result;
+		END CATCH
+	END
 END
 GO
 
