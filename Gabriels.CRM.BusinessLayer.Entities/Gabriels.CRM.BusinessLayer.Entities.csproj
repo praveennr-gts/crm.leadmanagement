@@ -82,6 +82,7 @@
     <Compile Include="Common\TypeValue.cs" />
     <Compile Include="Configuration\ContactSecondaryOwnerConfiguration.cs" />
     <Compile Include="Configuration\FollowUpLeadConfiguration.cs" />
+    <Compile Include="Configuration\PropertyPurpose.cs" />
     <Compile Include="Contacts\ActivityQuestion.cs" />
     <Compile Include="Contacts\ActivityTypeQuestionAnswer.cs" />
     <Compile Include="Contacts\AgentMatchingRenters.cs" />
@@ -113,7 +114,10 @@
     <Compile Include="Listings\CrossMarketingListing.cs" />
     <Compile Include="Listings\CrossMarketingListingShareOption.cs" />
     <Compile Include="Listings\CrossMarketingListingShareUser.cs" />
+    <Compile Include="Listings\Impressions.cs" />
     <Compile Include="Listings\ListingExpenseCategory.cs" />
+    <Compile Include="Listings\ListingImpressionsReportData.cs" />
+    <Compile Include="Listings\ListingLead.cs" />
     <Compile Include="MassEmail\MassEmailClickThroughURLStats.cs" />
     <Compile Include="MassEmail\MassEmailContactStats.cs" />
     <Compile Include="MassEmail\MassEmailStats.cs" />

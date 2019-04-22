@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Utility_ProcessCampaignEmailStatsAndActivity') IS NOT NULL
 	DROP PROCEDURE usp_Utility_ProcessCampaignEmailStatsAndActivity
 GO
 
-CREATE PROCEDURE usp_Utility_ProcessCampaignEmailStatsAndActivity @IdContact INT
+CREATE PROCEDURE [dbo].[usp_Utility_ProcessCampaignEmailStatsAndActivity] @IdContact INT
 	,@ActivityType INT
 	,@IdAgent VARCHAR(30)
 	,@IdRecord VARCHAR(MAX) = ''
@@ -21,6 +21,10 @@ CREATE PROCEDURE usp_Utility_ProcessCampaignEmailStatsAndActivity @IdContact INT
 	,@ValidationGuid VARCHAR(500)
 	,@ValidationStatus INT
 	,@IdDripEmail INT
+	,@ContactName VARCHAR(200) = NULL
+	,@ContactEmail VARCHAR(200) = NULL
+	,@ContactPhone VARCHAR(30) = NULL
+	,@ContactIdAgent VARCHAR(30) = NULL
 AS
 BEGIN
 	DECLARE @IdLeadActivity INT
@@ -44,6 +48,10 @@ BEGIN
 		,ValidationGuid
 		,ValidationStatus
 		,IdDripEmail
+		,ContactName
+		,ContactEmail
+		,ContactPhone
+		,ContactIdAgent
 		)
 	VALUES (
 		@IdCampaign
@@ -53,6 +61,10 @@ BEGIN
 		,@ValidationGuid
 		,0
 		,@IdDripEmail
+		,@ContactName
+		,@ContactEmail
+		,@ContactPhone
+		,@ContactIdAgent
 		)
 
 	SET @IdCampaignEmail = SCOPE_IDENTITY()

@@ -73,5 +73,10 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		{
 			return await QueryFirstOrDefaultAsync<FollowUpLeadConfigurationInfo>("usp_Configuration_GetFollowUpLead", new { IdWebsite = idWebsite });
 		}
+
+		public async Task<IEnumerable<PropertyPurposeInfo>> GetPropertyPurposesAsync(int idWebsite)
+		{
+			return await QueryAsync<PropertyPurposeInfo>("usp_Configuration_GetPropertyPurposes", new { IdWebsite = idWebsite });
+		}
 	}
 }

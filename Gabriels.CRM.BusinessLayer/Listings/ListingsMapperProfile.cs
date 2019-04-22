@@ -39,6 +39,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			CreateMap<CrossMarketingListingShareOptionInfo, CrossMarketingListingShareOption>();
 
 			CreateMap<CrossMarketingListingShareUserInfo, CrossMarketingListingShareUser>();
+
+			CreateMap<ListingLeadInfo, ListingLead>();
 		}
 	}
 }

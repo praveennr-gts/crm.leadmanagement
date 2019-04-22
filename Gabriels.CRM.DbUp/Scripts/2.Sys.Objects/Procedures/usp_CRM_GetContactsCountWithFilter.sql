@@ -84,43 +84,45 @@ BEGIN
 		AND IdAccount = @IdAccount
 
 	SELECT @ChildRole = CASE 
-			WHEN P.[Key] = 'has-clearing-center-manager-behaviour'
+			WHEN P.[Key] = 'has-clearing-center-manager-behavior'
 				THEN 'Clearing Center Consultant'
-			WHEN P.[Key] = 'has-city-realty-manager-behaviour'
+			WHEN P.[Key] = 'has-city-realty-manager-behavior'
 				THEN 'City Realty Consultant'
 			END
 	FROM AppUser_Context_Roles ACR WITH (NOLOCK)
 	INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
 	INNER JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = RP.IdPermission
 	WHERE P.[Key] IN (
-			'has-clearing-center-manager-behaviour'
-			,'has-city-realty-manager-behaviour'
+			'has-clearing-center-manager-behavior'
+			,'has-city-realty-manager-behavior'
 			)
 		AND ACR.IdAppUserContext = @IdAppUserContext
 
-	--------------------------------------------------------------------------------------
-	-- Special Logic
-	--------------------------------------------------------------------------------------
-	-- Mauritius SIR: Agents can access Broker's contacts
-	IF @IdAccountGroup = 10
-		AND @IdAccount = 4246
-	BEGIN
-		SET @AllowAgentAccessBrokerContacts = 'Y'
-	END
+	SELECT @AllowAgentAccessBrokerContacts = CASE 
+			WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'AllowAgentAccessBrokerContacts') = 'true'
+				THEN 'Y'
+			ELSE 'N'
+			END
+	FROM Configuration_Feature
+	WHERE (
+			IdAccount = @IdAccount
+			OR IdAccount = 0
+			OR @IdAccount = 0
+			AND @IdAccountGroup = IdAccountGroup
+			)
 
-	-- BHHS Result to stop broker viewing agent contacts
-	IF @IdAccountGroup = 530
-		AND @IdAccount = 1
-	BEGIN
-		SET @AllowBrokerAccessAgentContact = 'N'
-	END
-
-	-- Venture SIR to stop broker viewing agent contacts
-	IF @IdAccountGroup = 10
-		AND @IdAccount = 4033
-	BEGIN
-		SET @AllowBrokerAccessAgentContact = 'N'
-	END
+	SELECT @AllowBrokerAccessAgentContact = CASE 
+			WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'AllowBrokerAccessAgentContact') = 'false'
+				THEN 'N'
+			ELSE 'Y'
+			END
+	FROM Configuration_Feature
+	WHERE (
+			IdAccount = @IdAccount
+			OR IdAccount = 0
+			OR @IdAccount = 0
+			)
+		AND @IdAccountGroup = IdAccountGroup
 
 	SELECT COUNT(DISTINCT ce.email) AS 'Count'
 	FROM dbo.Contact a WITH (NOLOCK)
@@ -197,6 +199,7 @@ BEGIN
 		AND (
 			a.IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR a.IdAccount = 0
 			)
 		AND a.IdAccountGroup = @IdAccountGroup
 		AND a.Active = 1

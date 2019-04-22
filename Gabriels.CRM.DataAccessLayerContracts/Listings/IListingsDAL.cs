@@ -40,5 +40,14 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 		Task<IEnumerable<Dictionary<string, string>>> GetListingsByIdsAsync(int idWebsite, IEnumerable<string> ids);
 
 		Task<int> UpdateCrossMarketingEBlastDateAsync(int idAppUserContext, string idListing, DateTime? date);
+
+		Task<int> AddRemoveListingForDailyQuickLookAsync(int idAppUserContext, string idListing);
+
+		Task<IEnumerable<string>> GetListingsForDailyQuickLookAsync(int idAppUserContext);
+
+		Task<IEnumerable<string>> GetDailyQuickLookListingsByRegionAsync(int idAppUser, string region);
+
+		Task<Tuple<IEnumerable<ListingImpressionsInfo>, IEnumerable<ListingLeadInfo>>> GetlistingImpressionsReportDataAsync(int idAccountGroup, int idAccount, string idListing, int mode, DateTime? startDate, DateTime? endDate);
+
 	}
 }

@@ -47,7 +47,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IMetadataMapperFactory _metadataMapperFactory;
 		private readonly IContactCollectionConsultantProcessor _contactCollectionConsultantProcessor;
 		private readonly IContactCollectionParentContactProcessor _contactCollectionParentContactProcessor;
-		
+
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
 		{
@@ -122,12 +122,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			string idAgent = (user.RecordType == RecordType.Agent || user.RecordType == RecordType.Consultant || user.RecordType == RecordType.Manager || user.RecordType == RecordType.TeamMember) 
+			string idAgent = (user.RecordType == RecordType.Agent || user.RecordType == RecordType.Consultant || user.RecordType == RecordType.Manager || user.RecordType == RecordType.TeamMember)
 							&& string.IsNullOrEmpty(contact.IdAgent) ? user.IdAgent : contact.IdAgent;
 
 			if (idAgent == "0") idAgent = null;
 
-			if (contact.SecondaryOwners != null && contact.SecondaryOwners.FirstOrDefault(item => item.IdAppUser == user.IdAppUser) != null) idAgent = null;
+			if (contact.SecondaryOwners != null
+				&& contact.SecondaryOwners.FirstOrDefault(item => item.IdAppUser == user.IdAppUser) != null
+				&& string.Equals(idAgent, user.IdAgent, StringComparison.CurrentCultureIgnoreCase))
+			{
+				idAgent = null;
+			}
 
 			contact.Birthday =
 				_timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.Birthday), user.UTCOffsetMinutes)
@@ -148,18 +153,39 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			//{
 			var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent);
 
-			if (_elasticSearchConfigurationProvider.Enabled)
+			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate)
 			{
 				contactInfo.IdContact = contactResultInfo.IdContact;
 				contactInfo.IdWebsite = user.Website.IdWebsite;
 				contactInfo.IdAccountGroup = user.IdAccountGroup;
 				contactInfo.IdAccount = user.IdAccount;
 				contactInfo.IdAgent = idAgent;
-				contactInfo.AgentName = !string.IsNullOrEmpty(user.IdAgent) ? $"{user.FirstName} {user.LastName}" : null;
 
-				var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
+				var email = contactInfo.Emails.FirstOrDefault() != null ? contactInfo.Emails.First().Email : "";
+				// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
+				var fields = new Dictionary<string, object> { { "emails.email", email }, { "name", contactInfo.Name } };
+				// get duplicated contacts
+				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.IdAccountGroup, user.IdAccount, idAgent, fields, 0, 1, "datecreated", false);
+				
+				if (duplicatedContacts == null)
+				{
+					contactResultInfo.Message = "Error Checking for Duplicated Contacts";
+				}
+				else
+				{
+					if (duplicatedContacts.Item2 == 0)
+					{
+						var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
 
-				await _contactsDAL.IndexAsync(contactESInfo);
+						await _contactsDAL.IndexAsync(contactESInfo);
+					}
+					else
+					{
+						contactResultInfo.IsDuplicate = true;
+						contactResultInfo.Message = string.Format("Duplicated Contact : {0} / {1}", contactInfo.Name, email);
+						contactResultInfo.IdContact = -1;
+					}
+				}					
 			}
 
 			//	transaction.Complete();
@@ -168,7 +194,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			//}
 		}
 
-		public async Task UpdateContactAsync(Contact contact)
+		public async Task<ContactResult> UpdateContactAsync(Contact contact)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -189,18 +215,42 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
 			//{
-			await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser);
+			var contactResultInfo = await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser);
 
-			if (_elasticSearchConfigurationProvider.Enabled)
+			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate)
 			{
 				var dbContactInfo = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.IdAppUser);
 
-				var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(dbContactInfo, contactInfo);
+				var email = contactInfo.Emails.FirstOrDefault() != null ? contactInfo.Emails.First().Email : "";
+				// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
+				var fields = new Dictionary<string, object> { { "emails.email", email }, { "name", contactInfo.Name } };
+				// get duplicated contacts
+				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.IdAccountGroup, user.IdAccount, contactInfo.IdAgent, fields, 0, 1, "datecreated", false);
 
-				await _contactsDAL.UpdatePartialAsync(contactESInfo.Id, contactESInfo);
+				if (duplicatedContacts == null)
+				{
+					contactResultInfo.Message = "Error Checking for Duplicated Contacts";
+				}
+				else
+				{
+					if (duplicatedContacts.Item2 == 0 || (duplicatedContacts.Item2 == 1 && duplicatedContacts.Item1.First().Id == contact.IdContact))
+					{
+						var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(dbContactInfo, contactInfo);
+
+						await _contactsDAL.UpdatePartialAsync(contactESInfo.Id, contactESInfo);
+					}
+					else
+					{
+						contactResultInfo.IsDuplicate = true;
+						contactResultInfo.Message = string.Format("Duplicated Contact : {0} / {1}", contactInfo.Name, email);
+						contactResultInfo.IdContact = -1;
+					}
+				}
 			}
 
 			//	transaction.Complete();
+
+			return Mapper.Map<ContactResult>(contactResultInfo);
 			//}
 		}
 
@@ -450,9 +500,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			if (rules.ContainsKey(status))
 			{
-				var innactiveDays = rules[status];
-				DateTime? start = followUpToday ? (DateTime?)DateTime.Today.AddDays(-(innactiveDays + 1)) : null;
-				var endDate = followUpToday ? DateTime.Today.AddDays(-innactiveDays) : DateTime.Today.AddDays(-(innactiveDays + 1));
+				var inactiveDays = rules[status];
+				DateTime? start = followUpToday ? (DateTime?)DateTime.Today.AddDays(-(inactiveDays + 1)) : null;
+				var endDate = followUpToday ? DateTime.Today.AddDays(-inactiveDays) : DateTime.Today.AddDays(-(inactiveDays + 1));
 
 				var contactESInfoTuple = await _contactsDAL.SearchFollowUpContactsAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent?.ToLower(), start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
 

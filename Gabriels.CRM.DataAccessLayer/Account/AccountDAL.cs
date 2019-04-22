@@ -65,7 +65,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			string googleSyncRefreshToken,
 			string leadRoutingEnabled, string instagramUrl, string contactEmail, string contactMobile, string contactWebsite,
 			string profileImageUrl, decimal? salesGoal, decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal,
-			bool followUpSMS, bool followUpEmail, bool followUpCalendar)
+			bool followUpSMS, bool followUpEmail, bool followUpCalendar, bool includeMyListingInDailyQuickLook, bool confluenceHelpEnabled)
 		{
 			return await ExecuteAsync("usp_CRM_UpdateAppUser",
 				new
@@ -94,7 +94,9 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 					RentalsCommissionGoal = rentalsCommissionGoal,
 					FollowUpSMS = followUpSMS,
 					FollowUpEmail = followUpEmail,
-					FollowUpCalendar = followUpCalendar
+					FollowUpCalendar = followUpCalendar,
+					IncludeMyListingInDailyQuickLook = includeMyListingInDailyQuickLook,
+					ConfluenceHelpEnabled = confluenceHelpEnabled
 				});
 		}
 

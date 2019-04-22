@@ -21,6 +21,11 @@ namespace LeadManagement.ajax
 		private const string GetCrossMarketingListings = "GetCrossMarketingListings";
 		private const string UpdateCrossMarketingEBlastDate = "UpdateCrossMarketingEBlastDate";
 		private const string GetListingForCrossMarketing = "GetListingForCrossMarketing";
+		private const string AddRemoveListingForDailyQuickLook = "AddRemoveListingForDailyQuickLook";
+		private const string GetListingsForDailyQuickLook = "GetListingsForDailyQuickLook";
+		private const string GetDailyQuickLookListingsByRegion = "GetDailyQuickLookListingsByRegion";
+		private const string GetlistingImpressionsReportData = "GetlistingImpressionsReportData";
+
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IListingsBL ListingsBL { get; set; }
@@ -43,7 +48,41 @@ namespace LeadManagement.ajax
 							}
 						};
 					}
+				#region Daily QuickLook
+				case AddRemoveListingForDailyQuickLook:
+					{
+						var idListing = ActionParameters.GetString("idListing");
+						var result = await ListingsBL.AddRemoveListingForDailyQuickLookAsync(idListing);
 
+						return new ProcessActionResult
+						{
+							Status = result > 0,
+							Message = result > 0 ? "Success" : "Error"
+						};
+					}
+				case GetListingsForDailyQuickLook:
+					{
+							var listings = await ListingsBL.GetListingsForDailyQuickLookAsync();
+
+							return new ProcessActionResult
+							{
+								Status = true,
+								Data = new { listings } 
+							};
+					}
+				case GetDailyQuickLookListingsByRegion:
+				{
+						var region = ActionParameters.GetString("region");
+						region = String.IsNullOrEmpty(region) ? null : region;
+						var listings = await ListingsBL.GetDailyQuickLookListingsByRegionAsync(region);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { listings }
+						};
+					}
+				#endregion
 				#region Cross Marketing
 				case AddRemoveListingForCrossMarketing:
 					{
@@ -149,6 +188,20 @@ namespace LeadManagement.ajax
 						};
 					}
 				#endregion
+
+				case GetlistingImpressionsReportData:
+					{
+						var listingImpressions = await ListingsBL.GetlistingImpressionsReportDataAsync(ActionParameters.GetString("idListing"), ActionParameters.GetInt("mode"), ActionParameters.GetDateTimeOrNull("startDate"), ActionParameters.GetDateTimeOrNull("endDate"));
+
+						return new ProcessActionResult
+						{
+							Status = listingImpressions.Impressions.Any() || listingImpressions.LeadData.Any(),
+							Data = new
+							{
+								listingImpressionsReportData = listingImpressions
+							}
+						};
+					}
 
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");

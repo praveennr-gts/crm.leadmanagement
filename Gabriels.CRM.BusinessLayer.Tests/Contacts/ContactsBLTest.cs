@@ -129,7 +129,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public void Test_UpdateContactAsync()
+		public async Task Test_UpdateContactAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -145,6 +145,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
 			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
 
+			contactsDAL.Setup(
+				dal =>
+					dal.UpdateContactAsync(It.IsAny<ContactInfo>(), It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(new ContactResultInfo()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser { Website = new Website() });
 
@@ -158,10 +161,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object);
 
 			//Act
-			AsyncTestDelegate testDelegate = async () => await contactsBL.UpdateContactAsync(new Contact());
+			var result = await contactsBL.UpdateContactAsync(new Contact());
 
 			//Assert
-			Assert.DoesNotThrowAsync(testDelegate);
+			Assert.IsNotNull(result);
 		}
 
 		[Test]

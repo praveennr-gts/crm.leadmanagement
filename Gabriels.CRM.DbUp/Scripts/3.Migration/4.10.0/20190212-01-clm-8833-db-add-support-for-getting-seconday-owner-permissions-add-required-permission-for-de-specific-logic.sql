@@ -86,7 +86,7 @@ IF NOT EXISTS (
 		,[Key]
 		,Category
 		)
-	SELECT 'Has Clearing Center Consultant Behaviour'
+	SELECT 'Has Clearing Center Consultant Behavior'
 		,'has-clearing-center-consultant-behavior'
 		,'Contacts'
 GO
@@ -101,7 +101,7 @@ IF NOT EXISTS (
 		,[Key]
 		,Category
 		)
-	SELECT 'Has City Realty Consultant Behaviour'
+	SELECT 'Has City Realty Consultant Behavior'
 		,'has-city-realty-consultant-behavior'
 		,'Contacts'
 GO

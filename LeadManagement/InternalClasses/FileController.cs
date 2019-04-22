@@ -13,7 +13,7 @@ namespace Gabriels.CRM.LeadManagement
     {
         #region Get files
         [RequiresAuthentication]
-        public static int CreateFolder(int IdFileType, string FileName,int IdParentFile)
+        public static int CreateFolder(int IdFileType, string FileName,int IdParentFile, string Tag = "")
         {
             var currentUser = AuthenticationManager.CurrentUser;
             string AuthenticationToken = currentUser.Token;
@@ -24,8 +24,9 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Url", ""),
                                                 new SqlParameter("@IdFileType", IdFileType),
                                                 new SqlParameter("@IdParentFile", IdParentFile),
-                                                new SqlParameter("@FileName", FileName)
-                                            };
+                                                new SqlParameter("@FileName", FileName),
+												new SqlParameter("@Tag", Tag)
+											};
             try
             {
                 DataSet result = DbHelperSQL.RunProcedure("usp_File_CreateFile", parameters, "folder");

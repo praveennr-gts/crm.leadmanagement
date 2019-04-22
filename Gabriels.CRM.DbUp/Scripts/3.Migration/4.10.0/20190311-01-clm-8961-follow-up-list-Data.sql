@@ -86,6 +86,9 @@ GO
 	END
 
 	SET @IdRole = (SELECT IdRole FROM Roles WHERE RoleName = 'View Followup Lead')
+
+	INSERT INTO RolePermissions(IdRole, IdPermission)
+	VALUES(@IdRole, @IdPermission)
 	
 	IF(DB_NAME() = 'CRM_DEV')
 	BEGIN

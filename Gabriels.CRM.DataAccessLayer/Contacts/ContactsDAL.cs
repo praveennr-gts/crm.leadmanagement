@@ -124,6 +124,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					MaxCapRate = contactInfo.Preference != null ? contactInfo.Preference.MaxCapRate : null,
 					ResidentialBudget = contactInfo.Preference != null ? contactInfo.Preference.ResidentialBudget : null,
 					CommercialBudget = contactInfo.Preference != null ? contactInfo.Preference.CommercialBudget : null,
+					IdPropertyPurpose = contactInfo.Preference != null ? contactInfo.Preference.IdPropertyPurpose : null,
 
 					SellerIdListing = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.IdListing : null,
 					SellerAddress1 = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Address1 : null,
@@ -164,9 +165,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				});
 		}
 
-		public async Task UpdateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser)
+		public async Task<ContactResultInfo> UpdateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser)
 		{
-			await ExecuteAsync("usp_CRM_UpdateContact",
+			return await QueryFirstOrDefaultAsync<ContactResultInfo>("usp_CRM_UpdateContact",
 				new
 				{
 					IdContact = contactInfo.IdContact,
@@ -239,6 +240,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					MaxCapRate = contactInfo.Preference != null ? contactInfo.Preference.MaxCapRate : null,
 					ResidentialBudget = contactInfo.Preference != null ? contactInfo.Preference.ResidentialBudget : null,
 					CommercialBudget = contactInfo.Preference != null ? contactInfo.Preference.CommercialBudget : null,
+					IdPropertyPurpose = contactInfo.Preference != null ? contactInfo.Preference.IdPropertyPurpose : null,
 
 					SellerIdListing = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.IdListing : null,
 					SellerAddress1 = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Address1 : null,
@@ -547,6 +549,50 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 												)
 											)
 										)
+										.Query(query => queryContainer).Sort(sort => sort.Field(field => fieldSort));
+
+				var elasticClient = GetElasticClient();
+
+				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
+
+				if (!result.IsValid)
+				{
+					throw new CRMException(result.DebugInformation, result.OriginalException);
+				}
+
+				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int)result.Total);
+			}
+			catch (Exception ex)
+			{
+				throw new CRMException(ex);
+			}
+		}
+		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByFields(
+														int idAccountGroup,
+														int idAccount,
+														string idAgent,
+														Dictionary<string, object> fields,
+														int recordsFrom,
+														int? size,
+														string orderBy,
+														bool orderAscending)
+		{
+			try
+			{
+				var queryContainer = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
+									   _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent);
+
+				var fieldsQueryContainer = new QueryContainer();
+				foreach (var field in fields)
+				{
+					fieldsQueryContainer = fieldsQueryContainer || _contactSearchFilterProvider.GetFieldFilter(field.Key, field.Value, true);
+				}
+
+				queryContainer = queryContainer && fieldsQueryContainer;
+
+				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending, queryContainer);
+
+				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 15)
 										.Query(query => queryContainer).Sort(sort => sort.Field(field => fieldSort));
 
 				var elasticClient = GetElasticClient();

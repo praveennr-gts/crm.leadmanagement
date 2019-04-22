@@ -80,10 +80,81 @@ BEGIN
 		,@QueueNotification INT = 1
 		,@IdContactType INT
 		,@PrimaryAccountSetup CHAR(1) = 'Y'
+		,@SaveLeadIdLog INT
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
 	SET @Email = REPLACE(@Email, '*', '')
+
+	--https://workflow.gabriels.net/browse/CORENYC-92
+	IF @IdWebsite = 562
+		AND @IdLeadType = (
+			SELECT IdLeadType
+			FROM LeadType
+			WHERE [Key] = 'web'
+			)
+	BEGIN
+		SET @IdLeadType = (
+				SELECT IdLeadType
+				FROM LeadType
+				WHERE [Key] = 'core-website'
+				)
+	END
+
+	INSERT INTO [SaveLead_Log] (
+		[IdWebsite]
+		,[IdAccount]
+		,[Name]
+		,[Email]
+		,[Phone]
+		,[Message]
+		,[IdRecord]
+		,[ContactIdAgent]
+		,[Title]
+		,[PropertyThumbnail]
+		,[Channel]
+		,[PropertyLink]
+		,[ListingPrice]
+		,[SEOUrl]
+		,[RecordType]
+		,[RequestDateTime]
+		,[IdUser]
+		,[IdLeadType]
+		,[ExtraInfo]
+		,[LeadFlag]
+		,[DateCreated]
+		,[Tag]
+		,[IdLogMPSEmail]
+		,[Address]
+		,[LeadCreateddate]
+		)
+	SELECT @IdWebsite
+		,@IdAccount
+		,@Name
+		,@Email
+		,@Phone
+		,@Message
+		,@IdRecord
+		,@ContactIdAgent
+		,@Title
+		,@PropertyThumbnail
+		,@Channel
+		,@PropertyLink
+		,@ListingPrice
+		,@SEOUrl
+		,@RecordType
+		,@RequestDateTime
+		,@IdUser
+		,@IdLeadType
+		,@ExtraInfo
+		,@LeadFlag
+		,@DateCreated
+		,@Tag
+		,@IdLogMPSEmail
+		,@Address
+		,GETDATE()
+
+	SET @SaveLeadIdLog = SCOPE_IDENTITY()
 
 	IF @IdLeadType = 3130
 		SET @Channel = 'Rentals'
@@ -94,14 +165,20 @@ BEGIN
 			,398
 			)
 		SET @IdWebsite = 561
-		
-	 IF NOT EXISTS(SELECT 1 FROM Configuration_WebsitePrimaryAccount WHERE IdWebsite = @IdWebsite)
-	 BEGIN
-		SET @PrimaryAccountSetup = 'N'
-	 END	
-	
 
-	IF (@IdAccount = 0 OR @PrimaryAccountSetup = 'N')
+	IF NOT EXISTS (
+			SELECT 1
+			FROM Configuration_WebsitePrimaryAccount
+			WHERE IdWebsite = @IdWebsite
+			)
+	BEGIN
+		SET @PrimaryAccountSetup = 'N'
+	END
+
+	IF (
+			@IdAccount = 0
+			OR @PrimaryAccountSetup = 'N'
+			)
 		SELECT @IdAccount = IdAccount
 		FROM Cache_Agent WITH (NOLOCK)
 		WHERE IdAgent = @ContactIdAgent
@@ -125,8 +202,13 @@ BEGIN
 		SELECT TOP 1 @IdAccountGroup = IdAccountGroup
 			,@PrimaryAccount = IdAccountPrimary
 		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
-		WHERE (IdWebsite = @IdWebsite
-			OR (@IdWebsite = 10 AND IdAccountGroup=10))
+		WHERE (
+				IdWebsite = @IdWebsite
+				OR (
+					@IdWebsite = 10
+					AND IdAccountGroup = 10
+					)
+				)
 			AND IdAccount = @IdAccount
 	END
 
@@ -282,7 +364,7 @@ BEGIN
 	IF @IdAccountGroup IS NOT NULL
 		AND ISNULL(@IsSpam, 0) <> 1
 	BEGIN
-		BEGIN TRAN
+		BEGIN TRANSACTION
 
 		--------------------------------------------
 		-- Correct @ContactIdAgent
@@ -318,7 +400,7 @@ BEGIN
 					OR @Title LIKE '%Hopkinton%'
 					)
 			BEGIN
-				COMMIT TRAN
+				COMMIT TRANSACTION
 
 				RETURN
 			END
@@ -329,7 +411,7 @@ BEGIN
 		IF @PrimaryAccount = 82809
 			AND @IdAccountGroup = 10
 		BEGIN
-			COMMIT TRAN
+			COMMIT TRANSACTION
 
 			RETURN
 		END
@@ -345,11 +427,16 @@ BEGIN
 		IF @PrimaryAccount = 887
 			AND @IdAccountGroup = 10
 		BEGIN
-			COMMIT TRAN
+			COMMIT TRANSACTION
 
 			RETURN
 		END
 
+		--IF @IdAccountGroup = 526
+		--BEGIN
+		--	COMMIT TRAN
+		--	RETURN
+		--END
 		---Malta SIR Change, assigning leads to admin
 		IF @IdAccountGroup = 10
 			AND @PrimaryAccount = 3138
@@ -368,6 +455,10 @@ BEGIN
 		IF @IdAccountGroup = 528
 			AND @ContactIdAgent = ''
 			SET @ContactIdAgent = '81688-me286701'
+
+		IF @IdAccountGroup = 562
+			AND @IdLeadType = 27
+			SET @ContactIdAgent = '563-64669'
 
 		--------------------------------------------
 		IF @IdAccountGroup = 581
@@ -633,13 +724,20 @@ BEGIN
 
 		-----Peace SIR AND GGSIR Multiple Inquiry Check
 		IF ISNULL(@IdLead, '') <> ''
-			AND @PrimaryAccount IN (
-				82809
-				,517
-				,3001
-				,689
-				,83246
+			AND (
+				@PrimaryAccount IN (
+					82809
+					,517
+					,3001
+					,689
+					,83246
+					)
+				OR @IdAccountGroup IN (
+					526
+					,562
+					)
 				)
+		BEGIN
 			IF EXISTS (
 					SELECT 1
 					FROM dbo.LeadRecordAssociation WITH (NOLOCK)
@@ -654,6 +752,26 @@ BEGIN
 
 				RETURN
 			END
+
+			--StreetEasy - Multiple Inquiry Check
+			IF @IdLeadType = 27
+			BEGIN
+				IF EXISTS (
+						SELECT TOP 1 1
+						FROM dbo.LeadRecordAssociation WITH (NOLOCK)
+						WHERE IdLead = @IdLead
+							AND CAST(REPLACE(@IdRecord, 'StreetEasy-l-', '') AS BIGINT) BETWEEN CAST(REPLACE(IdRecord, 'StreetEasy-l-', '') AS BIGINT) - 10
+								AND CAST(REPLACE(IdRecord, 'StreetEasy-l-', '') AS BIGINT) + 10
+							AND RecordType = @RecordType
+							AND [Message] = @Message
+						)
+				BEGIN
+					SELECT @IdLead AS Result
+
+					RETURN
+				END
+			END
+		END
 
 		--------------------------------------------
 		-- Create Lead If Not Exists
@@ -1075,7 +1193,7 @@ BEGIN
 			--- Avoid BHHSNJ Duplicated Import from RED
 			IF @IdLeadType = 2420
 			BEGIN
-				COMMIT TRAN
+				COMMIT TRANSACTION
 
 				RETURN
 			END
@@ -1193,6 +1311,7 @@ BEGIN
 					,ProcessStatus = 0
 
 				DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
+
 				EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
 
 				IF @ContactMobile <> ''
@@ -1316,9 +1435,6 @@ BEGIN
 			,@IdLogMPSEmail
 			)
 
-		EXEC [AutoImportContactProfiles] @IdContact = @IdContact
-			,@IdListing = @IdRecord
-
 		IF (
 				@Channel = 'Sales'
 				OR ISNULL(@Channel, '') = ''
@@ -1427,7 +1543,7 @@ BEGIN
 		--				@IdCacheTypeList = @IdCacheTypeList,
 		--				@SignatureList = @SignatureList
 		--	END 
-		COMMIT TRAN
+		COMMIT TRANSACTION
 	END
 
 	-------------------------------------------------------------------------------------------------------------------------
@@ -1444,10 +1560,19 @@ BEGIN
 	FROM Lead
 	WHERE IdLead = @IdLead
 
+	EXEC [AutoImportContactProfiles] @IdContact = @IdContact
+		,@IdListing = @IdRecord
+
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Get IdLead
 	-------------------------------------------------------------------------------------------------------------------------
 	SELECT @IdLead AS Result
+
+	DELETE
+	FROM SaveLead_Log
+	WHERE Id = @SaveLeadIdLog
+		AND ISNULL(@Idlead, '') <> ''
+		--UPDATE SaveLead_Log Set IdLead = @Idlead WHERE Id = @SaveLeadIdLog
 		-------------------------------------------------------------------------------------------------------------------------
 		-- Production Logic Only
 		-------------------------------------------------------------------------------------------------------------------------

@@ -16,6 +16,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata
 		public IPropertyDescriptionTypeMetadataMapper PropertyDescriptionTypeMetadataMapper { get; set; }
 		public IPropertyTypeMetadataMapper PropertyTypeMetadataMapper { get; set; }
 		public ILeadTypeMetadataMapper LeadTypeMetadataMapper { get; set; }
+		public IPropertyPurposeMetadataMapper PropertyPurposeMetadataMapper { get; set; }
 
 		public MetadataMapperFactory(Func<ChannelMetadataMapper> channelMetadataMapperDelegate,
 			Func<ClientCustomerTypeMetadataMapper> clientCustomerTypeMetadataMapperDelegate,
@@ -27,7 +28,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata
 			Func<LifestyleMetadataMapper> lifestyleMetadataMapperDelegate,
 			Func<PropertyDescriptionTypeMetadataMapper> propertyDescriptionTypeMetadataMapperDelegate,
 			Func<PropertyTypeMetadataMapper> propertyTypeMetadataMapperDelegate,
-			Func<LeadTypeMetadataMapper> leadTypeMetadataMapperDelegate)
+			Func<LeadTypeMetadataMapper> leadTypeMetadataMapperDelegate,
+			Func<PropertyPurposeMetadataMapper> propertyPurposeMetadataMapperDelegate)
 		{
 			ChannelMetadataMapper = channelMetadataMapperDelegate();
 			ClientCustomerTypeMetadataMapper = clientCustomerTypeMetadataMapperDelegate();
@@ -40,6 +42,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata
 			PropertyDescriptionTypeMetadataMapper = propertyDescriptionTypeMetadataMapperDelegate();
 			PropertyTypeMetadataMapper = propertyTypeMetadataMapperDelegate();
 			LeadTypeMetadataMapper = leadTypeMetadataMapperDelegate();
+			PropertyPurposeMetadataMapper = propertyPurposeMetadataMapperDelegate();
 		}
 	}
 }

@@ -74,6 +74,7 @@ namespace Gabriels.CRM.LeadManagement
 		public string AgentTitle { get; set; }
 		public string AgentDestination { get; set; }
 		public string AgentAddressHTML { get; set; }
+		public string AgentAddress { get; set; }
 
 		public string AddressStreet { get; set; }
 		public string AddressCity { get; set; }
@@ -101,6 +102,7 @@ namespace Gabriels.CRM.LeadManagement
 			AgentTitle = record.Table.Columns.Contains("AgentTitle") ? Convert.ToString(record["AgentTitle"]) : "";
 			AgentDestination = record.Table.Columns.Contains("AgentDestination") ? Convert.ToString(record["AgentDestination"]) : "";
 			AgentAddressHTML = record.Table.Columns.Contains("AgentAddressHTML") ? Convert.ToString(record["AgentAddressHTML"]) : "";
+			AgentAddress = record.Table.Columns.Contains("AgentAddress") ? Convert.ToString(record["AgentAddress"]) : "";
 			AddressStreet = record.Table.Columns.Contains("BrokerAddress1") ? Convert.ToString(record["BrokerAddress1"]) : "";
 			AddressCity = record.Table.Columns.Contains("BrokerAddressCity") ? Convert.ToString(record["BrokerAddressCity"]) : "";
 			AddressState = record.Table.Columns.Contains("BrokerAddressState") ? Convert.ToString(record["BrokerAddressState"]) : "";
