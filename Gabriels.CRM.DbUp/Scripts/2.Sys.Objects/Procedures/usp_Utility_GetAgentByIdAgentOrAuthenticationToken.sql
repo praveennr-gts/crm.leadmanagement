@@ -290,8 +290,6 @@ BEGIN
 				,AgentNameFirst = a.AgentNameFirst
 				,AgentNameLast = a.AgentNameLast
 				,AgentEmail = CASE 
-					WHEN dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount) = 1145
-						THEN a.AgentEmail
 					WHEN ISNULL(b.ContactEmail, '') = ''
 						THEN a.AgentEmail
 					ELSE b.ContactEmail
@@ -332,11 +330,7 @@ BEGIN
 						THEN B.ContactWebsite
 					WHEN a.Agenturl NOT LIKE 'http%'
 						AND ISNULL(a.Agenturl, '') <> ''
-						AND dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount) NOT IN (1145)
 						THEN 'http://' + a.Agenturl + '.' + SUBSTRING(ISNULL(CW.WebsiteURL, ''), 5, LEN(ISNULL(CW.WebsiteURL, '')))
-					WHEN a.Agenturl NOT LIKE 'http%'
-						AND dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount) IN (1145)
-						THEN 'http://' + ISNULL(CW.WebsiteURL, '') + '/associate/' + '198' + '-a-' + a.IdAgent
 					WHEN a.Agenturl IS NULL
 						THEN 'http://' + ISNULL(CW.WebsiteURL, '') + '/' + 'eng' + '/' + 'associate' + '/' + Convert(VARCHAR(10), (
 									CASE 
