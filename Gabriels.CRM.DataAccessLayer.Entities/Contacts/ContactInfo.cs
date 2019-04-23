@@ -98,6 +98,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public string ContactTypeIds { get; set; }
 		public int? IdAppUserConsultant { get; set; }
 		public IEnumerable<SecondaryOwnerInfo> SecondaryOwners { get; set; }
-		public IEnumerable<ExternalSyncInfo> ExternalSyncInfos { get; set; }
+		public ExternalSyncInfo ExternalSyncInfo { get; set; }
 	}
 }

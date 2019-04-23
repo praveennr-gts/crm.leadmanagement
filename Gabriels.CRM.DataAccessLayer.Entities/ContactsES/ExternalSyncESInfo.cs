@@ -4,10 +4,13 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 {
 	public class ExternalSyncESInfo
 	{
-		[JsonProperty("externalSyncId")]
-		public string ExternalSyncId { get; set; }
+		[JsonProperty("google")]
+		public string Google { get; set; }
 
-		[JsonProperty("syncProviderType")]
-		public int SyncProviderType { get; set; }
+		[JsonProperty("exchangeOffice365")]
+		public string ExchangeOffice365 { get; set; }
+
+		[JsonProperty("exchangeServer")]
+		public string ExchangeServer { get; set; }
 	}
 }

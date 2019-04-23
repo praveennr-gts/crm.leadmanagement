@@ -541,9 +541,17 @@ BEGIN
 			,@Idlead
 	END
 
-	SELECT * FROM dbo.Contact_ExternalSync
-	WHERE IdContact = @IdContact
-END
+	SELECT [1] AS ExchangeOffice365, [2] AS Google, [3] AS ExchangeServer
+	FROM
+	(
+	  SELECT ExternalSyncId, SyncProviderType FROM contact_externalsync WHERE @IdContact = @IdContact
+	) d
+	PIVOT
+	(
+	  MAX(ExternalSyncId)
+	  FOR SyncProviderType IN ([1], [2], [3])
+	) PIV;
+	END
 GO
 
 GRANT EXEC

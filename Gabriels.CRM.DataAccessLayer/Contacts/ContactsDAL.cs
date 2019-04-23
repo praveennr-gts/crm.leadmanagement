@@ -714,7 +714,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 								result.UploadedProtectedFiles = (await resultSets.ReadAsync<UploadedProtectedFileInfo>()).ToList();
 							}
 
-							result.ExternalSyncInfos = (await resultSets.ReadAsync<ExternalSyncInfo>()).ToList();
+							result.ExternalSyncInfo = (await resultSets.ReadFirstAsync<ExternalSyncInfo>());
 						}
 					}
 				}

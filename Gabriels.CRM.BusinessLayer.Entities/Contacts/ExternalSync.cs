@@ -2,8 +2,10 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 {
 	public class ExternalSync
 	{
-		public string ExternalSyncId { get; set; }
+		public string Google { get; set; }
 
-		public int SyncProviderType { get; set; }
+		public string ExchangeOffice365 { get; set; }
+
+		public string ExchangeServer { get; set; }
 	}
 }

@@ -10,18 +10,26 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 	{
 		public override async Task<IEnumerable<dynamic>> GetContactsInfoAsync()
 		{
-			var results = (await sqlDAL.QueryAsync<ExternalSyncInfo>(@"SELECT * FROM dbo.Contact_ExternalSync", commandType: System.Data.CommandType.Text)).ToList();
-
-			return results.GroupBy(item => item.IdContact);
+			return (await sqlDAL.QueryAsync<dynamic>(@"
+					SELECT IdContact, [1] AS ExchangeOffice365, [2] AS Google, [3] AS ExchangeServer
+					FROM
+					(
+					  SELECT IdContact, ExternalSyncId, SyncProviderType FROM contact_externalsync
+					  WHERE IdContact  = 837107
+					) d
+					PIVOT
+					(
+					  MAX(ExternalSyncId)
+					  FOR SyncProviderType IN ([1], [2], [3])
+					) PIV
+					ORDER BY IdContact", commandType: System.Data.CommandType.Text)).ToList();
 		}
 
 		public override async Task ProcessContact(dynamic contact)
 		{
-			var externalSyncInfos = ((IGrouping<int, ExternalSyncInfo>)contact).ToList();
-
-			await esDAL.UpdatePartialAsync<ContactESInfo>(externalSyncInfos.First().IdContact, new ContactESInfo()
+			await esDAL.UpdatePartialAsync<ContactESInfo>(contact.IdContact, new ContactESInfo()
 			{
-				ExternalSyncInfos = externalSyncInfos.ConvertAll(item => new ExternalSyncESInfo { ExternalSyncId = item.ExternalSyncId, SyncProviderType = item.SyncProviderType })
+				ExternalSyncInfo = new ExternalSyncESInfo { ExchangeOffice365 = contact.ExchangeOffice365, Google = contact.Google, ExchangeServer = contact.ExchangeServer }
 			});
 		}
 	}

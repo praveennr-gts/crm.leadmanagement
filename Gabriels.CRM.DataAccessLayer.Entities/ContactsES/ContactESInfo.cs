@@ -107,7 +107,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		public IEnumerable<SecondaryOwnerESInfo> SecondaryOwners { get; set; }
 
 		[Nested]
-		[JsonProperty("externalSyncInfos")]
-		public IEnumerable<ExternalSyncESInfo> ExternalSyncInfos { get; set; }
+		[JsonProperty("externalSyncInfo")]
+		public ExternalSyncESInfo ExternalSyncInfo { get; set; }
 	}
 }
