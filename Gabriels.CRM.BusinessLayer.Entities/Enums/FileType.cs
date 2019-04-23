@@ -2,8 +2,8 @@
 {
 	public enum FileType
 	{
-		Folder = 10,
-		Image = 20,
+		Image = 10,
+		Folder = 20,
 		Document = 30
 	}
 }
