@@ -216,6 +216,7 @@ namespace LeadManagement
 							FollowUpSMS = curLoginUser.FollowUpSMS,
 							FollowUpEmail = curLoginUser.FollowUpEmail,
 							FollowUpCalendar = curLoginUser.FollowUpCalendar,
+							ConfluenceHelpEnabled = curLoginUser.ConfluenceHelpEnabled,
 							IncludeMyListingInDailyQuickLook = curLoginUser.IncludeMyListingInDailyQuickLook
 							// ReSharper restore RedundantAnonymousTypePropertyName
 						};

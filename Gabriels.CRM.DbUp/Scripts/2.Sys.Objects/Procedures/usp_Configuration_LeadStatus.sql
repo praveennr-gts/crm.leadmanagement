@@ -374,30 +374,6 @@ BEGIN
 				)
 		ORDER BY NAME
 	END
-			---- Daimanos SIR
-	ELSE IF @IdWebsite = 198
-	BEGIN
-		SELECT IdLeadStatus
-			,Name
-			,[Key] AS 'Key'
-		FROM dbo.LeadStatus
-		WHERE IdLeadStatus IN (
-				10
-				,20
-				,30
-				,40
-				,50
-				,60
-				,700
-				,1220
-				,1230
-				,1240
-				,1250
-				,1260
-				,1270
-				)
-		ORDER BY NAME
-	END
 			----- Town Residential
 	ELSE IF @IdWebsite = 567
 	BEGIN

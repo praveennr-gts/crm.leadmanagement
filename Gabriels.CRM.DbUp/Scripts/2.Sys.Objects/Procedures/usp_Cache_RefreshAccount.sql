@@ -677,13 +677,6 @@ BEGIN
 				,106
 				)
 
-		---DAMIANOS SIR - Update the default From email address
-		UPDATE Cache_ParentAccounts_Process
-		WITH (ROWLOCK)
-
-		SET PrimaryContactEmail = 'info@sirbahamas.com'
-		WHERE IdWebsite = 198
-
 		UPDATE Cache_ParentAccounts_Process
 		SET PrimaryContactEmail = 'broker@guamhome.com'
 			,PrimaryContactPhone1 = '671 649 4361'
