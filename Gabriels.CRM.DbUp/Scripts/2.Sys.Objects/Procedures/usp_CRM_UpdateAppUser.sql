@@ -185,10 +185,10 @@ BEGIN
 			,ExchangeSyncRefreshToken = ISNULL(@ExchangeSyncRefreshToken, ExchangeSyncRefreshToken)
 			,ExchangeSyncExpirationDate = ISNULL(@ExchangeSyncExpirationDate, ExchangeSyncExpirationDate)
 			,ExchangeServerSyncEnabled = ISNULL(@ExchangeServerSyncEnabled, ExchangeServerSyncEnabled)
-			,ExchangeServerEmail = ISNULL(@ExchangeServerEmail, ExchangeServerEmail)
-			,ExchangeServerLogin = ISNULL(@ExchangeServerLogin, ExchangeServerLogin)
-			,ExchangeServer = ISNULL(@ExchangeServer, ExchangeServer)
-			,ExchangeServerPassword = ISNULL(@ExchangeServerPassword, ExchangeServerPassword)
+			,ExchangeServerEmail = CASE WHEN @ExchangeServerSyncEnabled = 1 THEN NULL ELSE ISNULL(@ExchangeServerEmail, ExchangeServerEmail) END
+			,ExchangeServerLogin = CASE WHEN @ExchangeServerSyncEnabled = 1 THEN NULL ELSE ISNULL(@ExchangeServerLogin, ExchangeServerLogin) END
+			,ExchangeServer = CASE WHEN @ExchangeServerSyncEnabled = 1 THEN NULL ELSE ISNULL(@ExchangeServer, ExchangeServer) END
+			,ExchangeServerPassword = CASE WHEN @ExchangeServerSyncEnabled = 1 THEN NULL ELSE ISNULL(@ExchangeServerPassword, ExchangeServerPassword) END
 			,ExchangeSyncEnabled = ISNULL(@ExchangeSyncEnabled, ExchangeSyncEnabled)
 			,ExchangeSyncAccessToken = ISNULL(@ExchangeSyncAccessToken, ExchangeSyncAccessToken)
 			,ExchangeServerSyncIdCalendar = ISNULL(@ExchangeServerSyncIdCalendar, ExchangeServerSyncIdCalendar)
@@ -208,13 +208,23 @@ BEGIN
 			,ExchangeSyncEnabled
 			,ExchangeSyncRefreshToken
 			,ExchangeSyncAccessToken
-			,ExchangeSyncExpirationDate)
+			,ExchangeSyncExpirationDate
+			,ExchangeServerSyncEnabled
+			,ExchangeServerEmail
+			,ExchangeServerLogin
+			,ExchangeServer
+			,ExchangeServerPassword)
 		VALUES(
 			@IdAppUser
 			,@ExchangeSyncEnabled
 			,@ExchangeSyncRefreshToken
 			,@ExchangeSyncAccessToken
-			,@ExchangeSyncExpirationDate)
+			,@ExchangeSyncExpirationDate
+			,@ExchangeServerSyncEnabled
+			,@ExchangeServerEmail
+			,@ExchangeServerLogin
+			,@ExchangeServer
+			,@ExchangeServerPassword)
 	END
 	
 	EXEC dbo.usp_Utility_GetAgentByAuthenticationToken @AuthenticationToken = @AuthenticationToken -- varchar(500)
