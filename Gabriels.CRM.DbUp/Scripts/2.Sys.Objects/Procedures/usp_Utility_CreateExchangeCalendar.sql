@@ -17,6 +17,15 @@ BEGIN
 		,dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount) AS IdAccount
 		,b.ExchangeSyncAccessToken AS Email
 		,a.AuthenticationToken
+		,ISNULL(b.ExchangeSyncEnabled, 0) AS ExchangeSyncEnabled
+		,b.ExchangeSyncRefreshToken
+		,b.ExchangeSyncAccessToken
+		,b.ExchangeSyncExpirationDate
+		,ISNULL(b.ExchangeServerSyncEnabled, 0) AS ExchangeServerSyncEnabled
+		,b.ExchangeServerEmail
+		,b.ExchangeServerLogin
+		,b.ExchangeServer
+		,b.ExchangeServerPassword
 	FROM dbo.AppUser a WITH (NOLOCK)
 	INNER JOIN dbo.AppUser_ExchangeSync b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	WHERE (
