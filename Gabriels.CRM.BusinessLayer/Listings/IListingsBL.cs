@@ -37,7 +37,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<int> UpdateCrossMarketingEBlastDateAsync(string idListing, DateTime? date);
 
-		Task<IEnumerable<string>> GetListingsForDailyQuickLookAsync();
+		Task<IEnumerable<ListingDailyQuickLookConfig>> GetListingsDailyQuickLookConfigAsync(IEnumerable<string> idListings);
 
 		Task<int> AddRemoveListingForDailyQuickLookAsync(string idListing);
 
