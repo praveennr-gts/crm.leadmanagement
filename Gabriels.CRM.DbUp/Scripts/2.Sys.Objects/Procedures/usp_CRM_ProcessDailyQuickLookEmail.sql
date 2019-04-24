@@ -8,16 +8,20 @@ IF OBJECT_ID('usp_CRM_ProcessDailyQuickLookEmail') IS NOT NULL
 	DROP PROCEDURE usp_CRM_ProcessDailyQuickLookEmail
 GO
 
-CREATE PROCEDURE usp_CRM_ProcessDailyQuickLookEmail
-@IdAccountGroup INT,
-@IdAccount INT
-
+CREATE PROCEDURE usp_CRM_ProcessDailyQuickLookEmail @IdAccountGroup INT
+	,@IdAccount INT
 AS
 BEGIN
 	DECLARE @EmailSubject VARCHAR(500) = 'Daily Quick Look Email'
 		,@EmailBody VARCHAR(MAX) = 'Test'
 		,@IdSMTPConfig INT = 0
 		,@FromAddress VARCHAR(200) = 'Xcelerate CRM <gts.xcelerate@gmail.com>'
+		,@IdWebsite INT
+
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 	SELECT @EmailBody = Body
 	FROM DailyQuickLookEmailBody
@@ -55,7 +59,8 @@ BEGIN
 	INNER JOIN AppUser b ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
 		AND a.IdAgent = b.IdRecord
-	WHERE a.IdAccountGroup = 526
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND a.IdWebsite = @IdWebsite
 		AND a.IdAccount IN (
 			SELECT IdAccount
 			FROM Cache_ParentAccounts
