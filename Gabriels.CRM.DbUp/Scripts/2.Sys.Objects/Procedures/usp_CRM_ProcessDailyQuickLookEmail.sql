@@ -18,18 +18,13 @@ BEGIN
 		,@FromAddress VARCHAR(200) = 'Xcelerate CRM <gts.xcelerate@gmail.com>'
 		,@IdWebsite INT
 
-	SELECT @IdWebsite = IdWebsite
-	FROM Cache_ParentAccounts
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount
-
 	SELECT @EmailBody = Body
 	FROM DailyQuickLookEmailBody
 	WHERE convert(DATE, getdate()) = Convert(DATE, DateAdded)
 
 	SELECT @IdSMTPConfig = IdSMTPConfig
 	FROM Configuration_CustomSMTP
-	WHERE IdAccountGroup = 526
+	WHERE IdAccountGroup = @IdAccountGroup
 
 	INSERT INTO Queue_Email (
 		FromAddress
@@ -59,14 +54,10 @@ BEGIN
 	INNER JOIN AppUser b ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
 		AND a.IdAgent = b.IdRecord
+	INNER JOIN Cache_ParentAccounts c ON a.IdAccount = c.IdAccount
+		AND a.IdWebsite = c.IdWebsite
 	WHERE a.IdAccountGroup = @IdAccountGroup
-		AND a.IdWebsite = @IdWebsite
-		AND a.IdAccount IN (
-			SELECT IdAccount
-			FROM Cache_ParentAccounts
-			WHERE IdAccountGroup = @IdAccountGroup
-				AND IdParentAccount = @IdAccount
-			)
+		AND c.IdParentAccount = @IdAccount
 END
 GO
 
