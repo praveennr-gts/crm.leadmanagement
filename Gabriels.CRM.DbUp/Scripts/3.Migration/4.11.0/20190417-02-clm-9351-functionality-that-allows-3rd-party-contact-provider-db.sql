@@ -5,6 +5,17 @@ GO
 UPDATE Configuration_Feature
 SET Configuration = dbo.[fn_UpdateConfiguration](Configuration, 'allowExchangeServerSync', 'false')
 GO
+--ENABLE FOR GGSIR
+UPDATE A SET Configuration = dbo.fn_UpdateConfiguration(Configuration,'allowGoogleSync','true')
+FROM Configuration_Feature A WHERE IdAccountGroup = 10 and IdAccount = 83246
+
+UPDATE A SET Configuration = dbo.fn_UpdateConfiguration(Configuration,'allowExchangeSync','true')
+FROM Configuration_Feature A WHERE IdAccountGroup = 10 and IdAccount = 83246
+
+UPDATE A SET Configuration = dbo.fn_UpdateConfiguration(Configuration,'allowExchangeServerSync','true')
+FROM Configuration_Feature A WHERE IdAccountGroup = 10 and IdAccount = 83246
+
+GO
 
 ALTER TABLE [dbo].[AppUser_GoogleSync]
 
