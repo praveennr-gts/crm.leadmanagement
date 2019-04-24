@@ -20,7 +20,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdContactGroup INT
 	,@Consultant VARCHAR(200) = NULL
 	,@Title VARCHAR(32) = NULL
 	,@AutoConvertToLead BIT = 0
-	,@ContactPhones ContactPhoneTVP readonly
+	,@Phone VARCHAR(150) = NULL
 	,@IdContactType VARCHAR(30) = NULL
 	,@Company VARCHAR(128) = NULL
 	,@Address1 VARCHAR(150) = NULL
@@ -35,7 +35,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdContactGroup INT
 	,@ResidentialBudget DECIMAL(14, 2) = NULL
 	,@RenterBudget DECIMAL(14, 2) = NULL
 	,@AgentEmail NVARCHAR(150) = NULL
-	,@IdAppUser INT = NULL  
+	,@IdAppUser INT = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -138,6 +138,16 @@ BEGIN
 		SELECT @EmailCheck = Email
 		FROM @ContactEmails
 		WHERE [Primary] = 1
+
+		CREATE TABLE #Phone (
+			IdPhone INT Identity(1, 1)
+			,Phone VARCHAR(100)
+			)
+
+		INSERT INTO #Phone (Phone)
+		SELECT Phone = a.Value
+		FROM dbo.Split(@Phone, '^') a
+		WHERE ISNULL(a.Value, '') <> ''
 
 		CREATE TABLE #ContactType (
 			IdContactType INT Identity(1, 1)
@@ -301,11 +311,15 @@ BEGIN
 				,[Primary]
 				)
 			SELECT @IdContact
-				,ISNULL(IdPhoneType, 0)
+				,0
 				,Phone
 				,0
-				,1
-			FROM @ContactPhones
+				,CASE 
+					WHEN IdPhone = 1
+						THEN 1
+					ELSE 0
+					END
+			FROM #Phone
 
 			INSERT INTO ContactEmails (
 				IdContact
@@ -770,11 +784,15 @@ BEGIN
 					,[Primary]
 					)
 				SELECT @IdContact
-					,ISNULL(IdPhoneType, 0)
+					,0
 					,Phone
 					,0
-					,[Primary]
-				FROM @ContactPhones
+					,CASE 
+						WHEN IdPhone = 1
+							THEN 1
+						ELSE 0
+						END
+				FROM #Phone
 			END
 
 			IF EXISTS (
