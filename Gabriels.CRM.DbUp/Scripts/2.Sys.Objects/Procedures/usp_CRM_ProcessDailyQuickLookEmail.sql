@@ -16,7 +16,6 @@ BEGIN
 		,@EmailBody VARCHAR(MAX) = 'Test'
 		,@IdSMTPConfig INT = 0
 		,@FromAddress VARCHAR(200) = 'Xcelerate CRM <gts.xcelerate@gmail.com>'
-		,@IdWebsite INT
 
 	SELECT @EmailBody = Body
 	FROM DailyQuickLookEmailBody
