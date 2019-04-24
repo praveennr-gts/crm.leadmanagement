@@ -29,7 +29,7 @@ BEGIN
 			AND (
 				(
 					@IsCustomer = 0
-					AND ISNULL(IsLeadActivityType, 1) = 1
+					AND ISNULL(IsLeadActivityType, 0) = 1
 					)
 				OR (
 					@IsCustomer = 1
@@ -52,7 +52,10 @@ BEGIN
 			,'Y' AS AllowLogActivity
 		FROM dbo.ActivityType WITH (NOLOCK)
 		WHERE ActivityType < 100
-			OR ActivityType >= 1000
+			OR (
+				ActivityType >= 1000
+				AND ActivityType < 3000
+				)
 			OR (
 				ActivityType BETWEEN 130
 					AND 137
@@ -66,7 +69,10 @@ BEGIN
 			,'Y' AS AllowLogActivity
 		FROM dbo.ActivityType WITH (NOLOCK)
 		WHERE ActivityType < 100
-			OR ActivityType >= 1000
+			OR (
+				ActivityType >= 1000
+				AND ActivityType < 3000
+				)
 			OR (
 				ActivityType BETWEEN 138
 					AND 141
@@ -80,7 +86,10 @@ BEGIN
 			,'Y' AS AllowLogActivity
 		FROM dbo.ActivityType WITH (NOLOCK)
 		WHERE ActivityType < 100
-			OR ActivityType >= 1000
+			OR (
+				ActivityType >= 1000
+				AND ActivityType < 3000
+				)
 			OR ActivityType = 142
 	END
 	ELSE IF @IdAccount = 517
@@ -91,7 +100,10 @@ BEGIN
 			,'Y' AS AllowLogActivity
 		FROM dbo.ActivityType WITH (NOLOCK)
 		WHERE ActivityType < 100
-			OR ActivityType >= 1000
+			OR (
+				ActivityType >= 1000
+				AND ActivityType < 3000
+				)
 			OR ActivityType IN (
 				138
 				,143
@@ -111,7 +123,10 @@ BEGIN
 			,'Y' AS AllowLogActivity
 		FROM dbo.ActivityType WITH (NOLOCK)
 		WHERE ActivityType < 100
-			OR ActivityType >= 1000
+			OR (
+				ActivityType >= 1000
+				AND ActivityType < 3000
+				)
 			OR ActivityType IN (
 				138
 				,143
@@ -131,7 +146,10 @@ BEGIN
 			,'Y' AS AllowLogActivity
 		FROM dbo.ActivityType WITH (NOLOCK)
 		WHERE ActivityType < 100
-			OR ActivityType >= 1000
+			OR (
+				ActivityType >= 1000
+				AND ActivityType < 3000
+				)
 			OR (
 				ActivityType BETWEEN 150
 					AND 155
@@ -145,7 +163,10 @@ BEGIN
 			,'Y' AS AllowLogActivity
 		FROM dbo.ActivityType WITH (NOLOCK)
 		WHERE ActivityType < 100
-			OR ActivityType >= 1000
+			OR (
+				ActivityType >= 1000
+				AND ActivityType < 3000
+				)
 			OR ActivityType = 155
 	END
 	ELSE IF @IdAccount = 537
@@ -166,7 +187,10 @@ BEGIN
 				,163
 				,40
 				)
-			OR ActivityType >= 1000
+			OR (
+				ActivityType >= 1000
+				AND ActivityType < 3000
+				)
 		ORDER BY CASE ActivityType
 				WHEN 23
 					THEN 157
@@ -192,7 +216,10 @@ BEGIN
 				,161
 				,162
 				)
-			OR ActivityType >= 1000
+			OR (
+				ActivityType >= 1000
+				AND ActivityType < 3000
+				)
 	END
 	ELSE IF @IdAccount = 916
 		AND @IdAccountGroup = 10
@@ -202,7 +229,10 @@ BEGIN
 			,'Y' AS AllowLogActivity
 		FROM dbo.ActivityType WITH (NOLOCK)
 		WHERE ActivityType < 100
-			OR ActivityType >= 1000
+			OR (
+				ActivityType >= 1000
+				AND ActivityType < 3000
+				)
 			OR ActivityType = 164
 	END
 	ELSE
@@ -212,7 +242,10 @@ BEGIN
 			,'Y' AS AllowLogActivity
 		FROM dbo.ActivityType WITH (NOLOCK)
 		WHERE ActivityType < 100
-			OR ActivityType >= 1000
+			OR (
+				ActivityType >= 1000
+				AND ActivityType < 3000
+				)
 	END
 END
 GO
