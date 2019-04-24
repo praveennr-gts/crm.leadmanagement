@@ -25,8 +25,9 @@ namespace Gabriels.CRM.LeadManagement
         public static string XcelerateConnectUrl{ get; set; }
         public static string AdminV4SSOUrl { get; set; }
         public static bool IsDebugEnabled { get; set; }
-        public static GoogleSyncConfiguration GoogleSyncConfiguration { get; set; }
-        public static Dictionary<int, Dictionary<string, string>> CustomTemplateCollection { get; set; }
+        public static OAuthSyncConfiguration GoogleSyncConfiguration { get; set; }
+        public static OAuthSyncConfiguration Office365SyncConfiguration { get; set; }
+		public static Dictionary<int, Dictionary<string, string>> CustomTemplateCollection { get; set; }
 		public static Dictionary<int, Dictionary<string, string>> CustomViewsCollection { get; set; }
 		public static Hashtable sharedCustomTemplates = new Hashtable ();
 

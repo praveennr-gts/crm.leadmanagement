@@ -158,6 +158,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<SecondaryOwnerInfo, SecondaryOwnerESInfo>()
 				.ForMember(dst => dst.IdAgent,
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : null));
+
+			CreateMap<ExternalSyncInfo, ExternalSyncESInfo>();
 		}
 	}
 }

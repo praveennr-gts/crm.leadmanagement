@@ -44,16 +44,20 @@ namespace Gabriels.CRM.LeadManagement
 
 			try
 			{
-				// get the google sync configuration
-				LeadManagementHelper.GoogleSyncConfiguration =
-					(GoogleSyncConfiguration)
-						LeadManagementHelper.Deserialize(LeadManagementHelper.GetEnvironmentVariable("GoogleSyncConfiguration"),
-							typeof(GoogleSyncConfiguration));
+				LeadManagementHelper.GoogleSyncConfiguration = (OAuthSyncConfiguration)LeadManagementHelper.Deserialize(LeadManagementHelper.GetEnvironmentVariable("GoogleSyncConfiguration"),	typeof(OAuthSyncConfiguration));
 			}
 			catch (Exception ex)
 			{
-				LeadManagementHelper.GoogleSyncConfiguration = null;
 				ExceptionLogger.LogException(new CRMException("GoogleSyncConfiguration Deserialization error", ex));
+			}
+
+			try
+			{
+				LeadManagementHelper.Office365SyncConfiguration = (OAuthSyncConfiguration)LeadManagementHelper.Deserialize(LeadManagementHelper.GetEnvironmentVariable("Office365SyncConfiguration"), typeof(OAuthSyncConfiguration));
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException("Office365SyncConfiguration Deserialization error", ex));
 			}
 
 			Container.Initialize(new List<Module> { new PresentationModule() });

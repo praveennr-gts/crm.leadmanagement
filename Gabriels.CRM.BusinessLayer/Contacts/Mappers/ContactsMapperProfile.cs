@@ -85,6 +85,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<LeadTypeInfo, LeadType>();
 			CreateMap<ContactChangeLogInfo, ContactChangeLog>();
 			CreateMap<SecondaryOwnerInfo, SecondaryOwner>();
+			CreateMap<ExternalSyncInfo, ExternalSync>();
+
 			CreateMap<ContactFollowUpInfo, ContactFollowUp>();
 
 			CreateMap<Contact, ContactInfo>()
@@ -202,6 +204,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<LeadStatus, LeadStatusInfo>();
 			CreateMap<ContactAssignment, ContactAssignmentInfo>();
 			CreateMap<SecondaryOwner, SecondaryOwnerInfo>();
+			CreateMap<ExternalSync, ExternalSyncInfo>();
 			CreateMap<ContactFollowUp, ContactFollowUpInfo>();
 		}
 	}

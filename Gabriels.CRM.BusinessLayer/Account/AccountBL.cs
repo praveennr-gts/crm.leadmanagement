@@ -24,6 +24,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly ITimeZoneBL _timeZoneBL;
 		private readonly IMD5Hasher _md5Hasher;
+		private readonly IEncryptor _encryptor;
+		private readonly IDecryptor _decryptor;
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher)
 		{
@@ -32,6 +34,17 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_applicationUserProvider = applicationUserProvider;
 			_timeZoneBL = timeZoneBL;
 			_md5Hasher = md5Hasher;
+		}
+
+		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher, IEncryptor encryptor, IDecryptor decryptor)
+		{
+			_accountDAL = accountDAL;
+			_authorizationBL = authorizationBL;
+			_applicationUserProvider = applicationUserProvider;
+			_timeZoneBL = timeZoneBL;
+			_md5Hasher = md5Hasher;
+			_encryptor = encryptor;
+			_decryptor = decryptor;
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token)
@@ -73,6 +86,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					: agentInfo.AgentPhoto;
 				applicationUser.AgentDecodeSpokenLanguages = agentInfo.AgentDecodeSpokenLanguages ?? string.Empty;
 				applicationUser.ProfileImageUrl = agentInfo.ProfileImageUrl;
+			}
+
+			if(!string.IsNullOrEmpty(applicationUser.ExchangeServerPassword)){
+				applicationUser.ExchangeServerPassword = _decryptor.DecryptString(applicationUser.ExchangeServerPassword);
 			}
 
 			applicationUser.Contexts = await contextsTask;
@@ -136,8 +153,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		public async Task<bool> UpdateApplicationUserAsync(string email, string password = null, string facebookUrl = null,
 			string twitterUrl = null, string idNotificationPreference = null, string linkedInUrl = null,
-			string realtorProfileUrl = null, string authenticationToken = null, string googleSyncEnabled = null,
-			string googleSyncAccessToken = null, string googleSyncExpirationDate = null, string googleSyncRefreshToken = null,
+			string realtorProfileUrl = null, string authenticationToken = null, 
+			bool googleSyncEnabled = false, string googleSyncAccessToken = null, string googleSyncExpirationDate = null, string googleSyncRefreshToken = null,
+			bool exchangeSyncEnabled = false, string exchangeSyncAccessToken = null, string exchangeSyncExpirationDate = null, string exchangeSyncRefreshToken = null,
+			bool exchangeServerSyncEnabled = false, string exchangeServerEmail = null, string exchangeServerLogin = null, string exchangeServerPassword = null, string exchangeServer = null, 
 			string leadRoutingEnabled = null, string instagramUrl = null, string contactEmail = null, string contactMobile = null,
 			string contactWebsite = null, string profileImageUrl = null, 
 			decimal? salesGoal = null, decimal? rentalsGoal = null, double? salesCommissionGoal = null, double? rentalsCommissionGoal = null,
@@ -146,9 +165,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return await
 				_accountDAL.UpdateApplicationUserAsync(email, string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password),
 					facebookUrl,
-					twitterUrl, idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken, googleSyncEnabled,
-					googleSyncAccessToken,
-					googleSyncExpirationDate, googleSyncRefreshToken, leadRoutingEnabled, instagramUrl, contactEmail, contactMobile,
+					twitterUrl, idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken, 
+					googleSyncEnabled, googleSyncAccessToken, googleSyncExpirationDate, googleSyncRefreshToken,
+					exchangeSyncEnabled, exchangeSyncAccessToken, exchangeSyncExpirationDate, exchangeSyncRefreshToken,
+					exchangeServerSyncEnabled, exchangeServerEmail, exchangeServerLogin, string.IsNullOrEmpty(exchangeServerPassword) ? null : _encryptor.EncryptString(exchangeServerPassword), exchangeServer,
+					leadRoutingEnabled, instagramUrl, contactEmail, contactMobile,
 					contactWebsite, profileImageUrl,
 					salesGoal, rentalsGoal, salesCommissionGoal, rentalsCommissionGoal,
 					followUpSMS, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook, confluenceHelpEnabled) > 0;

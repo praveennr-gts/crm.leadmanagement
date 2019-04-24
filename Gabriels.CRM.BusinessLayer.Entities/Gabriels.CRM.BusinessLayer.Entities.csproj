@@ -94,6 +94,7 @@
     <Compile Include="Contacts\ContactGroup.cs" />
     <Compile Include="Contacts\ContactPurchaseType.cs" />
     <Compile Include="Contacts\ETeamMember.cs" />
+    <Compile Include="Contacts\ExternalSync.cs" />
     <Compile Include="Contacts\LaunchStatus.cs" />
     <Compile Include="Contacts\LandlordPreference.cs" />
     <Compile Include="Contacts\LeadStatus.cs" />

@@ -213,7 +213,7 @@
     <Content Include="ajax\templates.aspx" />
     <Content Include="ajax\utility.aspx" />
     <Content Include="ajax\widget.aspx" />
-    <Content Include="authenticate.aspx" />
+    <Content Include="OAuth\OAuth.aspx" />
     <Content Include="Billing\ajax\billing.aspx" />
     <Content Include="Billing\billingmanager.aspx" />
     <Content Include="Billing\css\custom.css" />
@@ -400,8 +400,9 @@
       <DependentUpon>widget.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="authenticate.aspx.cs">
-      <DependentUpon>authenticate.aspx</DependentUpon>
+    <Compile Include="InternalClasses\OAuthSyncConfiguration.cs" />
+    <Compile Include="OAuth\OAuth.aspx.cs">
+      <DependentUpon>OAuth.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Base\BaseAjaxPage.cs">
@@ -475,7 +476,7 @@
     <Compile Include="InternalClasses\DealController.cs" />
     <Compile Include="InternalClasses\FileController.cs" />
     <Compile Include="InternalClasses\FloorDuty.cs" />
-    <Compile Include="InternalClasses\GoogleSync.cs" />
+    <Compile Include="InternalClasses\OAuthSyncResponse.cs" />
     <Compile Include="InternalClasses\GTSCustomerLaunchStatus.cs" />
     <Compile Include="InternalClasses\ListingDocument.cs" />
     <Compile Include="InternalClasses\ListingDocumentController.cs" />

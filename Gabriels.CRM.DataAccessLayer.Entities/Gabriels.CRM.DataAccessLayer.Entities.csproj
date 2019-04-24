@@ -126,6 +126,7 @@
     <Compile Include="Contacts\ContactGroupInfo.cs" />
     <Compile Include="Contacts\ContactInquiryDataInfo.cs" />
     <Compile Include="Contacts\ETeamMemberInfo.cs" />
+    <Compile Include="Contacts\ExternalSyncInfo.cs" />
     <Compile Include="Contacts\LandlordPreferenceInfo.cs" />
     <Compile Include="Contacts\LeadTypeInfo.cs" />
     <Compile Include="Contacts\LeadStatusInfo.cs" />

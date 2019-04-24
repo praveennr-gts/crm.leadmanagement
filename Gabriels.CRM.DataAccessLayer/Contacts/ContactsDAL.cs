@@ -713,6 +713,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 								result.LaunchStatuses = (await resultSets.ReadAsync<LaunchStatusInfo>()).ToList();
 								result.UploadedProtectedFiles = (await resultSets.ReadAsync<UploadedProtectedFileInfo>()).ToList();
 							}
+
+							result.ExternalSyncInfo = (await resultSets.ReadFirstAsync<ExternalSyncInfo>());
 						}
 					}
 				}
