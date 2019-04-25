@@ -197,7 +197,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			  });
 
 			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
-
+			
 			//Act
 			var result = await listingsBL.GetListingsDailyQuickLookConfigAsync(It.IsAny<IEnumerable<string>>());
 
