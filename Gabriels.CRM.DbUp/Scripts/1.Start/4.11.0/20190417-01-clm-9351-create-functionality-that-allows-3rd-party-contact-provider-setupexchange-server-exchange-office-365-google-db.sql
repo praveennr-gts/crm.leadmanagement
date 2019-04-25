@@ -76,7 +76,7 @@ IF NOT EXISTS (
 		WHERE TABLE_NAME = 'AppUser_ExchangeSync'
 			AND COLUMN_NAME = 'ExchangeServerSyncCalendarLastModifiedToken'
 		)
-	ALTER TABLE AppUser_ExchangeSync ADD ExchangeServerSyncCalendarLastModifiedToken VARCHAR(500)
+	ALTER TABLE AppUser_ExchangeSync ADD ExchangeServerSyncCalendarLastModifiedToken VARCHAR(MAX)
 GO
 
 IF NOT EXISTS (
@@ -103,7 +103,7 @@ IF NOT EXISTS (
 		WHERE TABLE_NAME = 'AppUser_ExchangeSync'
 			AND COLUMN_NAME = 'ExchangeServerSyncContactFolderLastModifiedToken'
 		)
-	ALTER TABLE AppUser_ExchangeSync ADD ExchangeServerSyncContactFolderLastModifiedToken VARCHAR(500)
+	ALTER TABLE AppUser_ExchangeSync ADD ExchangeServerSyncContactFolderLastModifiedToken VARCHAR(MAX)
 GO
 
 IF NOT EXISTS (
@@ -121,7 +121,7 @@ IF NOT EXISTS (
 		WHERE TABLE_NAME = 'AppUser_ExchangeSync'
 			AND COLUMN_NAME = 'ExchangeServerSyncSentMailFolderLastModifiedToken'
 		)
-	ALTER TABLE AppUser_ExchangeSync ADD ExchangeServerSyncSentMailFolderLastModifiedToken VARCHAR(500)
+	ALTER TABLE AppUser_ExchangeSync ADD ExchangeServerSyncSentMailFolderLastModifiedToken VARCHAR(MAX)
 GO
 
 IF NOT EXISTS (

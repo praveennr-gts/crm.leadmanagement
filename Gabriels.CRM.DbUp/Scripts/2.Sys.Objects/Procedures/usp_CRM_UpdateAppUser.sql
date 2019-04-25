@@ -56,12 +56,12 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateAppUser] @Email VARCHAR(500) = NULL
 	,@ExchangeServer VARCHAR(200) = NULL
 	,@ExchangeServerPassword VARCHAR(200) = NULL
 	,@ExchangeServerSyncIdCalendar VARCHAR(500) = NULL
-	,@ExchangeServerSyncCalendarLastModifiedToken VARCHAR(500) = NULL
+	,@ExchangeServerSyncCalendarLastModifiedToken VARCHAR(MAX) = NULL
 	,@ExchangeServerSyncCalendarLastSyncTimeStamp DATETIME = NULL
 	,@ExchangeServerSyncIdContactFolder VARCHAR(500) = NULL
-	,@ExchangeServerSyncContactFolderLastModifiedToken VARCHAR(500) = NULL
+	,@ExchangeServerSyncContactFolderLastModifiedToken VARCHAR(MAX) = NULL
 	,@ExchangeServerSyncContactFolderLastSyncTimeStamp DATETIME = NULL
-	,@ExchangeServerSyncSentMailFolderLastModifiedToken VARCHAR(500) = NULL
+	,@ExchangeServerSyncSentMailFolderLastModifiedToken VARCHAR(MAX) = NULL
 	,@ExchangeServerSyncSentMailFolderLastSyncTimeStamp DATETIME = NULL
 AS
 BEGIN
