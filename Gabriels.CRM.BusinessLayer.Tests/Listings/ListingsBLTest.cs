@@ -189,7 +189,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			listingDAL.Setup(dal => dal.GetListingsForDailyQuickLookAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Empty<string>()));
+			listingDAL.Setup(dal => dal.GetListingsDailyQuickLookConfigAsync(It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>())).Returns(Task.FromResult<IEnumerable<ListingDailyQuickLookConfigInfo>>(new List<ListingDailyQuickLookConfigInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
@@ -199,7 +199,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object);
 
 			//Act
-			var result = await listingsBL.GetListingsForDailyQuickLookAsync();
+			var result = await listingsBL.GetListingsDailyQuickLookConfigAsync(It.IsAny<IEnumerable<string>>());
 
 			//Assert
 			Assert.IsNotNull(result);

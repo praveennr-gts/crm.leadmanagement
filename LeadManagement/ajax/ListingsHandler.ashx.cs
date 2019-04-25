@@ -22,7 +22,7 @@ namespace LeadManagement.ajax
 		private const string UpdateCrossMarketingEBlastDate = "UpdateCrossMarketingEBlastDate";
 		private const string GetListingForCrossMarketing = "GetListingForCrossMarketing";
 		private const string AddRemoveListingForDailyQuickLook = "AddRemoveListingForDailyQuickLook";
-		private const string GetListingsForDailyQuickLook = "GetListingsForDailyQuickLook";
+		private const string GetListingsDailyQuickLookConfig = "GetListingsDailyQuickLookConfig";
 		private const string GetDailyQuickLookListingsByRegion = "GetDailyQuickLookListingsByRegion";
 		private const string GetlistingImpressionsReportData = "GetlistingImpressionsReportData";
 
@@ -60,9 +60,10 @@ namespace LeadManagement.ajax
 							Message = result > 0 ? "Success" : "Error"
 						};
 					}
-				case GetListingsForDailyQuickLook:
+				case GetListingsDailyQuickLookConfig:
 					{
-							var listings = await ListingsBL.GetListingsForDailyQuickLookAsync();
+						var idListings = (List<string>)LeadManagementHelper.Deserialize(ActionParameters.GetString("idListings"), typeof(List<string>));
+						var listings = await ListingsBL.GetListingsDailyQuickLookConfigAsync(idListings);
 
 							return new ProcessActionResult
 							{

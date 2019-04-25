@@ -116,6 +116,7 @@
     <Compile Include="Listings\CrossMarketingListingShareOption.cs" />
     <Compile Include="Listings\CrossMarketingListingShareUser.cs" />
     <Compile Include="Listings\Impressions.cs" />
+    <Compile Include="Listings\ListingDailyQuickLookConfig.cs" />
     <Compile Include="Listings\ListingExpenseCategory.cs" />
     <Compile Include="Listings\ListingImpressionsReportData.cs" />
     <Compile Include="Listings\ListingLead.cs" />

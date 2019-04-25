@@ -41,6 +41,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			CreateMap<CrossMarketingListingShareUserInfo, CrossMarketingListingShareUser>();
 
 			CreateMap<ListingLeadInfo, ListingLead>();
+
+			CreateMap<ListingDailyQuickLookConfigInfo, ListingDailyQuickLookConfig>();
 		}
 	}
 }

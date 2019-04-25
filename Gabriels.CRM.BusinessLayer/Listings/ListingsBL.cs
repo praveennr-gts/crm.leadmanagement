@@ -147,14 +147,15 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			return result;
 		}
-
-		public async Task<IEnumerable<string>> GetListingsForDailyQuickLookAsync()
+		public async Task<IEnumerable<ListingDailyQuickLookConfig>> GetListingsDailyQuickLookConfigAsync(IEnumerable<string> idListings)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _listingsDAL.GetListingsForDailyQuickLookAsync(user.CurrentContext.IdAppUserContext);
+			List<StringValueInfo> ids = idListings.ToList().ConvertAll(idListing => new StringValueInfo { Value = idListing });
+			
+			var result = await _listingsDAL.GetListingsDailyQuickLookConfigAsync(user.CurrentContext.IdAppUserContext, ids);
 
-			return result;
+			return Mapper.Map<IEnumerable<ListingDailyQuickLookConfig>>(result);
 		}
 
 		public async Task<IEnumerable<string>> GetDailyQuickLookListingsByRegionAsync(string region)

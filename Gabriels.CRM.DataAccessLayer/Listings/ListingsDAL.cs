@@ -102,9 +102,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return await ExecuteAsync("usp_CRM_AddRemoveListingForDailyQuickLook", new { IdAppUserContext = idAppUserContext, IdListing = idListing });
 		}
 
-		public async Task<IEnumerable<string>> GetListingsForDailyQuickLookAsync(int idAppUserContext)
+		public async Task<IEnumerable<ListingDailyQuickLookConfigInfo>> GetListingsDailyQuickLookConfigAsync(int idAppUserContext, IEnumerable<StringValueInfo> idListings)
 		{
-			var listings = await QueryAsync<string>("usp_CRM_GetListingsForDailyQuickLook", new { IdAppUserContext = idAppUserContext });
+			var listings = await QueryAsync<ListingDailyQuickLookConfigInfo>("usp_CRM_GetListingsDailyQuickLookConfig", new { IdAppUserContext = idAppUserContext });
 
 			return listings;
 		}
