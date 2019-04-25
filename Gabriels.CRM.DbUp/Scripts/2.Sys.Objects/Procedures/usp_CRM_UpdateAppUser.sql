@@ -187,10 +187,10 @@ BEGIN
 			,ExchangeSyncRefreshToken = ISNULL(@ExchangeSyncRefreshToken, ExchangeSyncRefreshToken)
 			,ExchangeSyncExpirationDate = ISNULL(@ExchangeSyncExpirationDate, ExchangeSyncExpirationDate)
 			,ExchangeServerSyncEnabled = ISNULL(@ExchangeServerSyncEnabled, ExchangeServerSyncEnabled)
-			,ExchangeServerEmail = CASE WHEN @ExchangeServerSyncEnabled = 1 THEN NULL ELSE ISNULL(@ExchangeServerEmail, ExchangeServerEmail) END
-			,ExchangeServerLogin = CASE WHEN @ExchangeServerSyncEnabled = 1 THEN NULL ELSE ISNULL(@ExchangeServerLogin, ExchangeServerLogin) END
-			,ExchangeServer = CASE WHEN @ExchangeServerSyncEnabled = 1 THEN NULL ELSE ISNULL(@ExchangeServer, ExchangeServer) END
-			,ExchangeServerPassword = CASE WHEN @ExchangeServerSyncEnabled = 1 THEN NULL ELSE ISNULL(@ExchangeServerPassword, ExchangeServerPassword) END
+			,ExchangeServerEmail = CASE WHEN @ExchangeServerSyncEnabled = 1 THEN @ExchangeServerEmail ELSE ISNULL(@ExchangeServerEmail, ExchangeServerEmail) END
+			,ExchangeServerLogin = CASE WHEN @ExchangeServerSyncEnabled = 1 THEN @ExchangeServerLogin ELSE ISNULL(@ExchangeServerLogin, ExchangeServerLogin) END
+			,ExchangeServer = CASE WHEN @ExchangeServerSyncEnabled = 1 THEN @ExchangeServer ELSE ISNULL(@ExchangeServer, ExchangeServer) END
+			,ExchangeServerPassword = CASE WHEN @ExchangeServerSyncEnabled = 1 THEN @ExchangeServerPassword ELSE ISNULL(@ExchangeServerPassword, ExchangeServerPassword) END
 			,ExchangeSyncEnabled = ISNULL(@ExchangeSyncEnabled, ExchangeSyncEnabled)
 			,ExchangeSyncAccessToken = ISNULL(@ExchangeSyncAccessToken, ExchangeSyncAccessToken)
 			,ExchangeServerSyncIdCalendar = ISNULL(@ExchangeServerSyncIdCalendar, ExchangeServerSyncIdCalendar)
