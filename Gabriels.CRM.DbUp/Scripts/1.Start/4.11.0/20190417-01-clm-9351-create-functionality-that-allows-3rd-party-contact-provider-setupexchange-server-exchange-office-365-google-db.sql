@@ -4,7 +4,7 @@ IF NOT EXISTS (
 		WHERE TABLE_NAME = 'AppUser_ExchangeSync'
 			AND COLUMN_NAME = 'ExchangeSyncRefreshToken'
 		)
-	ALTER TABLE AppUser_ExchangeSync ADD ExchangeSyncRefreshToken VARCHAR(500)
+	ALTER TABLE AppUser_ExchangeSync ADD ExchangeSyncRefreshToken VARCHAR(MAX)
 GO
 
 IF NOT EXISTS (
