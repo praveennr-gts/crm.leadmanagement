@@ -15,7 +15,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public string AgentDecodeSpokenLanguages { get; set; }
 		public string ProfileImageUrl { get; set; }
 		public string AgentEmail { get; set; }
-		public string Email { get; set; }
 		public string AuthenticationToken { get; set; }
 		public int IdTeam { get; set; }
 		public string TeamName { get; set; }

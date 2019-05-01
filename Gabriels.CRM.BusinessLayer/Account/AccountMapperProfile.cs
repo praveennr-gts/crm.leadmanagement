@@ -41,7 +41,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				});
 
 			CreateMap<AgentInfo, Agent>()
-				.ForMember(dst => dst.Email, map => map.MapFrom(src => src.AgentEmail))
 				.ForMember(dst => dst.AgentName, map => map.ResolveUsing(src =>
 				{
 					var agentName = src.AgentName;
