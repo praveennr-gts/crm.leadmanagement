@@ -86,6 +86,7 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.Email:
 					case PageAction.AddApprovalTaskEmail:
+					case PageAction.UpdateApprovalTaskEmail:
 						{
 							var idagents =
 								(List<StringValue>)
