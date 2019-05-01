@@ -16,8 +16,8 @@ BEGIN
 		,a.IdAccount
 		,a.IdAccountGroup
 		,a.IdContact
-		,a.NAME
-		,ce.Email AS ContactEmail
+		,a.Name
+		,ce.Email
 		,cp.Phone
 		,a.Active
 		,CONVERT(VARCHAR, a.DateCreated, 20) AS DateCreated
@@ -47,11 +47,9 @@ BEGIN
 		AND ag.GoogleSyncIdContactFolder <> ''
 		AND au.AuthenticationToken = ISNULL(@AuthenticationToken, au.AuthenticationToken)
 		AND ag.EnableContactSync = 1
-		AND (
-			ag.GoogleSyncContactsLastSyncTimeStamp > @LastSyncTimeStamp
-			OR @LastSyncTimeStamp IS NULL
-			)
+		AND (ISNULL(a.DateModified, '')>@LastSyncTimeStamp OR @LastSyncTimeStamp IS NULL)
 END
+
 
 GO
 
