@@ -2,13 +2,15 @@
 using System.Collections.Generic;
 using Gabriels.CRM.LeadManagement;
 using System.Linq;
+using Gabriels.CRM.BusinessLayer.Account;
 
 namespace LeadManagement.Includes.ajax
 {
 
     public class Templates : BaseAjaxPage
     {
-        protected void Page_Load(object Sender, EventArgs E)
+		public IAccountBL AccountBL { get; set; }
+		protected void Page_Load(object Sender, EventArgs E)
         {
             String returnValue = "";
             bool result = false;
@@ -238,16 +240,6 @@ namespace LeadManagement.Includes.ajax
 
                 #endregion
                
-                #region GetAgentsAllFields
-                case PageAction.GetAgentsAllFields:
-                    {
-
-                        List<Dictionary<string, object>> agents = UserController.GetDBAgentsAllFields();
-                                returnValue = LeadManagementHelper.Serialize(agents);
-
-                                break;
-                            }
-                #endregion
                 #region GetEmailTemplateListingSection
                 case PageAction.GetEmailTemplateListingSection:
                     {

@@ -2,7 +2,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Web.UI;
+using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
 
@@ -11,13 +14,13 @@ namespace LeadManagement.ajax
 	public class DealManager : BaseAjaxPage
 	{
 		public IContactsBL ContactsBL { get; set; }
+		public IAccountBL AccountBL { get; set; }
 
 		protected void Page_Load(object sender, EventArgs e)
 		{
 			RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
 			{
 				var currentUser = AuthenticationManager.CurrentUser;
-				var userAgents = UserController.GetAgents();
 
 				String returnValue = "";
 				bool status = false;
@@ -127,20 +130,23 @@ namespace LeadManagement.ajax
 							ExceptionLogger.LogException(
 								new CRMException("start getting NameAgentBuy, NameAgentList and lead name for each deal"));
 
+							var userAgents = AccountBL.GetAgentsDetailsByIdsAync(
+														dealsTuple.Item1.Where(d => !string.IsNullOrEmpty(d.IdAgentBuy)).Select(deal => new StringValue { Value = deal.IdAgentBuy })
+														.Union(dealsTuple.Item1.Where(dd => !string.IsNullOrEmpty(dd.IdAgentList)).Select(deal => new StringValue { Value = deal.IdAgentList })).Distinct());
 							foreach (Deal d in dealsTuple.Item1)
 							{
 								d.NameAgentBuy = "";
 								if (!String.IsNullOrEmpty(d.IdAgentBuy))
 								{
 
-									AgentInfo agentInfo =
-										LeadManagementHelper.AgentLookupById(userAgents, d.IdAgentBuy);
+									Agent agentInfo =
+										LeadManagementHelper.AgentLookupById(userAgents.Result, d.IdAgentBuy);
 									d.NameAgentBuy = agentInfo.AgentName;
 								}
 								d.NameAgentList = "";
 								if (!String.IsNullOrEmpty(d.IdAgentList))
 								{
-									AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(userAgents, d.IdAgentList);
+									Agent agentInfo = LeadManagementHelper.AgentLookupById(userAgents.Result, d.IdAgentList);
 									d.NameAgentList = agentInfo.AgentName;
 								}
 							}
@@ -159,21 +165,32 @@ namespace LeadManagement.ajax
 						{
 							//TODO: refactor to return ProcessActionResult
 							Deal d = DealController.GetDeal(ActionParameters.GetInt("idDeal"));
+
 							if (d != null)
 							{
-								d.NameAgentBuy = "";
-								if (!String.IsNullOrEmpty(d.IdAgentBuy))
+								var idAgents = new List<StringValue>();
+								if (!string.IsNullOrEmpty(d.IdAgentBuy))
+									idAgents.Add(new StringValue { Value = d.IdAgentBuy });
+
+								if (!string.IsNullOrEmpty(d.IdAgentList))
+									idAgents.Add(new StringValue { Value = d.IdAgentList });
+
+								if (idAgents.Count > 0)
 								{
-									AgentInfo agentInfo =
-										LeadManagementHelper.AgentLookupById(userAgents, d.IdAgentBuy);
-									d.NameAgentBuy = agentInfo.AgentName;
-								}
-								d.NameAgentList = "";
-								if (!String.IsNullOrEmpty(d.IdAgentList))
-								{
-									AgentInfo agentInfo =
-										LeadManagementHelper.AgentLookupById(userAgents, d.IdAgentList);
-									d.NameAgentList = agentInfo.AgentName;
+									var userAgents = AccountBL.GetAgentsDetailsByIdsAync(idAgents);
+
+									d.NameAgentBuy = "";
+									if (!string.IsNullOrEmpty(d.IdAgentBuy))
+									{
+										Agent agent = LeadManagementHelper.AgentLookupById(userAgents.Result, d.IdAgentBuy);
+										d.NameAgentBuy = agent.AgentName;
+									}
+									d.NameAgentList = "";
+									if (!string.IsNullOrEmpty(d.IdAgentList))
+									{
+										Agent agent = LeadManagementHelper.AgentLookupById(userAgents.Result, d.IdAgentList);
+										d.NameAgentList = agent.AgentName;
+									}
 								}
 
 								var lead = await ContactsBL.GetContactByIdLeadAsync(d.IdLead);

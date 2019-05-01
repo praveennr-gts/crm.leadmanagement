@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.BusinessLayer.Contacts;
+﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
@@ -24,6 +25,7 @@ namespace LeadManagement.Includes.ajax
 	public class email : BaseAjaxPage
 	{
 		public IContactsBL ContactsBL { get; set; }
+		public IAccountBL AccountBL { get; set; }
 
 		protected void Page_Load(object Sender, EventArgs E)
 		{
@@ -101,12 +103,11 @@ namespace LeadManagement.Includes.ajax
 							if (idagents.Count == 1 &&
 								currentUser.RecordType != RecordType.Agent)
 							{
-								AgentInfo agentSelected =
-									UserController.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == idagents[0].Value);
+								var agentSelected = AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAync(currentUser.IdAccount, idagents[0].Value, null, 1).Result.Item1;
 
-								if (agentSelected != null)
+								if (agentSelected != null && agentSelected.Count() > 0)
 								{
-									auth_token = agentSelected.Token;
+									auth_token = agentSelected.FirstOrDefault().AuthenticationToken;
 								}
 							}
 

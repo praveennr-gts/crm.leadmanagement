@@ -2,14 +2,17 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.Includes.ajax
 {
     public class ServiceProviders : BaseAjaxPage
     {
-       
-        protected void Page_Load(object Sender, EventArgs E)
+		public IAccountBL AccountBL { get; set; }
+		protected void Page_Load(object Sender, EventArgs E)
         {
             String returnValue = "";
             bool result = false;
@@ -40,13 +43,14 @@ namespace LeadManagement.Includes.ajax
                 case PageAction.ViewAllReviews:
                 {
                     List<ServiceProviderReview> reviews = ServiceProviderController.GetServiceProviderReviews(ActionParameters.GetInt("IdServiceProvider"));
-                    foreach (ServiceProviderReview review in reviews)
-                    {
-                        List<AgentInfo> myagents = UserController.GetBrokerAgents(); ;
-                        AgentInfo agentInfo =
-                            LeadManagementHelper.AgentLookupById(myagents, review.IdAgent);
 
-                        review.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "Admin" : agentInfo.AgentName;
+					var myAgents = AccountBL.GetAgentsDetailsByIdsAync(reviews.Select(review => new StringValue { Value = review.IdAgent }));
+
+					foreach (ServiceProviderReview review in reviews)
+                    {
+							Agent agent = LeadManagementHelper.AgentLookupById(myAgents.Result, review.IdAgent);
+
+							review.AgentName = String.IsNullOrEmpty(agent.AgentName) ? "Admin" : agent.AgentName;
                     }
                     actionResult = new ProcessActionResult
                     {

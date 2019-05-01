@@ -2,11 +2,13 @@
 using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -226,6 +228,24 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
+		public async Task<Tuple<IEnumerable<Agent>, int>> GetAgentsWithOrWithoutUserAccountsByAccountDataAync(int idAccount, string idAgent, string searchTerm, int maxNoOfAgents)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _accountDAL.GetAgentsWithOrWithoutUserAccountsByAccountDataAync(idAccount, idAgent, user.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
+
+			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
+		}
+
+		public async Task<Tuple<IEnumerable<Agent>, int>> GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAync(int idAccount, string searchTerm, int maxNoOfAgents)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _accountDAL.GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAync(idAccount, user.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
+
+			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
+		}
+
 		public async Task<Tuple<IEnumerable<Agent>, int>> GetDEClearingCenterAgentsAsync(string searchTerm, int? maxNoOfAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -251,6 +271,17 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var result = await _accountDAL.GetAgentsBySearchTermAsync(user.CurrentContext.IdAppUserContext, searchTerm, count);
 
 			return Mapper.Map<IEnumerable<Agent>>(result);
+		}
+
+		public async Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAync(IEnumerable<StringValue> idAgents)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _accountDAL.GetAgentsDetailsByIdsAync(user.Website.IdWebsite, Mapper.Map <IEnumerable<StringValueInfo>>(idAgents));
+
+			var agents =  Mapper.Map<IEnumerable<Agent>>(result);
+
+			return agents;
 		}
 
 		private string GetFeatureConfiguration(int idAppUser, string accountFeatureConfigurationJson, string userFeatureConfigurationJson)

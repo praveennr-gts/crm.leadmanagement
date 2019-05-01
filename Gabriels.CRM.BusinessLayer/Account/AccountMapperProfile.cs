@@ -39,7 +39,18 @@ namespace Gabriels.CRM.BusinessLayer.Account
 								|| dst.RecordType == RecordType.Manager || dst.RecordType == RecordType.TeamMember 
 									? dst.IdUser : null;
 				});
-			CreateMap<AgentInfo, Agent>();
+
+			CreateMap<AgentInfo, Agent>()
+				.ForMember(dst => dst.Email, map => map.MapFrom(src => src.AgentEmail))
+				.ForMember(dst => dst.AgentName, map => map.ResolveUsing(src =>
+				{
+					var agentName = src.AgentName;
+					if (string.IsNullOrEmpty(agentName))
+					{
+						agentName = (!string.IsNullOrEmpty(src.AgentNameFirst) ? src.AgentNameFirst : "") + " " + (!string.IsNullOrEmpty(src.AgentNameLast) ? src.AgentNameLast : "");
+					}
+					return  agentName.Trim();
+				}));
 		}
 	}
 }

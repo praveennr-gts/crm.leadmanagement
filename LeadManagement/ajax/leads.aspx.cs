@@ -13,6 +13,9 @@ using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using Gabriels.CRM.Common.Utilities;
+using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -22,6 +25,8 @@ namespace LeadManagement.Includes.ajax
 		public IContactsBL ContactsBL { get; set; }
 
 		public IDXServiceProxyBL DXServiceProxyBL { get; set; }
+
+		public IAccountBL AccountBL { get; set; }
 
 		protected override void OnLoad(EventArgs E)
 		{
@@ -112,14 +117,13 @@ namespace LeadManagement.Includes.ajax
 							List<LeadWrapper> myleads =
 							leads.Select(L => L.ToWrapper())
 								.ToList();
-							List<AgentInfo> myagents = UserController.GetAgents();
+							var myAgents = AccountBL.GetAgentsDetailsByIdsAync(myleads.Select(lead => new StringValue { Value = lead.IdAgent }));
 
 							foreach (LeadWrapper lead in myleads)
 							{
-								AgentInfo agentInfo =
-									LeadManagementHelper.AgentLookupById(myagents, lead.IdAgent);
+								Agent agent = LeadManagementHelper.AgentLookupById(myAgents.Result, lead.IdAgent);
 
-								lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
+								lead.AgentName = String.IsNullOrEmpty(agent.AgentName) ? "[unassigned]" : agent.AgentName;
 								if (lead.AgentName == "[unassigned]")
 								{
 									//set idagent to empty string
@@ -161,14 +165,13 @@ namespace LeadManagement.Includes.ajax
 							List<LeadWrapper> myleads =
 							leads.Select(L => L.ToWrapper())
 								.ToList();
-							List<AgentInfo> myagents = UserController.GetAgents();
-							myagents = UserController.GetBrokerAgents();
+
+							var myAgents = AccountBL.GetAgentsDetailsByIdsAync(myleads.Select(lead => new StringValue { Value = lead.IdAgent }));
 							foreach (LeadWrapper lead in myleads)
 							{
-								AgentInfo agentInfo =
-									LeadManagementHelper.AgentLookupById(myagents, lead.IdAgent);
+								Agent agent = LeadManagementHelper.AgentLookupById(myAgents.Result, lead.IdAgent);
 
-								lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
+								lead.AgentName = String.IsNullOrEmpty(agent.AgentName) ? "[unassigned]" : agent.AgentName;
 								if (lead.AgentName == "[unassigned]")
 								{
 									//set idagent to empty string
@@ -391,12 +394,7 @@ namespace LeadManagement.Includes.ajax
 											templateGroups,
 											tagGroups = contactTags.Where(c => !c.IsPredefined).ToArray(),
 											predefinedTagGroups = contactTags.Where(c => c.IsPredefined).ToArray(),
-											leadtypegroups = leadTypes,
-											agents = currentUser.RecordType != RecordType.Agent
-												? UserController.GetRegisteredAgents()
-													.Where(AgentInfo => !string.IsNullOrEmpty(AgentInfo.Token))
-													.Select(AgentInfo => new { AgentInfo.AgentId, AgentInfo.AgentName })
-												: null
+											leadtypegroups = leadTypes
 										}
 								};
 							}
@@ -734,12 +732,11 @@ namespace LeadManagement.Includes.ajax
 							else
 							{
 								users = LeadController.GetPortfolioUsers();
-								List<AgentInfo> myagents = UserController.GetBrokerAgents();
+								var myAgents = AccountBL.GetAgentsDetailsByIdsAync(users.Select(user => new StringValue { Value = user.IdAgent }));
 								foreach (MyPortfolioUser u in users)
 								{
-									AgentInfo agentInfo =
-									LeadManagementHelper.AgentLookupById(myagents, u.IdAgent);
-									u.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "" : agentInfo.AgentName;
+									Agent agent = LeadManagementHelper.AgentLookupById(myAgents.Result, u.IdAgent);
+									u.AgentName = String.IsNullOrEmpty(agent.AgentName) ? "" : agent.AgentName;
 
 								}
 								Session["PortfolioUsers"] = users;

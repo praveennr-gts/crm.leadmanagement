@@ -26,72 +26,6 @@ namespace Gabriels.CRM.LeadManagement
 
 	    #endregion
 
-        #region helper methods
-        private static List<AgentInfo> GetDbAgents(string IdAgent, int IdAccountGroup, int IdAccount, bool SetToken = false,  int Mode = 10, bool includeAgentsWithoutUserAccounts = true)
-		{
-            var agents = new List<AgentInfo>();
-
-            IDataParameter[] parameters =
-            {
-                new SqlParameter("@IdAgent", IdAgent),
-                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                new SqlParameter("@IdAccount", IdAccount),
-                new SqlParameter("@Mode", Mode),
-				new SqlParameter("@IncludeAgentsWithoutUserAccounts", includeAgentsWithoutUserAccounts),
-				new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser),
-			};
-
-            try
-            {
-                var agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
-                if (agentslist != null)
-                {
-                    agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new AgentInfo(record, SetToken));
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(string.Format("CRM UserController.GetDBAgents {0} Error", IdAccount), ex));
-            }
-
-            return agents;
-        }
-
-		public static List<ListingAgent> GetAgentsDetailsByIds(int IdWebsite, List<string> IdAgents)
-		{
-			var agents = new List<ListingAgent>();
-
-			List<IDataParameter> parameters = new List<IDataParameter>
-			{
-				new SqlParameter("@IdWebsite", IdWebsite)
-			};
-
-			if (IdAgents != null && IdAgents.Count > 0)
-			{
-				DataTable dtIdAgents = LeadManagementHelper.ConvertToDataTable<StringValue>(IdAgents.ConvertAll(item => new StringValue { Value = item }));
-				SqlParameter agentsParameter = new SqlParameter("@IdAgents", dtIdAgents) { SqlDbType = SqlDbType.Structured };
-				parameters.Add(agentsParameter);
-			}
-
-			try
-			{
-				var agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgentsDetailsByIds", parameters.ToArray(), "agents");
-				if (agentslist != null)
-				{
-					agents.AddRange(from DataRow record in agentslist.Tables[0].Rows select new ListingAgent(record));
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException("CRM UserController.GetAgentsDetailsByIds Error", ex));
-			}
-
-			return agents;
-		}
-		#endregion
-
 		[RequiresAuthentication]
         public static AppUserInfo UpdateAppUser(int IdAppUserPassed, bool Active, string Password, bool SendNotification)
         {
@@ -241,7 +175,8 @@ namespace Gabriels.CRM.LeadManagement
 
             return new SsoCredentials();
         }
-        [RequiresAuthentication]
+
+		[RequiresAuthentication]
         public static List<KeyValuePair<string, int>> GetLeadType()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -252,83 +187,7 @@ namespace Gabriels.CRM.LeadManagement
             return LeadController.GetLeadType(IdAccount, IdAccountGroup, WebsiteName = null);
 
         }
-
-        [RequiresAuthentication]
-        public static List<AgentInfo> GetAgents()
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            
-            string IdAgent = currentUser.IdAgent;
-            return GetDbAgents(IdAgent, IdAccountGroup, IdAccount);
-        }
-        [RequiresAuthentication]
-        public static List<AgentInfo> GetBrokerAgents()
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            return GetDbAgents(null, IdAccountGroup, IdAccount);
-        }
-
-		[RequiresAuthentication]
-		public static List<AgentInfo> GetAgentsWithUserAccounts()
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			return GetDbAgents(null, IdAccountGroup, IdAccount, false, 10, false);
-		}
-
-		[RequiresAuthentication]
-        public static List<AgentInfo> GetRegisteredAgents()
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.IdAgent;
-            return GetDbAgents(IdAgent, IdAccountGroup, IdAccount, (currentUser.RecordType != RecordType.Agent));
-        }
-        [RequiresAuthentication]
-        public static List<Dictionary<string, object>> GetDBAgentsAllFields()
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.IdAgent;
-            var agents = new List<Dictionary<string, object>>();
-
-            IDataParameter[] parameters =
-            {
-                new SqlParameter("@IdAgent", IdAgent),
-                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                new SqlParameter("@IdAccount", IdAccount)
-            };
-
-            try
-            {
-                var agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
-                if (agentslist != null)
-                {
-                    var dt = agentslist.Tables[0];
-                    var columns = dt.Columns.Cast<DataColumn>()
-                        .Select(x => x.ColumnName)
-                        .ToList();
-
-                    agents.AddRange(from DataRow record in dt.Rows select columns.ToDictionary(c => c, c => record[c]));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(string.Format("CRM UserController.GetDBAgentsAllFields {0} Error", IdAccount), ex));
-
-            }
-
-            return agents;
-        }
+       
         [RequiresAuthentication]
         public static List<OfficeInfo> GetOffices()
         {

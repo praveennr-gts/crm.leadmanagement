@@ -156,41 +156,6 @@ namespace LeadManagement.Includes.ajax
 						returnValue = LeadManagementHelper.Serialize(actionResult);
 						break;
 					}
-					case PageAction.ViewAll:
-					{
-						//gets the agent registered...
-						actionResult = new ProcessActionResult
-						{
-							Status = true,
-							Data =new { agents = UserController.GetAgents().Select(agent => new { Key = agent.AgentId, Value = agent.AgentName, agent.IdTeam, agent.Active, agent.IdAppUser }).ToArray() }
-						};
-						returnValue = LeadManagementHelper.Serialize(actionResult);
-						break;
-					}
-					case PageAction.GetBrokerAgents:
-					{
-						var myagents = UserController.GetBrokerAgents().Select(A => new { Key = A.AgentId, Value = A.AgentName, Active = A.Active }).ToList();
-						actionResult = new ProcessActionResult { Status = true, Data = new { brokerAgents = myagents.ToArray() } };
-						returnValue = LeadManagementHelper.Serialize(actionResult);
-						break;
-					}
-
-					case PageAction.GetAgentsWithUserAccounts:
-					{
-						var agentsWithUserAccounts = UserController.GetAgentsWithUserAccounts().Select(agent => new { Key = agent.AgentId, Value = agent.AgentName, agent.IdAppUser }).ToList();
-						actionResult = new ProcessActionResult { Status = true, Data = new { agents = agentsWithUserAccounts.ToArray() } };
-						returnValue = LeadManagementHelper.Serialize(actionResult);
-						break;
-					}
-
-					case PageAction.GetAgentsDetailsByIds:
-						var user = ApplicationUserProvider.GetApplicationUser();
-						var ids = (List<string>)LeadManagementHelper.Deserialize(ActionParameters.GetString("idAgents", "[]"), typeof(List<string>)) ?? new List<string>();
-						var agentsInfo = UserController.GetAgentsDetailsByIds(user.Website.IdWebsite, ids);
-
-						actionResult = new ProcessActionResult { Status = true, Data = agentsInfo };
-						returnValue = LeadManagementHelper.Serialize(actionResult);
-						break;
 					#endregion
 
 					#region Teams
