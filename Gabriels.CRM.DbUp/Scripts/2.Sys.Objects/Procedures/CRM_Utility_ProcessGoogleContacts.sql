@@ -9,7 +9,7 @@ IF OBJECT_ID('CRM_Utility_ProcessGoogleContacts') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[CRM_Utility_ProcessGoogleContacts] @SyncContacts SyncGoogleContactDataTVP READONLY
-	,@NextSyncToken VARCHAR(MAX)
+	-- ,@NextSyncToken VARCHAR(MAX)
 	,@IdAppUser INT
 AS
 BEGIN
@@ -86,9 +86,11 @@ BEGIN
 
 			IF @TempAction = 'Delete'
 			BEGIN
+				SET @TempDateModified = (SELECT GoogleSyncContactFolderLastModifiedToken FROM AppUser_GoogleSync WHERE IdAppUser = @IdAppUser)
+				
 				UPDATE a
 				SET a.Active = 0
-					,a.DateModified = ISNULL(c.DateModified, Getdate())
+					,a.DateModified = ISNULL(@TempDateModified, Getdate())
 				FROM dbo.Contact a
 				INNER JOIN Contact_ExternalSync b ON a.IdContact = b.IdContact
 				INNER JOIN #SyncGoogleContacts c ON b.ExternalSyncId = c.ExternalSyncId
@@ -129,7 +131,8 @@ BEGIN
 				IF @IdContact > 0
 				BEGIN
 					UPDATE Contact
-					SET Name = @TempName
+					SET Name = @TempName,
+						DateModified = @TempDateModified
 					WHERE IdContact = @IdContact
 
 					UPDATE ContactEmails
@@ -168,6 +171,7 @@ BEGIN
 						,IdAccountGroup
 						,NAME
 						,DateCreated
+						,DateModified
 						,Active
 						)
 					VALUES (
@@ -176,7 +180,8 @@ BEGIN
 						,@IdAccount
 						,@IdAccountGroup
 						,@TempName
-						,GetDate()
+						,@TempDateModified
+						,@TempDateModified
 						,1
 						)
 
@@ -218,15 +223,27 @@ BEGIN
 						,0
 						,'Google Sync Insert'
 						,Getdate()
+
+					INSERT INTO Contact_ExternalSync (
+				Idcontact
+				,ExternalSyncId
+				,SyncProviderType
+				)
+			SELECT @IdContact
+				,ISNULL(@TempExternalSyncId, '')
+				,2
+
 				END
 			END
 
 			SET @MinId = @MinId + 1
 			SET @IdContact = 0
 
-			UPDATE AppUser_GoogleSync
-			SET GoogleSyncContactFolderLastModifiedToken = @NextSyncToken
-			WHERE IdAppUser = @IdAppUser
+			-- updated by Irina - review and delete
+
+			-- UPDATE AppUser_GoogleSync
+			-- SET GoogleSyncContactFolderLastModifiedToken = @NextSyncToken
+			-- WHERE IdAppUser = @IdAppUser
 		END
 
 		COMMIT TRANSACTION ProcessGoogleContacts
@@ -246,6 +263,7 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
+
 
 GO
 
