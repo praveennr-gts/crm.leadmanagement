@@ -86,7 +86,7 @@ BEGIN
 
 			IF @TempAction = 'Delete'
 			BEGIN
-				SET @TempDateModified = (SELECT GoogleSyncContactFolderLastModifiedToken FROM AppUser_GoogleSync WHERE IdAppUser = @IdAppUser)
+				SET @TempDateModified = (SELECT GoogleSyncContactsLastSyncTimeStamp FROM AppUser_GoogleSync WHERE IdAppUser = @IdAppUser)
 				
 				UPDATE a
 				SET a.Active = 0
@@ -124,7 +124,7 @@ BEGIN
 				SELECT @IdContact = a.IdContact
 				FROM dbo.Contact a
 				INNER JOIN Contact_ExternalSync b ON a.IdContact = b.IdContact
-				INNER JOIN #SyncGoogleContacts c ON b.IdContact = c.IdContact
+				INNER JOIN #SyncGoogleContacts c ON b.ExternalSyncId = c.ExternalSyncId
 				WHERE c.IdNo = @MinId
 					AND b.SyncProviderType = 2
 
