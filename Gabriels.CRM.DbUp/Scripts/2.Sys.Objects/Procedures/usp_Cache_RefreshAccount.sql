@@ -391,7 +391,12 @@ BEGIN
 		UPDATE a
 		SET IdAccountPrimary = ISNULL(b.IdAccountPrimary, a.IdAccount)
 		FROM Cache_ParentAccounts_Process a WITH (ROWLOCK)
-		LEFT JOIN Configuration_WebsitePrimaryAccount b ON a.IdWebsite = b.IdWebsite		
+		LEFT JOIN Configuration_WebsitePrimaryAccount b ON a.IdWebsite = b.IdWebsite
+
+		-- DE IdWebsite Update
+		UPDATE Cache_ParentAccounts_Process
+		SET IdWebsite = 526
+		WHERE IdAccountGroup = 526
 
 		--Get Primary Website URL
 		UPDATE a

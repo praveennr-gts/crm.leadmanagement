@@ -21,15 +21,8 @@ BEGIN
 		,@IsPrimaryAccount BIT = 0
 		,@AccessBrokerAgents BIT = 0
 
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM AppUser_Contexts AC WITH (NOLOCK)
-			INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-			INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
-			INNER JOIN [Permissions] P WITH (NOLOCK) ON RP.IdPermission = P.IdPermission
-			WHERE AC.IdAppUser = @IdAppuser
-				AND P.[Key] = 'access-broker-agents'
-			)	
+	
+	SET @AccessBrokerAgents = dbo.udf_IsUserAuthorized(@IdAppuser,'access-broker-agents')
 
 	--05/12/15: CLM-1103 - Return largest IdTeam value for each Agent only	
 	IF @IdAccount = 0
