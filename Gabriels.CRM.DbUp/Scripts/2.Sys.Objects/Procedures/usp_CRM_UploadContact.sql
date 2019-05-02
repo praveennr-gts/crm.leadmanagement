@@ -222,6 +222,14 @@ BEGIN
 			SELECT @IdContact
 				,''
 				,1
+			UNION
+			SELECT @IdContact
+				,''
+				,2
+			UNION
+			SELECT @IdContact
+				,''
+				,3
 
 			IF ISNULL(@Notes, '') <> ''
 				INSERT INTO Contact_Note (
