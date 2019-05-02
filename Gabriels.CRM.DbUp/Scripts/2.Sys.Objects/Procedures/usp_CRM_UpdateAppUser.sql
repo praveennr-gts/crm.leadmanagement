@@ -43,10 +43,11 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateAppUser] @Email VARCHAR(500) = NULL
 	,@FollowUpSMS BIT = NULL
 	,@FollowUpEmail BIT = NULL
 	,@FollowUpCalendar BIT = NULL
+	,@ConfluenceHelpEnabled BIT = NULL
 	,@IncludeMyListingInDailyQuickLook BIT = NULL
 	,@GoogleSyncEnabled BIT = NULL
 	,@ExchangeSyncEnabled BIT = NULL
-	,@ExchangeSyncRefreshToken VARCHAR(500) = NULL
+	,@ExchangeSyncRefreshToken VARCHAR(MAX) = NULL
 	,@ExchangeSyncAccessToken VARCHAR(500) = NULL
 	,@ExchangeSyncExpirationDate DATETIME = NULL
 	,@ExchangeServerSyncEnabled BIT = NULL
@@ -55,12 +56,12 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateAppUser] @Email VARCHAR(500) = NULL
 	,@ExchangeServer VARCHAR(200) = NULL
 	,@ExchangeServerPassword VARCHAR(200) = NULL
 	,@ExchangeServerSyncIdCalendar VARCHAR(500) = NULL
-	,@ExchangeServerSyncCalendarLastModifiedToken VARCHAR(500) = NULL
+	,@ExchangeServerSyncCalendarLastModifiedToken VARCHAR(MAX) = NULL
 	,@ExchangeServerSyncCalendarLastSyncTimeStamp DATETIME = NULL
 	,@ExchangeServerSyncIdContactFolder VARCHAR(500) = NULL
-	,@ExchangeServerSyncContactFolderLastModifiedToken VARCHAR(500) = NULL
+	,@ExchangeServerSyncContactFolderLastModifiedToken VARCHAR(MAX) = NULL
 	,@ExchangeServerSyncContactFolderLastSyncTimeStamp DATETIME = NULL
-	,@ExchangeServerSyncSentMailFolderLastModifiedToken VARCHAR(500) = NULL
+	,@ExchangeServerSyncSentMailFolderLastModifiedToken VARCHAR(MAX) = NULL
 	,@ExchangeServerSyncSentMailFolderLastSyncTimeStamp DATETIME = NULL
 	,@GoogleSyncContactsLastModifiedToken VARCHAR(MAX) = NULL
 	,@GoogleSyncContactsLastSyncTimeStamp DATETIME = NULL
@@ -76,7 +77,7 @@ BEGIN
 		OR AuthenticationToken = @AuthenticationToken
 
 	UPDATE dbo.AppUser
-	SET Password = ISNULL(@Password, Password)
+	SET [Password] = ISNULL(@Password, [Password])
 		,FacebookUrl = ISNULL(@FacebookUrl, FacebookUrl)
 		,TwitterUrl = ISNULL(@TwitterUrl, TwitterUrl)
 		,LinkedInUrl = ISNULL(@LinkedInUrl, LinkedInUrl)
@@ -95,10 +96,11 @@ BEGIN
 		,FollowUpSMS = ISNULL(@FollowUpSMS, FollowUpSMS)
 		,FollowUpEmail = ISNULL(@FollowUpEmail, FollowUpEmail)
 		,FollowUpCalendar = ISNULL(@FollowUpCalendar, FollowUpCalendar)
+		,ConfluenceHelpEnabled = ISNULL(@ConfluenceHelpEnabled, ConfluenceHelpEnabled)
 		,IncludeMyListingInDailyQuickLook = ISNULL(@IncludeMyListingInDailyQuickLook, IncludeMyListingInDailyQuickLook)
 	WHERE AuthenticationToken = @AuthenticationToken
 
-	IF @ProfileImageUrl IS NOT NULL
+	IF ISNULL(@ProfileImageUrl, '') <> ''
 		IF EXISTS (
 				SELECT 1
 				FROM dbo.AppUser_ProfileInfo(NOLOCK)
