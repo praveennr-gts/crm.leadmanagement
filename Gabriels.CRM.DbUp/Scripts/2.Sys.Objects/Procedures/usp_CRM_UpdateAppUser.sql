@@ -126,12 +126,12 @@ BEGIN
 				)
 			UPDATE dbo.AppUser_GoogleSync
 			SET GoogleSyncEnabled = ISNULL(@GoogleSyncEnabled, GoogleSyncEnabled)
-				,GoogleSyncRefreshToken = ISNULL(@GoogleSyncRefreshToken, GoogleSyncRefreshToken)
-				,GoogleSyncAccessToken = ISNULL(@GoogleSyncAccessToken, GoogleSyncAccessToken)
-				,GoogleSyncExpirationDate = ISNULL(@GoogleSyncExpirationDate, GoogleSyncExpirationDate)
-				,GoogleSyncIdCalendar = ISNULL(@GoogleSyncIdCalendar, GoogleSyncIdCalendar)
-				,GoogleSyncCalendarLastModifiedToken = ISNULL(@GoogleSyncCalendarLastModifiedToken, GoogleSyncCalendarLastModifiedToken)
-				,GoogleSyncCalendarLastSyncTimeStamp = ISNULL(@GoogleSyncCalendarLastSyncTimeStamp, GoogleSyncCalendarLastSyncTimeStamp)
+				,GoogleSyncRefreshToken = CASE WHEN @GoogleSyncEnabled = 0 THEN NULL ELSE ISNULL(@GoogleSyncRefreshToken, GoogleSyncRefreshToken) END
+				,GoogleSyncAccessToken = CASE WHEN @GoogleSyncEnabled = 0 THEN NULL ELSE ISNULL(@GoogleSyncAccessToken, GoogleSyncAccessToken) END
+				,GoogleSyncExpirationDate = CASE WHEN @GoogleSyncEnabled = 0 THEN NULL ELSE ISNULL(@GoogleSyncExpirationDate, GoogleSyncExpirationDate) END
+				,GoogleSyncIdCalendar = CASE WHEN @GoogleSyncEnabled = 0 THEN NULL ELSE ISNULL(@GoogleSyncIdCalendar, GoogleSyncIdCalendar) END
+				,GoogleSyncCalendarLastModifiedToken = CASE WHEN @GoogleSyncEnabled = 0 THEN NULL ELSE ISNULL(@GoogleSyncCalendarLastModifiedToken, GoogleSyncCalendarLastModifiedToken) END
+				,GoogleSyncCalendarLastSyncTimeStamp = CASE WHEN @GoogleSyncEnabled = 0 THEN NULL ELSE ISNULL(@GoogleSyncCalendarLastSyncTimeStamp, GoogleSyncCalendarLastSyncTimeStamp) END
 			WHERE IdAppUser = @IdAppUser
 		ELSE
 			INSERT INTO dbo.AppUser_GoogleSync (
@@ -176,31 +176,33 @@ BEGIN
 			)
 	BEGIN
 		UPDATE dbo.AppUser_ExchangeSync
-		SET ExchangeSyncIdCalendar = ISNULL(@ExchangeSyncIdCalendar, ExchangeSyncIdCalendar)
-			,ExchangeSyncCalendarLastModifiedToken = ISNULL(@ExchangeSyncCalendarLastModifiedToken, ExchangeSyncCalendarLastModifiedToken)
-			,ExchangeSyncCalendarLastSyncTimeStamp = ISNULL(@ExchangeSyncCalendarLastSyncTimeStamp, ExchangeSyncCalendarLastSyncTimeStamp)
-			,ExchangeSyncIdContactFolder = ISNULL(@ExchangeSyncIdContactFolder, ExchangeSyncIdContactFolder)
-			,ExchangeSyncContactFolderLastModifiedToken = ISNULL(@ExchangeSyncContactFolderLastModifiedToken, ExchangeSyncContactFolderLastModifiedToken)
-			,ExchangeSyncContactFolderLastSyncTimeStamp = ISNULL(@ExchangeSyncContactFolderLastSyncTimeStamp, ExchangeSyncContactFolderLastSyncTimeStamp)
-			,ExchangeSyncSentMailFolderLastModifiedToken = ISNULL(@ExchangeSyncSentMailFolderLastModifiedToken, ExchangeSyncSentMailFolderLastModifiedToken)
-			,ExchangeSyncSentMailFolderLastSyncTimeStamp = ISNULL(@ExchangeSyncSentMailFolderLastSyncTimeStamp, ExchangeSyncSentMailFolderLastSyncTimeStamp)
-			,ExchangeSyncRefreshToken = ISNULL(@ExchangeSyncRefreshToken, ExchangeSyncRefreshToken)
-			,ExchangeSyncExpirationDate = ISNULL(@ExchangeSyncExpirationDate, ExchangeSyncExpirationDate)
+		SET 
+			ExchangeSyncEnabled = ISNULL(@ExchangeSyncEnabled, ExchangeSyncEnabled)
+			,ExchangeSyncIdCalendar = CASE WHEN @ExchangeSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeSyncIdCalendar, ExchangeSyncIdCalendar) END
+			,ExchangeSyncCalendarLastModifiedToken = CASE WHEN @ExchangeSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeSyncCalendarLastModifiedToken, ExchangeSyncCalendarLastModifiedToken) END
+			,ExchangeSyncCalendarLastSyncTimeStamp = CASE WHEN @ExchangeSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeSyncCalendarLastSyncTimeStamp, ExchangeSyncCalendarLastSyncTimeStamp) END
+			,ExchangeSyncIdContactFolder = CASE WHEN @ExchangeSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeSyncIdContactFolder, ExchangeSyncIdContactFolder) END
+			,ExchangeSyncContactFolderLastModifiedToken = CASE WHEN @ExchangeSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeSyncContactFolderLastModifiedToken, ExchangeSyncContactFolderLastModifiedToken) END
+			,ExchangeSyncContactFolderLastSyncTimeStamp = CASE WHEN @ExchangeSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeSyncContactFolderLastSyncTimeStamp, ExchangeSyncContactFolderLastSyncTimeStamp) END
+			,ExchangeSyncSentMailFolderLastModifiedToken = CASE WHEN @ExchangeSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeSyncSentMailFolderLastModifiedToken, ExchangeSyncSentMailFolderLastModifiedToken) END
+			,ExchangeSyncSentMailFolderLastSyncTimeStamp = CASE WHEN @ExchangeSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeSyncSentMailFolderLastSyncTimeStamp, ExchangeSyncSentMailFolderLastSyncTimeStamp) END
+			,ExchangeSyncAccessToken = CASE WHEN @ExchangeSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeSyncAccessToken, ExchangeSyncAccessToken) END
+			,ExchangeSyncRefreshToken = CASE WHEN @ExchangeSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeSyncRefreshToken, ExchangeSyncRefreshToken) END
+			,ExchangeSyncExpirationDate = CASE WHEN @ExchangeSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeSyncExpirationDate, ExchangeSyncExpirationDate) END
+			
 			,ExchangeServerSyncEnabled = ISNULL(@ExchangeServerSyncEnabled, ExchangeServerSyncEnabled)
-			,ExchangeServerEmail = CASE WHEN @ExchangeServerSyncEnabled = 1 THEN @ExchangeServerEmail ELSE ISNULL(@ExchangeServerEmail, ExchangeServerEmail) END
-			,ExchangeServerLogin = CASE WHEN @ExchangeServerSyncEnabled = 1 THEN @ExchangeServerLogin ELSE ISNULL(@ExchangeServerLogin, ExchangeServerLogin) END
-			,ExchangeServer = CASE WHEN @ExchangeServerSyncEnabled = 1 THEN @ExchangeServer ELSE ISNULL(@ExchangeServer, ExchangeServer) END
-			,ExchangeServerPassword = CASE WHEN @ExchangeServerSyncEnabled = 1 THEN @ExchangeServerPassword ELSE ISNULL(@ExchangeServerPassword, ExchangeServerPassword) END
-			,ExchangeSyncEnabled = ISNULL(@ExchangeSyncEnabled, ExchangeSyncEnabled)
-			,ExchangeSyncAccessToken = ISNULL(@ExchangeSyncAccessToken, ExchangeSyncAccessToken)
-			,ExchangeServerSyncIdCalendar = ISNULL(@ExchangeServerSyncIdCalendar, ExchangeServerSyncIdCalendar)
-			,ExchangeServerSyncCalendarLastModifiedToken = ISNULL(@ExchangeServerSyncCalendarLastModifiedToken, ExchangeServerSyncCalendarLastModifiedToken)
-			,ExchangeServerSyncCalendarLastSyncTimeStamp = ISNULL(@ExchangeServerSyncCalendarLastSyncTimeStamp, ExchangeServerSyncCalendarLastSyncTimeStamp)
-			,ExchangeServerSyncIdContactFolder = ISNULL(@ExchangeServerSyncIdContactFolder, ExchangeServerSyncIdContactFolder)
-			,ExchangeServerSyncContactFolderLastModifiedToken = ISNULL(@ExchangeServerSyncContactFolderLastModifiedToken, ExchangeServerSyncContactFolderLastModifiedToken)
-			,ExchangeServerSyncContactFolderLastSyncTimeStamp = ISNULL(@ExchangeServerSyncContactFolderLastSyncTimeStamp, ExchangeServerSyncContactFolderLastSyncTimeStamp)
-			,ExchangeServerSyncSentMailFolderLastModifiedToken = ISNULL(@ExchangeServerSyncSentMailFolderLastModifiedToken, ExchangeServerSyncSentMailFolderLastModifiedToken)
-			,ExchangeServerSyncSentMailFolderLastSyncTimeStamp = ISNULL(@ExchangeServerSyncSentMailFolderLastSyncTimeStamp, ExchangeServerSyncSentMailFolderLastSyncTimeStamp)
+			,ExchangeServerEmail = CASE WHEN @ExchangeServerSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeServerEmail, ExchangeServerEmail) END
+			,ExchangeServerLogin = CASE WHEN @ExchangeServerSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeServerLogin, ExchangeServerLogin) END
+			,ExchangeServer = CASE WHEN @ExchangeServerSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeServer, ExchangeServer) END
+			,ExchangeServerPassword = CASE WHEN @ExchangeServerSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeServerPassword, ExchangeServerPassword) END
+			,ExchangeServerSyncIdCalendar = CASE WHEN @ExchangeServerSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeServerSyncIdCalendar, ExchangeServerSyncIdCalendar) END
+			,ExchangeServerSyncCalendarLastModifiedToken = CASE WHEN @ExchangeServerSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeServerSyncCalendarLastModifiedToken, ExchangeServerSyncCalendarLastModifiedToken) END
+			,ExchangeServerSyncCalendarLastSyncTimeStamp = CASE WHEN @ExchangeServerSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeServerSyncCalendarLastSyncTimeStamp, ExchangeServerSyncCalendarLastSyncTimeStamp) END
+			,ExchangeServerSyncIdContactFolder = CASE WHEN @ExchangeServerSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeServerSyncIdContactFolder, ExchangeServerSyncIdContactFolder) END
+			,ExchangeServerSyncContactFolderLastModifiedToken = CASE WHEN @ExchangeServerSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeServerSyncContactFolderLastModifiedToken, ExchangeServerSyncContactFolderLastModifiedToken) END
+			,ExchangeServerSyncContactFolderLastSyncTimeStamp = CASE WHEN @ExchangeServerSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeServerSyncContactFolderLastSyncTimeStamp, ExchangeServerSyncContactFolderLastSyncTimeStamp) END
+			,ExchangeServerSyncSentMailFolderLastModifiedToken = CASE WHEN @ExchangeServerSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeServerSyncSentMailFolderLastModifiedToken, ExchangeServerSyncSentMailFolderLastModifiedToken) END
+			,ExchangeServerSyncSentMailFolderLastSyncTimeStamp = CASE WHEN @ExchangeServerSyncEnabled = 0 THEN NULL ELSE ISNULL(@ExchangeServerSyncSentMailFolderLastSyncTimeStamp, ExchangeServerSyncSentMailFolderLastSyncTimeStamp) END
 		WHERE IdAppUser = @IdAppUser;
 	END
 	ELSE
