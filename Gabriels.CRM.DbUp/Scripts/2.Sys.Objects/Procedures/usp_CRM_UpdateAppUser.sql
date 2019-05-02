@@ -230,6 +230,12 @@ BEGIN
 			,@ExchangeServer
 			,@ExchangeServerPassword)
 	END
+
+	IF(@IncludeMyListingInDailyQuickLook = 0)
+	BEGIN
+		DELETE FROM DailyQuickLook_Listings
+		WHERE AddedByIdAppUser = @IdAppUser
+	END
 	
 	EXEC dbo.usp_Utility_GetAgentByAuthenticationToken @AuthenticationToken = @AuthenticationToken -- varchar(500)
 		
