@@ -4,11 +4,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_GetPropertyWebsiteInformation') IS NOT NULL
-	DROP PROCEDURE usp_GetPropertyWebsiteInformation
+IF OBJECT_ID('usp_Utility_GetPropertyWebsiteInformation') IS NOT NULL
+	DROP PROCEDURE usp_Utility_GetPropertyWebsiteInformation
 GO
 
-CREATE PROCEDURE [dbo].[usp_GetPropertyWebsiteInformation] @websiteurl VARCHAR(MAX)
+CREATE PROCEDURE [dbo].[usp_Utility_GetPropertyWebsiteInformation] @websiteurl VARCHAR(MAX)
 	,@isPocketListing BIT = 0
 AS
 BEGIN
@@ -30,5 +30,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_GetPropertyWebsiteInformation
+	ON [dbo].usp_Utility_GetPropertyWebsiteInformation
 	TO [crm]
