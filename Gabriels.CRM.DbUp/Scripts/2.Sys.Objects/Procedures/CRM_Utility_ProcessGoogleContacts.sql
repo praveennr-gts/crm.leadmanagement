@@ -9,7 +9,6 @@ IF OBJECT_ID('CRM_Utility_ProcessGoogleContacts') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[CRM_Utility_ProcessGoogleContacts] @SyncContacts SyncGoogleContactDataTVP READONLY
-	-- ,@NextSyncToken VARCHAR(MAX)
 	,@IdAppUser INT
 AS
 BEGIN
@@ -27,6 +26,7 @@ BEGIN
 		,@IdAccount INT
 		,@IdAccountGroup INT
 		,@IdContact INT = 0
+		,@DateModified DATETIME
 
 	SET NOCOUNT ON;
 
@@ -46,7 +46,7 @@ BEGIN
 			,DateModified DATETIME
 			,Email VARCHAR(200)
 			,Phone VARCHAR(100)
-			,Name VARCHAR(100)
+			,NAME VARCHAR(100)
 			,IdContact INT
 			)
 
@@ -56,7 +56,7 @@ BEGIN
 			,DateModified
 			,Email
 			,Phone
-			,Name
+			,NAME
 			,IdContact
 			)
 		SELECT [Action]
@@ -64,7 +64,7 @@ BEGIN
 			,DateModified
 			,Email
 			,Phone
-			,Name
+			,NAME
 			,IdContact
 		FROM @SyncContacts
 
@@ -79,15 +79,19 @@ BEGIN
 				,@TempDateModified = DateModified
 				,@TempEmail = Email
 				,@TempPhone = Phone
-				,@TempName = Name
+				,@TempName = NAME
 				,@TempIdContact = IdContact
 			FROM #SyncGoogleContacts
 			WHERE IdNo = @MinId
 
 			IF @TempAction = 'Delete'
 			BEGIN
-				SET @TempDateModified = (SELECT GoogleSyncContactsLastSyncTimeStamp FROM AppUser_GoogleSync WHERE IdAppUser = @IdAppUser)
-				
+				SET @TempDateModified = (
+						SELECT GoogleSyncContactsLastSyncTimeStamp
+						FROM AppUser_GoogleSync
+						WHERE IdAppUser = @IdAppUser
+						)
+
 				UPDATE a
 				SET a.Active = 0
 					,a.DateModified = ISNULL(@TempDateModified, Getdate())
@@ -121,18 +125,25 @@ BEGIN
 			END
 			ELSE IF @TempAction = 'AddUpdate'
 			BEGIN
-				SELECT @IdContact = a.IdContact
-				FROM dbo.Contact a
-				INNER JOIN Contact_ExternalSync b ON a.IdContact = b.IdContact
-				INNER JOIN #SyncGoogleContacts c ON b.ExternalSyncId = c.ExternalSyncId
-				WHERE c.IdNo = @MinId
-					AND b.SyncProviderType = 2
+				IF ISNULL(@TempIdContact, 0) > 0
+					SELECT @IdContact = @TempIdContact
+						,@DateModified = ISNULL(@TempDateModified, GetDate())
+
+				IF @IdContact < 0
+					SELECT @IdContact = a.IdContact
+						,@DateModified = a.DateModified
+					FROM dbo.Contact a
+					INNER JOIN Contact_ExternalSync b ON a.IdContact = b.IdContact
+					INNER JOIN #SyncGoogleContacts c ON b.ExternalSyncId = c.ExternalSyncId
+					WHERE c.IdNo = @MinId
+						AND b.SyncProviderType = 2
 
 				IF @IdContact > 0
+					AND @TempDateModified > @DateModified
 				BEGIN
 					UPDATE Contact
-					SET Name = @TempName,
-						DateModified = @TempDateModified
+					SET NAME = @TempName
+						,DateModified = ISNULL(@TempDateModified, GetDate())
 					WHERE IdContact = @IdContact
 
 					UPDATE ContactEmails
@@ -225,25 +236,18 @@ BEGIN
 						,Getdate()
 
 					INSERT INTO Contact_ExternalSync (
-				Idcontact
-				,ExternalSyncId
-				,SyncProviderType
-				)
-			SELECT @IdContact
-				,ISNULL(@TempExternalSyncId, '')
-				,2
-
+						Idcontact
+						,ExternalSyncId
+						,SyncProviderType
+						)
+					SELECT @IdContact
+						,ISNULL(@TempExternalSyncId, '')
+						,2
 				END
 			END
 
 			SET @MinId = @MinId + 1
 			SET @IdContact = 0
-
-			-- updated by Irina - review and delete
-
-			-- UPDATE AppUser_GoogleSync
-			-- SET GoogleSyncContactFolderLastModifiedToken = @NextSyncToken
-			-- WHERE IdAppUser = @IdAppUser
 		END
 
 		COMMIT TRANSACTION ProcessGoogleContacts
@@ -263,8 +267,6 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
-
-
 GO
 
 GRANT EXEC

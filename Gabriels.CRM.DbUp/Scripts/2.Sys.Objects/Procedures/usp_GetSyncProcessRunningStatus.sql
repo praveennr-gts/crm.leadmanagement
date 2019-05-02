@@ -4,11 +4,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_GetSyncProcessRunningStatus') IS NOT NULL
-	DROP PROCEDURE usp_GetSyncProcessRunningStatus
+IF OBJECT_ID('usp_Utility_GetSyncProcessRunningStatus') IS NOT NULL
+	DROP PROCEDURE usp_Utility_GetSyncProcessRunningStatus
 GO
 
-CREATE PROCEDURE [dbo].[usp_GetSyncProcessRunningStatus] @SyncProcessType INT
+CREATE PROCEDURE [dbo].[usp_Utility_GetSyncProcessRunningStatus] @SyncProcessType INT
 AS
 BEGIN
 	DECLARE @ProcessRunningStatus INT
@@ -66,5 +66,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_GetSyncProcessRunningStatus
+	ON [dbo].usp_Utility_GetSyncProcessRunningStatus
 	TO [crm]
