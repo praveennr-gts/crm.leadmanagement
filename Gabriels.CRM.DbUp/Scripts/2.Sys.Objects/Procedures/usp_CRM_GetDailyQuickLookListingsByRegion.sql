@@ -13,6 +13,11 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetDailyQuickLookListingsByRegion] @IdAppUser IN
 AS
 BEGIN
 	DECLARE @IdAccount INT
+		,@IdAgent VARCHAR(50)
+
+	SELECT @IdAgent = IdRecord
+	FROM AppUser
+	WHERE IdAppUser = @IdAppUser
 
 	SELECT @IdAccount = IdAccount
 	FROM DailyLookupAccountsConfig
@@ -21,6 +26,7 @@ BEGIN
 	SELECT IdListing
 	FROM CRM_Listings_Dev.dbo.DE_DailyQuickLookEmail_Data
 	WHERE IdAccount = isnull(@IdAccount, 3)
+		AND AllAgent LIKE '%' + @IdAgent + '%'
 END
 GO
 
