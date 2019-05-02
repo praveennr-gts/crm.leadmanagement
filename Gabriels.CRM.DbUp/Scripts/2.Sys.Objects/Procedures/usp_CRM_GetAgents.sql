@@ -29,8 +29,7 @@ BEGIN
 			INNER JOIN [Permissions] P WITH (NOLOCK) ON RP.IdPermission = P.IdPermission
 			WHERE AC.IdAppUser = @IdAppuser
 				AND P.[Key] = 'access-broker-agents'
-			)
-		SET @AccessBrokerAgents = 1
+			)	
 
 	--05/12/15: CLM-1103 - Return largest IdTeam value for each Agent only	
 	IF @IdAccount = 0
