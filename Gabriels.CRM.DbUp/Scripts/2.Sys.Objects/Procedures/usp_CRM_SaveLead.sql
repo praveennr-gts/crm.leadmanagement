@@ -410,6 +410,13 @@ BEGIN
 				RETURN
 			END
 
+		--IF @IdAccountGroup=10 AND @PrimaryAccount=1145
+		--Begin
+		--Select @ContactIdAgent=ISNULL(AppUserIdAgent,@ContactIdAgent)
+		--FROM Configuration_LeadIncomingAgentIdReassign
+		--WHERE IdAccountGroup=@IdAccountGroup AND IdAccount=@PrimaryAccount
+		--AND IdAgent=@ContactIdAgent
+		--END 
 		--------------------------------------------
 		-- DISABLE FOR SOLEIL, Excluding Anthony Marotta
 		--------------------------------------------
@@ -997,6 +1004,15 @@ BEGIN
 			SELECT @IdContact
 				,''
 				,1
+			UNION
+			SELECT @IdContact
+				,''
+				,2
+			UNION
+			SELECT @IdContact
+				,''
+				,3
+			
 
 			--------------------------------------------
 			-- Lead Routing
@@ -1287,6 +1303,10 @@ BEGIN
 					874
 					,601
 					)
+				SET @IdNotificationPreference = 0
+
+			IF @PrimaryAccount = 1145
+				AND ISNULL(@ContactIdAgent, '') <> ''
 				SET @IdNotificationPreference = 0
 
 			---Peace SIR @IdNotificationPreference update

@@ -22,6 +22,7 @@ BEGIN
 	WHERE IdContact = @IdContact
 		AND SyncProviderType = @SyncProviderType
 END
+
 GO
 
 GRANT EXEC
