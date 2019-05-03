@@ -15,7 +15,7 @@ BEGIN
 	DECLARE @IdAccount INT
 		,@IdAgent VARCHAR(50)
 
-	SELECT @IdAgent = IdRecord
+	SELECT @IdAgent = CASE WHEN RecordType = 2 THEN IdRecord ELSE '' END
 	FROM AppUser
 	WHERE IdAppUser = @IdAppUser
 
