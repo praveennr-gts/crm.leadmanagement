@@ -49,9 +49,9 @@ BEGIN
 			,DateCreated
 			)
 		SELECT @IdContact
-			,'Update'
+			,'delete'
 			,0
-			,'EWS Update'
+			,'EWS delete'
 			,Getdate()
 	END
 END
