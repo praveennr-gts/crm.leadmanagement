@@ -111,7 +111,7 @@ BEGIN
 					,DateCreated
 					)
 				SELECT a.IdContact
-					,'Update'
+					,'delete'
 					,0
 					,'Google Sync Delete'
 					,Getdate()
