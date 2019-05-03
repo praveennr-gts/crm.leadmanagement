@@ -36,7 +36,7 @@ BEGIN
 		SET @ProcessRunningStatus = 1
 	ELSE
 	BEGIN
-		IF @ProcessStatus <> 0
+		IF ((@ProcessStatus IS NULL) OR @ProcessStatus <> 0)
 			INSERT INTO SyncProcessRunningStatus (
 				ProcessType
 				,ProcessName
