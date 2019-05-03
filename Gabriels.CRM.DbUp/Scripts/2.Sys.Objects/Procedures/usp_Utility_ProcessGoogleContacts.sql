@@ -129,17 +129,16 @@ BEGIN
 					SELECT @IdContact = @TempIdContact
 						,@DateModified = ISNULL(@TempDateModified, GetDate())
 
-				IF @IdContact < 0
-					SELECT @IdContact = a.IdContact
-						,@DateModified = a.DateModified
-					FROM dbo.Contact a
-					INNER JOIN Contact_ExternalSync b ON a.IdContact = b.IdContact
-					INNER JOIN #SyncGoogleContacts c ON b.ExternalSyncId = c.ExternalSyncId
-					WHERE c.IdNo = @MinId
-						AND b.SyncProviderType = 2
+				SELECT @IdContact = a.IdContact
+					,@DateModified = a.DateModified
+				FROM dbo.Contact a
+				INNER JOIN Contact_ExternalSync b ON a.IdContact = b.IdContact
+				INNER JOIN #SyncGoogleContacts c ON b.ExternalSyncId = c.ExternalSyncId
+				WHERE c.IdNo = @MinId
+					AND b.SyncProviderType = 2
 
 				IF @IdContact > 0
-					AND @TempDateModified > @DateModified
+					AND @TempDateModified >= @DateModified
 				BEGIN
 					UPDATE Contact
 					SET NAME = @TempName
