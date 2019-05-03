@@ -17,10 +17,23 @@ BEGIN
 	--------------------------------------
 	-- Update Contact
 	--------------------------------------
-	UPDATE dbo.Calendar_ExternalSync
-	SET ExternalSyncId = ISNULL(@ExternalSyncId, ExternalSyncId)
-	WHERE IdCalendar = @IdCalendarEvent
-		AND SyncProviderType = @SyncProviderType
+	IF(EXISTS(SELECT * FROM Calendar_ExternalSync WHERE IdCalendar = @IdCalendarEvent AND SyncProviderType = @SyncProviderType))
+	BEGIN
+		UPDATE dbo.Calendar_ExternalSync
+		SET ExternalSyncId = ISNULL(@ExternalSyncId, ExternalSyncId)
+		WHERE IdCalendar = @IdCalendarEvent
+			AND SyncProviderType = @SyncProviderType
+	END
+	ELSE 
+	BEGIN
+		INSERT INTO Calendar_ExternalSync (
+			IdCalendar
+			,ExternalSyncId
+			,SyncProviderType)
+		SELECT @IdCalendarEvent
+			,ISNULL(@ExternalSyncId, '')
+			,@SyncProviderType
+	END
 END
 GO
 
