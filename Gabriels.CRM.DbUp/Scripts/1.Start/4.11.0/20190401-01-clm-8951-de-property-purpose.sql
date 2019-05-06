@@ -3,7 +3,7 @@ IF OBJECT_ID('Configuration_PropertyPurposes') IS NULL
 		[IdPropertyPurpose] INT IDENTITY(1, 1)
 		,[IdWebsite] INT NOT NULL
 		,[Name] VARCHAR(500)
-		,[Key] VARCHAR(500) CONSTRAINT [PK_Configuration_Tags] PRIMARY KEY CLUSTERED (IdPropertyPurpose ASC) WITH (
+		,[Key] VARCHAR(500) CONSTRAINT [PK_Configuration_PropertyPurposes] PRIMARY KEY CLUSTERED (IdPropertyPurpose ASC) WITH (
 			PAD_INDEX = OFF
 			,STATISTICS_NORECOMPUTE = OFF
 			,IGNORE_DUP_KEY = OFF
