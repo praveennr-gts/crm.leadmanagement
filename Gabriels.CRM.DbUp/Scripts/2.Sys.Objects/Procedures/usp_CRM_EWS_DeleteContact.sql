@@ -37,10 +37,6 @@ BEGIN
 				AND IdAgent = ISNULL(@IdAgent, IdAgent)
 			)
 	BEGIN
-		UPDATE Contact
-		SET Active = 0
-		WHERE IdContact = @IdContact
-
 		INSERT INTO ContactChangeLogs (
 			IdContact
 			,Action

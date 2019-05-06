@@ -60,19 +60,6 @@ BEGIN
 	DELETE
 	FROM dbo.ContactSecondaryOwners
 	WHERE IdContact = @IdContact
-
-	INSERT INTO ContactChangeLogs (
-			IdContact
-			,Action
-			,IsProcessed
-			,Source
-			,DateCreated
-			)
-		SELECT @IdContact
-			,'delete'
-			,0
-			,'Delete Contact'
-			,Getdate()
 END
 GO
 
