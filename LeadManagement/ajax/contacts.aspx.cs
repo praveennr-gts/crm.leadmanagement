@@ -42,7 +42,6 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.ViewAll:
 						{
 							var idAgent = ActionParameters.GetString("idAgent");
-							var idContactGroup = ActionParameters.GetIntOrNull("contactGroupId");
 							var tag = ActionParameters.GetString("tag");
 							var recordsFrom = ActionParameters.GetInt("from");
 							var recordsTo = ActionParameters.GetIntOrNull("to");
@@ -60,7 +59,6 @@ namespace LeadManagement.Includes.ajax
 							var contacts = ContactsBL.IsElasticSearchConfigurationEnabled()
 									? await ContactsBL.SearchContactsAsync(
 																				idAgent: idAgent, 
-																				idContactGroup: idContactGroup, 
 																				tag: tag, 
 																				recordsFrom: recordsFrom, 
 																				recordsTo: recordsTo, 
@@ -75,7 +73,6 @@ namespace LeadManagement.Includes.ajax
 																				idAppUserConsultant: idAppUserConsultant)
 									: await ContactsBL.GetContactsWithFilterAsync(
 																					idAgent: idAgent, 
-																					idContactGroup: idContactGroup, 
 																					tag: tag, 
 																					recordsFrom: recordsFrom, 
 																					recordsTo: recordsTo, 
@@ -375,126 +372,6 @@ namespace LeadManagement.Includes.ajax
 							actionResult = new ProcessActionResult { Status = true, Data = new { contact = contact } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
-						}
-
-					#endregion
-
-					#region ViewAllGroups
-
-					case PageAction.ViewAllGroups:
-						var groups = await ContactsBL.GetContactGroupsAsync();
-
-						actionResult = new ProcessActionResult
-						{
-							Message = "",
-							Status = true,
-							Data =
-									new
-									{
-										groups = groups.ToArray()
-									}
-						};
-						returnValue = LeadManagementHelper.Serialize(actionResult);
-						break;
-
-					#endregion
-
-					#region Case AddContactGroup
-
-					case PageAction.AddContactGroup:
-						{
-							if (!AuthorizationManager.IsUserAuthorized(PermissionKey.AddEditContactGroup))
-							{
-								//agents are not allowed to modify groups
-								HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot add or edit group");
-							}
-							
-							actionResult = new ProcessActionResult();
-
-							var contactGroupData = ActionParameters.GetString("contactGroup");
-							var group = (ContactGroup)LeadManagementHelper.Deserialize(contactGroupData, typeof(ContactGroup));
-							group.IsRestricted = AuthorizationManager.IsUserAuthorized(PermissionKey.ManageRestrictedContactGroup) && group.IsRestricted;
-							
-							try
-							{
-								var contactGroup = await ContactsBL.CreateContactGroupAsync(group);
-
-								if (contactGroup != null && contactGroup.IdContactGroup > 0)
-									actionResult = new ProcessActionResult { Status = true, Data = new { contactGroup } };
-								else
-									actionResult = new ProcessActionResult { Status = false };
-
-								returnValue = LeadManagementHelper.Serialize(actionResult);
-
-							}
-							catch (Exception ex)
-							{
-								ExceptionLogger.LogException(new CRMException(string.Format("AddContactGroup parsing error. JSON [{0}]", ActionParameters.GetString("contactGroup")), ex));
-								actionResult.Message = "Invalid ContactGroup Data";
-								actionResult.Status = false;
-								returnValue = LeadManagementHelper.Serialize(actionResult);
-							}
-
-							break;
-						}
-
-					#endregion
-
-					#region DeleteContactGroup
-
-					case PageAction.DeleteContactGroup:
-						{
-							if (ActionParameters.GetInt("IdContactGroup") == 0)
-							{
-								actionResult = new ProcessActionResult { Status = false, Message = "The Default Group cannot be removed" };
-								returnValue = LeadManagementHelper.Serialize(actionResult);
-								break;
-							}
-
-							await ContactsBL.DeleteContactGroupAsync(ActionParameters.GetInt("IdContactGroup"));
-
-							actionResult = new ProcessActionResult { Status = true };
-
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-
-							break;
-						}
-
-					#endregion
-
-					#region Case MoveContactGroup
-
-					case PageAction.MoveContactGroup:
-						{
-
-							var idContacts = (List<IntValue>)
-									LeadManagementHelper.Deserialize(ActionParameters.GetString("idcontacts", "[]"),
-										typeof(List<IntValue>));
-							int idContactGroup = ActionParameters.GetIntOrNull("IdContactGroup") ?? -1;
-							try
-							{
-								if (idContactGroup == -1 || idContacts.Count == 0)
-								{
-
-									returnValue =
-										LeadManagementHelper.Serialize(new ProcessActionResult
-										{
-											Status = false,
-											Message = "Invalid Data"
-										});
-									break;
-								}
-								await ContactsBL.MoveContactsToContactGroupAsync(idContacts, idContactGroup);
-								actionResult = new ProcessActionResult { Status = true };
-							}
-							catch (Exception ex)
-							{
-								ExceptionLogger.LogException(new CRMException(string.Format("MoveContactsToContactGroupAsync idContactGroup:{0}", idContactGroup), ex));
-								actionResult = new ProcessActionResult { Status = false };
-							}
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-
 						}
 
 					#endregion

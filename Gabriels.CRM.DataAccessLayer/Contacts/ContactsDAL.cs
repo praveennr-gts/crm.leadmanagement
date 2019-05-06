@@ -324,7 +324,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 																				int idAccount,
 																				string idAgent,
 																				string idContacts,
-																				int? idContactGroup,
 																				string tag,
 																				int recordsFrom,
 																				int? recordsTo,
@@ -346,7 +345,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				IdAccount = idAccount,
 				IdAgent = idAgent,
 				IdContacts = idContacts,
-				IdContactGroup = idContactGroup,
 				Tag = tag,
 				RecordsFrom = recordsFrom + 1,
 				RecordsTo = recordsTo,
@@ -370,7 +368,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 																	string idAgent,
 																	int? idAppUserAgent,
 																	IEnumerable<int> idContacts,
-																	string contactGroupKey,
 																	IEnumerable<string> tags,
 																	int recordsFrom,
 																	int? size,
@@ -394,7 +391,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 				var miscFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
 								   _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
-								   _contactSearchFilterProvider.GetContactGroupFilter(contactGroupKey) &&
 								   _contactSearchFilterProvider.GetTagsFilter(tags) &&
 								   _contactSearchFilterProvider.GetContactsTypesFilter(contactTypeKeys) &&
 								   _contactSearchFilterProvider.GetContactsTypesFilter(excludedContactTypeKeys, true) &&
@@ -851,32 +847,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
-		public async Task<ContactGroupInfo> CreateContactGroupAsync(ContactGroupInfo contactGroupInfo, int idAppUser)
-		{
-
-			ContactGroupInfo result = await QueryFirstOrDefaultAsync<ContactGroupInfo>("usp_CRM_CreateContactGroup",
-				new
-				{
-					Name = contactGroupInfo.Name,
-					IsShared = contactGroupInfo.IsShared,
-					IsRestricted = contactGroupInfo.IsRestricted,
-					Description = contactGroupInfo.Description,
-
-					IdAppUser = idAppUser
-				});
-
-			return result;
-
-		}
-
-		public async Task<IEnumerable<ContactGroupInfo>> GetContactGroupsAsync(int idAppUser)
-		{
-			return await QueryAsync<ContactGroupInfo>("usp_CRM_GetContactGroup ", new
-			{
-				IdAppUser = idAppUser
-			});
-		}
-
+				
 		public async Task<IEnumerable<ContactGroupInfo>> GetContactGroupsByAccountDataAsync(int idAccountGroup, int idAccount)
 		{
 			return await QueryAsync<ContactGroupInfo>("usp_CRM_GetContactGroupsByAccountData ", new
@@ -884,27 +855,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				IdAccountGroup = idAccountGroup,
 				IdAccount = idAccount
 			});
-		}
-
-		public async Task DeleteContactGroupAsync(int idContactGroup, int idAppUser)
-		{
-			await ExecuteAsync("usp_CRM_DeleteContactGroup", new
-			{
-				IdContactGroup = idContactGroup,
-				IdAppUser = idAppUser
-			});
-		}
-
-		public async Task MoveContactsToContactGroupAsync(IEnumerable<IntValueInfo> idContacts, int idContactGroup, int idAppUser)
-		{
-			await ExecuteAsync("usp_CRM_MoveContactGroup",
-				new
-				{
-					IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
-					IdContactGroup = idContactGroup,
-					IdAppUser = idAppUser
-				});
-
 		}
 
 		public async Task<IEnumerable<AgentMatchingResidentialBuyersInfo>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact)

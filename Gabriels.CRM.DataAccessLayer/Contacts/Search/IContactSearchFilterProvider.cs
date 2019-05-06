@@ -21,8 +21,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 		
 		QueryContainer GetSearchTermFilter(string searchTerm);
 		
-		QueryContainer GetContactGroupFilter(string contactGroup);
-		
 		QueryContainer GetTagsFilter(IEnumerable<string> tags);
 		
 		QueryContainer GetContactsTypesFilter(IEnumerable<string> contactTypes, bool exclude = false);

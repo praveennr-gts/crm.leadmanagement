@@ -38,7 +38,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<IEnumerable<Contact>> GetContactsWithFilterAsync(
 																string idAgent = null, 
 																string idContacts = null, 
-																int? idContactGroup = null,
 																string tag = null, 
 																int recordsFrom = 0, 
 																int? recordsTo = null, 
@@ -56,7 +55,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<IEnumerable<Contact>> SearchContactsAsync(
 														string idAgent = null, 
 														string idContacts = null, 
-														int? idContactGroup = null,
 														string tag = null, 
 														int recordsFrom = 0, 
 														int? recordsTo = null, 
@@ -125,14 +123,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task TagContactsAsync(IEnumerable<IntValue> idTags, IEnumerable<IntValue> idContacts);
 
 		Task FlagContactsAsync(IEnumerable<StringValue> flags, IEnumerable<IntValue> idContacts);
-
-		Task<ContactGroup> CreateContactGroupAsync(ContactGroup contactGroup);
-
-		Task<IEnumerable<ContactGroup>> GetContactGroupsAsync();
-
-		Task DeleteContactGroupAsync(int idContactGroup);
-
-		Task MoveContactsToContactGroupAsync(IEnumerable<IntValue> idContacts, int idContactGroup);
 
 		Task<IEnumerable<AgentMatchingResidentialBuyers>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact);
 

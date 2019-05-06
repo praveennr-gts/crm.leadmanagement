@@ -62,7 +62,6 @@
 
 		GetAccounts,
 		ViewAll,
-		ViewAllGroups,
 		Detail,
 		ViewAllPortfolioUsers,
 		GetContextData,
@@ -71,7 +70,6 @@
 
 		DeleteLead,
 		DeleteContact,
-		DeleteContactGroup,
 		DeleteEvent,
 
 		UpdateProfile,
@@ -88,7 +86,6 @@
 		ReassignLead,
 		GetAgentsRanked,
 		AddLeadCampaign,
-		AddContactGroup,
 		AddContact,
 		AddTemplate,
 		AddServiceProvider,

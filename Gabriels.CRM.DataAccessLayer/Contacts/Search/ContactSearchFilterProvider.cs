@@ -164,16 +164,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 			return null;
 		}
 
-		public QueryContainer GetContactGroupFilter(string contactGroup)
-		{
-			if (!string.IsNullOrEmpty(contactGroup))
-			{
-				return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.ContactGroup).Value(contactGroup));
-			}
-
-			return null;
-		}
-
 		public QueryContainer GetTagsFilter(IEnumerable<string> tags)
 		{
 			if (!tags.IsNullOrEmpty())

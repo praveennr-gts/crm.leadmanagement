@@ -221,7 +221,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				var dbContactInfo = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.IdAppUser);
 
-				var email = dbContactInfo.Emails.FirstOrDefault() != null ? dbContactInfo.Emails.First().Email : "";
+				var email = dbContactInfo?.Emails?.FirstOrDefault() != null ? dbContactInfo.Emails.First().Email : "";
 				// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
 				var fields = new Dictionary<string, object> { { "emails.email", email }, { "name", dbContactInfo.Name } };
 				// get duplicated contacts
@@ -307,7 +307,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		}
 
 		public async Task<IEnumerable<Contact>> GetContactsWithFilterAsync(string idAgent = null, string idContacts = null,
-			int? idContactGroup = null,
 			string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name",
 			bool orderAscending = true, bool? includeCompanyDetails = null,
 			IEnumerable<ContactType> contactTypes = null, IEnumerable<ContactType> excludedContactTypes = null,
@@ -322,7 +321,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			if (string.Equals(idAgent, "-1")) idAgent = string.Empty;
 
 			var result = await _contactsDAL.GetContactsWithFilterAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, idAgent,
-							idContacts, idContactGroup, tag, recordsFrom,
+							idContacts, tag, recordsFrom,
 							recordsTo, searchTerm, orderBy, orderAscending, includeCompanyDetails,
 							Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes),
 							Mapper.Map<IEnumerable<ContactTypeInfo>>(excludedContactTypes),
@@ -356,7 +355,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task<IEnumerable<Contact>> SearchContactsAsync(
 																	string idAgent = null,
 																	string idContacts = null,
-																	int? idContactGroup = null,
 																	string tag = null,
 																	int recordsFrom = 0,
 																	int? recordsTo = null,
@@ -420,12 +418,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 									? await _metadataMapperFactory.LeadTypeMetadataMapper.GetMetadataKeysByIdsAsync(leadTypes.ToList().ConvertAll(item => item.Value))
 									: Enumerable.Empty<string>();
 
-			var contactGroup = idContactGroup.HasValue
-				? (await _contactsDAL.GetContactGroupsByIdsAsync(new List<IntValueInfo> { new IntValueInfo { Value = idContactGroup.Value } })).FirstOrDefault()
-				: null;
-
 			var contacts = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, idAgent?.ToLower(), idAppUserAgent,
-							idContactsCollection, (contactGroup != null ? contactGroup.Key : null), tags, recordsFrom,
+							idContactsCollection, tags, recordsFrom,
 							recordsTo - recordsFrom, searchTerm?.ToLower(), orderBy, orderAscending,
 							contactTypeKeys, excludedContactTypeKeys, leadStatusKeys, leadTypeKeys, leadFlag, idAppUserConsultant,
 							_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts(),
@@ -916,40 +910,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			await
 				_contactsDAL.FlagContactsAsync(Mapper.Map<IEnumerable<StringValueInfo>>(flags),
 					Mapper.Map<IEnumerable<IntValueInfo>>(idContacts), user.CurrentContext.IdAppUserContext);
-		}
-
-		public async Task<ContactGroup> CreateContactGroupAsync(ContactGroup contactGroup)
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _contactsDAL.CreateContactGroupAsync(Mapper.Map<ContactGroupInfo>(contactGroup), user.IdAppUser);
-
-			return Mapper.Map<ContactGroup>(result);
-
-		}
-
-		public async Task<IEnumerable<ContactGroup>> GetContactGroupsAsync()
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result =
-				await _contactsDAL.GetContactGroupsAsync(user.IdAppUser);
-
-			return Mapper.Map<IEnumerable<ContactGroup>>(result);
-		}
-
-		public async Task DeleteContactGroupAsync(int idContactGroup)
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-			await _contactsDAL.DeleteContactGroupAsync(idContactGroup, user.IdAppUser);
-		}
-
-		public async Task MoveContactsToContactGroupAsync(IEnumerable<IntValue> idContacts, int idContactGroup)
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			await
-				_contactsDAL.MoveContactsToContactGroupAsync(Mapper.Map<IEnumerable<IntValueInfo>>(idContacts), idContactGroup, user.IdAppUser);
 		}
 
 		public async Task<IEnumerable<AgentMatchingResidentialBuyers>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact)
