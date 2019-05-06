@@ -100,12 +100,6 @@ BEGIN
 									AND a.Active <> 0
 									AND b.SyncProviderType = 2)
 				
-				UPDATE a
-				SET a.Active = 0
-					,a.DateModified = ISNULL(@TempDateModified, Getdate())
-				FROM dbo.Contact a
-				WHERE IdContact = @IdContact
-
 				INSERT INTO ContactChangeLogs (
 					IdContact
 					,Action
