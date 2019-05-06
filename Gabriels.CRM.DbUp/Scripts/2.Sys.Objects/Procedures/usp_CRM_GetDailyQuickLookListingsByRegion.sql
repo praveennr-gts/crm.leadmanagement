@@ -24,7 +24,7 @@ BEGIN
 	WHERE RegionName = @Region
 
 	SELECT IdListing
-	FROM CRM_Listings_Dev.dbo.DE_DailyQuickLookEmail_Data
+	FROM [$ListingsDatabase$].dbo.DE_DailyQuickLookEmail_Data
 	WHERE IdAccount = isnull(@IdAccount, 3)
 		AND AllAgent LIKE '%' + @IdAgent + '%'
 END

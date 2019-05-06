@@ -23,7 +23,7 @@ BEGIN
 		SELECT IdAccountGroup
 			,IdAccount
 			,Count(*) AS ListingsCount
-		FROM CRM_Listings_Dev.dbo.DE_DailyQuickLookEmail_Data
+		FROM [$ListingsDatabase$].dbo.DE_DailyQuickLookEmail_Data
 		GROUP BY IdAccountGroup
 			,IdAccount
 		) b ON a.IdAccountGroup = b.IdAccountGroup
