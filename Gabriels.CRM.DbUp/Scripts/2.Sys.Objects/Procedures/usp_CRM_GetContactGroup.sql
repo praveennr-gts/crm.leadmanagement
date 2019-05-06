@@ -85,17 +85,32 @@ BEGIN
 						AND @IdAgent IS NOT NULL
 						)
 					OR (
-						@IdAccountGroup = 279
-						AND ISNULL(@IdAgent, '') <> ''
-						AND ISNULL(IsShared, 'N') = 'N'
-						AND IdContactGroup <> 5
+						(
+							@IdAccountGroup = 279
+							AND IdContactGroup IN (
+								1
+								,3
+								)
+							)
+						OR (
+							@IdAccountGroup = 279
+							AND ISNULL(@IdAgent, '') <> ''
+							AND ISNULL(IsShared, 'N') = 'N'
+							AND IdContactGroup <> 5
+							)
 						)
 					)
 				THEN 0
 			ELSE 1
 			END
 	ORDER BY CASE 
-			WHEN @IdAccountGroup = 279
+			WHEN (
+					@IdAccountGroup = 279
+					OR (
+						@IdAccountGroup = 10
+						AND @IdAccount = 83246
+						)
+					)
 				AND IdContactGroup = 5
 				THEN 1
 			ELSE 2

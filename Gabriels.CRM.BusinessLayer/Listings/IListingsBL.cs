@@ -29,12 +29,20 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<CrossMarketingListingShareOption> GetListingForCrossMarketingAsync(string idListing);
 
+		Task<IEnumerable<Dictionary<string, string>>> GetCrossMarketingListingsAsync();
+
 		Task<bool> CheckIfCrossMarketingIsAvailableForListingAsync(string idListing);
 
 		Task<bool> CheckIfCrossMarketingListingIsSharedAsync(string idListing);
-		
-		Task<IEnumerable<Dictionary<string, string>>> GetCrossMarketingListingsAsync();
 
 		Task<int> UpdateCrossMarketingEBlastDateAsync(string idListing, DateTime? date);
+
+		Task<IEnumerable<ListingDailyQuickLookConfig>> GetListingsDailyQuickLookConfigAsync(IEnumerable<string> idListings);
+
+		Task<int> AddRemoveListingForDailyQuickLookAsync(string idListing);
+
+		Task<IEnumerable<string>> GetDailyQuickLookListingsByRegionAsync(string region);
+
+		Task <ListingImpressionsReportData> GetlistingImpressionsReportDataAsync(string idListing, int mode, DateTime? startDate, DateTime? endDate);
 	}
 }

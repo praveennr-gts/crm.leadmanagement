@@ -13,9 +13,9 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdContactGroup INT
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@Name NVARCHAR(100)
-	,@ContactEmails CONTACTEMAILTVP readonly
+	,@ContactEmails ContactEmailTVP readonly
 	,@ExtraInfo VARCHAR(max) = '[]'
-	,@ContactTags CONTACTTAGTVP readonly
+	,@ContactTags ContactTagTVP readonly
 	,@IdParentContact INT = NULL
 	,@ShowResult CHAR(1) = 'Y'
 	,@AllowOverwrite BIT = 0
@@ -30,7 +30,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdContactGroup INT
 	,@PurchaseDate DATE = NULL
 	,@SubscribedToEmails BIT = 1
 	,@DateModified DATETIME = NULL
-	,@ContactPhones CONTACTPHONETVP readonly
+	,@ContactPhones ContactPhoneTVP readonly
 	,@AutoConvertToLead BIT = 0
 	,@AdditionalInfo VARCHAR(max) = NULL
 	,@Website VARCHAR(255) = NULL
@@ -39,22 +39,22 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdContactGroup INT
 	,@IdCompany INT = NULL
 	,@CompanyName VARCHAR(128) = NULL
 	,@CompanyEmployeeCount INT = NULL
-	,@ContactAddresses CONTACTADDRESSTVP readonly
-	,@ContactListings CONTACTLISTINGTVP readonly
-	,@ContactFamilyMembers CONTACTFAMILYMEMBERTVP readonly
+	,@ContactAddresses ContactAddressTVP readonly
+	,@ContactListings ContactListingTVP readonly
+	,@ContactFamilyMembers ContactFamilyMemberTVP readonly
 	,@ContactTypes CONTACTTYPETVP readonly
 	,@Comments NVARCHAR(max) = NULL
-	,@IdLeadStatus INT = 10
-	,@IdLeadType INT = 10
+	,@IdLeadStatus INT = NULL
+	,@IdLeadType INT = NULL
 	,@LeadFlag VARCHAR(max) = NULL
 	,@ConvertToLead BIT = 0
-	,@ContactLocations CONTACTLOCATIONTVP readonly
-	,@ContactAreas CONTACTAREATVP readonly
-	,@ContactPropertyTypes CONTACTPROPERTYTYPETVP readonly
-	,@ContactLifeStyles CONTACTLIFESTYLETVP readonly
-	,@ContactChannels CONTACTCHANNELTVP readonly
-	,@ContactClientCustomerTypes CONTACTCLIENTCUSTOMERTYPETVP readonly
-	,@ContactPropertyDescriptionTypes CONTACTPROPERTYDESCRIPTIONTYPETVP readonly
+	,@ContactLocations ContactLocationTVP readonly
+	,@ContactAreas ContactAreaTVP readonly
+	,@ContactPropertyTypes ContactPropertyTypeTVP readonly
+	,@ContactLifeStyles ContactLifeStyleTVP readonly
+	,@ContactChannels ContactChannelTVP readonly
+	,@ContactClientCustomerTypes ContactClientCustomerTypeTVP readonly
+	,@ContactPropertyDescriptionTypes ContactPropertyDescriptionTypeTVP readonly
 	,@Bedrooms INT = NULL
 	,@Bathrooms INT = NULL
 	,@MinPriceResidential DECIMAL(18, 0) = NULL
@@ -78,7 +78,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdContactGroup INT
 	,@MaxPercentageOfOffice DECIMAL(18, 0) = NULL
 	,@MinCapRate NUMERIC(5, 2) = NULL
 	,@MaxCapRate NUMERIC(5, 2) = NULL
-	,@ContactNotes CONTACTNOTETVP readonly
+	,@ContactNotes ContactNoteTVP readonly
 	,@IdLevelOfInterest INT = NULL
 	,@Referral DECIMAL(4, 2) = NULL
 	,@IdAppUser INT = NULL
@@ -117,6 +117,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdContactGroup INT
 	,@LandlordMaxPrice DECIMAL(18, 0) = NULL
 	,@IdAppUserConsultant INT = NULL
 	,@SecondaryOwners SecondaryOwnerTVP readonly
+	,@IdPropertyPurpose INT = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -136,19 +137,33 @@ BEGIN
 			,@IsDuplicate BIT = 0
 			,@NewIdCompany INT
 
-		IF EXISTS (
-				SELECT TOP 1 1
-				FROM AppUser_Contexts AC WITH (NOLOCK)
-				INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-				INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
-				INNER JOIN [Permissions] P WITH (NOLOCK) ON RP.IdPermission = P.IdPermission
-				WHERE AC.IdAppUser = @IdAppuser
-					AND (
-						P.[Key] = 'has-city-realty-consultant-behaviour'
-						OR P.[Key] = 'has-clearing-center-consultant-behaviour'
-						)
+		IF @IdLeadStatus IS NULL
+		BEGIN
+			SELECT @IdLeadStatus = IdLeadStatus
+			FROM LeadStatus
+			WHERE [Name] = 'New'
+		END
+
+		IF @IdLeadType IS NULL
+		BEGIN
+			SELECT @IdLeadType = IdLeadType
+			FROM LeadType
+			WHERE [Key] = 'web'
+		END
+
+		IF (
+				(
+					dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-consultant-behavior') = 1
+					AND dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-manager-behavior') = 0
+					)
+				OR (
+					dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-consultant-behavior') = 1
+					AND dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-manager-behavior') = 0
+					)
 				)
+		BEGIN
 			SET @IdAgent = ''
+		END
 
 		CREATE TABLE #tag (
 			idno INT IDENTITY(1, 1)
@@ -297,7 +312,7 @@ BEGIN
 						WHERE idcontact = @IdParentContact
 					END
 
-					INSERT INTO dbo.contact (
+					INSERT INTO dbo.Contact (
 						idcontactgroup
 						,idparentcontact
 						,idagent
@@ -589,7 +604,7 @@ BEGIN
 										)
 								)
 							)
-						INSERT INTO contactpreference (
+						INSERT INTO ContactPreference (
 							idcontact
 							,bedrooms
 							,bathrooms
@@ -618,6 +633,7 @@ BEGIN
 							,idlevelofinterest
 							,ResidentialBudget
 							,CommercialBudget
+							,IdPropertyPurpose
 							)
 						SELECT @IdContact
 							,@Bedrooms
@@ -631,7 +647,7 @@ BEGIN
 							,@PetsAllowed
 							,@IsPrimaryResidence
 							,@IsIncomeProperty
-							,ISNULL(@IdLeadStatus, 10)
+							,@IdLeadStatus
 							,@IsCurrentlyRenting
 							,@MinCeilingHeight
 							,@MaxCeilingHeight
@@ -647,6 +663,7 @@ BEGIN
 							,@IdLevelOfInterest
 							,@ResidentialBudget
 							,@CommercialBudget
+							,@IdPropertyPurpose
 
 					IF (
 							EXISTS (
@@ -787,6 +804,15 @@ BEGIN
 					SELECT @IdContact
 						,''
 						,1
+					UNION
+					SELECT @IdContact
+						,''
+						,2
+					UNION
+					SELECT @IdContact
+						,''
+						,3
+					
 
 					--------------------------------------------------- 
 					-- Create Lead 
@@ -823,7 +849,7 @@ BEGIN
 							,-- IdContact - int 
 							0
 							,-- IdUser - int 
-							ISNULL(@IdLeadStatus, 10)
+							@IdLeadStatus
 							,
 							-- IdLeadStatus - int 
 							@IdLeadType

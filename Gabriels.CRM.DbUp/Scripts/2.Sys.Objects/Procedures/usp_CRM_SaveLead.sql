@@ -80,10 +80,86 @@ BEGIN
 		,@QueueNotification INT = 1
 		,@IdContactType INT
 		,@PrimaryAccountSetup CHAR(1) = 'Y'
+		,@SaveLeadIdLog INT
+		,@SQL NVARCHAR(MAX)
+		,@PARAMDEFINITION NVARCHAR(MAX)
+		,@Id INT
+		,@SQL_Assign NVARCHAR(MAX)
+		,@PARAMDEFINITION_Assign NVARCHAR(MAX)
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
 	SET @Email = REPLACE(@Email, '*', '')
+
+	--https://workflow.gabriels.net/browse/CORENYC-92
+	IF @IdWebsite = 562
+		AND @IdLeadType = (
+			SELECT IdLeadType
+			FROM LeadType
+			WHERE [Key] = 'web'
+			)
+	BEGIN
+		SET @IdLeadType = (
+				SELECT IdLeadType
+				FROM LeadType
+				WHERE [Key] = 'core-website'
+				)
+	END
+
+	INSERT INTO [SaveLead_Log] (
+		[IdWebsite]
+		,[IdAccount]
+		,[Name]
+		,[Email]
+		,[Phone]
+		,[Message]
+		,[IdRecord]
+		,[ContactIdAgent]
+		,[Title]
+		,[PropertyThumbnail]
+		,[Channel]
+		,[PropertyLink]
+		,[ListingPrice]
+		,[SEOUrl]
+		,[RecordType]
+		,[RequestDateTime]
+		,[IdUser]
+		,[IdLeadType]
+		,[ExtraInfo]
+		,[LeadFlag]
+		,[DateCreated]
+		,[Tag]
+		,[IdLogMPSEmail]
+		,[Address]
+		,[LeadCreateddate]
+		)
+	SELECT @IdWebsite
+		,@IdAccount
+		,@Name
+		,@Email
+		,@Phone
+		,@Message
+		,@IdRecord
+		,@ContactIdAgent
+		,@Title
+		,@PropertyThumbnail
+		,@Channel
+		,@PropertyLink
+		,@ListingPrice
+		,@SEOUrl
+		,@RecordType
+		,@RequestDateTime
+		,@IdUser
+		,@IdLeadType
+		,@ExtraInfo
+		,@LeadFlag
+		,@DateCreated
+		,@Tag
+		,@IdLogMPSEmail
+		,@Address
+		,GETDATE()
+
+	SET @SaveLeadIdLog = SCOPE_IDENTITY()
 
 	IF @IdLeadType = 3130
 		SET @Channel = 'Rentals'
@@ -94,14 +170,20 @@ BEGIN
 			,398
 			)
 		SET @IdWebsite = 561
-		
-	 IF NOT EXISTS(SELECT 1 FROM Configuration_WebsitePrimaryAccount WHERE IdWebsite = @IdWebsite)
-	 BEGIN
-		SET @PrimaryAccountSetup = 'N'
-	 END	
-	
 
-	IF (@IdAccount = 0 OR @PrimaryAccountSetup = 'N')
+	IF NOT EXISTS (
+			SELECT 1
+			FROM Configuration_WebsitePrimaryAccount
+			WHERE IdWebsite = @IdWebsite
+			)
+	BEGIN
+		SET @PrimaryAccountSetup = 'N'
+	END
+
+	IF (
+			@IdAccount = 0
+			OR @PrimaryAccountSetup = 'N'
+			)
 		SELECT @IdAccount = IdAccount
 		FROM Cache_Agent WITH (NOLOCK)
 		WHERE IdAgent = @ContactIdAgent
@@ -125,8 +207,13 @@ BEGIN
 		SELECT TOP 1 @IdAccountGroup = IdAccountGroup
 			,@PrimaryAccount = IdAccountPrimary
 		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
-		WHERE (IdWebsite = @IdWebsite
-			OR (@IdWebsite = 10 AND IdAccountGroup=10))
+		WHERE (
+				IdWebsite = @IdWebsite
+				OR (
+					@IdWebsite = 10
+					AND IdAccountGroup = 10
+					)
+				)
 			AND IdAccount = @IdAccount
 	END
 
@@ -282,7 +369,7 @@ BEGIN
 	IF @IdAccountGroup IS NOT NULL
 		AND ISNULL(@IsSpam, 0) <> 1
 	BEGIN
-		BEGIN TRAN
+		BEGIN TRANSACTION
 
 		--------------------------------------------
 		-- Correct @ContactIdAgent
@@ -318,7 +405,7 @@ BEGIN
 					OR @Title LIKE '%Hopkinton%'
 					)
 			BEGIN
-				COMMIT TRAN
+				COMMIT TRANSACTION
 
 				RETURN
 			END
@@ -336,7 +423,7 @@ BEGIN
 		IF @PrimaryAccount = 82809
 			AND @IdAccountGroup = 10
 		BEGIN
-			COMMIT TRAN
+			COMMIT TRANSACTION
 
 			RETURN
 		END
@@ -352,11 +439,16 @@ BEGIN
 		IF @PrimaryAccount = 887
 			AND @IdAccountGroup = 10
 		BEGIN
-			COMMIT TRAN
+			COMMIT TRANSACTION
 
 			RETURN
 		END
 
+		--IF @IdAccountGroup = 526
+		--BEGIN
+		--	COMMIT TRAN
+		--	RETURN
+		--END
 		---Malta SIR Change, assigning leads to admin
 		IF @IdAccountGroup = 10
 			AND @PrimaryAccount = 3138
@@ -376,46 +468,58 @@ BEGIN
 			AND @ContactIdAgent = ''
 			SET @ContactIdAgent = '81688-me286701'
 
+		IF @IdAccountGroup = 562
+			AND @IdLeadType = 27
+			SET @ContactIdAgent = '563-64669'
+
 		--------------------------------------------
 		IF @IdAccountGroup = 581
-			AND EXISTS (
-				SELECT TOP 1 1
-				FROM [10.80.0.126].RE_Independent_brokers.dbo.Endeca_ListingsByIdWebsite_Custom
-				WHERE idwebsite = @IdWebsite
-					AND idlisting_web = @IdRecord
-				)
-			AND ISNULL(@ContactIdAgent, '') = ''
 		BEGIN
-			DECLARE @Neighborhood VARCHAR(500)
+			SET @SQL = 'Select @id = id from Openquery([10.80.0.126],''select top 1 1 as id from RE_Independent_brokers.dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
+				WHERE IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and IdListing_web=''''' + @IdRecord + ''''''')'
+			SET @PARAMDEFINITION = N'@id int OUTPUT';
 
-			SELECT @Neighborhood = AddrNeighborhood_Custom
-			FROM [10.80.0.126].RE_Independent_brokers.dbo.Endeca_ListingsByIdWebsite_Custom
-			WHERE idwebsite = @IdWebsite
-				AND idlisting_web = @IdRecord
+			EXECUTE SP_EXECUTESQL @SQL
+				,@PARAMDEFINITION
+				,@id = @id OUTPUT
 
-			IF @Neighborhood LIKE '%Milford Office%'
+			IF @id = 1
+				AND ISNULL(@ContactIdAgent, '') = ''
 			BEGIN
-				SET @ContactIdAgent = '584-AUX0000001'
-				SET @PrimaryAccount = 584
-				SET @QueueNotification = 0
-			END
-			ELSE IF @Neighborhood LIKE '%Honesdale Office%'
-			BEGIN
-				SET @ContactIdAgent = '588-AUX0000001'
-				SET @PrimaryAccount = 588
-				SET @QueueNotification = 0
-			END
-			ELSE IF @Neighborhood LIKE '%Hemlock Farms Office%'
-			BEGIN
-				SET @ContactIdAgent = '586-AUX0000001'
-				SET @PrimaryAccount = 586
-				SET @QueueNotification = 0
-			END
-			ELSE IF @Neighborhood LIKE '%Hawley Office%'
-			BEGIN
-				SET @ContactIdAgent = '585-AUX0000001'
-				SET @PrimaryAccount = 585
-				SET @QueueNotification = 0
+				DECLARE @Neighborhood VARCHAR(500)
+
+				SET @SQL_Assign = 'Select @Neighborhood = Neighborhood from Openquery([10.80.0.126],''select AddrNeighborhood_Custom as Neighborhood from RE_Independent_brokers.dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
+					WHERE IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and IdListing_web=''''' + @IdRecord + ''''''')'
+				SET @PARAMDEFINITION_Assign = N'@Neighborhood VARCHAR(500) OUTPUT';
+
+				EXECUTE SP_EXECUTESQL @SQL_Assign
+					,@PARAMDEFINITION_Assign
+					,@Neighborhood = @Neighborhood OUTPUT
+
+				IF @Neighborhood LIKE '%Milford Office%'
+				BEGIN
+					SET @ContactIdAgent = '584-AUX0000001'
+					SET @PrimaryAccount = 584
+					SET @QueueNotification = 0
+				END
+				ELSE IF @Neighborhood LIKE '%Honesdale Office%'
+				BEGIN
+					SET @ContactIdAgent = '588-AUX0000001'
+					SET @PrimaryAccount = 588
+					SET @QueueNotification = 0
+				END
+				ELSE IF @Neighborhood LIKE '%Hemlock Farms Office%'
+				BEGIN
+					SET @ContactIdAgent = '586-AUX0000001'
+					SET @PrimaryAccount = 586
+					SET @QueueNotification = 0
+				END
+				ELSE IF @Neighborhood LIKE '%Hawley Office%'
+				BEGIN
+					SET @ContactIdAgent = '585-AUX0000001'
+					SET @PrimaryAccount = 585
+					SET @QueueNotification = 0
+				END
 			END
 		END
 
@@ -640,13 +744,20 @@ BEGIN
 
 		-----Peace SIR AND GGSIR Multiple Inquiry Check
 		IF ISNULL(@IdLead, '') <> ''
-			AND @PrimaryAccount IN (
-				82809
-				,517
-				,3001
-				,689
-				,83246
+			AND (
+				@PrimaryAccount IN (
+					82809
+					,517
+					,3001
+					,689
+					,83246
+					)
+				OR @IdAccountGroup IN (
+					526
+					,562
+					)
 				)
+		BEGIN
 			IF EXISTS (
 					SELECT 1
 					FROM dbo.LeadRecordAssociation WITH (NOLOCK)
@@ -661,6 +772,26 @@ BEGIN
 
 				RETURN
 			END
+
+			--StreetEasy - Multiple Inquiry Check
+			IF @IdLeadType = 27
+			BEGIN
+				IF EXISTS (
+						SELECT TOP 1 1
+						FROM dbo.LeadRecordAssociation WITH (NOLOCK)
+						WHERE IdLead = @IdLead
+							AND CAST(REPLACE(@IdRecord, 'StreetEasy-l-', '') AS BIGINT) BETWEEN CAST(REPLACE(IdRecord, 'StreetEasy-l-', '') AS BIGINT) - 10
+								AND CAST(REPLACE(IdRecord, 'StreetEasy-l-', '') AS BIGINT) + 10
+							AND RecordType = @RecordType
+							AND [Message] = @Message
+						)
+				BEGIN
+					SELECT @IdLead AS Result
+
+					RETURN
+				END
+			END
+		END
 
 		--------------------------------------------
 		-- Create Lead If Not Exists
@@ -873,6 +1004,15 @@ BEGIN
 			SELECT @IdContact
 				,''
 				,1
+			UNION
+			SELECT @IdContact
+				,''
+				,2
+			UNION
+			SELECT @IdContact
+				,''
+				,3
+			
 
 			--------------------------------------------
 			-- Lead Routing
@@ -1082,7 +1222,7 @@ BEGIN
 			--- Avoid BHHSNJ Duplicated Import from RED
 			IF @IdLeadType = 2420
 			BEGIN
-				COMMIT TRAN
+				COMMIT TRANSACTION
 
 				RETURN
 			END
@@ -1204,6 +1344,7 @@ BEGIN
 					,ProcessStatus = 0
 
 				DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
+
 				EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
 
 				IF @ContactMobile <> ''
@@ -1327,9 +1468,6 @@ BEGIN
 			,@IdLogMPSEmail
 			)
 
-		EXEC [AutoImportContactProfiles] @IdContact = @IdContact
-			,@IdListing = @IdRecord
-
 		IF (
 				@Channel = 'Sales'
 				OR ISNULL(@Channel, '') = ''
@@ -1438,7 +1576,7 @@ BEGIN
 		--				@IdCacheTypeList = @IdCacheTypeList,
 		--				@SignatureList = @SignatureList
 		--	END 
-		COMMIT TRAN
+		COMMIT TRANSACTION
 	END
 
 	-------------------------------------------------------------------------------------------------------------------------
@@ -1455,10 +1593,19 @@ BEGIN
 	FROM Lead
 	WHERE IdLead = @IdLead
 
+	EXEC [AutoImportContactProfiles] @IdContact = @IdContact
+		,@IdListing = @IdRecord
+
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Get IdLead
 	-------------------------------------------------------------------------------------------------------------------------
 	SELECT @IdLead AS Result
+
+	DELETE
+	FROM SaveLead_Log
+	WHERE Id = @SaveLeadIdLog
+		AND ISNULL(@Idlead, '') <> ''
+		--UPDATE SaveLead_Log Set IdLead = @Idlead WHERE Id = @SaveLeadIdLog
 		-------------------------------------------------------------------------------------------------------------------------
 		-- Production Logic Only
 		-------------------------------------------------------------------------------------------------------------------------

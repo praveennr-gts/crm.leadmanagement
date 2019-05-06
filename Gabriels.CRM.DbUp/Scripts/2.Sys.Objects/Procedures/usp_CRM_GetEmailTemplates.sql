@@ -109,7 +109,6 @@ BEGIN
 						,517
 						,689
 						,3001
-						,1145
 						)
 					AND IdAccountGroup = 0
 					THEN 0
@@ -123,15 +122,6 @@ BEGIN
 						,6
 						,7
 						,5376
-						)
-					THEN 0
-				WHEN @IdAccountGroup = 10
-					AND @IdAccount = 1145
-					AND a.IdEmailTemplate IN (
-						2
-						,6
-						,5376
-						,9361
 						)
 					THEN 0
 				ELSE 1

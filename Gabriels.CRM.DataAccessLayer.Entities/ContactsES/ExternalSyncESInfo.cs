@@ -7,7 +7,10 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("google")]
 		public string Google { get; set; }
 
-		[JsonProperty("outlook")]
-		public string Outlook { get; set; }
+		[JsonProperty("exchangeOffice365")]
+		public string ExchangeOffice365 { get; set; }
+
+		[JsonProperty("exchangeServer")]
+		public string ExchangeServer { get; set; }
 	}
 }

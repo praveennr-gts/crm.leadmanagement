@@ -42,11 +42,6 @@ BEGIN
 	BEGIN
 		SELECT @IdAccount = A.IdAccount
 			,@IdAccountGroup = A.IdAccountGroup
-			,@IdAgent = CASE 
-				WHEN CA.IdAgent IS NOT NULL
-					THEN IdRecord
-				ELSE NULL
-				END
 			,@AuthenticationToken = A.AuthenticationToken
 			,@IdAgent = CA.IdAgent
 		FROM dbo.AppUser A WITH (NOLOCK)
@@ -146,20 +141,11 @@ BEGIN
 	END
 
 	SELECT @ChildRole = CASE 
-			WHEN P.[Key] = 'has-clearing-center-manager-behaviour'
+			WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-manager-behavior') = 1
 				THEN 'Clearing Center Consultant'
-			WHEN P.[Key] = 'has-city-realty-manager-behaviour'
+			WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-manager-behavior') = 1
 				THEN 'City Realty Consultant'
 			END
-	FROM AppUser_Contexts AC WITH (NOLOCK)
-	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-	INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
-	INNER JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = RP.IdPermission
-	WHERE P.[Key] IN (
-			'has-clearing-center-manager-behaviour'
-			,'has-city-realty-manager-behaviour'
-			)
-		AND AC.IdAppUser = @IdAppUser
 
 	------------------------------------------------------------------
 	-- User Details
@@ -305,22 +291,10 @@ BEGIN
 			AND cag.IdWebsite = @IdWebsite
 		LEFT JOIN ContactSecondaryOwners CSO WITH (NOLOCK) ON a.IdContact = CSO.IdContact
 			AND CSO.IdAppUser = @IdAppUser
-			OR (
-				@ChildRole IS NOT NULL
-				AND CSO.IdAppUser IN (
-					SELECT AC.IdAppuser
-					FROM AppUser_Contexts AC WITH (NOLOCK)
-					INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-					INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
-					WHERE R.IdWebsite = @IdWebsite
-						AND R.RoleName = @ChildRole
-						AND AC.IdAccountGroup = @IdAccountGroup
-						AND AC.IdAccount = @IdAccount
-					)
-				)
 		WHERE a.IdContact = @IdContact
 			AND (
 				@IsAdminMode = 1
+				OR @ChildRole IS NOT NULL
 				OR (
 					(
 						a.IdAccount = @IdAccount
@@ -341,12 +315,7 @@ BEGIN
 							)
 						OR b.IsShared = 'Y'
 						OR a.IdAppUserConsultant = @IdAppUser
-						OR EXISTS (
-							SELECT *
-							FROM ContactSecondaryOwners
-							WHERE IdContact = @IdContact
-								AND IdAppUser = @IdAppUser
-							)
+						OR CSO.IdContact IS NOT NULL
 						)
 					AND a.Active = 1
 					)
@@ -451,6 +420,7 @@ BEGIN
 		,s.NAME AS LevelOfInterest
 		,ResidentialBudget
 		,CommercialBudget
+		,IdPropertyPurpose
 		,dbo.[udf_CRM_GetContactBuyersRank](c.IdContact, NULL) AS 'Rank'
 	FROM ContactPreference c WITH (NOLOCK)
 	LEFT JOIN dbo.LeadStatus s WITH (NOLOCK) ON c.IdLevelOfInterest = s.IdLeadStatus
@@ -570,7 +540,18 @@ BEGIN
 			,2
 			,@Idlead
 	END
-END
+
+	SELECT [1] AS ExchangeOffice365, [2] AS Google, [3] AS ExchangeServer
+	FROM
+	(
+	  SELECT ExternalSyncId, SyncProviderType FROM contact_externalsync WHERE @IdContact = @IdContact
+	) d
+	PIVOT
+	(
+	  MAX(ExternalSyncId)
+	  FOR SyncProviderType IN ([1], [2], [3])
+	) PIV;
+	END
 GO
 
 GRANT EXEC

@@ -97,6 +97,7 @@
     <Compile Include="Configuration\FollowUpLeadConfigurationInfo.cs" />
     <Compile Include="Configuration\ContactSecondaryOwnerConfigurationInfo.cs" />
     <Compile Include="Configuration\ElasticSearchConfigurationInfo.cs" />
+    <Compile Include="Configuration\PropertyPurposeInfo.cs" />
     <Compile Include="ContactsES\SecondaryOwnerESInfo.cs" />
     <Compile Include="ContactsES\AddressESInfo.cs" />
     <Compile Include="ContactsES\BasePreferenceESInfo.cs" />
@@ -125,6 +126,7 @@
     <Compile Include="Contacts\ContactGroupInfo.cs" />
     <Compile Include="Contacts\ContactInquiryDataInfo.cs" />
     <Compile Include="Contacts\ETeamMemberInfo.cs" />
+    <Compile Include="Contacts\ExternalSyncInfo.cs" />
     <Compile Include="Contacts\LandlordPreferenceInfo.cs" />
     <Compile Include="Contacts\LeadTypeInfo.cs" />
     <Compile Include="Contacts\LeadStatusInfo.cs" />
@@ -143,7 +145,10 @@
     <Compile Include="Listings\CrossMarketingListingInfo.cs" />
     <Compile Include="Listings\CrossMarketingListingShareOptionInfo.cs" />
     <Compile Include="Listings\CrossMarketingListingShareUserInfo.cs" />
+    <Compile Include="Listings\ListingDailyQuickLookConfigInfo.cs" />
     <Compile Include="Listings\ListingExpenseCategoryInfo.cs" />
+    <Compile Include="Listings\ListingImpressionsInfo.cs" />
+    <Compile Include="Listings\ListingLeadInfo.cs" />
     <Compile Include="MassEmail\MassEmailClickThroughUrlStatsInfo.cs" />
     <Compile Include="MassEmail\MassEmailContactStatsInfo.cs" />
     <Compile Include="MassEmail\MassEmailStatsInfo.cs" />

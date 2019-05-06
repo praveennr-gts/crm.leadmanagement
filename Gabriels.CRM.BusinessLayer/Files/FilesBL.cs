@@ -41,7 +41,7 @@ namespace Gabriels.CRM.BusinessLayer.Files
 				}
 				else
 				{
-					string ext = file.FileName.Substring(file.FileName.LastIndexOf('.') + 1);
+					string ext = file.FileName.Substring(file.FileName.LastIndexOf('.') + 1).ToLowerInvariant();
 					switch (ext)
 					{
 						case "gif":
@@ -64,15 +64,16 @@ namespace Gabriels.CRM.BusinessLayer.Files
 				file.DateCreated = (DateTime)_timeZoneBL.ConvertToLocalDateTime(file.DateCreated, user.UTCOffsetMinutes);
 			}
 
-			if (!string.IsNullOrEmpty(tag) && tag.ToLower() == "template_studio")
+			if (!string.IsNullOrEmpty(tag) && tag.ToLower() == "template_studio" && idFileType == ((int)FileType.Image))
 			{
 				var logo = new UploadedFile
 				{
 					IdFile = 0,
 					IdAgent = "",
 					FileName = "Company Logo - Bright",
-					Url = user.HeaderLogo,
+					Url = user.TemplateHeaderLogo,
 					Type = FileType.Image,
+					IdFileType = (int)FileType.Image,
 					AllowDelete = false,
 					Tag = "template_studio"
 				};

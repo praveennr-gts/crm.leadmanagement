@@ -12,6 +12,9 @@ CREATE TRIGGER dbo.trg_CRM_Queue_Email_SendEmailToRedis ON dbo.Queue_Email
 AFTER INSERT, UPDATE
 AS
 BEGIN
+	
+	RETURN;
+
 	-- SET NOCOUNT ON added to prevent extra result sets from
 	-- interfering with SELECT statements.
 	SET NOCOUNT ON;
@@ -19,7 +22,11 @@ BEGIN
 	DECLARE @IdEmail INT
 	DECLARE @RequiresReview BIT
 
-	DECLARE EmailCursor CURSOR
+	DECLARE EmailCursor CURSOR 
+							READ_ONLY 
+							LOCAL 
+							--STATIC 
+							FORWARD_ONLY
 	FOR
 	SELECT IdEmail
 		,RequiresReview

@@ -9,6 +9,7 @@ IF OBJECT_ID('usp_Utility_ProcessExchangeContact') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_Utility_ProcessExchangeContact] @AuthenticationToken VARCHAR(200) = NULL
+	,@SyncProviderType INT = 1
 AS
 BEGIN
 	SELECT a.IdAgent
@@ -20,9 +21,6 @@ BEGIN
 		,cp.Phone
 		,a.Active
 		,CONVERT(VARCHAR, a.DateCreated, 20) AS DateCreated
-		,au.AuthenticationToken
-		,ag.ExchangeSyncAccessToken AS Email
-		,ag.ExchangeSyncIdCalendar
 		,ISNULL(ces.ExternalSyncId, '') AS ExternalSyncId
 		,ISNULL(a.DateModified, '') AS DateModified
 	FROM dbo.Contact a WITH (NOLOCK)
@@ -31,7 +29,7 @@ BEGIN
 	LEFT JOIN ContactPhones cp WITH (NOLOCK) ON a.IdContact = cp.IdContact
 		AND cp.[Primary] = 1
 	LEFT JOIN Contact_ExternalSync ces WITH (NOLOCK) ON a.IdContact = ces.IdContact
-		AND ces.SyncProviderType = 1
+		AND ces.SyncProviderType = @SyncProviderType
 	INNER JOIN dbo.AppUser au WITH (NOLOCK) ON a.IdAccountGroup = au.IdAccountGroup
 		AND (
 			(
@@ -45,12 +43,30 @@ BEGIN
 			)
 		AND a.IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](au.IdAccountGroup, au.IdAccount)
 	INNER JOIN dbo.AppUser_ExchangeSync ag WITH (NOLOCK) ON au.IdAppUser = ag.IdAppUser
-	WHERE ag.ExchangeSyncEnabled = 'Y'
-		AND ag.ExchangeSyncIdContactFolder <> ''
+	WHERE (
+			(
+				@SyncProviderType = 1
+				AND ag.ExchangeSyncEnabled = 1
+				)
+			OR (
+				ag.ExchangeServerSyncEnabled = 1
+				AND @SyncProviderType = 3
+				)
+			)
+		AND (
+			(
+				@SyncProviderType = 1
+				AND ag.ExchangeSyncIdContactFolder <> ''
+				)
+			OR (
+				@SyncProviderType = 3
+				AND ag.ExchangeServerSyncIdContactFolder <> ''
+				)
+			)
 		AND au.AuthenticationToken = ISNULL(@AuthenticationToken, au.AuthenticationToken)
 END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_Configuration_GetWebsiteSettingsById
+	ON [dbo].usp_Utility_ProcessExchangeContact
 	TO [crm]

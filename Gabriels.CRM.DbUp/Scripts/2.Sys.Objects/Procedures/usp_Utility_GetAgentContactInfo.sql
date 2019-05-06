@@ -9,9 +9,16 @@ IF OBJECT_ID('usp_Utility_GetAgentContactInfo') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_Utility_GetAgentContactInfo] @IdClient INT
-	,@IdAgent VARCHAR(500)
+	,@IdAgent VARCHAR(50)
 AS
 BEGIN
+	DECLARE @WebsiteUrl VARCHAR(500)
+
+	SELECT @WebsiteUrl = WebsiteUrl
+	FROM vw_CMS_WebsiteURLsPerId
+	WHERE IdWebsite = @IdClient
+		AND IsDefault = 1
+
 	SELECT a.IdWebsite
 		,AgentPhoto = ISNULL(API.ProfileImageUrl, a.AgentPhoto)
 		,AgentName = ISNULL(a.AgentNameFirst, '') + ' ' + ISNULL(a.AgentNameLast, '')
@@ -43,7 +50,7 @@ BEGIN
 				AND ISNULL(a.AgentUrl, '') <> ''
 				THEN 'http://' + a.AgentUrl + adc.AgentUrlAppendValue
 			WHEN ISNULL(@IdClient, '') <> ''
-				THEN 'http://' + CONVERT(VARCHAR, @IdClient) + '/associate/' + CONVERT(VARCHAR, @IdClient) + '-a-' + a.IdAgent
+				THEN 'http://' + CONVERT(VARCHAR, @WebsiteUrl) + '/associate/' + CONVERT(VARCHAR, @IdClient) + '-a-' + a.IdAgent
 			ELSE ''
 			END
 		,a.AgentProfile
@@ -60,6 +67,7 @@ BEGIN
 		,InstagramUrl = ISNULL(c.InstagramUrl, b.InstagramUrl)
 		,LinkedInUrl = ISNULL(c.LinkedInUrl, b.LinkedInUrl)
 		,a.IdAgent
+		,YoutubeUrl = c.YoutubeUrl
 	FROM dbo.Cache_Agent a WITH (NOLOCK)
 	LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup

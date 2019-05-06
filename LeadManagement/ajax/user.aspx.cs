@@ -309,13 +309,20 @@ namespace LeadManagement.Includes.ajax
 									LinkedInUrl = currentUser.LinkedInUrl,
 									RealtorProfileUrl = currentUser.RealtorProfileUrl,
 									GoogleSyncEnabled = currentUser.GoogleSyncEnabled,
+									ExchangeSyncEnabled = currentUser.ExchangeSyncEnabled,
+									ExchangeServerSyncEnabled = currentUser.ExchangeServerSyncEnabled,
+									ExchangeServerEmail = currentUser.ExchangeServerEmail,
+									ExchangeServerLogin = currentUser.ExchangeServerLogin,
+									ExchangeServerPassword = currentUser.ExchangeServerPassword,
+									ExchangeServer = currentUser.ExchangeServer,
 									InstagramUrl = currentUser.InstagramUrl,
 									ContactEmail = currentUser.ContactEmail,
 									ContactMobile = currentUser.ContactMobile,
 									ContactWebsite = currentUser.ContactWebsite,
 									LeadRoutingEnabled = currentUser.LeadRoutingEnabled,
 									IdWebsite = currentUser.Website.IdWebsite,
-									TemplateHeaderLogo = currentUser.HeaderLogo,
+									TemplateHeaderLogo = currentUser.TemplateHeaderLogo,
+									TemplateHeaderLogoDark = currentUser.TemplateHeaderLogoDark,
 									IdNotificationPreference = currentUser.IdNotificationPreference,
 									AgentDecodeSpokenLanguages = currentUser.AgentDecodeSpokenLanguages,
 									DateFormat = currentUser.DateFormat,
@@ -327,6 +334,8 @@ namespace LeadManagement.Includes.ajax
 									FollowUpSMS = currentUser.FollowUpSMS,
 									FollowUpEmail = currentUser.FollowUpEmail,
 									FollowUpCalendar = currentUser.FollowUpCalendar,
+									IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
+									ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled
 								};
 							actionResult = new ProcessActionResult { Status = true, Data = new { user = currUserDetailDataObject } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -368,6 +377,13 @@ namespace LeadManagement.Includes.ajax
 								ActionParameters.GetString("IdNotificationPreference"),
 								ActionParameters.GetString("linkedinurl"),
 								ActionParameters.GetString("RealtorProfileUrl"),
+								googleSyncEnabled: ActionParameters.GetBoolorNull("googleSyncEnabled") ?? false,
+								exchangeSyncEnabled: ActionParameters.GetBoolorNull("exchangeSyncEnabled") ?? false,
+								exchangeServerSyncEnabled: ActionParameters.GetBoolorNull("exchangeServerSyncEnabled") ?? false,
+								exchangeServerEmail: ActionParameters.GetString("exchangeServerEmail"), 
+								exchangeServerLogin: ActionParameters.GetString("exchangeServerLogin"), 
+								exchangeServerPassword: ActionParameters.GetString("exchangeServerPassword"), 
+								exchangeServer: ActionParameters.GetString("exchangeServer"),
 								leadRoutingEnabled: ActionParameters.GetString("LeadRoutingEnabled"),
 								contactEmail: ActionParameters.GetString("ContactEmail"),
 								contactMobile: ActionParameters.GetString("ContactMobile"),
@@ -380,7 +396,9 @@ namespace LeadManagement.Includes.ajax
 								rentalsCommissionGoal: ActionParameters.GetDoubleOrNull("RentalsCommissionGoal"),
 								followUpSMS: ActionParameters.GetBoolorNull("FollowUpSMS") ?? false,
 								followUpEmail: ActionParameters.GetBoolorNull("FollowUpEmail") ?? false,
-								followUpCalendar: ActionParameters.GetBoolorNull("FollowUpCalendar") ?? false
+								followUpCalendar: ActionParameters.GetBoolorNull("FollowUpCalendar") ?? false,
+								includeMyListingInDailyQuickLook: ActionParameters.GetBoolorNull("includeMyListingInDailyQuickLook") ?? false,
+								confluenceHelpEnabled: ActionParameters.GetBoolorNull("confluenceHelpEnabled") ?? true
 								);
 							
 							string message = status ? "" : "Error Updating Profile";
@@ -413,13 +431,20 @@ namespace LeadManagement.Includes.ajax
 									LinkedInUrl = currentUser.LinkedInUrl,
 									RealtorProfileUrl = currentUser.RealtorProfileUrl,
 									GoogleSyncEnabled = currentUser.GoogleSyncEnabled,
+									ExchangeSyncEnabled = currentUser.ExchangeSyncEnabled,
+									ExchangeServerSyncEnabled = currentUser.ExchangeServerSyncEnabled,
+									ExchangeServerEmail = currentUser.ExchangeServerEmail,
+									ExchangeServerLogin = currentUser.ExchangeServerLogin,
+									ExchangeServerPassword = currentUser.ExchangeServerPassword,
+									ExchangeServer = currentUser.ExchangeServer,
 									InstagramUrl = currentUser.InstagramUrl,
 									ContactEmail = currentUser.ContactEmail,
 									ContactMobile = currentUser.ContactMobile,
 									ContactWebsite = currentUser.ContactWebsite,
 									LeadRoutingEnabled = currentUser.LeadRoutingEnabled,
 									IdWebsite = currentUser.Website.IdWebsite,
-									TemplateHeaderLogo = currentUser.HeaderLogo,
+									TemplateHeaderLogo = currentUser.TemplateHeaderLogo,
+									TemplateHeaderLogoDark = currentUser.TemplateHeaderLogoDark,
 									IdNotificationPreference = currentUser.IdNotificationPreference,
 									SalesGoal = currentUser.SalesGoal,
 									RentalsGoal = currentUser.RentalsGoal,
@@ -428,6 +453,8 @@ namespace LeadManagement.Includes.ajax
 									FollowUpSMS = currentUser.FollowUpSMS,
 									FollowUpEmail = currentUser.FollowUpEmail,
 									FollowUpCalendar = currentUser.FollowUpCalendar,
+									IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
+									ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled
 								};
 
 							actionResult.Data = new { user = currUserDetailDataObject };
@@ -538,7 +565,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.CreateFolder:
 						{
 							var idFile = FileController.CreateFolder(ActionParameters.GetInt("IdFileType"),
-								ActionParameters.GetString("FileName"), ActionParameters.GetInt("IdParentFile"));
+								ActionParameters.GetString("FileName"), ActionParameters.GetInt("IdParentFile"), ActionParameters.GetString("Tag", ""));
 
 							if (idFile > -1)
 							{
@@ -548,7 +575,7 @@ namespace LeadManagement.Includes.ajax
 							ProcessActionResult result = new ProcessActionResult
 							{
 								Status = status,
-								Message = status ? "Document has been deleted" : "Error deleting document",
+								Message = status ? "Document has been created" : "Error creating document",
 								Data = new
 								{
 									idFile = idFile

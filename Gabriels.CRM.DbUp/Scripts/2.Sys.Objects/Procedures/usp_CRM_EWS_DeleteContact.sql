@@ -11,6 +11,7 @@ GO
 CREATE PROCEDURE [dbo].[usp_CRM_EWS_DeleteContact] @IdContact INT
 	,@AuthenticationToken VARCHAR(500)
 	,@DateModified DATETIME
+	,@SyncProviderType INT =1
 AS
 BEGIN
 	DECLARE @IdAccount INT
@@ -48,12 +49,13 @@ BEGIN
 			,DateCreated
 			)
 		SELECT @IdContact
-			,'Update'
+			,'delete'
 			,0
-			,'EWS Update'
+			,'EWS delete'
 			,Getdate()
 	END
 END
+
 GO
 
 GRANT EXEC

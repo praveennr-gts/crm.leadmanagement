@@ -186,5 +186,14 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 			return Mapper.Map<FollowUpLeadConfiguration>(result);
 		}
+
+		public async Task<IEnumerable<PropertyPurpose>> GetPropertyPurposesAsync()
+		{
+			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
+
+			var result = await _configurationDAL.GetPropertyPurposesAsync(idWebsite);
+
+			return Mapper.Map<IEnumerable<PropertyPurpose>>(result);
+		}
 	}
 }

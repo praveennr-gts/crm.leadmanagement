@@ -60,6 +60,8 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<TemplatesBL>().As<ITemplatesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CampaignBL>().As<ICampaignBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MD5Hasher>().As<IMD5Hasher>();
+			builder.RegisterType<Encryptor>().As<IEncryptor>();
+			builder.RegisterType<Decryptor>().As<IDecryptor>();
 			builder.RegisterType<ComingSoonPropertyWebsiteBL>().As<IComingSoonPropertyWebsiteBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<PropertyWebsiteBL>().As<IPropertyWebsiteBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ContactESInfoByContactInfoGetter>().As<IContactESInfoByContactInfoGetter>();
@@ -127,6 +129,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<PropertyDescriptionTypeMetadataMapper>().SingleInstance();
 			builder.RegisterType<PropertyTypeMetadataMapper>().SingleInstance();
 			builder.RegisterType<LeadTypeMetadataMapper>().SingleInstance();
+			builder.RegisterType<PropertyPurposeMetadataMapper>().SingleInstance();
 			builder.RegisterType<MetadataMapperFactory>().As<IMetadataMapperFactory>();
 
 			// DX

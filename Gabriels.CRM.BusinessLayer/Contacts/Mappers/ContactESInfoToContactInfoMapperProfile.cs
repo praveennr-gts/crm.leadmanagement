@@ -129,6 +129,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			
 			CreateMap<SecondaryOwnerESInfo, SecondaryOwnerInfo>();
 
+			CreateMap<ExternalSyncESInfo, ExternalSyncInfo>();
+
 			CreateMap<ContactESInfo, ContactFollowUpInfo>()
 				.ForMember(dst => dst.IdContact,
 					map => map.ResolveUsing(src => src.Id))

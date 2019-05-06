@@ -11,16 +11,31 @@ GO
 CREATE PROCEDURE [dbo].[usp_CRM_UpdateContactExternalSyncId] @IdContact INT
 	,@ExternalSyncId VARCHAR(500) = NULL
 	,@AuthenticationToken VARCHAR(500) = NULL
+	,@SyncProviderType INT = 1
 AS
 BEGIN
 	--------------------------------------
 	-- Update Contact
 	--------------------------------------
-	UPDATE dbo.Contact_ExternalSync
-	SET ExternalSyncId = ISNULL(@ExternalSyncId, ExternalSyncId)
-	WHERE IdContact = @IdContact
-		AND SyncProviderType = 1
+	IF(EXISTS(SELECT * FROM Contact_ExternalSync WHERE IdContact = @IdContact AND SyncProviderType = @SyncProviderType))
+	BEGIN
+		UPDATE dbo.Contact_ExternalSync
+		SET ExternalSyncId = ISNULL(@ExternalSyncId, ExternalSyncId)
+		WHERE IdContact = @IdContact
+			AND SyncProviderType = @SyncProviderType
+	END
+	ELSE 
+	BEGIN
+		INSERT INTO Contact_ExternalSync (
+			Idcontact
+			,ExternalSyncId
+			,SyncProviderType)
+		SELECT @IdContact
+				,ISNULL(@ExternalSyncId, '')
+				,@SyncProviderType
+	END
 END
+
 GO
 
 GRANT EXEC

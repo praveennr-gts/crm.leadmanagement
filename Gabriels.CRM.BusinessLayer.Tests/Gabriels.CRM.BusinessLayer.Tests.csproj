@@ -117,6 +117,7 @@
   <ItemGroup>
     <Compile Include="Campaign\CampaignBLTest.cs" />
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteBLTest.cs" />
+    <Compile Include="Contacts\MetadataMappers\PropertyPurposeMetadataMapperTest.cs" />
     <Compile Include="Contacts\Processors\ContactCollectionParentContactProcessorTest.cs" />
     <Compile Include="Help\ConfluenceHelpBLTest.cs" />
     <Compile Include="Deals\DealsBLTest.cs" />
@@ -134,6 +135,8 @@
     <Compile Include="Contacts\MetadataMappers\ClientCustomerTypeMetadataMapperTest.cs" />
     <Compile Include="Contacts\MetadataMappers\ChannelMetadataMapperTest.cs" />
     <Compile Include="Contacts\Processors\ContactCollectionConsultantProcessorTest.cs" />
+    <Compile Include="Security\DecryptorTest.cs" />
+    <Compile Include="Security\EncryptorTest.cs" />
     <Compile Include="Security\MD5HasherTest.cs" />
     <Compile Include="Configuration\ConfigurationBLTest.cs" />
     <Compile Include="Account\AccountBLTest.cs" />

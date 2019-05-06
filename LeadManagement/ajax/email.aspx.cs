@@ -86,10 +86,11 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.Email:
 					case PageAction.AddApprovalTaskEmail:
+					case PageAction.UpdateApprovalTaskEmail:
 						{
 							var idagents =
 								(List<StringValue>)
-									LeadManagementHelper.Deserialize(ActionParameters.GetString("idagent", "[]"),
+									LeadManagementHelper.Deserialize(ActionParameters.GetString("idAgent", "[]"),
 										typeof(List<StringValue>)) ?? new List<StringValue>();
 
 							if (!AuthorizationManager.IsUserAuthorized(PermissionKey.SendEblastOnBehalfOfMultipleAgents)

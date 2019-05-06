@@ -121,6 +121,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 						}
 					}
 
+					if (!string.IsNullOrEmpty(contactESInfo.Preference.ResidentialBuyer.PropertyPurpose))
+					{
+						var record = await _metadataMapperFactory.PropertyPurposeMetadataMapper.GetRecordByMetadataKeyAsync(contactESInfo.Preference.ResidentialBuyer.PropertyPurpose);
+
+						if (record != null)
+						{
+							contactInfo.Preference.IdPropertyPurpose = record.IdPropertyPurpose;
+						}
+					}
+
 					if (!contactESInfo.Preference.ResidentialBuyer.LifeStyles.IsNullOrEmpty())
 					{
 						var records = await _metadataMapperFactory.LifestyleMetadataMapper.GetRecordsByMetadataKeysAsync(contactESInfo.Preference.ResidentialBuyer.LifeStyles);

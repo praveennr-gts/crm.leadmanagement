@@ -39,8 +39,7 @@ SELECT IdTheme
 							 OR (IdAccountgroup = 0  AND IdAccount = 0))
 							 AND ((@IdAccountGroup = 533 AND IdTheme NOT IN(016,017,018)) OR @IdAccountGroup<>533)
 							 AND ((@IdAccountGroup = 279 AND IdTheme IN(198,210,177,176,227,226,242,256,291)) OR @IdAccountGroup<>279)
-							 AND ((@IdAccountGroup = 10 AND @IdAccount=948 AND IdTheme NOT IN(172,239,227,226,193,192,191,190,189,188,187,186,240,200,196,087,042,028,025,024,022,005,004,003,002,001,208,207,206,205,204,203,202,201,213,199,251)) OR dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount)<>948)
-							 AND ((@IdAccountGroup = 10 AND @IdAccount=1145 AND ISNULL(ThemeGroup,'')<>'Xcelerate Library') OR dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount)<>1145)							
+							 AND ((@IdAccountGroup = 10 AND @IdAccount=948 AND IdTheme NOT IN(172,239,227,226,193,192,191,190,189,188,187,186,240,200,196,087,042,028,025,024,022,005,004,003,002,001,208,207,206,205,204,203,202,201,213,199,251)) OR dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount)<>948)							
 							 AND ((@Configuration_EnvironmentVariable='Production' AND ISNULL(DeploymentEnvironment,'')<>'DEV') OR @Configuration_EnvironmentVariable<>'Production')
 							 AND 1 = CASE WHEN ISNULL(@Section,'')='' THEN 1
 										  WHEN @Section='lead' AND ISNULL(ThemeFlag,'') in('lead','Thank You') THEN 1

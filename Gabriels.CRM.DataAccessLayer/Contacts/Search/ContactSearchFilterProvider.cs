@@ -5,6 +5,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Nest;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
@@ -297,6 +298,36 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 								)
 							)
 						);
+		}
+
+		public QueryContainer GetFieldFilter(string name, object value, bool checkIsPrimary = false)
+		{
+			if (!string.IsNullOrEmpty(name) && value != null)
+			{				
+				// if is a nested field
+				if (name.Contains("."))
+				{
+					var nestedPath = name.Substring(0, name.IndexOf('.'));
+
+					var queryCD = new QueryContainerDescriptor<ContactESInfo>().Nested(
+									nested =>
+										nested.Path(new Field(nestedPath))
+												.Query(query => query.Term(term => term.Field(name).Value(value))));
+					if (checkIsPrimary)
+					{
+						queryCD = queryCD && new QueryContainerDescriptor<ContactESInfo>().Nested(
+							nested =>
+								nested.Path(new Field(nestedPath))
+										.Query(query => query.Term(term => term.Field(nestedPath + ".isPrimary").Value(true))));
+					}
+
+					return queryCD;
+				}
+
+				return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(name).Value(value));				
+			};
+
+			return null;
 		}
 	}
 }
