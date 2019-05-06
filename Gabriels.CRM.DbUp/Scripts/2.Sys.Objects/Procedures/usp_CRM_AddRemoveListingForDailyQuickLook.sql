@@ -71,8 +71,11 @@ BEGIN
 					THEN 1
 				ELSE 0
 				END
+			,DateUpdated = GetDate()
+			,UpdatedByIdAppUser = @IdAppUser
 		WHERE IdListing = @IdListing
 END
+
 GO
 
 GRANT EXEC

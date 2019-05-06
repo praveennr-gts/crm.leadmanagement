@@ -12,15 +12,24 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetListingsDailyQuickLookConfig] @IdAppUserConte
 	,@IdListings NVarCharTVP READONLY
 AS
 BEGIN
+	DECLARE @IncludeMyListingInDailyQuickLook BIT
+
+	SELECT @IncludeMyListingInDailyQuickLook = b.IncludeMyListingInDailyQuickLook
+	FROM AppUser_Contexts a
+	INNER JOIN AppUser b ON a.IdAppUser = b.IdAppUser
+	WHERE a.IdAppUserContext = @IdAppUserContext
+
 	SELECT a.Value AS IdListing
 		,CASE 
-			WHEN b.IdListing IS NULL
+			WHEN ISNULL(b.IsRemoved, 0) = 0
+				AND @IncludeMyListingInDailyQuickLook = 1
+				THEN 1
+			WHEN b.IsRemoved = 0
 				THEN 1
 			ELSE 0
 			END AS DailyQuickLookIsEnabled
 	FROM @IdListings a
 	LEFT JOIN DailyQuickLook_Listings b ON a.Value = b.IdListing
-		AND b.IsRemoved = 1
 END
 GO
 
