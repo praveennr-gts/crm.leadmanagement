@@ -35,3 +35,10 @@ BEGIN
 	SET VariableValue = '{ 	"auth_uri": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize", 	"token_uri": "https://login.microsoftonline.com/common/oauth2/v2.0/token", 	"client_secret": "*}!0&m(})(FPW?v4?z*$d(g(!)*vI!]F%)6]", 	"client_id": "fcbcf23e-8697-420b-9b24-fc3deafeb298", 	"scope": "openid+offline_access+https://outlook.office.com/Calendars.ReadWrite+https://outlook.office.com/Contacts.ReadWrite+https://outlook.office.com/Mail.Read",	"crm_oauth_path": "office365_oauth" }'
 	WHERE VariableName = 'Office365SyncConfiguration'
 END
+
+GO
+--UPDATE DX CLIENT
+UPDATE Configuration_EnvironmentVariable
+	SET VariableValue = '<serviceModel><name>DXService</name><binding><bindingType>NetTcpBinding</bindingType><name>NetTcpEndpoint</name><closeTimeout>1</closeTimeout><openTimeout>1</openTimeout><receiveTimeout>10</receiveTimeout><sendTimeout>1</sendTimeout><transactionFlow>false</transactionFlow><transferMode>Buffered</transferMode><transactionProtocol>OleTransactions</transactionProtocol><hostNameComparisonMode>StrongWildcard</hostNameComparisonMode><listenBacklog>10</listenBacklog><maxBufferPoolSize>524288</maxBufferPoolSize><maxBufferSize>1065536</maxBufferSize><maxConnections>10</maxConnections><maxReceivedMessageSize>1065536</maxReceivedMessageSize><readerQuotas><maxDepth>32</maxDepth><maxStringContentLength>8192</maxStringContentLength><maxArrayLength>16384</maxArrayLength><maxBytesPerRead>4096</maxBytesPerRead><maxNameTableCharCount>16384</maxNameTableCharCount></readerQuotas></binding><endpoint><name>NetTcpEndpoint</name><address>net.tcp://client-xcelerate.dx-production.gabriels.net/reno/v7.2.0/DXService.svc</address><binding>netTcpBinding</binding><bindingConfiguration>NetTcpEndpoint</bindingConfiguration><contract>DXService.IRenoDxService</contract></endpoint></serviceModel>'
+WHERE VariableName = 'DXServiceModelConfiguration'
+	
