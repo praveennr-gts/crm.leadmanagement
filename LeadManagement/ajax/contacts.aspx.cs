@@ -162,6 +162,7 @@ namespace LeadManagement.Includes.ajax
 							var tag = (ContactTag)LeadManagementHelper.Deserialize(contactTagData, typeof(ContactTag));
 							tag.IsPredefined = AuthorizationManager.IsUserAuthorized(PermissionKey.ManagePredefinedTag) && tag.IsPredefined;
 							tag.IsCompany = AuthorizationManager.IsUserAuthorized(PermissionKey.ManageCompanyTag) && tag.IsCompany;
+							tag.IsCompanySendOnly = AuthorizationManager.IsUserAuthorized(PermissionKey.AssociateCompanySendOnlyTag) && tag.IsCompanySendOnly;
 							tag.IsRestricted = AuthorizationManager.IsUserAuthorized(PermissionKey.ManageRestrictedTag) && tag.IsRestricted;
 							if (String.IsNullOrEmpty(tag.Name))
 							{
@@ -199,7 +200,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.GetTags:
 						{
 
-							var tags = await ContactsBL.GetContactTagsAsync(ActionParameters.GetBoolorNull("includePredefinedTags") ?? true, ActionParameters.GetBoolorNull("includeCompanyTags") ?? true, ActionParameters.GetBoolorNull("includeCreatedByInfo") ?? false);
+							var tags = await ContactsBL.GetContactTagsAsync(ActionParameters.GetBoolorNull("includePredefinedTags") ?? true, ActionParameters.GetBoolorNull("includeCompanyTags") ?? true, ActionParameters.GetBoolorNull("includeCompanySendOnlyTags") ?? true, ActionParameters.GetBoolorNull("includeCreatedByInfo") ?? false);
 
 							actionResult = new ProcessActionResult
 							{

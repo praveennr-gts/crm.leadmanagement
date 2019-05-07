@@ -243,6 +243,8 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string ManageCompanyTag = "manage-company-tag";
 		[JsonProperty]
+		public const string AssociateCompanySendOnlyTag = "associate-company-send-only-tag";
+		[JsonProperty]
 		public const string ViewTagCreatorInfo = "view-tag-creator-info";
 		[JsonProperty]
 		public const string ManageRestrictedTag = "manage-restricted-tag";

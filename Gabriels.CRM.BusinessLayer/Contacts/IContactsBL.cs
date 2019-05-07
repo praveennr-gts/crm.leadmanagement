@@ -108,7 +108,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<ContactArea> areas, IEnumerable<PropertyType> propertyTypes, IEnumerable<Channel> channels, 
 			int recordsFrom, int recordsTo);
 
-		Task<IEnumerable<ContactTag>> GetContactTagsAsync(bool includePredefined = true, bool includeCompany = true, bool includeCreatedByInfo = false);
+		Task<IEnumerable<ContactTag>> GetContactTagsAsync(bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = true, bool includeCreatedByInfo = false);
 
 		Task<IEnumerable<ContactTag>> GetContactTagsByIdAgentAsync(string idAgent = null);
 

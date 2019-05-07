@@ -747,13 +747,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAppUser, bool includePredefined = true, bool includeCompany = true, bool includeCreatedByInfo = false, bool enableAgentContactGroup = false)
+		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAppUser, bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = true, bool includeCreatedByInfo = false, bool enableAgentContactGroup = false)
 		{
 			return await QueryAsync<ContactTagInfo>("usp_CRM_GetContactTags", new
 			{
 				IdAppUser = idAppUser,
 				IncludePredefined = includePredefined,
 				IncludeCompany = includeCompany,
+				IncludeCompanySendOnly = includeCompanySendOnly,
 				IncludeCreatedByInfo = includeCreatedByInfo,
 				EnableAgentContactGroup = enableAgentContactGroup
 			});
@@ -777,6 +778,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					Name = contactTagInfo.Name,
 					IsPredefined = contactTagInfo.IsPredefined,
 					IsCompany = contactTagInfo.IsCompany,
+					IsCompanySendOnly = contactTagInfo.IsCompanySendOnly,
 					IsRestricted = contactTagInfo.IsRestricted,
 					IdAppUser = idAppUser
 				});
@@ -794,6 +796,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					Name = contactTagInfo.Name,
 					IsPredefined = contactTagInfo.IsPredefined,
 					IsCompany = contactTagInfo.IsCompany,
+					IsCompanySendOnly = contactTagInfo.IsCompanySendOnly,
 					IsRestricted = contactTagInfo.IsRestricted,
 					IdAppUser = idAppUser
 				});
