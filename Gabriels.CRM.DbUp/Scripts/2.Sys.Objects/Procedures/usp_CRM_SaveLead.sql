@@ -217,6 +217,16 @@ BEGIN
 			AND IdAccount = @IdAccount
 	END
 
+	----------------
+	-- CLM-8871
+	----------------
+	IF @IdWebsite = 526
+	BEGIN
+		SELECT @PrimaryAccount = IdAccountPrimary
+		FROM Configuration_WebsitePrimaryAccount
+		WHERE IdWebsite = @IdWebsite
+	END
+
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Block Spammers
 	-------------------------------------------------------------------------------------------------------------------------
