@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -52,6 +53,7 @@ BEGIN
 			,@AssignmentType VARCHAR(100) = NULL
 			,@SecondaryOwnerTVP SecondaryOwnerTVP
 			,@IdAppuser_Agent INT = NULL
+			,@AgentName VARCHAR(200)
 
 		SELECT @IdWebsite = IdWebsite
 		FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -115,6 +117,7 @@ BEGIN
 
 		SELECT @IdAppuser_Agent = IdAppUser
 			,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+			,@AgentName = FirstName+' '+LastName
 		FROM AppUser WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND (
@@ -1016,6 +1019,8 @@ BEGIN
 						AND ISNULL(CT.Active, 1) = 1
 					FOR XML PATH('')
 					), 1, 1, '') AS Tags
+			,ISNULL(@Contact_IdAgent, @IdAgent) AS IdAgent
+			,@AgentName AS AgentName
 
 		COMMIT TRANSACTION
 	END TRY
@@ -1032,6 +1037,7 @@ BEGIN
 				);
 	END CATCH
 END
+
 GO
 
 GRANT EXEC
