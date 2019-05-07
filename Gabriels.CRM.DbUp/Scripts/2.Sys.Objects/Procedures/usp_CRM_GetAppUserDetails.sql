@@ -65,7 +65,7 @@ BEGIN
 		,FollowUpEmail = a.FollowUpEmail
 		,FollowUpCalendar = a.FollowUpCalendar
 		,ConfluenceHelpEnabled = a.ConfluenceHelpEnabled
-		,IncludeMyListingInDailyQuickLook = a.IncludeMyListingInDailyQuickLook
+		,IncludeMyListingInDailyQuickLook = ISNULL(a.IncludeMyListingInDailyQuickLook,1)
 		,ExchangeServerSyncEnabled = ISNULL(ae.ExchangeServerSyncEnabled, 0)
 		,ExchangeServerEmail = ae.ExchangeServerEmail
 		,ExchangeServerLogin = ae.ExchangeServerLogin
