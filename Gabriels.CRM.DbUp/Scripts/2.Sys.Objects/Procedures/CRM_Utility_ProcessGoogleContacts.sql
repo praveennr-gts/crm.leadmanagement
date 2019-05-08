@@ -158,7 +158,7 @@ BEGIN
 
 					UPDATE Contact_ExternalSync
 					SET ExternalSyncId = ISNULL(@TempExternalSyncId, ExternalSyncId)
-					WHERE IdContact = @IdContact
+					WHERE IdContact = @IdContact AND SyncProviderType = 2
 
 					INSERT INTO ContactChangeLogs (
 						IdContact
