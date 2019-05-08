@@ -394,7 +394,12 @@ namespace LeadManagement.Includes.ajax
 											templateGroups,
 											tagGroups = contactTags.Where(c => !c.IsPredefined).ToArray(),
 											predefinedTagGroups = contactTags.Where(c => c.IsPredefined).ToArray(),
-											leadtypegroups = leadTypes
+											leadtypegroups = leadTypes,
+											agents = currentUser.RecordType != RecordType.Agent
+												? AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAync(currentUser.IdAccount, currentUser.IdAgent, null, 50).Result.Item1
+													.Where(agent => !string.IsNullOrEmpty(agent.AuthenticationToken))
+													.Select(agentData => new { agentData.IdAgent, agentData.AgentName })
+												: null
 										}
 								};
 							}
