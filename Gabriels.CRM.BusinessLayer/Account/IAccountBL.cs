@@ -31,9 +31,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<bool> UpdateApplicationUserAsync(string email = null, string password = null, string facebookUrl = null, string twitterUrl = null,
 			string idNotificationPreference = null, string linkedInUrl = null, string realtorProfileUrl = null, string authenticationToken = null,
-			bool googleSyncEnabled = false, string googleSyncAccessToken = null, string googleSyncExpirationDate = null, string googleSyncRefreshToken = null,
-			bool exchangeSyncEnabled = false, string exchangeSyncAccessToken = null, string exchangeSyncExpirationDate = null, string exchangeSyncRefreshToken = null,
-			bool exchangeServerSyncEnabled = false, string exchangeServerEmail = null, string exchangeServerLogin = null, string exchangeServerPassword = null, string exchangeServer = null,
+			bool? googleSyncEnabled = null, string googleSyncAccessToken = null, string googleSyncExpirationDate = null, string googleSyncRefreshToken = null,
+			bool? exchangeSyncEnabled = null, string exchangeSyncAccessToken = null, string exchangeSyncExpirationDate = null, string exchangeSyncRefreshToken = null,
+			bool? exchangeServerSyncEnabled = null, string exchangeServerEmail = null, string exchangeServerLogin = null, string exchangeServerPassword = null, string exchangeServer = null,
 			string leadRoutingEnabled = null, string instagramUrl = null, string contactEmail = null, string contactMobile = null, string contactWebsite = null,
 			string profileImageUrl = null, decimal? salesGoal = null, decimal? rentalsGoal = null, double? salesCommissionGoal = null, double? rentalsCommissionGoal = null,
 			bool followUpSMS = false, bool followUpEmail = false, bool followUpCalendar = false, bool includeMyListingInDailyQuickLook = false, bool confluenceHelpEnabled = true);

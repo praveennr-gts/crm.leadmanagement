@@ -22,7 +22,7 @@ BEGIN
 		,ListingType
 		,'$'+CONVERT(varchar, CAST(Price AS money), 1) as Price
 		,ListingUrl
-	FROM CRM_Listings_Dev.dbo.DE_DailyQuickLookEmail_FinalData
+	FROM [$ListingsDatabase$].dbo.DE_DailyQuickLookEmail_FinalData
 END
 GO
 

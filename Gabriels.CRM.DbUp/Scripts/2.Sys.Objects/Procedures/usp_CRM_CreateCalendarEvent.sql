@@ -160,6 +160,12 @@ BEGIN
 		SELECT @IdCalendarEvent
 			,@ExternalSyncId
 			,2
+
+		UNION
+		
+		SELECT @IdCalendarEvent
+			,@ExternalSyncId
+			,3
 	END
 	ELSE
 		INSERT INTO Calendar_ExternalSync (

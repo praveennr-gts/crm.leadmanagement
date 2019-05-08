@@ -4,7 +4,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 {
 	public class ListingDailyQuickLookConfig : IBusinessEntity
 	{
-		public int IdListing { get; set; }
+		public string IdListing { get; set; }
 		public bool DailyQuickLookIsEnabled { get; set; }		
 	}
 }

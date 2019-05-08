@@ -15,7 +15,6 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
 					FROM
 					(
 					  SELECT IdContact, ExternalSyncId, SyncProviderType FROM contact_externalsync
-					  WHERE IdContact  = 837107
 					) d
 					PIVOT
 					(
