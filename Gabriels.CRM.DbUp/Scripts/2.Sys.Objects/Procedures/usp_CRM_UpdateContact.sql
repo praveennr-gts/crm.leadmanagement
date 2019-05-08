@@ -1572,28 +1572,41 @@ BEGIN
 			IF ISNULL(@IdCompany, '') <> ''
 			BEGIN
 				UPDATE ContactCompanies
-				SET NAME = @CompanyName
+				SET [Name] = @CompanyName
 					,EmployeeCount = @CompanyEmployeeCount
 				WHERE IdCompany = @IdCompany
 			END
-
-			IF ISNULL(@CompanyName, '') <> ''
-				AND ISNULL(@IdCompany, '') = ''
+			ELSE IF ISNULL(@CompanyName, '') <> ''
 			BEGIN
-				INSERT INTO ContactCompanies (
-					IdWebsite
-					,NAME
-					,EmployeeCount
-					)
-				SELECT @IdWebsite
-					,@CompanyName
-					,@CompanyEmployeeCount
+				IF NOT EXISTS (
+						SELECT TOP 1 1
+						FROM ContactCompanies
+						WHERE IdWebsite = @IdWebsite
+							AND [Name] = @CompanyName
+						)
+				BEGIN
+					INSERT INTO ContactCompanies (
+						IdWebsite
+						,[Name]
+						,EmployeeCount
+						)
+					SELECT @IdWebsite
+						,@CompanyName
+						,@CompanyEmployeeCount
 
-				SET @IdCompany = SCOPE_IDENTITY()
+					SET @IdCompany = SCOPE_IDENTITY()
+				END
+				ELSE
+				BEGIN
+					SELECT @IdCompany = IdCompany
+					FROM ContactCompanies
+					WHERE IdWebsite = @IdWebsite
+						AND [Name] = @CompanyName
+				END
 
 				UPDATE Contact
 				SET IdCompany = @IdCompany
-				WHERE Idcontact = @Idcontact
+				WHERE IdContact = @IdContact
 			END
 
 			EXEC usp_CRM_ContactListingAddressUpdate @IdContact
