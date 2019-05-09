@@ -91,15 +91,17 @@ BEGIN
 						FROM AppUser_GoogleSync
 						WHERE IdAppUser = @IdAppUser
 						)
-				SET @IdContact = (SELECT TOP 1 a.IdContact
-								FROM dbo.Contact a
-								INNER JOIN Contact_ExternalSync b ON a.IdContact = b.IdContact
-								INNER JOIN #SyncGoogleContacts c ON b.ExternalSyncId = c.ExternalSyncId
-									OR b.IdContact = c.IdContact
-								WHERE c.IdNo = @MinId
-									AND a.Active <> 0
-									AND b.SyncProviderType = 2)
-				
+				SET @IdContact = (
+						SELECT TOP 1 a.IdContact
+						FROM dbo.Contact a
+						INNER JOIN Contact_ExternalSync b ON a.IdContact = b.IdContact
+						INNER JOIN #SyncGoogleContacts c ON b.ExternalSyncId = c.ExternalSyncId
+							OR b.IdContact = c.IdContact
+						WHERE c.IdNo = @MinId
+							AND a.Active <> 0
+							AND b.SyncProviderType = 2
+						)
+
 				INSERT INTO ContactChangeLogs (
 					IdContact
 					,Action
@@ -115,15 +117,12 @@ BEGIN
 			END
 			ELSE IF @TempAction = 'AddUpdate'
 			BEGIN
-				IF ISNULL(@TempIdContact, 0) > 0
-					SELECT @IdContact = @TempIdContact
-						,@DateModified = ISNULL(@TempDateModified, GetDate())
-
 				SELECT @IdContact = a.IdContact
 					,@DateModified = a.DateModified
 				FROM dbo.Contact a
 				INNER JOIN Contact_ExternalSync b ON a.IdContact = b.IdContact
 				INNER JOIN #SyncGoogleContacts c ON b.ExternalSyncId = c.ExternalSyncId
+					OR b.IdContact = c.IdContact
 				WHERE c.IdNo = @MinId
 					AND b.SyncProviderType = 2
 
@@ -162,7 +161,7 @@ BEGIN
 						,'Google Sync Update'
 						,Getdate()
 				END
-				ELSE
+				ELSE IF @IdContact = 0
 				BEGIN
 					INSERT INTO dbo.Contact (
 						IdContactGroup
