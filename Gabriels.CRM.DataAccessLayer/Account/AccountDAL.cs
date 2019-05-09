@@ -41,7 +41,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 
 		public async Task<AgentInfo> GetAgentInfoByAuthenticationTokenAsync(string token)
 		{
-			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetAgentByAuthenticationToken", new { authenticationtoken = token });
+			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetAgentByIdAgentOrAuthenticationToken", new { authenticationtoken = token });
 		}
 
 		public async Task<AgentInfo> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing, int idAppUser)
