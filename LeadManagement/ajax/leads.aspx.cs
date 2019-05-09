@@ -6,6 +6,7 @@ using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
@@ -292,13 +293,16 @@ namespace LeadManagement.Includes.ajax
 						{
 							try
 							{
-								// get contact tags
-								string idAgent = ActionParameters.GetString("idAgent");
-								var contactTags = String.IsNullOrEmpty(idAgent) ?  
-													await ContactsBL.GetContactTagsAsync(): 
-													await ContactsBL.GetContactTagsByIdAgentAsync(idAgent);
-								
-							    contactTags = contactTags.OrderBy(c => c.Name);
+                                // get contact tags
+                                var idAgents =
+                               (List<StringValue>)
+                                   LeadManagementHelper.Deserialize(ActionParameters.GetString("idAgent", "[]"),
+                                       typeof(List<StringValue>)) ?? null;
+                                
+                                 
+                                var contactTags = await ContactsBL.GetContactTagsForDripAsync(idAgents);
+
+                                contactTags = contactTags.OrderBy(c => c.Name);
 
                                 // get contact groups
                                 // var groups = await ContactsBL.GetContactGroupsAsync();

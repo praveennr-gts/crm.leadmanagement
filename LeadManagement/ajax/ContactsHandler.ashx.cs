@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
 using System.Text.RegularExpressions;
 using FizzWare.NBuilder;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 
 namespace LeadManagement.ajax
@@ -16,7 +18,9 @@ namespace LeadManagement.ajax
 		private const string GetActivityQuestionsByTypeAction = "GetActivityQuestionsByType";
 		private const string AddLeadActivityAction = "AddLeadActivity";
 		private const string GetFollowUpContactsInfoAction = "GetFollowUpContactsInfo";
-		public IContactsBL ContactsBL { get; set; }
+        private const string GetContactTagsForDrip = "GetContactTagsForDrip";
+        
+        public IContactsBL ContactsBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -25,7 +29,23 @@ namespace LeadManagement.ajax
 
 			switch (action)
 			{
-				case AddLeadActivityAction:
+                
+                case GetContactTagsForDrip:
+                    {
+                        var idAgents =
+                                (List<StringValue>)
+                                    LeadManagementHelper.Deserialize(ActionParameters.GetString("idAgent", "[]"),
+                                        typeof(List<StringValue>)) ?? null;
+                        var contactTags = await ContactsBL.GetContactTagsForDripAsync(idAgents);
+                        return new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = new { contactTags }
+                        };
+                    }
+                
+                case AddLeadActivityAction:
 				{
 						
 

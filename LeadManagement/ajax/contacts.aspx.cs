@@ -193,14 +193,14 @@ namespace LeadManagement.Includes.ajax
 
 							break;
 						}
-					#endregion
+                    #endregion
+                   
+                    #region GetTags
 
-					#region GetTags
-
-					case PageAction.GetTags:
+                    case PageAction.GetTags:
 						{
 
-							var tags = await ContactsBL.GetContactTagsAsync(ActionParameters.GetBoolorNull("includePredefinedTags") ?? true, ActionParameters.GetBoolorNull("includeCompanyTags") ?? true, ActionParameters.GetBoolorNull("includeCompanySendOnlyTags") ?? true, ActionParameters.GetBoolorNull("includeCreatedByInfo") ?? false);
+							var tags = await ContactsBL.GetContactTagsAsync(ActionParameters.GetBoolorNull("includePredefinedTags") ?? true, ActionParameters.GetBoolorNull("includeCompanyTags") ?? true, ActionParameters.GetBoolorNull("includeCompanySendOnlyTags") ?? false, ActionParameters.GetBoolorNull("includeCreatedByInfo") ?? false);
 
 							actionResult = new ProcessActionResult
 							{

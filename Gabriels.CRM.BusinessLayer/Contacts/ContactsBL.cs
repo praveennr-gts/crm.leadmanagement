@@ -846,7 +846,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return new Tuple<IEnumerable<Listing>, long>(listings.Item1.ToList().ConvertAll(GetListingFromDictionary), listings.Item2);
 		}
 
-		public async Task<IEnumerable<ContactTag>> GetContactTagsAsync(bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = true, bool includeCreatedByInfo = false)
+		public async Task<IEnumerable<ContactTag>> GetContactTagsAsync(bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = false, bool includeCreatedByInfo = false)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -857,7 +857,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return Mapper.Map<IEnumerable<ContactTag>>(result);
 		}
-
+        // TOBE REMOVED
 		public async Task<IEnumerable<ContactTag>> GetContactTagsByIdAgentAsync(string idAgentSelected)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -868,7 +868,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<ContactTag>>(result);
 		}
 
-		public async Task<ContactTag> CreateContactTagAsync(ContactTag contactTag)
+        public async Task<IEnumerable<ContactTag>> GetContactTagsForDripAsync(IEnumerable<StringValue> idAgents = null)
+        {
+            var user = _applicationUserProvider.GetApplicationUser();
+
+            var result =
+                await _contactsDAL.GetContactTagsForDripAsync(user.IdAppUser, Mapper.Map<IEnumerable<StringValueInfo>>(idAgents));
+
+            return Mapper.Map<IEnumerable<ContactTag>>(result);
+        }
+
+        public async Task<ContactTag> CreateContactTagAsync(ContactTag contactTag)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
