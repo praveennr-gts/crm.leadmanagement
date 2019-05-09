@@ -130,7 +130,7 @@ namespace LeadManagement.ajax
 							ExceptionLogger.LogException(
 								new CRMException("start getting NameAgentBuy, NameAgentList and lead name for each deal"));
 
-							var userAgents = AccountBL.GetAgentsDetailsByIdsAync(
+							var userAgents = await AccountBL.GetAgentsDetailsByIdsAync(
 														dealsTuple.Item1.Where(d => !string.IsNullOrEmpty(d.IdAgentBuy)).Select(deal => new StringValue { Value = deal.IdAgentBuy })
 														.Union(dealsTuple.Item1.Where(dd => !string.IsNullOrEmpty(dd.IdAgentList)).Select(deal => new StringValue { Value = deal.IdAgentList })).Distinct());
 							foreach (Deal d in dealsTuple.Item1)
@@ -140,13 +140,13 @@ namespace LeadManagement.ajax
 								{
 
 									Agent agentInfo =
-										LeadManagementHelper.AgentLookupById(userAgents.Result, d.IdAgentBuy);
+										LeadManagementHelper.AgentLookupById(userAgents, d.IdAgentBuy);
 									d.NameAgentBuy = agentInfo.AgentName;
 								}
 								d.NameAgentList = "";
 								if (!String.IsNullOrEmpty(d.IdAgentList))
 								{
-									Agent agentInfo = LeadManagementHelper.AgentLookupById(userAgents.Result, d.IdAgentList);
+									Agent agentInfo = LeadManagementHelper.AgentLookupById(userAgents, d.IdAgentList);
 									d.NameAgentList = agentInfo.AgentName;
 								}
 							}
@@ -177,18 +177,18 @@ namespace LeadManagement.ajax
 
 								if (idAgents.Count > 0)
 								{
-									var userAgents = AccountBL.GetAgentsDetailsByIdsAync(idAgents);
+									var userAgents = await AccountBL.GetAgentsDetailsByIdsAync(idAgents);
 
 									d.NameAgentBuy = "";
 									if (!string.IsNullOrEmpty(d.IdAgentBuy))
 									{
-										Agent agent = LeadManagementHelper.AgentLookupById(userAgents.Result, d.IdAgentBuy);
+										Agent agent = LeadManagementHelper.AgentLookupById(userAgents, d.IdAgentBuy);
 										d.NameAgentBuy = agent.AgentName;
 									}
 									d.NameAgentList = "";
 									if (!string.IsNullOrEmpty(d.IdAgentList))
 									{
-										Agent agent = LeadManagementHelper.AgentLookupById(userAgents.Result, d.IdAgentList);
+										Agent agent = LeadManagementHelper.AgentLookupById(userAgents, d.IdAgentList);
 										d.NameAgentList = agent.AgentName;
 									}
 								}

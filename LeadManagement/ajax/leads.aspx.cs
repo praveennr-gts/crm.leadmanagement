@@ -117,11 +117,11 @@ namespace LeadManagement.Includes.ajax
 							List<LeadWrapper> myleads =
 							leads.Select(L => L.ToWrapper())
 								.ToList();
-							var myAgents = AccountBL.GetAgentsDetailsByIdsAync(myleads.Select(lead => new StringValue { Value = lead.IdAgent }));
+							var myAgents = await AccountBL.GetAgentsDetailsByIdsAync(myleads.Select(lead => new StringValue { Value = lead.IdAgent }));
 
 							foreach (LeadWrapper lead in myleads)
 							{
-								Agent agent = LeadManagementHelper.AgentLookupById(myAgents.Result, lead.IdAgent);
+								Agent agent = LeadManagementHelper.AgentLookupById(myAgents, lead.IdAgent);
 
 								lead.AgentName = String.IsNullOrEmpty(agent.AgentName) ? "[unassigned]" : agent.AgentName;
 								if (lead.AgentName == "[unassigned]")
@@ -166,10 +166,10 @@ namespace LeadManagement.Includes.ajax
 							leads.Select(L => L.ToWrapper())
 								.ToList();
 
-							var myAgents = AccountBL.GetAgentsDetailsByIdsAync(myleads.Select(lead => new StringValue { Value = lead.IdAgent }));
+							var myAgents = await AccountBL.GetAgentsDetailsByIdsAync(myleads.Select(lead => new StringValue { Value = lead.IdAgent }));
 							foreach (LeadWrapper lead in myleads)
 							{
-								Agent agent = LeadManagementHelper.AgentLookupById(myAgents.Result, lead.IdAgent);
+								Agent agent = LeadManagementHelper.AgentLookupById(myAgents, lead.IdAgent);
 
 								lead.AgentName = String.IsNullOrEmpty(agent.AgentName) ? "[unassigned]" : agent.AgentName;
 								if (lead.AgentName == "[unassigned]")
@@ -396,7 +396,7 @@ namespace LeadManagement.Includes.ajax
 											predefinedTagGroups = contactTags.Where(c => c.IsPredefined).ToArray(),
 											leadtypegroups = leadTypes,
 											agents = currentUser.RecordType != RecordType.Agent
-												? AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAync(currentUser.IdAccount, currentUser.IdAgent, null, 50).Result.Item1
+												? (await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAync(currentUser.IdAccount, currentUser.IdAgent, null, 50)).Item1
 													.Where(agent => !string.IsNullOrEmpty(agent.AuthenticationToken))
 													.Select(agentData => new { agentData.IdAgent, agentData.AgentName })
 												: null
@@ -737,10 +737,10 @@ namespace LeadManagement.Includes.ajax
 							else
 							{
 								users = LeadController.GetPortfolioUsers();
-								var myAgents = AccountBL.GetAgentsDetailsByIdsAync(users.Select(user => new StringValue { Value = user.IdAgent }));
+								var myAgents = await AccountBL.GetAgentsDetailsByIdsAync(users.Select(user => new StringValue { Value = user.IdAgent }));
 								foreach (MyPortfolioUser u in users)
 								{
-									Agent agent = LeadManagementHelper.AgentLookupById(myAgents.Result, u.IdAgent);
+									Agent agent = LeadManagementHelper.AgentLookupById(myAgents, u.IdAgent);
 									u.AgentName = String.IsNullOrEmpty(agent.AgentName) ? "" : agent.AgentName;
 
 								}

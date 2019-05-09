@@ -104,7 +104,7 @@ namespace LeadManagement.Includes.ajax
 							if (idagents.Count == 1 &&
 								currentUser.RecordType != RecordType.Agent)
 							{
-								var agentSelected = AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAync(currentUser.IdAccount, idagents[0].Value, null, 1).Result.Item1;
+								var agentSelected = (await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAync(currentUser.IdAccount, idagents[0].Value, null, 1)).Item1;
 
 								if (agentSelected != null && agentSelected.Count() > 0)
 								{
