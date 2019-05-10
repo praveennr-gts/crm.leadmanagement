@@ -857,17 +857,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return Mapper.Map<IEnumerable<ContactTag>>(result);
 		}
-        // TOBE REMOVED
-		public async Task<IEnumerable<ContactTag>> GetContactTagsByIdAgentAsync(string idAgentSelected)
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result =
-				await _contactsDAL.GetContactTagsByIdAgentAsync(user.IdAppUser, user.IdAgent ?? idAgentSelected);
-
-			return Mapper.Map<IEnumerable<ContactTag>>(result);
-		}
-
+        
         public async Task<IEnumerable<ContactTag>> GetContactTagsForDripAsync(IEnumerable<StringValue> idAgents = null)
         {
             var user = _applicationUserProvider.GetApplicationUser();

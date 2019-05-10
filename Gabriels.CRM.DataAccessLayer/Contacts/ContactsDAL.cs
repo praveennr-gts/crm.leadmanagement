@@ -759,16 +759,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				EnableAgentContactGroup = enableAgentContactGroup
 			});
 		}
-        // TOBE REMOVED
-		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsByIdAgentAsync(int idAppUser, string idAgentSelected)
-		{
-			return await QueryAsync<ContactTagInfo>("usp_CRM_GetContactTagsByIdAgent", new
-			{
-				IdAppUser = idAppUser,
-				IdAgent = idAgentSelected
-			});
-		}
-
+       
         public async Task<IEnumerable<ContactTagInfo>> GetContactTagsForDripAsync(int idAppUser, IEnumerable<StringValueInfo> idAgents)
         {
             return await QueryAsync<ContactTagInfo>("usp_CRM_GetContactTagsForDrip", new
