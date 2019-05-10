@@ -61,8 +61,7 @@ BEGIN
 				THEN 'http://' + @WebsiteUrl + '/associate/' + CONVERT(VARCHAR, @IdWebsite) + '-a-' + a.IdAgent
 			ELSE ''
 			END
-		,AgentProfile = a.AgentProfile
-		,AuthenticationToken = ISNULL(b.AuthenticationToken, '')
+		,AgentProfile = a.AgentProfile		
 		,AgentTitle = a.AgentTitle
 		,AgentDesignation = a.AgentDesignation
 		,AgentAddressHTML = REPLACE(REPLACE(ISNULL(a.AccountAddress1 + ' <br/>', '') + ISNULL(' ' + a.AccountAddress2 + ' <br/>', '') + dbo.udf_InitCap(ISNULL(a.AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(a.AccountAddressState + ' ', ' ')) + ISNULL(a.AccountAddressZip, ''), ', ,', ','), ',.', '.')

@@ -27,7 +27,7 @@ BEGIN
 	-- Account Group
 	------------------------------------------------------------------------------------------------------------------------------
 	BEGIN TRY
-		BEGIN TRAN
+		BEGIN TRANSACTION
 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Account Group Refresh Started')
@@ -61,11 +61,11 @@ BEGIN
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Account Group Refresh Completed')
 
-		COMMIT TRAN
+		COMMIT TRANSACTION
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRAN
+		ROLLBACK TRANSACTION
 
 		RETURN
 	END CATCH
@@ -74,7 +74,7 @@ BEGIN
 	-- Website Links
 	------------------------------------------------------------------------------------------------------------------------------
 	BEGIN TRY
-		BEGIN TRAN
+		BEGIN TRANSACTION
 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Website Links Refresh Started')
@@ -98,11 +98,11 @@ BEGIN
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Website Links Refresh Completed')
 
-		COMMIT TRAN
+		COMMIT TRANSACTION
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRAN
+		ROLLBACK TRANSACTION
 
 		RETURN
 	END CATCH
@@ -111,7 +111,7 @@ BEGIN
 	-- Accounts LocationInfo
 	------------------------------------------------------------------------------------------------------------------------------
 	BEGIN TRY
-		BEGIN TRAN
+		BEGIN TRANSACTION
 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Accounts LocationInfo Refresh Started')
@@ -184,16 +184,16 @@ BEGIN
 		SET AccountAddressCity = ' ' + AccountAddressCity
 		FROM Cache_Accounts_LocationInfo
 		WHERE IdAccountGroup = 279
-		AND ISNULL(AccountAddress2, '') <> ''
+			AND ISNULL(AccountAddress2, '') <> ''
 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Accounts LocationInfo Refresh Completed')
 
-		COMMIT TRAN
+		COMMIT TRANSACTION
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRAN
+		ROLLBACK TRANSACTION
 
 		RETURN
 	END CATCH
@@ -202,7 +202,7 @@ BEGIN
 	-- Accounts
 	------------------------------------------------------------------------------------------------------------------------------
 	BEGIN TRY
-		BEGIN TRAN
+		BEGIN TRANSACTION
 
 		/*
 			Cache_ParentAccounts Field Definitions:
@@ -393,6 +393,11 @@ BEGIN
 		FROM Cache_ParentAccounts_Process a WITH (ROWLOCK)
 		LEFT JOIN Configuration_WebsitePrimaryAccount b ON a.IdWebsite = b.IdWebsite
 
+		-- DE IdWebsite Update
+		UPDATE Cache_ParentAccounts_Process
+		SET IdWebsite = 526
+		WHERE IdAccountGroup = 526
+
 		--Get Primary Website URL
 		UPDATE a
 		SET WebsiteURL = b.WebsiteUrl
@@ -558,11 +563,6 @@ BEGIN
 		WHERE a.IdAccountGroup = b.IdAccountGroup
 			AND a.IdAccount = b.IdAccount
 
-
-	  -- DE IdWebsite Update
-
-	  UPDATE Cache_ParentAccounts_Process SET IdWebsite = 526 WHERE IdAccountGroup = 526
-
 		--update Cache_ParentAccounts set idwebsite=398,idaccountprimary=3001 where IdAccount=4381 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Virtual Account Setup Completed')
@@ -676,6 +676,13 @@ BEGIN
 				,82899
 				,106
 				)
+
+		---DAMIANOS SIR - Update the default From email address
+		UPDATE Cache_ParentAccounts_Process
+		WITH (ROWLOCK)
+
+		SET PrimaryContactEmail = 'info@sirbahamas.com'
+		WHERE IdWebsite = 198
 
 		UPDATE Cache_ParentAccounts_Process
 		SET PrimaryContactEmail = 'broker@guamhome.com'
@@ -868,11 +875,11 @@ BEGIN
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Email Process Completed')
 
-		COMMIT TRAN
+		COMMIT TRANSACTION
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRAN
+		ROLLBACK TRANSACTION
 
 		RETURN
 	END CATCH
@@ -886,7 +893,7 @@ BEGIN
 	IF dbo.udf_CRM_GetEnvironmentVariable('CRMEnvironment') = 'Production'
 	BEGIN
 		BEGIN TRY
-			BEGIN TRAN
+			BEGIN TRANSACTION
 
 			TRUNCATE TABLE dbo.Cache_PipelineInfo
 
@@ -968,11 +975,11 @@ BEGIN
 			INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 			VALUES ('usp_Cache_RefreshAccount - Pipeline Info Refresh Started')
 
-			COMMIT TRAN
+			COMMIT TRANSACTION
 		END TRY
 
 		BEGIN CATCH
-			ROLLBACK TRAN
+			ROLLBACK TRANSACTION
 
 			RETURN
 		END CATCH
@@ -990,5 +997,4 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Cache_RefreshAccount
 	TO [crm]
-
 GO
