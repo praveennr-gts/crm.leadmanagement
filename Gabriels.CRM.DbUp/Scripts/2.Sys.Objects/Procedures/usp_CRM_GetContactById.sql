@@ -303,6 +303,7 @@ BEGIN
 					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
 						a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
+						OR c.IdAgent = ISNULL(@IdAgent, c.IdAgent)
 						OR d.IdLeadStatus >= 1000
 						OR e.IdLeadStatus >= 1000
 						OR (
