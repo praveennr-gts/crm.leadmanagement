@@ -269,6 +269,7 @@ namespace Gabriels.CRM.LeadManagement
 											string DefaultFrom,
 											string Subject,
 											string Body,
+											string UseTemplateStudio,
 											string AdditionalData = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -284,6 +285,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@DefaultFrom", DefaultFrom),
                                                 new SqlParameter("@Subject", Subject),
                                                 new SqlParameter("@Body", Body),
+												new SqlParameter("@useTemplateStudio", UseTemplateStudio),
 												new SqlParameter("@AdditionalData", AdditionalData)
                                               };
 
