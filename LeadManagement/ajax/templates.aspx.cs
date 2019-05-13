@@ -135,7 +135,7 @@ namespace LeadManagement.Includes.ajax
                                 : null,
 							ActionParameters.Exists("UseTemplateStudio")
 								? ActionParameters.GetString("UseTemplateStudio")
-								: "N",
+								: null,
 							ActionParameters.Exists("AdditionalData")
 								? ActionParameters.GetString("AdditionalData")
 								:null);
