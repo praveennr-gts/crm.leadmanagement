@@ -4,6 +4,8 @@
 	{
 		public int IdContact { get; set; }
 
+		public int IdLead { get; set; }
+
 		public bool IsDuplicate { get; set; }
 
 		public string Message { get; set; }
