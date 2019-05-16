@@ -28,9 +28,10 @@ BEGIN
 		,a.Username = @UserName
 		,a.Password = @Password
 		,a.DedicatedDomain=b.DomainName
+		,a.IdTemplate = b.IdTemplate
 	FROM Listing_PropertyWebsite a
 	INNER JOIN PropertyWebsiteRequest b
-	ON a.IdListing=b.IdListing AND b.IdRequest=@IdRequest
+	ON (a.IdListing=b.IdListing OR REPLACE(a.IdListing, '-offline', '')=b.IdListing)  AND b.IdRequest=@IdRequest
 
 
 	IF @ProcessStatus = - 1
@@ -57,6 +58,7 @@ BEGIN
 			)
 	END
 END
+
 GO
 
 GRANT EXEC
