@@ -107,7 +107,7 @@ BEGIN
 	WHERE ZipCode = @Zipcode
 		AND IdAgent = ISNULL(@PocketIdAgent, IdAgent)
 		AND IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount
+		AND (IdAccount = @IdAccount OR @IdAccount = 0)
 
 	IF ISNULL(@BuyerNeeds, 0) > 0
 		OR ISNULL(@ActiveListings, 0) > 0
