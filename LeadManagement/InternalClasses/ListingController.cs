@@ -351,79 +351,6 @@ namespace Gabriels.CRM.LeadManagement
 		}
 		#endregion
 		#region Endeca Related Methods
-		public static Listing GetOfflineListing(string IdListing, Website Website, bool UsePriceLocal = false)
-		{
-			return GetListing(IdListing, Website, PipelineType.OfflineListings, UsePriceLocal:UsePriceLocal);
-		}
-		public static Listing GetListing(string IdListing, Website Website, PipelineType pipelineType = PipelineType.ActiveListings, bool UsePriceLocal = false)
-		{
-
-			Dictionary<string, string> eneListing = EndecaUtility.GetRecord(Website.IdWebsite, IdListing, new List<string>
-																											  {
-																	 "PropertyThumbnail",
-																	 "Photos",
-																	 "FloorPlans",
-																	 "RecordType",
-																	 "Address",
-																	 "AddrDisplay",
-																	 "AddrState",
-																	 "AddrStateAbbr",
-																	 "AddrCity",
-																	 "AddrZip",
-																	 "AddrCountry",
-																	 "AddrNeighborhood",
-																	 "SqFeetInteriorDisplay",
-																	 "LotSizeDisplay",
-																	 "NameCountryISO3",
-																	 "BathsFull",
-																	 "BathsPartial",
-																	 "Bedroom",
-																	 "BuiltYear",
-																	 "CodeListingType",
-																	 "CommentsLong",
-																	 "CommentsShort",
-																	 "CommentsAlternative",
-																	 "CommentsAlternativeShort",
-																	 "CodeMarketStatus",
-																	 "DecodeMarketStatus",
-																	 "DecodeParking",
-																	 "DaysOnMarket",
-																	 "DecodePropertyType",                                                                     
-																	 "DecodePopularFeature",
-																	 "DecodeListingDescriptionType",
-																	 "IdAccount",
-																	 "IdAccountGroup",
-																	 "IdListing",
-																	 "IdClient",
-																	 "IdBroker",
-																	 "IdAgents",
-																	 "AgentDirectoryNames",
-																	 "AgentDirectoryEmails",
-																	 "AdvertiserName",
-																	 "IdMLS",
-																	 "Price",
-																	 "PriceDisplay",
-																	 "PriceLocal",
-																	 "PriceLocalCurrency",
-																	 "OpenHouse1Date",
-																	 "OpenHouse2Date",
-																	 "OpenHouse3Date",
-																	 "OpenHouse1Time",
-																	 "OpenHouse2Time",
-																	 "OpenHouse3Time",
-																	 "PropertyWebsiteURL",
-																	 "Subdivision",
-																	 "VideoTour",
-																	 "VirtualTour",
-																	 "RealEstateTaxAnnual",
-																	 "MonthlyCCMaintenance",
-																	 "GeoLatLng",
-																	 "DateNewGTS","DateNewSource","UnitAptId"
-
-
-																 }, pipelineType);
-			return new Listing(eneListing, Website, Int32.MaxValue, UsePriceLocal: UsePriceLocal, pipelineType: pipelineType);
-		}
 		[RequiresAuthentication]
 		public static Listing GetListingByIdMLS(string IdMLS, PipelineType PipelineInfo = PipelineType.ActiveListings)
 		{
@@ -497,190 +424,6 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			return null;
 		}
-		#region filtered agents - not used
-		//public static List<CSVAgentInfo> GetFitleredAgents(Website Website, string Filters)
-		//{
-		//    //TODO: we are not using AT A TIME this function and the code has been refactor to 
-		//    //TODO: 1. return not more than 100 records 
-		//    //TODO: 2. beds and baths are range filters...
-		//    //TODO: please refer to GetFilteredListings function
-				
-		//    List<string> filtersParams = Filters.Split(';').Select(S=>S.ToLower()).ToList();
-
-		//    List<CSVAgentInfo> agents = new List<CSVAgentInfo>();
-		//    Int64 totalRecords = 0;
-		//    try
-		//    {
-		//        List<long> refinements = new List<long>();
-		//        string openhouse = filtersParams.Find(S => S.StartsWith("openhouse="));
-		//        if (!String.IsNullOrEmpty(openhouse))
-		//        {
-		//            refinements.Add(String.IsNullOrEmpty(openhouse.Split('=')[1]) ? 0 : Convert.ToInt64(openhouse.Split('=')[1]));
-		//        }
-		//        string datasourcetype = filtersParams.Find(S => S.StartsWith("datasourcetype="));
-		//        if (!String.IsNullOrEmpty(datasourcetype))
-		//        {
-		//            refinements.Add(String.IsNullOrEmpty(datasourcetype.Split('=')[1]) ? 0 : Convert.ToInt64(datasourcetype.Split('=')[1]));
-				  
-		//        }
-		//        string channel = filtersParams.Find(S => S.StartsWith("channel="));
-		//        if (!String.IsNullOrEmpty(channel))
-		//        {
-		//            refinements.Add(String.IsNullOrEmpty(channel.Split('=')[1]) ? 0 : Convert.ToInt64(channel.Split('=')[1]));
-				  
-		//        }
-		//        string location = filtersParams.Find(S => S.StartsWith("location="));
-		//        if (!String.IsNullOrEmpty(location))
-		//        {
-		//            refinements.Add(String.IsNullOrEmpty(location.Split('=')[1]) ? 0 : Convert.ToInt64(location.Split('=')[1]));
-		//        }
-		//        string propertytype = filtersParams.Find(S => S.StartsWith("propertytype="));
-		//        if (!String.IsNullOrEmpty(propertytype))
-		//        {
-		//            refinements.Add(String.IsNullOrEmpty(propertytype.Split('=')[1]) ? 0 : Convert.ToInt64(propertytype.Split('=')[1]));
-				   
-		//        }
-
-		//        refinements.RemoveAll(R => R == 0);
-
-		//        double priceMin;
-		//        if (!Double.TryParse(!String.IsNullOrEmpty(filtersParams.Find(S => S.StartsWith("pricemin=")))? filtersParams.Find(S => S.StartsWith("pricemin=")).Split('=')[1]:"0", out priceMin))
-		//        {
-		//            priceMin = 0;
-		//        }
-
-		//        double priceMax;
-		//        if (!Double.TryParse(!String.IsNullOrEmpty(filtersParams.Find(S => S.StartsWith("pricemax="))) ? filtersParams.Find(S => S.StartsWith("pricemax=")).Split('=')[1] : "0", out priceMax))
-		//        {
-		//            priceMax = 0;
-		//        }
-		//        string keyword = filtersParams.Find(S => S.StartsWith("keyword=")).Split('=')[1];
-		//        IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite, refinements, keyword, priceMin, priceMax, out totalRecords ,  0 , 0, new List<string>
-		//                                                         {
-		//                                                             "AdvertiserName",
-		//                                                             "AgentDirectoryAddress1s",
-		//                                                             "AgentDirectoryAddress2s",
-		//                                                             "AgentDirectoryEmails",
-		//                                                             "AgentDirectoryNames",
-		//                                                             "AgentDirectoryPhonePrimaries",
-		//                                                             "AgentDirectoryPhoneSecondaries", 
-		//                                                             "Bedroom",
-		//                                                             "BathsFull"
-		//                                                         });
-
-		//        /*string beds = filtersParams.Find(S => S.StartsWith("beds="));
-		//        if (!String.IsNullOrEmpty(beds) && Convert.ToInt32(beds.Split('=')[1]) != 0)
-		//        {
-		//            eneResult = eneResult.Where(
-		//                S => (S.ContainsKey("Bedroom") && Convert.ToInt32(S["Bedroom"]) >= Convert.ToInt32(beds.Split('=')[1]))).ToList();
-		//        }
-
-		//        string baths = filtersParams.Find(S => S.StartsWith("baths="));
-		//        if (!String.IsNullOrEmpty(baths) && Convert.ToInt32(beds.Split('=')[1]) != 0)
-		//        {
-		//            eneResult = eneResult.Where(
-		//                S => (S.ContainsKey("BathsFull") && Convert.ToInt32(S["BathsFull"]) >= Convert.ToInt32(baths.Split('=')[1]))).ToList();
-		//        }
-		//        */
-		//        eneResult = eneResult.Where(ENERecord => ENERecord.ContainsKey("AgentDirectoryEmails"));
-		//        foreach(Dictionary<string,string> record in eneResult)
-		//        {
-		//            Dictionary<string, string> temp = new Dictionary<string, string>();
-		//              if(record["AgentDirectoryEmails"].Contains("^"))
-		//               {
-		//                   int length = record["AgentDirectoryEmails"].Split('^').Length;
-		//                   for (int i = 0; i < length; i++)
-		//                   {
-
-		//                       string agentDirectoryAddress1S = record.ContainsKey("AgentDirectoryAddress1s")
-		//                                                            ? Convert.ToString(record["AgentDirectoryAddress1s"])
-		//                                                            : "";
-		//                       string agentDirectoryAddress2S = record.ContainsKey("AgentDirectoryAddress2s")
-		//                                                           ? Convert.ToString(record["AgentDirectoryAddress2s"])
-		//                                                           : "";
-		//                       string agentName = record.ContainsKey("AgentDirectoryNames") ? Convert.ToString(record["AgentDirectoryNames"]) : "";
-		//                       string email1 = record.ContainsKey("AgentDirectoryEmails")
-		//                                           ? Convert.ToString(record["AgentDirectoryEmails"])
-		//                                           : "";
-		//                       string phone1 = record.ContainsKey("AgentDirectoryPhonePrimaries")
-		//                                           ? Convert.ToString(record["AgentDirectoryPhonePrimaries"])
-		//                                           : "";
-
-		//                       string phone2 = record.ContainsKey("AgentDirectoryPhoneSecondaries")
-		//                                           ? Convert.ToString(record["AgentDirectoryPhoneSecondaries"])
-		//                                           : "";
-		//                       agents.Add(new CSVAgentInfo
-		//                       {
-		//                           AdvertiserName = record.ContainsKey("AdvertiserName") ? Convert.ToString(record["AdvertiserName"]) : "",
-		//                           AgentAddress = agentDirectoryAddress1S.Contains("^") ? agentDirectoryAddress1S.Split('^')[i] : agentDirectoryAddress1S,
-		//                           AgentAddress2 = agentDirectoryAddress2S.Contains("^") ? agentDirectoryAddress2S.Split('^')[i] : agentDirectoryAddress2S,
-		//                           AgentName = agentName.Contains("^") ? agentName.Split('^')[i] : agentName,
-		//                           AgentEmail1 = email1.Contains("^") ? email1.Split('^')[i] : email1,
-		//                           AgentPhone1 = phone1.Contains("^") ? phone1.Split('^')[i] : phone1,
-		//                           AgentPhone2 = phone2.Contains("^") ? phone2.Split('^')[i] : phone2
-
-		//                       });
-		//                   }
-		//               }
-		//               else
-		//               {
-		//                   agents.Add(new CSVAgentInfo
-		//                   {
-		//                       AdvertiserName = record.ContainsKey("AdvertiserName") ? Convert.ToString(record["AdvertiserName"]) : "",
-		//                       AgentAddress = record.ContainsKey("AgentDirectoryAddress1s") ? Convert.ToString(record["AgentDirectoryAddress1s"]) : "",
-		//                       AgentAddress2 = record.ContainsKey("AgentDirectoryAddress2s") ? Convert.ToString(record["AgentDirectoryAddress2s"]) : "",
-		//                       AgentName = record.ContainsKey("AgentDirectoryNames") ? Convert.ToString(record["AgentDirectoryNames"]) : "",
-		//                       AgentEmail1 = record.ContainsKey("AgentDirectoryEmails") ? Convert.ToString(record["AgentDirectoryEmails"]) : "",
-		//                       AgentPhone1 = record.ContainsKey("AgentDirectoryPhonePrimaries") ? Convert.ToString(record["AgentDirectoryPhonePrimaries"]) : "",
-		//                       AgentPhone2 = record.ContainsKey("AgentDirectoryPhoneSecondaries") ? Convert.ToString(record["AgentDirectoryPhoneSecondaries"]) : "",
-
-		//                   });
-		//               }
-				   
-		//        }
-
-		//        agents = agents.GroupBy(A => A.AgentName).Select(g => g.First()).ToList();
-			   
-		//    }
-		//    catch(Exception ex)
-		//    {
-		//        ExceptionLogger.LogException(
-		//            new CRMException(String.Format("ListingController GetFitleredAgents {0}", Website.IdWebsite.ToString()), ex));
-		//    }
-		//    return agents;
-
-		//}
-#endregion
-		
-
-
-		/*
-		 var usePriceLocal = Configuration.GetBool("enableLocalCurrency");
-
-			if (filterType == ListingFilterType.AgentListings)
-			{
-				return ListingController.GetFilteredListings(IdAccount, IdAccountGroup, Website, parameters,
-					UserType == UserType.Agent ? IdUser : null, UserType == UserType.Broker, false, usePriceLocal, pipeline);
-			}
-
-			if (filterType == ListingFilterType.AgentSoldListings)
-			{
-				return ListingController.GetFilteredListings(IdAccount, IdAccountGroup, Website, parameters,
-					UserType == UserType.Agent ? IdUser : null, UserType == UserType.Broker, true, usePriceLocal, pipeline);
-			}
-
-			if (filterType == ListingFilterType.CompanyListings)
-			{
-				return ListingController.GetFilteredListings(IdAccount, IdAccountGroup, Website, parameters,
-				null, true,	UsePriceLocal: usePriceLocal, Pipeline: pipeline);
-			}
-
-			return ListingController.GetFilteredListings(IdAccount, IdAccountGroup, Website, parameters,
-				UsePriceLocal: usePriceLocal, Pipeline: pipeline);
-
-			 */
-
-
 
 		[RequiresAuthentication]
 		public static KeyValuePair<long, List<Listing>> GetFilteredListings(            
@@ -938,15 +681,6 @@ namespace Gabriels.CRM.LeadManagement
 
 
 		}
-		public static Listing GetExpiredListing(string IdListing, Website Website, bool UsePriceLocal = false)
-		{
-			List<string> idListingParts = IdListing.Split('-').ToList();
-			idListingParts.Remove("expired");
-			IdListing = String.Join("-", idListingParts.ToArray());
-
-			Dictionary<string, string> eneListing = EndecaUtility.GetRecord(Website.IdWebsite, IdListing, pipelineType:PipelineType.ExpiredListings);
-			return new Listing(eneListing, Website, Int32.MaxValue, UsePriceLocal: UsePriceLocal, pipelineType: PipelineType.ExpiredListings);
-		}
 		
 		[RequiresAuthentication]
 		public static KeyValuePair<long, List<Listing>> GetExpiredListings( 
@@ -1007,6 +741,7 @@ namespace Gabriels.CRM.LeadManagement
 			return new KeyValuePair<long, List<Listing>>(totalRecords, listings);
 
 		}
+
 		public static List<Listing> GetListingsByIds(string IDs, Website Website, PipelineType pipelineType = PipelineType.ActiveListings)
 		{
 			List<Listing> listingsByIds = new List<Listing>();
@@ -1019,6 +754,7 @@ namespace Gabriels.CRM.LeadManagement
 		}
 		
 		#endregion
+
 		#region PocketListings
 
 		[RequiresAuthentication]
@@ -1092,6 +828,7 @@ namespace Gabriels.CRM.LeadManagement
 		}
 
 		#endregion
+
 		#region Showings And Instructions
 		public static bool UpdateShowing(int IdShowing,
 											string StartDate,

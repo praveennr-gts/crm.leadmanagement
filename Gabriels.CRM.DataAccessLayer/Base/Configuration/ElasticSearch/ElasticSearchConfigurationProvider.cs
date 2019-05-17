@@ -60,5 +60,10 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 				return configInfo;
 			}
 		}
+
+		public string GetAlias(string type)
+		{
+			return ElasticSearchConfigurationInformation.Alias;
+		}
 	}
 }

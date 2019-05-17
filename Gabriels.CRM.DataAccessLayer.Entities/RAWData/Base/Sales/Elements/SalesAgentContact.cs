@@ -1,0 +1,19 @@
+﻿using Newtonsoft.Json;
+
+namespace Gabriels.CRM.DataAccessLayer.Entities.RawData.Base.Sales.Elements
+{
+    public class SalesAgentContact
+    {
+        [JsonProperty("email")]
+        public string Email { get; set; }
+
+        [JsonProperty("fax")]
+        public string Fax { get; set; }
+
+        [JsonProperty("url")]
+        public string Url { get; set; }
+
+        [JsonProperty("phones")]
+        public Phone[] Phones { get; set; }
+    }
+}

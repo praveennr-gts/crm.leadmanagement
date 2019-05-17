@@ -9,5 +9,7 @@
 		string Alias { get; }
 
 		bool Enabled { get; }
+
+		string GetAlias(string type);
 	}
 }

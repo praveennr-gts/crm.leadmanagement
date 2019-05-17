@@ -146,7 +146,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 																												}, 
 																												resolver => resolver.NamingStrategy = new SnakeCaseNamingStrategy()
 												))
-												.DefaultIndex(ElasticSearchConfigurationProvider.Alias)
+												.DefaultIndex(ElasticSearchConfigurationProvider.GetAlias("contacts"))
 												.DisableDirectStreaming();
 
 			return new ElasticClient(connectionSettings);
