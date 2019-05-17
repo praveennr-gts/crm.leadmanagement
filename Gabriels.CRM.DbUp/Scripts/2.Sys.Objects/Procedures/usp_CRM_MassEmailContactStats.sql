@@ -30,7 +30,7 @@ BEGIN
 		AND a.ValidationStatus = 10
 
 	SELECT b.IdContact
-		,c.NAME
+		,c.Name
 		,ce.Email
 		,cp.Phone
 		,CASE 
@@ -91,7 +91,7 @@ BEGIN
 			END
 
 	SELECT IdContact
-		,NAME
+		,Name
 		,Email
 		,Phone
 		,ValidationStatus
