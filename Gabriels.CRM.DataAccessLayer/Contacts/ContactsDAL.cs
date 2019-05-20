@@ -585,7 +585,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				var fieldsQueryContainer = new QueryContainer();
 				foreach (var field in fields)
 				{
-					fieldsQueryContainer = fieldsQueryContainer || _contactSearchFilterProvider.GetFieldFilter(field.Key, field.Value, true);
+					fieldsQueryContainer = fieldsQueryContainer && _contactSearchFilterProvider.GetFieldFilter(field.Key, field.Value, true);
 				}
 
 				queryContainer = queryContainer && fieldsQueryContainer;
