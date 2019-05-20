@@ -16,7 +16,7 @@ BEGIN
 	FROM dbo.AppUser a WITH (NOLOCK)
 	INNER JOIN dbo.AppUser_GoogleSync b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	WHERE b.GoogleSyncEnabled = 1
-		AND ISNULL(b.GoogleSyncExpirationDate, 0) <= DATEADD(minute, -10,GetDate())
+		AND ISNULL(b.GoogleSyncExpirationDate, 0) <= DATEADD(minute, 10,GetDate())
 END
 GO
 

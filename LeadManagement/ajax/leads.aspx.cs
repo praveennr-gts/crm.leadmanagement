@@ -117,7 +117,7 @@ namespace LeadManagement.Includes.ajax
 							List<LeadWrapper> myleads =
 							leads.Select(L => L.ToWrapper())
 								.ToList();
-							var myAgents = await AccountBL.GetAgentsDetailsByIdsAync(myleads.Select(lead => new StringValue { Value = lead.IdAgent }));
+							var myAgents = await AccountBL.GetAgentsDetailsByIdsAsync(myleads.Select(lead => new StringValue { Value = lead.IdAgent }));
 
 							foreach (LeadWrapper lead in myleads)
 							{
@@ -166,7 +166,7 @@ namespace LeadManagement.Includes.ajax
 							leads.Select(L => L.ToWrapper())
 								.ToList();
 
-							var myAgents = await AccountBL.GetAgentsDetailsByIdsAync(myleads.Select(lead => new StringValue { Value = lead.IdAgent }));
+							var myAgents = await AccountBL.GetAgentsDetailsByIdsAsync(myleads.Select(lead => new StringValue { Value = lead.IdAgent }));
 							foreach (LeadWrapper lead in myleads)
 							{
 								Agent agent = LeadManagementHelper.AgentLookupById(myAgents, lead.IdAgent);
@@ -737,7 +737,7 @@ namespace LeadManagement.Includes.ajax
 							else
 							{
 								users = LeadController.GetPortfolioUsers();
-								var myAgents = await AccountBL.GetAgentsDetailsByIdsAync(users.Select(user => new StringValue { Value = user.IdAgent }));
+								var myAgents = await AccountBL.GetAgentsDetailsByIdsAsync(users.Select(user => new StringValue { Value = user.IdAgent }));
 								foreach (MyPortfolioUser u in users)
 								{
 									Agent agent = LeadManagementHelper.AgentLookupById(myAgents, u.IdAgent);

@@ -273,11 +273,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
-		public async Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAync(IEnumerable<StringValue> idAgents)
+		public async Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<StringValue> idAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _accountDAL.GetAgentsDetailsByIdsAync(user.Website.IdWebsite, Mapper.Map <IEnumerable<StringValueInfo>>(idAgents));
+			var result = await _accountDAL.GetAgentsDetailsByIdsAsync(user.Website.IdWebsite, Mapper.Map <IEnumerable<StringValueInfo>>(idAgents));
 
 			var agents =  Mapper.Map<IEnumerable<Agent>>(result);
 

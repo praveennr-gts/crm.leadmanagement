@@ -156,6 +156,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate)
 			{
 				contactInfo.IdContact = contactResultInfo.IdContact;
+				contactInfo.IdLead = contactResultInfo.IdLead;
 				contactInfo.IdWebsite = user.Website.IdWebsite;
 				contactInfo.IdAccountGroup = user.IdAccountGroup;
 				contactInfo.IdAccount = user.IdAccount;
@@ -217,7 +218,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			//{
 			var contactResultInfo = await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser);
 
-			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate)
+			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate && contactResultInfo.IdContact > 0)
 			{
 				var dbContactInfo = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.IdAppUser);
 
@@ -235,7 +236,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				{
 					if (duplicatedContacts.Item2 == 0 || (duplicatedContacts.Item2 == 1 && duplicatedContacts.Item1.First().Id == contact.IdContact))
 					{
-						var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(dbContactInfo, contactInfo);
+						var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(dbContactInfo);
 
 						await _contactsDAL.UpdatePartialAsync(contactESInfo.Id, contactESInfo);
 					}

@@ -205,7 +205,7 @@ namespace LeadManagement.ajax
 							Message = "Invalid 'idAgents' parameter."
 						};
 
-						var result = await AccountBL.GetAgentsDetailsByIdsAync(idAgents);
+						var result = await AccountBL.GetAgentsDetailsByIdsAsync(idAgents);
 
 						return new ProcessActionResult
 						{

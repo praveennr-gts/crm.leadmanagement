@@ -130,7 +130,7 @@ namespace LeadManagement.ajax
 							ExceptionLogger.LogException(
 								new CRMException("start getting NameAgentBuy, NameAgentList and lead name for each deal"));
 
-							var userAgents = await AccountBL.GetAgentsDetailsByIdsAync(
+							var userAgents = await AccountBL.GetAgentsDetailsByIdsAsync(
 														dealsTuple.Item1.Where(d => !string.IsNullOrEmpty(d.IdAgentBuy)).Select(deal => new StringValue { Value = deal.IdAgentBuy })
 														.Union(dealsTuple.Item1.Where(dd => !string.IsNullOrEmpty(dd.IdAgentList)).Select(deal => new StringValue { Value = deal.IdAgentList })).Distinct());
 							foreach (Deal d in dealsTuple.Item1)
@@ -177,7 +177,7 @@ namespace LeadManagement.ajax
 
 								if (idAgents.Count > 0)
 								{
-									var userAgents = await AccountBL.GetAgentsDetailsByIdsAync(idAgents);
+									var userAgents = await AccountBL.GetAgentsDetailsByIdsAsync(idAgents);
 
 									d.NameAgentBuy = "";
 									if (!string.IsNullOrEmpty(d.IdAgentBuy))

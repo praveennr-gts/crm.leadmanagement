@@ -650,7 +650,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_GetAgentsDetailsByIdsAync()
+		public async Task Test_GetAgentsDetailsByIdsAsync()
 		{
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
@@ -661,14 +661,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { Website = new Website { IdWebsite = 1 } });
 
-			accountDAL.Setup(dal => dal.GetAgentsDetailsByIdsAync(It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>())).Returns(Task.FromResult((IEnumerable<AgentInfo>)new List<AgentInfo>()));
+			accountDAL.Setup(dal => dal.GetAgentsDetailsByIdsAsync(It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>())).Returns(Task.FromResult((IEnumerable<AgentInfo>)new List<AgentInfo>()));
 			
 			timezoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime>(), It.IsAny<int>())).Returns(DateTime.Now);
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 
 			//Act
-			var result = await accountBL.GetAgentsDetailsByIdsAync(It.IsAny<IEnumerable<StringValue>>());
+			var result = await accountBL.GetAgentsDetailsByIdsAsync(It.IsAny<IEnumerable<StringValue>>());
 
 			//Assert
 			Assert.IsNotNull(result);

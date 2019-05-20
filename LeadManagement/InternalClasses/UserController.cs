@@ -352,7 +352,7 @@ namespace Gabriels.CRM.LeadManagement
 
             try
             {
-                var result = DbHelperSQL.RunProcedure("usp_Utility_GetAgentByAuthenticationToken", parameters, "record");
+                var result = DbHelperSQL.RunProcedure("usp_Utility_GetAgentByIdAgentOrAuthenticationToken", parameters, "record");
 
 
                 if (result != null && result.Tables.Count > 0)

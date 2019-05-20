@@ -38,14 +38,20 @@ BEGIN
 		,t.IdTask AS Id
 	FROM Project_Tasks t
 	INNER JOIN Project_TaskTypes pt ON t.IdTaskType = pt.IdProjectTaskType
-	WHERE (T.CreatedBy = @IdAppUser
+	LEFT JOIN ApprovalQueue_Tasks_PrintDocumentDetails ap ON t.IdTask = ap.IdTask
+	LEFT JOIN ApprovalQueue_Tasks_EmailDetails ae ON t.IdTask = ae.IdTask
+	WHERE (
+			T.CreatedBy = @IdAppUser
 			OR T.Assignee = @IdAppUser
-			OR ',' + ISNULL(T.Watchers, '') + ',' LIKE '%,' + CAST(@IdAppUser AS VARCHAR(10)) + ',%')
+			OR ',' + ISNULL(T.Watchers, '') + ',' LIKE '%,' + CAST(@IdAppUser AS VARCHAR(10)) + ',%'
+			)
 		AND T.Active = 1
 		AND T.IdWebsite = @IdWebsite
 		AND (
 			t.Title LIKE '%' + @SearchTerm + '%'
 			OR pt.NAME LIKE '%' + @SearchTerm + '%'
+			OR ap.OrderTitle LIKE '%' + @SearchTerm + '%'
+			OR ae.TemplateName LIKE '%' + @SearchTerm + '%'
 			)
 		AND t.IdTaskType IN (
 			15

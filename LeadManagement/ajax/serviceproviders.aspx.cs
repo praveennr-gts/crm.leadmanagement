@@ -46,7 +46,7 @@ namespace LeadManagement.Includes.ajax
 						{
 							List<ServiceProviderReview> reviews = ServiceProviderController.GetServiceProviderReviews(ActionParameters.GetInt("IdServiceProvider"));
 
-							var myAgents = await AccountBL.GetAgentsDetailsByIdsAync(reviews.Select(review => new StringValue { Value = review.IdAgent }));
+							var myAgents = await AccountBL.GetAgentsDetailsByIdsAsync(reviews.Select(review => new StringValue { Value = review.IdAgent }));
 
 							foreach (ServiceProviderReview review in reviews)
 							{

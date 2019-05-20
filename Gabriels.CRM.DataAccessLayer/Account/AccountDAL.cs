@@ -41,7 +41,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 
 		public async Task<AgentInfo> GetAgentInfoByAuthenticationTokenAsync(string token)
 		{
-			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetAgentByAuthenticationToken", new { authenticationtoken = token });
+			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetAgentByIdAgentOrAuthenticationToken", new { authenticationtoken = token });
 		}
 
 		public async Task<AgentInfo> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing, int idAppUser)
@@ -163,7 +163,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsBySearchTerm", new { IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, Count = count });
 		}
 
-		public async Task<IEnumerable<AgentInfo>> GetAgentsDetailsByIdsAync(int idWebsite, IEnumerable<StringValueInfo> idAgents)
+		public async Task<IEnumerable<AgentInfo>> GetAgentsDetailsByIdsAsync(int idWebsite, IEnumerable<StringValueInfo> idAgents)
 		{
 			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsDetailsByIds", new { IdWebsite = idWebsite, IdAgents = (idAgents ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType) });
 		}
