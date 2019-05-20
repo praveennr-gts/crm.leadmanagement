@@ -145,7 +145,9 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string AqTaskAdmin = "aq-task-admin";
 		[JsonProperty]
-		public const string AqApproval = "aq-approval";
+		public const string AqApprovalPrint = "aq-approval-print";
+		[JsonProperty]
+		public const string AqApprovalEmail = "aq-approval-email";
 		[JsonProperty]
 		public const string AodTaskAdmin = "aod-task-admin";
 		[JsonProperty]
