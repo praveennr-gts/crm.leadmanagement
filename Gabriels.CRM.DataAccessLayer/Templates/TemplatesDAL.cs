@@ -101,12 +101,12 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			return await ExecuteAsync("usp_CRM_DeleteTemplate", new { IdAppUserContext = idAppUserContext, IdTemplate = idTemplate });
 		}
 
-		public async Task<IEnumerable<TemplateInfo>> GetCrossMarketingWebsiteTemplatesAync(int idAppUserContext)
+		public async Task<IEnumerable<TemplateInfo>> GetCrossMarketingWebsiteTemplatesAsync(int idAppUserContext)
 		{
 			return await QueryAsync<TemplateInfo>("usp_CRM_GetCrossMarketingWebsiteTemplates", new { IdAppUserContext = idAppUserContext });
 		}
 
-		public async Task<int> EnableCrossMarketingSettingForTemplatesAync(int idAppUserContext, IEnumerable<IntValueInfo> idTemplates)
+		public async Task<int> EnableCrossMarketingSettingForTemplatesAsync(int idAppUserContext, IEnumerable<IntValueInfo> idTemplates)
 		{
 			return await ExecuteAsync("usp_CRM_EnableCrossMarketingSettingForTemplates", new { IdAppUserContext = idAppUserContext, IdTemplates = idTemplates.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
 		}

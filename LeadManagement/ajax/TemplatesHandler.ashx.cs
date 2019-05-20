@@ -195,7 +195,7 @@ namespace LeadManagement.ajax
 					}
 				case GetCrossMarketingWebsiteTemplates:
 					{
-						var templates = await TemplatesBL.GetCrossMarketingWebsiteTemplatesAync();
+						var templates = await TemplatesBL.GetCrossMarketingWebsiteTemplatesAsync();
 
 						return new ProcessActionResult
 						{
@@ -217,7 +217,7 @@ namespace LeadManagement.ajax
 								Message = "Invalid 'idTemplates' parameter."
 							};
 
-						var result = await TemplatesBL.EnableCrossMarketingSettingForTemplatesAync(idTemplates);
+						var result = await TemplatesBL.EnableCrossMarketingSettingForTemplatesAsync(idTemplates);
 
 						return new ProcessActionResult
 						{

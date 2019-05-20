@@ -162,7 +162,7 @@ namespace LeadManagement.ajax
 					}
 				case GetAgentsWithOrWithoutUserAccountsByAccountData:
 					{
-						var result = await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAync(
+						var result = await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(
 												ActionParameters.GetIntOrNull("idAccount") ?? currentUser.IdAccount,
 												ActionParameters.GetString("idAgent") ?? currentUser.IdAgent,
 												ActionParameters.GetString("searchTerm"),
@@ -180,7 +180,7 @@ namespace LeadManagement.ajax
 					}
 				case GetBrokerAgentsWithOrWithoutUserAccountsByAccountData:
 					{
-						var result = await AccountBL.GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAync(
+						var result = await AccountBL.GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(
 												ActionParameters.GetIntOrNull("idAccount") ?? currentUser.IdAccount,
 												ActionParameters.GetString("searchTerm"),
 												ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 50);

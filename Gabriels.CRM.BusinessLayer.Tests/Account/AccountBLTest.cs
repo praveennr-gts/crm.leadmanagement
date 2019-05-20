@@ -581,7 +581,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_GetAgentsWithOrWithoutUserAccountsByAccountDataAync()
+		public async Task Test_GetAgentsWithOrWithoutUserAccountsByAccountDataAsync()
 		{
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
@@ -591,20 +591,20 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var md5Hasher = new Mock<IMD5Hasher>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { CurrentContext = new Context { IdAppUserContext = 1 } });
-			accountDAL.Setup(dal => dal.GetAgentsWithOrWithoutUserAccountsByAccountDataAync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(new Tuple<IEnumerable<AgentInfo>, int>(new List<AgentInfo>(), 0)));
+			accountDAL.Setup(dal => dal.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(new Tuple<IEnumerable<AgentInfo>, int>(new List<AgentInfo>(), 0)));
 			timezoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime>(), It.IsAny<int>())).Returns(DateTime.Now);
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 
 			//Act
-			var result = await accountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>());
+			var result = await accountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
 		}
 
 		[Test]
-		public async Task Test_GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAync()
+		public async Task Test_GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync()
 		{
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
@@ -614,13 +614,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var md5Hasher = new Mock<IMD5Hasher>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { CurrentContext = new Context { IdAppUserContext = 1 } });
-			accountDAL.Setup(dal => dal.GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(new Tuple<IEnumerable<AgentInfo>, int>(new List<AgentInfo>(), 0)));
+			accountDAL.Setup(dal => dal.GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(new Tuple<IEnumerable<AgentInfo>, int>(new List<AgentInfo>(), 0)));
 			timezoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime>(), It.IsAny<int>())).Returns(DateTime.Now);
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 
 			//Act
-			var result = await accountBL.GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>());
+			var result = await accountBL.GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);

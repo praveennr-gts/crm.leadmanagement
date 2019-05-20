@@ -225,14 +225,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 		}
 
 		[Test]
-		public async Task Test_GetCrossMarketingWebsiteTemplatesAync()
+		public async Task Test_GetCrossMarketingWebsiteTemplatesAsync()
 		{
 			//Arrange
 			var templatesDAL = new Mock<ITemplatesDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 
-			templatesDAL.Setup(dal => dal.GetCrossMarketingWebsiteTemplatesAync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Empty<TemplateInfo>()));
+			templatesDAL.Setup(dal => dal.GetCrossMarketingWebsiteTemplatesAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Empty<TemplateInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
@@ -242,21 +242,21 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
 
 			//Act
-			var result = await templatesBL.GetCrossMarketingWebsiteTemplatesAync();
+			var result = await templatesBL.GetCrossMarketingWebsiteTemplatesAsync();
 
 			//Assert
 			Assert.IsNotNull(result);
 		}
 
 		[Test]
-		public async Task Test_EnableCrossMarketingSettingForTemplatesAync()
+		public async Task Test_EnableCrossMarketingSettingForTemplatesAsync()
 		{
 			//Arrange
 			var templatesDAL = new Mock<ITemplatesDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 
-			templatesDAL.Setup(dal => dal.EnableCrossMarketingSettingForTemplatesAync(It.IsAny<int>(), It.IsAny<IEnumerable<IntValueInfo>>())).Returns(Task.FromResult(1));
+			templatesDAL.Setup(dal => dal.EnableCrossMarketingSettingForTemplatesAsync(It.IsAny<int>(), It.IsAny<IEnumerable<IntValueInfo>>())).Returns(Task.FromResult(1));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
@@ -266,7 +266,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
 
 			//Act
-			var result = await templatesBL.EnableCrossMarketingSettingForTemplatesAync(It.IsAny<IEnumerable<IntValue>>());
+			var result = await templatesBL.EnableCrossMarketingSettingForTemplatesAsync(It.IsAny<IEnumerable<IntValue>>());
 
 			//Assert
 			Assert.IsTrue(result > 0);
