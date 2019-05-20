@@ -8,16 +8,6 @@ IF OBJECT_ID('usp_CRM_GetContactsWithFilter') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactsWithFilter
 GO
 
-SET ANSI_NULLS ON
-GO
-
-SET QUOTED_IDENTIFIER ON
-GO
-
-IF OBJECT_ID('usp_CRM_GetContactsWithFilter') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetContactsWithFilter
-GO
-
 CREATE PROCEDURE [dbo].[usp_CRM_GetContactsWithFilter] @IdAccountGroup INT = NULL
 	,-- IdAgent is uniquely identified under each IdAccountGroup
 	@IdAgent NVARCHAR(50) = NULL
@@ -221,10 +211,10 @@ BEGIN
 			ON a.IdContact = cee.IdContact AND cee.[Primary] = 1
 		LEFT JOIN ContactPhones cp WITH(NOLOCK)
 			ON a.IdContact = cp.IdContact AND cp.[Primary] = 1
-		LEFT JOIN (SELECT IdContact, Address1, Address2, City, State, Zip, Country,
-				ROW_NUMBER() OVER(PARTITION BY IdContactAddress ORDER BY IdContactAddress) as RowNo 
-				FROM ContactAddresses WITH(NOLOCK)) ca
-			ON a.IdContact = ca.IdContact AND RowNo = 1
+
+		OUTER APPLY (SELECT TOP 1 ca.IdContact, ca.Address1, ca.Address2, ca.City, ca.State, ca.Zip, ca.Country                  
+                FROM ContactAddresses ca WITH(NOLOCK) WHERE a.IdContact = ca.IdContact ORDER BY ca.IdContactAddress ) ca
+
 		LEFT JOIN LeadStatus ls WITH(NOLOCK)
 			ON d.IdLeadStatus = ls.IdLeadStatus		
 		LEFT JOIN Cache_Agent cag WITH(NOLOCK)
@@ -414,11 +404,8 @@ BEGIN
 		,@IdAppuser = @IdAppuser
 		,@ChildRole = @ChildRole
 END
-GO
 
-GRANT EXEC
-	ON [dbo].usp_CRM_GetContactsWithFilter
-	TO [crm]
+GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactsWithFilter
