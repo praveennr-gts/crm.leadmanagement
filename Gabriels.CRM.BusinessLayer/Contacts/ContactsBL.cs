@@ -47,6 +47,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IMetadataMapperFactory _metadataMapperFactory;
 		private readonly IContactCollectionConsultantProcessor _contactCollectionConsultantProcessor;
 		private readonly IContactCollectionParentContactProcessor _contactCollectionParentContactProcessor;
+		private readonly IContactCollectionCompanyInfoProcessor _contactCollectionCompanyInfoProcessor;
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
@@ -81,7 +82,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter,
 			IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter,
 			IMetadataMapperFactory metadataMapperFactory, IContactCollectionConsultantProcessor contactCollectionConsultantProcessor,
-			IContactCollectionParentContactProcessor contactCollectionParentContactProcessor,
+			IContactCollectionParentContactProcessor contactCollectionParentContactProcessor, IContactCollectionCompanyInfoProcessor contactCollectionCompanyInfoProcessor,
 			IAccountDAL accountDAL)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
 		{
@@ -91,6 +92,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_metadataMapperFactory = metadataMapperFactory;
 			_contactCollectionConsultantProcessor = contactCollectionConsultantProcessor;
 			_contactCollectionParentContactProcessor = contactCollectionParentContactProcessor;
+			_contactCollectionCompanyInfoProcessor = contactCollectionCompanyInfoProcessor;
 			_accountDAL = accountDAL;
 		}
 
@@ -307,53 +309,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return new Tuple<IEnumerable<ContactNote>, int>(Mapper.Map<IEnumerable<ContactNote>>(result.Item1), result.Item2);
 		}
 
-		public async Task<IEnumerable<Contact>> GetContactsWithFilterAsync(string idAgent = null, string idContacts = null,
-			int? idContactGroup = null,
-			string tag = null, int recordsFrom = 0, int? recordsTo = null, string searchTerm = null, string orderBy = "name",
-			bool orderAscending = true, bool? includeCompanyDetails = null,
-			IEnumerable<ContactType> contactTypes = null, IEnumerable<ContactType> excludedContactTypes = null,
-			IEnumerable<IntValue> leadStatuses = null, IEnumerable<IntValue> leadTypes = null, string leadFlag = null, int? idAppUserConsultant = null)
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var enableAgentContactGroup = _configurationBL.IsConfigurationFeatureEnabled("enableAgentContactGroup");
-
-			idAgent = !string.IsNullOrEmpty(user.IdAgent) ? user.IdAgent : idAgent;
-
-			if (string.Equals(idAgent, "-1")) idAgent = string.Empty;
-
-			var result = await _contactsDAL.GetContactsWithFilterAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, idAgent,
-							idContacts, idContactGroup, tag, recordsFrom,
-							recordsTo, searchTerm, orderBy, orderAscending, includeCompanyDetails,
-							Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes),
-							Mapper.Map<IEnumerable<ContactTypeInfo>>(excludedContactTypes),
-							Mapper.Map<IEnumerable<IntValueInfo>>(leadStatuses), Mapper.Map<IEnumerable<IntValueInfo>>(leadTypes), leadFlag, idAppUserConsultant);
-
-			foreach (var contact in result)
-			{
-				if (!string.IsNullOrEmpty(contact.ContactTypeIds))
-				{
-					contact.ContactTypes = contact.ContactTypeIds.Split(new[] { "^" }, StringSplitOptions.RemoveEmptyEntries).ToList()
-						.ConvertAll(item => new ContactTypeInfo
-						{
-							IdContactType = int.Parse(item)
-						});
-				}
-
-				if (contact.IdCompany.HasValue || !string.IsNullOrEmpty(contact.CompanyName))
-				{
-					contact.Company = new ContactCompanyInfo
-					{
-						IdCompany = contact.IdCompany,
-						Name = contact.CompanyName,
-						EmployeeCount = contact.EmployeeCount
-					};
-				}
-			}
-
-			return Mapper.Map<IEnumerable<Contact>>(result);
-		}
-
 		public async Task<IEnumerable<Contact>> SearchContactsAsync(
 																	string idAgent = null,
 																	string idContacts = null,
@@ -441,9 +396,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				result.First().TotalResults = contacts.Item2;
 			}
 
-			await _contactCollectionParentContactProcessor.ProcessAsync(result);
-
-			await _contactCollectionConsultantProcessor.ProcessAsync(result);
+			Task.WaitAll(_contactCollectionParentContactProcessor.ProcessAsync(result),
+						_contactCollectionConsultantProcessor.ProcessAsync(result),
+						_contactCollectionCompanyInfoProcessor.ProcessAsync(result));
 
 			return result;
 		}
