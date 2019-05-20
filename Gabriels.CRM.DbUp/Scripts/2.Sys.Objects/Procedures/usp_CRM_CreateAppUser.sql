@@ -172,7 +172,7 @@ BEGIN
 	FROM AppUser_Contexts
 	WHERE IdAppUser = @IdAppUser
 
-	EXEC dbo.usp_Utility_GetAgentByAuthenticationToken @AuthenticationToken = @AuthenticationToken -- varchar(500)
+	EXEC dbo.usp_Utility_GetAgentByIdAgentOrAuthenticationToken @AuthenticationToken = @AuthenticationToken -- varchar(500)
 
 	SELECT @AgentWebsiteURL = Agenturl
 	FROM dbo.Cache_Agent
