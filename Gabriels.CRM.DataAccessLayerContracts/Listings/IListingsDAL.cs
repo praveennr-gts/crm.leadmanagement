@@ -5,6 +5,7 @@ using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 {
@@ -48,6 +49,17 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 		Task<IEnumerable<string>> GetDailyQuickLookListingsByRegionAsync(int idAppUser, string region);
 
 		Task<Tuple<IEnumerable<ListingImpressionsInfo>, IEnumerable<ListingLeadInfo>>> GetlistingImpressionsReportDataAsync(int idAccountGroup, int idAccount, string idListing, int mode, DateTime? startDate, DateTime? endDate);
+
+		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
+														int idAccountGroup,
+														int idWebsite,
+														int idAccount,
+														string idAgent,
+														Dictionary<string, object> fields,
+														int recordsFrom,
+														int? size,
+														string orderBy,
+														bool orderAscending);
 
 	}
 }

@@ -1,12 +1,17 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
+using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing;
+using Gabriels.CRM.DataAccessLayer.Listings.Search;
 using Gabriels.CRM.DataAccessLayer.Utilities;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using LeadCore.Utilities.EndecaSort;
+using Nest;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -15,9 +20,12 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 {
 	class ListingsDAL : BaseDataAccessLayer, IListingsDAL
 	{
-		public ListingsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
-			: base(sqlConfigurationProvider, queryStatsMessageProvider)
+		private IListingSearchFilterProvider _listingSearchFilterProvider;
+
+		public ListingsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IListingSearchFilterProvider listingSearchFilterProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchConfigurationProvider)
 		{
+			_listingSearchFilterProvider = listingSearchFilterProvider;
 		}
 
 		public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
@@ -123,6 +131,43 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		public async Task<Tuple<IEnumerable<ListingImpressionsInfo>, IEnumerable<ListingLeadInfo>>> GetlistingImpressionsReportDataAsync(int idAccountGroup, int idAccount, string idListing, int mode, DateTime? startDate, DateTime? endDate)
 		{
 			return await QueryMultipleAsync<ListingImpressionsInfo, ListingLeadInfo>("usp_Report_GetListingInquiryImpressions", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount, IdListing = idListing, ReportMode = mode, StartDate = startDate, EndDate = endDate });
+		}
+
+		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
+														int idAccountGroup,
+														int idWebsite,
+														int idAccount,
+														string idAgent,
+														Dictionary<string, object> fields,
+														int recordsFrom,
+														int? size,
+														string orderBy,
+														bool orderAscending)
+		{
+			try
+			{
+				var queryContainer = _listingSearchFilterProvider.GetAccountFilter(idAccountGroup, idWebsite, idAccount) && _listingSearchFilterProvider.GetIdAgentFilter(idAgent);
+
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetShowOnlyBrokersFilter(fields["idBrokerPartial"].ToString());
+
+
+				var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom).Size(size.HasValue ? size : 15).Query(query => queryContainer);
+
+				var elasticClient = GetElasticClient();
+
+				var result = await elasticClient.SearchAsync<ListingESInfo>(search => searchDescriptor);
+
+				if (!result.IsValid)
+				{
+					throw new CRMException(result.DebugInformation, result.OriginalException);
+				}
+
+				return new Tuple<IEnumerable<ListingESInfo>, int>(result.Documents, (int)result.Total);
+			}
+			catch (Exception ex)
+			{
+				throw new CRMException(ex);
+			}
 		}
 	}
 }

@@ -68,6 +68,19 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
+					case PageAction.GetFilteredListings:
+						{
+							var listings = await ListingsBL.GetFilteredListingsAsync();
+
+							result = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { listings }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(result);
+							break;
+						}
 					#region ViewAll
 					case PageAction.ViewAll:
 						{

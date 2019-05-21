@@ -454,7 +454,8 @@
 		GetAgentsDetailsByIds,
 		Deactivate,
 		MatchActiveListing,
-		GetMatchedActiveListings
+		GetMatchedActiveListings,
+		GetFilteredListings
 	}
 
 	public enum ListingFilterType

@@ -189,11 +189,11 @@
     <Compile Include="DataAccessLayerModule.cs" />
     <Compile Include="DataMiddleware\ConnectionProviderDAL.cs" />
     <Compile Include="Deals\DealsDAL.cs" />
-    <Compile Include="ElasticSearch\ISearchFilterProvider.cs" />
-    <Compile Include="ElasticSearch\SearchListingProvider.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesDAL.cs" />
     <Compile Include="Files\FilesDAL.cs" />
     <Compile Include="Help\ConfluenceHelpDAL.cs" />
+    <Compile Include="Listings\Search\IListingSearchFilterProvider.cs" />
+    <Compile Include="Listings\Search\ListingSearchListingProvider.cs" />
     <Compile Include="MassEmail\MassEmailDAL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteDAL.cs" />
     <Compile Include="Templates\TemplatesDAL.cs" />

@@ -11,6 +11,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.Common.Logging;
 using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -242,6 +243,22 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			};
 
 			return listingImpressionsReportData;
+		}
+
+		public async Task<IEnumerable<ListingES>> GetFilteredListingsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			int IdAccount = user.IdAccount;
+			int IdAccountGroup = user.IdAccountGroup;
+			Website Website = user.Website;
+
+			string IdAgent = user.IdAgent;
+
+			var fields = new Dictionary<string, object>();
+
+			var listingInfoList = await _listingsDAL.GetFilteredListingsAsync(IdAccountGroup, Website.IdWebsite, IdAccount, IdAgent, fields, 0, 10, "datecreated", false);
+
+			return Mapper.Map< IEnumerable<ListingES>>(listingInfoList.Item1);
 		}
 	}
 }
