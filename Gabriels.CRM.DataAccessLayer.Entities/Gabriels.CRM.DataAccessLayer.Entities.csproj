@@ -123,7 +123,6 @@
     <Compile Include="Contacts\AgentMatchingResidentialBuyersInfo.cs" />
     <Compile Include="Contacts\ContactFollowUpInfo.cs" />
     <Compile Include="Contacts\ContactConsultantInfo.cs" />
-    <Compile Include="Contacts\ContactGroupInfo.cs" />
     <Compile Include="Contacts\ContactInquiryDataInfo.cs" />
     <Compile Include="Contacts\ETeamMemberInfo.cs" />
     <Compile Include="Contacts\ExternalSyncInfo.cs" />

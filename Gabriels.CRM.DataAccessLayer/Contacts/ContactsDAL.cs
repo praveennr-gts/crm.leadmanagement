@@ -53,7 +53,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await QueryFirstOrDefaultAsync<ContactResultInfo>("usp_CRM_CreateContact",
 				new
 				{
-					IdContactGroup = contactInfo.IdContactGroup,
 					IdAppUser = idAppUser,
 					IdAgent = idAgent,
 					IdAccountGroup = idAccountGroup,
@@ -172,7 +171,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				{
 					IdContact = contactInfo.IdContact,
 					SubscribedToEmails = contactInfo.SubscribedToEmails,
-					IdContactGroup = contactInfo.IdContactGroup,
 					Name = contactInfo.Name,
 					ExtraInfo = contactInfo.ExtraInfo,
 					Active = contactInfo.Active,
@@ -363,6 +361,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsAsync(
 																	bool enableAgentContactGroup,
+                                                                    int idAppUser,
 																	int idAccountGroup,
 																	int idAccount,
 																	string idAgent,
@@ -387,9 +386,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			try
 			{
 
-				var sharedContactGroups = (await GetContactGroupsByAccountDataAsync(idAccountGroup, idAccount)).Where(item => item.IsShared);
-
-				var miscFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
+                // var sharedContactGroups = (await GetContactGroupsByAccountDataAsync(idAccountGroup, idAccount)).Where(item => item.IsShared);
+                var sharedContactTags = (await GetContactTagsAsync(idAppUser, includeCompanySendOnly:true)).Where(item => item.IsCompanySendOnly);
+                var miscFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
 								   _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
 								   _contactSearchFilterProvider.GetTagsFilter(tags) &&
 								   _contactSearchFilterProvider.GetContactsTypesFilter(contactTypeKeys) &&
@@ -401,7 +400,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 				var accountFilter = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
 									(_contactSearchFilterProvider.GetAgentFilter(idAppUserAgent, idAgent, allowAccessAgentContacts, 
-																				allowAccessBrokerContacts, sharedContactGroups, enableAgentContactGroup) ||
+																				allowAccessBrokerContacts, sharedContactTags, enableAgentContactGroup) ||
 									_contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents));
 
 				var secondaryOwnerFilter = _contactSearchFilterProvider.GetSecondaryOwnerFilter(idAccountGroup, idAccount, idAgent);
@@ -851,16 +850,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
-				
-		public async Task<IEnumerable<ContactGroupInfo>> GetContactGroupsByAccountDataAsync(int idAccountGroup, int idAccount)
-		{
-			return await QueryAsync<ContactGroupInfo>("usp_CRM_GetContactGroupsByAccountData ", new
-			{
-				IdAccountGroup = idAccountGroup,
-				IdAccount = idAccount
-			});
-		}
-
+	
 		public async Task<IEnumerable<AgentMatchingResidentialBuyersInfo>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact)
 		{
 			return await QueryAsync<AgentMatchingResidentialBuyersInfo>("usp_CRM_GetMatchingResidentialBuyersResultsFromOtherAgents", new
@@ -940,22 +930,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<IEnumerable<ContactGroupInfo>> GetContactGroupsByKeysAsync(IEnumerable<StringValueInfo> keys)
-		{
-			return await QueryAsync<ContactGroupInfo>("usp_CRM_GetContactGroupsByKeys", new
-			{
-				Keys = (keys ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
-			});
-		}
-
-		public async Task<IEnumerable<ContactGroupInfo>> GetContactGroupsByIdsAsync(IEnumerable<IntValueInfo> ids)
-		{
-			return await QueryAsync<ContactGroupInfo>("usp_CRM_GetContactGroupsByIds", new
-			{
-				Ids = (ids ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
-			});
-		}
-
+		
 		public async Task<IEnumerable<ETeamMemberInfo>> GetETeamMembersAsync(int idAppUser)
 		{
 			return await QueryAsync<ETeamMemberInfo>("usp_CRM_GetETeamMembers ", new

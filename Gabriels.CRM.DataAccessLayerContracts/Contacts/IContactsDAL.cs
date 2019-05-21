@@ -56,6 +56,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsAsync(
 		bool enableAgentContactGroup,
+        int idAppUser,
 		int idAccountGroup,
 		int idAccount,
 		string idAgent,
@@ -155,8 +156,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task RemoveTagFromAllContactsAsync(int idTag, int idAppUser);
 
-		Task<IEnumerable<ContactGroupInfo>> GetContactGroupsByAccountDataAsync(int idAccountGroup, int idAccount);
-
 		Task<IEnumerable<AgentMatchingResidentialBuyersInfo>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact);
 		
 		Task<IEnumerable<ContactInfo>> GetOwnMatchingResidentialBuyersResultsAsync(int idContact);
@@ -174,10 +173,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<IEnumerable<ContactTagInfo>> GetTagsByKeysAsync(IEnumerable<StringValueInfo> keys);
 
 		Task<IEnumerable<ContactTagInfo>> GetTagsByIdsAsync(IEnumerable<IntValueInfo> ids);
-
-		Task<IEnumerable<ContactGroupInfo>> GetContactGroupsByKeysAsync(IEnumerable<StringValueInfo> keys);
-
-		Task<IEnumerable<ContactGroupInfo>> GetContactGroupsByIdsAsync(IEnumerable<IntValueInfo> ids);
 
 		Task<IEnumerable<ETeamMemberInfo>> GetETeamMembersAsync(int idAppUser);
 

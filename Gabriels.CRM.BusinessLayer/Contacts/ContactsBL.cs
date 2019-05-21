@@ -421,7 +421,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 									? await _metadataMapperFactory.LeadTypeMetadataMapper.GetMetadataKeysByIdsAsync(leadTypes.ToList().ConvertAll(item => item.Value))
 									: Enumerable.Empty<string>();
 
-			var contacts = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAccountGroup, user.IdAccount, idAgent?.ToLower(), idAppUserAgent,
+			var contacts = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent?.ToLower(), idAppUserAgent,
 							idContactsCollection, tags, recordsFrom,
 							recordsTo - recordsFrom, searchTerm?.ToLower(), orderBy, orderAscending,
 							contactTypeKeys, excludedContactTypeKeys, leadStatusKeys, leadTypeKeys, leadFlag, idAppUserConsultant,

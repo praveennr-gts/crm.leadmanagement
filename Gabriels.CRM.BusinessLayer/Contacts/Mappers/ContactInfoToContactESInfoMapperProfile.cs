@@ -55,8 +55,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Flag) ? new LeadContainerESInfo { Flag = src.Flag } : null))
 				.ForMember(dst => dst.Tags,
 					map => map.ResolveUsing(src => !src.ContactTags.IsNullOrEmpty() ? src.ContactTags.ConvertAll(item => item.Key) : null))
-				.ForMember(dst => dst.ContactGroup,
-					map => map.ResolveUsing(src => src.ContactGroupKey))
 				.ForMember(x => x.Preference, opt => opt.Ignore());
 
 			CreateMap<ContactEmailInfo, EmailESInfo>()
