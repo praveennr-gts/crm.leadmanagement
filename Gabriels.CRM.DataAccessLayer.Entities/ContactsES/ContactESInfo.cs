@@ -62,8 +62,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("officeLocation")]
 		public string OfficeLocation { get; set; }
 
-		[JsonProperty("companyName")]
-		public string CompanyName { get; set; }
+		[JsonProperty("idCompany")]
+		public int? IdCompany { get; set; }
 
 		[JsonProperty("purchaseType")]
 		public string PurchaseType { get; set; }
