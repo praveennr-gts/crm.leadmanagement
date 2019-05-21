@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetContactsCountWithFilter') IS NOT NULL
+IF OBJECT_ID('[usp_CRM_GetContactsCountWithFilter]') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactsCountWithFilter
 GO
 
@@ -15,7 +15,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetContactsCountWithFilter] @IdAccountGroup INT 
 	,@ExcludeUnsubscribedContacts CHAR(1) = 'N'
 	,@EnableAgentContactGroup CHAR(1) = 'N'
 	,@IdStatusGroups VARCHAR(500) = NULL
-	,@IdGroups VARCHAR(500) = NULL
 	,@IdLeadTypeGroups VARCHAR(500) = NULL
 	,@IdLead INT = NULL
 	,@IdTagGroups VARCHAR(MAX) = NULL
@@ -126,13 +125,13 @@ BEGIN
 
 	SELECT COUNT(DISTINCT ce.email) AS 'Count'
 	FROM dbo.Contact a WITH (NOLOCK)
-	INNER JOIN dbo.ContactGroup b WITH (NOLOCK) ON a.IdContactGroup = b.IdContactGroup
 	LEFT JOIN dbo.Lead d WITH (NOLOCK) ON a.IdContact = d.IdContact
 		AND d.IdLeadStatus > 0
 	LEFT JOIN dbo.LeadStatus LS WITH (NOLOCK) ON d.IdLeadStatus = LS.IdLeadStatus
 	LEFT JOIN dbo.LeadType LT WITH (NOLOCK) ON d.IdLeadType = LT.IdLeadType
 	LEFT JOIN dbo.ContactTag CT WITH (NOLOCK) ON a.IdContact = CT.IdContact
 		AND CT.Active = 1
+	LEFT JOIN dbo.Configuration_Tags CTS WITH(NOLOCK) ON CT.IdTag=CTS.IdTag AND CTS.IsCompanySendOnly=1
 	INNER JOIN ContactEmails ce ON a.IdContact = ce.IdContact
 		AND ce.[Primary] = 1
 	LEFT JOIN Configuration_UnSubscribedEmails c WITH (NOLOCK) ON ce.Email = c.Email
@@ -171,7 +170,7 @@ BEGIN
 			)
 	WHERE (
 			@AllowAgentAccessBrokerContacts = 'Y'
-			OR b.IsShared = 'Y'
+			OR CTS.IsCompanySendOnly = 1
 			OR (
 				a.IdAgent IN (
 					SELECT a.Value
@@ -219,7 +218,6 @@ BEGIN
 				FROM dbo.Split(@IdTagGroups, ',') a
 				WHERE ISNULL(a.Value, '') <> ''
 				)
-			OR (',' + @IdGroups + ',') LIKE ('%,' + CONVERT(VARCHAR, b.IdContactGroup) + ',%')
 			)
 		AND 1 = CASE 
 			WHEN ISNULL(@Idlead, '') <> ''
@@ -255,6 +253,8 @@ BEGIN
 			ELSE 0
 			END
 END
+
+
 GO
 
 GRANT EXEC

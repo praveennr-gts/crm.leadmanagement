@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Utility_ProcessDripEmailQueueByIdDripEmail') IS NOT NULL
 	DROP PROCEDURE usp_Utility_ProcessDripEmailQueueByIdDripEmail
 GO
 
-CREATE PROCEDURE usp_Utility_ProcessDripEmailQueueByIdDripEmail @IdDripEmail INT
+CREATE  PROCEDURE [dbo].[usp_Utility_ProcessDripEmailQueueByIdDripEmail] @IdDripEmail INT
 AS
 BEGIN
 	DECLARE @IdAccount INT
@@ -17,7 +17,6 @@ BEGIN
 		,@PublicAccessToken VARCHAR(500)
 		,@IdContacts VARCHAR(MAX)
 		,@IdStatusGroups VARCHAR(MAX)
-		,@IdContactGroups VARCHAR(MAX)
 		,@IdTagGroups VARCHAR(MAX)
 		,@IdLeadTypeGroups VARCHAR(MAX)
 		,@IncludeChildrenContactsOnly CHAR(1)
@@ -59,7 +58,6 @@ BEGIN
 
 	SELECT @IdContacts = a.IdContacts
 		,@IdStatusGroups = a.IdStatusGroups
-		,@IdContactGroups = a.IdContactGroups
 		,@IdTagGroups = a.IdTagGroups
 		,@IdLeadTypeGroups = a.IdLeadTypeGroups
 		,@IncludeChildrenContactsOnly = a.IncludeChildrenContactsOnly
@@ -261,7 +259,6 @@ BEGIN
 	SELECT @IdDripEmail AS 'IdDripEmail'
 		,@IdContacts AS 'IdContacts'
 		,@IdStatusGroups AS 'IdStatusGroups'
-		,@IdContactGroups AS 'IdContactGroups'
 		,@IdTagGroups AS 'IdTagGroups'
 		,@IdLeadTypeGroups AS 'IdLeadTypeGroups'
 		,@IncludeChildrenContactsOnly AS 'IncludeChildrenContactsOnly'
@@ -303,6 +300,8 @@ BEGIN
 		,@FooterChange AS 'FooterChange'
 		,@ActivityType AS 'ActivityType'
 END
+
+
 GO
 
 GRANT EXEC

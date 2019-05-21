@@ -8,7 +8,6 @@ IF OBJECT_ID('usp_Utility_ProcessDripEmailQueue') IS NOT NULL
 	DROP PROCEDURE usp_Utility_ProcessDripEmailQueue
 GO
 
-
 CREATE PROCEDURE [dbo].[usp_Utility_ProcessDripEmailQueue]
 AS
 BEGIN
@@ -18,7 +17,6 @@ BEGIN
 		IdDripEmail = a.IdDripEmail,
 		IdContacts = a.IdContacts,
 		IdStatusGroups = a.IdStatusGroups,
-		IdContactGroups = a.IdContactGroups,
 		IdTagGroups = a.IdTagGroups,
 		IdLeadTypeGroups = a.IdLeadTypeGroups,
 		IncludeChildrenContactsOnly = a.IncludeChildrenContactsOnly,
@@ -52,6 +50,7 @@ BEGIN
 		OR (a.ProcessStatus = 10
 			AND GETDATE() >= a.ScheduledDateTime)
 END
+
 GO
 
 GRANT EXEC

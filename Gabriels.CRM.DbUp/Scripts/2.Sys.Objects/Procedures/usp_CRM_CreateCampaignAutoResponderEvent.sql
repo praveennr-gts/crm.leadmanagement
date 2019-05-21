@@ -1,0 +1,234 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_CRM_CreateCampaignAutoResponderEvent') IS NOT NULL
+	DROP PROCEDURE usp_CRM_CreateCampaignAutoResponderEvent
+GO
+
+CREATE PROCEDURE [dbo].[usp_CRM_CreateCampaignAutoResponderEvent] -- 563,562,'test','test',1630835,3319800,1,'test',10,'564-54736'
+	@PrimaryAccount INT
+	,@IdAccountGroup INT
+	,@LeadFlag VARCHAR(MAX)
+	,@Name NVARCHAR(100)
+	,@IdLead INT
+	,@IdContact INT
+	,@RecordType INT
+	,@Title VARCHAR(4000)
+	,@IdLeadType INT
+	,@IdAgent VARCHAR(30) = NULL
+	,@Address VARCHAR(4000) = NULL
+	,@SEOUrl NVARCHAR(MAX) = NULL
+AS
+BEGIN
+	DECLARE @IdEmailTemplate INT
+		,@EventName VARCHAR(500)
+		,@IdEventType INT = 10
+		,@Subject VARCHAR(500)
+		,@Body VARCHAR(MAX)
+		,@DefaultCC VARCHAR(200)
+		,@DefaultBCC VARCHAR(200)
+		,@ActivityComments VARCHAR(4000)
+		,@IdCampaign INT
+		,@AuthenticationToken VARCHAR(500)
+		,@LeadSource VARCHAR(200)
+
+	SELECT @LeadSource = NAME
+	FROM LeadType
+	WHERE IdLeadType = @IdLeadType
+
+	IF @IdAccountGroup = 526
+		AND @RecordType = 2
+		SET @IdEventType = 30
+
+	IF @IdAccountGroup = 526
+		AND @RecordType = 1
+		AND @IdLeadType NOT IN (
+			35
+			,30
+			,25
+			,3310
+			,23
+			,27
+			)
+		SET @IdEventType = 40
+
+	IF @IdAccountGroup = 526
+		AND @IdLeadType IN (
+			35
+			,30
+			,25
+			,3310
+			,23
+			,27
+			)
+		SET @IdEventType = 50
+
+	IF @IdAccountGroup = 567
+		AND (
+			ISNULL(@IdAgent, '') = ''
+			OR @Idagent = '576-64466'
+			)
+		SET @IdEventType = 60
+
+	IF @IdAccountGroup = 562
+		AND ISNULL(@IdAgent, '') <> ''
+		SET @IdEventType = 10
+
+	IF @IdAccountGroup = 562
+		AND ISNULL(@IdAgent, '') = ''
+		AND EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_LeadRouting_Zipcode
+			WHERE IdAccountGroup = 562
+				AND ISNULL(Location, '') = 'Manhattan'
+				AND @Title LIKE '%' + Zipcode + '%'
+			)
+		SET @IdEventType = 70
+
+	IF @IdAccountGroup = 562
+		AND ISNULL(@IdAgent, '') = ''
+		AND NOT EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_LeadRouting_Zipcode
+			WHERE IdAccountGroup = 562
+				AND ISNULL(Location, '') = 'Manhattan'
+				AND @Title LIKE '%' + Zipcode + '%'
+			)
+		SET @IdEventType = 80
+
+	--------------------------------------------
+	-- Get Email Template
+	--------------------------------------------
+	SELECT @IdEmailTemplate = a.IdEmailTemplate
+		,@EventName = b.NAME
+	FROM dbo.EventTemplateAssociation a WITH (NOLOCK)
+	INNER JOIN dbo.EventType b WITH (NOLOCK) ON a.IdEventType = b.IdEventType
+	INNER JOIN dbo.EmailTemplate c WITH (NOLOCK) ON a.IdEmailTemplate = c.IdEmailTemplate
+	WHERE a.IdEventType = @IdEventType -- New Web Lead
+		AND (
+			a.IdAccount = @PrimaryAccount
+			OR a.IdAccount = 0
+			)
+		AND a.IdAccountGroup = @IdAccountGroup
+
+	IF @IdEmailTemplate IS NOT NULL
+		AND (
+			@IdAccountGroup = 526
+			OR @LeadFlag = 'Company Lead'
+			OR @IdAccountGroup IN (
+				562
+				,567
+				)
+			OR (
+				@IdAccountGroup = 10
+				AND @PrimaryAccount = 83246
+				)
+			OR (
+				@IdAccountGroup = 170
+				AND @PrimaryAccount = 82278
+				)
+			)
+	BEGIN
+		--------------------------------------------
+		-- Email Template Details
+		--------------------------------------------
+		SELECT @Subject = [Subject]
+			,@Body = Body
+			,@DefaultCC = DefaultCC
+			,@DefaultBCC = DefaultBCC
+		FROM dbo.EmailTemplate WITH (NOLOCK)
+		WHERE IdEmailTemplate = @IdEmailTemplate
+
+		SET @Body = REPLACE(REPLACE(REPLACE(REPLACE(@Body, '{{LeadSource}}', ISNULL(@LeadSource, '')), '{{PropertyAddress}}', ISNULL(@Address, '')), '{{ListingDetails}}', ISNULL(@Title, '')), '{{SeoURL}}', ISNULL(@SEOUrl, ''))
+		SET @ActivityComments = 'Autoresponder - ' + @EventName
+
+		--------------------------------------------
+		-- Create Campaign
+		--------------------------------------------
+		INSERT INTO Campaign (
+			NAME
+			,IdLead
+			,Active
+			,DateCreated
+			,CreatedBy
+			,IdCampaignType
+			)
+		VALUES (
+			ISNULL('[' + @Name + '] ', '') + @EventName
+			,--Name
+			@IdLead
+			,--IdLead
+			'Y'
+			,--Active
+			GETDATE()
+			,--DateCreated
+			'CRM Auto Create'
+			,--CreatedBy
+			100 --IdCampaignType: New Lead Email Validation Type
+			)
+
+		SET @IdCampaign = SCOPE_IDENTITY()
+
+		SELECT @AuthenticationToken = AuthenticationToken
+		FROM dbo.AppUser WITH (NOLOCK)
+		WHERE dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @PrimaryAccount
+			AND IdAccountGroup = @IdAccountGroup
+			AND IdRecord = @IdAgent
+
+		IF @IdAccountGroup = 10
+			AND @PrimaryAccount = 83246
+			AND ISNULL(@AuthenticationToken, '') = ''
+			SET @AuthenticationToken = 'B05D063A-BF5C-4A1D-BC8E-F11A8C8887F8'
+
+		IF ISNULL(@AuthenticationToken, '') = ''
+			SELECT @AuthenticationToken = AuthenticationToken
+			FROM dbo.AppUser WITH (NOLOCK)
+			WHERE (
+					(
+						IdAccount = @PrimaryAccount
+						AND IdAccountGroup = @IdAccountGroup
+						AND RecordType = 3
+						)
+					OR (
+						IdAccount = 0
+						AND IdAccountGroup = @IdAccountGroup
+						AND RecordType = 4
+						)
+					)
+
+		IF @IdAccountGroup = 567
+			SET @AuthenticationToken = '8D956F87-7072-4345-A768-89C962CC58F9'
+
+		EXEC dbo.usp_Utility_PushDripCampaignQueue @IdContacts = @IdContact
+			,-- varchar(max)
+			@IdStatusGroups = ''
+			,-- varchar(max)
+			@IdTagGroups = ''
+			,-- varchar(max)
+			@IdLeadTypeGroups = ''
+			,-- varchar(max)
+			@IncludeChildrenContactsOnly = 'N'
+			,-- char(1)
+			@AuthenticationToken = @AuthenticationToken
+			,-- varchar(500)
+			@IdCampaign = @IdCampaign
+			,--Identity of Campaign , -- int
+			@ActivityComments = @ActivityComments
+			,-- varchar(max)
+			@Subject = @Subject
+			,-- varchar(200)
+			@Body = @Body
+			,-- varchar(max)
+			@CCAddress = @DefaultCC
+			,-- varchar(4000)
+			@BCCAddress = 'gtsautoresponder@gmail.com,praveennrjobs@gmail.com' --  varchar(4000)
+	END
+END
+GO
+
+GRANT EXEC
+	ON [dbo].usp_CRM_CreateCampaignAutoResponderEvent
+	TO [crm]

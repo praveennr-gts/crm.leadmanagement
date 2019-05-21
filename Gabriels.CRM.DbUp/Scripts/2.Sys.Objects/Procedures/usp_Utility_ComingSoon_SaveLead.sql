@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Utility_ComingSoon_SaveLead') IS NOT NULL
 	DROP PROCEDURE usp_Utility_ComingSoon_SaveLead
 GO
 
-CREATE PROCEDURE usp_Utility_ComingSoon_SaveLead @IdPocketListing INT
+CREATE PROCEDURE [dbo].[usp_Utility_ComingSoon_SaveLead] @IdPocketListing INT
 	,@Name NVARCHAR(100) = NULL
 	,@Email VARCHAR(20) = NULL
 	,@Phone NVARCHAR(100) = NULL
@@ -69,8 +69,7 @@ BEGIN
 	IF @IdLead IS NULL
 	BEGIN
 		INSERT INTO dbo.Contact (
-			IdContactGroup
-			,IdAgent
+			IdAgent
 			,IdAccount
 			,IdAccountGroup
 			,NAME
@@ -78,8 +77,7 @@ BEGIN
 			,Active
 			)
 		VALUES (
-			0
-			,@IdAgent
+			@IdAgent
 			,@IdAccount
 			,@IdAccountGroup
 			,ISNULL(@Name, '')
@@ -232,6 +230,7 @@ BEGIN
 
 	SELECT @IdLead AS Result
 END
+
 GO
 
 GRANT EXEC

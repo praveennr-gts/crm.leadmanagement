@@ -27,6 +27,7 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdContact INT = 0
 		,@DateModified DATETIME
+		
 
 	SET NOCOUNT ON;
 
@@ -38,6 +39,8 @@ BEGIN
 			,@IdAccountGroup = IdAccountGroup
 		FROM AppUser
 		WHERE IdAppUser = @IdAppUser
+
+		
 
 		CREATE TABLE #SyncGoogleContacts (
 			IdNo INT IDENTITY(1, 1)
@@ -164,8 +167,7 @@ BEGIN
 				ELSE IF @IdContact = 0
 				BEGIN
 					INSERT INTO dbo.Contact (
-						IdContactGroup
-						,IdAgent
+						IdAgent
 						,IdAccount
 						,IdAccountGroup
 						,NAME
@@ -174,8 +176,7 @@ BEGIN
 						,Active
 						)
 					VALUES (
-						0
-						,@IdAgent
+						@IdAgent
 						,@IdAccount
 						,@IdAccountGroup
 						,@TempName
@@ -255,6 +256,7 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
+
 GO
 
 GRANT EXEC

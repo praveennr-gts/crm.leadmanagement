@@ -30,6 +30,7 @@ BEGIN
 		,@RoutingMode INT
 		,@AuthenticationToken VARCHAR(500) = NULL
 		,@ChildRole VARCHAR(255) = NULL
+		,@IsShared BIT=0
 
 	SELECT @Idlead = IdLead
 	FROM Lead WITH (NOLOCK)
@@ -146,6 +147,18 @@ BEGIN
 			WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-manager-behavior') = 1
 				THEN 'City Realty Consultant'
 			END
+			
+	IF EXISTS(Select 1 FROM ContactTag a WITH (NOLOCK)
+	INNER JOIN Configuration_Tags b WITH (NOLOCK) ON a.IdTag = b.IdTag
+		AND b.IdAccountGroup = @IdAccountGroup
+		AND (
+			b.IdAccount = @IdAccount
+			OR b.IdAccount = 0
+			)
+	WHERE a.IdContact = @IdContact
+		AND a.Active = 1
+		AND b.IsCompanySendOnly=1)
+	SET @IsShared=1
 
 	------------------------------------------------------------------
 	-- User Details
@@ -153,10 +166,6 @@ BEGIN
 	IF @IdAccount IS NOT NULL
 	BEGIN
 		SELECT IdContact = a.IdContact
-			,IdContactGroup = a.IdContactGroup
-			,ContactGroupName = b.NAME
-			,b.[Key] AS 'ContactGroupKey'
-			,IsContactGroupRestricted = b.IsRestricted
 			,IdParentContact = a.IdParentContact
 			,ParentContactName = ISNULL(c.NAME, '')
 			,IdAccount = a.IdAccount
@@ -246,7 +255,6 @@ BEGIN
 			,a.IdAppUserConsultant
 			,d.DateAssigned
 		FROM dbo.Contact a WITH (NOLOCK)
-		INNER JOIN dbo.ContactGroup b WITH (NOLOCK) ON a.IdContactGroup = b.IdContactGroup
 		LEFT JOIN dbo.Contact c WITH (NOLOCK) ON a.IdParentContact = c.IdContact
 		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON a.IdContact = d.IdContact
 		--AND d.IdLeadStatus > 0
@@ -303,7 +311,6 @@ BEGIN
 					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
 						a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
-						OR c.IdAgent = ISNULL(@IdAgent, c.IdAgent)
 						OR d.IdLeadStatus >= 1000
 						OR e.IdLeadStatus >= 1000
 						OR (
@@ -314,7 +321,7 @@ BEGIN
 							SELECT IdAgent
 							FROM #Cache_AgentTeamIdAgents
 							)
-						OR b.IsShared = 'Y'
+						OR @IsShared = 1
 						OR a.IdAppUserConsultant = @IdAppUser
 						OR CSO.IdContact IS NOT NULL
 						)
@@ -553,7 +560,8 @@ BEGIN
 	  FOR SyncProviderType IN ([1], [2], [3])
 	) PIV;
 	END
-GO
+	
+	GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactById

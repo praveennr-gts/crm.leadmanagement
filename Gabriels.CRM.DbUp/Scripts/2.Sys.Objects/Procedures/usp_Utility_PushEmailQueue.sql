@@ -1,4 +1,4 @@
-ï»¿SET ANSI_NULLS ON
+SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -30,7 +30,6 @@ CREATE PROCEDURE [dbo].[usp_Utility_PushEmailQueue] @IdContact INT
 	,@IdAccount INT = NULL
 	,@AccountName VARCHAR(500) = NULL
 	,@IdWebsite INT = NULL
-	,@IdContactGroup INT = NULL
 	,@PublicAccessToken VARCHAR(500) = NULL
 AS
 BEGIN
@@ -152,8 +151,6 @@ BEGIN
 		AND @IdWebsite = 452
 		SET @EmailEnableUnsubscription = 'N'
 
-	IF ISNULL(@IdContactGroup, '') = 325
-		SET @EmailEnableUnsubscription = 'N'
 
 	--Kuper Service URL change--KUPER-441
 	IF @IdWebsite = 452
@@ -303,9 +300,9 @@ BEGIN
 			IF @IdWebsite = 258
 			BEGIN
 				SET @FooterCode = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important; "><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr>
-												<td style="color:#737373; font-size: 6pt; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;' + @RomanYear + ' Sothebyâ€™s International Realty and the Sothebyâ€™s International Realty logo are registered (or unregistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity.
+												<td style="color:#737373; font-size: 6pt; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;' + @RomanYear + ' Sotheby’s International Realty and the Sotheby’s International Realty logo are registered (or unregistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity.
 												</tr></tbody></table></div>'
-				SET @FooterCodeText = 'Â©'+@RomanYear+ ' Sothebyâ€™s International Realty and the Sothebyâ€™s International Realty logo are registered (or unregistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity.'
+				SET @FooterCodeText = '©'+@RomanYear+ ' Sotheby’s International Realty and the Sotheby’s International Realty logo are registered (or unregistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity.'
 				SET @FooterChange = 'Y'
 			END
 
@@ -317,10 +314,10 @@ BEGIN
 				IF @IdAccountGroup = 10
 					AND @IdAccount = 83246 -------------For Decker Bullock	
 					SELECT @Unsubscribe = '<div style="margin:0;padding-bottom:20px;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:600px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of GoldenGate SIR 
-                                                <br> located at 100 Tiburon Blvd., Suite 200, Mill Valley, CA 94941.<br>Golden Gate Sothebyâ€™s International Realty respects your privacy. To opt-out of this mailing, please click here: ' --------------Line Break remove
+                                                <br> located at 100 Tiburon Blvd., Suite 200, Mill Valley, CA 94941.<br>Golden Gate Sotheby’s International Realty respects your privacy. To opt-out of this mailing, please click here: ' --------------Line Break remove
 						+ '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
 						,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of GoldenGate SIR 
-                                                <br> located at 100 Tiburon Blvd., Suite 200, Mill Valley, CA 94941.<br>Golden Gate Sothebyâ€™s International Realty respects your privacy. To opt-out of this mailing, please click here: ' --------------Line Break remove
+                                                <br> located at 100 Tiburon Blvd., Suite 200, Mill Valley, CA 94941.<br>Golden Gate Sotheby’s International Realty respects your privacy. To opt-out of this mailing, please click here: ' --------------Line Break remove
 						+ @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid
 						--FROM vw_Admin_Accounts a  WITH(NOLOCK)
 						--                LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] b  WITH(NOLOCK)
@@ -460,6 +457,7 @@ BEGIN
 		SET @IdEmail = SCOPE_IDENTITY()
 	END
 END
+
 GO
 
 GRANT EXEC

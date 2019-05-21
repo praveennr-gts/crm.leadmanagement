@@ -932,7 +932,6 @@ BEGIN
 				,DateArchived
 				,IdContact
 				,IdParentContact
-				,IdContactGroup
 				,IdAgent
 				,IdAccount
 				,IdAccountGroup
@@ -950,7 +949,6 @@ BEGIN
 				,GETDATE()
 				,IdContact
 				,IdParentContact
-				,IdContactGroup
 				,IdAgent
 				,IdAccount
 				,IdAccountGroup
@@ -1243,8 +1241,10 @@ BEGIN
 		END CATCH
 	END
 END
+
+
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_Utility_PurgeContactLead]
+	ON [dbo].usp_Utility_PurgeContactLead
 	TO [crm]

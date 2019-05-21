@@ -8,8 +8,8 @@ IF OBJECT_ID('usp_CRM_CreateContact') IS NOT NULL
 	DROP PROCEDURE usp_CRM_CreateContact
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdContactGroup INT
-	,@IdAgent VARCHAR(50)
+CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] 
+	@IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@Name NVARCHAR(100)
@@ -134,7 +134,8 @@ BEGIN
 			,@MaxId INT = 0
 			,@TagId INT
 			,@EventName VARCHAR(1000)
-			,@IsDuplicate BIT = 0			
+			,@IsDuplicate BIT = 0
+			,@NewIdCompany INT
 
 		IF @IdLeadStatus IS NULL
 		BEGIN
@@ -312,8 +313,7 @@ BEGIN
 					END
 
 					INSERT INTO dbo.Contact (
-						idcontactgroup
-						,idparentcontact
+						idparentcontact
 						,idagent
 						,idaccount
 						,idaccountgroup
@@ -336,8 +336,7 @@ BEGIN
 						,IdAppUserConsultant
 						)
 					VALUES (
-						@IdContactGroup
-						,@IdParentContact
+						@IdParentContact
 						,Isnull(@IdAgent, '')
 						,@IdAccount
 						,@IdAccountGroup
@@ -452,45 +451,23 @@ BEGIN
 						,[primary]
 					FROM @ContactEmails
 
-					---Contact Company
-					IF ISNULL(@IdCompany, '') <> ''
+					IF Isnull(@CompanyName, '') <> ''
+						AND Isnull(@IdCompany, '') = ''
 					BEGIN
-						UPDATE ContactCompanies
-						SET [Name] = @CompanyName
-							,EmployeeCount = @CompanyEmployeeCount
-						WHERE IdCompany = @IdCompany
-					END
-					ELSE IF ISNULL(@CompanyName, '') <> ''
-					BEGIN
-						IF NOT EXISTS (
-								SELECT TOP 1 1
-								FROM ContactCompanies
-								WHERE IdWebsite = @IdWebsite
-									AND [Name] = @CompanyName
-								)
-						BEGIN
-							INSERT INTO ContactCompanies (
-								IdWebsite
-								,[Name]
-								,EmployeeCount
-								)
-							SELECT @IdWebsite
-								,@CompanyName
-								,@CompanyEmployeeCount
+						INSERT INTO contactcompanies (
+							idwebsite
+							,NAME
+							,employeecount
+							)
+						SELECT @IdWebsite
+							,@CompanyName
+							,@CompanyEmployeeCount
 
-							SET @IdCompany = SCOPE_IDENTITY()
-						END
-						ELSE
-						BEGIN
-							SELECT @IdCompany = IdCompany
-							FROM ContactCompanies
-							WHERE IdWebsite = @IdWebsite
-								AND [Name] = @CompanyName
-						END
+						SET @NewIdCompany = Scope_identity()
 
-						UPDATE Contact
-						SET IdCompany = @IdCompany
-						WHERE IdContact = @IdContact
+						UPDATE contact
+						SET idcompany = @NewIdCompany
+						WHERE idcontact = @Idcontact
 					END
 
 					INSERT INTO contactaddresses (
@@ -825,18 +802,15 @@ BEGIN
 					SELECT @IdContact
 						,''
 						,1
-					
 					UNION
-					
 					SELECT @IdContact
 						,''
 						,2
-					
 					UNION
-					
 					SELECT @IdContact
 						,''
 						,3
+					
 
 					--------------------------------------------------- 
 					-- Create Lead 
@@ -1192,6 +1166,7 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
+
 GO
 
 GRANT EXEC

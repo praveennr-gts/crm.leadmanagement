@@ -1,10 +1,11 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
 IF OBJECT_ID('usp_Project_GetTaskDetails') IS NOT NULL
-    DROP PROCEDURE usp_Project_GetTaskDetails
+	DROP PROCEDURE usp_Project_GetTaskDetails
 GO
 
 CREATE PROCEDURE [dbo].[usp_Project_GetTaskDetails]-- 96,252
@@ -43,7 +44,7 @@ BEGIN
 		BEGIN
 
 		DECLARE 
-		@IdContacts VARCHAR(MAX),@IdStatusGroups VARCHAR(MAX),@IdContactGroups VARCHAR(MAX),
+		@IdContacts VARCHAR(MAX),@IdStatusGroups VARCHAR(MAX),
 		@IdTagGroups VARCHAR(MAX),@IdLeadTypeGroups VARCHAR(MAX),@RecipientType VARCHAR(200),
 		@RecipientList VARCHAR(MAX),@sql nvarchar(max)
 
@@ -51,7 +52,6 @@ BEGIN
 
 		select @IdContacts=IdContacts,
 		@IdStatusGroups=IdStatusGroups,
-		@IdContactGroups=IdContactGroups,
 		@IdTagGroups=IdTagGroups,
 		@IdLeadTypeGroups=IdLeadTypeGroups 
 		from ApprovalQueue_Tasks_EmailDetails
@@ -74,18 +74,6 @@ BEGIN
 
 SET @RecipientType='Lead Status '
 SET @sql='SELECT STUFF( (SELECT '','' + ISNULL(Name,'''') FROM dbo.LeadStatus WHERE IdLeadStatus IN('+@IdStatusGroups+') FOR XML PATH ('''')), 1, 1, '''')'
- 
-Insert Into #Recipient
-exec sp_executesql @sql
-
-END
-
-ELSE
-IF ISNULL(@IdContactGroups,'')<>''
-BEGIN
-
-SET @RecipientType='Contact Groups '
-SET @sql='SELECT STUFF( (SELECT '','' + ISNULL(Name,'''') FROM dbo.ContactGroup WHERE IdContactGroup IN('+@IdContactGroups+') FOR XML PATH ('''')), 1, 1, '''')'
  
 Insert Into #Recipient
 exec sp_executesql @sql
@@ -198,9 +186,12 @@ END
 		RAISERROR (@ErrorMessage, 16, 1);
 		
 		SELECT 1 AS Result;
-    ENd CATCH
+    END CATCH
     
 END
+
 GO
 
-GRANT EXEC ON [dbo].[usp_Project_GetTaskDetails] TO [crm]
+GRANT EXEC
+	ON [dbo].usp_Project_GetTaskDetails
+	TO [crm]

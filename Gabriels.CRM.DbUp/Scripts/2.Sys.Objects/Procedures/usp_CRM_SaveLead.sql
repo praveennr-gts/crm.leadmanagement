@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -86,6 +87,7 @@ BEGIN
 		,@Id INT
 		,@SQL_Assign NVARCHAR(MAX)
 		,@PARAMDEFINITION_Assign NVARCHAR(MAX)
+		,@IdTag INT
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -558,9 +560,19 @@ BEGIN
 		------------------------------------------------------------
 		--Assigning Contact Group as Lead for Terrace SIR
 		------------------------------------------------------------
+		
+		------------------------------------------------------------
+		--Assigning Contact Group as Agent Private Group For GGSIR AND TTRSIR
+		------------------------------------------------------------
 		IF @Idaccountgroup = 10
 			AND @PrimaryAccount = 696
-			SET @IdContactGroup = 186 --Lead Contact Group
+			Select @IdTag=IdTag From Configuration_Tags Where IdAccountGroup=@Idaccountgroup AND IdAccount=@PrimaryAccount AND Name='Lead' AND IsCompany=1
+		ELSE
+		IF @Idaccountgroup = 279 OR (@Idaccountgroup=10 AND @PrimaryAccount=83246)
+		Select @IdTag=IdTag From Configuration_Tags Where IdAccountGroup=@Idaccountgroup AND (IdAccount=@PrimaryAccount OR IdAccount=0) AND Name='Agent Private Group' AND IsCompany=1
+		ELSE
+		Select @IdTag=IdTag From Configuration_Tags Where IdAccountGroup=@Idaccountgroup AND (IdAccount=@PrimaryAccount OR IdAccount=0) AND Name='Default' AND IsCompany=1
+			
 
 		-----------------------------------------------------------
 		---Kuper SIR Change, assigning leads to admin
@@ -784,22 +796,39 @@ BEGIN
 			END
 
 			--StreetEasy - Multiple Inquiry Check
-			IF @IdLeadType = 27
+			IF @IdLeadType=27
 			BEGIN
 				IF EXISTS (
-						SELECT TOP 1 1
-						FROM dbo.LeadRecordAssociation WITH (NOLOCK)
-						WHERE IdLead = @IdLead
-							AND CAST(REPLACE(@IdRecord, 'StreetEasy-l-', '') AS BIGINT) BETWEEN CAST(REPLACE(IdRecord, 'StreetEasy-l-', '') AS BIGINT) - 10
-								AND CAST(REPLACE(IdRecord, 'StreetEasy-l-', '') AS BIGINT) + 10
-							AND RecordType = @RecordType
-							AND [Message] = @Message
-						)
-				BEGIN
-					SELECT @IdLead AS Result
+					SELECT TOP 1 1
+					FROM dbo.LeadRecordAssociation WITH (NOLOCK)
+					WHERE IdLead = @IdLead
+						--AND CAST(REPLACE(@IdRecord,'StreetEasy-l-','') AS BIGINT) between CAST(REPLACE(IdRecord,'StreetEasy-l-','') AS BIGINT)-10 AND CAST(REPLACE(IdRecord,'StreetEasy-l-','') AS BIGINT)+10
+						AND RecordType = @RecordType
+						AND [Message] = @Message
+						AND DATEDIFF(ss, DateCreated, GETDATE()) <= 10
+					)
+			BEGIN
+				SELECT @IdLead AS Result
 
-					RETURN
-				END
+				RETURN
+			END
+			END
+			
+			IF @IdWebsite = 562
+			BEGIN
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM dbo.LeadRecordAssociation WITH (NOLOCK)
+					WHERE IdLead = @IdLead
+						AND ReferrerUrl = @SEOUrl
+						AND DATEDIFF(ss, DateCreated, GETDATE()) < 5
+					)
+	
+			BEGIN
+			SELECT @IdLead AS Result
+
+			RETURN
+			END
 			END
 		END
 
@@ -869,8 +898,7 @@ BEGIN
 			-- Add Contact
 			--------------------------------------------
 			INSERT INTO dbo.Contact (
-				IdContactGroup
-				,IdAgent
+				IdAgent
 				,IdAccount
 				,IdAccountGroup
 				,NAME
@@ -881,8 +909,6 @@ BEGIN
 				,ExtraInfo --,Tag
 				)
 			VALUES (
-				@IdContactGroup
-				,-- IdContactGroup - int
 				COALESCE(@ContactIdAgent, '')
 				,@PrimaryAccount
 				,-- IdAccount - int
@@ -930,14 +956,15 @@ BEGIN
 				,0
 				,1
 
+			IF @IdTag>1
 			INSERT INTO dbo.ContactTag (
 				IdContact
-				,Tag
+				,IdTag
 				,Active
 				)
 			VALUES (
 				@IdContact
-				,ISNULL(@Tag, '')
+				,@IdTag
 				,1
 				)
 
@@ -1668,6 +1695,7 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
+
 GO
 
 GRANT EXEC

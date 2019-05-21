@@ -13,12 +13,14 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetContactTags] @IdAppUser INT
 	,@IncludeCompany BIT = 1
 	,@IncludeCreatedByInfo BIT = 0
 	,@EnableAgentContactGroup BIT = 0
+	,@IncludeCompanySendOnly BIT = 0
 	WITH RECOMPILE
 AS
 BEGIN
 	DECLARE @IdAccount INT
 		,@IdAccountgroup INT
 		,@IdAgent VARCHAR(50) = NULL
+		,@DisplayCompanySendOnly BIT = 0
 
 	SELECT @IdAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountgroup, IdAccount)
 		,@IdAccountgroup = IdAccountgroup
@@ -28,7 +30,12 @@ BEGIN
 			ELSE NULL
 			END
 	FROM appuser WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser;;
+	WHERE IdAppUser = @IdAppUser
+
+	IF (dbo.udf_IsUserAuthorized(@IdAppUser, 'associate-company-send-only-tag') = 1)
+		AND (dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-company-send-only-tag') = 1)
+		AND @IncludeCompanySendOnly=1
+	SET @DisplayCompanySendOnly=1;;
 
 	WITH CTEResults
 	AS (
@@ -93,9 +100,15 @@ BEGIN
 				@IncludeCompany = 1
 				AND co.IsCompany = 1
 				)
+			OR (
+				@DisplayCompanySendOnly = 1
+				AND co.IsCompanySendOnly = 1
+				)
 			)
 	ORDER BY NAME
 END
+
+
 GO
 
 GRANT EXEC

@@ -8,8 +8,8 @@ IF OBJECT_ID('usp_CRM_EWS_CreateContact') IS NOT NULL
 	DROP PROCEDURE usp_CRM_EWS_CreateContact
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_EWS_CreateContact] @IdContactGroup INT
-	,@IdAgent VARCHAR(50)
+CREATE PROCEDURE [dbo].[usp_CRM_EWS_CreateContact]
+	@IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@IdAppUser INT
@@ -32,6 +32,11 @@ BEGIN
 			,@IdLead INT
 
 		SET @IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+
+		SELECT @IdWebsite = IdWebsite
+			FROM Cache_ParentAccounts WITH (NOLOCK)
+			WHERE IdAccountGroup = @IdAccountGroup
+				AND IdAccount = @IdAccount
 
 		CREATE TABLE #Email (
 			IdEmail INT Identity(1, 1)
@@ -63,8 +68,7 @@ BEGIN
 		IF @IdContact IS NULL
 		BEGIN
 			INSERT INTO dbo.Contact (
-				IdContactGroup
-				,IdAgent
+				IdAgent
 				,IdAccount
 				,IdAccountGroup
 				,NAME
@@ -74,8 +78,7 @@ BEGIN
 				,SubscribedToEmails
 				)
 			VALUES (
-				@IdContactGroup
-				,ISNULL(@IdAgent, '')
+				ISNULL(@IdAgent, '')
 				,@IdAccount
 				,@IdAccountGroup
 				,ISNULL(@Name, '')
@@ -122,11 +125,6 @@ BEGIN
 			SELECT @IdContactType = IdContactType
 			FROM Contact_ContactTypes WITH (NOLOCK)
 			WHERE NAME = 'Residential Buyer'
-
-			SELECT @IdWebsite = IdWebsite
-			FROM Cache_ParentAccounts WITH (NOLOCK)
-			WHERE IdAccountGroup = @IdAccountGroup
-				AND IdAccount = @IdAccount
 
 			INSERT INTO dbo.Lead (
 				IdWebsite
@@ -219,6 +217,7 @@ BEGIN
 				);
 	END CATCH
 END
+
 GO
 
 GRANT EXEC

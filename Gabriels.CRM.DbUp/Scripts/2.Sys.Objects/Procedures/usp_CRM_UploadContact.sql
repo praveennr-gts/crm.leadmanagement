@@ -8,8 +8,7 @@ IF OBJECT_ID('usp_CRM_UploadContact') IS NOT NULL
 	DROP PROCEDURE usp_CRM_UploadContact
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdContactGroup INT
-	,@IdAgent VARCHAR(50)
+CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@Name NVARCHAR(100)
@@ -175,8 +174,7 @@ BEGIN
 		IF @IdContact IS NULL
 		BEGIN
 			INSERT INTO dbo.Contact (
-				IdContactGroup
-				,IdParentContact
+				IdParentContact
 				,IdAgent
 				,IdAccount
 				,IdAccountGroup
@@ -192,8 +190,7 @@ BEGIN
 				,AdditionalInfo
 				)
 			VALUES (
-				@IdContactGroup
-				,@IdParentContact
+				@IdParentContact
 				,COALESCE(@Contact_IdAgent, @IdAgent, '')
 				,@IdAccount
 				,@IdAccountGroup
@@ -507,7 +504,6 @@ BEGIN
 			INSERT INTO [Archive_Contact_Upload] (
 				IdContact
 				,IdParentContact
-				,IdContactGroup
 				,IdAgent
 				,IdAccount
 				,IdAccountGroup
@@ -524,7 +520,6 @@ BEGIN
 				)
 			SELECT IdContact
 				,IdParentContact
-				,IdContactGroup
 				,IdAgent
 				,IdAccount
 				,IdAccountGroup
@@ -654,8 +649,7 @@ BEGIN
 			WHERE IdContact = @IdContact
 
 			UPDATE Contact
-			SET IdContactGroup = @IdContactGroup
-				,IdParentContact = @IdParentContact
+			SET IdParentContact = @IdParentContact
 				,IdAgent = COALESCE(@Contact_IdAgent, @IdAgent, IdAgent)
 				,IdAccount = @IdAccount
 				,IdAccountGroup = @IdAccountGroup
