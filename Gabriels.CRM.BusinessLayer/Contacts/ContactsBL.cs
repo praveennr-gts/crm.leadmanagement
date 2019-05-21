@@ -396,9 +396,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				result.First().TotalResults = contacts.Item2;
 			}
 
-			Task.WaitAll(_contactCollectionParentContactProcessor.ProcessAsync(result),
-						_contactCollectionConsultantProcessor.ProcessAsync(result),
-						_contactCollectionCompanyInfoProcessor.ProcessAsync(result));
+			await _contactCollectionParentContactProcessor.ProcessAsync(result);
+			await _contactCollectionConsultantProcessor.ProcessAsync(result);
+			await _contactCollectionCompanyInfoProcessor.ProcessAsync(result);
 
 			return result;
 		}
