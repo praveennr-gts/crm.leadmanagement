@@ -83,7 +83,6 @@ namespace Gabriels.CRM.LeadManagement
        public int IdDripEmail { get; set; }
        public string IdStatusGroups { get; set; }
        public string IdLeadTypeGroups { get; set; }
-       public string IdContactGroups { get; set; }
        public string IdContacts { get; set; }
        public string IdTagGroups { get; set; }
        public int ProcessStatus { get; set; }
@@ -100,7 +99,6 @@ namespace Gabriels.CRM.LeadManagement
            IdDripEmail = (Record.Table.Columns.Contains("IdDripEmail")) ? Convert.ToInt32(Record["IdDripEmail"]) : 0;
            IdStatusGroups = (Record.Table.Columns.Contains("IdStatusGroups")) ? Convert.ToString(Record["IdStatusGroups"]) : "";
            IdLeadTypeGroups = (Record.Table.Columns.Contains("IdLeadTypeGroups")) ? Convert.ToString(Record["IdLeadTypeGroups"]) : "";
-           IdContactGroups = (Record.Table.Columns.Contains("IdContactGroups")) ? Convert.ToString(Record["IdContactGroups"]) : "";
            IdTagGroups = (Record.Table.Columns.Contains("IdTagGroups")) ? Convert.ToString(Record["IdTagGroups"]) : "";
            ProcessStatus = (Record.Table.Columns.Contains("ProcessStatus")) ? Convert.ToInt32(Record["ProcessStatus"]) : 0;
 
