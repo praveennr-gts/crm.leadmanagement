@@ -25,11 +25,11 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-	FROM AppUser
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
 	SELECT @IdWebsite = IdWebsite
-	FROM Cache_ParentAccounts
+	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 

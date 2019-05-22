@@ -25,11 +25,11 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-	FROM AppUser
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
 	SELECT @IdWebsite = IdWebsite
-	FROM Cache_ParentAccounts
+	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
@@ -48,7 +48,7 @@ BEGIN
 	INTO #SearchResults
 	FROM PrintDocuments pd WITH (NOLOCK)
 	INNER JOIN Listing_PrintDocuments lp WITH (NOLOCK) ON pd.IdDocument = lp.IdPrintDocument
-	INNER JOIN #idappuser id ON pd.IdAppuser = id.idappuser
+	INNER JOIN #idappuser id WITH (NOLOCK) ON pd.IdAppuser = id.idappuser
 	WHERE pd.Active = 'Y'
 		AND (
 			pd.IdAppuser = @IdAppUser
