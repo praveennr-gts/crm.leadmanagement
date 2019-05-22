@@ -105,11 +105,11 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 
-					#endregion
-					
-					#region GetQuickSearchResults
+                    #endregion
 
-					case PageAction.GetQuickSearchResults:
+                    #region GetQuickSearchResults
+
+                    case PageAction.GetQuickSearchResults:
 						{
 							string term = ActionParameters.GetString("keyword");
 
