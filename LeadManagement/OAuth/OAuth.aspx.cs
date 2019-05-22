@@ -1,13 +1,13 @@
-﻿using System;
+﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Security;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.LeadManagement;
+using System;
 using System.IO;
 using System.Net;
 using System.Text;
 using System.Web;
 using System.Web.UI;
-using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.BusinessLayer.Security;
-using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.LeadManagement;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement
@@ -15,10 +15,12 @@ namespace LeadManagement
 	public class OAuth : BasePage
 	{
 		private string _code = string.Empty;
+		private const string ProtocolHeader = "X-Forwarded-Proto";
+
 		public bool Success = false;
 
 		public string OAuthType { get; set; }
-		
+
 		public IAccountBL AccountBL { get; set; }
 		public IMD5Hasher MD5Hasher { get; set; }
 
@@ -126,7 +128,7 @@ namespace LeadManagement
 								oauthSyncConfiguration.auth_uri,
 								oauthSyncConfiguration.client_id,
 								oauthSyncConfiguration.scope,
-								(Request.IsSecureConnection ? "https://" : "http://") + Request.Url.Host + "/" + oauthSyncConfiguration.crm_oauth_path,
+								(IsSecureConnection ? "https://" : "http://") + Request.Url.Host + "/" + oauthSyncConfiguration.crm_oauth_path,
 								state
 							);
 							Response.Redirect(authCodeUrl);
@@ -150,7 +152,18 @@ namespace LeadManagement
 			}));
 		}
 
-		private OAuthSyncConfiguration GetOAuthSyncConfiguration(){
+		private bool IsSecureConnection
+		{
+			get
+			{
+				var protocol = Request.Headers[ProtocolHeader] ?? string.Empty;
+
+				return Request.IsSecureConnection || String.Equals(protocol.Trim(), "https", StringComparison.InvariantCultureIgnoreCase);
+			}
+		}
+
+		private OAuthSyncConfiguration GetOAuthSyncConfiguration()
+		{
 			return Action == PageAction.GoogleOAuth ? LeadManagementHelper.GoogleSyncConfiguration : LeadManagementHelper.Office365SyncConfiguration;
 		}
 	}
