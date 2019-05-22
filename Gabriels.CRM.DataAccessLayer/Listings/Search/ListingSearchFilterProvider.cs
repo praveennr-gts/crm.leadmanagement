@@ -9,9 +9,9 @@ using Nest;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 {
-	class ListingSearchListingProvider : IListingSearchFilterProvider
+	class ListingSearchFilterProvider : IListingSearchFilterProvider
 	{
-		public ListingSearchListingProvider()
+		public ListingSearchFilterProvider()
 		{ }
 
 		public QueryContainer GetAccountFilter(int idAccountGroup, int idClient, int? idAccount) 
@@ -51,8 +51,27 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 				return null;
 			}
 
-			return new QueryContainerDescriptor<RawSalesRecord>().Term(term => term.Field(field => field.Broker.Id).Value(idBrokerPartial));
+			return new QueryContainerDescriptor<RawSalesRecord>().Wildcard(field => field.Broker.Id, string.Format("{0}*",idBrokerPartial));
+		}
 
+		public QueryContainer GetRecordTypeFilter(string type)
+		{
+			if (string.IsNullOrEmpty(type))
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<RawSalesRecord>().Term(field => field.Meta.Type, type);
+		}
+
+		public QueryContainer GetIdWebArrayFilter(string[] idWebArray)
+		{
+			if (idWebArray == null || idWebArray.Length == 0)
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<RawSalesRecord>().Terms(term => term.Field(field => field.Meta.IdWeb).Terms(idWebArray));
 		}
 	}
 }

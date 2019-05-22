@@ -148,7 +148,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			{
 				var queryContainer = _listingSearchFilterProvider.GetAccountFilter(idAccountGroup, idWebsite, idAccount) && _listingSearchFilterProvider.GetIdAgentFilter(idAgent);
 
-				queryContainer = queryContainer && _listingSearchFilterProvider.GetShowOnlyBrokersFilter(fields["idBrokerPartial"].ToString());
+				//queryContainer = queryContainer && _listingSearchFilterProvider.GetShowOnlyBrokersFilter(fields["idBrokerPartial"].ToString());
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetRecordTypeFilter(fields["type"].ToString());
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetIdWebArrayFilter(Array.ConvertAll((object[])fields["ids"], Convert.ToString));
 
 
 				var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom).Size(size.HasValue ? size : 15).Query(query => queryContainer);

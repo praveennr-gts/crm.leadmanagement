@@ -193,7 +193,7 @@
     <Compile Include="Files\FilesDAL.cs" />
     <Compile Include="Help\ConfluenceHelpDAL.cs" />
     <Compile Include="Listings\Search\IListingSearchFilterProvider.cs" />
-    <Compile Include="Listings\Search\ListingSearchListingProvider.cs" />
+    <Compile Include="Listings\Search\ListingSearchFilterProvider.cs" />
     <Compile Include="MassEmail\MassEmailDAL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteDAL.cs" />
     <Compile Include="Templates\TemplatesDAL.cs" />

@@ -14,5 +14,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 		QueryContainer GetIdAgentFilter(string idAgent);
 
 		QueryContainer GetShowOnlyBrokersFilter(string idBrokerPartial);
+
+		QueryContainer GetRecordTypeFilter(string type);
+
+		QueryContainer GetIdWebArrayFilter(string[] idWebArray);
 	}
 }

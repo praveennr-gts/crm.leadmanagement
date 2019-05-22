@@ -53,6 +53,7 @@ using Gabriels.CRM.DataAccessLayer.Deals;
 using Gabriels.CRM.DataAccessLayerContracts.Help;
 using Gabriels.CRM.DataAccessLayer.Help;
 using Gabriels.CRM.DataAccessLayerContracts.ComingSoonPropertyWebsite;
+using Gabriels.CRM.DataAccessLayer.Listings.Search;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -89,6 +90,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<DapperStatsMessageProvider>().As<IQueryStatsMessageProvider>();
 			builder.RegisterType<ContactSortFieldProvider>().As<IContactSortFieldProvider>();
 			builder.RegisterType<ContactSearchFilterProvider>().As<IContactSearchFilterProvider>();
+			builder.RegisterType<ListingSearchFilterProvider>().As<IListingSearchFilterProvider>();
 			builder.RegisterType<FieldSuffixProvider>().As<IFieldSuffixProvider>();
 			builder.RegisterType<CompanyLeadFlagProvider>().As<ICompanyLeadFlagProvider>();
 

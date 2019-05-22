@@ -255,10 +255,24 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			string IdAgent = user.IdAgent;
 
 			var fields = new Dictionary<string, object>();
+			fields.Add("idBrokerPartial", Website.IdWebsite + "-b");
+			fields.Add("type", MetaTypeValue.Sales);
+			fields.Add("ids", new[] { "5EE7R3", "5N6P4H" });
 
 			var listingInfoList = await _listingsDAL.GetFilteredListingsAsync(IdAccountGroup, Website.IdWebsite, IdAccount, IdAgent, fields, 0, 10, "datecreated", false);
 
 			return Mapper.Map< IEnumerable<ListingES>>(listingInfoList.Item1);
 		}
+	}
+
+	public class MetaTypeValue
+	{
+		public const string Sales = "Sales";
+		public const string SalesCommunities = "Sales Communities";
+		public const string Rentals = "Rentals";
+		public const string Sold = "Sold";
+		public const string Rented = "Rented";
+		// TODO: DAL. ES. VacationRentals Meta.Type value?
+		public const string VacationRentals = "Vacation Rentals";
 	}
 }
