@@ -110,6 +110,7 @@ BEGIN
 						FROM dbo.CalendarEvent a
 						INNER JOIN Calendar_ExternalSync b ON a.IdCalendarEvent = b.IdCalendar
 						INNER JOIN #SyncCalendarEventData c ON b.IdCalendar = c.IdCalendarEvent
+							OR b.ExternalSyncId = c.ExternalSyncId
 						WHERE c.IdNo = @MinId
 							AND b.SyncProviderType = 2
 						)
@@ -133,14 +134,17 @@ BEGIN
 					FROM dbo.CalendarEvent a
 					INNER JOIN Calendar_ExternalSync b ON a.IdCalendarEvent = b.IdCalendar
 					INNER JOIN #SyncCalendarEventData c ON b.IdCalendar = c.IdCalendarEvent
+						OR b.ExternalSyncId = c.ExternalSyncId
 					WHERE c.IdNo = @MinId
 						AND b.SyncProviderType = 2
+						AND c.DateModified > a.DateModified
 
 					UPDATE b
 					SET b.ExternalSyncId = ISNULL(@TempExternalSyncId, b.ExternalSyncId)
 					FROM dbo.CalendarEvent a
 					INNER JOIN Calendar_ExternalSync b ON a.IdCalendarEvent = b.IdCalendar
 					INNER JOIN #SyncCalendarEventData c ON b.IdCalendar = c.IdCalendarEvent
+						OR b.ExternalSyncId = c.ExternalSyncId
 					WHERE c.IdNo = @MinId
 						AND b.SyncProviderType = 2
 				END
