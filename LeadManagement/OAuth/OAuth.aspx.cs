@@ -54,7 +54,7 @@ namespace LeadManagement
 							string postData = "code=" + _code;
 							postData += "&client_id=" + oauthSyncConfiguration.client_id;
 							postData += "&client_secret=" + HttpUtility.UrlEncode(oauthSyncConfiguration.client_secret); //for office365 the client secret needs to be url encoded
-							postData += "&redirect_uri=" + (Request.IsSecureConnection ? "https://" : "http://") + Request.Url.Host + "/" + oauthSyncConfiguration.crm_oauth_path;
+							postData += "&redirect_uri=" + (IsSecureConnection ? "https://" : "http://") + Request.Url.Host + "/" + oauthSyncConfiguration.crm_oauth_path;
 							postData += "&grant_type=authorization_code";
 
 							byte[] data = Encoding.UTF8.GetBytes(postData);
@@ -75,6 +75,9 @@ namespace LeadManagement
 								if (streamTxt != null)
 								{
 									string responseString = new StreamReader(streamTxt).ReadToEnd();
+
+									ExceptionLogger.LogInfo(new CRMException(String.Format("OAuth Response: {0}", response)));
+									
 									OAuthSyncResponse obj = (OAuthSyncResponse)LeadManagementHelper.Deserialize(responseString, typeof(OAuthSyncResponse));
 									if (!obj.Equals(default(OAuthSyncResponse)))
 									{
@@ -109,7 +112,7 @@ namespace LeadManagement
 							}
 							catch (Exception ex)
 							{
-								ExceptionLogger.LogException(new CRMException(String.Format("GoogleSync Getting Response from Google from {0} - {1}", Request.Url.Host, currentUser.Token), ex));
+								ExceptionLogger.LogException(new CRMException(String.Format("Getting OAuth Response from {0} - {1}", Request.Url.Host, currentUser.Token), ex));
 							}
 
 							Session.Remove(userState);
