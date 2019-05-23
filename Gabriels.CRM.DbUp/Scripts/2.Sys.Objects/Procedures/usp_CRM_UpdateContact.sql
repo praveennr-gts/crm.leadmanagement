@@ -159,6 +159,13 @@ BEGIN
 		WHERE IdContact = @IdContact
 	END
 
+	IF @IdAgent IS NULL
+	BEGIN
+		SELECT @IdAgent = IdAgent
+		FROM dbo.Contact WITH (NOLOCK)
+		WHERE IdContact = @IdContact
+	END
+
 	SELECT @IdAccount = A.IdAccount
 		,@IdAccountGroup = A.IdAccountGroup
 		,@IdUser = CASE 
