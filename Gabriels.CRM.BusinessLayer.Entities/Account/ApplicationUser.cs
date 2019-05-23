@@ -58,7 +58,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		
 		public string ExchangeServer { get; set; }
 		
-		public string IdNotificationPreference { get; set; }
+		public int IdNotificationPreference { get; set; }
 
 		public string FirstName { get; set; }
 		
