@@ -111,7 +111,7 @@ namespace LeadManagement.Includes.ajax
 								}
 							}
 
-							bool sendForApproval = (AuthorizationManager.IsUserAuthorized(PermissionKey.AqApproval) && FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||
+							bool sendForApproval = (AuthorizationManager.IsUserAuthorized(PermissionKey.AqApprovalEmail) && FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||
 													Action == PageAction.AddApprovalTaskEmail;
 
 							bool updateApprovalRequest = (ActionParameters.GetInt("IdTask") > 0

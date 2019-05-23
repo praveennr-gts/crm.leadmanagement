@@ -1,13 +1,8 @@
-﻿using System;
-using Castle.Core.Internal;
+﻿using Castle.Core.Internal;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
-using Gabriels.CRM.DataAccessLayer.Entities.Common;
-using Gabriels.CRM.DataAccessLayerContracts.Account;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
-using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Processsors

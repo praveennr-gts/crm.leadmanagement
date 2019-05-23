@@ -27,10 +27,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => src.Date.Anniversary))
 				.ForMember(dst => dst.PurchaseDate,
 					map => map.ResolveUsing(src => src.Date.PurchaseDate))
-				//.ForMember(dst => dst.ExternalSyncEsInfo,
-				//	map => map.ResolveUsing(src => new ExternalSyncESInfo { Google = "tbc", Outlook = "tbc" }))
 				.ForMember(dst => dst.Company,
-					map => map.ResolveUsing(src => new ContactCompanyInfo { Name = src.CompanyName }))
+					map => map.ResolveUsing(src => src.IdCompany.HasValue && src.IdCompany > 0 ? new ContactCompanyInfo { IdCompany = src.IdCompany } : null))
 				.ForMember(dst => dst.Flag,
 					map => map.ResolveUsing(src => src.Lead != null ? src.Lead.Flag : null))
 				.ForMember(x => x.Preference, opt => opt.Ignore());

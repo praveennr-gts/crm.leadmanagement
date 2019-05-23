@@ -159,6 +159,13 @@ BEGIN
 		WHERE IdContact = @IdContact
 	END
 
+	IF @IdAgent IS NULL
+	BEGIN
+		SELECT @IdAgent = IdAgent
+		FROM dbo.Contact WITH (NOLOCK)
+		WHERE IdContact = @IdContact
+	END
+
 	SELECT @IdAccount = A.IdAccount
 		,@IdAccountGroup = A.IdAccountGroup
 		,@IdUser = CASE 
@@ -258,23 +265,34 @@ BEGIN
 						)
 					AND Title LIKE '%Birthday%'
 
-				DECLARE @Birthday1 INT
-					,@BirthMonth INT
-
-				SELECT @CurrentYear = DATEPART(year, getdate())
-					,@CurrentMonth = DATEPART(month, getdate())
-					,@CurrentDay = DATEPART(day, getdate())
-
-				SELECT @Birthday1 = DATEPART(day, @Birthday)
-					,@BirthMonth = DATEPART(month, @Birthday)
-
-				IF @CurrentMonth <= @BirthMonth
+				IF @Birthday >= '1900-01-01'
 				BEGIN
-					IF @CurrentDay <= @Birthday1
-					BEGIN
-						SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:00:00')
+					DECLARE @Birthday1 INT
+						,@BirthMonth INT
 
-						SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:30:00')
+					SELECT @CurrentYear = DATEPART(year, getdate())
+						,@CurrentMonth = DATEPART(month, getdate())
+						,@CurrentDay = DATEPART(day, getdate())
+
+					SELECT @Birthday1 = DATEPART(day, @Birthday)
+						,@BirthMonth = DATEPART(month, @Birthday)
+
+					IF @CurrentMonth <= @BirthMonth
+					BEGIN
+						IF @CurrentDay <= @Birthday1
+						BEGIN
+							SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:00:00')
+
+							SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:30:00')
+						END
+						ELSE
+						BEGIN
+							SET @CurrentYear = @CurrentYear + 1
+
+							SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:00:00')
+
+							SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:30:00')
+						END
 					END
 					ELSE
 					BEGIN
@@ -284,48 +302,40 @@ BEGIN
 
 						SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:30:00')
 					END
+
+					IF @IdAppUser IS NULL
+						SELECT @IdAppUser = IdAppUser
+						FROM AppUser WITH (NOLOCK)
+						WHERE IdAccountGroup = @IdAccountGroup
+							AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+							AND IdRecord = @IdAgent
+							AND Active = 'Y'
+
+					IF @IdAppUser IS NULL
+						SELECT @IdAppUser = IdAppUser
+						FROM AppUser WITH (NOLOCK)
+						WHERE IdAccountGroup = @IdAccountGroup
+							AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+							AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
+							AND Active = 'Y'
+
+					SET @EventName = ISNULL(@Name, '') + ' Birthday'
+
+					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
+						,@IdAccount = @IdAccount
+						,@IdAgent = @IdAgent
+						,@IdAppUser = @IdAppUser
+						,@IdEventType = 10
+						,@Title = @EventName
+						,@Description = @EventName
+						,@IsAllDay = 'N'
+						,@StartDate = @StartDate
+						,@EndDate = @EndDate
+						,@IsPrivate = 'Y'
+						,@IdLead = @IdLead
+						,@Return = 0
+						,@IdContact = @IdContact
 				END
-				ELSE
-				BEGIN
-					SET @CurrentYear = @CurrentYear + 1
-
-					SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:00:00')
-
-					SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @BirthMonth) + '-' + convert(VARCHAR, @Birthday1) + ' 09:30:00')
-				END
-
-				IF @IdAppUser IS NULL
-					SELECT @IdAppUser = IdAppUser
-					FROM AppUser WITH (NOLOCK)
-					WHERE IdAccountGroup = @IdAccountGroup
-						AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-						AND IdRecord = @IdAgent
-						AND Active = 'Y'
-
-				IF @IdAppUser IS NULL
-					SELECT @IdAppUser = IdAppUser
-					FROM AppUser WITH (NOLOCK)
-					WHERE IdAccountGroup = @IdAccountGroup
-						AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-						AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
-						AND Active = 'Y'
-
-				SET @EventName = ISNULL(@Name, '') + ' Birthday'
-
-				EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
-					,@IdAccount = @IdAccount
-					,@IdAgent = @IdAgent
-					,@IdAppUser = @IdAppUser
-					,@IdEventType = 10
-					,@Title = @EventName
-					,@Description = @EventName
-					,@IsAllDay = 'N'
-					,@StartDate = @StartDate
-					,@EndDate = @EndDate
-					,@IsPrivate = 'Y'
-					,@IdLead = @IdLead
-					,@Return = 0
-					,@IdContact = @IdContact
 			END
 
 			IF @Anniversary IS NOT NULL
@@ -338,23 +348,34 @@ BEGIN
 						)
 					AND Title LIKE '%Anniversary%'
 
-				DECLARE @AnniversaryDay INT
-					,@AnniversaryMonth INT
-
-				SELECT @CurrentYear = DATEPART(year, getdate())
-					,@CurrentMonth = DATEPART(month, getdate())
-					,@CurrentDay = DATEPART(day, getdate())
-
-				SELECT @AnniversaryDay = DATEPART(day, @Anniversary)
-					,@AnniversaryMonth = DATEPART(month, @Anniversary)
-
-				IF @CurrentMonth <= @AnniversaryMonth
+				IF @Anniversary >= '1900-01-01'
 				BEGIN
-					IF @CurrentDay <= @AnniversaryDay
-					BEGIN
-						SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:00:00')
+					DECLARE @AnniversaryDay INT
+						,@AnniversaryMonth INT
 
-						SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:30:00')
+					SELECT @CurrentYear = DATEPART(year, getdate())
+						,@CurrentMonth = DATEPART(month, getdate())
+						,@CurrentDay = DATEPART(day, getdate())
+
+					SELECT @AnniversaryDay = DATEPART(day, @Anniversary)
+						,@AnniversaryMonth = DATEPART(month, @Anniversary)
+
+					IF @CurrentMonth <= @AnniversaryMonth
+					BEGIN
+						IF @CurrentDay <= @AnniversaryDay
+						BEGIN
+							SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:00:00')
+
+							SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:30:00')
+						END
+						ELSE
+						BEGIN
+							SET @CurrentYear = @CurrentYear + 1
+
+							SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:00:00')
+
+							SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:30:00')
+						END
 					END
 					ELSE
 					BEGIN
@@ -364,48 +385,40 @@ BEGIN
 
 						SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:30:00')
 					END
+
+					IF @IdAppUser IS NULL
+						SELECT @IdAppUser = IdAppUser
+						FROM AppUser WITH (NOLOCK)
+						WHERE IdAccountGroup = @IdAccountGroup
+							AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+							AND IdRecord = @IdAgent
+							AND Active = 'Y'
+
+					IF @IdAppUser IS NULL
+						SELECT @IdAppUser = IdAppUser
+						FROM AppUser WITH (NOLOCK)
+						WHERE IdAccountGroup = @IdAccountGroup
+							AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+							AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
+							AND Active = 'Y'
+
+					SET @EventName = ISNULL(@Name, '') + ' Anniversary'
+
+					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
+						,@IdAccount = @IdAccount
+						,@IdAgent = @IdAgent
+						,@IdAppUser = @IdAppUser
+						,@IdEventType = 10
+						,@Title = @EventName
+						,@Description = @EventName
+						,@IsAllDay = 'N'
+						,@StartDate = @StartDate
+						,@EndDate = @EndDate
+						,@IsPrivate = 'Y'
+						,@IdLead = @IdLead
+						,@Return = 0
+						,@IdContact = @IdContact
 				END
-				ELSE
-				BEGIN
-					SET @CurrentYear = @CurrentYear + 1
-
-					SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:00:00')
-
-					SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @AnniversaryMonth) + '-' + convert(VARCHAR, @AnniversaryDay) + ' 09:30:00')
-				END
-
-				IF @IdAppUser IS NULL
-					SELECT @IdAppUser = IdAppUser
-					FROM AppUser WITH (NOLOCK)
-					WHERE IdAccountGroup = @IdAccountGroup
-						AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-						AND IdRecord = @IdAgent
-						AND Active = 'Y'
-
-				IF @IdAppUser IS NULL
-					SELECT @IdAppUser = IdAppUser
-					FROM AppUser WITH (NOLOCK)
-					WHERE IdAccountGroup = @IdAccountGroup
-						AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-						AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
-						AND Active = 'Y'
-
-				SET @EventName = ISNULL(@Name, '') + ' Anniversary'
-
-				EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
-					,@IdAccount = @IdAccount
-					,@IdAgent = @IdAgent
-					,@IdAppUser = @IdAppUser
-					,@IdEventType = 10
-					,@Title = @EventName
-					,@Description = @EventName
-					,@IsAllDay = 'N'
-					,@StartDate = @StartDate
-					,@EndDate = @EndDate
-					,@IsPrivate = 'Y'
-					,@IdLead = @IdLead
-					,@Return = 0
-					,@IdContact = @IdContact
 			END
 
 			IF @PurchaseDate IS NOT NULL
@@ -418,80 +431,83 @@ BEGIN
 						)
 					AND Title LIKE '%purchase%'
 
-				DECLARE @PurchaseDay INT
-					,@PurchaseMonth INT
-
-				SELECT @CurrentYear = DATEPART(year, getdate())
-					,@CurrentMonth = DATEPART(month, getdate())
-					,@CurrentDay = DATEPART(day, getdate())
-
-				SELECT @PurchaseDay = DATEPART(day, @PurchaseDate)
-					,@PurchaseMonth = DATEPART(month, @PurchaseDate)
-
-				IF @CurrentMonth <= @PurchaseMonth
+				IF @PurchaseDate >= '1900-01-01'
 				BEGIN
-					IF @CurrentDay <= @PurchaseDay
-					BEGIN
-						SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseDay) + ' 09:00:00')
+					DECLARE @PurchaseDay INT
+						,@PurchaseMonth INT
 
-						SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseDay) + ' 09:30:00')
+					SELECT @CurrentYear = DATEPART(year, getdate())
+						,@CurrentMonth = DATEPART(month, getdate())
+						,@CurrentDay = DATEPART(day, getdate())
+
+					SELECT @PurchaseDay = DATEPART(day, @PurchaseDate)
+						,@PurchaseMonth = DATEPART(month, @PurchaseDate)
+
+					IF @CurrentMonth <= @PurchaseMonth
+					BEGIN
+						IF @CurrentDay <= @PurchaseDay
+						BEGIN
+							SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseDay) + ' 09:00:00')
+
+							SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseDay) + ' 09:30:00')
+						END
+						ELSE
+						BEGIN
+							SET @CurrentYear = @CurrentYear + 1
+
+							SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseDay) + ' 09:00:00')
+
+							SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseDay) + ' 09:30:00')
+						END
 					END
 					ELSE
 					BEGIN
 						SET @CurrentYear = @CurrentYear + 1
 
-						SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseDay) + ' 09:00:00')
+						SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseMonth) + ' 09:00:00')
 
-						SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseDay) + ' 09:30:00')
+						SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseMonth) + ' 09:30:00')
 					END
+
+					IF @IdAppUser IS NULL
+						SELECT @IdAppUser = IdAppUser
+						FROM AppUser WITH (NOLOCK)
+						WHERE IdAccountGroup = @IdAccountGroup
+							AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+							AND IdRecord = @IdAgent
+							AND Active = 'Y'
+
+					IF @IdAppUser IS NULL
+						SELECT @IdAppUser = IdAppUser
+						FROM AppUser WITH (NOLOCK)
+						WHERE IdAccountGroup = @IdAccountGroup
+							AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+							AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
+							AND Active = 'Y'
+
+					SET @EventName = CASE 
+							WHEN @IdPurchaseType = 1
+								THEN ISNULL(@Name, '') + ' Home Purchase Date for "Home" purchase type'
+							WHEN @IdPurchaseType = 2
+								THEN ISNULL(@Name, '') + ' Lease/Rent Date for "Lease/Rent" purchase type'
+							ELSE @Name + ' Purchase Date'
+							END
+
+					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
+						,@IdAccount = @IdAccount
+						,@IdAgent = @IdAgent
+						,@IdAppUser = @IdAppUser
+						,@IdEventType = 10
+						,@Title = @EventName
+						,@Description = @EventName
+						,@IsAllDay = 'N'
+						,@StartDate = @StartDate
+						,@EndDate = @EndDate
+						,@IsPrivate = 'Y'
+						,@IdLead = @IdLead
+						,@Return = 0
+						,@Idcontact = @IdContact
 				END
-				ELSE
-				BEGIN
-					SET @CurrentYear = @CurrentYear + 1
-
-					SELECT @StartDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseMonth) + ' 09:00:00')
-
-					SELECT @EndDate = CONVERT(DATETIME, convert(VARCHAR, @CurrentYear) + '-' + convert(VARCHAR, @PurchaseMonth) + '-' + convert(VARCHAR, @PurchaseMonth) + ' 09:30:00')
-				END
-
-				IF @IdAppUser IS NULL
-					SELECT @IdAppUser = IdAppUser
-					FROM AppUser WITH (NOLOCK)
-					WHERE IdAccountGroup = @IdAccountGroup
-						AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-						AND IdRecord = @IdAgent
-						AND Active = 'Y'
-
-				IF @IdAppUser IS NULL
-					SELECT @IdAppUser = IdAppUser
-					FROM AppUser WITH (NOLOCK)
-					WHERE IdAccountGroup = @IdAccountGroup
-						AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-						AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
-						AND Active = 'Y'
-
-				SET @EventName = CASE 
-						WHEN @IdPurchaseType = 1
-							THEN ISNULL(@Name, '') + ' Home Purchase Date for "Home" purchase type'
-						WHEN @IdPurchaseType = 2
-							THEN ISNULL(@Name, '') + ' Lease/Rent Date for "Lease/Rent" purchase type'
-						ELSE @Name + ' Purchase Date'
-						END
-
-				EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
-					,@IdAccount = @IdAccount
-					,@IdAgent = @IdAgent
-					,@IdAppUser = @IdAppUser
-					,@IdEventType = 10
-					,@Title = @EventName
-					,@Description = @EventName
-					,@IsAllDay = 'N'
-					,@StartDate = @StartDate
-					,@EndDate = @EndDate
-					,@IsPrivate = 'Y'
-					,@IdLead = @IdLead
-					,@Return = 0
-					,@Idcontact = @IdContact
 			END
 
 			SELECT IdAgent
@@ -564,6 +580,66 @@ BEGIN
 					OR @IdAccount = 0
 					)
 				AND IdAccountGroup = @IdAccountGroup
+
+			IF @Birthday < '1900-01-01'
+			BEGIN
+				UPDATE contact
+				SET Birthday = NULL
+				WHERE IdContact = @IdContact
+					AND (
+						IdAgent = ISNULL(@IdUser, IdAgent)
+						OR IdAgent IN (
+							SELECT IdAgent
+							FROM #Cache_AgentTeamIdAgents
+							)
+						OR IdAppUserConsultant = @IdAppUser
+						)
+					AND (
+						IdAccount = @IdAccount
+						OR @IdAccount = 0
+						)
+					AND IdAccountGroup = @IdAccountGroup
+			END
+
+			IF @Anniversary < '1900-01-01'
+			BEGIN
+				UPDATE contact
+				SET Anniversary = NULL
+				WHERE IdContact = @IdContact
+					AND (
+						IdAgent = ISNULL(@IdUser, IdAgent)
+						OR IdAgent IN (
+							SELECT IdAgent
+							FROM #Cache_AgentTeamIdAgents
+							)
+						OR IdAppUserConsultant = @IdAppUser
+						)
+					AND (
+						IdAccount = @IdAccount
+						OR @IdAccount = 0
+						)
+					AND IdAccountGroup = @IdAccountGroup
+			END
+
+			IF @PurchaseDate < '1900-01-01'
+			BEGIN
+				UPDATE contact
+				SET PurchaseDate = NULL
+				WHERE IdContact = @IdContact
+					AND (
+						IdAgent = ISNULL(@IdUser, IdAgent)
+						OR IdAgent IN (
+							SELECT IdAgent
+							FROM #Cache_AgentTeamIdAgents
+							)
+						OR IdAppUserConsultant = @IdAppUser
+						)
+					AND (
+						IdAccount = @IdAccount
+						OR @IdAccount = 0
+						)
+					AND IdAccountGroup = @IdAccountGroup
+			END
 
 			UPDATE Contact_ExternalSync
 			SET ExternalSyncId = ISNULL(@ExternalSyncId, ExternalSyncId)
