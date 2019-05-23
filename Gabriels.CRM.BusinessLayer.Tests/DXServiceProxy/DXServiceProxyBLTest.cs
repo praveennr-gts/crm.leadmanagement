@@ -58,7 +58,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameWithCountAsync(It.IsAny<RegionsByNameWithCountRequest>()))
 				.ReturnsAsync(new RegionsByNameWithCountResponse
 				{
-					Success = false
+					Diagnostics = new DiagnosticsData { Success = false }
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
@@ -88,7 +88,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameWithCountAsync(It.IsAny<RegionsByNameWithCountRequest>()))
 				.ReturnsAsync(new RegionsByNameWithCountResponse
 				{
-					Success = true,
+					Diagnostics = new DiagnosticsData { Success = true },
 					Result = new[] { new RenoRegionWithCount { Region = new RenoRegion { Id = 200 }, Count = 1 } }
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
@@ -120,7 +120,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameWithCountAsync(It.IsAny<RegionsByNameWithCountRequest>()))
 				.ReturnsAsync(new RegionsByNameWithCountResponse
 				{
-					Success = true,
+					Diagnostics = new DiagnosticsData { Success = true },
 					Result = new[]
 					{
 						new RenoRegionWithCount
@@ -165,7 +165,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameWithCountAsync(It.IsAny<RegionsByNameWithCountRequest>()))
 				.ReturnsAsync(new RegionsByNameWithCountResponse
 				{
-					Success = true,
+					Diagnostics = new DiagnosticsData { Success = true },
 					Result = new[]
 					{
 						new RenoRegionWithCount
@@ -208,7 +208,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameWithCountAsync(It.IsAny<RegionsByNameWithCountRequest>()))
 				.ReturnsAsync(new RegionsByNameWithCountResponse
 				{
-					Success = true,
+					Diagnostics = new DiagnosticsData { Success = true },
 					Result = new[]
 					{
 						new RenoRegionWithCount
@@ -250,7 +250,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameAsync(It.IsAny<RegionsByNameRequest>()))
 				.ReturnsAsync(new RegionsByNameResponse
 				{
-					Success = false
+					Diagnostics = new DiagnosticsData { Success = false }
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
@@ -278,7 +278,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameAsync(It.IsAny<RegionsByNameRequest>()))
 				.ReturnsAsync(new RegionsByNameResponse
 				{
-					Success = true,
+					Diagnostics = new DiagnosticsData { Success = true },
 					Result = new[] { new RenoRegion { Id = 200 } }
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
@@ -310,7 +310,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameAsync(It.IsAny<RegionsByNameRequest>()))
 				.ReturnsAsync(new RegionsByNameResponse
 				{
-					Success = true,
+					Diagnostics = new DiagnosticsData { Success = true },
 					Result = new[]
 					{
 						new RenoRegion
@@ -352,7 +352,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameAsync(It.IsAny<RegionsByNameRequest>()))
 				.ReturnsAsync(new RegionsByNameResponse
 				{
-					Success = true,
+					Diagnostics = new DiagnosticsData { Success = true },
 					Result = new[]
 					{
 						new RenoRegion
@@ -392,7 +392,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			renoDXService.Setup(dxService => dxService.GetRegionsByNameAsync(It.IsAny<RegionsByNameRequest>()))
 				.ReturnsAsync(new RegionsByNameResponse
 				{
-					Success = true,
+					Diagnostics = new DiagnosticsData { Success = true },
 					Result = new[]
 					{
 						new RenoRegion
@@ -506,7 +506,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			renoDXService.Setup(dxService => dxService.GetRegionsByRegionIdsAsync(It.IsAny<RegionsByRegionIdsRequest>()))
 				.ReturnsAsync(new RegionsByRegionIdsResponse()
 				{
-					Success = false
+					Diagnostics = new DiagnosticsData { Success = false },
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
@@ -536,7 +536,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			renoDXService.Setup(dxService => dxService.GetRegionsByRegionIdsAsync(It.IsAny<RegionsByRegionIdsRequest>()))
 				.ReturnsAsync(new RegionsByRegionIdsResponse()
 				{
-					Success = true,
+					Diagnostics = new DiagnosticsData { Success = true },
 					Result = new[] { new RenoRegion() }
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
@@ -567,7 +567,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			renoDXService.Setup(dxService => dxService.GetZipsByNamesAsync(It.IsAny<ZipsByNamesRequest>()))
 				.ReturnsAsync(new ZipsByNamesResponse
 				{
-					Success = false
+					Diagnostics = new DiagnosticsData { Success = false }
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
@@ -595,7 +595,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			renoDXService.Setup(dxService => dxService.GetZipsByNamesAsync(It.IsAny<ZipsByNamesRequest>()))
 				.ReturnsAsync(new ZipsByNamesResponse
 				{
-					Success = true,
+					Diagnostics = new DiagnosticsData { Success = true },
 					Result = new[] { new RenoRegion { Id = 200 } }
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
@@ -627,7 +627,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			renoDXService.Setup(dxService => dxService.GetZipsByNamesAsync(It.IsAny<ZipsByNamesRequest>()))
 				.ReturnsAsync(new ZipsByNamesResponse
 				{
-					Success = true,
+					Diagnostics = new DiagnosticsData { Success = true },
 					Result = new[]
 					{
 						new RenoRegion
