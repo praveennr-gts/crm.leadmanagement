@@ -156,6 +156,8 @@ namespace LeadManagement
 		{
 			get
 			{
+				if (Action == PageAction.Office365OAuth) return true;
+
 				var protocol = Request.Headers[ProtocolHeader] ?? string.Empty;
 
 				return Request.IsSecureConnection || String.Equals(protocol.Trim(), "https", StringComparison.InvariantCultureIgnoreCase);
