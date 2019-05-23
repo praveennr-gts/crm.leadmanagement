@@ -195,12 +195,6 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string ScheduleShowingsForExternalListings = "schedule-showings-for-external-listings";
 		[JsonProperty]
-		public const string AddEditContactGroup = "add-edit-contact-group";
-		[JsonProperty]
-		public const string ManageRestrictedContactGroup = "manage-restricted-contact-group";
-		[JsonProperty]
-		public const string DisassociateRestrictedContactGroup = "disassociate-restricted-contact-group";
-		[JsonProperty]
 		public const string FloorDuty = "floor-duty";
 		[JsonProperty]
 		public const string RemoveTags = "remove-tags";

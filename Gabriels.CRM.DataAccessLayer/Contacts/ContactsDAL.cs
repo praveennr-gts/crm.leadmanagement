@@ -385,8 +385,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			try
 			{
-
-                // var sharedContactGroups = (await GetContactGroupsByAccountDataAsync(idAccountGroup, idAccount)).Where(item => item.IsShared);
                 var sharedContactTags = (await GetContactTagsAsync(idAppUser, includeCompanySendOnly:true)).Where(item => item.IsCompanySendOnly);
                 var miscFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
 								   _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&

@@ -89,9 +89,7 @@
 		AddContact,
 		AddTemplate,
 		AddServiceProvider,
-		MoveContactGroup,
-
-
+		
 		RegisterPushNotification,
 		UnRegisterPushNotification,
 

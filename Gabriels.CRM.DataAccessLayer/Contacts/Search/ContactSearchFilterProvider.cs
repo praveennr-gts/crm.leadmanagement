@@ -156,9 +156,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 								&& new QueryContainerDescriptor<ContactESInfo>().Nested(
 									nested =>
 										nested.Path(path => path.Addresses)
-											  .Query(query => query.Term(term => term.Field(field => field.Addresses.First().Address1).Value(searchTerm)))))
-
-						|| new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.ContactGroup).Value(searchTerm));
+											  .Query(query => query.Term(term => term.Field(field => field.Addresses.First().Address1).Value(searchTerm)))));
 			}
 
 			return null;

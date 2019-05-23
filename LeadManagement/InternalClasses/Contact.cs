@@ -285,15 +285,6 @@ namespace Gabriels.CRM.LeadManagement
         public string ParentContactName { get; set; }
 
         /// <summary>
-        /// Id Group 
-        /// </summary>
-        public int? IdContactGroup { get; set; }
-        /// <summary>
-        /// Contact Group Name
-        /// </summary>
-        public string ContactGroupName { get; set; }
-
-        /// <summary>
         /// IdWebsite - comes as part of a listing id
         /// </summary>
         public int IdAccount { get; set; }
@@ -441,12 +432,6 @@ namespace Gabriels.CRM.LeadManagement
                 Type = (IdParentContact != -1) ? (IdParentContact > 0 ? "Contact" : "Company") : "";
                 
                 ParentContactName = (Record.Table.Columns.Contains("ParentContactName")) ? Convert.ToString(Record["ParentContactName"]) : "";
-                IdContactGroup = (Record.Table.Columns.Contains("IdContactGroup"))
-                                     ? Convert.ToInt32(Record["IdContactGroup"])
-                                     : 0;
-                ContactGroupName = (Record.Table.Columns.Contains("ContactGroupName"))
-                                     ? Convert.ToString(Record["ContactGroupName"])
-                                     : "";
                 IdAgent = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
                 //the AgentName is set when needed only
                 IdAccount = (Record.Table.Columns.Contains("IdAccount")) ? Convert.ToInt32(Record["IdAccount"]) : 0;

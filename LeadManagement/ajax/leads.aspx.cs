@@ -389,7 +389,6 @@ namespace LeadManagement.Includes.ajax
 									Data =
 										new
 										{
-											// groups = contactGroups,
 											statusgroups = leadStatuses,
 											templates,
 											templateGroups,

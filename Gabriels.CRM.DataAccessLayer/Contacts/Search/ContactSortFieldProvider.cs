@@ -25,13 +25,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Name.Suffix(_fieldSuffixProvider.Keyword)))
 				};
 			}
-			else if (string.Equals(orderBy, "IdContactGroup", StringComparison.CurrentCultureIgnoreCase))
-			{
-				sortField = new SortField
-				{
-					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.ContactGroup))
-				};
-			}
 			else if (string.Equals(orderBy, "Email", StringComparison.CurrentCultureIgnoreCase))
 			{
 				sortField = new SortField
