@@ -55,7 +55,6 @@ namespace LeadManagement.Includes.ajax
 									"",
 									"",
 									"",
-									"",
 									0,
 									"XcelerateConnect link has been sent",
 									body,
@@ -304,7 +303,6 @@ namespace LeadManagement.Includes.ajax
 							var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
 							PushDripCampaignQueue(currentUser, ActionParameters.GetString("IdContact"),
 								188,
-								"",
 								"",
 								"",
 								"",
