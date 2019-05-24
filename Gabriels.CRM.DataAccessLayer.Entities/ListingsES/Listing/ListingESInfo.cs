@@ -2,58 +2,69 @@
 using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Abstract;
 using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Elements;
 using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Elements.RentalPeriod;
+using Nest;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing
 {
-    public class ListingESInfo : RawSalesRecord, IListingESInfo
+	[JsonObject(Title = "listings")]
+	[Nest.ElasticsearchType(IdProperty = "Id", Name = "listings")]
+	public class ListingESInfo :  IListingESInfo
     {
-        [JsonProperty("advertiser")]
-        public new ListingAdvertiser Advertiser
-        {
-            get { return base.Advertiser as ListingAdvertiser; }
-            set { base.Advertiser = value; }
-        }
+		//[Nested]
+		//[JsonProperty("advertiser")]
+  //      public new ListingAdvertiser Advertiser
+  //      {
+  //          get { return base.Advertiser as ListingAdvertiser; }
+  //          set { base.Advertiser = value; }
+  //      }
 
-        [JsonProperty("buildingOrCommunity")]
-        public BuildingOrCommunity BuildingOrCommunity { get; set; }
+		//[Nested]
+		//[JsonProperty("buildingOrCommunity")]
+  //      public BuildingOrCommunity BuildingOrCommunity { get; set; }
 
+		//[Nested]
+		//[JsonProperty("features")]
+  //      public new ListingFeatures Features
+  //      {
+  //          get { return base.Features as ListingFeatures; }
+  //          set { base.Features = value; }
+  //      }
 
-        [JsonProperty("features")]
-        public new ListingFeatures Features
-        {
-            get { return base.Features as ListingFeatures; }
-            set { base.Features = value; }
-        }
+		//[Nested]
+		//[JsonProperty("flags")]
+  //      public ListingFlags Flags { get; set; }
 
-        [JsonProperty("flags")]
-        public ListingFlags Flags { get; set; }
+		//[Nested]
+		//[JsonProperty("media")]
+  //      public new ListingMedia Media
+  //      {
+  //          get { return base.Media as ListingMedia; }
+  //          set { base.Media = value; }
+  //      }
 
+		//[Nested]
+		//[JsonProperty("meta")]
+  //      public new ListingMeta Meta
+  //      {
+  //          get { return base.Meta as ListingMeta; }
+  //          set { base.Meta = value; }
+  //      }
 
-        [JsonProperty("media")]
-        public new ListingMedia Media
-        {
-            get { return base.Media as ListingMedia; }
-            set { base.Media = value; }
-        }
+		//[Nested]
+		//[JsonProperty("openHouses")]
+  //      public OpenHouse[] OpenHouses { get; set; }
 
-        [JsonProperty("meta")]
-        public new ListingMeta Meta
-        {
-            get { return base.Meta as ListingMeta; }
-            set { base.Meta = value; }
-        }
+		//[Nested]
+		//[JsonProperty("price")]
+  //      public ListingPrice Price { get; set; }
 
-        [JsonProperty("openHouses")]
-        public OpenHouse[] OpenHouses { get; set; }
-
-        [JsonProperty("price")]
-        public ListingPrice Price { get; set; }
-
-        [JsonProperty("size")]
+		[Nested]
+		[JsonProperty("size")]
         public ListingSizes Size { get; set; }
 
-        [JsonProperty("rental")]
+		[Nested]
+		[JsonProperty("rental")]
         public RentalInfo Rental { get; set; }
     }
 }

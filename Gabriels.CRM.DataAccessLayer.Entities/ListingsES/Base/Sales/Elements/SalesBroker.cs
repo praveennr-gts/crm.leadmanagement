@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Elements.Common;
+using Nest;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements
@@ -11,10 +12,12 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements
         [JsonProperty("name")]
         public string Name { get; set; }
 
-        [JsonProperty("parent")]
+		[Nested]
+		[JsonProperty("parent")]
         public Parent Parent { get; set; }
 
-        [JsonProperty("contact")]
+		[Nested]
+		[JsonProperty("contact")]
         public SalesBrokerContact Contact { get; set; }
     }
 }

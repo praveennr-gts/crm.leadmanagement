@@ -1,4 +1,5 @@
 using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Elements.RentalPeriod;
+using Nest;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Elements
@@ -20,19 +21,24 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Elements
         [JsonProperty("sqFootAverageValue")]
         public string SqFootAverageValue { get; set; }
 
-        [JsonProperty("changePercentage")]
+		[Nested]
+		[JsonProperty("changePercentage")]
         public ChangePercentage ChangePercentage { get; set; }
 
-        [JsonProperty("history")]
+		[Nested]
+		[JsonProperty("history")]
         public History[] History { get; set; }
 
-        [JsonProperty("maintenance")]
+		[Nested]
+		[JsonProperty("maintenance")]
         public Maintenance Maintenance { get; set; }
 
-        [JsonProperty("tax")]
+		[Nested]
+		[JsonProperty("tax")]
         public Tax Tax { get; set; }
 
-        [JsonProperty("rental")]
+		[Nested]
+		[JsonProperty("rental")]
         public PriceRental Rental { get; set; }
     }
 }

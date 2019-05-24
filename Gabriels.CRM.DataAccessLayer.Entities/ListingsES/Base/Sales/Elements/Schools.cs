@@ -1,20 +1,25 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Elements.Common;
+using Nest;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements
 {
     public class Schools
-    {
-        [JsonProperty("district")]
+	{
+		[Nested]
+		[JsonProperty("district")]
         public District District { get; set; }
 
-        [JsonProperty("elementary")]
+		[Nested]
+		[JsonProperty("elementary")]
         public Parent Elementary { get; set; }
 
-        [JsonProperty("middle")]
+		[Nested]
+		[JsonProperty("middle")]
         public Parent Middle { get; set; }
 
-        [JsonProperty("high")]
+		[Nested]
+		[JsonProperty("high")]
         public Parent High { get; set; }
     }
 }

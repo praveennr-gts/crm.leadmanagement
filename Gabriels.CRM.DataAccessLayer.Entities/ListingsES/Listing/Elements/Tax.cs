@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Elements.RentalPeriod;
+using Nest;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Elements
@@ -8,10 +9,12 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Elements
         [JsonProperty("year")]
         public string Year { get; set; }
 
-        [JsonProperty("annual")]
+		[Nested]
+		[JsonProperty("annual")]
         public Annual Annual { get; set; }
 
-        [JsonProperty("monthly")]
+		[Nested]
+		[JsonProperty("monthly")]
         public Annual Monthly { get; set; }
     }
 }

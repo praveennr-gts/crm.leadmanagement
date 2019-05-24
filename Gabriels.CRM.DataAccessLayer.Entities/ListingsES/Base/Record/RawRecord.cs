@@ -2,6 +2,7 @@
 using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Elements.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Elements.Common.Abstract;
 using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Record.Abstract;
+using Nest;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Record
@@ -20,13 +21,16 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Record
         [JsonProperty("account")]
         public Elements.Common.Account Account { get; set; }
 
-        [JsonProperty("addresses")]
+		[Nested]
+		[JsonProperty("addresses")]
         public Address[] Addresses { get; set; }
 
-        [JsonProperty("media")]
+		[Nested]
+		[JsonProperty("media")]
         public MediaBase Media { get; set; }
 
-        [JsonProperty("meta")]
+		[Nested]
+		[JsonProperty("meta")]
         public MetaBase Meta { get; set; }
 
         /// <summary>

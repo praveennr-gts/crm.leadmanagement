@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Elements.Common;
+using Nest;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Elements
@@ -8,7 +9,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Elements
         [JsonProperty("id")]
         public string Id { get; set; }
 
-        [JsonProperty("name")]
+		[Nested]
+		[JsonProperty("name")]
         public MultiLanguageField Name { get; set; }
 
         [JsonProperty("builderName")]

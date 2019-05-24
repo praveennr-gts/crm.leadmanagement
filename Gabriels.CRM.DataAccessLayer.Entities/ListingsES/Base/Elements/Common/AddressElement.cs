@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using Nest;
+using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Elements.Common
 {
@@ -17,7 +18,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Elements.Common
         [JsonProperty("geoStatus")]
         public string GeoStatus { get; set; }
 
-        [JsonProperty("regions")]
+		[Nested]
+		[JsonProperty("regions")]
         public Regions Regions { get; set; }
 
         [JsonProperty("zip")]
@@ -26,43 +28,53 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Elements.Common
         [JsonProperty("street")]
         public string Street { get; set; }
 
-        [JsonProperty("streetDisplay")]
+		[Nested]
+		[JsonProperty("streetDisplay")]
         public MultiLanguageField StreetDisplay { get; set; }
 
         [JsonProperty("crossStreet")]
         public string CrossStreet { get; set; }
 
-        [JsonProperty("neighborhood")]
+		[Nested]
+		[JsonProperty("neighborhood")]
         public MultiLanguageField Neighborhood { get; set; }
 
-        [JsonProperty("city")]
+		[Nested]
+		[JsonProperty("city")]
         public MultiLanguageField City { get; set; }
 
-        [JsonProperty("subdivision")]
+		[Nested]
+		[JsonProperty("subdivision")]
         public MultiLanguageField Subdivision { get; set; }
 
-        [JsonProperty("county")]
+		[Nested]
+		[JsonProperty("county")]
         public MultiLanguageField County { get; set; }
 
-        [JsonProperty("state")]
+		[Nested]
+		[JsonProperty("state")]
         public MultiLanguageField State { get; set; }
 
         [JsonProperty("stateAbbreviation")]
         public string StateAbbreviation { get; set; }
 
-        [JsonProperty("stateGroup")]
+		[Nested]
+		[JsonProperty("stateGroup")]
         public MultiLanguageField StateGroup { get; set; }
 
-        [JsonProperty("country")]
+		[Nested]
+		[JsonProperty("country")]
         public MultiLanguageField Country { get; set; }
 
         [JsonProperty("countryISO3")]
         public string CountryISO3 { get; set; }
 
-        [JsonProperty("countryGroup")]
+		[Nested]
+		[JsonProperty("countryGroup")]
         public MultiLanguageField CountryGroup { get; set; }
 
-        [JsonProperty("full")]
+		[Nested]
+		[JsonProperty("full")]
         public MultiLanguageField Full { get; set; }
 
 

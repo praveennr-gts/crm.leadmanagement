@@ -146,16 +146,17 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		{
 			try
 			{
-				var queryContainer = _listingSearchFilterProvider.GetAccountFilter(idAccountGroup, idWebsite, idAccount) && _listingSearchFilterProvider.GetIdAgentFilter(idAgent);
-
+				var queryContainer = _listingSearchFilterProvider.GetAccountFilter(idAccountGroup, idWebsite, idAccount);
+				//queryContainer = queryContainer && _listingSearchFilterProvider.GetIdAgentFilter(idAgent);
 				//queryContainer = queryContainer && _listingSearchFilterProvider.GetShowOnlyBrokersFilter(fields["idBrokerPartial"].ToString());
 				queryContainer = queryContainer && _listingSearchFilterProvider.GetRecordTypeFilter(fields["type"].ToString());
 				queryContainer = queryContainer && _listingSearchFilterProvider.GetIdWebArrayFilter(Array.ConvertAll((object[])fields["ids"], Convert.ToString));
 
 
 				var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom).Size(size.HasValue ? size : 15).Query(query => queryContainer);
+				///production-listings-sir/listingesinfo/_search?typed_keys=true
 
-				var elasticClient = GetElasticClient();
+				var elasticClient = GetElasticClient(Entities.Enums.ElasticSearchType.Listings);
 
 				var result = await elasticClient.SearchAsync<ListingESInfo>(search => searchDescriptor);
 

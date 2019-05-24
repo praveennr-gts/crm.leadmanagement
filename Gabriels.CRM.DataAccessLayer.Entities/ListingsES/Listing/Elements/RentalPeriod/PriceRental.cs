@@ -1,3 +1,4 @@
+using Nest;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Elements.RentalPeriod
@@ -10,16 +11,20 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Elements.Rent
         [JsonProperty("max")]
         public string Max { get; set; }
 
-        [JsonProperty("daily")]
+		[Nested]
+		[JsonProperty("daily")]
         public AllSeason Daily { get; set; }
 
-        [JsonProperty("weekly")]
+		[Nested]
+		[JsonProperty("weekly")]
         public AllSeason Weekly { get; set; }
 
-        [JsonProperty("monthly")]
+		[Nested]
+		[JsonProperty("monthly")]
         public AllSeason Monthly { get; set; }
 
-        [JsonProperty("allSeason")]
+		[Nested]
+		[JsonProperty("allSeason")]
         public AllSeason AllSeason { get; set; }
     }
 }

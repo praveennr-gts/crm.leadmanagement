@@ -58,7 +58,16 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 
 		public ElasticSearchConfigurationInfo GetElasticSearchConfigurationInfoByIdWebsite(int idWebsite)
 		{
-			return QueryFirstOrDefault<ElasticSearchConfigurationInfo>("usp_Configuration_GetElasticSearchSettingsByIdWebsite", new { IdWebsite = idWebsite });
+			//return QueryFirstOrDefault<ElasticSearchConfigurationInfo>("usp_Configuration_GetElasticSearchSettingsByIdWebsite", new { IdWebsite = idWebsite });
+			return new ElasticSearchConfigurationInfo
+			{
+				Uri_Contacts = "http://172.20.1.63:9200",
+				Uri_Listings = "http://172.20.1.63:9200",
+				Uri_ExpiredListings = "http://172.20.1.63:9200",
+				Alias_Contacts = "development-crm-contacts",
+				Alias_Listings = "production-listings-sir",
+				Alias_ExpiredListings = "production-expired-listings-global"
+			};
 		}
 
 		public async Task<IEnumerable<ContactSecondaryOwnerConfigurationInfo>> GetContactSecondaryOwnerConfigurationInfoByIdWebsiteAsync(int idWebsite)

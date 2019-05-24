@@ -1,3 +1,4 @@
+using Nest;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Elements.RentalPeriod
@@ -7,7 +8,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Elements.Rent
         [JsonProperty("availability")]
         public string Availability { get; set; }
 
-        [JsonProperty("periods")]
+		[Nested]
+		[JsonProperty("periods")]
         public Period[] Periods { get; set; }
     }
 }

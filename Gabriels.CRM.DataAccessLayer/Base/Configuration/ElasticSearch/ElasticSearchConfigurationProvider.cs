@@ -1,6 +1,7 @@
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
+using Gabriels.CRM.DataAccessLayer.Entities.Enums;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 
@@ -23,16 +24,6 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 		public int IdWebsite
 		{
 			get { return _applicationUserProvider.GetApplicationUser().Website.IdWebsite; }
-		}
-
-		public string Uri
-		{
-			get { return ElasticSearchConfigurationInformation.Uri; }
-		}
-
-		public string Alias
-		{
-			get { return ElasticSearchConfigurationInformation.Alias; }
 		}
 
 		public bool Enabled
@@ -61,9 +52,30 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 			}
 		}
 
-		public string GetAlias(string type)
+		public string GetAlias(ElasticSearchType type)
 		{
-			return ElasticSearchConfigurationInformation.Alias;
+			switch (type)
+			{
+				case ElasticSearchType.Listings:
+					return ElasticSearchConfigurationInformation.Alias_Listings;
+				case ElasticSearchType.ExpiredListings:
+					return ElasticSearchConfigurationInformation.Alias_ExpiredListings;
+				default:
+					return ElasticSearchConfigurationInformation.Alias_Contacts;
+			}
+		}
+
+		public string GetUri(ElasticSearchType type)
+		{
+			switch (type)
+			{
+				case ElasticSearchType.Listings:
+					return ElasticSearchConfigurationInformation.Uri_Listings;
+				case ElasticSearchType.ExpiredListings:
+					return ElasticSearchConfigurationInformation.Uri_ExpiredListings;
+				default:
+					return ElasticSearchConfigurationInformation.Uri_Contacts;
+			}
 		}
 	}
 }

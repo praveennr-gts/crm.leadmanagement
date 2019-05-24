@@ -1,11 +1,13 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements.Abstract;
+using Nest;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Elements
 {
     public class ListingFeatures : SalesFeaturesBase
-    {
-        [JsonProperty("baths")]
+	{
+		[Nested]
+		[JsonProperty("baths")]
         public ListingBaths Baths { get; set; }
 
         [JsonProperty("bedrooms")]

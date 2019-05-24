@@ -1,4 +1,5 @@
 using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Elements.Common.Abstract;
+using Nest;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements
@@ -8,10 +9,12 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements
         [JsonProperty("thumbnail")]
         public string Thumbnail { get; set; }
 
-        [JsonProperty("photos")]
+		[Nested]
+		[JsonProperty("photos")]
         public Photo[] Photos { get; set; }
 
-        [JsonProperty("floorplans")]
+		[Nested]
+		[JsonProperty("floorplans")]
         public Floorplan[] Floorplans { get; set; }
 
         [JsonProperty("headerImage")]
@@ -29,7 +32,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements
         [JsonProperty("virtualTour3D")]
         public string VirtualTour3D { get; set; }
 
-        [JsonProperty("vod")]
+		[Nested]
+		[JsonProperty("vod")]
         public Vod Vod { get; set; }
     }
 }

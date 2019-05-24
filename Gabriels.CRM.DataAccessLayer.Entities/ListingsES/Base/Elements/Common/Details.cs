@@ -1,16 +1,20 @@
-﻿using Newtonsoft.Json;
+﻿using Nest;
+using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Elements.Common
 {
     public class Details
-    {
-        [JsonProperty("excerpt")]
+	{
+		[Nested]
+		[JsonProperty("excerpt")]
         public MultiLanguageField Excerpt { get; set; }
 
-        [JsonProperty("full")]
+		[Nested]
+		[JsonProperty("full")]
         public MultiLanguageField Full { get; set; }
 
-        [JsonProperty("alternative")]
+		[Nested]
+		[JsonProperty("alternative")]
         public MultiLanguageField Alternative { get; set; }
     }
 }

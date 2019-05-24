@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using Nest;
+using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements
 {
@@ -7,7 +8,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements
         [JsonProperty("email")]
         public string Email { get; set; }
 
-        [JsonProperty("phones")]
+		[Nested]
+		[JsonProperty("phones")]
         public Phone[] Phones { get; set; }
     }
 }

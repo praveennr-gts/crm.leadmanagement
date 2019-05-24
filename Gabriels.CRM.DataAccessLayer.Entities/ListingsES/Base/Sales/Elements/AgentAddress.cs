@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Elements.Common;
+using Nest;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements
@@ -8,7 +9,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements
         [JsonProperty("id")]
         public string Id { get; set; }
 
-        [JsonProperty("regions")]
+		[Nested]
+		[JsonProperty("regions")]
         public AgentAddressRegions Regions { get; set; }
 
         [JsonProperty("zip")]
@@ -17,13 +19,16 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements
         [JsonProperty("street")]
         public string Street { get; set; }
 
-        [JsonProperty("city")]
+		[Nested]
+		[JsonProperty("city")]
         public MultiLanguageField City { get; set; }
 
-        [JsonProperty("state")]
+		[Nested]
+		[JsonProperty("state")]
         public MultiLanguageField State { get; set; }
 
-        [JsonProperty("country")]
+		[Nested]
+		[JsonProperty("country")]
         public MultiLanguageField Country { get; set; }
     }
 }

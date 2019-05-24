@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Elasticsearch.Net;
 using Gabriels.CRM.Common.Constants;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.DataAccessLayer.Entities.Enums;
 using Nest;
 using Nest.JsonNetSerializer;
 using Newtonsoft.Json;
@@ -73,13 +74,13 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			}
 		}
 
-		public async Task UpdatePartialAsync<T>(int id, object partialDocument) where T : class
+		public async Task UpdatePartialAsync<T>(int id, object partialDocument, ElasticSearchType type = ElasticSearchType.Contacts) where T : class
 		{
 			try
 			{
 				var elasticClient = GetElasticClient();
 
-				IUpdateResponse<T> response = await elasticClient.UpdateAsync(new UpdateRequest<T, object>(ElasticSearchConfigurationProvider.Alias, TypeName.From<T>(), new Id(id))
+				IUpdateResponse<T> response = await elasticClient.UpdateAsync(new UpdateRequest<T, object>(ElasticSearchConfigurationProvider.GetAlias(type), TypeName.From<T>(), new Id(id))
 				{
 					Doc = partialDocument, 
 					DocAsUpsert = true
@@ -134,9 +135,9 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			}
 		}
 
-		protected ElasticClient GetElasticClient()
+		protected ElasticClient GetElasticClient(ElasticSearchType type = ElasticSearchType.Contacts)
 		{
-			var connectionSettings = new ConnectionSettings(new SingleNodeConnectionPool(new Uri(ElasticSearchConfigurationProvider.Uri)),
+			var connectionSettings = new ConnectionSettings(new SingleNodeConnectionPool(new Uri(ElasticSearchConfigurationProvider.GetUri(type))),
 															(builtin, settings) =>
 																new JsonNetSerializer(builtin, settings, () => new JsonSerializerSettings
 																												{
@@ -146,7 +147,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 																												}, 
 																												resolver => resolver.NamingStrategy = new SnakeCaseNamingStrategy()
 												))
-												.DefaultIndex("production-listings-sir")
+												.DefaultIndex(ElasticSearchConfigurationProvider.GetAlias(type))
 												.DisableDirectStreaming();
 
 			return new ElasticClient(connectionSettings);

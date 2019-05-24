@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Elements.Common;
+using Nest;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements
@@ -14,7 +15,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements
         [JsonProperty("subdomain")]
         public string Subdomain { get; set; }
 
-        [JsonProperty("title")]
+		[Nested]
+		[JsonProperty("title")]
         public MultiLanguageField Title { get; set; }
 
         [JsonProperty("qualifications")]
@@ -26,13 +28,16 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements
         [JsonProperty("photo")]
         public string Photo { get; set; }
 
-        [JsonProperty("address")]
+		[Nested]
+		[JsonProperty("address")]
         public AgentAddress Address { get; set; }
 
-        [JsonProperty("socialMedia")]
+		[Nested]
+		[JsonProperty("socialMedia")]
         public SocialMedia SocialMedia { get; set; }
 
-        [JsonProperty("contact")]
+		[Nested]
+		[JsonProperty("contact")]
         public SalesAgentContact Contact { get; set; }
     }
 }

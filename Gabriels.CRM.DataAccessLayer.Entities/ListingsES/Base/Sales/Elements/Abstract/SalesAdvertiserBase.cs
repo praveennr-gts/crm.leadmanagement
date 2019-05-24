@@ -1,4 +1,5 @@
 using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Elements.Common;
+using Nest;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements.Abstract
@@ -17,7 +18,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements.A
         [JsonProperty("parentCompanyName")]
         public string ParentCompanyName { get; set; }
 
-        [JsonProperty("homepageUrl")]
+		[Nested]
+		[JsonProperty("homepageUrl")]
         public MultiLanguageField HomepageUrl { get; set; }
 
         [JsonProperty("calBRENumber")]

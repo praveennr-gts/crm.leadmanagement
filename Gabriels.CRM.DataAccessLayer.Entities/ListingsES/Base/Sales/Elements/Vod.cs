@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Elements.Common;
+using Nest;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements
@@ -9,10 +10,12 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements
         [JsonProperty("voiceGender")]
         public string VoiceGender { get; set; }
 
-        [JsonProperty("text")]
+		[Nested]
+		[JsonProperty("text")]
         public MultiLanguageField Text { get; set; }
 
-        public List<VodLanguageAndValue> TextsForAllLanguages { get; set; }
+		[Nested]
+		public List<VodLanguageAndValue> TextsForAllLanguages { get; set; }
 
         public Vod()
         {

@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Elements.Common.Abstract;
+using Nest;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements.Abstract
@@ -11,10 +12,12 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements.A
         [JsonProperty("idWeb")]
         public string IdWeb { get; set; }
 
-        [JsonProperty("date")]
+		[Nested]
+		[JsonProperty("date")]
         public SalesDateBase Date { get; set; }
 
-        [JsonProperty("leads")]
+		[Nested]
+		[JsonProperty("leads")]
         public SalesLeads Leads { get; set; }
 
         [JsonProperty("idAffiliate")]

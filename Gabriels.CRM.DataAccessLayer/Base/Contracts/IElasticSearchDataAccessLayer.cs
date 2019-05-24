@@ -1,3 +1,4 @@
+using Gabriels.CRM.DataAccessLayer.Entities.Enums;
 using Nest;
 using System;
 using System.Collections.Generic;
@@ -11,7 +12,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Contracts
 
 		Task UpdateAsync<T>(T document, string script, Dictionary<string, object> scriptParams) where T : class;
 
-		Task UpdatePartialAsync<T>(int id, object partialDocument) where T : class;
+		Task UpdatePartialAsync<T>(int id, object partialDocument, ElasticSearchType type = ElasticSearchType.Contacts) where T : class;
 
 		Task DeleteAsync<T>(T document) where T : class;
 		Task DeleteByQueryAsync<T>(Func<DeleteByQueryDescriptor<T>, IDeleteByQueryRequest> selector) where T : class;
