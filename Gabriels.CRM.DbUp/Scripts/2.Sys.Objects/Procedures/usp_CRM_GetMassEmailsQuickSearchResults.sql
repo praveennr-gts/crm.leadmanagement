@@ -25,11 +25,11 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-	FROM AppUser
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
 	SELECT @IdWebsite = IdWebsite
-	FROM Cache_ParentAccounts
+	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
@@ -37,7 +37,7 @@ BEGIN
 		,ISNULL(qd.Subject, '') AS Subtitle
 		,c.IdCampaign AS Id
 	FROM Campaign c WITH (NOLOCK)
-	INNER JOIN Queue_DripEmail qd ON c.IdCampaign = qd.IdCampaign
+	INNER JOIN Queue_DripEmail qd WITH (NOLOCK) ON c.IdCampaign = qd.IdCampaign
 	WHERE c.IdCampaignType = 1000
 		AND c.Active = 'Y'
 		AND (
