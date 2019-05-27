@@ -475,4 +475,9 @@
 		Zip = 90
 	}
 
+	public enum Record_Type
+	{
+		Listing,
+		Recent_Sales
+	}
 }
