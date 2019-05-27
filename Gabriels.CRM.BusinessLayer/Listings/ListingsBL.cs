@@ -261,7 +261,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			var listingInfoList = await _listingsDAL.GetFilteredListingsAsync(IdAccountGroup, Website.IdWebsite, IdAccount, IdAgent, fields, 0, 10, "datecreated", false);
 
-			return Mapper.Map< IEnumerable<ListingES>>(listingInfoList.Item1);
+			return Mapper.Map<IEnumerable<ListingES>>(listingInfoList.Item1);
 		}
 	}
 

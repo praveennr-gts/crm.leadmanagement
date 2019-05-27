@@ -7,7 +7,7 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Base.Record.Ab
     public interface IRawRecord
     {
         string Id { get; set; }
-		Elements.Common.Account Account { get; }
+		Account Account { get; }
         Address[] Addresses { get; }
         MediaBase Media { get; }
         MetaBase Meta { get; }

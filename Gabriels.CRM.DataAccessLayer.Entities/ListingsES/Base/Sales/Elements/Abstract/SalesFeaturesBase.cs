@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Elements.Common;
+using Nest;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements.Abstract
@@ -68,6 +69,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements.A
         [JsonProperty("utilities")]
         public string[] Utilities { get; set; }
 
+		[Nested]
         [JsonProperty("catchAll")]
         public CatchAll[] CatchAll { get; set; }
     }

@@ -15,11 +15,11 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Record
 
     public class RawRecord : IRawRecord
     {
-        [JsonProperty("id")]
+		[JsonProperty("id")]
         public string Id { get; set; }
 
         [JsonProperty("account")]
-        public Elements.Common.Account Account { get; set; }
+        public string Account { get; set; }
 
 		[Nested]
 		[JsonProperty("addresses")]
@@ -41,5 +41,5 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Record
 
         [JsonProperty("timestamp")]
         public DateTime Timestamp { get; set; }
-    }
+	}
 }

@@ -6,6 +6,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements
 {
     public class SalesDescription
     {
+		[Nested]
         [JsonProperty("details")]
         public Details Details { get; set; }
 

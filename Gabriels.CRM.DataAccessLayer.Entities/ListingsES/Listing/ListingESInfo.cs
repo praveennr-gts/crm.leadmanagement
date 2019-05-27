@@ -9,55 +9,55 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing
 {
 	[JsonObject(Title = "listings")]
 	[Nest.ElasticsearchType(IdProperty = "Id", Name = "listings")]
-	public class ListingESInfo :  IListingESInfo
-    {
-		//[Nested]
-		//[JsonProperty("advertiser")]
-  //      public new ListingAdvertiser Advertiser
-  //      {
-  //          get { return base.Advertiser as ListingAdvertiser; }
-  //          set { base.Advertiser = value; }
-  //      }
+	public class ListingESInfo : RawSalesRecord, IListingESInfo
+	{
+		[Nested]
+		[JsonProperty("advertiser")]
+		public new ListingAdvertiser Advertiser
+		{
+			get { return base.Advertiser as ListingAdvertiser; }
+			set { base.Advertiser = value; }
+		}
 
-		//[Nested]
-		//[JsonProperty("buildingOrCommunity")]
-  //      public BuildingOrCommunity BuildingOrCommunity { get; set; }
+		[Nested]
+		[JsonProperty("buildingOrCommunity")]
+		public BuildingOrCommunity BuildingOrCommunity { get; set; }
 
-		//[Nested]
-		//[JsonProperty("features")]
-  //      public new ListingFeatures Features
-  //      {
-  //          get { return base.Features as ListingFeatures; }
-  //          set { base.Features = value; }
-  //      }
+		[Nested]
+		[JsonProperty("features")]
+		public new ListingFeatures Features
+		{
+			get { return base.Features as ListingFeatures; }
+			set { base.Features = value; }
+		}
 
-		//[Nested]
-		//[JsonProperty("flags")]
-  //      public ListingFlags Flags { get; set; }
+		[Nested]
+		[JsonProperty("flags")]
+		public ListingFlags Flags { get; set; }
 
-		//[Nested]
-		//[JsonProperty("media")]
-  //      public new ListingMedia Media
-  //      {
-  //          get { return base.Media as ListingMedia; }
-  //          set { base.Media = value; }
-  //      }
+		[Nested]
+		[JsonProperty("media")]
+		public new ListingMedia Media
+		{
+			get { return base.Media as ListingMedia; }
+			set { base.Media = value; }
+		}
 
-		//[Nested]
-		//[JsonProperty("meta")]
-  //      public new ListingMeta Meta
-  //      {
-  //          get { return base.Meta as ListingMeta; }
-  //          set { base.Meta = value; }
-  //      }
+		[Nested]
+		[JsonProperty("meta")]
+		public new ListingMeta Meta
+		{
+			get { return base.Meta as ListingMeta; }
+			set { base.Meta = value; }
+		}
 
-		//[Nested]
-		//[JsonProperty("openHouses")]
-  //      public OpenHouse[] OpenHouses { get; set; }
+		[Nested]
+		[JsonProperty("openHouses")]
+		public OpenHouse[] OpenHouses { get; set; }
 
-		//[Nested]
-		//[JsonProperty("price")]
-  //      public ListingPrice Price { get; set; }
+		[Nested]
+		[JsonProperty("price")]
+		public ListingPrice Price { get; set; }
 
 		[Nested]
 		[JsonProperty("size")]
@@ -66,5 +66,16 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing
 		[Nested]
 		[JsonProperty("rental")]
         public RentalInfo Rental { get; set; }
-    }
+
+
+		public ListingESInfo()
+		{
+			Advertiser = new ListingAdvertiser();
+			Media = new ListingMedia();
+			Meta = new ListingMeta();
+			Features = new ListingFeatures();
+			Flags = new ListingFlags();
+			Price = new ListingPrice();
+		}
+	}
 }

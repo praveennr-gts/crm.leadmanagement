@@ -158,7 +158,6 @@
     <Compile Include="ListingsES\Base\Elements\Common\Abstract\FlagsBase.cs" />
     <Compile Include="ListingsES\Base\Elements\Common\Abstract\MediaBase.cs" />
     <Compile Include="ListingsES\Base\Elements\Common\Abstract\MetaBase.cs" />
-    <Compile Include="ListingsES\Base\Elements\Common\Account.cs" />
     <Compile Include="ListingsES\Base\Elements\Common\AddressElement.cs" />
     <Compile Include="ListingsES\Base\Elements\Common\CatchAll.cs" />
     <Compile Include="ListingsES\Base\Elements\Common\CatchAllItem.cs" />

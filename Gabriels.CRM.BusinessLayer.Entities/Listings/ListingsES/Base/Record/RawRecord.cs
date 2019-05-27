@@ -15,7 +15,7 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Base.Record
     {
         public string Id { get; set; }
 
-        public Elements.Common.Account Account { get; set; }
+        public Account Account { get; set; }
 
         public Address[] Addresses { get; set; }
 

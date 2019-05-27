@@ -154,18 +154,23 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 
 				var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom).Size(size.HasValue ? size : 15).Query(query => queryContainer);
-				///production-listings-sir/listingesinfo/_search?typed_keys=true
 
 				var elasticClient = GetElasticClient(Entities.Enums.ElasticSearchType.Listings);
-
-				var result = await elasticClient.SearchAsync<ListingESInfo>(search => searchDescriptor);
-
-				if (!result.IsValid)
+				try
 				{
-					throw new CRMException(result.DebugInformation, result.OriginalException);
-				}
+					var result = await elasticClient.SearchAsync<ListingESInfo>(search => searchDescriptor);
 
-				return new Tuple<IEnumerable<ListingESInfo>, int>(result.Documents, (int)result.Total);
+					if (!result.IsValid)
+					{
+						throw new CRMException(result.DebugInformation, result.OriginalException);
+					}
+				
+					return new Tuple<IEnumerable<ListingESInfo>, int>(result.Documents, (int)result.Total);
+				}
+				catch (Exception ex)
+				{
+					throw new CRMException(ex);
+				}
 			}
 			catch (Exception ex)
 			{
