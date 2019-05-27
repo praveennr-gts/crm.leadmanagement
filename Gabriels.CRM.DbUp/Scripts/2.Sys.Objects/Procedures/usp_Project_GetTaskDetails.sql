@@ -1,206 +1,221 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
 IF OBJECT_ID('usp_Project_GetTaskDetails') IS NOT NULL
-    DROP PROCEDURE usp_Project_GetTaskDetails
+	DROP PROCEDURE usp_Project_GetTaskDetails
 GO
 
-CREATE PROCEDURE [dbo].[usp_Project_GetTaskDetails]-- 96,252
-	@IdTask INT,
-	@IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_Project_GetTaskDetails] -- 96,252
+	@IdTask INT
+	,@IdAppUser INT
 AS
 BEGIN
-	
 	SET NOCOUNT ON;
 
-    BEGIN TRY
+	BEGIN TRY
+		DECLARE @Logged INT = 0;
 
-		DECLARE @Logged INT=0;
-		
-			-- Return error if no task found
-			IF NOT EXISTS(SELECT 1 FROM Project_Tasks WHERE IdTask = @IdTask)
-				RAISERROR ('No Task found!', 16, 1);
+		-- Return error if no task found
+		IF NOT EXISTS (
+				SELECT 1
+				FROM Project_Tasks
+				WHERE IdTask = @IdTask
+				)
+			RAISERROR (
+					'No Task found!'
+					,16
+					,1
+					);
 
-		DECLARE @IdRecordType INT,@IdTaskType INT,@RecipientListFinal VARCHAR(MAX)
+		DECLARE @IdRecordType INT
+			,@IdTaskType INT
+			,@RecipientListFinal VARCHAR(MAX)
 
-
-		SELECT @IdRecordType=RecordType FROM AppUser where IdAppUser=@IdAppUser
+		SELECT @IdRecordType = RecordType
+		FROM AppUser
+		WHERE IdAppUser = @IdAppUser
 
 		-- Return error if you are not the valid user
-		IF NOT EXISTS(SELECT 1 FROM Project_Tasks WHERE IdTask = @IdTask AND  (CreatedBy=@IdAppUser OR Assignee=@IdAppUser OR InitialAssignee=@IdAppUser OR dbo.udf_IsUserAuthorized(@IdAppUser, 'view-all-pmp-task-admin') = 1 OR (Reporter=@IdAppUser AND dbo.udf_IsUserAuthorized(@IdAppUser, 'view-pmp-task') = 1)) )
-			RAISERROR ('You don''t have access to this task', 16, 1);
-
+		IF NOT EXISTS (
+				SELECT 1
+				FROM Project_Tasks
+				WHERE IdTask = @IdTask
+					AND (
+						CreatedBy = @IdAppUser
+						OR Assignee = @IdAppUser
+						OR InitialAssignee = @IdAppUser
+						OR dbo.udf_IsUserAuthorized(@IdAppUser, 'view-all-pmp-task-admin') = 1
+						OR (
+							Reporter = @IdAppUser
+							AND dbo.udf_IsUserAuthorized(@IdAppUser, 'view-pmp-task') = 1
+							)
+						)
+				)
+			RAISERROR (
+					'You don''t have access to this task'
+					,16
+					,1
+					);
 
 		DECLARE @IdListing VARCHAR(MAX)
 
-		SELECT @IdListing=IdListing,@IdTaskType=IdTaskType FROM dbo.Project_Tasks WHERE IdTask = @IdTask
+		SELECT @IdListing = IdListing
+			,@IdTaskType = IdTaskType
+		FROM dbo.Project_Tasks
+		WHERE IdTask = @IdTask
 
-		SELECT @Logged=SUM(TimeLoggedInMinutes) FROM dbo.[Project_Worklog] where IdTask=@IdTask
+		SELECT @Logged = SUM(TimeLoggedInMinutes)
+		FROM dbo.[Project_Worklog]
+		WHERE IdTask = @IdTask
 
-		IF @IdTaskType=16
+		IF @IdTaskType = 16
 		BEGIN
+			DECLARE @IdContacts VARCHAR(MAX)
+				,@IdStatusGroups VARCHAR(MAX)
+				,@IdContactGroups VARCHAR(MAX)
+				,@IdTagGroups VARCHAR(MAX)
+				,@IdLeadTypeGroups VARCHAR(MAX)
+				,@RecipientType VARCHAR(200)
+				,@RecipientList VARCHAR(MAX)
+				,@sql NVARCHAR(max)
 
-		DECLARE 
-		@IdContacts VARCHAR(MAX),@IdStatusGroups VARCHAR(MAX),@IdContactGroups VARCHAR(MAX),
-		@IdTagGroups VARCHAR(MAX),@IdLeadTypeGroups VARCHAR(MAX),@RecipientType VARCHAR(200),
-		@RecipientList VARCHAR(MAX),@sql nvarchar(max)
+			CREATE TABLE #Recipient (Recipient VARCHAR(max))
 
-		CREATE TABLE #Recipient(Recipient Varchar(max))
+			SELECT @IdContacts = IdContacts
+				,@IdStatusGroups = IdStatusGroups
+				,@IdContactGroups = IdContactGroups
+				,@IdTagGroups = IdTagGroups
+				,@IdLeadTypeGroups = IdLeadTypeGroups
+			FROM ApprovalQueue_Tasks_EmailDetails
+			WHERE IdTask = @IdTask
 
-		select @IdContacts=IdContacts,
-		@IdStatusGroups=IdStatusGroups,
-		@IdContactGroups=IdContactGroups,
-		@IdTagGroups=IdTagGroups,
-		@IdLeadTypeGroups=IdLeadTypeGroups 
-		from ApprovalQueue_Tasks_EmailDetails
-		where IdTask= @IdTask
+			IF ISNULL(@IdContacts, '') <> ''
+			BEGIN
+				SET @RecipientType = 'Contacts '
+				SET @sql = 'SELECT STUFF( (SELECT '','' + ISNULL(Name,'''') FROM dbo.Contact WHERE IdContact IN(' + @IdContacts + ') FOR XML PATH ('''')), 1, 1, '''')'
 
-		IF ISNULL(@IdContacts,'')<>''
-		BEGIN
+				INSERT INTO #Recipient
+				EXEC sp_executesql @sql
+			END
+			ELSE IF ISNULL(@IdStatusGroups, '') <> ''
+			BEGIN
+				SET @RecipientType = 'Lead Status '
+				SET @sql = 'SELECT STUFF( (SELECT '','' + ISNULL(Name,'''') FROM dbo.LeadStatus WHERE IdLeadStatus IN(' + @IdStatusGroups + ') FOR XML PATH ('''')), 1, 1, '''')'
 
-		SET @RecipientType='Contacts '
-		SET @sql='SELECT STUFF( (SELECT '','' + ISNULL(Name,'''') FROM dbo.Contact WHERE IdContact IN('+@IdContacts+') FOR XML PATH ('''')), 1, 1, '''')'
- 
-		Insert Into #Recipient
-		exec sp_executesql @sql
+				INSERT INTO #Recipient
+				EXEC sp_executesql @sql
+			END
+			ELSE IF ISNULL(@IdContactGroups, '') <> ''
+			BEGIN
+				SET @RecipientType = 'Contact Groups '
+				SET @sql = 'SELECT STUFF( (SELECT '','' + ISNULL(Name,'''') FROM dbo.ContactGroup WHERE IdContactGroup IN(' + @IdContactGroups + ') FOR XML PATH ('''')), 1, 1, '''')'
 
+				INSERT INTO #Recipient
+				EXEC sp_executesql @sql
+			END
+			ELSE IF ISNULL(@IdTagGroups, '') <> ''
+			BEGIN
+				SET @RecipientType = 'Tag '
+
+				INSERT INTO #Recipient
+				SELECT @IdTagGroups
+			END
+			ELSE IF ISNULL(@IdLeadTypeGroups, '') <> ''
+			BEGIN
+				SET @RecipientType = 'Lead Types '
+				SET @sql = 'SELECT STUFF( (SELECT '','' + ISNULL(Name,'''') FROM dbo.LeadType WHERE IdleadType IN(' + @IdLeadTypeGroups + ') FOR XML PATH ('''')), 1, 1, '''')'
+
+				INSERT INTO #Recipient
+				EXEC sp_executesql @sql
+			END
+
+			SELECT @RecipientListFinal = @RecipientType + Recipient
+			FROM #Recipient
 		END
- 
-		ELSE
-IF ISNULL(@IdStatusGroups,'')<>''
-BEGIN
 
-SET @RecipientType='Lead Status '
-SET @sql='SELECT STUFF( (SELECT '','' + ISNULL(Name,'''') FROM dbo.LeadStatus WHERE IdLeadStatus IN('+@IdStatusGroups+') FOR XML PATH ('''')), 1, 1, '''')'
- 
-Insert Into #Recipient
-exec sp_executesql @sql
-
-END
-
-ELSE
-IF ISNULL(@IdContactGroups,'')<>''
-BEGIN
-
-SET @RecipientType='Contact Groups '
-SET @sql='SELECT STUFF( (SELECT '','' + ISNULL(Name,'''') FROM dbo.ContactGroup WHERE IdContactGroup IN('+@IdContactGroups+') FOR XML PATH ('''')), 1, 1, '''')'
- 
-Insert Into #Recipient
-exec sp_executesql @sql
-
-END
-
-ELSE
-IF ISNULL(@IdTagGroups,'')<>''
-BEGIN
-
-SET @RecipientType='Tag '
-  
-Insert Into #Recipient
-Select @IdTagGroups
-
-END
-
-ELSE
-IF ISNULL(@IdLeadTypeGroups,'')<>''
-BEGIN
-
-SET @RecipientType='Lead Types '
-SET @sql='SELECT STUFF( (SELECT '','' + ISNULL(Name,'''') FROM dbo.LeadType WHERE IdleadType IN('+@IdLeadTypeGroups+') FOR XML PATH ('''')), 1, 1, '''')'
- 
-Insert Into #Recipient
-exec sp_executesql @sql
-
-END
-
-select @RecipientListFinal=@RecipientType+Recipient from #Recipient
-
-END
-
-
-		
 		-- Get Main Task Details
-		SELECT
-			T.IdTask
+		SELECT T.IdTask
 			,T.IdWebsite
 			,T.IdParentTask
 			,PTA.IdAgent
 			---,@IdListing as 'IdListing'
 			,T.IdListing
 			,T.Title
-			,T.Description			
+			,T.Description
 			,T.IdStatus
 			,PS.Name AS StatusName
 			,T.DateCreated
 			,T.DateUpdated
 			,T.CreatedBy
-			,LTRIM(RTRIM(ISNULL(AP1.FirstName,'')+' '+ISNULL(AP1.LastName,''))) AS CreatedBy_FullName
+			,LTRIM(RTRIM(ISNULL(AP1.FirstName, '') + ' ' + ISNULL(AP1.LastName, ''))) AS CreatedBy_FullName
 			,T.UpdatedBy
 			,T.Assignee
-			,LTRIM(RTRIM(ISNULL(AP2.FirstName,'')+' '+ISNULL(AP2.LastName,''))) AS Assignee_FullName
+			,LTRIM(RTRIM(ISNULL(AP2.FirstName, '') + ' ' + ISNULL(AP2.LastName, ''))) AS Assignee_FullName
 			,T.StartDate
-			,T.DueDate 
+			,T.DueDate
 			,T.IsAutoCreated
 			,T.Watchers
 			,T.IdTaskRef
 			---,ISNULL(T.Address,ISNULL(RL.Title,'')) as Address
-			,ISNULL(PT.IdTaskRef,'') as 'IdParentTaskRef'
-			,T.Type as 'IdType'
-			,TT.Name as 'Type'
-			,TC.Name as 'Category'
+			,ISNULL(PT.IdTaskRef, '') AS 'IdParentTaskRef'
+			,T.Type AS 'IdType'
+			,TT.Name AS 'Type'
+			,TC.Name AS 'Category'
 			,T.IdTaskType
 			,PTT.IdTaskTypeGroup
-			,PTT.Name as 'ProjectTaskType'
+			,PTT.Name AS 'ProjectTaskType'
 			--,Logged	=ISNULL(CONVERT(char(8), DATEADD(MINUTE, @Logged, ''), 114),'00:00')
-			,Logged=@Logged
+			,Logged = @Logged
 			---,ISNULL(PR.Rating,'') as 'Rating',
 			,T.Address
 			,T.Active
-			,CASE T.IdStatus WHEN PTT.ClosedStatusId THEN 1 ELSE 0 END AS IsClosed
-			,cp.AccountName as OfficeName
+			,CASE T.IdStatus
+				WHEN PTT.ClosedStatusId
+					THEN 1
+				ELSE 0
+				END AS IsClosed
+			,ISNULL(CL.AccountAddress1, CP.AccountName) + ', ' + ISNULL(CL.AccountAddressCity, '') + ', ' + ISNULL(CL.AccountAddressState, '') + ', ' + ISNULL(CL.AccountAddressZip, '') AS OfficeName
 			,ate.Subject
-			,@RecipientListFinal as Recipients
+			,@RecipientListFinal AS Recipients
 			,ate.BCCAddress
 		FROM Project_Tasks T
-			LEFT JOIN AppUser AP1
-				ON T.CreatedBy = AP1.IdAppUser
-			LEFT JOIN AppUser AP2
-				ON T.Assignee = AP2.IdAppUser
-			LEFT JOIN RecordLookup RL
-				ON T.IdListing=RL.IdRecord
-			LEFT JOIN Project_Tasks PT
-				ON T.IdParentTask=PT.IdTask
-			LEFT JOIN AOD_TaskType TT
-				ON T.Type=TT.IdTaskType
-			INNER JOIN Project_TaskTypes PTT
-				ON T.IdTaskType=PTT.IdProjectTaskType
-			LEFT JOIN AOD_TaskCategories TC
-				ON TT.IdTaskCategory=TC.IdTaskCategory
-			LEFT JOIN Project_Tasks_AEDetails PTA
-				ON T.IdTask=PTA.IdTask
-			LEFT JOIN Project_TaskStatuses PS
-				ON T.IdStatus = PS.IdStatus
-			LEFT JOIN Cache_ParentAccounts cp
-				ON Ap1.IdAccountGroup=cp.IdAccountGroup AND ap1.IdAccount=cp.IdAccount
-			LEFT JOIN ApprovalQueue_Tasks_EmailDetails ate
-				ON T.IdTask=ate.IdTask
-		WHERE T.IdTask = @IdTask AND T.Active=1	
-		
-		
-		
-    END TRY
-    
-    BEGIN CATCH
+		LEFT JOIN AppUser AP1 ON T.CreatedBy = AP1.IdAppUser
+		LEFT JOIN AppUser AP2 ON T.Assignee = AP2.IdAppUser
+		LEFT JOIN RecordLookup RL ON T.IdListing = RL.IdRecord
+		LEFT JOIN Project_Tasks PT ON T.IdParentTask = PT.IdTask
+		LEFT JOIN AOD_TaskType TT ON T.Type = TT.IdTaskType
+		INNER JOIN Project_TaskTypes PTT ON T.IdTaskType = PTT.IdProjectTaskType
+		LEFT JOIN AOD_TaskCategories TC ON TT.IdTaskCategory = TC.IdTaskCategory
+		LEFT JOIN Project_Tasks_AEDetails PTA ON T.IdTask = PTA.IdTask
+		LEFT JOIN Project_TaskStatuses PS ON T.IdStatus = PS.IdStatus
+		LEFT JOIN Cache_ParentAccounts cp ON Ap1.IdAccountGroup = cp.IdAccountGroup
+			AND ap1.IdAccount = cp.IdAccount
+		LEFT JOIN Cache_Accounts_LocationInfo CL ON CP.IdAccount = CL.IdAccount
+			AND CP.IdAccountGroup = CL.IdAccountGroup
+		LEFT JOIN ApprovalQueue_Tasks_EmailDetails ate ON T.IdTask = ate.IdTask
+		WHERE T.IdTask = @IdTask
+			AND T.Active = 1
+	END TRY
+
+	BEGIN CATCH
 		DECLARE @ErrorMessage NVARCHAR(MAX);
+
 		SELECT @ErrorMessage = ERROR_MESSAGE();
-		RAISERROR (@ErrorMessage, 16, 1);
-		
+
+		RAISERROR (
+				@ErrorMessage
+				,16
+				,1
+				);
+
 		SELECT 1 AS Result;
-    ENd CATCH
-    
+	END CATCH
 END
 GO
 
-GRANT EXEC ON [dbo].[usp_Project_GetTaskDetails] TO [crm]
+GRANT EXEC
+	ON [dbo].[usp_Project_GetTaskDetails]
+	TO [crm]
