@@ -300,7 +300,8 @@ namespace LeadManagement.Includes.ajax
                                        typeof(List<StringValue>)) ?? null;
                                 
                                  
-                                var contactTags = await ContactsBL.GetContactTagsForDripAsync(idAgents);
+                                //var contactTags = await ContactsBL.GetContactTagsForDripAsync(idAgents);
+								var contactTags = await ContactsBL.GetContactTagsAsync();
 
                                 contactTags = contactTags.OrderBy(c => c.Name);
 
