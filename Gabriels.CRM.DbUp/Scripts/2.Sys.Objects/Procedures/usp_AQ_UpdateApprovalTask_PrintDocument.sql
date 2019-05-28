@@ -51,19 +51,19 @@ BEGIN
 
 	IF @IdDocumentType = 10
 	BEGIN
-		EXEC [usp_CRM_DeleteTemplateDrafts] @IdAppUser = @IdAppUser
+		EXEC [usp_CRM_DeleteTemplateDrafts] @IdAppUser = @UpdatedBy
 			,@IdTemplate = NULL
 			,@TemplateType = 0
 	END
 	ELSE IF @IdDocumentType = 110
 	BEGIN
-		EXEC [usp_CRM_DeleteTemplateDrafts] @IdAppUser = @IdAppUser
+		EXEC [usp_CRM_DeleteTemplateDrafts] @IdAppUser = @UpdatedBy
 			,@IdTemplate = NULL
 			,@TemplateType = 1
 	END
 	ELSE IF @IdDocumentType = 3
 	BEGIN
-		EXEC [usp_CRM_DeleteTemplateDrafts] @IdAppUser = @IdAppUser
+		EXEC [usp_CRM_DeleteTemplateDrafts] @IdAppUser = @UpdatedBy
 			,@IdTemplate = NULL
 			,@TemplateType = 3
 	END
