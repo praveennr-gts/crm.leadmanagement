@@ -41,8 +41,9 @@ namespace Gabriels.CRM.ESUp.MigrationCore
 			{
 				//new _20181018_01_migrate_all_contacts_to_es()
 				//new _20190225_01_migrate_dateassigned()
-				new _20190422_01_migrate_external_sync_info()
-			};
+				new _20190422_01_migrate_external_sync_info(),
+                new _20190529_01_migrate_tags()
+            };
 		}
 
 		public void MarkMigrationCode(IMigrationCode migrationCode)
