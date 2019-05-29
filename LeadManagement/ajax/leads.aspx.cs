@@ -294,13 +294,22 @@ namespace LeadManagement.Includes.ajax
 							try
 							{
                                 // get contact tags
+
                                 var idAgents =
                                (List<StringValue>)
                                    LeadManagementHelper.Deserialize(ActionParameters.GetString("idAgent", "[]"),
                                        typeof(List<StringValue>)) ?? null;
+
+                                // if we will want more control over what tags are returned for senderType single or multiple
+                                // we can pass OnBehalfOfMultipleAgents = true (false is default)
+                                  
+							    bool onBehalfOfMultipleAgents = ActionParameters.GetBoolorNull("senderTypeMultiple") ?? false; 
                                 
-                                 
-                                var contactTags = await ContactsBL.GetContactTagsForDripAsync(idAgents);
+                                if (idAgents == null)
+							    {
+							        onBehalfOfMultipleAgents = false;
+							    }
+                                var contactTags = await ContactsBL.GetContactTagsForDripAsync(idAgents, onBehalfOfMultipleAgents);
 
 								// var contactTags = await ContactsBL.GetContactTagsAsync();
 

@@ -964,7 +964,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
                 configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
 
             //Act
-            var result = await contactsBL.GetContactTagsForDripAsync(null);
+            var result = await contactsBL.GetContactTagsForDripAsync(null, false);
 
             //Assert
             Assert.IsNotNull(result);
@@ -995,7 +995,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
                 configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
 
             //Act
-            var result = await contactsBL.GetContactTagsForDripAsync(It.IsAny<IEnumerable<StringValue>>());
+            var result = await contactsBL.GetContactTagsForDripAsync(It.IsAny<IEnumerable<StringValue>>(), It.IsAny<bool>());
 
             //Assert
             Assert.IsNotNull(result);
