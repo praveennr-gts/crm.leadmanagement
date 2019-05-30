@@ -58,7 +58,6 @@ namespace LeadManagement.Includes.ajax
 
 							var contacts = await ContactsBL.SearchContactsAsync(
 																				idAgent: idAgent, 
-																				idContactGroup: idContactGroup, 
 																				tag: tag, 
 																				recordsFrom: recordsFrom, 
 																				recordsTo: recordsTo, 

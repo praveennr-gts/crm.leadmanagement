@@ -42,11 +42,7 @@ namespace LeadManagement.ajax
 
 			        var contactTypes = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType> { showingAgentContactType };
 
-                        var contacts = ContactsBL.IsElasticSearchConfigurationEnabled()
-			                ? await ContactsBL.SearchContactsAsync(recordsTo: recordsTo, contactTypes: contactTypes)
-			                : await
-			                    ContactsBL.GetContactsWithFilterAsync(recordsTo: recordsTo,
-			                        includeCompanyDetails: includeCompanyDetails, contactTypes: contactTypes);
+						var contacts = await ContactsBL.SearchContactsAsync(recordsTo: recordsTo, contactTypes: contactTypes);
                                                                                    
                         return new ProcessActionResult
                             {
