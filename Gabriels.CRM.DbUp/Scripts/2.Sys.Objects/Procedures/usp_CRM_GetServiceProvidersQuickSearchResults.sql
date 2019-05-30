@@ -25,19 +25,19 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-	FROM AppUser
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
 	SELECT @IdWebsite = IdWebsite
-	FROM Cache_ParentAccounts
+	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
 	SELECT TOP (@ResultCount) sp.Company AS Title
 		, spc.Description AS Subtitle
 		,sp.IdServiceProvider AS Id
-	FROM ServiceProvider sp
-	INNER JOIN ServiceProviderCategory spc ON sp.IdServiceProviderCategory = spc.IdServiceProviderCategory
+	FROM ServiceProvider sp WITH (NOLOCK)
+	INNER JOIN ServiceProviderCategory spc WITH (NOLOCK) ON sp.IdServiceProviderCategory = spc.IdServiceProviderCategory
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND (
 			IdAccount = @IdAccount

@@ -93,7 +93,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.ViewAll:
 						{
 
-							var leadResults = await ContactsBL.GetContactsWithFilterAsync(
+							var leadResults = await ContactsBL.SearchContactsAsync(
 												  idAgent: ActionParameters.GetString("agentId")
 												, idContactGroup: ActionParameters.GetIntOrNull("contactGroupId")
 												, tag: ActionParameters.GetString("tag")
@@ -102,8 +102,6 @@ namespace LeadManagement.Includes.ajax
 												, orderBy: ActionParameters.GetString("orderBy")
 												, orderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
 												, searchTerm: ActionParameters.GetString("searchTerm")
-												, includeCompanyDetails: false
-
 											);
 
 							// remove extra info from results page
@@ -241,7 +239,7 @@ namespace LeadManagement.Includes.ajax
 								}
 								string searchterm = String.IsNullOrEmpty(ActionParameters.GetString("searchTerm")) ? null : ActionParameters.GetString("searchTerm");
 								string idagent = String.IsNullOrEmpty(ActionParameters.GetString("IdAgent")) ? null : ActionParameters.GetString("IdAgent");
-								var allContactsResult = await ContactsBL.GetContactsWithFilterAsync(searchTerm: searchterm, orderBy: orderBy, idAgent: idagent);
+								var allContactsResult = await ContactsBL.SearchContactsAsync(searchTerm: searchterm, orderBy: orderBy, idAgent: idagent);
 								var allContacts = allContactsResult;
 
 								// if only contacts that are leads, filter non-lead contacts

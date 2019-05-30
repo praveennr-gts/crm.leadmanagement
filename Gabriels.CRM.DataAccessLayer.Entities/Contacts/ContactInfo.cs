@@ -22,9 +22,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public string ContactGroupKey { get; set; }
 		public int IdAccount { get; set; }
 		public ContactCompanyInfo Company { get; set; }
-		public int? IdCompany { get; set; }
-		public string CompanyName { get; set; }
-		public int? EmployeeCount { get; set; }
 		public ContactPreferenceInfo Preference { get; set; }
 		public SellerPreferenceInfo SellerPreference { get; set; }
 		public RenterPreferenceInfo RenterPreference { get; set; }

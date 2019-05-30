@@ -153,7 +153,7 @@ namespace LeadManagement.Includes.ajax
 
 								if (!String.IsNullOrEmpty(campaign.IdContacts))
 								{
-									var contactsResult = await ContactsBL.GetContactsWithFilterAsync(idContacts: campaign.IdContacts, includeCompanyDetails: ActionParameters.GetBoolorNull("includeCompanyDetails"));
+									var contactsResult = await ContactsBL.SearchContactsAsync(idContacts: campaign.IdContacts);
 									var contacts = contactsResult.ToList();
 									contactsInfo = contacts.Where(
 										A => campaign.IdContacts.Split(',').Contains(Convert.ToString(A.IdContact))).Select(

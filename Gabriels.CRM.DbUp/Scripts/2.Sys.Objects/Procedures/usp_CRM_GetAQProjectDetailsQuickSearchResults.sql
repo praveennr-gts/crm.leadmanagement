@@ -25,21 +25,21 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-	FROM AppUser
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
 	SELECT @IdWebsite = IdWebsite
-	FROM Cache_ParentAccounts
+	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
 	SELECT TOP (@ResultCount) T.Title AS Title
 		,ISNULL(pt.NAME, '') AS Subtitle
 		,t.IdTask AS Id
-	FROM Project_Tasks t
-	INNER JOIN Project_TaskTypes pt ON t.IdTaskType = pt.IdProjectTaskType
-	LEFT JOIN ApprovalQueue_Tasks_PrintDocumentDetails ap ON t.IdTask = ap.IdTask
-	LEFT JOIN ApprovalQueue_Tasks_EmailDetails ae ON t.IdTask = ae.IdTask
+	FROM Project_Tasks t WITH (NOLOCK)
+	INNER JOIN Project_TaskTypes pt WITH (NOLOCK) ON t.IdTaskType = pt.IdProjectTaskType
+	LEFT JOIN ApprovalQueue_Tasks_PrintDocumentDetails ap WITH (NOLOCK) ON t.IdTask = ap.IdTask
+	LEFT JOIN ApprovalQueue_Tasks_EmailDetails ae WITH (NOLOCK) ON t.IdTask = ae.IdTask
 	WHERE (
 			T.CreatedBy = @IdAppUser
 			OR T.Assignee = @IdAppUser

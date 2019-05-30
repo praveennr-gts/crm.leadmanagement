@@ -240,10 +240,19 @@ namespace LeadManagement.Includes.ajax
 							}
 
 							var keyword = ActionParameters.GetString("keyword");
+
+							var recordType = ActionParameters.GetString("recordType");
+							var recordTypeList = new List<string>();
+							if (!string.IsNullOrEmpty(recordType))
+							{
+
+								recordTypeList.AddRange(recordType.Split(',').Where(type => Enum.IsDefined(typeof(Record_Type), type)).Select(t => t.Replace("_", " ").Trim()));
+							}
+
 							var results = regionLevels.Contains((int)RegionLevel.Zip) && (USZipRegex.IsMatch(keyword) || CANRegex.IsMatch(keyword))
 											? await DXServiceProxyBL.GetRegionsByZipAsync(keyword)
 											: suggestWithCount
-														? await DXServiceProxyBL.GetRegionsByNameWithCountAsync(keyword, "sales", regionLevels)
+														? await DXServiceProxyBL.GetRegionsByNameWithCountAsync(keyword, "sales", regionLevels, recordTypeList)
 														: await DXServiceProxyBL.GetRegionsByNameAsync(keyword, regionLevels);
 
 							var suggest =
