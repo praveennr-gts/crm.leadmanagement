@@ -327,52 +327,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_GetContactsWithFilterAsync()
-		{
-			//Arrange
-			var contactsDAL = new Mock<IContactsDAL>();
-			var timeZoneBL = new Mock<ITimeZoneBL>();
-			var applicationUserProvider = new Mock<IApplicationUserProvider>();
-			var configurationBL = new Mock<IConfigurationBL>();
-			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
-			var listingsDAL = new Mock<IListingsDAL>();
-			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
-			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
-			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
-			var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
-			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
-
-			contactsDAL.Setup(
-				dal =>
-					dal.GetContactsWithFilterAsync(It.IsAny<bool>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(),
-						It.IsAny<string>(), It.IsAny<string>(),
-						It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool?>(),
-						It.IsAny<IEnumerable<ContactTypeInfo>>(), It.IsAny<IEnumerable<ContactTypeInfo>>(),
-						It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<string>(), It.IsAny<int?>()))
-				.Returns(Task.FromResult<IEnumerable<ContactInfo>>(new List<ContactInfo>()));
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
-
-			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
-
-			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, elasticSearchConfigurationProvider.Object,
-				contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object,
-				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object);
-
-			//Act
-			var result =
-				await
-					contactsBL.GetContactsWithFilterAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-						It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool?>(),
-						It.IsAny<IEnumerable<ContactType>>(), It.IsAny<IEnumerable<ContactType>>(), It.IsAny<IEnumerable<IntValue>>(),
-						It.IsAny<IEnumerable<IntValue>>(), It.IsAny<string>(), It.IsAny<int?>());
-
-			//Assert
-			Assert.IsNotNull(result);
-		}
-
-		[Test]
 		public async Task Test_SearchContactsAsync()
 		{
 			//Arrange
@@ -389,6 +343,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
 			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
 			var contactCollectionParentContactProcessor = new Mock<IContactCollectionParentContactProcessor>();
+			var contactCollectionCompanyInfoProcessor = new Mock<IContactCollectionCompanyInfoProcessor>();
+
 			var accountDAL = new Mock<IAccountDAL>();
 
 			contactsDAL.Setup(
@@ -407,7 +363,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, elasticSearchConfigurationProvider.Object,
 				contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object,
-				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object, contactCollectionParentContactProcessor.Object, accountDAL.Object);
+				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object, contactCollectionParentContactProcessor.Object, contactCollectionCompanyInfoProcessor.Object,
+				accountDAL.Object);
 
 			//Act
 			var result =
@@ -1511,6 +1468,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
 			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
 			var contactCollectionParentContactProcessor = new Mock<IContactCollectionParentContactProcessor>();
+			var contactCollectionCompanyInfoProcessor = new Mock<IContactCollectionCompanyInfoProcessor>();
+
 			var accountDAL = new Mock<IAccountDAL>();
 
 			contactsDAL.Setup(
@@ -1527,7 +1486,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, elasticSearchConfigurationProvider.Object,
 				contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object,
-				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object, contactCollectionParentContactProcessor.Object, accountDAL.Object);
+				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object, contactCollectionParentContactProcessor.Object, contactCollectionCompanyInfoProcessor.Object,
+				accountDAL.Object);
 
 			//Act
 			var result =
@@ -1607,6 +1567,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
 			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
 			var contactCollectionParentContactProcessor = new Mock<IContactCollectionParentContactProcessor>();
+			var contactCollectionCompanyInfoProcessor = new Mock<IContactCollectionCompanyInfoProcessor>();
+
 			var accountDAL = new Mock<IAccountDAL>();
 
 			contactsDAL.Setup(
@@ -1625,7 +1587,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, elasticSearchConfigurationProvider.Object,
 				contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object,
-				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object, contactCollectionParentContactProcessor.Object, accountDAL.Object);
+				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object, contactCollectionParentContactProcessor.Object, contactCollectionCompanyInfoProcessor.Object,
+				accountDAL.Object);
 
 			//Act
 			var result =

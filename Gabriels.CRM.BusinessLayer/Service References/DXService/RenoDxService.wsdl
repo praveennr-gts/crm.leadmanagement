@@ -1,96 +1,104 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<wsdl:definitions xmlns:wsap="http://schemas.xmlsoap.org/ws/2004/08/addressing/policy" xmlns:wsa10="http://www.w3.org/2005/08/addressing" xmlns:tns="http://tempuri.org/" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/08/addressing" xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:xsd="http://www.w3.org/2001/XMLSchema" name="RenoDxService" targetNamespace="http://tempuri.org/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:wsap="http://schemas.xmlsoap.org/ws/2004/08/addressing/policy" xmlns:wsa10="http://www.w3.org/2005/08/addressing" xmlns:tns="http://tempuri.org/" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:wsx="http://schemas.xmlsoap.org/ws/2004/09/mex" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/08/addressing" xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:xsd="http://www.w3.org/2001/XMLSchema" name="RenoDxService" targetNamespace="http://tempuri.org/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
   <wsp:Policy wsu:Id="NetTcpEndpoint_policy">
     <wsp:ExactlyOne>
       <wsp:All>
-        <msb:BinaryEncoding xmlns:msb="http://schemas.microsoft.com/ws/06/2004/mspolicy/netbinary1">
-        </msb:BinaryEncoding>
-        <wsaw:UsingAddressing>
-        </wsaw:UsingAddressing>
+        <msb:BinaryEncoding xmlns:msb="http://schemas.microsoft.com/ws/06/2004/mspolicy/netbinary1" />
+        <wsaw:UsingAddressing />
       </wsp:All>
     </wsp:ExactlyOne>
   </wsp:Policy>
   <wsdl:types>
     <xsd:schema targetNamespace="http://tempuri.org/Imports">
-      <xsd:import namespace="http://tempuri.org/" />
-      <xsd:import namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByEndecaIds.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Domain.Requests" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.Override" />
-      <xsd:import namespace="http://schemas.microsoft.com/2003/10/Serialization/Arrays" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByEndecaIds.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._Common.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Domain.Entities" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Domain.Entities.Abstract" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByRegionIds.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByRegionIds.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithoutCount.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithoutCount.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithCount.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData.Admin" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData.Admin.DataSource" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData.PipelineData" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithCount.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByName.WithoutCount.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByName.WithoutCount.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByName.WithCount.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByName.WithCount.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithoutCount.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.Abstract.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithoutCount.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithoutCount.ResultEntity" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.Abstract" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.Request.Sort" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.ResultEntity" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.WithoutCount.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.Abstract.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.WithoutCount.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.WithCount.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.WithCount.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.Center.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.Center.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo._Common.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.RectangleCenter.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.RectangleCenter.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLevel.WithCount.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLevel.Data" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLevel.WithCount.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByCityId.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByCityId.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentIdAndSrLevel.WithoutCount.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentIdAndSrLevel.WithoutCount.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentIdAndSrLevel.WithCount.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentIdAndSrLevel.WithCount.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByAbbreviation.Country.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByAbbreviation.Country.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByAbbreviation.State.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByAbbreviation.State.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.CustomRegions.ByIds.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.CustomRegions.ByIds.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Zips.ByNames.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Zips.ByNames.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Endeca.IdBySeoPath.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Endeca.IdBySeoPath.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByDimensionIds.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByDimensionIds.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByNamesAndParentNames.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByNamesAndParentNames.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByParentName.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByParentName.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.BySeoPaths.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.BySeoPaths.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated.SeoPaths.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated._Common.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated.SeoPaths.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated.Dimensions.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated.Dimensions.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.RegionIdsWithHasChildrenFlag.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.RegionIdsWithHasChildrenFlag.Response" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.IsParentForRegionId.Request" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.IsParentForRegionId.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd0" namespace="http://tempuri.org/" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByEndecaIds.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd3" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd4" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.Override" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd5" namespace="http://schemas.microsoft.com/2003/10/Serialization/Arrays" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd6" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByEndecaIds.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd7" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._Common.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd8" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._Common.Response.Diagnostics" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd9" namespace="http://schemas.datacontract.org/2004/07/Domain.Entities" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd10" namespace="http://schemas.datacontract.org/2004/07/Domain.Entities.Abstract" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd11" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByRegionIds.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd12" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByRegionIds.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd13" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithoutCount.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd14" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithoutCount.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd15" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithCount.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd16" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd17" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData.ClientData" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd18" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData.ClientData.DataSource" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd19" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData.ConnectionInfo" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd20" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData.DataSource" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd21" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData.FilterData" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd22" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData.FilterData.Groups" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd23" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData.FilterData.Groups.Enums" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd24" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithCount.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd25" namespace="http://schemas.datacontract.org/2004/07/Domain.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd26" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByName.WithoutCount.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd27" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByName.WithoutCount.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd28" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByName.WithCount.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd29" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByName.WithCount.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd30" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithoutCount.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd31" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.Abstract.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd32" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithoutCount.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd33" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithoutCount.ResultEntity" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd34" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.Abstract" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd35" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd36" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.Request.Sort" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd37" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd38" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.ResultEntity" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd39" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.WithoutCount.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd40" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.Abstract.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd41" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.WithoutCount.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd42" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.WithCount.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd43" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.WithCount.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd44" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.AtLocation.WithCount.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd45" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.AtLocation.WithCount.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd46" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.Center.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd47" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.Center.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd48" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo._Common.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd49" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.RectangleCenter.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd50" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.RectangleCenter.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd51" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLevel.WithCount.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd52" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLevel.Data" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd53" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLevel.WithCount.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd54" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByCityId.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd55" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByCityId.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd56" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentIdAndSrLevel.WithoutCount.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd57" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentIdAndSrLevel.WithoutCount.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd58" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentIdAndSrLevel.WithCount.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd59" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentIdAndSrLevel.WithCount.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd60" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByAbbreviation.Country.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd61" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByAbbreviation.Country.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd62" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByAbbreviation.State.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd63" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByAbbreviation.State.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd64" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.CustomRegions.ByIds.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd65" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.CustomRegions.ByIds.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd66" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Zips.ByNames.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd67" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Zips.ByNames.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd68" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Endeca.IdBySeoPath.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd69" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Endeca.IdBySeoPath.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd70" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByDimensionIds.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd71" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByDimensionIds.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd72" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByNamesAndParentNames.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd73" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByNamesAndParentNames.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd74" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByParentName.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd75" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByParentName.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd76" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.BySeoPaths.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd77" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.BySeoPaths.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd78" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated.SeoPaths.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd79" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated._Common.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd80" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated.SeoPaths.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd81" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated.Dimensions.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd82" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated.Dimensions.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd83" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.RegionIdsWithHasChildrenFlag.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd84" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.RegionIdsWithHasChildrenFlag.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd85" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.IsParentForRegionId.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd86" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.IsParentForRegionId.Response" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd87" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentRegionIds.Request" />
+      <xsd:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd88" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentRegionIds.Response" />
     </xsd:schema>
   </wsdl:types>
   <wsdl:message name="IRenoDxService_GetRegionsByEndecaIds_InputMessage">
@@ -152,6 +160,12 @@
   </wsdl:message>
   <wsdl:message name="IRenoDxService_GetRegionsLocatedInRectangleWithCount_OutputMessage">
     <wsdl:part name="parameters" element="tns:GetRegionsLocatedInRectangleWithCountResponse" />
+  </wsdl:message>
+  <wsdl:message name="IRenoDxService_GetRegionsAtLocationWithCount_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetRegionsAtLocationWithCount" />
+  </wsdl:message>
+  <wsdl:message name="IRenoDxService_GetRegionsAtLocationWithCount_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetRegionsAtLocationWithCountResponse" />
   </wsdl:message>
   <wsdl:message name="IRenoDxService_GetClosestRegionToCenter_InputMessage">
     <wsdl:part name="parameters" element="tns:GetClosestRegionToCenter" />
@@ -267,6 +281,12 @@
   <wsdl:message name="IRenoDxService_GetIsParentForRegionId_OutputMessage">
     <wsdl:part name="parameters" element="tns:GetIsParentForRegionIdResponse" />
   </wsdl:message>
+  <wsdl:message name="IRenoDxService_GetClosestParentByParentRegionIds_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetClosestParentByParentRegionIds" />
+  </wsdl:message>
+  <wsdl:message name="IRenoDxService_GetClosestParentByParentRegionIds_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetClosestParentByParentRegionIdsResponse" />
+  </wsdl:message>
   <wsdl:portType name="IRenoDxService">
     <wsdl:operation name="GetRegionsByEndecaIds">
       <wsdl:input wsaw:Action="http://tempuri.org/IRenoDxService/GetRegionsByEndecaIds" message="tns:IRenoDxService_GetRegionsByEndecaIds_InputMessage" />
@@ -307,6 +327,10 @@
     <wsdl:operation name="GetRegionsLocatedInRectangleWithCount">
       <wsdl:input wsaw:Action="http://tempuri.org/IRenoDxService/GetRegionsLocatedInRectangleWithCount" message="tns:IRenoDxService_GetRegionsLocatedInRectangleWithCount_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/IRenoDxService/GetRegionsLocatedInRectangleWithCountResponse" message="tns:IRenoDxService_GetRegionsLocatedInRectangleWithCount_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="GetRegionsAtLocationWithCount">
+      <wsdl:input wsaw:Action="http://tempuri.org/IRenoDxService/GetRegionsAtLocationWithCount" message="tns:IRenoDxService_GetRegionsAtLocationWithCount_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IRenoDxService/GetRegionsAtLocationWithCountResponse" message="tns:IRenoDxService_GetRegionsAtLocationWithCount_OutputMessage" />
     </wsdl:operation>
     <wsdl:operation name="GetClosestRegionToCenter">
       <wsdl:input wsaw:Action="http://tempuri.org/IRenoDxService/GetClosestRegionToCenter" message="tns:IRenoDxService_GetClosestRegionToCenter_InputMessage" />
@@ -384,10 +408,13 @@
       <wsdl:input wsaw:Action="http://tempuri.org/IRenoDxService/GetIsParentForRegionId" message="tns:IRenoDxService_GetIsParentForRegionId_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/IRenoDxService/GetIsParentForRegionIdResponse" message="tns:IRenoDxService_GetIsParentForRegionId_OutputMessage" />
     </wsdl:operation>
+    <wsdl:operation name="GetClosestParentByParentRegionIds">
+      <wsdl:input wsaw:Action="http://tempuri.org/IRenoDxService/GetClosestParentByParentRegionIds" message="tns:IRenoDxService_GetClosestParentByParentRegionIds_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IRenoDxService/GetClosestParentByParentRegionIdsResponse" message="tns:IRenoDxService_GetClosestParentByParentRegionIds_OutputMessage" />
+    </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="NetTcpEndpoint" type="tns:IRenoDxService">
-    <wsp:PolicyReference URI="#NetTcpEndpoint_policy">
-    </wsp:PolicyReference>
+    <wsp:PolicyReference URI="#NetTcpEndpoint_policy" />
     <soap12:binding transport="http://schemas.microsoft.com/soap/tcp" />
     <wsdl:operation name="GetRegionsByEndecaIds">
       <soap12:operation soapAction="http://tempuri.org/IRenoDxService/GetRegionsByEndecaIds" style="document" />
@@ -472,6 +499,15 @@
     </wsdl:operation>
     <wsdl:operation name="GetRegionsLocatedInRectangleWithCount">
       <soap12:operation soapAction="http://tempuri.org/IRenoDxService/GetRegionsLocatedInRectangleWithCount" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRegionsAtLocationWithCount">
+      <soap12:operation soapAction="http://tempuri.org/IRenoDxService/GetRegionsAtLocationWithCount" style="document" />
       <wsdl:input>
         <soap12:body use="literal" />
       </wsdl:input>
@@ -650,6 +686,15 @@
         <soap12:body use="literal" />
       </wsdl:output>
     </wsdl:operation>
+    <wsdl:operation name="GetClosestParentByParentRegionIds">
+      <soap12:operation soapAction="http://tempuri.org/IRenoDxService/GetClosestParentByParentRegionIds" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
   </wsdl:binding>
   <wsdl:binding name="HttpEndpoint" type="tns:IRenoDxService">
     <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
@@ -736,6 +781,15 @@
     </wsdl:operation>
     <wsdl:operation name="GetRegionsLocatedInRectangleWithCount">
       <soap:operation soapAction="http://tempuri.org/IRenoDxService/GetRegionsLocatedInRectangleWithCount" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRegionsAtLocationWithCount">
+      <soap:operation soapAction="http://tempuri.org/IRenoDxService/GetRegionsAtLocationWithCount" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>
@@ -914,16 +968,25 @@
         <soap:body use="literal" />
       </wsdl:output>
     </wsdl:operation>
+    <wsdl:operation name="GetClosestParentByParentRegionIds">
+      <soap:operation soapAction="http://tempuri.org/IRenoDxService/GetClosestParentByParentRegionIds" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
   </wsdl:binding>
   <wsdl:service name="RenoDxService">
     <wsdl:port name="NetTcpEndpoint" binding="tns:NetTcpEndpoint">
-      <soap12:address location="net.tcp://client.dx-production.gabriels.net/RENO/v7.2.0/DXService.svc" />
+      <soap12:address location="net.tcp://bv-dev01.gtsro.gabriels.net/RENO/v8.1.0/DXService.svc" />
       <wsa10:EndpointReference>
-        <wsa10:Address>net.tcp://client.dx-production.gabriels.net/RENO/v7.2.0/DXService.svc</wsa10:Address>
+        <wsa10:Address>net.tcp://bv-dev01.gtsro.gabriels.net/RENO/v8.1.0/DXService.svc</wsa10:Address>
       </wsa10:EndpointReference>
     </wsdl:port>
     <wsdl:port name="HttpEndpoint" binding="tns:HttpEndpoint">
-      <soap:address location="http://client.dx-production.gabriels.net/RENO/v7.2.0/DXService.svc/get" />
+      <soap:address location="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc/get" />
     </wsdl:port>
   </wsdl:service>
 </wsdl:definitions>

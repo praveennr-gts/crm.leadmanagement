@@ -56,9 +56,9 @@ namespace LeadManagement.Includes.ajax
 							var leadFlag = ActionParameters.GetString("leadFlag");
 							var idAppUserConsultant = ActionParameters.GetIntOrNull("idAppUserConsultant");
 
-							var contacts = ContactsBL.IsElasticSearchConfigurationEnabled()
-									? await ContactsBL.SearchContactsAsync(
+							var contacts = await ContactsBL.SearchContactsAsync(
 																				idAgent: idAgent, 
+																				idContactGroup: idContactGroup, 
 																				tag: tag, 
 																				recordsFrom: recordsFrom, 
 																				recordsTo: recordsTo, 
@@ -70,23 +70,8 @@ namespace LeadManagement.Includes.ajax
 																				leadStatuses: leadStatuses, 
 																				leadTypes: leadTypes, 
 																				leadFlag: leadFlag,
-																				idAppUserConsultant: idAppUserConsultant)
-									: await ContactsBL.GetContactsWithFilterAsync(
-																					idAgent: idAgent, 
-																					tag: tag, 
-																					recordsFrom: recordsFrom, 
-																					recordsTo: recordsTo, 
-																					orderBy: orderBy, 
-																					orderAscending: orderAscending, 
-																					searchTerm: searchTerm, 
-																					includeCompanyDetails: includeCompanyDetails, 
-																					contactTypes: contactTypes, 
-																					excludedContactTypes: excludedContactTypes, 
-																					leadStatuses: leadStatuses, 
-																					leadTypes: leadTypes, 
-																					leadFlag: leadFlag,
-																					idAppUserConsultant: idAppUserConsultant);
-							;
+																				idAppUserConsultant: idAppUserConsultant);
+
 							// remove extra info from results page
 							actionResult = new ProcessActionResult
 							{
@@ -439,7 +424,7 @@ namespace LeadManagement.Includes.ajax
 								var contactResult = await ContactsBL.UpdateContactAsync(contact);
 
 								actionResult.Status = contactResult.IdContact > 0 && !contactResult.IsDuplicate;
-								actionResult.Message = contactResult.IdContact > 0 || contactResult.IsDuplicate ? contactResult.Message : "Error Creating Contact";
+								actionResult.Message = contactResult.IdContact > 0 || contactResult.IsDuplicate ? contactResult.Message : "Error Updating Contact";
 								actionResult.Data = contactResult.IdContact > 0 && !contactResult.IsDuplicate ? new { contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact) } : null;
 							}
 							catch (Exception ex)

@@ -49,8 +49,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 						Anniversary = src.Anniversary,
 						PurchaseDate = src.PurchaseDate
 					}))
-				//.ForMember(dst => dst.ExternalSyncEsInfo,
-				//	map => map.ResolveUsing(src => new ExternalSyncESInfo { Google = "tbc", Outlook = "tbc" }))
+				.ForMember(dst => dst.IdCompany,
+					map => map.ResolveUsing(src => src.Company != null ? src.Company.IdCompany : null))
 				.ForMember(dst => dst.Lead,
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Flag) ? new LeadContainerESInfo { Flag = src.Flag } : null))
 				.ForMember(dst => dst.Tags,

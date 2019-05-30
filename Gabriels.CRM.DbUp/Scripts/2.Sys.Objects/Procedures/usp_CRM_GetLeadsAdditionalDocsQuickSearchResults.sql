@@ -24,18 +24,18 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-	FROM AppUser
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
 	SELECT TOP (@ResultCount) a.NAME AS Title
 		,'Document:' + fp.FileName AS Subtitle
 		,a.IdContact AS Id
-	FROM GTS_CustomerDocument gt
-	INNER JOIN Lead l ON gt.Idlead = l.IdLead
-	INNER JOIN File_Protected fp ON gt.IdFile = fp.IdFile
+	FROM GTS_CustomerDocument gt WITH (NOLOCK)
+	INNER JOIN Lead l WITH (NOLOCK) ON gt.Idlead = l.IdLead
+	INNER JOIN File_Protected WITH (NOLOCK) fp ON gt.IdFile = fp.IdFile
 		AND fp.Active = 'Y'
-	INNER JOIN Contact a ON a.Idcontact = l.IdContact
-	LEFT JOIN ContactEmails b ON a.Idcontact = b.IdContact
+	INNER JOIN Contact a WITH (NOLOCK) ON a.Idcontact = l.IdContact
+	LEFT JOIN ContactEmails b WITH (NOLOCK) ON a.Idcontact = b.IdContact
 		AND b.[Primary] = 1
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND (

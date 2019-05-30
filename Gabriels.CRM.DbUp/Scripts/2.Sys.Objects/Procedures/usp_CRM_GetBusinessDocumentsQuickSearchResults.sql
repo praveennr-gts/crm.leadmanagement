@@ -25,13 +25,13 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-	FROM AppUser
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
 	SELECT TOP (@ResultCount) f.FileName AS Title
 		,'' AS Subtitle
 		,f.IdFile AS Id
-	FROM File_Public f
+	FROM File_Public f WITH (NOLOCK)
 	WHERE f.IdAccountGroup = @IdAccountGroup
 		AND (
 			f.IdAccount = @IdAccount

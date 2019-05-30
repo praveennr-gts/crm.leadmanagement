@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ReferenceGroup xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" ID="51d00661-5543-4a46-ad6e-84da9623d0e8" xmlns="urn:schemas-microsoft-com:xml-wcfservicemap">
+  <ClientOptions>
+    <GenerateAsynchronousMethods>false</GenerateAsynchronousMethods>
+    <GenerateTaskBasedAsynchronousMethod>true</GenerateTaskBasedAsynchronousMethod>
+    <EnableDataBinding>true</EnableDataBinding>
+    <ExcludedTypes />
+    <ImportXmlTypes>false</ImportXmlTypes>
+    <GenerateInternalTypes>false</GenerateInternalTypes>
+    <GenerateMessageContracts>false</GenerateMessageContracts>
+    <NamespaceMappings />
+    <CollectionMappings />
+    <GenerateSerializableTypes>true</GenerateSerializableTypes>
+    <Serializer>Auto</Serializer>
+    <UseSerializerForFaults>true</UseSerializerForFaults>
+    <ReferenceAllAssemblies>true</ReferenceAllAssemblies>
+    <ReferencedAssemblies />
+    <ReferencedDataContractTypes />
+    <ServiceContractMappings />
+  </ClientOptions>
+  <MetadataSources>
+    <MetadataSource Address="http://client.dx-production.gabriels.net/reno/v8.1.0/DXService.svc" Protocol="http" SourceId="1" />
+  </MetadataSources>
+  <Metadata>
+    <MetadataFile FileName="DXService.xsd" MetadataType="Schema" ID="0a45ed84-6562-4043-9501-143539c067a0" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd72" />
+    <MetadataFile FileName="DXService1.xsd" MetadataType="Schema" ID="7bc8e24e-4ddb-4832-9fcb-132a68e90cbd" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd87" />
+    <MetadataFile FileName="DXService2.xsd" MetadataType="Schema" ID="83df59a5-f7bc-4d67-8881-0b0fd8645fdc" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd35" />
+    <MetadataFile FileName="DXService3.xsd" MetadataType="Schema" ID="9fb8b315-4b0f-4271-bc4e-6e7e8f34da06" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd50" />
+    <MetadataFile FileName="DXService4.xsd" MetadataType="Schema" ID="6ac50883-89f9-466c-ae96-80aa65d4d340" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd56" />
+    <MetadataFile FileName="DXService5.xsd" MetadataType="Schema" ID="624ee043-9760-40c5-b84e-138ddd212a0d" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd32" />
+    <MetadataFile FileName="DXService6.xsd" MetadataType="Schema" ID="dbe3d5e2-2dde-40d2-8d55-0612c9f35033" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd47" />
+    <MetadataFile FileName="DXService7.xsd" MetadataType="Schema" ID="428d1030-2be2-499c-aea5-0f74a6f0a395" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd23" />
+    <MetadataFile FileName="DXService8.xsd" MetadataType="Schema" ID="581a853a-b477-4f6b-895d-c322a84cbb23" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd10" />
+    <MetadataFile FileName="DXService9.xsd" MetadataType="Schema" ID="d6415a54-7342-40d0-ab60-5a5c2be8de08" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd16" />
+    <MetadataFile FileName="DXService10.xsd" MetadataType="Schema" ID="9ddfb22d-9f6e-4255-a2f9-55227b74f789" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd74" />
+    <MetadataFile FileName="DXService11.xsd" MetadataType="Schema" ID="c2d453c0-ec3e-4053-a157-1a909246d6d2" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd9" />
+    <MetadataFile FileName="DXService12.xsd" MetadataType="Schema" ID="3dcac5fd-9a23-48af-8a7d-71ec7d236acd" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd5" />
+    <MetadataFile FileName="DXService13.xsd" MetadataType="Schema" ID="66c0cd2e-361a-4e85-8e27-474d127c7bf7" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd52" />
+    <MetadataFile FileName="DXService14.xsd" MetadataType="Schema" ID="2e9ab45c-9916-43f0-a85b-1ed38d250da0" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd43" />
+    <MetadataFile FileName="DXService15.xsd" MetadataType="Schema" ID="50a9e50e-2144-48f3-84c1-2a4affa38416" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd25" />
+    <MetadataFile FileName="DXService16.xsd" MetadataType="Schema" ID="4ad91a6d-2021-485f-8ee0-bfc6d4764a8d" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd12" />
+    <MetadataFile FileName="DXService17.xsd" MetadataType="Schema" ID="e5529b3a-7541-42a1-b625-74f89d04cd9f" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd83" />
+    <MetadataFile FileName="DXService18.xsd" MetadataType="Schema" ID="0ba02ec0-72f2-491e-8672-67e502666c29" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd76" />
+    <MetadataFile FileName="DXService19.xsd" MetadataType="Schema" ID="ba6bf82c-f0cb-429a-9e7c-5ca36fc6e1d3" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd67" />
+    <MetadataFile FileName="DXService20.xsd" MetadataType="Schema" ID="07b4de35-78d0-404c-bcb3-80e638fa2a86" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd54" />
+    <MetadataFile FileName="DXService21.xsd" MetadataType="Schema" ID="24e8dd12-4947-4069-8e19-d4705566a5eb" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd36" />
+    <MetadataFile FileName="DXService22.xsd" MetadataType="Schema" ID="a5de508f-8b89-4cf1-acf8-8fbb6aa5daff" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd80" />
+    <MetadataFile FileName="DXService23.xsd" MetadataType="Schema" ID="daad675b-6202-49bf-b78c-1aa142dba193" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd27" />
+    <MetadataFile FileName="DXService24.xsd" MetadataType="Schema" ID="edd90603-e4b5-40e7-8703-5ac2443b74d4" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd14" />
+    <MetadataFile FileName="DXService25.xsd" MetadataType="Schema" ID="8b767a7e-d71f-4504-b3f8-9c6a4adc068e" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd1" />
+    <MetadataFile FileName="DXService26.xsd" MetadataType="Schema" ID="05153ec2-5c0d-4412-b7b8-dd7be50d27a1" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd7" />
+    <MetadataFile FileName="DXService27.xsd" MetadataType="Schema" ID="9e28400b-e026-4af4-ae42-f6df9ece1ca8" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd88" />
+    <MetadataFile FileName="DXService28.xsd" MetadataType="Schema" ID="e9304f7a-5e9f-4444-aa16-c3fb0dfa2070" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd3" />
+    <MetadataFile FileName="DXService29.xsd" MetadataType="Schema" ID="af7e56b9-536e-4f8b-baea-4fc3bb847645" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd48" />
+    <MetadataFile FileName="DXService30.xsd" MetadataType="Schema" ID="7f4e34e6-c76e-4b67-9d9a-53d422290f2d" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd4" />
+    <MetadataFile FileName="DXService31.xsd" MetadataType="Schema" ID="64c3a160-ee73-43c5-b860-374bcd9d5d48" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd2" />
+    <MetadataFile FileName="DXService32.xsd" MetadataType="Schema" ID="9cd302d9-b7cc-4e67-8711-9498631a8ce2" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd79" />
+    <MetadataFile FileName="DXService33.xsd" MetadataType="Schema" ID="7f61c33c-3454-44c7-9682-c024860eabf0" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd41" />
+    <MetadataFile FileName="DXService34.xsd" MetadataType="Schema" ID="e5f91132-407c-4944-822a-68c02cbe15f7" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd39" />
+    <MetadataFile FileName="DXService35.xsd" MetadataType="Schema" ID="7e708616-b65a-46e8-9b3c-7b4e5fcca299" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd75" />
+    <MetadataFile FileName="DXService36.xsd" MetadataType="Schema" ID="ba8479cb-a2fc-4d9c-a0cb-4bf6fb421edf" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd71" />
+    <MetadataFile FileName="DXService37.xsd" MetadataType="Schema" ID="87fcd4eb-565c-4cd7-89f2-a26ea0b9d1d2" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd68" />
+    <MetadataFile FileName="DXService38.xsd" MetadataType="Schema" ID="58cbac13-caa5-4f8e-9c64-2a7e82b28b43" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd0" />
+    <MetadataFile FileName="DXService39.xsd" MetadataType="Schema" ID="5c07c2fe-762b-4773-964b-9e68868ad76b" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd59" />
+    <MetadataFile FileName="DXService40.xsd" MetadataType="Schema" ID="1910ad53-5efa-404c-861d-e99dfe436b07" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd28" />
+    <MetadataFile FileName="DXService41.xsd" MetadataType="Schema" ID="07fa782a-a014-4d5c-b34e-aa284bc61a01" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd19" />
+    <MetadataFile FileName="DXService42.xsd" MetadataType="Schema" ID="b98a6ff6-9e31-40f7-9b85-5c2b944ddbab" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd73" />
+    <MetadataFile FileName="DXService43.xsd" MetadataType="Schema" ID="bbf97517-29d7-473b-8a02-d800205cade7" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd84" />
+    <MetadataFile FileName="DXService44.xsd" MetadataType="Schema" ID="255f0094-c879-4578-a5ea-9c4378fd9278" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd60" />
+    <MetadataFile FileName="DXService45.xsd" MetadataType="Schema" ID="c4fbca43-fe13-4eec-866c-1ef9da2651ed" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd51" />
+    <MetadataFile FileName="DXService46.xsd" MetadataType="Schema" ID="defead8e-888a-40c9-b9bf-18519cc01e95" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd57" />
+    <MetadataFile FileName="DXService47.xsd" MetadataType="Schema" ID="099065a4-8220-4bb0-805a-d719d3ce2236" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd33" />
+    <MetadataFile FileName="DXService48.xsd" MetadataType="Schema" ID="f45e4175-d676-4e14-8d14-ab47dce1ce32" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd44" />
+    <MetadataFile FileName="DXService49.xsd" MetadataType="Schema" ID="60771d47-5433-45c6-8ab9-2cdc67239869" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd20" />
+    <MetadataFile FileName="DXService50.xsd" MetadataType="Schema" ID="8ab9be82-2c16-4828-8078-c792557a10cd" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd11" />
+    <MetadataFile FileName="DXService51.xsd" MetadataType="Schema" ID="ba43278c-b06b-4a7e-8acd-e01f700e9f41" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd82" />
+    <MetadataFile FileName="DXService52.xsd" MetadataType="Schema" ID="19963840-89cd-4eff-b2a2-52c5b222a177" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd6" />
+    <MetadataFile FileName="DXService53.xsd" MetadataType="Schema" ID="fe787407-ffbd-4896-b266-faaf1740caa8" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd86" />
+    <MetadataFile FileName="DXService54.xsd" MetadataType="Schema" ID="049423ae-8536-4e88-984e-51d16dc8a7a3" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd62" />
+    <MetadataFile FileName="DXService55.xsd" MetadataType="Schema" ID="f0a99551-63ef-4961-81dc-38195cbe290d" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd53" />
+    <MetadataFile FileName="DXService56.xsd" MetadataType="Schema" ID="1dd81ff2-4b88-4157-901b-f1ad2734a042" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd40" />
+    <MetadataFile FileName="DXService57.xsd" MetadataType="Schema" ID="59f654c9-4cdb-439f-a119-a3d67f7ba2bf" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd46" />
+    <MetadataFile FileName="DXService58.xsd" MetadataType="Schema" ID="0e590749-d003-4bd6-b1d0-a56829515ec5" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd22" />
+    <MetadataFile FileName="DXService59.xsd" MetadataType="Schema" ID="d9c4b02b-51d3-42fc-8057-4db487453a40" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd13" />
+    <MetadataFile FileName="DXService60.xsd" MetadataType="Schema" ID="248f5734-5dac-4d6d-a568-09817a559242" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd8" />
+    <MetadataFile FileName="DXService61.xsd" MetadataType="Schema" ID="8b3a9326-472f-42b7-a9f8-9ca46e238413" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd77" />
+    <MetadataFile FileName="DXService62.xsd" MetadataType="Schema" ID="7b5bb96e-cef3-45ea-8d00-d2f06851f7fb" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd64" />
+    <MetadataFile FileName="DXService63.xsd" MetadataType="Schema" ID="06053cc1-09b2-4be5-a837-9b9c8565e1aa" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd55" />
+    <MetadataFile FileName="DXService64.xsd" MetadataType="Schema" ID="e4c33b95-3084-4796-9bb3-87d3951055d3" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd31" />
+    <MetadataFile FileName="DXService65.xsd" MetadataType="Schema" ID="d7b0676d-8a95-4e6f-b689-9b86aecbcf97" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd37" />
+    <MetadataFile FileName="DXService66.xsd" MetadataType="Schema" ID="57d2e27e-22d2-463b-a5b0-1f6071e0dabc" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd24" />
+    <MetadataFile FileName="DXService67.xsd" MetadataType="Schema" ID="0d5c44f9-55d6-4299-a5c1-1700bcf53c82" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd15" />
+    <MetadataFile FileName="DXService68.xsd" MetadataType="Schema" ID="f20b374b-46b5-4102-b107-aaffa83e6e2f" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd66" />
+    <MetadataFile FileName="DXService69.xsd" MetadataType="Schema" ID="e960870a-35b0-4767-8035-ca276108fb8a" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd49" />
+    <MetadataFile FileName="DXService70.xsd" MetadataType="Schema" ID="8db1f504-9948-40c8-a6cb-eb6dad5fdc0e" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd26" />
+    <MetadataFile FileName="DXService71.xsd" MetadataType="Schema" ID="1ae45d29-4704-4652-981a-6d8ae5937b55" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd17" />
+    <MetadataFile FileName="DXService72.xsd" MetadataType="Schema" ID="42128d61-b87b-49ea-9ac2-e2e37e4a8929" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd70" />
+    <MetadataFile FileName="DXService73.xsd" MetadataType="Schema" ID="3177663a-b9f6-44ff-b5e4-8d12492796bf" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd42" />
+    <MetadataFile FileName="RenoDxService.wsdl" MetadataType="Wsdl" ID="392cdd54-91ab-44e7-b827-73714a36addb" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?wsdl" />
+    <MetadataFile FileName="DXService74.xsd" MetadataType="Schema" ID="60c6666d-d36d-4387-8782-b05f51c780b8" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd34" />
+    <MetadataFile FileName="DXService75.xsd" MetadataType="Schema" ID="462766a8-aa81-41e2-be0e-6ab474bc2c7c" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd65" />
+    <MetadataFile FileName="DXService76.xsd" MetadataType="Schema" ID="ea386dd4-2369-480e-82c4-6c045f0f9da1" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd78" />
+    <MetadataFile FileName="DXService77.xsd" MetadataType="Schema" ID="2fa54db5-bc73-4fbe-974c-8dac24a63a17" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd69" />
+    <MetadataFile FileName="DXService78.xsd" MetadataType="Schema" ID="8f4e2dcb-02ed-4c7b-bcdd-a0bc5716a54e" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd38" />
+    <MetadataFile FileName="DXService79.xsd" MetadataType="Schema" ID="9bd42855-061b-4ada-b0d7-ef6a9d48fd4d" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd29" />
+    <MetadataFile FileName="DXService80.xsd" MetadataType="Schema" ID="c051d9fe-84f8-4af5-9080-999c309ab99e" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd63" />
+    <MetadataFile FileName="DXService81.xsd" MetadataType="Schema" ID="f48daf88-f1d9-4438-8e13-89298686ac67" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd85" />
+    <MetadataFile FileName="DXService82.xsd" MetadataType="Schema" ID="0d0c8ed3-0579-471b-bf0c-a034f5cfbee2" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd61" />
+    <MetadataFile FileName="DXService83.xsd" MetadataType="Schema" ID="813c3b3d-dd2c-44a6-82f2-9a26ac3b4304" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd58" />
+    <MetadataFile FileName="DXService.disco" MetadataType="Disco" ID="288f8b75-da5a-48a7-807b-f64fe7de1109" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?disco" />
+    <MetadataFile FileName="DXService84.xsd" MetadataType="Schema" ID="81c08bce-a52d-46e5-8e2e-9edb44d8d752" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd30" />
+    <MetadataFile FileName="DXService85.xsd" MetadataType="Schema" ID="7bc94578-8837-4188-a7dc-ea99c7d4b66a" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd45" />
+    <MetadataFile FileName="DXService86.xsd" MetadataType="Schema" ID="8534fb14-8fde-4d45-ae82-cea96dfb798f" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd21" />
+    <MetadataFile FileName="DXService87.xsd" MetadataType="Schema" ID="31e99647-f613-4a54-87f6-493b92dd8014" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd18" />
+    <MetadataFile FileName="DXService88.xsd" MetadataType="Schema" ID="f0ad98fa-a3cb-4ba9-8b66-47d365e6d049" SourceId="1" SourceUrl="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd81" />
+  </Metadata>
+  <Extensions>
+    <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />
+    <ExtensionFile FileName="configuration.svcinfo" Name="configuration.svcinfo" />
+  </Extensions>
+</ReferenceGroup>

@@ -114,7 +114,7 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var configurationBL = Container.Resolve<IConfigurationBL>();
 
-			var statuses = AsyncPump.Run(() => configurationBL.GetLeadStatusesAsync(user.IdAccount, user.IdAccountGroup));
+			var statuses = AsyncPump.Run(() => configurationBL.GetLeadStatusesAsync(user.IdAccountGroup, user.IdAccount));
 
 
 			// add configuration

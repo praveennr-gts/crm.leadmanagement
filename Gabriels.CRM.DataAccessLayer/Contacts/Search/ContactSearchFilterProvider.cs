@@ -5,7 +5,6 @@ using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Nest;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
@@ -288,10 +287,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 						);
 		}
 
-		public QueryContainer GetFieldFilter(string name, object value, bool checkIsPrimary = false)
+		public QueryContainer GetFieldFilter(string name, object value, bool checkIsPrimary = false, bool exactMatch = true)
 		{
 			if (!string.IsNullOrEmpty(name) && value != null)
-			{				
+			{
+				var searchFieldName = exactMatch ? name + "." + _fieldSuffixProvider.Keyword : name;
+
 				// if is a nested field
 				if (name.Contains("."))
 				{
@@ -300,7 +301,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 					var queryCD = new QueryContainerDescriptor<ContactESInfo>().Nested(
 									nested =>
 										nested.Path(new Field(nestedPath))
-												.Query(query => query.Term(term => term.Field(name).Value(value))));
+												.Query(query => query.Term(term => term.Field(searchFieldName).Value(value))));
 					if (checkIsPrimary)
 					{
 						queryCD = queryCD && new QueryContainerDescriptor<ContactESInfo>().Nested(
@@ -312,7 +313,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 					return queryCD;
 				}
 
-				return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(name).Value(value));				
+				return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(searchFieldName).Value(value));
 			};
 
 			return null;
