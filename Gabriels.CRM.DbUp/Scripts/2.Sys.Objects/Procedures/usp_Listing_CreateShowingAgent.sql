@@ -23,7 +23,7 @@ BEGIN
 	-- Create Contact
 	--------------------------------------
 	
-	DECLARE @IdContact INT,@IdTag INT
+	DECLARE @IdContact INT
 
 	
 	INSERT INTO dbo.Contact
@@ -48,26 +48,8 @@ BEGIN
 
 	SET @IdContact = SCOPE_IDENTITY()
 
-	SELECT @IdTag = IdTag
-			FROM configuration_tags
-			WHERE IdAccountGroup = @IdAccountGroup
-				AND (
-					IdAccount = @IdAccount
-					OR IdAccount = 0
-					)
-				AND NAME = 'Showing Agents'
-				AND IsCompanySendOnly=1
-
-	INSERT INTO dbo.ContactTag (
-			IdContact
-			,IdTag
-			,Active
-			)
-		VALUES (
-			@IdContact
-			,@IdTag
-			,1
-			)
+	Insert Into ContactTypes(Idcontact,IdContactType)
+	Select @IdContact,21
 	
 	Create Table #Email(IdEmail Int Identity(1,1),Email Varchar(100))
 

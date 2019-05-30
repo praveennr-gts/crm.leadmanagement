@@ -25,7 +25,7 @@ BEGIN
 			,IsPredefined = @IsPredefined
 			,IsCompany = @IsCompany
 			,IsRestricted = ISNULL(@IsRestricted, IsRestricted)
-			,IsCompanySend = ISNULL(@IsCompanySend, IsCompanySend)
+			,IsCompanySendOnly = ISNULL(@IsCompanySendOnly, IsCompanySendOnly)
 			,[key] = Lower(dbo.[fn_GenerateSlug](@Name) + '-' + convert(VARCHAR, IdTag))
 		WHERE IdTag = @IdTag
 	ELSE IF (dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-company-tag') = 1)

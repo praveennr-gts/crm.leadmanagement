@@ -14,69 +14,39 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetContactTagsForDrip] @IdAppUser INT
 	,@IncludeCreatedByInfo BIT = 0
 	,@EnableAgentContactGroup BIT = 0
 	,@IncludeCompanySendOnly BIT = 0
+	,@IdAgents NVarCharTVP READONLY
+	,@OnBehalfOfMultipleAgents BIT = 0
 	WITH RECOMPILE
 AS
 BEGIN
 	DECLARE @IdAccount INT
 		,@IdAccountgroup INT
+		,@IdAgentAppUser INT = NULL
 		,@IdAgent VARCHAR(50) = NULL
-	
 
 	SELECT @IdAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountgroup, IdAccount)
 		,@IdAccountgroup = IdAccountgroup
-		,@IdAgent = CASE 
-			WHEN RecordType = 2
-				THEN IdRecord
-			ELSE NULL
-			END
 	FROM appuser WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser;;
+	WHERE IdAppUser = @IdAppUser
 
-	WITH CTEResults
-	AS (
-		SELECT CT.IdTag
-			,Count(*) AS 'Count'
-		FROM dbo.Contact a WITH (NOLOCK)
-		INNER JOIN dbo.ContactGroup b WITH (NOLOCK) ON a.IdContactGroup = b.IdContactGroup
-		INNER JOIN dbo.ContactTag CT WITH (NOLOCK) ON a.IdContact = CT.IdContact
-		WHERE a.IdAccountGroup = @IdAccountGroup
-			AND (
-				a.IdAccount = @IdAccount
-				OR @IdAccount = 0
-				OR a.IdAccount = 0
-				)
-			AND (
-				a.IdAgent = ISNULL(@IdAgent, IdAgent)
-				OR (
-					1 = CASE 
-						WHEN (@IdAgent IS NOT NULL)
-							AND @EnableAgentContactGroup = 0
-							THEN 0
-						WHEN b.IsShared = 'Y'
-							AND b.IdAccountGroup = @IdAccountGroup
-							AND (
-								b.IdAccount = @IdAccount
-								OR b.IdAccount = 0
-								)
-							THEN 1
-						ELSE 0
-						END
-					)
-				)
-			AND a.Active = 1
-			AND ISNULL(CT.Active, 0) = 1
-		GROUP BY CT.IdTag
-		)
+	SELECT @IdAgent = Value
+	FROM @IdAgents
+
+	SELECT @IdAgentAppUser = IdAppUser
+	FROM dbo.AppUser WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+		AND IdRecord = @IdAgent
+
 	SELECT co.IdTag
-		,Co.NAME AS NAME
+		,co.NAME AS NAME
 		,co.IsPredefined
 		,co.IsCompany
-		,ISNULL(ce.Count, 0) AS 'NumberOfContacts'
+		,0 AS 'NumberOfContacts'
 		,au.FirstName + ' ' + au.LastName AS 'UserName'
 		,co.IsRestricted
 		,co.[Key] AS 'Key'
 	FROM Configuration_Tags Co WITH (NOLOCK)
-	LEFT JOIN CTEResults ce WITH (NOLOCK) ON Co.IdTag = ce.IdTag
 	LEFT JOIN AppUser au ON @IncludeCreatedByInfo = 1
 		AND Co.IdAppUser = au.IdAppUser
 	WHERE co.IdAccountGroup = @IdAccountGroup
@@ -86,18 +56,27 @@ BEGIN
 			OR co.IdAccount = 0
 			)
 		AND (
-			co.IdAppUser = @IdAppUser
+			(
+				@OnBehalfOfMultipleAgents = 0
+				AND (
+					co.IdAppUser = ISNULL(@IdAgentAppUser, @IdAppUser)
+					OR (
+						@IncludePredefined = 1
+						AND co.IsPredefined = 1
+						)
+					OR (
+						@IncludeCompany = 1
+						AND co.IsCompany = 1
+						)
+					OR (
+						@IncludeCompanySendOnly = 1
+						AND co.IsCompanySendOnly = 1
+						)
+					)
+				)
 			OR (
-				@IncludePredefined = 1
+				@OnBehalfOfMultipleAgents = 1
 				AND co.IsPredefined = 1
-				)
-			OR (
-				@IncludeCompany = 1
-				AND co.IsCompany = 1
-				)
-			OR (
-				@IncludeCompanySendOnly = 1
-				AND co.IsCompanySendOnly = 1
 				)
 			)
 	ORDER BY NAME

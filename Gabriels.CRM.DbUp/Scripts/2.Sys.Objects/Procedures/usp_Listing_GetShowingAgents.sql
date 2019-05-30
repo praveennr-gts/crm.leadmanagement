@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Listing_GetShowingAgents') IS NOT NULL
 	DROP PROCEDURE usp_Listing_GetShowingAgents
 GO
 
-CREATE PROCEDURE [dbo].[usp_Listing_GetShowingAgents] 
+CREATE PROCEDURE [dbo].[usp_Listing_GetShowingAgents]
 	@IdAccountGroup INT = NULL, -- IdAgent is uniquely identified under each IdAccountGroup	
 	@IdAccount INT = NULL
 AS
@@ -34,10 +34,8 @@ FOR XML PATH('')),1,1,''),
 		a.Active,
 		SubscribedToEmails 
 	FROM dbo.Contact a
-	Inner Join ContactTag b
-	ON a.Idcontact=b.IdContact
-	Inner Join Configuration_Tags c
-	ON b.IdTag=c.IdTag AND c.Name='Showing Agents' AND c.IsCompanySendOnly=1
+	Inner Join ContactTypes b
+	On a.IdContact=b.IdContact AND b.IdContactType=21
 	LEFT JOIN ContactEmails ce
 					ON a.IdContact=ce.IdContact and ce.[Primary] =1
 				LEFT JOIN ContactPhones cp

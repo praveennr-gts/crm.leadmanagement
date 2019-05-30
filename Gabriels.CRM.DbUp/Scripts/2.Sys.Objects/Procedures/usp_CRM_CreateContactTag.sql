@@ -21,8 +21,15 @@ BEGIN
 		,@IdAccount INT
 		,@IdTag INT
 		,@ManageRestrictedTags BIT
+		,@ManageCompanyTag BIT
+		,@ManageCompanySendOnlyTag BIT
 
 	SET @ManageRestrictedTags = dbo.[udf_IsUserAuthorized](@IdAppUser, 'manage-restricted-tag')
+
+	SET @ManageCompanyTag = dbo.[udf_IsUserAuthorized](@IdAppUser, 'manage-company-tag')
+
+	SET @ManageCompanySendOnlyTag = dbo.[udf_IsUserAuthorized](@IdAppUser, 'manage-company-send-only-tag')
+	
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -73,8 +80,16 @@ BEGIN
 					THEN @IsRestricted
 				ELSE 0
 				END
-			,@IsCompany
-			,@IsCompanySendOnly
+			,CASE
+				WHEN @ManageCompanyTag = 1
+					THEN @IsCompany
+				ELSE 0
+				END
+			,CASE
+				WHEN @ManageCompanySendOnlyTag = 1
+					THEN @IsCompanySendOnly
+				ELSE 0
+				END
 
 		SET @IdTag = SCOPE_IDENTITY()
 
@@ -91,7 +106,6 @@ BEGIN
 			,0 AS NumberOfContacts
 	END
 END
-
 
 GO
 

@@ -1,4 +1,3 @@
-drop table #TagMigration
 
 CREATE TABLE #TagMigration(IdNo INT IDENTITY(1,1),IdcontactGroup INT,IdAccount INT,IdAccountGroup INT,Name VARCHAR(1000),IsShared Char(1))
 
