@@ -8,6 +8,7 @@ using AuthorizeNet.Api.Contracts.V1;
 using AuthorizeNet.Api.Controllers.Bases;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
+using System.Net;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -339,7 +340,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             try
             {
-                PaymentDetails paymentDetails = CalculateChargedAmount(OrderMetaData);
+				ServicePointManager.Expect100Continue = true;
+				ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+
+				PaymentDetails paymentDetails = CalculateChargedAmount(OrderMetaData);
                 decimal amount = paymentDetails.Amount;
                 decimal tax = paymentDetails.Tax;
                 decimal shippingandhandling = paymentDetails.ShippingAndHandling;
@@ -446,8 +450,8 @@ namespace Gabriels.CRM.LeadManagement
                         billTo = billto
                     };
                 }
-            
-                var request = new createTransactionRequest { transactionRequest = transactionRequest };
+				
+				var request = new createTransactionRequest { transactionRequest = transactionRequest };
 
                 // instantiate the contoller that will call the service
                 var controller = new createTransactionController(request);

@@ -25,18 +25,18 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-	FROM AppUser
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
 	SELECT @IdWebsite = IdWebsite
-	FROM Cache_ParentAccounts
+	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
 	SELECT TOP (@ResultCount) t.NAME AS Title
 		,'' AS Subtitle
 		,t.IdTeam AS Id
-	FROM Team t
+	FROM Team t WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND (
 			IdAccount = @IdAccount
@@ -49,7 +49,7 @@ BEGIN
 				THEN 1
 			WHEN EXISTS (
 					SELECT TOP 1 1
-					FROM TeamAgentAssociation
+					FROM TeamAgentAssociation WITH (NOLOCK)
 					WHERE IdAgent = @IdAgent
 						AND IdTeam = t.IdTeam
 					)

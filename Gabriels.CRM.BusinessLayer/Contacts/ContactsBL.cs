@@ -169,7 +169,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var fields = new Dictionary<string, object> { { "emails.email", email }, { "name", contactInfo.Name } };
 				// get duplicated contacts
 				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.IdAccountGroup, user.IdAccount, idAgent, fields, 0, 1, "datecreated", false);
-				
+
 				if (duplicatedContacts == null)
 				{
 					contactResultInfo.Message = "Error Checking for Duplicated Contacts";
@@ -188,7 +188,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						contactResultInfo.Message = string.Format("Duplicated Contact : {0} / {1}", contactInfo.Name, email);
 						contactResultInfo.IdContact = -1;
 					}
-				}					
+				}
 			}
 
 			//	transaction.Complete();
@@ -201,15 +201,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			contact.Birthday =
-				_timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.Birthday), user.UTCOffsetMinutes)
-					.ToString();
-			contact.Anniversary =
-				_timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.Anniversary), user.UTCOffsetMinutes)
-					.ToString();
-			contact.PurchaseDate =
-				_timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.PurchaseDate), user.UTCOffsetMinutes)
-					.ToString();
+			var sqlMinDateValue = System.Data.SqlTypes.SqlDateTime.MinValue.ToString();
+			contact.Birthday = string.IsNullOrEmpty(contact.Birthday)
+								? sqlMinDateValue
+								: _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.Birthday), user.UTCOffsetMinutes).ToString();
+			contact.Anniversary = string.IsNullOrEmpty(contact.Anniversary)
+									? sqlMinDateValue
+									: _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.Anniversary), user.UTCOffsetMinutes).ToString();
+			contact.PurchaseDate = string.IsNullOrEmpty(contact.PurchaseDate)
+									? sqlMinDateValue
+									: _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.PurchaseDate), user.UTCOffsetMinutes).ToString();
+
 			contact.LastActive = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(DateTime.Now.ToString()), user.UTCOffsetMinutes).ToString();
 
 			await ProcessCityRegionId(contact);
