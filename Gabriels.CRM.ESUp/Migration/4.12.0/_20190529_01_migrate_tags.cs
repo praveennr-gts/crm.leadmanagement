@@ -16,7 +16,7 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
                                                                 CT.IdTag = CF.IdTag
                                                                 WHERE CT.IdContact = C.IdContact
                                                                 FOR XML PATH('')) AS Tags
-                                                            FROM Contact C where c.idcontact = 936510 ", commandType: System.Data.CommandType.Text);
+                                                            FROM Contact C ", commandType: System.Data.CommandType.Text);
 
             return results;
         }
