@@ -1,0 +1,35 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_AQ_GetApproverIdAppUser') IS NOT NULL
+	DROP PROCEDURE usp_AQ_GetApproverIdAppUser
+GO
+
+CREATE PROCEDURE [dbo].[usp_AQ_GetApproverIdAppUser] @IdAppUser INT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	DECLARE @IdWebSite INT
+		,@AssigneeIdAppUser INT
+
+	SELECT @IdWebSite = a.IdWebsite
+	FROM Cache_ParentAccounts a
+	INNER JOIN AppUser b ON a.IdAccountGroup = b.IdAccountGroup
+		AND a.IdAccount = b.IdAccount
+	WHERE b.IdAppUser = @IdAppUser
+
+	SELECT @AssigneeIdAppUser = IdAppUser
+	FROM Configuration_AQApprovers
+	WHERE IdWebSite = @IdWebSite
+
+	RETURN @AssigneeIdAppUser
+END
+GO
+
+GRANT EXEC
+	ON [dbo].usp_AQ_GetApproverIdAppUser
+	TO [crm]
