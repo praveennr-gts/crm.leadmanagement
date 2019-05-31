@@ -81,6 +81,7 @@ BEGIN
 		,au.FirstName + ' ' + au.LastName AS 'UserName'
 		,co.IsRestricted
 		,co.[Key] AS 'Key'
+		,co.IsCompanySendOnly
 	FROM Configuration_Tags Co WITH (NOLOCK)
 	LEFT JOIN CTEResults ce WITH (NOLOCK) ON Co.IdTag = ce.IdTag
 	LEFT JOIN AppUser au ON @IncludeCreatedByInfo = 1

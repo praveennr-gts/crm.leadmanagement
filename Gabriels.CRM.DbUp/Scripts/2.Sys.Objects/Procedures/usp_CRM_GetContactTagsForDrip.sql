@@ -46,6 +46,7 @@ BEGIN
 		,au.FirstName + ' ' + au.LastName AS 'UserName'
 		,co.IsRestricted
 		,co.[Key] AS 'Key'
+		,co.IsCompanySendOnly
 	FROM Configuration_Tags Co WITH (NOLOCK)
 	LEFT JOIN AppUser au ON @IncludeCreatedByInfo = 1
 		AND Co.IdAppUser = au.IdAppUser
