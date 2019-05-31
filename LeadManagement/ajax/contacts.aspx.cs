@@ -126,7 +126,9 @@ namespace LeadManagement.Includes.ajax
 
 							contactTag.IsRestricted = AuthorizationManager.IsUserAuthorized(PermissionKey.ManageRestrictedTag) && contactTag.IsRestricted;
 
-							await ContactsBL.UpdateContactTagAsync(contactTag);
+                            contactTag.IsCompanySendOnly = AuthorizationManager.IsUserAuthorized(PermissionKey.AssociateCompanySendOnlyTag) && contactTag.IsCompanySendOnly;
+
+                            await ContactsBL.UpdateContactTagAsync(contactTag);
 
 							actionResult = new ProcessActionResult { Status = true };
 
