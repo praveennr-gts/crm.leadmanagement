@@ -24,7 +24,7 @@ namespace Gabriels.CRM.ESUp.Migration._4._7._0
         public override async Task ProcessContact(dynamic contact)
         {
             var contactESInfo = new ContactESInfo();
-            contactESInfo.Tags = !String.IsNullOrEmpty(contact.Tags) ? (new List<string>(contact.Tags.Split(','))).Where(tag => !String.IsNullOrEmpty(tag)).ToList() : null;
+            contactESInfo.Tags = !String.IsNullOrEmpty(contact.Tags) ? new List<string>(contact.Tags.Split(new[] { "," }, StringSplitOptions.RemoveEmptyEntries)).ToList() : null;
             await esDAL.UpdatePartialAsync<ContactESInfo>(contact.IdContact, contactESInfo);
         }
     }
