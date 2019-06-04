@@ -1,13 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
 using System.Text.RegularExpressions;
 using FizzWare.NBuilder;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
-
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 namespace LeadManagement.ajax
 {
 	public class ContactsHandler : AjaxHandler
@@ -16,7 +18,10 @@ namespace LeadManagement.ajax
 		private const string GetActivityQuestionsByTypeAction = "GetActivityQuestionsByType";
 		private const string AddLeadActivityAction = "AddLeadActivity";
 		private const string GetFollowUpContactsInfoAction = "GetFollowUpContactsInfo";
-		public IContactsBL ContactsBL { get; set; }
+        private const string GetContactTagsForDrip = "GetContactTagsForDrip";
+        private const string GetShowingAgents = "GetShowingAgents";
+
+        public IContactsBL ContactsBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -25,7 +30,44 @@ namespace LeadManagement.ajax
 
 			switch (action)
 			{
-				case AddLeadActivityAction:
+                case GetShowingAgents:
+			    {
+                        var recordsTo = ActionParameters.GetIntOrNull("to") ?? 10000;
+                        var includeCompanyDetails = ActionParameters.GetBoolorNull("includeCompanyDetails") ?? true;
+                        var showingAgentContactType =
+			            new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType
+			            {
+			                IdContactType = (int) ContactTypes.ShowingAgent
+			            };
+
+			        var contactTypes = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType> { showingAgentContactType };
+
+						var contacts = await ContactsBL.SearchContactsAsync(recordsTo: recordsTo, contactTypes: contactTypes);
+                                                                                   
+                        return new ProcessActionResult
+                            {
+                                Status = true,
+                                Message = "",
+                                Data = new { contacts }
+                            };
+
+                    }
+                case GetContactTagsForDrip:
+                    {
+                        var idAgents =
+                                (List<StringValue>)
+                                    LeadManagementHelper.Deserialize(ActionParameters.GetString("idAgent", "[]"),
+                                        typeof(List<StringValue>)) ?? null;
+                        var contactTags = await ContactsBL.GetContactTagsForDripAsync(idAgents);
+                        return new ProcessActionResult
+                        {
+                            Status = true,
+                            Message = "",
+                            Data = new { contactTags }
+                        };
+                    }
+                
+                case AddLeadActivityAction:
 				{
 						
 
