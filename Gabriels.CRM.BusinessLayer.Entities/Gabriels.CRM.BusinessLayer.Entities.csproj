@@ -91,7 +91,6 @@
     <Compile Include="Contacts\ContactChangeLog.cs" />
     <Compile Include="Contacts\ContactConsultant.cs" />
     <Compile Include="Contacts\ContactFollowUp.cs" />
-    <Compile Include="Contacts\ContactGroup.cs" />
     <Compile Include="Contacts\ContactPurchaseType.cs" />
     <Compile Include="Contacts\ETeamMember.cs" />
     <Compile Include="Contacts\ExternalSync.cs" />
@@ -108,7 +107,7 @@
     <Compile Include="Deals\DealStatus.cs" />
     <Compile Include="Deals\DealType.cs" />
     <Compile Include="DX\LocationSuggestResult.cs" />
-    <Compile Include="Enums\CustomFilter.cs" />
+    <Compile Include="Enums\ContactTypes.cs" />
     <Compile Include="Enums\FileType.cs" />
     <Compile Include="Enums\PipelineType.cs" />
     <Compile Include="Enums\ShareType.cs" />

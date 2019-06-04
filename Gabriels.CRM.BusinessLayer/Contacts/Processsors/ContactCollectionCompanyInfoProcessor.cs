@@ -20,12 +20,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Processsors
 		{
 			if (contacts.IsNullOrEmpty()) return;
 
-			var contactsWithAssignedCompany = contacts.Where(item => item.Company != null && item.Company.IdCompany > 0);
+			var contactsWithAssignedCompany = contacts.Where(item => item.Company != null && item.Company.IdCompany.HasValue);
 
 			if (contactsWithAssignedCompany.Any())
 			{
 				var companiesToBeProcessed = contactsWithAssignedCompany
-					.Select(item => item.Company.IdCompany)
+					.Select(item => item.Company.IdCompany.Value)
 					.Distinct();
 
 				var contactCompaniesDictionary = (await _contactsDAL.GetContactCompaniesByIdsAsync(companiesToBeProcessed.Select(item => new IntValueInfo { Value = item })))

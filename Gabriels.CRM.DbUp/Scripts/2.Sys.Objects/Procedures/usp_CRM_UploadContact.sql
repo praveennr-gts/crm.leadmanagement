@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -8,8 +9,7 @@ IF OBJECT_ID('usp_CRM_UploadContact') IS NOT NULL
 	DROP PROCEDURE usp_CRM_UploadContact
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdContactGroup INT
-	,@IdAgent VARCHAR(50)
+CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@Name NVARCHAR(100)
@@ -52,6 +52,7 @@ BEGIN
 			,@AssignmentType VARCHAR(100) = NULL
 			,@SecondaryOwnerTVP SecondaryOwnerTVP
 			,@IdAppuser_Agent INT = NULL
+			,@AgentName VARCHAR(200)
 
 		SELECT @IdWebsite = IdWebsite
 		FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -115,6 +116,7 @@ BEGIN
 
 		SELECT @IdAppuser_Agent = IdAppUser
 			,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+			,@AgentName = FirstName+' '+LastName
 		FROM AppUser WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND (
@@ -175,8 +177,7 @@ BEGIN
 		IF @IdContact IS NULL
 		BEGIN
 			INSERT INTO dbo.Contact (
-				IdContactGroup
-				,IdParentContact
+				IdParentContact
 				,IdAgent
 				,IdAccount
 				,IdAccountGroup
@@ -192,8 +193,7 @@ BEGIN
 				,AdditionalInfo
 				)
 			VALUES (
-				@IdContactGroup
-				,@IdParentContact
+				@IdParentContact
 				,COALESCE(@Contact_IdAgent, @IdAgent, '')
 				,@IdAccount
 				,@IdAccountGroup
@@ -507,7 +507,6 @@ BEGIN
 			INSERT INTO [Archive_Contact_Upload] (
 				IdContact
 				,IdParentContact
-				,IdContactGroup
 				,IdAgent
 				,IdAccount
 				,IdAccountGroup
@@ -524,7 +523,6 @@ BEGIN
 				)
 			SELECT IdContact
 				,IdParentContact
-				,IdContactGroup
 				,IdAgent
 				,IdAccount
 				,IdAccountGroup
@@ -654,8 +652,7 @@ BEGIN
 			WHERE IdContact = @IdContact
 
 			UPDATE Contact
-			SET IdContactGroup = @IdContactGroup
-				,IdParentContact = @IdParentContact
+			SET IdParentContact = @IdParentContact
 				,IdAgent = COALESCE(@Contact_IdAgent, @IdAgent, IdAgent)
 				,IdAccount = @IdAccount
 				,IdAccountGroup = @IdAccountGroup
@@ -1016,6 +1013,8 @@ BEGIN
 						AND ISNULL(CT.Active, 1) = 1
 					FOR XML PATH('')
 					), 1, 1, '') AS Tags
+			,ISNULL(@Contact_IdAgent, @IdAgent) AS IdAgent
+			,@AgentName AS AgentName
 
 		COMMIT TRANSACTION
 	END TRY
@@ -1032,6 +1031,7 @@ BEGIN
 				);
 	END CATCH
 END
+
 GO
 
 GRANT EXEC

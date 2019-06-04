@@ -35,15 +35,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 				contactInfo.ContactTags = (List<ContactTagInfo>)await _contactsDAL.GetTagsByKeysAsync(contactESInfo.Tags.ToList().ConvertAll(item => new StringValueInfo { Value = item }));
 			}
 
-			if (contactESInfo.ContactGroup != null)
-			{
-				var group = (await _contactsDAL.GetContactGroupsByKeysAsync(new List<StringValueInfo> { new StringValueInfo { Value = contactESInfo.ContactGroup } })).FirstOrDefault();
-				if (group != null)
-				{
-					contactInfo.ContactGroupName = group.Name;
-				}
-			}
-
 			if (!string.IsNullOrEmpty(contactESInfo.PurchaseType))
 			{
 				var record = await _metadataMapperFactory.ContactPurchaseTypeMetadataMapper.GetRecordByMetadataKeyAsync(contactESInfo.PurchaseType);

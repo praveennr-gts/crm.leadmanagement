@@ -6,6 +6,7 @@ using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
@@ -95,7 +96,6 @@ namespace LeadManagement.Includes.ajax
 
 							var leadResults = await ContactsBL.SearchContactsAsync(
 												  idAgent: ActionParameters.GetString("agentId")
-												, idContactGroup: ActionParameters.GetIntOrNull("contactGroupId")
 												, tag: ActionParameters.GetString("tag")
 												, recordsFrom: ActionParameters.GetInt("from")
 												, recordsTo: 100000 //ActionParameters.GetIntOrNull("to")
@@ -291,23 +291,38 @@ namespace LeadManagement.Includes.ajax
 						{
 							try
 							{
-								// get contact tags
-								string idAgent = ActionParameters.GetString("idAgent");
-								var contactTags = String.IsNullOrEmpty(idAgent) ?  
-													await ContactsBL.GetContactTagsAsync(): 
-													await ContactsBL.GetContactTagsByIdAgentAsync(idAgent);
-								
-							    contactTags = contactTags.OrderBy(c => c.Name);
+                                // get contact tags
+
+                                var idAgents =
+                               (List<StringValue>)
+                                   LeadManagementHelper.Deserialize(ActionParameters.GetString("idAgent", "[]"),
+                                       typeof(List<StringValue>)) ?? null;
+
+                                // if we will want more control over what tags are returned for senderType single or multiple
+                                // we can pass OnBehalfOfMultipleAgents = true (false is default)
+                                  
+							    bool onBehalfOfMultipleAgents = ActionParameters.GetBoolorNull("senderTypeMultiple") ?? false; 
+                                
+                                if (idAgents == null)
+							    {
+							        onBehalfOfMultipleAgents = false;
+							    }
+                                var contactTags = await ContactsBL.GetContactTagsForDripAsync(idAgents, onBehalfOfMultipleAgents);
+
+								// var contactTags = await ContactsBL.GetContactTagsAsync();
+
+                                contactTags = contactTags.OrderBy(c => c.Name);
 
                                 // get contact groups
-                                var groups = await ContactsBL.GetContactGroupsAsync();
-								var contactGroups = groups.Select(g => new
-								{
-									IdGroup = g.IdContactGroup,
-									g.Name,
-									g.IsShared,
-									g.IsRestricted
-								});
+                                // var groups = await ContactsBL.GetContactGroupsAsync();
+								//var contactGroups = groups.Select(g => new
+								//{
+								//	IdGroup = g.IdContactGroup,
+								//	g.Name,
+								//	g.IsShared,
+								//	g.IsRestricted
+								//});
+
 								// get lead status
 
 								var leadStatuses = (await ConfigurationBL.GetLeadStatusesAsync(currentUser.IdAccountGroup, currentUser.IdAccount)).Select(item => new
@@ -383,7 +398,6 @@ namespace LeadManagement.Includes.ajax
 									Data =
 										new
 										{
-											groups = contactGroups,
 											statusgroups = leadStatuses,
 											templates,
 											templateGroups,

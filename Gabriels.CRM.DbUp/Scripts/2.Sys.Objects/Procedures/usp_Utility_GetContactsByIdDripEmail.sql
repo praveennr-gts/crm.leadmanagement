@@ -4,7 +4,6 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-
 IF OBJECT_ID('usp_Utility_GetContactsByIdDripEmail') IS NOT NULL
 	DROP PROCEDURE usp_Utility_GetContactsByIdDripEmail
 GO
@@ -292,7 +291,6 @@ BEGIN
 	INNER JOIN #Contacts X ON a.IdContact = X.IdContact
 	LEFT JOIN dbo.Cache_Agent b WITH (NOLOCK) ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL  
 		AND b.IdWebsite = @IdWebsite --Agent is distinct by IdWebsite level  
-	LEFT JOIN dbo.ContactGroup c WITH (NOLOCK) ON a.IdContactGroup = c.IdContactGroup
 	LEFT JOIN dbo.Cache_ParentAccounts cp WITH (NOLOCK) ON b.IdAccountGroup = cp.IdAccountGroup
 		AND b.IdAccount = cp.IdAccount
 		AND cp.IdWebsite = @IdWebsite
@@ -314,5 +312,5 @@ END
 GO
 
 GRANT EXEC
-ON [dbo].usp_Utility_GetContactsByIdDripEmail
-TO [crm]
+	ON [dbo].usp_Utility_GetContactsByIdDripEmail
+	TO [crm]

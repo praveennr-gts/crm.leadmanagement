@@ -1,6 +1,6 @@
-
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetContactsByIdDripEmail') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactsByIdDripEmail
 GO
 
-Create PROCEDURE [dbo].[usp_CRM_GetContactsByIdDripEmail] 
+CREATE PROCEDURE [dbo].[usp_CRM_GetContactsByIdDripEmail] 
 @IdDripEmail INT
 
 AS
@@ -16,7 +16,6 @@ BEGIN
 
 DECLARE @DeduplicationPolicy INT,
 @IdContacts VARCHAR(MAX),
-@IdContactGroups VARCHAR(MAX),
 @IdStatusGroups VARCHAR(MAX),
 @IdLeadTypeGroups VARCHAR(MAX),
 @IdTagGroups VARCHAR(MAX),
@@ -31,7 +30,6 @@ DECLARE @DeduplicationPolicy INT,
 
 
 SELECT @IdContacts=LTRIM(RTRIM(IdContacts)),
-@IdContactGroups=LTRIM(RTRIM(IdContactGroups)),
 @IdStatusGroups = LTRIM(RTRIM(IdStatusGroups)),
 @IdTagGroups = LTRIM(RTRIM(IdTagGroups)),
 @IdLeadTypeGroups = LTRIM(RTRIM(IdLeadTypeGroups)),
@@ -68,12 +66,6 @@ INSERT INTO @IdContactsTable
 	SELECT DISTINCT LTRIM(RTRIM([Value])) FROM dbo.Split(@IdContacts, ',')
 
 
-
-DECLARE @IdContactGroupsTable TABLE (IdContactGroup INT PRIMARY KEY)
-INSERT INTO @IdContactGroupsTable
-	SELECT DISTINCT LTRIM(RTRIM([Value])) FROM dbo.Split(@IdContactGroups, ',')
-
-
 DECLARE @IdStatusGroupsTable TABLE (IdStatusGroup INT PRIMARY KEY)
 INSERT INTO @IdStatusGroupsTable
 	SELECT DISTINCT LTRIM(RTRIM([Value])) FROM dbo.Split(@IdStatusGroups, ',')
@@ -97,30 +89,29 @@ INSERT INTO @IdTagGroupsTable
 					ELSE Replace(ce.Email,' ','')
 				END AS discriminant
 			FROM Contact a WITH(NOLOCK)
-				INNER JOIN dbo.ContactGroup b WITH(NOLOCK)
-					ON a.IdContactGroup = b.IdContactGroup
 				LEFT JOIN Lead l WITH(NOLOCK)
 					ON a.IdContact = l.IdContact
 				LEFT JOIN ContactTag t WITH(NOLOCK)
 					ON a.IdContact = t.IdContact AND t.Active=1
+				LEFT JOIN Configuration_Tags cts WITH(NOLOCK)
+					ON t.IdTag=cts.IdTag AND cts.IsCompanySendOnly=1
 				INNER Join ContactEmails ce
 					ON ce.IdContact=a.IdContact and ce.[Primary]=1
 			WHERE
 			(
 			
 			((@AllowBrokerAccessAgentContact = 'Y' OR l.LeadFlag='Company Lead') AND ISNULL(@IdAgent,'')='')
-			OR b.IsShared = 'Y'
+			OR cts.IsCompanySendOnly = 1
 			OR a.IdAgent IN(SELECT a11.Value
 							FROM dbo.Split(@IdAgent,',') a11
 						WHERE ISNULL(a11.Value,'')<>'')
 			)
 			AND
-			a.IdAccountGroup=@IdAccountGroup AND (a.IdAccount=@IdAccount OR @IdAccount=0 OR (a.IdAccount=0 AND a.IdAccountGroup=546))
+			a.IdAccountGroup=@IdAccountGroup AND (a.IdAccount=@IdAccount OR @IdAccount=0 OR (a.IdAccount=0 AND a.IdAccountGroup IN(546,279)))
 			AND a.Active=1
 			AND  
 				(1 = 0
 					OR (LEN(@IdContacts) > 0 AND a.IdContact IN (SELECT IdContact FROM @IdContactsTable))
-					OR (LEN(@IdContactGroups) > 0 AND a.IdContactGroup IN (SELECT IdContactGroup FROM @IdContactGroupsTable))
 					OR (LEN(@IdStatusGroups) > 0 AND l.IdLeadStatus IN (SELECT IdStatusGroup FROM @IdStatusGroupsTable))
 					OR (LEN(@IdLeadTypeGroups) > 0 AND l.IdLeadType IN (SELECT IdLeadTypeGroup FROM @IdLeadTypeGroupsTable))
 					OR (LEN(@IdTagGroups) > 0 AND t.IdTag IN (SELECT IdTagGroup FROM @IdTagGroupsTable))
@@ -147,6 +138,9 @@ INSERT INTO @IdTagGroupsTable
 
 END
 
+
 GO
 
-GRANT EXEC ON [dbo].[usp_CRM_GetContactsByIdDripEmail] TO [crm]
+GRANT EXEC
+	ON [dbo].usp_CRM_GetContactsByIdDripEmail
+	TO [crm]

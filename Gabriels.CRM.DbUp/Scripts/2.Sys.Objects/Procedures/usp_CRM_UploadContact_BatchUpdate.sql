@@ -48,7 +48,6 @@ BEGIN
 		INSERT INTO [Archive_Contact_Upload] (
 			IdContact
 			,IdParentContact
-			,IdContactGroup
 			,IdAgent
 			,IdAccount
 			,IdAccountGroup
@@ -65,7 +64,6 @@ BEGIN
 			)
 		SELECT IdContact
 			,IdParentContact
-			,IdContactGroup
 			,IdAgent
 			,IdAccount
 			,IdAccountGroup
@@ -405,6 +403,7 @@ BEGIN
 					), 1, 1, '') AS Tags
 	END
 END
+
 GO
 
 GRANT EXEC

@@ -25,13 +25,13 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-	FROM AppUser
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
 	SELECT TOP (@ResultCount) a.NAME AS Title
 		,a.Description AS Subtitle
 		,a.IdDripMarketingWorkflow AS Id
-	FROM DripMarketingWorkflow a
+	FROM DripMarketingWorkflow a WITH (NOLOCK)
 	WHERE (
 			(
 				(

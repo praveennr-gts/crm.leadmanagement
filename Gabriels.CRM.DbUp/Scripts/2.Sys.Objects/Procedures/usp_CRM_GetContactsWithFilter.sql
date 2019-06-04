@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -21,7 +22,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetContactsWithFilter] @IdAccountGroup INT = NUL
 	,@SearchTerm VARCHAR(128) = NULL
 	,@OrderBy NVARCHAR(64) = NULL
 	,@OrderAscending BIT = 0
-	,@IdContactGroup INT = NULL
 	,@Tag VARCHAR(100) = NULL
 	,@IdLead INT = NULL
 	,@IncludeCompanyDetails BIT = 0
@@ -128,8 +128,6 @@ BEGIN
 		;WITH CTEResults AS
 	(SELECT 
 		IdContact				= a.IdContact,	
-		IdContactGroup				= a.IdContactGroup,	
-		ContactGroupName			= b.Name,
 		IdParentContact				= a.IdParentContact,
 		IdAccount				= a.IdAccount,
 		IdAccountGroup				= a.IdAccountGroup,
@@ -201,8 +199,6 @@ BEGIN
 		'	
 	) AS RowNumber
 	FROM dbo.vw_ContactDetails a WITH(NOLOCK)
-		INNER JOIN dbo.ContactGroup b with(nolock)
-			ON a.IdContactGroup = b.IdContactGroup
 		LEFT JOIN dbo.Lead d WITH(NOLOCK)
 			ON a.IdContact = d.IdContact AND d.IdLeadStatus > 0
 		LEFT JOIN ContactCompanies cc WITH(NOLOCK)
@@ -214,6 +210,12 @@ BEGIN
 
 		OUTER APPLY (SELECT TOP 1 ca.IdContact, ca.Address1, ca.Address2, ca.City, ca.State, ca.Zip, ca.Country                  
                 FROM ContactAddresses ca WITH(NOLOCK) WHERE a.IdContact = ca.IdContact ORDER BY ca.IdContactAddress ) ca
+
+		LEFT JOIN (Select Top 1 ct.IdContact,cts.IsCompanySendOnly
+				FROM ContactTag ct 
+					Inner Join Configuration_Tags cts
+						on ct.IdTag=cts.IdTag AND cts.IsCompanySendOnly=1) cont
+			ON a.IdContact = cont.IdContact 
 
 		LEFT JOIN LeadStatus ls WITH(NOLOCK)
 			ON d.IdLeadStatus = ls.IdLeadStatus		
@@ -242,7 +244,7 @@ BEGIN
 	WHERE '
 
 	IF (@AllowAgentAccessBrokerContacts = 'N')
-		SET @SQL = @SQL + '(b.IsShared = ''Y''
+		SET @SQL = @SQL + '(cont.IsCompanySendOnly=1
 		OR a.IdAppUserConsultant = @IdAppUser
 		OR a.IdAgent = ISNULL(@IdAgent, CASE WHEN @AllowBrokerAccessAgentContact=''Y'' OR d.LeadFlag=''Company Lead'' THEN a.IdAgent ELSE '''' END)
 		OR CSO.IdAppUser IS NOT NULL)'
@@ -267,10 +269,8 @@ BEGIN
 		SET @SQL = @SQL + 'AND (a.IdAgent = @IdAgent OR CSO.IdAppUser IS NOT NULL)'
 
 	IF (@SearchTerm IS NOT NULL)
-		SET @SQL = @SQL + ' AND ((ISNULL(a.name,'''') + ''^''+ ISNULL(cee.email,'''') + ''^'' + ISNULL(b.Name,'''') + ''^'' + ISNULL(ca.Address1,'''') + ''^'' + ISNULL(ca.Address2,'''') + ''^'' + ISNULL(ca.City,'''') + ''^'' + ISNULL(ca.State,'''') + ''^'' + ISNULL(ca.Zip,'''') + ''^'' + ISNULL(ca.Country,'''') + ''^'' + ISNULL(cp.Phone,'''')  ) like ''%'' + @SearchTerm + ''%'')'
+		SET @SQL = @SQL + ' AND ((ISNULL(a.name,'''') + ''^''+ ISNULL(cee.email,'''') + ''^'' + ISNULL(ca.Address1,'''') + ''^'' + ISNULL(ca.Address2,'''') + ''^'' + ISNULL(ca.City,'''') + ''^'' + ISNULL(ca.State,'''') + ''^'' + ISNULL(ca.Zip,'''') + ''^'' + ISNULL(ca.Country,'''') + ''^'' + ISNULL(cp.Phone,'''')  ) like ''%'' + @SearchTerm + ''%'')'
 
-	IF (@IdContactGroup IS NOT NULL)
-		SET @SQL = @SQL + 'AND a.IdContactGroup = @IdContactGroup '
 
 	IF (@Tag IS NOT NULL)
 		AND @Tag <> '-1'
@@ -331,7 +331,7 @@ BEGIN
 	
 	SELECT IdContact, IdParentContact
 		, CASE IdParentContact WHEN NULL THEN NULL ELSE (SELECT Name FROM Contact WHERE IdContact = CTEResults.IdParentContact) END AS ParentContactName
-		, IdContactGroup, ContactGroupName, IdLead, IdAgent, IdAccount, IdAccountGroup, Name, Email, Phone, ExtraInfo, DateCreated, Tag
+		, IdLead, IdAgent, IdAccount, IdAccountGroup, Name, Email, Phone, ExtraInfo, DateCreated, Tag
 		, CompanyName, EmployeeCount, Flag, ContactListingsCount, SavedListingsCount, SavedSearchesCount, ListingSearchesCount
 		, Address1, Address2, City, State, Zip, Country, IdWebsite, IdUser, DateLastActive as LastActive, IdLeadStatus, LeadStatusName, IdLeadType
 		, SubscribedToEmails, Consultant, AgentName, ContactTypeIds, CommercialBudget, ResidentialBudget, RenterBudget, IdAppUSerConsultant 
@@ -356,7 +356,6 @@ BEGIN
 							,@SearchTerm VARCHAR(128) = NULL
 							,@OrderBy NVARCHAR(64)
 							,@OrderAscending BIT = 0
-							,@IdContactGroup INT=NULL
 							,@Tag VARCHAR(100)=NULL
 							,@IdLead INT =NULL
 							,@IncludeCompanyDetails Bit=0
@@ -382,7 +381,6 @@ BEGIN
 		,@IdAccount = @IdAccount
 		,@IdAgent = @IdAgent
 		,@IdContacts = @IdContacts
-		,@IdContactGroup = @IdContactGroup
 		,@Tag = @Tag
 		,@RecordsFrom = @RecordsFrom
 		,@RecordsTo = @RecordsTo

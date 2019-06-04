@@ -10,7 +10,6 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@SubscribedToEmails BIT = NULL
-	,@IdContactGroup INT = NULL
 	,@Name NVARCHAR(100) = NULL
 	,@ExtraInfo VARCHAR(MAX) = NULL
 	,@ContactTags ContactTagTVP READONLY
@@ -131,8 +130,6 @@ BEGIN
 		,@EventName VARCHAR(1000)
 		,@DisassociateRestrictedGroupAccess BIT = 0
 		,@DisassociateRestrictedTag BIT = 0
-		,@CurrentContactGroupRestriction BIT
-		,@CurrentContactGroup INT
 		,@IdAgentAccount INT = NULL
 		,@OldIdAppUserConsultant INT
 		,@OldIdAgent VARCHAR(30)
@@ -233,18 +230,8 @@ BEGIN
 			FROM dbo.Contact WITH (NOLOCK)
 			WHERE IdContact = @IdContact
 
-			SET @DisassociateRestrictedGroupAccess = dbo.udf_IsUserAuthorized(@IdAppUser, 'disassociate-restricted-contact-group')
 			SET @DisassociateRestrictedTag = dbo.udf_IsUserAuthorized(@IdAppUser, 'disassociate-restricted-tag')
 
-			SELECT @CurrentContactGroupRestriction = ISNULL(IsRestricted, 0)
-				,@CurrentContactGroup = a.IdContactGroup
-			FROM dbo.Contact a WITH (NOLOCK)
-			INNER JOIN ContactGroup b WITH (NOLOCK) ON a.IdContactGroup = b.IdContactGroup
-			WHERE a.IdContact = @IdContact
-
-			IF @DisassociateRestrictedGroupAccess = 0
-				AND @CurrentContactGroupRestriction = 1
-				SET @IdContactGroup = @CurrentContactGroup
 
 			DECLARE @BirthDate DATE
 				,@CurrentYear INT
@@ -548,7 +535,6 @@ BEGIN
 			-- Update Contact			--------------------------------------
 			UPDATE dbo.Contact
 			SET IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
-				,IdContactGroup = ISNULL(@IdContactGroup, IdContactGroup)
 				,NAME = COALESCE(@Name, NAME, '')
 				,SubscribedToEmails = ISNULL(@SubscribedToEmails, SubscribedToEmails)
 				,ExtraInfo = ISNULL(@ExtraInfo, ExtraInfo)

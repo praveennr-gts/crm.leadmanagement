@@ -25,14 +25,14 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-	FROM AppUser
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
 	SELECT TOP (@ResultCount) a.NAME AS Title
 		,b.Email AS Subtitle
 		,a.IdContact AS Id
-	FROM Contact a
-	LEFT JOIN ContactEmails b ON a.Idcontact = b.IdContact
+	FROM Contact a WITH (NOLOCK)
+	LEFT JOIN ContactEmails b WITH (NOLOCK) ON a.Idcontact = b.IdContact
 		AND b.[Primary] = 1
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND (
@@ -46,7 +46,7 @@ BEGIN
 			)
 		AND a.IdContact NOT IN (
 			SELECT IdContact
-			FROM Lead
+			FROM Lead WITH (NOLOCK)
 			WHERE IdContact IS NOT NULL
 			)
 		AND Active = 1
