@@ -6,6 +6,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -45,6 +46,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		Task<IEnumerable<string>> GetDailyQuickLookListingsByRegionAsync(string region);
 
 		Task <ListingImpressionsReportData> GetlistingImpressionsReportDataAsync(string idListing, int mode, DateTime? startDate, DateTime? endDate);
+
+		Task<ListingES> GetListingByIdMLSAsync(string IdMLS, PipelineType PipelineInfo = PipelineType.ActiveListings);
 
 		Task<IEnumerable<ListingES>> GetFilteredListingsAsync();
 	}

@@ -181,17 +181,19 @@
     <Compile Include="Contacts\Search\CompanyLeadFlagProvider.cs" />
     <Compile Include="Contacts\Search\ContactSearchFilterProvider.cs" />
     <Compile Include="Contacts\Search\ContactSortFieldProvider.cs" />
-    <Compile Include="Contacts\Search\FieldSuffixProvider.cs" />
+    <Compile Include="Contacts\Search\ContactsFieldSuffixProvider.cs" />
     <Compile Include="Contacts\Search\ICompanyLeadFlagProvider.cs" />
     <Compile Include="Contacts\Search\IContactSearchFilterProvider.cs" />
     <Compile Include="Contacts\Search\IContactSortFieldProvider.cs" />
-    <Compile Include="Contacts\Search\IFieldSuffixProvider.cs" />
+    <Compile Include="Contacts\Search\IContactsFieldSuffixProvider.cs" />
     <Compile Include="DataAccessLayerModule.cs" />
     <Compile Include="DataMiddleware\ConnectionProviderDAL.cs" />
     <Compile Include="Deals\DealsDAL.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesDAL.cs" />
     <Compile Include="Files\FilesDAL.cs" />
     <Compile Include="Help\ConfluenceHelpDAL.cs" />
+    <Compile Include="Listings\Search\IListingsFieldSuffixProvider.cs" />
+    <Compile Include="Listings\Search\ListingsFieldSuffixProvider.cs" />
     <Compile Include="Listings\Search\IListingSearchFilterProvider.cs" />
     <Compile Include="Listings\Search\ListingSearchFilterProvider.cs" />
     <Compile Include="MassEmail\MassEmailDAL.cs" />
@@ -218,6 +220,10 @@
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
       <Project>{D7AE2942-8DB2-4966-8EC0-FCCDD971924C}</Project>
       <Name>Gabriels.CRM.BusinessLayer.Entities</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.BusinessLayer\Gabriels.CRM.BusinessLayer.csproj">
+      <Project>{A53D32B7-CE44-4684-A859-750D3044673D}</Project>
+      <Name>Gabriels.CRM.BusinessLayer</Name>
     </ProjectReference>
     <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">
       <Project>{0022d314-5981-46a1-930c-283aaf554ecb}</Project>

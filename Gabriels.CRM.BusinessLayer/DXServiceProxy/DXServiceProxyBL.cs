@@ -85,13 +85,19 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				},
 				OverrideContext = GetOverrideContext(connectionInfo.Port)
 			};
+			try
+			{
+				var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
+				var regionsByNameWithCountResponse = await dxServiceClient.GetRegionsByNameWithCountAsync(regionsByNameWithCountRequest);
 
-			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
-			var regionsByNameWithCountResponse = await dxServiceClient.GetRegionsByNameWithCountAsync(regionsByNameWithCountRequest);
-
-			return regionsByNameWithCountResponse.Diagnostics.Success == false
-					? new List<LocationSuggestResult>()
-					: GetLocationsSuggestResultFromRenoRegion(regionsByNameWithCountResponse.Result);
+				return regionsByNameWithCountResponse.Diagnostics.Success == false
+						? new List<LocationSuggestResult>()
+						: GetLocationsSuggestResultFromRenoRegion(regionsByNameWithCountResponse.Result);
+			}
+			catch (Exception ex)
+			{
+				return new List<LocationSuggestResult>();
+			}
 		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameAsync(string term, List<int> regionLevels, int maxResults = 50)

@@ -236,7 +236,7 @@ namespace LeadManagement.Includes.ajax
 							}
 							else
 							{
-								regionLevels.AddRange(new List<int> { (int)RegionLevel.Country, (int)RegionLevel.State, (int)RegionLevel.City, (int)RegionLevel.Neighborhood });
+								regionLevels.AddRange(new List<int> { (int)RegionLevel.Country, (int)RegionLevel.State, (int)RegionLevel.County, (int)RegionLevel.City, (int)RegionLevel.Neighborhood, (int)RegionLevel.Zip });
 							}
 
 							var keyword = ActionParameters.GetString("keyword");

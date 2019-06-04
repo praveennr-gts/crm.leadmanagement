@@ -12,6 +12,7 @@ using Gabriels.CRM.Common.Logging;
 using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -259,9 +260,93 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			fields.Add("type", MetaTypeValue.Sales);
 			fields.Add("ids", new[] { "5EE7R3", "5N6P4H" });
 
+			fields.Add("lotAcreageValue", 0.25);
+			fields.Add("lotAcreageOperation", NumericRangeOperations.GreaterThanOrEquals);
+			//fields.Add("lotAcreageOperation", NumericRangeOperations.LessThanOrEquals);
+
+			fields.Add("customFilters", new[]{ 1, 2, 3, 4});
+
 			var listingInfoList = await _listingsDAL.GetFilteredListingsAsync(IdAccountGroup, Website.IdWebsite, IdAccount, IdAgent, fields, 0, 10, "datecreated", false);
 
 			return Mapper.Map<IEnumerable<ListingES>>(listingInfoList.Item1);
+		}
+
+		public async Task<ListingES> GetListingByIdMLSAsync(string IdMLS, PipelineType PipelineInfo = PipelineType.ActiveListings)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			int IdAccount = user.IdAccount;
+			int IdAccountGroup = user.IdAccountGroup;
+			Website Website = user.Website;
+
+			var listing = await _listingsDAL.GetListingByIdMLSAsync(IdAccountGroup, Website.IdWebsite, IdMLS, (int)PipelineInfo);
+
+			return listing != null ? Mapper.Map<ListingES>(listing) : null;
+
+			//List<Dictionary<string, string>> eneListings = EndecaUtility.GetRecordsBySearchTerm(Website.IdWebsite, IdMLS, "IdMLS", RecordType.Listing, new List<string>
+			//																																			   {
+			//														 "PropertyThumbnail",
+			//														 "Photos",
+			//														 "FloorPlans",
+			//														 "RecordType",
+			//														 "Address",
+			//														 "AddrDisplay",
+			//														 "AddrState",
+			//														 "AddrStateAbbr",
+			//														 "AddrCity",
+			//														 "AddrZip",
+			//														 "AddrCountry",
+			//														 "AddrNeighborhood",
+			//														 "SqFeetInteriorDisplay",
+			//														 "LotSizeDisplay",
+			//														 "NameCountryISO3",
+			//														 "BathsFull",
+			//														 "BathsPartial",
+			//														 "Bedroom",
+			//														 "BuiltYear",
+			//														 "CodeListingType",
+			//														 "CommentsLong",
+			//														 "CommentsShort",
+			//														 "CommentsAlternative",
+			//														 "CommentsAlternativeShort",
+			//														  "CodeMarketStatus",
+			//														 "DecodeMarketStatus",
+			//														 "DecodeParking",
+			//														 "DaysOnMarket",
+			//														 "DecodePropertyType",
+			//														 "DecodePopularFeature",
+			//														 "DecodeListingDescriptionType",
+			//														 "IdAccount",
+			//														 "IdAccountGroup",
+			//														 "IdListing",
+			//														 "IdClient",
+			//														 "IdBroker",
+			//														 "IdAgents",
+			//														 "AgentDirectoryNames",
+			//														 "AgentDirectoryEmails",
+			//														 "AdvertiserName",
+			//														 "IdMLS",
+			//														 "Price",
+			//														 "PriceDisplay",
+			//														 "OpenHouse1Date",
+			//														 "OpenHouse2Date",
+			//														 "OpenHouse3Date",
+			//														 "OpenHouse1Time",
+			//														 "OpenHouse2Time",
+			//														 "OpenHouse3Time",
+			//														 "PropertyWebsiteURL",
+			//														 "Subdivision",
+			//														 "VideoTour",
+			//														 "VirtualTour",
+			//														 "RealEstateTaxAnnual",
+			//														 "MonthlyCCMaintenance",
+			//														 "GeoLatLng",
+			//														 "DateNewGTS","DateNewSource","UnitAptId"
+
+			//																									 }, PipelineInfo);
+			//if (eneListings.Count > 0)
+			//{
+			//	return new Listing(eneListings[0], Website, pipelineType: PipelineInfo);
+			//}
 		}
 	}
 
@@ -272,7 +357,14 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		public const string Rentals = "Rentals";
 		public const string Sold = "Sold";
 		public const string Rented = "Rented";
-		// TODO: DAL. ES. VacationRentals Meta.Type value?
 		public const string VacationRentals = "Vacation Rentals";
+	}
+
+	public class NumericRangeOperations
+	{
+		public const string GreaterThan = "GreaterThan";
+		public const string GreaterThanOrEquals = "GreaterThanOrEquals";
+		public const string LessThan = "LessThan";
+		public const string LessThanOrEquals = "LessThanOrEquals";
 	}
 }

@@ -181,71 +181,71 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		/// <param name="PipelineType"></param>
 		/// <returns></returns>
 		//public static List<KeyValuePair<string, string>> GetSuggestList(int IdWebsite, string Term, IEnumerable<int> Levels, string CountryRegionId, string Language = "ENG", Pipeline PipelineType = Pipeline.ActiveListings)
-		public static List<KeyValuePair<string, string>> GetSuggestList(int IdWebsite, string Term, IEnumerable<int> Levels, string Language = "ENG", PipelineType PipelineType = PipelineType.ActiveListings)
-		{
-			List<KeyValuePair<string, string>> recList = new List<KeyValuePair<string, string>>();
-			string eqlLevels = String.Format("({0})",
-											 String.Join(" or ",
-														 Levels.Select(Level => String.Format("Level={0}", Level)).
-															 ToArray()));
-			string eqlLanguage = String.Format("(Language = \"{0}\")", Language.ToUpper());
-			string eqlTypeKey = "(TypeKey = \"R\")";
-			Term = System.Threading.Thread.CurrentThread.CurrentCulture.TextInfo.ToTitleCase(Term.ToLower());
-			string eqlMatchesTerm = String.Format("(endeca:matches(., \"SuggestFull\", \"{0}*\", \"all\"))",
-												  Term.Replace(" ", "-"));
+		//public static List<KeyValuePair<string, string>> GetSuggestList(int IdWebsite, string Term, IEnumerable<int> Levels, string Language = "ENG", PipelineType PipelineType = PipelineType.ActiveListings)
+		//{
+		//	List<KeyValuePair<string, string>> recList = new List<KeyValuePair<string, string>>();
+		//	string eqlLevels = String.Format("({0})",
+		//									 String.Join(" or ",
+		//												 Levels.Select(Level => String.Format("Level={0}", Level)).
+		//													 ToArray()));
+		//	string eqlLanguage = String.Format("(Language = \"{0}\")", Language.ToUpper());
+		//	string eqlTypeKey = "(TypeKey = \"R\")";
+		//	Term = System.Threading.Thread.CurrentThread.CurrentCulture.TextInfo.ToTitleCase(Term.ToLower());
+		//	string eqlMatchesTerm = String.Format("(endeca:matches(., \"SuggestFull\", \"{0}*\", \"all\"))",
+		//										  Term.Replace(" ", "-"));
 
-			//just in case we will want to start from begining...
-			string eqlMatchesForExactBeg = GetSuggestEQLExpression(Term);
-			string eqlLimitByRegion = "";
+		//	//just in case we will want to start from begining...
+		//	string eqlMatchesForExactBeg = GetSuggestEQLExpression(Term);
+		//	string eqlLimitByRegion = "";
 
-			//DECKER BULLOCK -- PRE-FILTER LOCATION SUGGESTION LIMITING TO MARIN COUNTY
-			if (IdWebsite == 288)
-			{
-				eqlLimitByRegion = String.Format(" and (IdRegionState = \"{0}\")", "200006");
-			}
-			//WARBURG REALTY -- PRE-FILTER LOCATION SUGGESTION LIMITING TO NYC
-			if (IdWebsite == 533)
-			{
-				eqlLimitByRegion = String.Format(" and (IdRegionState = \"{0}\")", "200040");
-			}
-			//END CUSTOM LOGIC
+		//	//DECKER BULLOCK -- PRE-FILTER LOCATION SUGGESTION LIMITING TO MARIN COUNTY
+		//	if (IdWebsite == 288)
+		//	{
+		//		eqlLimitByRegion = String.Format(" and (IdRegionState = \"{0}\")", "200006");
+		//	}
+		//	//WARBURG REALTY -- PRE-FILTER LOCATION SUGGESTION LIMITING TO NYC
+		//	if (IdWebsite == 533)
+		//	{
+		//		eqlLimitByRegion = String.Format(" and (IdRegionState = \"{0}\")", "200040");
+		//	}
+		//	//END CUSTOM LOGIC
 
-			string eqlExpression = String.Format("collection()/record[{0} and {1} and {2} and {3} and {4} {5}]", eqlLevels,
-												 eqlLanguage, eqlMatchesTerm, eqlMatchesForExactBeg, eqlTypeKey, eqlLimitByRegion);
+		//	string eqlExpression = String.Format("collection()/record[{0} and {1} and {2} and {3} and {4} {5}]", eqlLevels,
+		//										 eqlLanguage, eqlMatchesTerm, eqlMatchesForExactBeg, eqlTypeKey, eqlLimitByRegion);
 
-			try
-			{
-				ENEQuery eneQuery = new ENEQuery
-				{
-					NavRecordStructureExpr = eqlExpression,
-					NavDescriptors = new DimValIdList(),
-					NavNumERecs = 50
-				};
+		//	try
+		//	{
+		//		ENEQuery eneQuery = new ENEQuery
+		//		{
+		//			NavRecordStructureExpr = eqlExpression,
+		//			NavDescriptors = new DimValIdList(),
+		//			NavNumERecs = 50
+		//		};
 
-				eneQuery.NavDescriptors.AddDimValueId(0);
-				eneQuery.Selection = SetIncludedRecordAttributes(new List<string> { "SuggestFull", "Level", "DimValId", "IdRegion" });
-				HttpENEConnection httpEneConnection = SetConnection(new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite), PipelineType);
-				ENEQueryResults eneQueryResults = httpEneConnection.Query(eneQuery);
-				if (eneQueryResults == null)
-				{
-					return recList;
-				}
-				if (!eneQueryResults.ContainsNavigation())
-				{
-					return recList;
-				}
-				if (eneQueryResults.Navigation.ERecs == null) { return recList; }
-				ERecList records = eneQueryResults.Navigation.ERecs;
-				recList.AddRange(from ERec rec in records select new KeyValuePair<string, string>(rec.Properties["SuggestFull"].ToString(), String.Format("{0}:{1}", rec.Properties["DimValId"].ToString(), rec.Properties["IdRegion"].ToString())));
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("GetSuggestList {0}", eqlExpression), ex));
+		//		eneQuery.NavDescriptors.AddDimValueId(0);
+		//		eneQuery.Selection = SetIncludedRecordAttributes(new List<string> { "SuggestFull", "Level", "DimValId", "IdRegion" });
+		//		HttpENEConnection httpEneConnection = SetConnection(new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite), PipelineType);
+		//		ENEQueryResults eneQueryResults = httpEneConnection.Query(eneQuery);
+		//		if (eneQueryResults == null)
+		//		{
+		//			return recList;
+		//		}
+		//		if (!eneQueryResults.ContainsNavigation())
+		//		{
+		//			return recList;
+		//		}
+		//		if (eneQueryResults.Navigation.ERecs == null) { return recList; }
+		//		ERecList records = eneQueryResults.Navigation.ERecs;
+		//		recList.AddRange(from ERec rec in records select new KeyValuePair<string, string>(rec.Properties["SuggestFull"].ToString(), String.Format("{0}:{1}", rec.Properties["DimValId"].ToString(), rec.Properties["IdRegion"].ToString())));
+		//	}
+		//	catch (Exception ex)
+		//	{
+		//		ExceptionLogger.LogException(new CRMException(String.Format("GetSuggestList {0}", eqlExpression), ex));
 
-			}
+		//	}
 
-			return recList;
-		}
+		//	return recList;
+		//}
 
 		/// <summary>
 		/// Returnes cached refinemntes for search filters
@@ -564,16 +564,16 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		/// <param name="RecordType"></param>
 		/// <param name="RecordAttributes"></param>
 		/// <returns></returns>
-		public static Dictionary<string, string> GetRecord(int IdWebsite, string SearchId, string Term, BusinessLayer.Entities.Enums.RecordType RecordType = BusinessLayer.Entities.Enums.RecordType.Undefined, List<string> RecordAttributes = null, PipelineType PipelineInfo = PipelineType.ActiveListings)
-		{
-			Dictionary<string, string> result = new Dictionary<string, string>();
-			List<Dictionary<string, string>> recList = GetRecordsBySearchTerm(IdWebsite, SearchId, Term, RecordType, RecordAttributes);
+		//public static Dictionary<string, string> GetRecord(int IdWebsite, string SearchId, string Term, BusinessLayer.Entities.Enums.RecordType RecordType = BusinessLayer.Entities.Enums.RecordType.Undefined, List<string> RecordAttributes = null, PipelineType PipelineInfo = PipelineType.ActiveListings)
+		//{
+		//	Dictionary<string, string> result = new Dictionary<string, string>();
+		//	List<Dictionary<string, string>> recList = GetRecordsBySearchTerm(IdWebsite, SearchId, Term, RecordType, RecordAttributes);
 
-			if (recList.Count == 1)
-				result = recList[0];
+		//	if (recList.Count == 1)
+		//		result = recList[0];
 
-			return result;
-		}
+		//	return result;
+		//}
 		#endregion
 
 		#region Expired Listings
@@ -670,59 +670,59 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		#endregion
 
 		#region Offline Listings
-		public static IEnumerable<Dictionary<string, string>> GetOfflineListings(int IdWebsite, out Int64 TotalRecords, List<string> RecordAttributes = null)
-		{
-			IdWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite);
-			List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
-			TotalRecords = 0;
-			ENEQuery eneQuery = new ENEQuery
-			{
-				NavRecordStructureExpr = String.Format("collection()/record[RecordType=\"L\" and IdClient={0}]", IdWebsite.ToString()),
-				NavDescriptors = new DimValIdList(),
-				NavNumERecs = 500,
+		//public static IEnumerable<Dictionary<string, string>> GetOfflineListings(int IdWebsite, out Int64 TotalRecords, List<string> RecordAttributes = null)
+		//{
+		//	IdWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite);
+		//	List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
+		//	TotalRecords = 0;
+		//	ENEQuery eneQuery = new ENEQuery
+		//	{
+		//		NavRecordStructureExpr = String.Format("collection()/record[RecordType=\"L\" and IdClient={0}]", IdWebsite.ToString()),
+		//		NavDescriptors = new DimValIdList(),
+		//		NavNumERecs = 500,
 
-			};
-			eneQuery.NavDescriptors.AddDimValueId(0);
-			try
-			{
-				if (RecordAttributes != null && RecordAttributes.Any())
-				{
-					eneQuery.Selection = SetIncludedRecordAttributes(RecordAttributes);
-				}
-				var watch1 = Stopwatch.StartNew();
-				HttpENEConnection httpEneConnection = SetConnection(IdWebsite, PipelineType.OfflineListings);
-				ENEQueryResults eneQueryResults = httpEneConnection.Query(eneQuery);
-				watch1.Stop();
-				var elapsedMs1 = watch1.ElapsedMilliseconds;
-				if (eneQueryResults == null)
-				{
-					return recList;
-				}
-				if (!eneQueryResults.ContainsNavigation())
-				{
-					return recList;
-				}
-				if (eneQueryResults.Navigation.ERecs == null) { return recList; }
-				ERecList records = eneQueryResults.Navigation.ERecs;
-				TotalRecords = eneQueryResults.Navigation.TotalNumERecs;
+		//	};
+		//	eneQuery.NavDescriptors.AddDimValueId(0);
+		//	try
+		//	{
+		//		if (RecordAttributes != null && RecordAttributes.Any())
+		//		{
+		//			eneQuery.Selection = SetIncludedRecordAttributes(RecordAttributes);
+		//		}
+		//		var watch1 = Stopwatch.StartNew();
+		//		HttpENEConnection httpEneConnection = SetConnection(IdWebsite, PipelineType.OfflineListings);
+		//		ENEQueryResults eneQueryResults = httpEneConnection.Query(eneQuery);
+		//		watch1.Stop();
+		//		var elapsedMs1 = watch1.ElapsedMilliseconds;
+		//		if (eneQueryResults == null)
+		//		{
+		//			return recList;
+		//		}
+		//		if (!eneQueryResults.ContainsNavigation())
+		//		{
+		//			return recList;
+		//		}
+		//		if (eneQueryResults.Navigation.ERecs == null) { return recList; }
+		//		ERecList records = eneQueryResults.Navigation.ERecs;
+		//		TotalRecords = eneQueryResults.Navigation.TotalNumERecs;
 
-				var watch2 = Stopwatch.StartNew();
-				recList.AddRange(from ERec rec in records
-								 select
-									 rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString()));
-				watch2.Stop();
-				var elapsedMs2 = watch2.ElapsedMilliseconds;
-				ExceptionLogger.LogException(new CRMException(String.Format("querying endeca - {0}; casting to return result - {1}", elapsedMs1, elapsedMs2)));
+		//		var watch2 = Stopwatch.StartNew();
+		//		recList.AddRange(from ERec rec in records
+		//						 select
+		//							 rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString()));
+		//		watch2.Stop();
+		//		var elapsedMs2 = watch2.ElapsedMilliseconds;
+		//		ExceptionLogger.LogException(new CRMException(String.Format("querying endeca - {0}; casting to return result - {1}", elapsedMs1, elapsedMs2)));
 
-				return recList;
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetFilteredListings IdWebsite = {0}", IdWebsite)));
-				TotalRecords = 0;
-				return recList;
-			}
-		}
+		//		return recList;
+		//	}
+		//	catch (Exception ex)
+		//	{
+		//		ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetFilteredListings IdWebsite = {0}", IdWebsite)));
+		//		TotalRecords = 0;
+		//		return recList;
+		//	}
+		//}
 		#endregion
 
 		#region Filtered Listings

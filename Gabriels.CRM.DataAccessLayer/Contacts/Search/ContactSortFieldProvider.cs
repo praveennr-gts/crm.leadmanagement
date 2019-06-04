@@ -8,9 +8,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 {
 	class ContactSortFieldProvider : IContactSortFieldProvider
 	{
-		private readonly IFieldSuffixProvider _fieldSuffixProvider;
+		private readonly IContactsFieldSuffixProvider _fieldSuffixProvider;
 
-		public ContactSortFieldProvider(IFieldSuffixProvider fieldSuffixProvider)
+		public ContactSortFieldProvider(IContactsFieldSuffixProvider fieldSuffixProvider)
 		{
 			_fieldSuffixProvider = fieldSuffixProvider;
 		}

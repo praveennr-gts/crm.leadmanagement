@@ -1,8 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Nest;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings.Search
@@ -15,8 +12,44 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 
 		QueryContainer GetShowOnlyBrokersFilter(string idBrokerPartial);
 
-		QueryContainer GetRecordTypeFilter(string type);
+		QueryContainer GetChannelFilter(string type);
 
 		QueryContainer GetIdWebArrayFilter(string[] idWebArray);
+
+		QueryContainer GetStatusFlagsFilter(string[] statusFlagKeys);
+
+		QueryContainer GetDataSourceTypeFilter(string dataSourceType);
+
+		QueryContainer GetParkingTypesFilter(string[] parkingTypes);
+
+		QueryContainer GetLotAcreageFilter(double lotAcreage, string operation);
+
+		QueryContainer GetPetPoliciesFilter(string[] petPolicies);
+
+		QueryContainer GetPropertyTypesFilter(string[] propertyTypes);
+
+		QueryContainer GetCountiesFilter(string[] counties);
+
+		QueryContainer GetLocationsFilter(string[] locations);
+
+		QueryContainer GetPriceFilter(double priceMin, double priceMax);
+
+		QueryContainer GetSqFeetFilter(double sqFeetMin, double sqFeetMax);
+
+		QueryContainer GetBedsFilter(int beds);
+
+		QueryContainer GetBathsFilter(int baths);
+
+		QueryContainer GetIdMLSFilter(string idMLS);
+
+		QueryContainer GetStreetFilter(string street);
+
+		QueryContainer GetKeywordFilter(string keyword, string searchInterface);
+
+		QueryContainer GetCustomFiltersFilter(IEnumerable<CustomFilter> customFilters);
+
+		QueryContainer GetLoadedDaysAgoFilter(int loadedDaysAgo);
+
+		QueryContainer GetIdClientFilter(int idAccountGroup, int idClient);
 	}
 }

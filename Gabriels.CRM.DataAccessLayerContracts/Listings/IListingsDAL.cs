@@ -50,6 +50,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 
 		Task<Tuple<IEnumerable<ListingImpressionsInfo>, IEnumerable<ListingLeadInfo>>> GetlistingImpressionsReportDataAsync(int idAccountGroup, int idAccount, string idListing, int mode, DateTime? startDate, DateTime? endDate);
 
+		Task<ListingESInfo> GetListingByIdMLSAsync(int idAccountGroup, int idWebsite, string idMLS, int elasticSearchType);
+
 		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
 														int idAccountGroup,
 														int idWebsite,

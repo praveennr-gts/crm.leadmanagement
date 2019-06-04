@@ -1,20 +1,29 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Record;
-using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales;
+using System.Text.RegularExpressions;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing;
 using Nest;
+using Gabriels.CRM.Common.Constants;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 {
 	class ListingSearchFilterProvider : IListingSearchFilterProvider
 	{
-		public ListingSearchFilterProvider()
-		{ }
+		private static readonly Regex USZipRegex = new Regex(@"^[0-9]{5}$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+		private static readonly Regex CANRegex = new Regex(@"^[ABCEGHJKLMNPRSTVXY]\d[ABCEGHJKLMNPRSTVWXYZ] ?\d[ABCEGHJKLMNPRSTVWXYZ]\d$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-		public QueryContainer GetAccountFilter(int idAccountGroup, int idClient, int? idAccount) 
+		private static readonly TextInfo textInfo = CultureInfo.InvariantCulture.TextInfo;
+
+		private readonly IListingsFieldSuffixProvider _fieldSuffixProvider;
+		public ListingSearchFilterProvider(IListingsFieldSuffixProvider fieldSuffixProvider)
+		{
+			_fieldSuffixProvider = fieldSuffixProvider;
+		}
+
+		public QueryContainer GetAccountFilter(int idAccountGroup, int idClient, int? idAccount)
 		{
 			if (!idAccount.HasValue)
 			{
@@ -31,7 +40,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 				return null;
 			}
 
-			return new QueryContainerDescriptor<RawRecord>().Terms(term => term.Field(field => field.Account).Terms(accountFilter));
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Account).Terms(accountFilter));
 		}
 
 		public QueryContainer GetIdAgentFilter(string idAgent)
@@ -41,7 +50,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 				return null;
 			}
 
-			return new QueryContainerDescriptor<RawSalesRecord>().Terms(term => term.Field(field => field.Agents.Select(a => a.Id)).Terms(idAgent));
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Agents.Select(a => a.Id)).Terms(idAgent));
 		}
 
 		public QueryContainer GetShowOnlyBrokersFilter(string idBrokerPartial)
@@ -51,17 +60,17 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 				return null;
 			}
 
-			return new QueryContainerDescriptor<RawSalesRecord>().Wildcard(field => field.Broker.Id, string.Format("{0}*",idBrokerPartial));
+			return new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Broker.Id, string.Format("{0}*", idBrokerPartial));
 		}
 
-		public QueryContainer GetRecordTypeFilter(string type)
+		public QueryContainer GetChannelFilter(string channel)
 		{
-			if (string.IsNullOrEmpty(type))
+			if (string.IsNullOrEmpty(channel))
 			{
 				return null;
 			}
 
-			return new QueryContainerDescriptor<RawSalesRecord>().Term(field => field.Meta.Type, type);
+			return new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Meta.Type, channel);
 		}
 
 		public QueryContainer GetIdWebArrayFilter(string[] idWebArray)
@@ -71,7 +80,336 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 				return null;
 			}
 
-			return new QueryContainerDescriptor<RawSalesRecord>().Terms(term => term.Field(field => field.Meta.IdWeb).Terms(idWebArray));
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Meta.IdWeb).Terms(idWebArray));
+		}
+
+		public QueryContainer GetStatusFlagsFilter(string[] statusFlagKeys)
+		{
+			if (statusFlagKeys == null || statusFlagKeys.Length == 0)
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Flags.Status).Terms(statusFlagKeys));
+		}
+
+		public QueryContainer GetDataSourceTypeFilter(string dataSourceType)
+		{
+			if (string.IsNullOrEmpty(dataSourceType))
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Meta.DataSourceType, dataSourceType);
+		}
+
+		public QueryContainer GetParkingTypesFilter(string[] parkingTypes)
+		{
+			if (parkingTypes == null || parkingTypes.Length == 0)
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Features.ParkingTypes).Terms(parkingTypes));
+		}
+
+		public QueryContainer GetLotAcreageFilter(double lotAcreage, string operation)
+		{
+			if (lotAcreage == 0)
+			{
+				return null;
+			}
+
+			if (operation == "LessThanOrEquals")
+				return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Size.Lot.Imperial.Value).LessThanOrEquals(lotAcreage));
+
+			return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Size.Lot.Imperial.Value).GreaterThanOrEquals(lotAcreage));
+		}
+
+		public QueryContainer GetPetPoliciesFilter(string[] petPolicies)
+		{
+			if (petPolicies == null || petPolicies.Length == 0)
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Features.PetPolicies).Terms(petPolicies));
+		}
+
+		public QueryContainer GetPropertyTypesFilter(string[] propertyTypes)
+		{
+			if (propertyTypes == null || propertyTypes.Length == 0)
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Features.PropertyType).Terms(propertyTypes));
+		}
+
+		public QueryContainer GetCountiesFilter(string[] counties)
+		{
+			if (counties == null || counties.Length == 0)
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Addresses.Select(region => region.County.Suffix(_fieldSuffixProvider.Language))).Terms(counties));
+		}
+
+		public QueryContainer GetLocationsFilter(string[] locations)
+		{
+			if (locations == null || locations.Length == 0)
+			{
+				return null;
+			}
+
+			var queryLocations = new QueryContainer();
+			foreach (var location in locations.Where(loc => !string.IsNullOrEmpty(loc)))
+			{
+				var queryLocation = new QueryContainer();
+				var locationTerms = location.Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries);
+
+				// if location is a country then it will be have the full name, otherwise it will be the ISO3 value
+				if (locationTerms.Length == 1)
+				{
+					queryLocation = new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().Country.Suffix(_fieldSuffixProvider.Language), locationTerms[0]);
+				}
+				else
+				{
+					// query by country ISO3 value
+					queryLocation = new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().CountryISO3, locationTerms[locationTerms.Length - 1]);
+
+					// if location is a state then it will be have the full name, otherwise it will be the state abbreviation
+					if (locationTerms.Length == 2)
+					{
+						queryLocation = queryLocation && new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().State.Suffix(_fieldSuffixProvider.Language), locationTerms[0]);
+					}
+					else
+					{
+						// query by country state abbreviation and city or county 
+						queryLocation = queryLocation && new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().StateAbbreviation, locationTerms[locationTerms.Length - 2])
+											&& (new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().City.Suffix(_fieldSuffixProvider.Language), locationTerms[locationTerms.Length - 3])
+												|| new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().County.Suffix(_fieldSuffixProvider.Language), locationTerms[locationTerms.Length - 3]));
+
+						if (locationTerms.Length == 4)
+						{
+							if (USZipRegex.IsMatch(locationTerms[0]) || CANRegex.IsMatch(locationTerms[0]))
+							{
+								// query by zip
+								queryLocation = queryLocation && new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().Zip, locationTerms[0]);
+							}
+							else
+							{
+								// query by neighborhood
+								queryLocation = queryLocation && new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().Neighborhood.Suffix(_fieldSuffixProvider.Language), locationTerms[0]);
+							}
+						}
+					}
+				}
+				queryLocations = queryLocations || queryLocation;
+			}
+
+			return queryLocations;
+		}
+
+		public QueryContainer GetPriceFilter(double priceMin, double priceMax)
+		{
+			if ((priceMin <= 0 && priceMax <= 0))
+			{
+				return null;
+			}
+
+			if (priceMin <= 0)
+			{
+				return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Price.Value).LessThanOrEquals(priceMax));
+			}
+
+			if (priceMax <= 0)
+			{
+				return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Price.Value).GreaterThanOrEquals(priceMin));
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Price.Value).GreaterThanOrEquals(priceMin).LessThanOrEquals(priceMax));
+		}
+
+		public QueryContainer GetSqFeetFilter(double sqFeetMin, double sqFeetMax)
+		{
+			if ((sqFeetMin <= 0 && sqFeetMax <= 0))
+			{
+				return null;
+			}
+
+			if (sqFeetMin <= 0)
+			{
+				return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Size.Interior.Imperial.Value).LessThanOrEquals(sqFeetMax));
+			}
+
+			if (sqFeetMax <= 0)
+			{
+				return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Size.Interior.Imperial.Value).GreaterThanOrEquals(sqFeetMin));
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Size.Interior.Imperial.Value).GreaterThanOrEquals(sqFeetMin).LessThanOrEquals(sqFeetMax));
+		}
+
+		public QueryContainer GetBedsFilter(int beds)
+		{
+			return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Features.Bedrooms).GreaterThanOrEquals(beds));
+		}
+
+		public QueryContainer GetBathsFilter(int baths)
+		{
+			return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Features.Baths.Full).GreaterThanOrEquals(baths));
+		}
+
+		public QueryContainer GetIdMLSFilter(string idMLS)
+		{
+			if (string.IsNullOrEmpty(idMLS))
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Meta.IdMLS, idMLS);
+		}
+
+		public QueryContainer GetStreetFilter(string street)
+		{
+			if (string.IsNullOrEmpty(street))
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().Street, street.ToLowerInvariant());
+		}
+
+		public QueryContainer GetKeywordFilter(string keyword, string searchInterface)
+		{
+			if (string.IsNullOrEmpty(keyword))
+			{
+				return null;
+			}
+
+			var wildCardKeyword = "*" + keyword.ToLowerInvariant() + "*";
+
+			var queryAddress = new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Addresses.First().Neighborhood.Suffix(_fieldSuffixProvider.Language), textInfo.ToTitleCase(wildCardKeyword))
+								|| new QueryContainerDescriptor<ListingESInfo>().MatchPhrase(term => term.Field(field => field.Addresses.First().Full.Suffix(_fieldSuffixProvider.Language).Suffix(_fieldSuffixProvider.Suggest))
+																			.Query(keyword.ToLowerInvariant()));
+			var queryIdMLS = GetIdMLSFilter(keyword);
+			var queryKeyword = GetIdWebArrayFilter(new string[] { keyword })
+						|| new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Meta.IdProperty, keyword)
+						|| new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Addresses.First().StreetDisplay.Suffix(_fieldSuffixProvider.Language), wildCardKeyword)
+						|| new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Advertiser.Name, wildCardKeyword)
+						|| new QueryContainerDescriptor<ListingESInfo>().Wildcard(term => term.Field(field => field.Agents.Select(a => a.Name)).Value(wildCardKeyword))
+						|| new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Description.Details.Full.Suffix(_fieldSuffixProvider.Language), wildCardKeyword);
+
+			switch (searchInterface)
+			{
+				case "address":
+					return queryAddress;
+				case "idmls":
+					return queryIdMLS;
+				case "keyword":
+					return queryKeyword;
+			}
+
+			return queryAddress || queryIdMLS || queryKeyword;
+		}
+
+		public QueryContainer GetCustomFiltersFilter(IEnumerable<CustomFilter> customFilters)
+		{
+			if (customFilters == null || customFilters.Count() == 0)
+			{
+				return null;
+			}
+
+			var query = new QueryContainer();
+			var today = DateTime.Today;
+			foreach (var filter in customFilters)
+			{
+				switch (filter)
+				{
+					case CustomFilter.OpenHousesPlus2Days:
+						{
+							query = query || new QueryContainerDescriptor<ListingESInfo>().DateRange(
+								term =>
+									term.Field(field => field.OpenHouses.First().From)
+										.GreaterThanOrEquals(today.ToString(DateTimeFormats.ESDateFormatString))
+										.Format(DateTimeFormats.ESDateFormatString)
+										.TimeZone("EST"))
+									&& new QueryContainerDescriptor<ListingESInfo>().DateRange(
+										term =>
+											term.Field(field => field.OpenHouses.First().To)
+												.LessThanOrEquals(today.AddDays(2).ToString(DateTimeFormats.ESDateFormatString))
+												.Format(DateTimeFormats.ESDateFormatString)
+												.TimeZone("EST"));
+							break;
+						}
+					case CustomFilter.NewListingsLast7Days:
+						{
+							query = query || new QueryContainerDescriptor<ListingESInfo>().DateRange(
+								term =>
+									term.Field(field => field.Meta.Date.Added)
+										.LessThanOrEquals(today.ToString(DateTimeFormats.ESDateFormatString))
+										.GreaterThanOrEquals(today.AddDays(-7).ToString(DateTimeFormats.ESDateFormatString))
+										.Format(DateTimeFormats.ESDateFormatString)
+										.TimeZone("EST"));
+							break;
+						}
+					case CustomFilter.PriceChangesLast60Days:
+						{
+							query = query || new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Flags.PriceChanged, true);
+							break;
+						}
+					case CustomFilter.OpenHousesWeekend:
+						{
+							var daysUntilSaturday = ((int)DayOfWeek.Saturday - (int)today.DayOfWeek + 7) % 7;
+							var nextSaturday = today.AddDays(daysUntilSaturday);
+
+							query = query || new QueryContainerDescriptor<ListingESInfo>().DateRange(
+								term =>
+									term.Field(field => field.OpenHouses.First().From)
+										.GreaterThanOrEquals(nextSaturday.ToString(DateTimeFormats.ESDateFormatString))
+										.Format(DateTimeFormats.ESDateFormatString)
+										.TimeZone("EST"))
+									&& new QueryContainerDescriptor<ListingESInfo>().DateRange(
+										term =>
+											term.Field(field => field.OpenHouses.First().To)
+												.LessThanOrEquals(today.AddDays(2).ToString(DateTimeFormats.ESDateFormatString))
+												.Format(DateTimeFormats.ESDateFormatString)
+												.TimeZone("EST"));
+							break;
+						}
+				}
+			}
+
+			return query;
+		}
+
+		public QueryContainer GetLoadedDaysAgoFilter(int loadedDaysAgo)
+		{
+			if (loadedDaysAgo <= 0)
+			{
+				return null;
+			}
+
+			var today = DateTime.Today;
+			return new QueryContainerDescriptor<ListingESInfo>().DateRange(
+								term =>
+									term.Field(field => field.Timestamp)
+										.LessThanOrEquals(today.ToString(DateTimeFormats.ESDateFormatString))
+										.GreaterThanOrEquals(today.AddDays(loadedDaysAgo * -1).ToString(DateTimeFormats.ESDateFormatString))
+										.Format(DateTimeFormats.ESDateFormatString)
+										.TimeZone("EST"));
+		}
+
+		public QueryContainer GetIdClientFilter(int idAccountGroup, int idClient)
+		{
+			if (idAccountGroup == 0 || idClient == 0)
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Account, string.Format("{0}/{1}/*", idAccountGroup, idClient));
 		}
 	}
 }

@@ -2,11 +2,11 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing.Elemen
 {
     public class StatusFlagKeys
     {
-        public const string Featured = "featured";
-        public const string New = "new";
-        public const string PriceReduced = "priceReduced";
-        public const string OpenHouse = "openHouse";
-        public const string ContractPending = "contractPending";
-        public const string UnderContract = "underContract";
+        public const string Featured = "Featured";
+        public const string New = "New";
+        public const string PriceReduced = "PriceReduced";
+        public const string OpenHouse = "OpenHouse";
+        public const string ContractPending = "ContractPending";
+        public const string UnderContract = "UnderContract";
     }
 }

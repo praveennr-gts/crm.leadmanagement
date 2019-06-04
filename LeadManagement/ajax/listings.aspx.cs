@@ -550,11 +550,14 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.GetListingByMLSId:
 						{
-							if (!String.IsNullOrEmpty(ActionParameters.GetString("idmls")))
+							var idMLS = ActionParameters.GetString("idmls").ToLowerInvariant();
+							if (!string.IsNullOrEmpty(idMLS))
 							{
-								Listing listing = ListingController.GetListingByIdMLS(ActionParameters.GetString("idmls"),
-									(PipelineType)ActionParameters.GetInt("pipeline"));
-								result = new ProcessActionResult { Status = (listing != null), Data = new { listing = listing } };
+								var listing = await ListingsBL.GetListingByIdMLSAsync(idMLS, (PipelineType)ActionParameters.GetInt("pipeline"));
+								//Listing listing = ListingController.GetListingByIdMLS(ActionParameters.GetString("idmls"),
+								//	(PipelineType)ActionParameters.GetInt("pipeline"));
+
+								result = new ProcessActionResult { Status = (listing != null), Data = new { listing } };
 								returnValue = LeadManagementHelper.Serialize(result);
 							}
 
