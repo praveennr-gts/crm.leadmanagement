@@ -55,7 +55,6 @@ namespace LeadManagement.Includes.ajax
 									"",
 									"",
 									"",
-									"",
 									0,
 									"XcelerateConnect link has been sent",
 									body,
@@ -125,8 +124,7 @@ namespace LeadManagement.Includes.ajax
 							if ((String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
 								String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
 								String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
-								String.IsNullOrEmpty(ActionParameters.GetString("idleadtypegroups")) &&
-								String.IsNullOrEmpty(ActionParameters.GetString("idgroups"))))
+								String.IsNullOrEmpty(ActionParameters.GetString("idleadtypegroups"))))
 							{
 								HandleError((int)HttpStatusCode.InternalServerError, "Invalid call");
 								return;
@@ -203,7 +201,6 @@ namespace LeadManagement.Includes.ajax
 									ActionParameters.GetString("idcontacts", ""),
 									idtemplate,
 									ActionParameters.GetString("idstatusgroups", ""),
-									ActionParameters.GetString("idgroups", ""),
 									ActionParameters.GetString("idtaggroups", ""),
 									ActionParameters.GetString("idleadtypegroups", ""),
 									auth_token,
@@ -231,7 +228,6 @@ namespace LeadManagement.Includes.ajax
 									ActionParameters.GetInt("idtask"),
 									ActionParameters.GetString("idcontacts", ""),
 									ActionParameters.GetString("idstatusgroups", ""),
-									ActionParameters.GetString("idgroups", ""),
 									ActionParameters.GetString("idtaggroups", ""),
 									ActionParameters.GetString("idleadtypegroups", ""),
 									bodyNoContactRender,
@@ -246,7 +242,6 @@ namespace LeadManagement.Includes.ajax
 									ActionParameters.GetString("idcontacts", ""),
 									idtemplate,
 									ActionParameters.GetString("idstatusgroups", ""),
-									ActionParameters.GetString("idgroups", ""),
 									ActionParameters.GetString("idtaggroups", ""),
 									ActionParameters.GetString("idleadtypegroups", ""),
 									campaignId,
@@ -308,7 +303,6 @@ namespace LeadManagement.Includes.ajax
 							var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
 							PushDripCampaignQueue(currentUser, ActionParameters.GetString("IdContact"),
 								188,
-								"",
 								"",
 								"",
 								"",
@@ -427,7 +421,6 @@ namespace LeadManagement.Includes.ajax
 			string IdContacts,
 			int IdEmailTemplate,
 			string IdStatusGroups,
-			string IdContactGroups,
 			string IdTagGroups,
 			string IdLeadTypeGroups,
 			int IdCampaign,
@@ -449,7 +442,6 @@ namespace LeadManagement.Includes.ajax
 				new SqlParameter("@IdAppUser", currentUser.IdAppUser),
 				new SqlParameter("@IdContacts", IdContacts),
 				new SqlParameter("@IdStatusGroups", IdStatusGroups),
-				new SqlParameter("@IdContactGroups", IdContactGroups),
 				new SqlParameter("@IdTagGroups", IdTagGroups),
 				new SqlParameter("@IdLeadTypeGroups", IdLeadTypeGroups),
 				new SqlParameter("@AuthenticationToken",
