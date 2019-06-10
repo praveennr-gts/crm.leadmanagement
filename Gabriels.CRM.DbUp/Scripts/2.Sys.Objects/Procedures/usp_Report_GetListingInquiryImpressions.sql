@@ -74,6 +74,53 @@ BEGIN
 			)
 		AND a.IdAccount = @IdAccount
 
+		INSERT INTO #ListingsByIdWebsite (
+		IdWebsite
+		,WebsiteName
+		,WebsiteURL
+		,IdListing_Web
+		)
+	SELECT '900001' Idwebsite
+		,'Realtor.com' Websitename
+		,'' WebsiteURL
+		,'900001-l-' + @IdListing
+	
+	UNION
+	
+	SELECT '900002' Idwebsite
+		,'Trulia' Websitename
+		,'' WebsiteURL
+		,'900002-l-' + @IdListing
+	
+	UNION
+	
+	SELECT '900003' Idwebsite
+		,'Zillow' Websitename
+		,'' WebsiteURL
+		,'900003-l-' + @IdListing
+	
+	UNION
+	
+	SELECT '900004' Idwebsite
+		,'StreetEasy' Websitename
+		,'' WebsiteURL
+		,'900004-l-' + @IdListing
+	
+	UNION
+	
+	SELECT '900005' Idwebsite
+		,'NYTimes' Websitename
+		,'' WebsiteURL
+		,'900005-l-' + @IdListing
+	
+	UNION
+	
+	SELECT '900006' Idwebsite
+		,'Samaki' Websitename
+		,'' WebsiteURL
+		,'900006-l-' + @IdListing
+
+
 	-- allow listing impressino data for SIR Corp
 	--------------------------------------------------------------------
 	-- Get Listing Impressions (Monthly)
@@ -390,3 +437,4 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Report_GetListingInquiryImpressions
 	TO [crm]
+GO
