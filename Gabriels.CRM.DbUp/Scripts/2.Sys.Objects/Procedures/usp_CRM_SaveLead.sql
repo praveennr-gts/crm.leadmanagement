@@ -87,6 +87,7 @@ BEGIN
 		,@SQL_Assign NVARCHAR(MAX)
 		,@PARAMDEFINITION_Assign NVARCHAR(MAX)
 		,@IdTag INT
+		,@IdChannel INT
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -463,6 +464,10 @@ BEGIN
 		----St.Martin SIR - Lesley Reed Accounts		
 		----DESATNICK --- RENTAL REQUEST -- LeadType	
 		-----Peace SIR Zillow (ZTC) routing	
+		SELECT @IdChannel = IdChannel
+		FROM Configuration_Channel
+		WHERE [Name] = @Channel
+
 		SELECT @ContactIdAgent = ISNULL(ProcessingIdAgent, @ContactIdAgent)
 			,@PrimaryAccount = ISNULL(IdAccountPrimary, @PrimaryAccount)
 			,@LeadFlag = ISNULL(LeadFlag, @LeadFlag)
@@ -481,8 +486,8 @@ BEGIN
 				OR LeadIdAgent IS NULL
 				)
 			AND (
-				Channel = @Channel
-				OR Channel IS NULL
+				IdChannel = @IdChannel
+				OR IdChannel IS NULL
 				)
 			AND [Location] IS NULL
 
@@ -528,8 +533,8 @@ BEGIN
 						OR LeadIdAgent IS NULL
 						)
 					AND (
-						Channel = @Channel
-						OR Channel IS NULL
+						IdChannel = @IdChannel
+						OR IdChannel IS NULL
 						)
 					AND @Neighborhood LIKE '%' + [Location] + '%'
 			END
@@ -953,13 +958,13 @@ BEGIN
 					SELECT TOP 1 1
 					FROM Configuration_LeadConversion_ContactTypes
 					WHERE IdWebsite = @IdWebsite
-						AND Channel = @Channel
+						AND IdChannel = @IdChannel
 					)
 			BEGIN
 				SELECT @IdContactType = IdContactType
 				FROM Configuration_LeadConversion_ContactTypes
 				WHERE IdWebsite = @IdWebsite
-					AND Channel = @Channel
+					AND IdChannel = @IdChannel
 
 				IF @IdContactType IS NOT NULL
 				BEGIN
@@ -982,7 +987,7 @@ BEGIN
 				SELECT @IdContactType = IdContactType
 				FROM Configuration_LeadConversion_ContactTypes
 				WHERE IdWebsite = 0
-					AND Channel = @Channel
+					AND IdChannel = @IdChannel
 
 				IF @IdContactType IS NOT NULL
 				BEGIN
@@ -1248,6 +1253,26 @@ BEGIN
 					,@ActivityType = 1
 					,@IdNotificationType = 25
 					,@ShouldNotifyAgentByEmail = 'Y'
+			END
+
+			IF @IdWebsite = 529
+			BEGIN
+				SELECT @IdContact = IdContact
+				FROM Lead WITH (NOLOCK)
+				WHERE IdLead = @IdLead
+
+				EXEC usp_CRM_CreateCampaignAutoResponderEvent @PrimaryAccount = @PrimaryAccount
+					,@IdAccountGroup = @IdAccountGroup
+					,@LeadFlag = @LeadFlag
+					,@Name = @Name
+					,@IdLead = @IdLead
+					,@IdContact = @IdContact
+					,@RecordType = @RecordType
+					,@Title = @Title
+					,@IdLeadType = @IdLeadType
+					,@Idagent = @ContactIdAgent
+					,@Address = @Address
+					,@SEOUrl = @SEOUrl
 			END
 
 			-------------------------------------------------

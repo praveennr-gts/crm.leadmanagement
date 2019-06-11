@@ -4,7 +4,7 @@ BEGIN
 		IdAccountGroup INT
 		,IdAccount INT
 		,IdAccountPrimary INT
-		,Channel NVARCHAR(20)
+		,IdChannel INT
 		,IdLeadType INT
 		,[Location] NVARCHAR(400)
 		,LeadIdAgent NVARCHAR(MAX)
@@ -13,7 +13,10 @@ BEGIN
 		,QueueNotification BIT
 		)
 
+	ALTER TABLE Configuration_LeadConversion ADD CONSTRAINT FK_Configuration_LeadConversion_IdChannel FOREIGN KEY (IdChannel) REFERENCES Configuration_Channel (IdChannel)
+
 	DECLARE @IdLeadType INT
+		,@IdChannel INT
 
 	INSERT INTO Configuration_LeadConversion
 	SELECT 10
@@ -139,11 +142,15 @@ BEGIN
 		,NULL
 		,NULL
 
+	SELECT @IdChannel = IdChannel
+	FROM Configuration_Channel
+	WHERE [key] = 'rentals'
+
 	INSERT INTO Configuration_LeadConversion
 	SELECT 556
 		,3030
 		,NULL
-		,'Rentals'
+		,@IdChannel
 		,NULL
 		,NULL
 		,NULL
@@ -199,31 +206,54 @@ GO
 
 IF OBJECT_ID('Configuration_LeadConversion_ContactTypes') IS NULL
 BEGIN
+	CREATE TABLE Configuration_LeadConversion_ContactTypes (
+		IdWebsite INT
+		,IdChannel INT
+		,IdContactType INT
+		)
 
-CREATE TABLE Configuration_LeadConversion_ContactTypes(
-IdWebsite INT,
-Channel NVARCHAR(20)
-,IdContactType INT
-)
+	ALTER TABLE Configuration_LeadConversion_ContactTypes ADD CONSTRAINT FK_Configuration_LeadConversion_ContactTypes_IdContactType FOREIGN KEY (IdContactType) REFERENCES Contact_ContactTypes (IdContactType)
+	
+	ALTER TABLE Configuration_LeadConversion_ContactTypes ADD CONSTRAINT FK_Configuration_LeadConversion_ContactTypes_IdChannel FOREIGN KEY (IdChannel) REFERENCES Configuration_Channel (IdChannel)
 
+	DECLARE @IdContactType INT
+		,@IdChannel INT
 
-DECLARE @IdContactType INT
+	SELECT @IdContactType = IdContactType
+	FROM Contact_ContactTypes
+	WHERE [Key] = 'residential-buyer'
 
-SELECT @IdContactType = IdContactType FROM Contact_ContactTypes WHERE [Key] = 'Residential Buyer'
+	SELECT @IdChannel = IdChannel
+	FROM Configuration_Channel
+	WHERE [Key] = 'sales'
 
-INSERT INTO Configuration_LeadConversion_ContactTypes
-SELECT 0,'Sales',@IdContactType
+	INSERT INTO Configuration_LeadConversion_ContactTypes
+	SELECT 0
+		,@IdChannel
+		,@IdContactType
 
-SELECT @IdContactType = IdContactType FROM Contact_ContactTypes WHERE [Key] = 'Renter'
+	INSERT INTO Configuration_LeadConversion_ContactTypes
+	SELECT 479
+		,@IdChannel
+		,NULL
 
-INSERT INTO Configuration_LeadConversion_ContactTypes
-SELECT 0,'Rentals',@IdContactType
+	SELECT @IdContactType = IdContactType
+	FROM Contact_ContactTypes
+	WHERE [Key] = 'renter'
 
-INSERT INTO Configuration_LeadConversion_ContactTypes
-SELECT 479,'Sales',NULL
+	SELECT @IdChannel = IdChannel
+	FROM Configuration_Channel
+	WHERE [Key] = 'rentals'
 
-INSERT INTO Configuration_LeadConversion_ContactTypes
-SELECT 479,'Rentals',NULL
+	INSERT INTO Configuration_LeadConversion_ContactTypes
+	SELECT 0
+		,@IdChannel
+		,@IdContactType
 
+	INSERT INTO Configuration_LeadConversion_ContactTypes
+	SELECT 479
+		,@IdChannel
+		,NULL
 END
 GO
+
