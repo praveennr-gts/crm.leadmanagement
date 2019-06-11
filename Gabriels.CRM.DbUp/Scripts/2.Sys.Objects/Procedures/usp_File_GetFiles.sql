@@ -207,7 +207,7 @@ BEGIN
 		AND (
 			(
 				FP.IdAgent = ''
-				AND FP.IdParentFile <> 15
+				AND @tag<>'template_studio'
 				) -- https://workflow.gabriels.net/browse/CLM-2316 Manager Folder Access - Requested by BHHSNJ // Deprecated
 			OR FP.IdAgent = ISNULL(@IdAgent, '')
 			OR FP.Tag = 'agent_headshot'
