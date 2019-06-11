@@ -13,7 +13,7 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing.Abstra
         new ListingMedia Media { get; }
         new ListingMeta Meta { get; }
         OpenHouse[] OpenHouses { get; }
-        ListingPrice Price { get; }
+        //ListingPrice Price { get; }
         ListingSizes Size { get; }
         RentalInfo Rental { get; }
     }

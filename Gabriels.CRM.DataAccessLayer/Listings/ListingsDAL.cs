@@ -15,7 +15,6 @@ using Nest;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Gabriels.CRM.LeadCore.Utilities;
 using System.Linq;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
@@ -23,7 +22,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 	class ListingsDAL : BaseDataAccessLayer, IListingsDAL
 	{
 		private IListingSearchFilterProvider _listingSearchFilterProvider;
-		private readonly IListingsFieldSuffixProvider _fieldSuffixProvider;
 
 		public ListingsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IListingSearchFilterProvider listingSearchFilterProvider)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchConfigurationProvider)
@@ -142,62 +140,70 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 
 			var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(0).Size(1)
-			.Source(s => s
-				.Includes(i => i
-					.Fields(
-						f => f.Media.Thumbnail,
-						f => f.Media.Photos,
-						f => f.Media.Floorplans,
-						f => f.Addresses[0].Street,
-						f => f.Addresses[0].StreetDisplay,
-						f => f.Addresses[0].State,
-						f => f.Addresses[0].StateAbbreviation,
-						f => f.Addresses[0].City,
-						f => f.Addresses[0].Zip,
-						f => f.Addresses[0].Country,
-						f => f.Addresses[0].Neighborhood,
-						f => f.Addresses[0].CountryISO3,
-						f => f.Size.Interior.Imperial,
-						f => f.Size.Lot.Imperial,
-						f => f.Features.Baths.Full,
-						f => f.Features.Baths.Partial,
-						f => f.Features.Bedrooms,
-						f => f.Features.BuiltYear,
-						f => f.Meta.Type,
-						f => f.Description.Details.Full,
-						f => f.Description.Details.Excerpt,
-						f => f.Description.Details.Alternative,
-						// "CodeMarketStatus",
-						f => f.Meta.MarketStatus,
-						f => f.Features.ParkingTypes,
-						f => f.Features.PropertyType,
-						f => f.Features.PopularFeatures,
-						f => f.Features.DescriptionTypes,
-						f => f.Account,
-						f => f.Meta.IdWeb,
-						f => f.Meta.IdMLS,
-						f => f.Broker.Id,
-						f => f.Agents.Select(a => a.Id),
-						f => string.Join("^", f.Agents.Select(a => a.Name)),
-						f => string.Join("^", f.Agents.Select(a => a.Contact.Email)),
-						f => f.Advertiser.Name,
-						f => f.Price.Value,
-						f => f.Price.Display,
-						f => f.OpenHouses,
-						f => f.Meta.Website,
-						f => f.Addresses[0].Subdivision.Suffix(_fieldSuffixProvider.Language),
-						f => f.Media.VideoTour,
-						f => f.Media.VirtualTour,
-						f => f.Price.Tax,
-						f => f.Price.Maintenance,
-						f => f.Meta.Website,
-						f => f.Location,
-						f => f.Meta.Date.Added,
-						f => f.Meta.Date.LastUpdated,
-						f => f.BuildingOrCommunity.UnitId
-					)
-			)
-			)
+										.Source(s => s
+											.Includes(i => i
+												.Fields(
+													f => f.Account,
+
+													f => f.Addresses[0].City,
+													f => f.Addresses[0].Country,
+													f => f.Addresses[0].CountryISO3,
+													f => f.Addresses[0].Neighborhood,
+													f => f.Addresses[0].State,
+													f => f.Addresses[0].StateAbbreviation,
+													f => f.Addresses[0].Street,
+													f => f.Addresses[0].StreetDisplay,
+													f => f.Addresses[0].Subdivision,
+													f => f.Addresses[0].Zip,
+
+													f => f.Advertiser.Name,
+
+													f => f.Agents.Select(a => a.Id),
+													f => f.Agents.Select(a => a.Name),
+													f => f.Agents.Select(a => a.Contact.Email),
+
+													f => f.Broker.Id,
+
+													f => f.BuildingOrCommunity.UnitId,
+
+													f => f.Description.Details.Full,
+													f => f.Description.Details.Excerpt,
+													f => f.Description.Details.Alternative,
+
+													f => f.Features.Baths.Full,
+													f => f.Features.Baths.Partial,
+													f => f.Features.Bedrooms,
+													f => f.Features.BuiltYear,
+													f => f.Features.ParkingTypes,
+													f => f.Features.PropertyType,
+													f => f.Features.PopularFeatures,
+													f => f.Features.DescriptionTypes,
+
+													f => f.Location,
+
+													f => f.Media.Thumbnail,
+													f => f.Media.Photos,
+													f => f.Media.Floorplans,
+													f => f.Media.VideoTour,
+													f => f.Media.VirtualTour,
+
+													f => f.Meta.MarketStatus,
+													f => f.Meta.Type,
+													f => f.Meta.IdWeb,
+													f => f.Meta.IdMLS,
+													f => f.Meta.Website,
+													f => f.Meta.Date.Added,
+													f => f.Meta.Date.LastUpdated,
+
+													f => f.OpenHouses,
+
+													f => f.Price,
+
+													f => f.Size.Interior.Imperial,
+													f => f.Size.Lot.Imperial	
+												)
+										)
+									)
 			.Query(query => queryContainer);
 
 			var elasticClient = GetElasticClient((Entities.Enums.ElasticSearchType)elasticSearchType);

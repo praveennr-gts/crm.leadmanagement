@@ -13,11 +13,15 @@ using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Configuration;
+using System.Globalization;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
 	public class ListingsBL : BaseBL, IListingsBL
 	{
+		private const int NoOfPhotos = 6;
+
 		private readonly IListingsDAL _listingsDAL;
 		private readonly ITimeZoneBL _timeZoneBL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
@@ -274,79 +278,122 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		public async Task<ListingES> GetListingByIdMLSAsync(string IdMLS, PipelineType PipelineInfo = PipelineType.ActiveListings)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			int IdAccount = user.IdAccount;
-			int IdAccountGroup = user.IdAccountGroup;
-			Website Website = user.Website;
+			Website website = user.Website;
 
-			var listing = await _listingsDAL.GetListingByIdMLSAsync(IdAccountGroup, Website.IdWebsite, IdMLS, (int)PipelineInfo);
+			var listingESInfo = await _listingsDAL.GetListingByIdMLSAsync(user.IdAccountGroup, website.IdWebsite, IdMLS, (int)PipelineInfo);
 
-			return listing != null ? Mapper.Map<ListingES>(listing) : null;
+			var listingES  = new ListingES();
+			if (listingESInfo != null)
+			{
+				listingES = Mapper.Map<ListingES>(listingESInfo);
 
-			//List<Dictionary<string, string>> eneListings = EndecaUtility.GetRecordsBySearchTerm(Website.IdWebsite, IdMLS, "IdMLS", RecordType.Listing, new List<string>
-			//																																			   {
-			//														 "PropertyThumbnail",
-			//														 "Photos",
-			//														 "FloorPlans",
-			//														 "RecordType",
-			//														 "Address",
-			//														 "AddrDisplay",
-			//														 "AddrState",
-			//														 "AddrStateAbbr",
-			//														 "AddrCity",
-			//														 "AddrZip",
-			//														 "AddrCountry",
-			//														 "AddrNeighborhood",
-			//														 "SqFeetInteriorDisplay",
-			//														 "LotSizeDisplay",
-			//														 "NameCountryISO3",
-			//														 "BathsFull",
-			//														 "BathsPartial",
-			//														 "Bedroom",
-			//														 "BuiltYear",
-			//														 "CodeListingType",
-			//														 "CommentsLong",
-			//														 "CommentsShort",
-			//														 "CommentsAlternative",
-			//														 "CommentsAlternativeShort",
-			//														  "CodeMarketStatus",
-			//														 "DecodeMarketStatus",
-			//														 "DecodeParking",
-			//														 "DaysOnMarket",
-			//														 "DecodePropertyType",
-			//														 "DecodePopularFeature",
-			//														 "DecodeListingDescriptionType",
-			//														 "IdAccount",
-			//														 "IdAccountGroup",
-			//														 "IdListing",
-			//														 "IdClient",
-			//														 "IdBroker",
-			//														 "IdAgents",
-			//														 "AgentDirectoryNames",
-			//														 "AgentDirectoryEmails",
-			//														 "AdvertiserName",
-			//														 "IdMLS",
-			//														 "Price",
-			//														 "PriceDisplay",
-			//														 "OpenHouse1Date",
-			//														 "OpenHouse2Date",
-			//														 "OpenHouse3Date",
-			//														 "OpenHouse1Time",
-			//														 "OpenHouse2Time",
-			//														 "OpenHouse3Time",
-			//														 "PropertyWebsiteURL",
-			//														 "Subdivision",
-			//														 "VideoTour",
-			//														 "VirtualTour",
-			//														 "RealEstateTaxAnnual",
-			//														 "MonthlyCCMaintenance",
-			//														 "GeoLatLng",
-			//														 "DateNewGTS","DateNewSource","UnitAptId"
+				listingES.DateNewGTS = listingES.DateAdded > DateTime.MinValue
+											? _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingES.DateAdded, user.UTCOffsetMinutes), "M/d/yyyy")
+											: string.Empty;
+				listingES.DateNewSource = listingES.DateLastUpdated > DateTime.MinValue
+											? _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingES.DateLastUpdated, user.UTCOffsetMinutes), "M/d/yyyy")
+											: string.Empty;
 
-			//																									 }, PipelineInfo);
-			//if (eneListings.Count > 0)
-			//{
-			//	return new Listing(eneListings[0], Website, pipelineType: PipelineInfo);
-			//}
+				if (string.IsNullOrEmpty(listingES.SeoURL) && !string.IsNullOrEmpty(website.WebsiteUrl))
+				{
+					listingES.SeoURL = string.Format("http://{0}/id/{1}", website.WebsiteUrl, listingES.IdListing);
+				}
+
+
+				if (listingES.OpenHousesFrom != null && listingES.OpenHousesFrom.Length > 0)
+				{
+					DateTime? openHouseDateFrom = null;
+					DateTime? openHouseDateTo = null;
+					for (var i = 0; i < 4; i++)
+					{
+						openHouseDateFrom = _timeZoneBL.ConvertToLocalDateTime(listingES.OpenHousesFrom[i], user.UTCOffsetMinutes);
+						openHouseDateTo = listingES.OpenHousesTo != null && listingES.OpenHousesTo.Length > i ? _timeZoneBL.ConvertToLocalDateTime(listingES.OpenHousesTo[i], user.UTCOffsetMinutes) : null;
+						if (i == 0)
+						{
+							listingES.OpenHouseDate = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "M/d/yyyy");
+							listingES.OpenHouseTime = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "hh:mm tt");
+							if (openHouseDateTo != null)
+							{
+								listingES.OpenHouseTime += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, "hh:mm tt");
+							}
+
+							listingES.OpenHouse[i] = listingES.OpenHouseDate + " " + listingES.OpenHouseTime;
+						}
+						if (i == 1)
+						{
+							listingES.OpenHouseDate2 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "M/d/yyyy");
+							listingES.OpenHouseTime2 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "hh:mm tt");
+							if (openHouseDateTo != null)
+							{
+								listingES.OpenHouseTime2 += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, "hh:mm tt");
+							}
+
+							listingES.OpenHouse[i] = listingES.OpenHouseDate2 + " " + listingES.OpenHouseTime2;
+						}
+						if (i == 2)
+						{
+							listingES.OpenHouseDate3 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "M/d/yyyy");
+							listingES.OpenHouseTime3 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "hh:mm tt");
+							if (openHouseDateTo != null)
+							{
+								listingES.OpenHouseTime3 += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, "hh:mm tt");
+							}
+
+							listingES.OpenHouse[i] = listingES.OpenHouseDate3 + " " + listingES.OpenHouseTime3;
+						}
+						if (i == 3)
+						{
+							listingES.OpenHouseDate4 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "M/d/yyyy");
+							listingES.OpenHouseTime4 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "hh:mm tt");
+							if (openHouseDateTo != null)
+							{
+								listingES.OpenHouseTime4 += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, "hh:mm tt");
+							}
+
+							listingES.OpenHouse[i] = listingES.OpenHouseDate4 + " " + listingES.OpenHouseTime4;
+						}
+					}
+				}
+
+				var usePriceLocal = false; //&& _configurationBL.IsConfigurationFeatureEnabled("enableLocalCurrency"); // pass usePriceLocal as param to getter
+				if (string.IsNullOrEmpty(listingES.Price))
+				{
+					var price = usePriceLocal ? listingES.PriceLocal : listingES.PriceUnformatted;
+					if (price > 0)
+					{
+						listingES.Price = FormatCurrency(listingES.PriceLocalCurrency, price);
+					}
+				}
+
+				if (listingES.Photos.Count >= NoOfPhotos)
+				{
+					listingES.Photos = listingES.Photos.Take(NoOfPhotos).ToList();
+					listingES.PhotosUrlEndcoded = listingES.PhotosUrlEndcoded.Take(NoOfPhotos).ToList();
+				}
+			}
+
+			return listingES;
+		}
+
+		private string FormatCurrency(string CurrencyCode, double Amount)
+		{
+			var culture = (from c in CultureInfo.GetCultures(CultureTypes.SpecificCultures)
+						   let r = new RegionInfo(c.LCID)
+						   where r != null && r.ISOCurrencySymbol.ToUpper() == CurrencyCode.ToUpper()
+						   select c).FirstOrDefault();
+			if (culture == null)
+			{
+				return Amount.ToString("0.00");
+			}
+
+			if (CurrencyCode.ToUpper() == "EUR")
+			{
+				culture.NumberFormat.CurrencyGroupSeparator = ".";
+			}
+
+			culture.NumberFormat.CurrencyPositivePattern = 2;
+			return string.Format(culture, "{0:C0}", Amount);
+
 		}
 	}
 
